@@ -1,0 +1,113 @@
+<app-entity-card
+  [title]="'inventory.adjustments.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inventory-list__toolbar">
+    <app-filter-bar
+      class="inventory-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'inventory.adjustments.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissionsMap.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-inventory-adjustment"
+      (clicked)="create()"
+    >
+      {{ 'inventory.adjustments.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'inventory.adjustments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'inventory.adjustments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adjustmentPage) {
+    <div
+      class="inventory-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (adjustmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adjustmentPage"
+          [tableLabel]="'inventory.adjustments.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="reason" let-row>
+            <a class="fw-semibold" [routerLink]="detailLink(row)">
+              <bdi dir="auto">{{ row.reason }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="items" let-row>
+            <bdi dir="ltr" class="inventory-list__numeric">{{ lineCount(row) }}</bdi>
+          </ng-template>
+
+          <!-- The signed total of the lines: what this did to stock overall. -->
+          <ng-template appDataTableCell="net" let-row>
+            <bdi
+              dir="ltr"
+              class="inventory-list__numeric"
+              [class.inventory-list__negative]="netChange(row) < 0"
+              [class.inventory-list__positive]="netChange(row) > 0"
+            >
+              {{ netChange(row) > 0 ? '+' : '' }}{{ netChange(row) }}
+            </bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status.label"
+              [variant]="statusVariant(row.status.value)"
+            />
+          </ng-template>
+
+          <!--
+            One entry, because the backend offers one. No edit and no delete
+            routes exist for an adjustment.
+          -->
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              *appHasPermission="permissionsMap.show"
+              mat-button
+              [attr.data-testid]="'view-adjustment-' + row.id"
+              [routerLink]="detailLink(row)"
+            >
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'inventory.adjustments.actions.view' | translate }}</span>
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'inventory.adjustments.list.filteredEmpty.title' | translate"
+          [description]="'inventory.adjustments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-edit-2-line"
+          [title]="'inventory.adjustments.list.empty.title' | translate"
+          [description]="'inventory.adjustments.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

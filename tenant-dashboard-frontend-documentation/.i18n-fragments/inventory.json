@@ -1,0 +1,476 @@
+{
+  "en": {
+    "nav": {
+      "inventory": "Inventory",
+      "inventoryBalances": "Stock levels",
+      "inventoryLocations": "Locations",
+      "inventoryAdjustments": "Adjustments",
+      "inventoryMovements": "Movements"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "emptyValue": "—",
+      "locationTypes": {
+        "1": "Warehouse",
+        "2": "Store",
+        "3": "Virtual"
+      },
+      "adjustmentStatuses": {
+        "1": "Pending",
+        "2": "Applied"
+      },
+      "movementTypes": {
+        "1": "In",
+        "2": "Out",
+        "3": "Transfer",
+        "4": "Adjustment",
+        "5": "Return",
+        "6": "Transfer in",
+        "7": "Transfer out",
+        "8": "Adjustment in",
+        "9": "Adjustment out"
+      },
+      "balances": {
+        "title": "Stock levels",
+        "list": {
+          "title": "Stock levels",
+          "loading": "Loading stock levels…",
+          "error": { "title": "Stock levels could not be loaded" },
+          "empty": {
+            "title": "No stock recorded yet",
+            "description": "A stock level appears once a variant has stock at a location. Post an adjustment to set an opening quantity.",
+            "action": "Adjust stock"
+          },
+          "filteredEmpty": {
+            "title": "No stock matches these filters",
+            "description": "Try a different location, or clear the filters to see everything."
+          }
+        },
+        "columns": {
+          "variant": "Variant",
+          "location": "Location",
+          "onHand": "On hand",
+          "reserved": "Reserved",
+          "available": "Available",
+          "threshold": "Low-stock threshold",
+          "status": "Status",
+          "updatedAt": "Updated"
+        },
+        "filters": {
+          "location": "Location",
+          "lowStock": "Stock level",
+          "lowStockOnly": "Low stock only",
+          "allStock": "All stock",
+          "searchHint": "Searches location codes and names, not variant SKUs."
+        },
+        "status": {
+          "low": "Low",
+          "healthy": "In stock"
+        }
+      },
+      "locations": {
+        "title": "Locations",
+        "list": {
+          "title": "Locations",
+          "loading": "Loading locations…",
+          "error": { "title": "Locations could not be loaded" },
+          "actionsFor": "Actions for {{name}}",
+          "empty": {
+            "title": "No locations yet",
+            "description": "A location is somewhere stock can sit: a warehouse, a shop floor, or a virtual holding area."
+          },
+          "filteredEmpty": {
+            "title": "No locations match these filters",
+            "description": "Try a different type or status, or clear the filters."
+          }
+        },
+        "columns": {
+          "code": "Code",
+          "name": "Name",
+          "type": "Type",
+          "branch": "Branch",
+          "status": "Status",
+          "createdAt": "Created"
+        },
+        "filters": {
+          "type": "Type",
+          "status": "Status",
+          "searchHint": "Searches location codes and names."
+        },
+        "form": {
+          "createTitle": "New location",
+          "editTitle": "Edit location",
+          "loading": "Loading location…",
+          "error": { "title": "Location could not be loaded" },
+          "created": "Location created.",
+          "updated": "Location updated.",
+          "fields": {
+            "code": "Code",
+            "codeHint": "Unique within your store. Other stores may use the same code.",
+            "nameEn": "Name (English)",
+            "nameAr": "Name (Arabic)",
+            "type": "Type",
+            "branch": "Branch",
+            "isActive": "Active"
+          }
+        },
+        "actions": {
+          "create": "New location",
+          "edit": "Edit",
+          "delete": "Delete",
+          "save": "Save location",
+          "cancel": "Cancel"
+        },
+        "delete": {
+          "title": "Delete location",
+          "prompt": "Delete {{name}}? Stock recorded at this location is not moved anywhere else.",
+          "success": "Location deleted.",
+          "notFound": "That location no longer exists."
+        }
+      },
+      "adjustments": {
+        "title": "Adjustments",
+        "list": {
+          "title": "Adjustments",
+          "loading": "Loading adjustments…",
+          "error": { "title": "Adjustments could not be loaded" },
+          "empty": {
+            "title": "No adjustments yet",
+            "description": "An adjustment is how stock is corrected: a stocktake, a write-off, or an opening quantity."
+          },
+          "filteredEmpty": {
+            "title": "No adjustments match these filters",
+            "description": "Try a different status or location, or clear the filters."
+          }
+        },
+        "columns": {
+          "reason": "Reason",
+          "location": "Location",
+          "lines": "Lines",
+          "net": "Net change",
+          "status": "Status",
+          "createdAt": "Created"
+        },
+        "filters": {
+          "status": "Status",
+          "location": "Location",
+          "searchHint": "Searches reasons, notes, and location codes and names."
+        },
+        "form": {
+          "title": "New adjustment",
+          "created": "Adjustment posted.",
+          "fields": {
+            "reason": "Reason",
+            "notes": "Notes",
+            "product": "Product",
+            "variant": "Variant",
+            "quantityChange": "Change"
+          },
+          "lines": {
+            "title": "Lines",
+            "add": "Add line",
+            "remove": "Remove line",
+            "hint": "Pick a product to choose one of its variants. A positive change adds stock, a negative one writes it off.",
+            "loadingVariants": "Loading variants…",
+            "noVariants": "This product has no variants."
+          },
+          "errors": {
+            "zeroQuantity": "A change of zero does nothing. Enter a positive or negative quantity.",
+            "unknownVariant": "One of the chosen variants is not available. Pick it again."
+          }
+        },
+        "detail": {
+          "title": "Adjustment",
+          "loading": "Loading adjustment…",
+          "error": { "title": "Adjustment could not be loaded" },
+          "notFound": {
+            "title": "Adjustment not found",
+            "description": "It may have been removed, or it belongs to another store."
+          },
+          "backToList": "Back to adjustments",
+          "lines": {
+            "title": "Lines",
+            "empty": "This adjustment has no lines.",
+            "variant": "Variant",
+            "before": "Before",
+            "change": "Change",
+            "after": "After"
+          }
+        },
+        "actions": {
+          "create": "New adjustment",
+          "view": "View",
+          "save": "Post adjustment",
+          "cancel": "Cancel"
+        }
+      },
+      "movements": {
+        "title": "Movements",
+        "list": {
+          "title": "Movements",
+          "loading": "Loading movements…",
+          "error": { "title": "Movements could not be loaded" },
+          "empty": {
+            "title": "No movements yet",
+            "description": "Every change to stock is recorded here, whether it came from an order, a return, or an adjustment."
+          },
+          "filteredEmpty": {
+            "title": "No movements match these filters",
+            "description": "Try a different type or location, or clear the filters."
+          }
+        },
+        "columns": {
+          "when": "When",
+          "type": "Type",
+          "variant": "Variant",
+          "location": "Location",
+          "quantity": "Quantity",
+          "reason": "Reason",
+          "reference": "Reference"
+        },
+        "filters": {
+          "type": "Type",
+          "location": "Location",
+          "searchHint": "Searches reasons, and location codes and names."
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "inventory": "المخزون",
+      "inventoryBalances": "أرصدة المخزون",
+      "inventoryLocations": "المواقع",
+      "inventoryAdjustments": "التسويات",
+      "inventoryMovements": "الحركات"
+    },
+    "inventory": {
+      "title": "المخزون",
+      "emptyValue": "—",
+      "locationTypes": {
+        "1": "مستودع",
+        "2": "متجر",
+        "3": "افتراضي"
+      },
+      "adjustmentStatuses": {
+        "1": "قيد الانتظار",
+        "2": "مطبقة"
+      },
+      "movementTypes": {
+        "1": "وارد",
+        "2": "صادر",
+        "3": "تحويل",
+        "4": "تسوية",
+        "5": "مرتجع",
+        "6": "تحويل وارد",
+        "7": "تحويل صادر",
+        "8": "تسوية واردة",
+        "9": "تسوية صادرة"
+      },
+      "balances": {
+        "title": "أرصدة المخزون",
+        "list": {
+          "title": "أرصدة المخزون",
+          "loading": "جارٍ تحميل الأرصدة…",
+          "error": { "title": "تعذّر تحميل أرصدة المخزون" },
+          "empty": {
+            "title": "لا يوجد مخزون مسجّل بعد",
+            "description": "يظهر الرصيد بمجرد توفّر كمية من المتغيّر في أحد المواقع. أنشئ تسوية لتسجيل كمية افتتاحية.",
+            "action": "تسوية المخزون"
+          },
+          "filteredEmpty": {
+            "title": "لا توجد أرصدة مطابقة لعوامل التصفية",
+            "description": "جرّب موقعًا آخر أو امسح عوامل التصفية لعرض الكل."
+          }
+        },
+        "columns": {
+          "variant": "المتغيّر",
+          "location": "الموقع",
+          "onHand": "المتوفر",
+          "reserved": "المحجوز",
+          "available": "المتاح",
+          "threshold": "حد النفاد",
+          "status": "الحالة",
+          "updatedAt": "آخر تحديث"
+        },
+        "filters": {
+          "location": "الموقع",
+          "lowStock": "مستوى المخزون",
+          "lowStockOnly": "الأوشك على النفاد فقط",
+          "allStock": "كل المخزون",
+          "searchHint": "يبحث في أكواد المواقع وأسمائها، لا في أكواد المتغيّرات."
+        },
+        "status": {
+          "low": "منخفض",
+          "healthy": "متوفر"
+        }
+      },
+      "locations": {
+        "title": "المواقع",
+        "list": {
+          "title": "المواقع",
+          "loading": "جارٍ تحميل المواقع…",
+          "error": { "title": "تعذّر تحميل المواقع" },
+          "actionsFor": "إجراءات {{name}}",
+          "empty": {
+            "title": "لا توجد مواقع بعد",
+            "description": "الموقع هو المكان الذي يوضع فيه المخزون: مستودع أو متجر أو مساحة افتراضية."
+          },
+          "filteredEmpty": {
+            "title": "لا توجد مواقع مطابقة لعوامل التصفية",
+            "description": "جرّب نوعًا أو حالة مختلفة، أو امسح عوامل التصفية."
+          }
+        },
+        "columns": {
+          "code": "الكود",
+          "name": "الاسم",
+          "type": "النوع",
+          "branch": "الفرع",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء"
+        },
+        "filters": {
+          "type": "النوع",
+          "status": "الحالة",
+          "searchHint": "يبحث في أكواد المواقع وأسمائها."
+        },
+        "form": {
+          "createTitle": "موقع جديد",
+          "editTitle": "تعديل الموقع",
+          "loading": "جارٍ تحميل الموقع…",
+          "error": { "title": "تعذّر تحميل الموقع" },
+          "created": "تم إنشاء الموقع.",
+          "updated": "تم تحديث الموقع.",
+          "fields": {
+            "code": "الكود",
+            "codeHint": "فريد داخل متجرك فقط، ويمكن للمتاجر الأخرى استخدام الكود نفسه.",
+            "nameEn": "الاسم (بالإنجليزية)",
+            "nameAr": "الاسم (بالعربية)",
+            "type": "النوع",
+            "branch": "الفرع",
+            "isActive": "مفعّل"
+          }
+        },
+        "actions": {
+          "create": "موقع جديد",
+          "edit": "تعديل",
+          "delete": "حذف",
+          "save": "حفظ الموقع",
+          "cancel": "إلغاء"
+        },
+        "delete": {
+          "title": "حذف الموقع",
+          "prompt": "هل تريد حذف {{name}}؟ لن يُنقل المخزون المسجّل في هذا الموقع إلى مكان آخر.",
+          "success": "تم حذف الموقع.",
+          "notFound": "لم يعد هذا الموقع موجودًا."
+        }
+      },
+      "adjustments": {
+        "title": "التسويات",
+        "list": {
+          "title": "التسويات",
+          "loading": "جارٍ تحميل التسويات…",
+          "error": { "title": "تعذّر تحميل التسويات" },
+          "empty": {
+            "title": "لا توجد تسويات بعد",
+            "description": "التسوية هي وسيلة تصحيح المخزون: جرد، أو إعدام، أو كمية افتتاحية."
+          },
+          "filteredEmpty": {
+            "title": "لا توجد تسويات مطابقة لعوامل التصفية",
+            "description": "جرّب حالة أو موقعًا مختلفًا، أو امسح عوامل التصفية."
+          }
+        },
+        "columns": {
+          "reason": "السبب",
+          "location": "الموقع",
+          "lines": "البنود",
+          "net": "صافي التغيير",
+          "status": "الحالة",
+          "createdAt": "تاريخ الإنشاء"
+        },
+        "filters": {
+          "status": "الحالة",
+          "location": "الموقع",
+          "searchHint": "يبحث في الأسباب والملاحظات وأكواد المواقع وأسمائها."
+        },
+        "form": {
+          "title": "تسوية جديدة",
+          "created": "تم تسجيل التسوية.",
+          "fields": {
+            "reason": "السبب",
+            "notes": "ملاحظات",
+            "product": "المنتج",
+            "variant": "المتغيّر",
+            "quantityChange": "التغيير"
+          },
+          "lines": {
+            "title": "البنود",
+            "add": "إضافة بند",
+            "remove": "حذف البند",
+            "hint": "اختر منتجًا لتحديد أحد متغيّراته. القيمة الموجبة تضيف مخزونًا والسالبة تخصم منه.",
+            "loadingVariants": "جارٍ تحميل المتغيّرات…",
+            "noVariants": "لا توجد متغيّرات لهذا المنتج."
+          },
+          "errors": {
+            "zeroQuantity": "التغيير بمقدار صفر لا يفعل شيئًا. أدخل كمية موجبة أو سالبة.",
+            "unknownVariant": "أحد المتغيّرات المختارة غير متاح. اختره من جديد."
+          }
+        },
+        "detail": {
+          "title": "التسوية",
+          "loading": "جارٍ تحميل التسوية…",
+          "error": { "title": "تعذّر تحميل التسوية" },
+          "notFound": {
+            "title": "التسوية غير موجودة",
+            "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
+          },
+          "backToList": "العودة إلى التسويات",
+          "lines": {
+            "title": "البنود",
+            "empty": "لا توجد بنود في هذه التسوية.",
+            "variant": "المتغيّر",
+            "before": "قبل",
+            "change": "التغيير",
+            "after": "بعد"
+          }
+        },
+        "actions": {
+          "create": "تسوية جديدة",
+          "view": "عرض",
+          "save": "تسجيل التسوية",
+          "cancel": "إلغاء"
+        }
+      },
+      "movements": {
+        "title": "الحركات",
+        "list": {
+          "title": "الحركات",
+          "loading": "جارٍ تحميل الحركات…",
+          "error": { "title": "تعذّر تحميل الحركات" },
+          "empty": {
+            "title": "لا توجد حركات بعد",
+            "description": "يُسجَّل هنا كل تغيير على المخزون، سواء جاء من طلب أو مرتجع أو تسوية."
+          },
+          "filteredEmpty": {
+            "title": "لا توجد حركات مطابقة لعوامل التصفية",
+            "description": "جرّب نوعًا أو موقعًا مختلفًا، أو امسح عوامل التصفية."
+          }
+        },
+        "columns": {
+          "when": "التاريخ",
+          "type": "النوع",
+          "variant": "المتغيّر",
+          "location": "الموقع",
+          "quantity": "الكمية",
+          "reason": "السبب",
+          "reference": "المرجع"
+        },
+        "filters": {
+          "type": "النوع",
+          "location": "الموقع",
+          "searchHint": "يبحث في الأسباب وأكواد المواقع وأسمائها."
+        }
+      }
+    }
+  }
+}

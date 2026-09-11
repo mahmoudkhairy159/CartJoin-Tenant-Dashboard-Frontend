@@ -33,8 +33,6 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
-} from '@shared/components/export-button/export-button.component';
-import {
   FilterBarComponent,
   FilterBarQuery,
   FilterBarSort,
@@ -172,8 +170,7 @@ export class BrandListComponent implements OnInit {
   }
 
   create(): void {
-    void this.router.navigate(['/brands/new'], {
-    });
+    void this.router.navigate(['/brands/new']);
   }
 
   detailLink(row: Brand): (string | number)[] {

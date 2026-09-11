@@ -12,7 +12,10 @@ import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
-import { ATTRIBUTE_PERMISSIONS, PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import {
+  ATTRIBUTE_PERMISSIONS,
+  PRODUCT_PERMISSIONS,
+} from '@features/products/products.permissions';
 
 /**
  * Application routes.
@@ -127,6 +130,18 @@ export const routes: Routes = [
         },
       },
       {
+        // No permission on the parent: the four inventory sections have four
+        // separate keys, so each child guards itself and `/inventory` redirects
+        // to the first one the role can open.
+        path: 'inventory',
+        loadChildren: () =>
+          import('@features/inventory/inventory.routes').then((module) => module.inventoryRoutes),
+        data: {
+          title: 'inventory.title',
+          breadcrumb: 'inventory.title',
+        },
+      },
+      {
         path: 'categories',
         canMatch: [permissionGuard],
         loadChildren: () =>
@@ -153,7 +168,8 @@ export const routes: Routes = [
       {
         path: 'taxes',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
+        loadChildren: () =>
+          import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
         data: {
           permission: TAX_PERMISSIONS.show,
           title: 'taxes.title',

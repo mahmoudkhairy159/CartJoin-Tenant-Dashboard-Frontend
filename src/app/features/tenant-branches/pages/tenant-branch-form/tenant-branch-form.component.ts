@@ -273,8 +273,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
         this.toast.success(
           id === null ? 'tenantBranches.form.created' : 'tenantBranches.form.updated',
         );
-        void this.router.navigate(['/tenant-branches'], {
-        });
+        void this.router.navigate(['/tenant-branches']);
       },
       error: (error: ApiError) => {
         if (error.statusCode === 404) {
@@ -304,8 +303,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   backToList(): void {
-    void this.router.navigate(['/tenant-branches'], {
-    });
+    void this.router.navigate(['/tenant-branches']);
   }
 
   /**

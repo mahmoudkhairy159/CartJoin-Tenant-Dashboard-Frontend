@@ -374,7 +374,7 @@
     "returns": "Returns",
     "shipments": "Shipments",
     "shippingProviders": "Shipping providers",
-    "inventoryBalances": "Inventory balances",
+    "inventoryBalances": "Stock levels",
     "operations": "Operations",
     "auditLogs": "Audit logs",
     "reports": "Reports",
@@ -395,7 +395,11 @@
     "workingHours": "Working hours",
     "storeOwners": "Owners",
     "team": "Team",
-    "attributes": "Attributes"
+    "attributes": "Attributes",
+    "inventory": "Inventory",
+    "inventoryLocations": "Locations",
+    "inventoryAdjustments": "Adjustments",
+    "inventoryMovements": "Movements"
   },
   "notifications": {
     "title": "Notifications",
@@ -2195,6 +2199,246 @@
       "prompt": "{{name}} will be removed.",
       "promptWithValues": "{{name}} and its {{count}} values will be removed. Variants defined by those values lose their meaning.",
       "success": "Attribute deleted."
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "emptyValue": "—",
+    "locationTypes": {
+      "1": "Warehouse",
+      "2": "Store",
+      "3": "Virtual"
+    },
+    "adjustmentStatuses": {
+      "1": "Pending",
+      "2": "Applied"
+    },
+    "movementTypes": {
+      "1": "In",
+      "2": "Out",
+      "3": "Transfer",
+      "4": "Adjustment",
+      "5": "Return",
+      "6": "Transfer in",
+      "7": "Transfer out",
+      "8": "Adjustment in",
+      "9": "Adjustment out"
+    },
+    "balances": {
+      "title": "Stock levels",
+      "list": {
+        "title": "Stock levels",
+        "loading": "Loading stock levels…",
+        "error": {
+          "title": "Stock levels could not be loaded"
+        },
+        "empty": {
+          "title": "No stock recorded yet",
+          "description": "A stock level appears once a variant has stock at a location. Post an adjustment to set an opening quantity.",
+          "action": "Adjust stock"
+        },
+        "filteredEmpty": {
+          "title": "No stock matches these filters",
+          "description": "Try a different location, or clear the filters to see everything."
+        }
+      },
+      "columns": {
+        "variant": "Variant",
+        "location": "Location",
+        "onHand": "On hand",
+        "reserved": "Reserved",
+        "available": "Available",
+        "threshold": "Low-stock threshold",
+        "status": "Status",
+        "updatedAt": "Updated"
+      },
+      "filters": {
+        "location": "Location",
+        "lowStock": "Stock level",
+        "lowStockOnly": "Low stock only",
+        "allStock": "All stock",
+        "searchHint": "Searches location codes and names, not variant SKUs."
+      },
+      "status": {
+        "low": "Low",
+        "healthy": "In stock"
+      }
+    },
+    "locations": {
+      "title": "Locations",
+      "list": {
+        "title": "Locations",
+        "loading": "Loading locations…",
+        "error": {
+          "title": "Locations could not be loaded"
+        },
+        "actionsFor": "Actions for {{name}}",
+        "empty": {
+          "title": "No locations yet",
+          "description": "A location is somewhere stock can sit: a warehouse, a shop floor, or a virtual holding area."
+        },
+        "filteredEmpty": {
+          "title": "No locations match these filters",
+          "description": "Try a different type or status, or clear the filters."
+        }
+      },
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "type": "Type",
+        "branch": "Branch",
+        "status": "Status",
+        "createdAt": "Created"
+      },
+      "filters": {
+        "type": "Type",
+        "status": "Status",
+        "searchHint": "Searches location codes and names."
+      },
+      "form": {
+        "createTitle": "New location",
+        "editTitle": "Edit location",
+        "loading": "Loading location…",
+        "error": {
+          "title": "Location could not be loaded"
+        },
+        "created": "Location created.",
+        "updated": "Location updated.",
+        "fields": {
+          "code": "Code",
+          "codeHint": "Unique within your store. Other stores may use the same code.",
+          "nameEn": "Name (English)",
+          "nameAr": "Name (Arabic)",
+          "type": "Type",
+          "branch": "Branch",
+          "isActive": "Active"
+        }
+      },
+      "actions": {
+        "create": "New location",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save location",
+        "cancel": "Cancel"
+      },
+      "delete": {
+        "title": "Delete location",
+        "prompt": "Delete {{name}}? Stock recorded at this location is not moved anywhere else.",
+        "success": "Location deleted.",
+        "notFound": "That location no longer exists."
+      }
+    },
+    "adjustments": {
+      "title": "Adjustments",
+      "list": {
+        "title": "Adjustments",
+        "loading": "Loading adjustments…",
+        "error": {
+          "title": "Adjustments could not be loaded"
+        },
+        "empty": {
+          "title": "No adjustments yet",
+          "description": "An adjustment is how stock is corrected: a stocktake, a write-off, or an opening quantity."
+        },
+        "filteredEmpty": {
+          "title": "No adjustments match these filters",
+          "description": "Try a different status or location, or clear the filters."
+        }
+      },
+      "columns": {
+        "reason": "Reason",
+        "location": "Location",
+        "lines": "Lines",
+        "net": "Net change",
+        "status": "Status",
+        "createdAt": "Created"
+      },
+      "filters": {
+        "status": "Status",
+        "location": "Location",
+        "searchHint": "Searches reasons, notes, and location codes and names."
+      },
+      "form": {
+        "title": "New adjustment",
+        "created": "Adjustment posted.",
+        "fields": {
+          "reason": "Reason",
+          "notes": "Notes",
+          "product": "Product",
+          "variant": "Variant",
+          "quantityChange": "Change"
+        },
+        "lines": {
+          "title": "Lines",
+          "add": "Add line",
+          "remove": "Remove line",
+          "hint": "Pick a product to choose one of its variants. A positive change adds stock, a negative one writes it off.",
+          "loadingVariants": "Loading variants…",
+          "noVariants": "This product has no variants."
+        },
+        "errors": {
+          "zeroQuantity": "A change of zero does nothing. Enter a positive or negative quantity.",
+          "unknownVariant": "One of the chosen variants is not available. Pick it again."
+        }
+      },
+      "detail": {
+        "title": "Adjustment",
+        "loading": "Loading adjustment…",
+        "error": {
+          "title": "Adjustment could not be loaded"
+        },
+        "notFound": {
+          "title": "Adjustment not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "backToList": "Back to adjustments",
+        "lines": {
+          "title": "Lines",
+          "empty": "This adjustment has no lines.",
+          "variant": "Variant",
+          "before": "Before",
+          "change": "Change",
+          "after": "After"
+        }
+      },
+      "actions": {
+        "create": "New adjustment",
+        "view": "View",
+        "save": "Post adjustment",
+        "cancel": "Cancel"
+      }
+    },
+    "movements": {
+      "title": "Movements",
+      "list": {
+        "title": "Movements",
+        "loading": "Loading movements…",
+        "error": {
+          "title": "Movements could not be loaded"
+        },
+        "empty": {
+          "title": "No movements yet",
+          "description": "Every change to stock is recorded here, whether it came from an order, a return, or an adjustment."
+        },
+        "filteredEmpty": {
+          "title": "No movements match these filters",
+          "description": "Try a different type or location, or clear the filters."
+        }
+      },
+      "columns": {
+        "when": "When",
+        "type": "Type",
+        "variant": "Variant",
+        "location": "Location",
+        "quantity": "Quantity",
+        "reason": "Reason",
+        "reference": "Reference"
+      },
+      "filters": {
+        "type": "Type",
+        "location": "Location",
+        "searchHint": "Searches reasons, and location codes and names."
+      }
     }
   }
 }

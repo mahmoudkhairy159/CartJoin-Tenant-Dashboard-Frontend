@@ -1,0 +1,152 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of, tap } from 'rxjs';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { InventoryAdjustment } from '@domain/models/inventory.model';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { INVENTORY_PERMISSIONS } from '../../inventory.permissions';
+import { InventoryApiService } from '../../services/inventory-api.service';
+import { LocationLookupService } from '../../services/location-lookup.service';
+import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../inventory-list-views';
+
+/**
+ * One adjustment and its lines.
+ *
+ * A read-only page with no actions, because the resource has none: no update,
+ * no delete, no re-apply. The value it adds over the list row is the
+ * before/after per line, which is the only place the effect on each variant is
+ * visible.
+ */
+@Component({
+  selector: 'app-inventory-adjustment-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
+  templateUrl: './inventory-adjustment-detail.component.html',
+  styleUrl: './inventory-adjustment-detail.component.scss',
+})
+export class InventoryAdjustmentDetailComponent {
+  private readonly api = inject(InventoryApiService);
+  private readonly lookup = inject(LocationLookupService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
+
+  readonly permissionsMap = INVENTORY_PERMISSIONS.adjustments;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly adjustment = signal<InventoryAdjustment | null>(null);
+  readonly adjustmentId = signal<number | null>(null);
+
+  readonly statusVariant = inventoryAdjustmentStatusVariant;
+
+  readonly dash = translatedComputed(() => this.i18n.instant('inventory.emptyValue'));
+
+  readonly locationLabel = computed(() => {
+    const record = this.adjustment();
+    if (!record) {
+      return this.dash();
+    }
+    return this.lookup.labelMap().get(record.location_id) ?? `#${record.location_id}`;
+  });
+
+  readonly createdAt = computed(() =>
+    formatBackendUtcDateTime(
+      this.adjustment()?.created_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
+  );
+
+  readonly netChange = computed(() => {
+    const record = this.adjustment();
+    return record ? adjustmentNetChange(record) : 0;
+  });
+
+  readonly lines = computed(() => this.adjustment()?.items ?? []);
+
+  constructor() {
+    this.lookup.ensureLoaded();
+
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.adjustmentId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  reload(): void {
+    const id = this.adjustmentId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/inventory/adjustments']);
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .showAdjustment(id)
+      .pipe(
+        tap((record) => {
+          if (!record) {
+            this.status.set('not-found');
+            return;
+          }
+          this.adjustment.set(record);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          // Another store's adjustment answers 404, the same as a missing one.
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}

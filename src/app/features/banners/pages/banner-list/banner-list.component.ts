@@ -171,8 +171,7 @@ export class BannerListComponent implements OnInit {
   }
 
   create(): void {
-    void this.router.navigate(['/banners/new'], {
-    });
+    void this.router.navigate(['/banners/new']);
   }
 
   detailLink(row: Banner): (string | number)[] {

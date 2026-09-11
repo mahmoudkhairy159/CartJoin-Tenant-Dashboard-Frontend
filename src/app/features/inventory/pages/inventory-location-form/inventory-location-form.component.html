@@ -1,0 +1,143 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'inventory.locations.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'inventory.locations.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="inventory-location-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="location-code">
+                {{ 'inventory.locations.form.fields.code' | translate }}
+              </label>
+              <input
+                id="location-code"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="50"
+                formControlName="code"
+                data-testid="location-code"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'inventory.locations.form.fields.codeHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="location-type">
+                {{ 'inventory.locations.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="location-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="location-type"
+              >
+                @for (type of locationTypes; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <!--
+            Locale keys nest under the field here: the request validates
+            `name.en` and `name.ar`, the inverse of every other form on this
+            surface. Two plain inputs rather than the shared translatable
+            control, which emits the other shape.
+          -->
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="location-name-en">
+                {{ 'inventory.locations.form.fields.nameEn' | translate }}
+              </label>
+              <input
+                id="location-name-en"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="name_en"
+                data-testid="location-name-en"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="location-name-ar">
+                {{ 'inventory.locations.form.fields.nameAr' | translate }}
+              </label>
+              <input
+                id="location-name-ar"
+                class="input-control"
+                type="text"
+                dir="rtl"
+                maxlength="255"
+                formControlName="name_ar"
+                data-testid="location-name-ar"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="tenant_branch_id"
+              [label]="'inventory.locations.form.fields.branch' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="branchSource"
+            />
+          </div>
+
+          <div class="col-lg-6 d-flex align-items-center">
+            <mat-checkbox formControlName="is_active" data-testid="location-is-active">
+              {{ 'inventory.locations.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-inventory-location"
+            [disabled]="busy()"
+          >
+            {{ 'inventory.locations.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'inventory.locations.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

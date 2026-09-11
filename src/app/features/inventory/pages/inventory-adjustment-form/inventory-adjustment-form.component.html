@@ -1,0 +1,164 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <h5 class="mb-0">{{ 'inventory.adjustments.form.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="adjustment-form__summary">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <!--
+        No location field: the controller resolves the store's default location
+        itself, so there is nothing here to pick.
+      -->
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+              {{ 'inventory.adjustments.form.fields.reason' | translate }}
+            </label>
+            <input
+              id="adjustment-reason"
+              class="input-control"
+              type="text"
+              dir="auto"
+              maxlength="255"
+              formControlName="reason"
+              data-testid="adjustment-reason"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-notes">
+              {{ 'inventory.adjustments.form.fields.notes' | translate }}
+            </label>
+            <textarea
+              id="adjustment-notes"
+              class="input-control"
+              rows="2"
+              dir="auto"
+              formControlName="notes"
+              data-testid="adjustment-notes"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <section class="adjustment-form__lines">
+        <div class="d-flex align-items-center justify-content-space-between flex-wrap">
+          <h6 class="mb-0">{{ 'inventory.adjustments.form.lines.title' | translate }}</h6>
+          <app-action-button
+            variant="secondary"
+            icon="ri-add-fill"
+            testId="add-adjustment-line"
+            (clicked)="addItem()"
+          >
+            {{ 'inventory.adjustments.form.lines.add' | translate }}
+          </app-action-button>
+        </div>
+
+        <p class="muted-color mt-8">
+          {{ 'inventory.adjustments.form.lines.hint' | translate }}
+        </p>
+
+        <ul class="adjustment-form__rows" formArrayName="items">
+          @for (control of items.controls; track control; let index = $index) {
+            <li [formGroupName]="index" [attr.data-testid]="'adjustment-line-' + index">
+              <div class="row">
+                <!--
+                  Product first: no endpoint lists variants across products, so
+                  the product decides which variants exist to pick from.
+                -->
+                <div class="col-lg-4">
+                  <app-entity-select
+                    formControlName="product_id"
+                    [label]="'inventory.adjustments.form.fields.product' | translate"
+                    [placeholder]="'filters.selectPlaceholder' | translate"
+                    [source]="productSource"
+                  />
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color">
+                      {{ 'inventory.adjustments.form.fields.variant' | translate }}
+                    </label>
+                    <mat-select
+                      class="input-control"
+                      formControlName="variant_id"
+                      [attr.data-testid]="'adjustment-variant-' + index"
+                    >
+                      @for (variant of variantsFor(control); track variant.id) {
+                        <mat-option [value]="variant.id">{{ variantLabel(variant) }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (isLoadingVariants(control)) {
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'inventory.adjustments.form.lines.loadingVariants' | translate }}
+                      </p>
+                    } @else if (
+                      control.controls.product_id.value && variantsFor(control).length === 0
+                    ) {
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'inventory.adjustments.form.lines.noVariants' | translate }}
+                      </p>
+                    }
+                  </div>
+                </div>
+
+                <div class="col-lg-3">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color">
+                      {{ 'inventory.adjustments.form.fields.quantityChange' | translate }}
+                    </label>
+                    <input
+                      class="input-control"
+                      type="number"
+                      step="1"
+                      dir="ltr"
+                      formControlName="quantity_change"
+                      [attr.data-testid]="'adjustment-quantity-' + index"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-lg-1 d-flex align-items-center">
+                  <button
+                    type="button"
+                    class="adjustment-form__remove"
+                    [disabled]="items.length === 1"
+                    [attr.data-testid]="'remove-adjustment-line-' + index"
+                    [attr.aria-label]="'inventory.adjustments.form.lines.remove' | translate"
+                    (click)="removeItem(index)"
+                  >
+                    <i class="ri-close-line" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <div class="d-flex flex-wrap gap-2 mt-25">
+        <app-action-button
+          type="submit"
+          variant="primary"
+          icon="ri-save-line"
+          testId="save-inventory-adjustment"
+          [disabled]="!canSubmit()"
+        >
+          {{ 'inventory.adjustments.actions.save' | translate }}
+        </app-action-button>
+        <button mat-button type="button" (click)="backToList()">
+          {{ 'inventory.adjustments.actions.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -3,11 +3,15 @@ import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
-import { ATTRIBUTE_PERMISSIONS, PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import {
+  ATTRIBUTE_PERMISSIONS,
+  PRODUCT_PERMISSIONS,
+} from '@features/products/products.permissions';
 
 /**
  * The single source of the sidebar, the header's apps launcher, and nav search.
@@ -125,6 +129,39 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-image-line',
         route: '/banners',
         permission: BANNER_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // Its own group rather than four more entries under Catalog: these are four
+    // separate permission keys, and a role may hold any one of them alone.
+    label: 'nav.inventory',
+    icon: 'ri-stack-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.inventoryBalances',
+        icon: 'ri-stack-line',
+        route: '/inventory/balances',
+        permission: INVENTORY_PERMISSIONS.balances.show,
+      },
+      {
+        label: 'nav.inventoryLocations',
+        icon: 'ri-map-pin-line',
+        route: '/inventory/locations',
+        permission: INVENTORY_PERMISSIONS.locations.show,
+      },
+      {
+        label: 'nav.inventoryAdjustments',
+        icon: 'ri-edit-2-line',
+        route: '/inventory/adjustments',
+        permission: INVENTORY_PERMISSIONS.adjustments.show,
+      },
+      {
+        label: 'nav.inventoryMovements',
+        icon: 'ri-arrow-left-right-line',
+        route: '/inventory/movements',
+        permission: INVENTORY_PERMISSIONS.movements.show,
       },
     ],
   },

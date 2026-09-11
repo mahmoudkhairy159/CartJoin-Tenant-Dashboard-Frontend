@@ -1,0 +1,34 @@
+// The toolbar recipe every inventory list shares. Component styles are scoped,
+// so each list forwards this rather than relying on one global rule.
+@mixin inventory-list {
+  .inventory-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .inventory-list__filters {
+    min-width: 0;
+  }
+
+  .inventory-list__body {
+    position: relative;
+  }
+
+  // Codes, ids and quantities are latin even in an RTL layout.
+  .inventory-list__code,
+  .inventory-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .inventory-list__negative {
+    color: var(--dangerColor);
+  }
+
+  .inventory-list__positive {
+    color: var(--successColor);
+  }
+}

@@ -1,0 +1,89 @@
+<app-entity-card
+  [title]="'inventory.balances.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inventory-list__toolbar">
+    <app-filter-bar
+      class="inventory-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'inventory.balances.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'inventory.balances.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'inventory.balances.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as balancePage) {
+    <div
+      class="inventory-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (balancePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="balancePage"
+          [tableLabel]="'inventory.balances.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="on_hand" let-row>
+            <bdi dir="ltr" class="inventory-list__numeric">{{ row.on_hand }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="reserved" let-row>
+            <bdi dir="ltr" class="inventory-list__numeric">{{ row.reserved }}</bdi>
+          </ng-template>
+
+          <!-- Server-derived (`on_hand - reserved`). Shown, never recomputed. -->
+          <ng-template appDataTableCell="available" let-row>
+            <bdi
+              dir="ltr"
+              class="inventory-list__numeric"
+              [class.inventory-list__negative]="row.available < 0"
+            >
+              {{ row.available }}
+            </bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_low_stock" let-row>
+            <app-status-chip
+              [value]="row.is_low_stock ? 'true' : 'false'"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.is_low_stock)"
+            />
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'inventory.balances.list.filteredEmpty.title' | translate"
+          [description]="'inventory.balances.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <!--
+          A balance is created by stock arriving, not by anyone pressing "new"
+          here, so the empty action points at the one thing that does create one.
+        -->
+        <app-empty-state
+          icon="ri-stack-line"
+          [title]="'inventory.balances.list.empty.title' | translate"
+          [description]="'inventory.balances.list.empty.description' | translate"
+          [actionLabel]="'inventory.balances.list.empty.action' | translate"
+          (action)="adjustStock()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

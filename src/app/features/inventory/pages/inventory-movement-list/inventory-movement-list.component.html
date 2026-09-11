@@ -1,0 +1,79 @@
+<app-entity-card
+  [title]="'inventory.movements.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inventory-list__toolbar">
+    <app-filter-bar
+      class="inventory-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'inventory.movements.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'inventory.movements.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'inventory.movements.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as movementPage) {
+    <div
+      class="inventory-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (movementPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="movementPage"
+          [tableLabel]="'inventory.movements.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip [value]="row.type.label" [variant]="movementVariant(row.type.value)" />
+          </ng-template>
+
+          <ng-template appDataTableCell="quantity" let-row>
+            <bdi
+              dir="ltr"
+              class="inventory-list__numeric"
+              [class.inventory-list__negative]="row.quantity < 0"
+              [class.inventory-list__positive]="row.quantity > 0"
+            >
+              {{ row.quantity }}
+            </bdi>
+          </ng-template>
+
+          <!--
+            A PHP class name with an id. Nothing resolves it to a title, so the
+            tail of the namespace is the most honest label available.
+          -->
+          <ng-template appDataTableCell="reference" let-row>
+            <bdi dir="ltr">{{ reference(row) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'inventory.movements.list.filteredEmpty.title' | translate"
+          [description]="'inventory.movements.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-arrow-left-right-line"
+          [title]="'inventory.movements.list.empty.title' | translate"
+          [description]="'inventory.movements.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

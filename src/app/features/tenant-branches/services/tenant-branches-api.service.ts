@@ -1,11 +1,12 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
@@ -13,6 +14,9 @@ import {
   TenantBranchCreatePayload,
   TenantBranchUpdatePayload,
 } from '../models/tenant-branch-payload.model';
+
+/** One page is plenty for a picker; search narrows it server-side. */
+const BRANCH_OPTIONS_PAGE_SIZE = 50;
 
 export interface TenantBranchWriteOptions {
   context?: HttpContext;
@@ -70,10 +74,7 @@ export class TenantBranchesApiService extends CrudApiService<
     payload: TenantBranchUpdateInput,
     options?: TenantBranchWriteOptions,
   ): Observable<TenantBranch | undefined>;
-  override update(
-    id: number,
-    payload: Partial<TenantBranch>,
-  ): Observable<TenantBranch | undefined>;
+  override update(id: number, payload: Partial<TenantBranch>): Observable<TenantBranch | undefined>;
   override update(
     id: number,
     payload: TenantBranchUpdateInput | Partial<TenantBranch>,
@@ -88,6 +89,34 @@ export class TenantBranchesApiService extends CrudApiService<
    */
   override toggleActive(): never {
     throw new Error('Tenant branches have no active state; there is no toggle-is-active route.');
+  }
+
+  /**
+   * Options for a branch picker, built from the list.
+   *
+   * Branches have no `list-dropdown` route on this guard, so this projects the
+   * index the way the brand picker does. Used by the inventory location form,
+   * where a location may point at one of the store's own branches.
+   */
+  optionsSource(
+    query: { search?: string; per_page?: number } = {},
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.list({
+      search: query.search,
+      per_page: query.per_page ?? BRANCH_OPTIONS_PAGE_SIZE,
+    }).pipe(
+      map((page) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((branch) => ({
+                id: branch.id,
+                name: branch.name || `#${branch.id}`,
+              })),
+            }
+          : undefined,
+      ),
+    );
   }
 
   /** No branch export route exists on this guard. */
