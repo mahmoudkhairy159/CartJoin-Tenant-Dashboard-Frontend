@@ -1,0 +1,10 @@
+.tenant-admin-list__toolbar {
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .tenant-admin-list__toolbar {
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+}

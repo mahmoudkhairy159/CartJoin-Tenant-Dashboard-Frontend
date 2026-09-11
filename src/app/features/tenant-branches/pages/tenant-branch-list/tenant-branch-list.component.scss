@@ -1,0 +1,12 @@
+.branches-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.branches-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}

@@ -1,0 +1,331 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'tenantAdmins.detail.loading' | translate"
+  [notFoundTitle]="'tenantAdmins.detail.notFound.title' | translate"
+  [notFoundDescription]="'tenantAdmins.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'tenantAdmins.actions.backToList' | translate"
+  [errorTitle]="'tenantAdmins.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (admin(); as currentAdmin) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentAdmin.name"
+      [subtitle]="currentAdmin.email"
+      [imageUrl]="currentAdmin.image_url"
+      [initials]="initials()"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
+        <app-status-chip
+          [value]="currentAdmin.blocked"
+          [labelMap]="blockedLabels()"
+          [variant]="currentAdmin.blocked === 1 ? 'danger' : 'success'"
+        />
+        @if (currentAdmin.deleted_by_user_at) {
+          <app-status-chip
+            value="self-deleted"
+            [labelMap]="{ 'self-deleted': ('tenantAdmins.status.selfDeleted' | translate) }"
+            variant="danger"
+          />
+        }
+        @if (currentAdmin.is_owner === 1) {
+          <app-status-chip
+            value="owner"
+            [labelMap]="{ owner: ('tenantAdmins.status.owner' | translate) }"
+            variant="neutral"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-tenant-admin-' + currentAdmin.id"
+          [routerLink]="['/tenant-admins', currentAdmin.id, 'edit']"
+         
+        >
+          {{ 'tenantAdmins.actions.edit' | translate }}
+        </app-action-button>
+<!--
+          A self-closed account shows no reinstate action: `restore-account`
+          exists on the platform-admin guard only, so offering it here would be
+          a button with no endpoint behind it.
+        -->
+        @if (currentAdmin.deleted_by_user_at) {
+          <p class="muted-color mb-0" data-testid="tenant-admin-self-closed">
+            {{ 'tenantAdmins.lifecycle.selfClosedNotice' | translate }}
+          </p>
+        } @else if (currentAdmin.is_active === 1) {
+          <app-action-button
+            *appHasPermission="destroyPermission"
+            variant="secondary"
+            icon="ri-user-unfollow-line"
+            [testId]="'deactivate-tenant-admin-' + currentAdmin.id"
+            (clicked)="confirmDeactivate(currentAdmin)"
+          >
+            {{ 'tenantAdmins.actions.deactivate' | translate }}
+          </app-action-button>
+        } @else {
+          <app-action-button
+            *appHasPermission="destroyPermission"
+            variant="secondary"
+            icon="ri-user-add-line"
+            [testId]="'activate-tenant-admin-' + currentAdmin.id"
+            (clicked)="confirmActivate(currentAdmin)"
+          >
+            {{ 'tenantAdmins.actions.activate' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="destroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-tenant-admin-' + currentAdmin.id"
+          (clicked)="confirmDelete(currentAdmin)"
+        >
+          {{ 'tenantAdmins.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (admin(); as currentAdmin) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="row">
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'tenantAdmins.detail.personalInfo' | translate">
+<!-- No owning-store row: every record here belongs to the acting store. -->
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.email' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.phone' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.username' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ value(currentAdmin.username) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.birthDate' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.birth_date
+                          ? (currentAdmin.birth_date | date: 'mediumDate' : 'UTC')
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'tenantAdmins.detail.access' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.role' | translate }}</dt>
+                    <dd>
+                      <!-- `role` is `whenLoaded()`; the detail endpoint loads it, but the type does not promise it. -->
+                      @if (currentAdmin.role; as role) {
+                        <app-entity-link type="tenant-role" [id]="role.id">{{
+                          role.name
+                        }}</app-entity-link>
+                      } @else {
+                        {{ 'tenantAdmins.detail.emptyValue' | translate }}
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.emailVerifiedAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.email_verified_at
+                          ? ('tenantAdmins.status.verified' | translate)
+                          : ('tenantAdmins.status.unverified' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.phoneVerifiedAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.phone_verified_at
+                          ? ('tenantAdmins.status.verified' | translate)
+                          : ('tenantAdmins.status.unverified' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.createdAt' | translate }}</dt>
+                    <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.updatedAt' | translate }}</dt>
+                    <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'tenantAdmins.detail.address' | translate">
+                @if (currentAdmin.address; as address) {
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'tenantAdmins.detail.fields.address' | translate }}</dt>
+                      <dd>{{ address.address }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'tenantAdmins.detail.fields.addressType' | translate }}</dt>
+                      <dd>{{ addressTypeLabel(address.type) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'tenantAdmins.detail.fields.addressPhone' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ value(address.phone) }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'tenantAdmins.detail.fields.postalCode' | translate }}</dt>
+                      <dd>{{ value(address.postal_code) }}</dd>
+                    </div>
+                    <!-- The platform resolves the three geography ids to names, so
+                   this reads "Egypt / Cairo Governorate / Cairo" rather than
+                   "12 / 34 / 77". Levels that are unset, or that point at a
+                   deleted record, are dropped rather than dashed. -->
+                    <div>
+                      <dt>{{ 'tenantAdmins.detail.fields.geography' | translate }}</dt>
+                      <dd data-testid="tenant-admin-geography">
+                        @if (!address.country_name && !address.state_name && !address.city_name) {
+                          {{ 'tenantAdmins.detail.emptyValue' | translate }}
+                        }
+                        @if (address.country_name; as name) {
+                          <bdi dir="auto">{{ name }}</bdi>
+                        }
+                        @if (address.state_name; as name) {
+                          @if (address.country_name) {
+                            /
+                          }
+                          <bdi dir="auto">{{ name }}</bdi>
+                        }
+                        @if (address.city_name; as name) {
+                          @if (address.country_name || address.state_name) {
+                            /
+                          }
+                          <bdi dir="auto">{{ name }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                  </ng-container>
+                }
+                @if (!currentAdmin.address) {
+                  <p class="muted-color">{{ 'tenantAdmins.detail.emptyValue' | translate }}</p>
+                }
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'tenantAdmins.detail.signIn' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.lastLoginAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.last_login_at
+                          ? (currentAdmin.last_login_at | localDateTime)
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.lastFailedLoginAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.last_failed_login_at
+                          ? (currentAdmin.last_failed_login_at | localDateTime)
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.loginAttempts' | translate }}</dt>
+                    <dd>{{ currentAdmin.login_attempts }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.deletedByUser' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentAdmin.deleted_by_user_at
+                          ? ('tenantAdmins.status.selfDeleted' | translate)
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'tenantAdmins.detail.audit' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.createdBy' | translate }}</dt>
+                    <dd>
+                      @if (currentAdmin.created_by; as actor) {
+                        @if (auditEntityType(actor.type); as type) {
+                          <app-entity-link [type]="type" [id]="actor.id"
+                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
+                          >
+                        } @else {
+                          <bdi dir="auto">{{ actor.name }}</bdi>
+                        }
+                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
+                      } @else {
+                        {{ 'tenantAdmins.detail.emptyValue' | translate }}
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantAdmins.detail.fields.updatedBy' | translate }}</dt>
+                    <dd>
+                      @if (currentAdmin.updated_by; as actor) {
+                        @if (auditEntityType(actor.type); as type) {
+                          <app-entity-link [type]="type" [id]="actor.id"
+                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
+                          >
+                        } @else {
+                          <bdi dir="auto">{{ actor.name }}</bdi>
+                        }
+                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
+                      } @else {
+                        {{ 'tenantAdmins.detail.emptyValue' | translate }}
+                      }
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

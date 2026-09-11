@@ -135,7 +135,7 @@ below is added by the phase that builds its routes, so the sidebar never offers 
 
 ---
 
-## Phase 2 — Dashboard, My Store, Team
+## Phase 2 — Dashboard, My Store, Team  ✅ delivered
 
 | Feature | Backend | Clone from | Diffs | Perms |
 |---|---|---|---|---|

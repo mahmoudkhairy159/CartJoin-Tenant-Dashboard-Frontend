@@ -316,15 +316,9 @@
     "appearance": "إعدادات المظهر",
     "brand": "إدارة كارت جوين",
     "dashboard": "لوحة المعلومات",
-    "administration": "الإدارة",
-    "roles": "الأدوار",
-    "admins": "المشرفون",
-    "tenancy": "إدارة المستأجرين",
-    "tenants": "المستأجرون",
     "branches": "الفروع",
-    "tenantAdministration": "إدارة مسؤولي المستأجرين",
-    "tenantRoles": "أدوار المستأجرين",
-    "tenantAdmins": "مسؤولو المستأجرين",
+    "tenantRoles": "الأدوار",
+    "tenantAdmins": "الموظفون",
     "footer": "إدارة كارت جوين",
     "language": "اللغة",
     "search": "بحث",
@@ -340,11 +334,9 @@
     "sections": {
       "main": "الرئيسية"
     },
-    "geo": "الجغرافيا",
     "countries": "الدول",
     "states": "المحافظات",
     "cities": "المدن",
-    "platform": "المنصة",
     "support": "الدعم",
     "faqs": "الأسئلة الشائعة",
     "faqCategories": "تصنيفات الأسئلة الشائعة",
@@ -360,12 +352,7 @@
     "categories": "التصنيفات",
     "brands": "العلامات التجارية",
     "products": "المنتجات",
-    "vendors": "البائعون",
     "tenantVendors": "بائعو المستأجرين",
-    "vendorRoles": "أدوار البائعين",
-    "vendorAdmins": "مسؤولو البائعين",
-    "platformSettings": "إعدادات المنصة",
-    "featureFlags": "مفاتيح الميزات",
     "banners": "البنرات",
     "flashSales": "العروض الخاطفة",
     "coupons": "الكوبونات",
@@ -373,17 +360,11 @@
     "finance": "المالية",
     "commissions": "العمولات",
     "commissionAdjustments": "تسويات العمولات",
-    "commissionReports": "تقارير العمولات",
     "settlements": "التسويات",
     "payouts": "المدفوعات للبائعين",
     "walletOverview": "التزامات المحفظة",
-    "walletReconciliation": "تسوية المحفظة",
     "giftCardOverview": "التزامات بطاقات الهدايا",
-    "giftCardReconciliation": "تسوية بطاقات الهدايا",
-    "giftCardSecurity": "أمن بطاقات الهدايا",
     "loyaltyOverview": "التزامات الولاء",
-    "loyaltyReconciliation": "تسوية الولاء",
-    "loyaltyRiskAlerts": "تنبيهات مخاطر الولاء",
     "priceLists": "قوائم الأسعار",
     "userGroups": "مجموعات المستخدمين",
     "orders": "الطلبات",
@@ -394,16 +375,13 @@
     "shipments": "الشحنات",
     "shippingProviders": "مزودو الشحن",
     "inventoryBalances": "أرصدة المخزون",
-    "invoiceSequences": "ترقيم الفواتير",
     "operations": "العمليات",
     "auditLogs": "سجلات التدقيق",
     "reports": "التقارير",
-    "jobCenter": "مركز المهام",
     "webhooks": "الويب هوك",
     "webhookDeliveries": "عمليات تسليم الويب هوك",
     "searchQueryLog": "سجل عمليات البحث",
     "supportTickets": "تذاكر الدعم",
-    "cmsModeration": "مراجعة المحتوى",
     "cmsPages": "صفحات المحتوى",
     "navigationMenus": "قوائم التنقل",
     "contentBlocks": "كتل المحتوى",
@@ -411,7 +389,12 @@
     "seo": "تحسين محركات البحث",
     "seoRedirects": "إعادة التوجيه",
     "seoMeta": "تجاوزات الوصف",
-    "storefrontSettings": "إعدادات المتجر"
+    "storefrontSettings": "إعدادات المتجر",
+    "myStore": "متجري",
+    "storeProfile": "ملف المتجر",
+    "workingHours": "ساعات العمل",
+    "storeOwners": "الملاك",
+    "team": "الفريق"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -631,45 +614,7 @@
   },
   "page": {
     "dashboard": {
-      "placeholder": "المصادقة والهيكل جاهزان لوحدات الميزات.",
       "title": "لوحة المعلومات",
-      "widgets": {
-        "title": "مؤشرات المنصة",
-        "description": "عدادات مباشرة من عناصر لوحة المعلومات الإدارية. تُخزَّن القيم مؤقتًا على الخادم لمدة خمس دقائق.",
-        "refresh": "تحديث",
-        "emptyValue": "—",
-        "generatedAt": "تم الإنشاء {{timestamp}}",
-        "unavailable": "هذا العنصر غير متاح حاليًا.",
-        "period": {
-          "label": "فترة التقرير",
-          "today": "اليوم",
-          "7d": "٧ أيام",
-          "30d": "٣٠ يومًا"
-        },
-        "error": {
-          "title": "تعذر تحميل هذا العنصر"
-        },
-        "cards": {
-          "overview": "نظرة عامة على المنصة",
-          "payment_health": "سلامة المدفوعات",
-          "vendor_approvals": "موافقات البائعين",
-          "support": "الدعم"
-        },
-        "metrics": {
-          "revenue": "الإيرادات",
-          "orders": "الطلبات",
-          "tenants": "المستأجرون",
-          "vendors": "البائعون",
-          "failed_payments": "المدفوعات الفاشلة",
-          "pending_vendor_approvals": "موافقات البائعين المعلقة",
-          "open_support_tickets": "تذاكر الدعم المفتوحة"
-        },
-        "links": {
-          "payments": "مراجعة المدفوعات الفاشلة",
-          "tenantVendors": "مراجعة البائعين المعلقين",
-          "supportTickets": "فتح قائمة الدعم"
-        }
-      },
       "header": {
         "greeting": "أهلاً بك، {{name}}",
         "generatedAt": "تم إنشاء الأرقام {{timestamp}} · مخزّنة مؤقتاً لخمس دقائق"
@@ -677,62 +622,42 @@
       "jump": {
         "title": "انتقال سريع"
       },
-      "kpis": {
-        "paidRevenue": "الإيرادات المدفوعة",
-        "ordersPlaced": "الطلبات المُنشأة",
-        "newCustomers": "عملاء جدد",
-        "totalCustomers": "{{count}} عميلاً إجمالاً"
-      },
-      "links": {
-        "orders": "فتح سجل الطلبات",
-        "users": "فتح العملاء"
-      },
-      "charts": {
-        "trendTitle": "الطلبات والإيرادات",
-        "trendSubtitle": "الطلبات المُنشأة والإيرادات المدفوعة لكل فترة ضمن المدة المحددة",
-        "statusTitle": "الطلبات حسب الحالة",
-        "paymentsTitle": "المدفوعات حسب الحالة",
-        "orders": "الطلبات",
-        "revenue": "الإيرادات",
-        "payments": "المدفوعات",
-        "empty": "لم يُسجّل شيء في هذه المدة بعد."
-      },
-      "recentOrders": {
-        "title": "أحدث الطلبات",
-        "subtitle": "أحدث ثمانية طلبات عبر كل المستأجرين",
-        "viewAll": "عرض كل الطلبات",
-        "empty": "لم تُنشأ أي طلبات بعد.",
-        "columns": {
-          "order": "الطلب",
-          "tenant": "المستأجر",
-          "customer": "العميل",
-          "status": "الحالة",
-          "payment": "الدفع",
-          "total": "الإجمالي",
-          "placed": "تاريخ الإنشاء"
-        }
-      },
       "attention": {
         "title": "يحتاج إلى متابعة",
-        "subtitle": "قوائم تنتظر فريق المنصة",
+        "subtitle": "قوائم تنتظر فريقك الآن",
         "productsUnderReview": "منتجات قيد المراجعة",
-        "pendingReviews": "مراجعات بانتظار الإشراف"
+        "pendingReviews": "مراجعات بانتظار الإشراف",
+        "empty": {
+          "title": "لا شيء ينتظر",
+          "description": "لا طلبات مفتوحة، ولا مخزون منخفض، ولا تذاكر مفتوحة."
+        }
       },
-      "top": {
-        "tenantsTitle": "أفضل المستأجرين",
-        "vendorsTitle": "أفضل البائعين",
-        "byPaidRevenue": "حسب الإيرادات المدفوعة في المدة",
-        "byPaidOrders": "حسب قيمة الطلبات المدفوعة في المدة",
-        "orders": "{{count}} طلب",
-        "empty": "لا يوجد نشاط مدفوع في هذه المدة."
-      },
-      "marketplace": {
-        "title": "السوق",
-        "activeTenants": "المستأجرون النشطون",
-        "activeVendors": "البائعون النشطون",
-        "approvedLinks": "روابط بائعين معتمدة",
-        "activeProducts": "المنتجات النشطة / الكل",
-        "categoriesBrands": "الفئات / العلامات"
+      "widgets": {
+        "refresh": "تحديث",
+        "emptyValue": "—",
+        "unavailable": "هذا العنصر غير متاح حاليًا.",
+        "currentState": "الآن",
+        "period": {
+          "label": "فترة التقرير",
+          "today": "اليوم",
+          "7d": "٧ أيام",
+          "30d": "٣٠ يومًا"
+        },
+        "error": {
+          "title": "تعذر التحميل"
+        },
+        "metrics": {
+          "revenue": "الإيرادات المدفوعة",
+          "orders": "الطلبات المُنشأة",
+          "tenants": "المستأجرون",
+          "vendors": "البائعون",
+          "failed_payments": "المدفوعات الفاشلة",
+          "pending_vendor_approvals": "موافقات البائعين المعلقة",
+          "open_support_tickets": "تذاكر الدعم المفتوحة",
+          "open_orders": "الطلبات المفتوحة",
+          "low_stock": "مخزون منخفض",
+          "products": "المنتجات"
+        }
       }
     }
   },
@@ -956,5 +881,518 @@
     "rangeOverlap": "لا يمكن تداخل الفترات الزمنية في اليوم نفسه.",
     "applyToOtherDays": "تطبيق هذه الساعات على بقية أيام العمل",
     "removeSlotFor": "إزالة الفترة {{index}} ليوم {{day}}"
+  },
+  "tenantRoles": {
+    "title": "أدوار المستأجرين",
+    "actions": {
+      "backToList": "العودة إلى أدوار المستأجرين",
+      "cancel": "إلغاء",
+      "create": "إنشاء دور",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ الدور",
+      "update": "تحديث الدور",
+      "view": "عرض"
+    },
+    "delete": {
+      "title": "حذف دور المستأجر؟",
+      "prompt": "حذف {{name}}؟ يحمل هذا الدور حالياً {{count}} مسؤولين. لا يمكن التراجع عن ذلك.",
+      "promptWithoutCount": "حذف {{name}}؟ لا يمكن التراجع عن ذلك.",
+      "success": "تم حذف دور المستأجر."
+    },
+    "filters": {},
+    "list": {
+      "title": "أدوار المستأجرين",
+      "subtitle": "إدارة الأدوار المتاحة لمسؤولي المستأجر.",
+      "actions": "إجراءات الدور",
+      "actionsFor": "إجراءات {{name}}",
+      "columns": {
+        "id": "المعرّف",
+        "name": "الدور",
+        "description": "الوصف",
+        "permissionType": "منح الصلاحيات",
+        "adminsCount": "المسؤولون",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "noDescription": "لا يوجد وصف",
+      "sort": {
+        "field": "الترتيب حسب",
+        "direction": "الاتجاه",
+        "none": "الترتيب الافتراضي",
+        "id": "المعرّف",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "آخر تحديث",
+        "asc": "الأقدم أولاً",
+        "desc": "الأحدث أولاً"
+      },
+      "loading": "جارٍ تحميل أدوار المستأجرين…",
+      "empty": {
+        "title": "لا توجد أدوار بعد",
+        "description": "أنشئ الدور الأول لهذا المستأجر."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد أدوار مطابقة",
+        "description": "لا يوجد دور يطابق الفلاتر الحالية.",
+        "action": "مسح الفلاتر"
+      },
+      "error": {
+        "title": "تعذّر تحميل أدوار المستأجرين"
+      }
+    },
+    "detail": {
+      "title": "تفاصيل دور المستأجر",
+      "loading": "جارٍ تحميل دور المستأجر…",
+      "emptyValue": "غير مسجّل",
+      "error": {
+        "title": "تعذّر تحميل دور المستأجر"
+      },
+      "notFound": {
+        "title": "دور المستأجر غير موجود",
+        "description": "هذا الدور لم يعد موجوداً أو العنوان غير صحيح."
+      },
+      "fields": {
+        "name": "الاسم",
+        "description": "الوصف",
+        "permissionType": "منح الصلاحيات",
+        "adminsCount": "المسؤولون",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "permissions": {
+        "title": "الصلاحيات الممنوحة",
+        "all": "جميع صلاحيات المستأجر ممنوحة.",
+        "empty": "لا توجد صلاحيات ممنوحة.",
+        "catalogueFailed": "تعذّر تحميل دليل الصلاحيات."
+      }
+    },
+    "form": {
+      "createTitle": "إنشاء دور مستأجر",
+      "editTitle": "تعديل دور مستأجر",
+      "subtitle": "عرّف الدور باللغتين واختر صلاحيات المستأجر.",
+      "loading": "جارٍ تحميل نموذج دور المستأجر…",
+      "submitting": "جارٍ الحفظ…",
+      "created": "تم إنشاء دور المستأجر.",
+      "updated": "تم تحديث دور المستأجر.",
+      "error": {
+        "title": "تعذّر تحميل نموذج دور المستأجر"
+      },
+      "fields": {
+        "name": "الاسم",
+        "description": "الوصف",
+        "permissionType": "منح الصلاحيات"
+      },
+      "locales": {
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "permissionType": {
+        "all": "منح الكل",
+        "custom": "اختيار الصلاحيات"
+      },
+      "permissions": {
+        "title": "صلاحيات المستأجر",
+        "description": "اختر صلاحية واحدة على الأقل للمنح المخصص.",
+        "selectAll": "تحديد الكل",
+        "unknownGroup": "صلاحيات أخرى",
+        "allGrantNote": "يحصل الدور على دليل صلاحيات المستأجر كاملاً."
+      }
+    },
+    "states": {
+      "permissionDenied": "ليست لديك صلاحية لهذا الإجراء."
+    }
+  },
+  "tenantAdmins": {
+    "title": "مسؤولو المستأجرين",
+    "actions": {
+      "backToList": "العودة إلى مسؤولي المستأجرين",
+      "activate": "تنشيط",
+      "cancel": "إلغاء",
+      "create": "إنشاء مسؤول",
+      "delete": "حذف",
+      "deactivate": "إلغاء التنشيط",
+      "edit": "تعديل",
+      "save": "حفظ المسؤول",
+      "update": "تحديث المسؤول",
+      "view": "عرض"
+    },
+    "delete": {
+      "title": "حذف مسؤول المستأجر؟",
+      "prompt": "حذف {{name}}؟ لا يمكن التراجع عن ذلك.",
+      "success": "تم حذف مسؤول المستأجر."
+    },
+    "filters": {
+      "role": "الدور",
+      "active": "حالة التنشيط",
+      "blocked": "حالة الحظر",
+      "selfDeleted": "حالة الحذف الذاتي"
+    },
+    "list": {
+      "title": "مسؤولو المستأجرين",
+      "subtitle": "استعرض وأدر موظفي المستأجرين عبر المنصة.",
+      "actions": "إجراءات المسؤول",
+      "actionsFor": "إجراءات {{name}}",
+      "columns": {
+        "id": "المعرّف",
+        "identity": "المسؤول",
+        "email": "البريد الإلكتروني",
+        "role": "الدور",
+        "active": "نشط",
+        "blocked": "محظور",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "loading": "جارٍ تحميل مسؤولي المستأجرين…",
+      "sort": {
+        "field": "الترتيب حسب",
+        "direction": "الاتجاه",
+        "none": "الترتيب الافتراضي",
+        "id": "المعرّف",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "آخر تحديث",
+        "asc": "الأقدم أولاً",
+        "desc": "الأحدث أولاً"
+      },
+      "empty": {
+        "title": "لا يوجد مسؤولو مستأجرين بعد",
+        "description": "أنشئ المسؤول الأول لمنح المستأجر حق الوصول."
+      },
+      "filteredEmpty": {
+        "title": "لا يوجد مسؤولون مطابقون",
+        "description": "لا يوجد مسؤول يطابق الفلاتر الحالية.",
+        "action": "مسح الفلاتر"
+      },
+      "error": {
+        "title": "تعذّر تحميل مسؤولي المستأجرين"
+      },
+      "noRole": "بدون دور"
+    },
+    "detail": {
+      "title": "تفاصيل مسؤول المستأجر",
+      "loading": "جارٍ تحميل مسؤول المستأجر…",
+      "emptyValue": "غير مسجّل",
+      "personalInfo": "المعلومات الشخصية",
+      "access": "الوصول",
+      "address": "العنوان",
+      "audit": "التدقيق",
+      "signIn": "سجل تسجيل الدخول",
+      "error": {
+        "title": "تعذّر تحميل مسؤول المستأجر"
+      },
+      "notFound": {
+        "title": "مسؤول المستأجر غير موجود",
+        "description": "هذا المسؤول لم يعد موجوداً أو العنوان غير صحيح."
+      },
+      "fields": {
+        "tenant": "المستأجر",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "username": "اسم المستخدم",
+        "birthDate": "تاريخ الميلاد",
+        "role": "الدور",
+        "active": "نشط",
+        "blocked": "محظور",
+        "emailVerifiedAt": "توثيق البريد الإلكتروني",
+        "phoneVerifiedAt": "توثيق الهاتف",
+        "deletedByUser": "محذوف ذاتياً",
+        "lastLoginAt": "آخر تسجيل دخول",
+        "lastLoginIp": "عنوان IP لآخر دخول",
+        "lastFailedLoginAt": "آخر محاولة دخول فاشلة",
+        "loginAttempts": "محاولات الدخول الفاشلة",
+        "createdAt": "تاريخ الإنشاء",
+        "createdBy": "أنشئ بواسطة",
+        "updatedAt": "تاريخ التحديث",
+        "updatedBy": "حُدّث بواسطة",
+        "address": "عنوان الشارع",
+        "addressType": "نوع العنوان",
+        "addressPhone": "هاتف العنوان",
+        "postalCode": "الرمز البريدي",
+        "geography": "الجغرافيا"
+      }
+    },
+    "form": {
+      "createTitle": "إنشاء مسؤول مستأجر",
+      "editTitle": "تعديل مسؤول مستأجر",
+      "subtitle": "عيّن المسؤول لمستأجر وأحد أدوار ذلك المستأجر.",
+      "loading": "جارٍ تحميل نموذج مسؤول المستأجر…",
+      "submitting": "جارٍ الحفظ…",
+      "created": "تم إنشاء مسؤول المستأجر.",
+      "updated": "تم تحديث مسؤول المستأجر.",
+      "error": {
+        "title": "تعذّر تحميل نموذج مسؤول المستأجر"
+      },
+      "fields": {
+        "role": "الدور",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "username": "اسم المستخدم",
+        "birthDate": "تاريخ الميلاد",
+        "password": "كلمة المرور",
+        "newPassword": "كلمة المرور الجديدة",
+        "passwordConfirmation": "تأكيد كلمة المرور",
+        "avatar": "الصورة الشخصية",
+        "active": "نشط",
+        "blocked": "محظور",
+        "address": "عنوان الشارع",
+        "addressType": "نوع العنوان",
+        "addressPhone": "هاتف العنوان",
+        "postalCode": "الرمز البريدي"
+      },
+      "roleNeedsTenant": "اختر مستأجراً قبل اختيار الدور.",
+      "rolesLoading": "جارٍ تحميل أدوار المستأجر…",
+      "noRoles": "لا توجد أدوار لهذا المستأجر. أنشئ دوراً أولاً.",
+      "createRoleFirst": "إنشاء دور مستأجر",
+      "roleUnavailable": "تعذر تحميل الأدوار. يلزم إذن عرض أدوار المستأجر لاختيار دور.",
+      "passwordOptional": "اتركها فارغة للإبقاء على كلمة المرور الحالية.",
+      "avatarHint": "JPG أو PNG أو SVG، حتى 15 ميغابايت",
+      "avatarInvalidType": "اختر صورة JPG أو PNG أو SVG.",
+      "avatarTooLarge": "يجب ألا تتجاوز الصورة 15000 كيلوبايت.",
+      "addressTypes": {
+        "home": "المنزل",
+        "work": "العمل",
+        "office": "المكتب",
+        "other": "أخرى"
+      }
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "blocked": "محظور",
+      "notBlocked": "غير محظور",
+      "verified": "موثّق",
+      "unverified": "غير موثّق",
+      "owner": "مالك المستأجر",
+      "selfDeleted": "محذوف ذاتياً"
+    },
+    "lifecycle": {
+      "activateTitle": "تنشيط المسؤول؟",
+      "activatePrompt": "تنشيط {{name}}؟ سيتمكن من تسجيل الدخول مرة أخرى.",
+      "activateSuccess": "تم تنشيط مسؤول المستأجر.",
+      "deactivateTitle": "إلغاء تنشيط المسؤول؟",
+      "deactivatePrompt": "إلغاء تنشيط {{name}}؟ لن يتمكن من تسجيل الدخول.",
+      "deactivateSuccess": "تم إلغاء تنشيط مسؤول المستأجر.",
+      "selfClosedNotice": "أغلق هذا الشخص حسابه بنفسه. المنصة وحدها تستطيع إعادته."
+    },
+    "tab": {
+      "title": "المسؤولون",
+      "loading": "جارٍ تحميل مسؤولي المستأجر…",
+      "emptyTitle": "لا يوجد مسؤولون بعد",
+      "emptyDescription": "أضف المسؤول الأول لهذا المستأجر.",
+      "add": "إضافة مسؤول",
+      "error": "تعذّر تحميل مسؤولي المستأجر"
+    },
+    "states": {
+      "permissionDenied": "ليست لديك صلاحية لهذا الإجراء."
+    }
+  },
+  "tenantBranches": {
+    "title": "الفروع",
+    "actions": {
+      "backToList": "العودة إلى الفروع",
+      "cancel": "إلغاء",
+      "create": "إنشاء فرع",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ الفرع",
+      "update": "تحديث الفرع",
+      "view": "عرض"
+    },
+    "delete": {
+      "prompt": "حذف {{name}}؟ لا يمكن التراجع عن ذلك.",
+      "success": "تم حذف الفرع.",
+      "title": "حذف الفرع؟"
+    },
+    "detail": {
+      "address": "العنوان",
+      "audit": "التدقيق",
+      "coordinates": "الإحداثيات",
+      "emptyValue": "غير مسجّل",
+      "error": {
+        "title": "تعذّر تحميل الفرع"
+      },
+      "fields": {
+        "address": "عنوان الشارع",
+        "createdBy": "أنشئ بواسطة",
+        "latitude": "خط العرض",
+        "longitude": "خط الطول",
+        "owningTenant": "المستأجر المالك",
+        "slug": "المعرّف النصي",
+        "updatedBy": "حُدّث بواسطة",
+        "addressType": "نوع العنوان",
+        "addressPhone": "هاتف العنوان",
+        "postalCode": "الرمز البريدي",
+        "geography": "الجغرافيا"
+      },
+      "loading": "جارٍ تحميل الفرع…",
+      "names": "الأسماء حسب اللغة",
+      "notFound": {
+        "description": "هذا الفرع لم يعد موجوداً أو العنوان غير صحيح.",
+        "title": "الفرع غير موجود"
+      },
+      "owningTenant": "المستأجر المالك",
+      "title": "تفاصيل الفرع",
+      "noAddress": "لا يوجد عنوان مسجَّل لهذا الفرع."
+    },
+    "filters": {
+      "searchHint": "البحث يطابق أيضاً الهاتف والبريد والعنوان حتى وإن لم تظهر أعمدة الهاتف والبريد."
+    },
+    "form": {
+      "created": "تم إنشاء الفرع.",
+      "createTitle": "إنشاء فرع",
+      "editTitle": "تعديل فرع",
+      "error": {
+        "title": "تعذّر تحميل نموذج الفرع"
+      },
+      "fields": {
+        "address": "عنوان الشارع",
+        "email": "البريد الإلكتروني",
+        "latitude": "خط العرض",
+        "longitude": "خط الطول",
+        "name": "الاسم",
+        "phone": "الهاتف",
+        "addressType": "نوع العنوان",
+        "addressPhone": "هاتف العنوان",
+        "postalCode": "الرمز البريدي",
+        "location": "الموقع"
+      },
+      "addressTypes": {
+        "store": "متجر",
+        "warehouse": "مستودع",
+        "office": "مكتب",
+        "other": "أخرى"
+      },
+      "hints": {
+        "writeOnly": "لا تُعرض بعد الحفظ — المنصة لا تُعيدها. اتركه فارغاً للإبقاء على القيمة المحفوظة."
+      },
+      "loading": "جارٍ تحميل نموذج الفرع…",
+      "locales": {
+        "ar": "العربية",
+        "en": "الإنجليزية"
+      },
+      "placeholders": {
+        "email": "أدخل البريد الإلكتروني",
+        "phone": "أدخل الهاتف مع رمز الدولة (+…)"
+      },
+      "submitting": "جارٍ الحفظ…",
+      "updated": "تم تحديث الفرع."
+    },
+    "list": {
+      "actions": "إجراءات الفرع",
+      "actionsFor": "إجراءات {{name}}",
+      "columns": {
+        "address": "العنوان",
+        "identity": "الفرع"
+      },
+      "empty": {
+        "description": "أنشئ الفرع الأول لبدء تحديد مواقع المتاجر.",
+        "title": "لا توجد فروع بعد"
+      },
+      "error": {
+        "title": "تعذّر تحميل الفروع"
+      },
+      "filteredEmpty": {
+        "action": "مسح الفلاتر",
+        "description": "لا يوجد فرع يطابق الفلاتر الحالية.",
+        "title": "لا توجد فروع مطابقة"
+      },
+      "loading": "جارٍ تحميل الفروع…",
+      "title": "الفروع"
+    },
+    "states": {
+      "permissionDenied": "ليست لديك صلاحية لهذا الإجراء."
+    }
+  },
+  "myStore": {
+    "title": "متجري",
+    "detail": {
+      "title": "تفاصيل المتجر",
+      "manage": "الإدارة",
+      "loading": "جارٍ تحميل متجرك…",
+      "emptyValue": "—",
+      "error": {
+        "title": "تعذر تحميل متجرك"
+      },
+      "fields": {
+        "code": "رمز المتجر",
+        "slug": "المعرّف",
+        "customers": "العملاء"
+      }
+    },
+    "form": {
+      "title": "ملف المتجر",
+      "updated": "تم تحديث ملف المتجر.",
+      "logoHint": "PNG أو JPG أو SVG أو WebP، حتى ٥ ميغابايت.",
+      "locales": {
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "fields": {
+        "name": "اسم المتجر",
+        "email": "البريد للتواصل",
+        "phone": "الهاتف للتواصل",
+        "logo": "شعار المتجر"
+      },
+      "actions": {
+        "save": "حفظ التغييرات"
+      }
+    },
+    "workingHours": {
+      "title": "ساعات العمل",
+      "saved": "تم تحديث ساعات العمل.",
+      "replaceNotice": "الحفظ يستبدل الأسبوع بالكامل. كل يوم تراه هنا يُرسل معًا.",
+      "notConfigured": {
+        "title": "لم تُحدَّد ساعات بعد",
+        "description": "حدّد أيام وأوقات فتح متجرك."
+      },
+      "confirmSave": {
+        "title": "استبدال ساعات العمل؟",
+        "body": "سيُستبدل الأسبوع بالكامل بما هو معروض."
+      },
+      "actions": {
+        "save": "حفظ ساعات العمل",
+        "cancel": "إلغاء"
+      }
+    },
+    "owners": {
+      "title": "الملاك",
+      "saved": "تم تحديث الملاك.",
+      "selectedLabel": "الملاك الحاليون",
+      "placeholder": "ابحث عن موظف بالاسم أو البريد",
+      "removeOwner": "إزالة {{name}}",
+      "lastOwnerRequired": "يجب أن يبقى للمتجر مالك واحد على الأقل.",
+      "cannotViewStaff": "لا يمكنك عرض قائمة الموظفين، لذا لا يمكن تغيير الملاك هنا.",
+      "noStaff": "لا يوجد موظفون للاختيار منهم بعد.",
+      "noneAssigned": {
+        "title": "لا يوجد ملاك",
+        "description": "اختر موظفًا واحدًا على الأقل ليملك هذا المتجر."
+      },
+      "confirmSave": {
+        "title": "استبدال الملاك؟",
+        "body": "سيصبح للمتجر {{count}} مالك بعد هذا التغيير."
+      },
+      "actions": {
+        "save": "حفظ الملاك",
+        "cancel": "إلغاء"
+      },
+      "replaceNotice": "الحفظ يستبدل قائمة الملاك بالكامل. كل من لا يظهر أدناه يفقد الملكية."
+    },
+    "suspension": {
+      "title": "هذا المتجر موقوف",
+      "description": "لا يستطيع العملاء الشراء من واجهة متجرك حتى تُعاد تفعيله."
+    }
+  },
+  "geo": {
+    "cascade": {
+      "chooseCountryFirst": "اختر الدولة أولاً.",
+      "chooseStateFirst": "اختر المنطقة أولاً.",
+      "city": "المدينة",
+      "cityPlaceholder": "ابحث عن مدينة",
+      "country": "الدولة",
+      "countryPlaceholder": "ابحث عن دولة",
+      "state": "المنطقة",
+      "statePlaceholder": "ابحث عن منطقة"
+    }
   }
 }

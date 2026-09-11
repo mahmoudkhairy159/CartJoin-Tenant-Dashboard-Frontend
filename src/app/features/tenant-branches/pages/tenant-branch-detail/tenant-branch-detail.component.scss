@@ -1,0 +1,37 @@
+.branch-detail__map {
+  display: block;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* The four detail cards have very unequal heights — the address card carries a
+   map, the tenant card is three lines. In a Bootstrap row that forces every
+   card to the row's height, so the fourth card wraps and leaves a tall dead
+   gap beneath the short ones.
+
+   CSS multi-column packs each card directly under the previous one in its
+   column instead, which is what "masonry" means here. `break-inside: avoid`
+   keeps a card whole; the column count steps down at the same widths the Tagus
+   grid does (col-xxl-4 / col-md-6 / stacked). */
+.branch-detail__grid {
+  /* Two columns, not three: there are only four cards and one of them (the
+     address, with its map) is far taller than the rest, so a third column
+     balances out empty. */
+  column-count: 2;
+  column-gap: 25px;
+}
+
+.branch-detail__grid-item {
+  display: inline-block;
+  width: 100%;
+  break-inside: avoid;
+  /* Safari still honours the legacy property. */
+  -webkit-column-break-inside: avoid;
+}
+
+@media (max-width: 767px) {
+  .branch-detail__grid {
+    column-count: 1;
+  }
+}

@@ -9,11 +9,24 @@ export interface TenantTranslation {
 }
 
 /**
- * One row of `GET /tenants`. `indexSelected()` selects `email`, `phone` and
- * `updated_at` since the 2026-09-10 backend pass (OPEN-13 closed), so the
- * list can carry a contact column; `email` stays nullable per the schema.
+ * The acting tenant — this operator's own store.
+ *
+ * There is **no tenant list and no tenant id in any path** on this surface.
+ * `Modules/Tenant/routes/tenant-api.php` exposes a singleton at `/me`, and
+ * `TenantController` resolves the id from the guard context, never from the
+ * request. The platform-admin dashboard's browse-and-pick screens have no
+ * counterpart here, by design: the audit that produced this surface deleted the
+ * "browse other tenants" routes outright because they let any tenant admin read
+ * another tenant's data.
+ *
+ * `GET /me` eager-loads `owners`, `workingDays` and `dayOff`, and counts
+ * `users` (`TenantController::showWith()` / `showWithCount()`). Note it loads
+ * **`workingDays` and `dayOff`, not `workingHours`** — the admin surface loads
+ * the latter, so a component ported from there would read a key that is never
+ * present. `translations` is not behind a `whenLoaded()`; it arrives
+ * unconditionally and is what lets the edit form pre-fill both locale names.
  */
-export interface TenantListItem {
+export interface Tenant {
   id: number;
   code: string | null;
   type: TenantTypeEnum;
@@ -25,21 +38,48 @@ export interface TenantListItem {
   phone: string;
   created_at: string;
   updated_at: string;
-  users_count: number;
+  users_count?: number;
+  translations: TenantTranslation[];
+  /** The open days, each with its slots. */
+  working_days?: WorkingHour[];
+  /** The closed days. Together with `working_days` this is the whole week. */
+  day_off?: WorkingHour[];
+  owners?: TenantOwner[];
+  /** Loaded by no tenant-surface endpoint; present for completeness only. */
+  working_hours?: WorkingHour[];
 }
 
 /**
- * `GET /tenants/{id}` eager-loads `workingHours.slots` and `owners`, so those
- * two `whenLoaded()` branches arrive on show. They remain optional here because
- * list payloads use the same base type without either relation. The remaining
- * branches (`working_days`, `day_off`, `tenant_admins`, `created_by`, and
- * `updated_by`) are still not loaded by the platform-admin controller.
+ * `GET /me/suspension-state`.
  *
- * `translations` is NOT behind a `whenLoaded()` — it arrives unconditionally
- * (R-002) and is what lets the edit form pre-fill both locale names.
+ * A suspended store still authenticates — the operator can sign in and read —
+ * so this is the only way the shell learns the account is inactive. `reason`
+ * and `remediation` are English prose from the controller, not translation
+ * keys: render them as the fallback under localized copy, never as the only
+ * explanation.
  */
-export interface Tenant extends TenantListItem {
-  translations: TenantTranslation[];
-  working_hours?: WorkingHour[];
-  owners?: TenantOwner[];
+export interface TenantSuspensionState {
+  status: 'active' | 'suspended';
+  reason: string | null;
+  remediation: string | null;
+}
+
+/**
+ * `PUT /me` — `UpdateTenantRequest`.
+ *
+ * Note what is **not** writable from this surface, though the admin dashboard
+ * writes all of it: `type`, `code`, `is_active`, and the slug. A store renames
+ * itself and updates its contact details; it does not change its own plan,
+ * reactivate itself, or pick its own identifier.
+ *
+ * `{locale}.name` is required for every supported locale and is unique per
+ * locale across tenants. `image` is a file upload, so a payload carrying one
+ * travels as `FormData`.
+ */
+export interface TenantUpdatePayload {
+  en: { name: string };
+  ar: { name: string };
+  email?: string | null;
+  phone: string;
+  image?: File;
 }

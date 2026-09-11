@@ -9,6 +9,7 @@ import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
 import { SidebarComponent } from '@layout/sidebar/sidebar.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
+import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-banner.component';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -21,6 +22,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     FooterComponent,
     CustomizerComponent,
     PageHeaderComponent,
+    SuspensionBannerComponent,
     TranslatePipe,
   ],
   template: `
@@ -38,6 +40,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       >
         <app-header />
         <main id="app-main-content" tabindex="-1" class="flex-grow-1">
+          <app-suspension-banner />
           <app-page-header />
           <router-outlet />
         </main>

@@ -316,15 +316,9 @@
     "appearance": "Appearance settings",
     "brand": "CartJoin Admin",
     "dashboard": "Dashboard",
-    "administration": "Administration",
-    "roles": "Roles",
-    "admins": "Admins",
-    "tenancy": "Tenancy",
-    "tenants": "Tenants",
     "branches": "Branches",
-    "tenantAdministration": "Tenant Administration",
-    "tenantRoles": "Tenant Roles",
-    "tenantAdmins": "Tenant Admins",
+    "tenantRoles": "Roles",
+    "tenantAdmins": "Staff",
     "footer": "CartJoin Admin",
     "language": "Language",
     "search": "Search",
@@ -340,11 +334,9 @@
     "sections": {
       "main": "Main"
     },
-    "geo": "Geography",
     "countries": "Countries",
     "states": "States",
     "cities": "Cities",
-    "platform": "Platform",
     "support": "Support",
     "faqs": "FAQs",
     "faqCategories": "FAQ Categories",
@@ -360,12 +352,7 @@
     "categories": "Categories",
     "brands": "Brands",
     "products": "Products",
-    "vendors": "Vendors",
     "tenantVendors": "Tenant Vendors",
-    "vendorRoles": "Vendor Roles",
-    "vendorAdmins": "Vendor Admins",
-    "platformSettings": "Platform settings",
-    "featureFlags": "Feature flags",
     "banners": "Banners",
     "flashSales": "Flash sales",
     "coupons": "Coupons",
@@ -373,17 +360,11 @@
     "finance": "Finance",
     "commissions": "Commissions",
     "commissionAdjustments": "Commission adjustments",
-    "commissionReports": "Commission reports",
     "settlements": "Settlements",
     "payouts": "Payouts",
     "walletOverview": "Wallet liability",
-    "walletReconciliation": "Wallet reconciliation",
     "giftCardOverview": "Gift card liability",
-    "giftCardReconciliation": "Gift card reconciliation",
-    "giftCardSecurity": "Gift card security",
     "loyaltyOverview": "Loyalty liability",
-    "loyaltyReconciliation": "Loyalty reconciliation",
-    "loyaltyRiskAlerts": "Loyalty risk alerts",
     "priceLists": "Price lists",
     "userGroups": "User groups",
     "orders": "Orders",
@@ -394,16 +375,13 @@
     "shipments": "Shipments",
     "shippingProviders": "Shipping providers",
     "inventoryBalances": "Inventory balances",
-    "invoiceSequences": "Invoice numbering",
     "operations": "Operations",
     "auditLogs": "Audit logs",
     "reports": "Reports",
-    "jobCenter": "Job center",
     "webhooks": "Webhooks",
     "webhookDeliveries": "Webhook deliveries",
     "searchQueryLog": "Search query log",
     "supportTickets": "Support tickets",
-    "cmsModeration": "CMS moderation",
     "cmsPages": "CMS pages",
     "navigationMenus": "Navigation menus",
     "contentBlocks": "Content blocks",
@@ -411,7 +389,12 @@
     "seo": "SEO",
     "seoRedirects": "Redirects",
     "seoMeta": "Meta overrides",
-    "storefrontSettings": "Storefront settings"
+    "storefrontSettings": "Storefront settings",
+    "myStore": "My store",
+    "storeProfile": "Store profile",
+    "workingHours": "Working hours",
+    "storeOwners": "Owners",
+    "team": "Team"
   },
   "notifications": {
     "title": "Notifications",
@@ -631,45 +614,7 @@
   },
   "page": {
     "dashboard": {
-      "placeholder": "Authentication and shell are ready for feature modules.",
       "title": "Dashboard",
-      "widgets": {
-        "title": "Platform signals",
-        "description": "Live counters from the admin dashboard widgets. Figures are cached on the server for five minutes.",
-        "refresh": "Refresh",
-        "emptyValue": "—",
-        "generatedAt": "Generated {{timestamp}}",
-        "unavailable": "This widget is not available right now.",
-        "period": {
-          "label": "Reporting period",
-          "today": "Today",
-          "7d": "7 days",
-          "30d": "30 days"
-        },
-        "error": {
-          "title": "This widget could not load"
-        },
-        "cards": {
-          "overview": "Platform overview",
-          "payment_health": "Payment health",
-          "vendor_approvals": "Vendor approvals",
-          "support": "Support"
-        },
-        "metrics": {
-          "revenue": "Revenue",
-          "orders": "Orders",
-          "tenants": "Tenants",
-          "vendors": "Vendors",
-          "failed_payments": "Failed payments",
-          "pending_vendor_approvals": "Pending vendor approvals",
-          "open_support_tickets": "Open support tickets"
-        },
-        "links": {
-          "payments": "Review failed payments",
-          "tenantVendors": "Review pending vendors",
-          "supportTickets": "Open the support queue"
-        }
-      },
       "header": {
         "greeting": "Good to see you, {{name}}",
         "generatedAt": "Figures generated {{timestamp}} · cached for five minutes"
@@ -677,62 +622,42 @@
       "jump": {
         "title": "Jump to"
       },
-      "kpis": {
-        "paidRevenue": "Paid revenue",
-        "ordersPlaced": "Orders placed",
-        "newCustomers": "New customers",
-        "totalCustomers": "{{count}} customers in total"
-      },
-      "links": {
-        "orders": "Open the order book",
-        "users": "Open customers"
-      },
-      "charts": {
-        "trendTitle": "Orders and revenue",
-        "trendSubtitle": "Orders placed and paid revenue per bucket in the selected period",
-        "statusTitle": "Orders by status",
-        "paymentsTitle": "Payments by status",
-        "orders": "Orders",
-        "revenue": "Revenue",
-        "payments": "Payments",
-        "empty": "Nothing recorded in this period yet."
-      },
-      "recentOrders": {
-        "title": "Recent orders",
-        "subtitle": "The eight newest orders across every tenant",
-        "viewAll": "View all orders",
-        "empty": "No orders have been placed yet.",
-        "columns": {
-          "order": "Order",
-          "tenant": "Tenant",
-          "customer": "Customer",
-          "status": "Status",
-          "payment": "Payment",
-          "total": "Total",
-          "placed": "Placed"
-        }
-      },
       "attention": {
         "title": "Needs attention",
-        "subtitle": "Queues that are waiting on the platform team",
+        "subtitle": "Queues waiting on your team right now",
         "productsUnderReview": "Products under review",
-        "pendingReviews": "Reviews awaiting moderation"
+        "pendingReviews": "Reviews awaiting moderation",
+        "empty": {
+          "title": "Nothing is waiting",
+          "description": "No open orders, no low stock, and no open tickets."
+        }
       },
-      "top": {
-        "tenantsTitle": "Top tenants",
-        "vendorsTitle": "Top vendors",
-        "byPaidRevenue": "By paid revenue in the period",
-        "byPaidOrders": "By paid order value in the period",
-        "orders": "{{count}} orders",
-        "empty": "No paid activity in this period."
-      },
-      "marketplace": {
-        "title": "Marketplace",
-        "activeTenants": "Active tenants",
-        "activeVendors": "Active vendors",
-        "approvedLinks": "Approved vendor links",
-        "activeProducts": "Active / all products",
-        "categoriesBrands": "Categories / brands"
+      "widgets": {
+        "refresh": "Refresh",
+        "emptyValue": "—",
+        "unavailable": "This widget is not available right now.",
+        "currentState": "Right now",
+        "period": {
+          "label": "Reporting period",
+          "today": "Today",
+          "7d": "7 days",
+          "30d": "30 days"
+        },
+        "error": {
+          "title": "This could not load"
+        },
+        "metrics": {
+          "revenue": "Paid revenue",
+          "orders": "Orders placed",
+          "tenants": "Tenants",
+          "vendors": "Vendors",
+          "failed_payments": "Failed payments",
+          "pending_vendor_approvals": "Pending vendor approvals",
+          "open_support_tickets": "Open support tickets",
+          "open_orders": "Open orders",
+          "low_stock": "Low stock",
+          "products": "Products"
+        }
       }
     }
   },
@@ -956,5 +881,518 @@
     "rangeOverlap": "Time ranges on the same day cannot overlap.",
     "applyToOtherDays": "Apply these hours to other open days",
     "removeSlotFor": "Remove slot {{index}} for {{day}}"
+  },
+  "tenantRoles": {
+    "title": "Tenant roles",
+    "actions": {
+      "backToList": "Back to tenant roles",
+      "cancel": "Cancel",
+      "create": "Create role",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save role",
+      "update": "Update role",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete tenant role?",
+      "prompt": "Delete {{name}}? {{count}} administrators currently hold this role. This cannot be undone.",
+      "promptWithoutCount": "Delete {{name}}? This cannot be undone.",
+      "success": "Tenant role deleted."
+    },
+    "filters": {},
+    "list": {
+      "title": "Tenant roles",
+      "subtitle": "Manage the roles available to a tenant's administrators.",
+      "actions": "Role actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "name": "Role",
+        "description": "Description",
+        "permissionType": "Permission grant",
+        "adminsCount": "Administrators",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "noDescription": "No description",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "loading": "Loading tenant roles…",
+      "empty": {
+        "title": "No roles yet",
+        "description": "Create the first role for this tenant."
+      },
+      "filteredEmpty": {
+        "title": "No matching roles",
+        "description": "No role matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load tenant roles"
+      }
+    },
+    "detail": {
+      "title": "Tenant role details",
+      "loading": "Loading tenant role…",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load tenant role"
+      },
+      "notFound": {
+        "title": "Tenant role not found",
+        "description": "This role no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission grant",
+        "adminsCount": "Administrators",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "permissions": {
+        "title": "Granted permissions",
+        "all": "All tenant permissions are granted.",
+        "empty": "No permissions are granted.",
+        "catalogueFailed": "The permission catalogue could not be loaded."
+      }
+    },
+    "form": {
+      "createTitle": "Create tenant role",
+      "editTitle": "Edit tenant role",
+      "subtitle": "Define the role in both languages and choose its tenant permissions.",
+      "loading": "Loading tenant role form…",
+      "submitting": "Saving…",
+      "created": "Tenant role created.",
+      "updated": "Tenant role updated.",
+      "error": {
+        "title": "Unable to load tenant role form"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission grant"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "permissionType": {
+        "all": "Grant everything",
+        "custom": "Choose permissions"
+      },
+      "permissions": {
+        "title": "Tenant permissions",
+        "description": "Choose at least one permission for a custom grant.",
+        "selectAll": "Select all",
+        "unknownGroup": "Other permissions",
+        "allGrantNote": "The role receives the complete tenant permission catalogue."
+      }
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
+    }
+  },
+  "tenantAdmins": {
+    "title": "Tenant administrators",
+    "actions": {
+      "backToList": "Back to tenant administrators",
+      "activate": "Activate",
+      "cancel": "Cancel",
+      "create": "Create administrator",
+      "delete": "Delete",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "save": "Save administrator",
+      "update": "Update administrator",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete tenant administrator?",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Tenant administrator deleted."
+    },
+    "filters": {
+      "role": "Role",
+      "active": "Active state",
+      "blocked": "Blocked state",
+      "selfDeleted": "Self-deleted state"
+    },
+    "list": {
+      "title": "Tenant administrators",
+      "subtitle": "Browse and manage tenant staff across the platform.",
+      "actions": "Administrator actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "identity": "Administrator",
+        "email": "Email",
+        "role": "Role",
+        "active": "Active",
+        "blocked": "Blocked",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "loading": "Loading tenant administrators…",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "empty": {
+        "title": "No tenant administrators yet",
+        "description": "Create the first administrator to give a tenant access."
+      },
+      "filteredEmpty": {
+        "title": "No matching administrators",
+        "description": "No administrator matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load tenant administrators"
+      },
+      "noRole": "No role"
+    },
+    "detail": {
+      "title": "Tenant administrator details",
+      "loading": "Loading tenant administrator…",
+      "emptyValue": "Not recorded",
+      "personalInfo": "Personal information",
+      "access": "Access",
+      "address": "Address",
+      "audit": "Audit",
+      "signIn": "Sign-in history",
+      "error": {
+        "title": "Unable to load tenant administrator"
+      },
+      "notFound": {
+        "title": "Tenant administrator not found",
+        "description": "This administrator no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "username": "Username",
+        "birthDate": "Birth date",
+        "role": "Role",
+        "active": "Active",
+        "blocked": "Blocked",
+        "emailVerifiedAt": "Email verified",
+        "phoneVerifiedAt": "Phone verified",
+        "deletedByUser": "Self-deleted",
+        "lastLoginAt": "Last sign-in",
+        "lastLoginIp": "Last sign-in IP",
+        "lastFailedLoginAt": "Last failed sign-in",
+        "loginAttempts": "Failed sign-in attempts",
+        "createdAt": "Created",
+        "createdBy": "Created by",
+        "updatedAt": "Updated",
+        "updatedBy": "Updated by",
+        "address": "Street address",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
+        "geography": "Geography"
+      }
+    },
+    "form": {
+      "createTitle": "Create tenant administrator",
+      "editTitle": "Edit tenant administrator",
+      "subtitle": "Assign the administrator to a tenant and one of that tenant's roles.",
+      "loading": "Loading tenant administrator form…",
+      "submitting": "Saving…",
+      "created": "Tenant administrator created.",
+      "updated": "Tenant administrator updated.",
+      "error": {
+        "title": "Unable to load tenant administrator form"
+      },
+      "fields": {
+        "role": "Role",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "username": "Username",
+        "birthDate": "Birth date",
+        "password": "Password",
+        "newPassword": "New password",
+        "passwordConfirmation": "Confirm password",
+        "avatar": "Avatar",
+        "active": "Active",
+        "blocked": "Blocked",
+        "address": "Street address",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code"
+      },
+      "roleNeedsTenant": "Choose a tenant before choosing a role.",
+      "rolesLoading": "Loading tenant roles…",
+      "noRoles": "This tenant has no roles. Create a role first.",
+      "createRoleFirst": "Create tenant role",
+      "roleUnavailable": "Roles could not be loaded. Viewing tenant roles is required to choose a role.",
+      "passwordOptional": "Leave blank to keep the current password.",
+      "avatarHint": "JPG, PNG or SVG, up to 15 MB",
+      "avatarInvalidType": "Choose a JPG, PNG or SVG image.",
+      "avatarTooLarge": "The avatar must not exceed 15,000 KB.",
+      "addressTypes": {
+        "home": "Home",
+        "work": "Work",
+        "office": "Office",
+        "other": "Other"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "blocked": "Blocked",
+      "notBlocked": "Not blocked",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "owner": "Tenant owner",
+      "selfDeleted": "Self-deleted"
+    },
+    "lifecycle": {
+      "activateTitle": "Activate administrator?",
+      "activatePrompt": "Activate {{name}}? They will be able to sign in again.",
+      "activateSuccess": "Tenant administrator activated.",
+      "deactivateTitle": "Deactivate administrator?",
+      "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in.",
+      "deactivateSuccess": "Tenant administrator deactivated.",
+      "selfClosedNotice": "This person closed their own account. Only the platform can reinstate it."
+    },
+    "tab": {
+      "title": "Admins",
+      "loading": "Loading tenant administrators…",
+      "emptyTitle": "No administrators yet",
+      "emptyDescription": "Add the first administrator for this tenant.",
+      "add": "Add administrator",
+      "error": "Unable to load tenant administrators"
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
+    }
+  },
+  "tenantBranches": {
+    "title": "Branches",
+    "actions": {
+      "backToList": "Back to branches",
+      "cancel": "Cancel",
+      "create": "Create branch",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save branch",
+      "update": "Update branch",
+      "view": "View"
+    },
+    "delete": {
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Branch deleted.",
+      "title": "Delete branch?"
+    },
+    "detail": {
+      "address": "Address",
+      "audit": "Audit",
+      "coordinates": "Coordinates",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load branch"
+      },
+      "fields": {
+        "address": "Street address",
+        "createdBy": "Created by",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "owningTenant": "Owning tenant",
+        "slug": "Slug",
+        "updatedBy": "Updated by",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
+        "geography": "Geography"
+      },
+      "loading": "Loading branch…",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This branch no longer exists or the address is incorrect.",
+        "title": "Branch not found"
+      },
+      "owningTenant": "Owning tenant",
+      "title": "Branch details",
+      "noAddress": "No address recorded for this branch."
+    },
+    "filters": {
+      "searchHint": "Search also matches phone, email and address even though phone and email are not shown as columns."
+    },
+    "form": {
+      "created": "Branch created.",
+      "createTitle": "Create branch",
+      "editTitle": "Edit branch",
+      "error": {
+        "title": "Unable to load branch form"
+      },
+      "fields": {
+        "address": "Street address",
+        "email": "Email",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "name": "Name",
+        "phone": "Phone",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
+        "location": "Location"
+      },
+      "addressTypes": {
+        "store": "Store",
+        "warehouse": "Warehouse",
+        "office": "Office",
+        "other": "Other"
+      },
+      "hints": {
+        "writeOnly": "Not shown after save — the platform does not return it. Leave blank to keep the stored value."
+      },
+      "loading": "Loading branch form…",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "placeholders": {
+        "email": "Enter email address",
+        "phone": "Enter phone with country code (+…)"
+      },
+      "submitting": "Saving…",
+      "updated": "Branch updated."
+    },
+    "list": {
+      "actions": "Branch actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "address": "Address",
+        "identity": "Branch"
+      },
+      "empty": {
+        "description": "Create the first branch to start locating storefronts.",
+        "title": "No branches yet"
+      },
+      "error": {
+        "title": "Unable to load branches"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No branch matches the current filters.",
+        "title": "No matching branches"
+      },
+      "loading": "Loading branches…",
+      "title": "Branches"
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
+    }
+  },
+  "myStore": {
+    "title": "My store",
+    "detail": {
+      "title": "Store details",
+      "manage": "Manage",
+      "loading": "Loading your store…",
+      "emptyValue": "—",
+      "error": {
+        "title": "Your store could not be loaded"
+      },
+      "fields": {
+        "code": "Store code",
+        "slug": "Slug",
+        "customers": "Customers"
+      }
+    },
+    "form": {
+      "title": "Store profile",
+      "updated": "Store profile updated.",
+      "logoHint": "PNG, JPG, SVG or WebP, up to 5 MB.",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Store name",
+        "email": "Contact email",
+        "phone": "Contact phone",
+        "logo": "Store logo"
+      },
+      "actions": {
+        "save": "Save changes"
+      }
+    },
+    "workingHours": {
+      "title": "Working hours",
+      "saved": "Working hours updated.",
+      "replaceNotice": "Saving replaces the whole week. Every day you see here is submitted together.",
+      "notConfigured": {
+        "title": "No hours set yet",
+        "description": "Set the days and times your store is open."
+      },
+      "confirmSave": {
+        "title": "Replace working hours?",
+        "body": "The whole week will be replaced with what is on screen."
+      },
+      "actions": {
+        "save": "Save working hours",
+        "cancel": "Cancel"
+      }
+    },
+    "owners": {
+      "title": "Owners",
+      "saved": "Owners updated.",
+      "selectedLabel": "Current owners",
+      "placeholder": "Search staff by name or email",
+      "removeOwner": "Remove {{name}}",
+      "lastOwnerRequired": "A store must keep at least one owner.",
+      "cannotViewStaff": "You cannot view the staff list, so owners cannot be changed here.",
+      "noStaff": "There is no staff to choose from yet.",
+      "noneAssigned": {
+        "title": "No owners assigned",
+        "description": "Pick at least one staff member to own this store."
+      },
+      "confirmSave": {
+        "title": "Replace owners?",
+        "body": "The store will have {{count}} owner(s) after this change."
+      },
+      "actions": {
+        "save": "Save owners",
+        "cancel": "Cancel"
+      },
+      "replaceNotice": "Saving replaces the whole owner list. Everyone not shown below loses ownership."
+    },
+    "suspension": {
+      "title": "This store is suspended",
+      "description": "Customers cannot buy from your storefront until it is reactivated."
+    }
+  },
+  "geo": {
+    "cascade": {
+      "chooseCountryFirst": "Choose a country first.",
+      "chooseStateFirst": "Choose a state first.",
+      "city": "City",
+      "cityPlaceholder": "Search cities",
+      "country": "Country",
+      "countryPlaceholder": "Search countries",
+      "state": "State",
+      "statePlaceholder": "Search states"
+    }
   }
 }

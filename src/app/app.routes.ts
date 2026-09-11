@@ -2,6 +2,12 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
+import { permissionGuard } from '@core/guards/permission.guard';
+import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
+import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
+import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
+import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 
 /**
  * Application routes.
@@ -28,6 +34,69 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/dashboard/dashboard.component').then(
+            (module) => module.DashboardComponent,
+          ),
+        data: {
+          permission: DASHBOARD_PERMISSIONS.show,
+          title: 'page.dashboard.title',
+          breadcrumb: 'page.dashboard.title',
+        },
+      },
+      {
+        path: 'my-store',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/my-store/my-store.routes').then((module) => module.myStoreRoutes),
+        data: {
+          permission: MY_STORE_PERMISSIONS.show,
+          title: 'myStore.title',
+          breadcrumb: 'myStore.title',
+        },
+      },
+      {
+        path: 'tenant-branches',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-branches/tenant-branches.routes').then(
+            (module) => module.tenantBranchesRoutes,
+          ),
+        data: {
+          permission: TENANT_BRANCH_PERMISSIONS.show,
+          title: 'tenantBranches.title',
+          breadcrumb: 'tenantBranches.title',
+        },
+      },
+      {
+        path: 'tenant-roles',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-roles/tenant-roles.routes').then(
+            (module) => module.tenantRolesRoutes,
+          ),
+        data: {
+          permission: TENANT_ROLE_PERMISSIONS.show,
+          title: 'tenantRoles.title',
+          breadcrumb: 'tenantRoles.title',
+        },
+      },
+      {
+        path: 'tenant-admins',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-admins/tenant-admins.routes').then(
+            (module) => module.tenantAdminsRoutes,
+          ),
+        data: {
+          permission: TENANT_ADMIN_PERMISSIONS.show,
+          title: 'tenantAdmins.title',
+          breadcrumb: 'tenantAdmins.title',
+        },
+      },
       {
         path: 'profile',
         loadChildren: () =>

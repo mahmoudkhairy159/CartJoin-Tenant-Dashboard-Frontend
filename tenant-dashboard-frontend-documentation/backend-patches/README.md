@@ -107,9 +107,43 @@ as the key becomes catalogued, which is the reminder to do it.
 
 ---
 
+## 4. An unresolvable tenant on sign-in answers 500, not 404
+
+**Where:** `Modules/Auth/App/Traits/ResolvesTenantAuthContext::resolveTenantAuthContext`
+
+The five pre-token auth endpoints resolve the store from `X-Tenant-ID` or the request subdomain, and
+throw `TenantNotResolvable` when they can do neither. `bootstrap/app.php` renders that exception as a
+uniform **404**, but the deployed API answers **500**:
+
+```
+POST /api/tenant/v1/auth/login                       -> 500
+POST /api/tenant/v1/auth/login  X-Tenant-ID: 1       -> 401   (expected: bad credentials)
+POST /api/tenant/v1/auth/login  X-Tenant-ID: 99999   -> 500
+```
+
+**Consequence.** A misconfigured deployment — one served from a hostname with no tenant subdomain and
+no configured id — reports a server fault rather than "no such store". An operator who mistypes a
+store identifier gets the same 500. Neither is actionable, and a 500 is the one status a client is
+expected to treat as "not your fault, try again later".
+
+**Workaround in place.** None on the client; the interceptor sends the header when
+`environment.tenantId` is set, and a misconfiguration surfaces as an unexplained 500 at sign-in. This
+is the first thing to check when login fails in a new environment.
+
+**Proposed change.** Confirm `TenantNotResolvable` is caught on this path and mapped to 404 the way
+it is elsewhere. If the 500 comes from something further in — a null `$tenantAdmin` reaching
+`->update()` after a failed `attempt()`, for instance — that is worth fixing on its own.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
+
+- **Sign-in needs the store named.** Unlike every other request on this surface, the five pre-token
+  auth paths take `X-Tenant-ID` (or a tenant subdomain). This is correct and necessary — there is no
+  JWT claim yet — but it is the one place the "never send a tenant scope" rule does not hold, and it
+  is easy to read the rule and conclude sign-in is broken.
 
 - **Geo is auth-only.** `countries.show`, `states.show` and `cities.show` exist in
   `Modules/Area/config/tenant_acl.php`, but `GeoReadController::__construct` applies only

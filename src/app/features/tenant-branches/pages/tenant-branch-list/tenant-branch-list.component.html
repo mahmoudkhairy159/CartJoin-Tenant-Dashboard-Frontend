@@ -1,0 +1,140 @@
+<app-entity-card
+  [title]="'tenantBranches.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center branches-list__toolbar">
+    <app-filter-bar
+      class="branches-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'tenantBranches.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <div class="branches-list__actions-group d-flex align-items-center">
+
+      <app-action-button
+        *appHasPermission="branchesCreatePermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-branch"
+        (clicked)="goToCreate()"
+      >
+        {{ 'tenantBranches.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'tenantBranches.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'tenantBranches.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as branchesPage) {
+    <div
+      class="branches-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (branchesPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="branchesPage"
+          [tableLabel]="'tenantBranches.list.title' | translate"
+          [sortableColumns]="[]"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="identity" let-branch>
+            <app-user-info [name]="branch.name" />
+          </ng-template>
+
+          <ng-template appDataTableCell="owningTenant" let-branch>
+            <app-user-info
+              [name]="branch.tenant.name"
+              [imageUrl]="branch.tenant.image_url"
+              [subtitle]="branch.tenant.slug"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-branch>
+            <span class="branches-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #branchMenuTrigger="matMenuTrigger"
+                [class.is-open]="branchMenuTrigger.menuOpen"
+                [attr.data-testid]="'branch-row-menu-' + branch.id"
+                [attr.aria-label]="
+                  'tenantBranches.list.actionsFor' | translate: { name: branch.name }
+                "
+                [matMenuTriggerFor]="branchActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu
+                #branchActionsMenu="matMenu"
+                class="dotMenu two monthMenu"
+                xPosition="before"
+              >
+                <a
+                  *appHasPermission="branchesShowPermission"
+                  [attr.data-testid]="'branch-detail-' + branch.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/tenant-branches', branch.id]"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'tenantBranches.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="branchesUpdatePermission"
+                  [attr.data-testid]="'edit-branch-' + branch.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/tenant-branches', branch.id, 'edit']"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'tenantBranches.actions.edit' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="branchesDestroyPermission"
+                  [attr.data-testid]="'delete-branch-' + branch.id"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(branch)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'tenantBranches.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'tenantBranches.list.filteredEmpty.title' | translate"
+          [description]="'tenantBranches.list.filteredEmpty.description' | translate"
+          [actionLabel]="'tenantBranches.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-map-pin-line"
+          [title]="'tenantBranches.list.empty.title' | translate"
+          [description]="'tenantBranches.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

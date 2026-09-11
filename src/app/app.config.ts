@@ -23,6 +23,7 @@ import { AppPaginatorIntl } from '@core/i18n/app-paginator-intl';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 import { ThemeService } from '@core/preferences/theme.service';
+import { tenantIdentityInterceptor } from '@core/interceptors/tenant-identity.interceptor';
 import { authTokenInterceptor } from '@core/interceptors/auth-token.interceptor';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { loadingInterceptor } from '@core/interceptors/loading.interceptor';
@@ -36,6 +37,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideHttpClient(
       withInterceptors([
+        tenantIdentityInterceptor,
         authTokenInterceptor,
         localeInterceptor,
         loadingInterceptor,

@@ -31,8 +31,15 @@ function scan(predicate: (path: string) => boolean, pattern: RegExp): string[] {
 }
 
 describe('tenant scope contract', () => {
-  it('names the header nowhere in the application', () => {
-    expect(scan(() => true, /X-Tenant-ID/i)).toEqual([]);
+  /**
+   * Exactly one file may name the header: the interceptor that stamps it on the
+   * five pre-token auth requests, where no JWT claim exists yet to resolve the
+   * store from. Anywhere else it is a leak.
+   */
+  it('names the header only in the interceptor that owns the pre-token case', () => {
+    expect(scan(() => true, /X-Tenant-ID/i)).toEqual([
+      '/src/app/core/interceptors/tenant-identity.interceptor.ts',
+    ]);
   });
 
   it('builds no list query carrying a tenant filter', () => {

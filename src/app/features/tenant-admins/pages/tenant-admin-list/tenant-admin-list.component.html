@@ -1,0 +1,108 @@
+<app-entity-card [title]="'tenantAdmins.list.title' | translate" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex align-items-center tenant-admin-list__toolbar">
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-tenant-admin"
+      (clicked)="goToCreate()"
+    >{{ 'tenantAdmins.actions.create' | translate }}</app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'tenantAdmins.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'tenantAdmins.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adminsPage) {
+    <div class="tenant-admin-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (adminsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adminsPage"
+          [tableLabel]="'tenantAdmins.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="identity" let-admin>
+            <app-user-info [name]="admin.name" [subtitle]="admin.email" [imageUrl]="admin.image_url" />
+          </ng-template>
+          <ng-template appDataTableCell="is_active" let-admin>
+            <app-status-chip [value]="admin.is_active" [labelMap]="activeLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="blocked" let-admin>
+            <app-status-chip [value]="admin.blocked" [labelMap]="blockedLabels()" [variant]="admin.blocked === 1 ? 'danger' : 'success'" />
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-admin>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'tenant-admin-row-menu-' + admin.id"
+              [attr.aria-label]="'tenantAdmins.list.actionsFor' | translate: { name: admin.name }"
+              [matMenuTriggerFor]="adminActions"
+            ><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+            <mat-menu #adminActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <a *appHasPermission="showPermission" [attr.data-testid]="'tenant-admin-detail-' + admin.id" mat-menu-item [routerLink]="['/tenant-admins', admin.id]">
+                <i class="ri-eye-line" aria-hidden="true"></i><span>{{ 'tenantAdmins.actions.view' | translate }}</span>
+              </a>
+              <a *appHasPermission="updatePermission" [attr.data-testid]="'edit-tenant-admin-' + admin.id" mat-menu-item [routerLink]="['/tenant-admins', admin.id, 'edit']">
+                <i class="ri-pencil-line" aria-hidden="true"></i><span>{{ 'tenantAdmins.actions.edit' | translate }}</span>
+              </a>
+<!-- No reinstate action: `restore-account` is platform-admin only. -->
+              @if (admin.deleted_by_user_at) {
+                <span class="menu-item--note" [attr.data-testid]="'self-closed-tenant-admin-' + admin.id">
+                  {{ 'tenantAdmins.lifecycle.selfClosedNotice' | translate }}
+                </span>
+              } @else if (admin.is_active === 1) {
+                <button *appHasPermission="destroyPermission" [attr.data-testid]="'deactivate-tenant-admin-' + admin.id" mat-menu-item type="button" (click)="confirmDeactivate(admin)">
+                  <i class="ri-user-unfollow-line" aria-hidden="true"></i><span>{{ 'tenantAdmins.actions.deactivate' | translate }}</span>
+                </button>
+              } @else {
+                <button *appHasPermission="destroyPermission" [attr.data-testid]="'activate-tenant-admin-' + admin.id" mat-menu-item type="button" (click)="confirmActivate(admin)">
+                  <i class="ri-user-add-line" aria-hidden="true"></i><span>{{ 'tenantAdmins.actions.activate' | translate }}</span>
+                </button>
+              }
+              <mat-divider />
+              <button *appHasPermission="destroyPermission" [attr.data-testid]="'delete-tenant-admin-' + admin.id" mat-menu-item type="button" class="menu-item--danger" (click)="confirmDelete(admin)">
+                <i class="ri-delete-bin-line" aria-hidden="true"></i><span>{{ 'tenantAdmins.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'tenantAdmins.list.filteredEmpty.title' | translate"
+          [description]="'tenantAdmins.list.filteredEmpty.description' | translate"
+          [actionLabel]="'tenantAdmins.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-admin-line"
+          [title]="'tenantAdmins.list.empty.title' | translate"
+          [description]="'tenantAdmins.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -1,0 +1,75 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header>
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'tenantRoles.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'tenantRoles.detail.notFound.title' | translate"
+        [description]="'tenantRoles.detail.notFound.description' | translate"
+        [actionLabel]="'tenantRoles.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'tenantRoles.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="tenant-role-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="tenant-role-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
+
+        <fieldset class="tenant-role-form__permission-type">
+          <legend class="d-block mb-12 fw-semibold gray-color">
+            {{ 'tenantRoles.form.fields.permissionType' | translate }}
+          </legend>
+          <mat-radio-group formControlName="permission_type">
+            <mat-radio-button [value]="rolePermissionType.ALL">
+              {{ 'tenantRoles.form.permissionType.all' | translate }}
+            </mat-radio-button>
+            <mat-radio-button [value]="rolePermissionType.CUSTOM">
+              {{ 'tenantRoles.form.permissionType.custom' | translate }}
+            </mat-radio-button>
+          </mat-radio-group>
+        </fieldset>
+
+        @if (isCustom()) {
+          <section class="tenant-role-form__permissions">
+            <h5 class="fw-semibold mb-0">{{ 'tenantRoles.form.permissions.title' | translate }}</h5>
+            <p class="muted-color">{{ 'tenantRoles.form.permissions.description' | translate }}</p>
+            @if (permissionError(); as error) {
+              <app-alert tone="danger" data-testid="tenant-role-form__summary">{{ error | translate }}</app-alert>
+            }
+            <app-permission-matrix
+              [groups]="permissionGroups()"
+              [selectedKeys]="form.controls.permissions.value"
+              [selectAllLabel]="'tenantRoles.form.permissions.selectAll' | translate"
+              [unknownGroupLabel]="'tenantRoles.form.permissions.unknownGroup' | translate"
+              (selectionChange)="onPermissionSelection($event)"
+            />
+          </section>
+        } @else {
+          <div class="tenant-role-form__all-grant" role="note">
+            <i class="ri-shield-check-line" aria-hidden="true"></i>
+            <span>{{ 'tenantRoles.form.permissions.allGrantNote' | translate }}</span>
+          </div>
+        }
+
+        <div class="d-flex flex-wrap tenant-role-form__actions tenant-role-form__actions--sticky">
+          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+            {{ (busy() ? 'tenantRoles.form.submitting' : submitLabelKey()) | translate }}
+          </button>
+          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+            {{ 'tenantRoles.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

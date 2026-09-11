@@ -1,19 +1,24 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
+import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
+import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 
 /**
  * The single source of the sidebar, the header's apps launcher, and nav search.
  *
  * Labels are i18n keys, icons are Remix (`ri-*`), and every `permission` is a
  * key from the generated tenant `PermissionKey` union — `NavItem` types the
- * field, so an invented or admin-surface key fails to compile.
+ * field, so an invented or admin-surface key fails to compile. Keys come from
+ * each feature's own `*.permissions.ts`, never as literals.
  *
  * **This list grows one group per phase.** An entry is only added once its route
  * actually resolves, so the sidebar never offers a link that dead-ends. The
  * complete planned information architecture lives in
  * `tenant-dashboard-frontend-documentation/frontend-implementation-plan.md`.
  *
- * Groups still to come: My Store, Team, Catalog, Inventory, Customers & Vendors,
- * Commerce, Marketing, Finance, Content, Operations.
+ * Groups still to come: Catalog, Inventory, Customers & Vendors, Commerce,
+ * Marketing, Finance, Content, Operations.
  */
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -24,5 +29,55 @@ export const NAV_ITEMS: readonly NavItem[] = [
     route: '/dashboard',
     permission: 'dashboard.show',
     section: MAIN_SECTION,
+  },
+  {
+    label: 'nav.myStore',
+    icon: 'ri-store-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.storeProfile',
+        icon: 'ri-profile-line',
+        route: '/my-store',
+        permission: MY_STORE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.branches',
+        icon: 'ri-map-pin-line',
+        route: '/tenant-branches',
+        permission: TENANT_BRANCH_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.workingHours',
+        icon: 'ri-time-line',
+        route: '/my-store/working-hours',
+        permission: MY_STORE_PERMISSIONS.updateWorkingHours,
+      },
+      {
+        label: 'nav.storeOwners',
+        icon: 'ri-user-star-line',
+        route: '/my-store/owners',
+        permission: MY_STORE_PERMISSIONS.updateOwners,
+      },
+    ],
+  },
+  {
+    label: 'nav.team',
+    icon: 'ri-team-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.tenantRoles',
+        icon: 'ri-user-settings-line',
+        route: '/tenant-roles',
+        permission: TENANT_ROLE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.tenantAdmins',
+        icon: 'ri-admin-line',
+        route: '/tenant-admins',
+        permission: TENANT_ADMIN_PERMISSIONS.show,
+      },
+    ],
   },
 ];

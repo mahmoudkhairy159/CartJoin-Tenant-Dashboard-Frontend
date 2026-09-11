@@ -1,0 +1,164 @@
+<!--
+  Tagus dashboard/ecommerce composition, scaled to what the tenant guard
+  actually returns: a slim header with the period control, a chip strip of
+  permitted shortcuts, the six KPI cards, and the "needs attention" queue.
+
+  One request backs the whole screen (`overview` — the five narrow keys are
+  subsets of it), so the tiles share one status: a 404 renders nothing at all,
+  an error renders one retry rather than six.
+-->
+<header class="dashboard-header mb-25">
+  <div class="dashboard-header__copy">
+    <h2 class="mb-0" id="dashboard-title">
+      @if (greetingName(); as name) {
+        {{ 'page.dashboard.header.greeting' | translate: { name } }}
+      } @else {
+        {{ 'page.dashboard.title' | translate }}
+      }
+    </h2>
+    <p class="gray-color mb-0" data-testid="dashboard-generated">
+      {{ 'page.dashboard.header.generatedAt' | translate: { timestamp: generatedAt() } }}
+    </p>
+  </div>
+
+  <div class="dashboard-header__controls">
+    <!-- Exactly the three periods `WidgetRequest` validates. -->
+    <mat-button-toggle-group
+      class="dashboard-header__period"
+      data-testid="dashboard-period"
+      [attr.aria-label]="'page.dashboard.widgets.period.label' | translate"
+      [value]="period()"
+      (change)="selectPeriod($event.value)"
+    >
+      @for (option of periods; track option) {
+        <mat-button-toggle [attr.data-testid]="'dashboard-period-' + option" [value]="option">
+          {{ 'page.dashboard.widgets.period.' + option | translate }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button
+      class="dashboard-header__refresh"
+      data-testid="dashboard-widgets-refresh"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="refresh()"
+    >
+      <i class="ri-refresh-line" aria-hidden="true"></i>
+      {{ 'page.dashboard.widgets.refresh' | translate }}
+    </button>
+  </div>
+</header>
+
+<!--
+  Shortcuts as a single chip strip — permission-filtered nav links, in a tenth
+  of the space a card grid would take.
+-->
+@if (jumpLinks().length > 0) {
+  <nav class="dashboard-jump mb-25" [attr.aria-label]="'page.dashboard.jump.title' | translate">
+    <span class="dashboard-jump__label">
+      <i class="ri-flashlight-line" aria-hidden="true"></i>
+      {{ 'page.dashboard.jump.title' | translate }}
+    </span>
+    <ul class="dashboard-jump__list">
+      @for (link of jumpLinks(); track link.route) {
+        <li>
+          <a class="dashboard-jump__chip" [routerLink]="link.route">
+            <i [class]="link.icon" aria-hidden="true"></i>
+            <span>{{ link.label | translate }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}
+
+<!-- ------------------------------------------------------------------ KPIs -->
+<div class="row dashboard-kpis">
+  @for (card of cards(); track card.id) {
+    <div class="col-xl-4 col-sm-6">
+      <app-dashboard-tile
+        [widgetKey]="'kpi-' + card.id"
+        [status]="status()"
+        [title]="card.labelKey | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage()"
+        (retry)="retry()"
+      >
+        <!--
+          `revenue` is a bcmath 2dp string, projected verbatim: never parsed and
+          never locale-formatted. The hint says whether the figure follows the
+          period toggle, because four of the six are current-state counts that
+          do not.
+        -->
+        <app-stat-card
+          class="dashboard-kpi"
+          [attr.data-testid]="'dashboard-metric-' + card.id"
+          [icon]="card.icon"
+          [label]="card.labelKey | translate"
+          [value]="card.value"
+          [valueDir]="card.valueDir"
+          [tone]="card.tone"
+          [hint]="
+            card.periodScoped
+              ? ('page.dashboard.widgets.period.' + period() | translate)
+              : ('page.dashboard.widgets.currentState' | translate)
+          "
+        />
+      </app-dashboard-tile>
+    </div>
+  }
+</div>
+
+<!-- -------------------------------------------------------- Needs attention -->
+<div class="row">
+  <div class="col-lg-6">
+    <app-dashboard-tile
+      widgetKey="attention"
+      [status]="status()"
+      [title]="'page.dashboard.attention.title' | translate"
+      [subtitle]="'page.dashboard.attention.subtitle' | translate"
+      [skeletonRows]="3"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+    >
+      @if (attention().length > 0) {
+        <ul class="dashboard-attention" data-testid="dashboard-attention">
+          @for (item of attention(); track item.id) {
+            <li
+              class="dashboard-attention__item"
+              [class.is-danger]="item.tone === 'danger'"
+              [class.is-warning]="item.tone === 'warning'"
+              [attr.data-testid]="'dashboard-attention-' + item.id"
+            >
+              <span class="dashboard-attention__icon">
+                <i [class]="item.icon" aria-hidden="true"></i>
+              </span>
+              <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
+              <bdi dir="ltr" class="dashboard-attention__count">{{ item.count }}</bdi>
+              @if (can(item.permission)) {
+                <a
+                  class="dashboard-attention__link"
+                  [attr.data-testid]="'dashboard-link-' + item.id"
+                  [attr.aria-label]="item.labelKey | translate"
+                  [routerLink]="item.link"
+                >
+                  <i class="ri-arrow-right-s-line dashboard-arrow" aria-hidden="true"></i>
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <!-- An empty queue is the good outcome, and says more than three zeros. -->
+        <app-empty-state
+          data-testid="dashboard-attention-empty"
+          icon="ri-checkbox-circle-line"
+          [title]="'page.dashboard.attention.empty.title' | translate"
+          [description]="'page.dashboard.attention.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>

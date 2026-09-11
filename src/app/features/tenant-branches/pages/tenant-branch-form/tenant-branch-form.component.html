@@ -1,0 +1,191 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'tenantBranches.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'tenantBranches.detail.notFound.title' | translate"
+        [description]="'tenantBranches.detail.notFound.description' | translate"
+        [actionLabel]="'tenantBranches.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'tenantBranches.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="branch-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="branch-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
+
+        <div class="row">
+<!--
+            No owning-store field: a branch always belongs to the acting store,
+            which the controller derives from the token.
+          -->
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group" data-testid="branch-phone">
+              <label class="d-block mb-12 fw-semibold gray-color" for="branch-phone">
+                {{ 'tenantBranches.form.fields.phone' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <i class="ri-phone-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantBranches.form.fields.phone' | translate }}</mat-label>
+                <input
+                  id="branch-phone"
+                  matInput
+                  type="tel"
+                  formControlName="phone"
+                  autocomplete="tel"
+                  [placeholder]="'tenantBranches.form.placeholders.phone' | translate"
+                />
+                @if (controlError('phone'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+                <mat-hint>{{ 'tenantBranches.form.hints.writeOnly' | translate }}</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group" data-testid="branch-email">
+              <label class="d-block mb-12 fw-semibold gray-color" for="branch-email">
+                {{ 'tenantBranches.form.fields.email' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <i class="ri-mail-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantBranches.form.fields.email' | translate }}</mat-label>
+                <input
+                  id="branch-email"
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  [placeholder]="'tenantBranches.form.placeholders.email' | translate"
+                />
+                @if (controlError('email'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+                <mat-hint>{{ 'tenantBranches.form.hints.writeOnly' | translate }}</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <div formGroupName="address">
+          <app-translatable-input
+            [form]="form.controls.address"
+            [locales]="locales()"
+            [fields]="addressFields()"
+          />
+
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group without-icon" data-testid="branch-address-type">
+                <label class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'tenantBranches.form.fields.addressType' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <mat-select formControlName="type">
+                    <mat-option [value]="null">—</mat-option>
+                    <mat-option [value]="addressType.STORE">
+                      {{ 'tenantBranches.form.addressTypes.store' | translate }}
+                    </mat-option>
+                    <mat-option [value]="addressType.WAREHOUSE">
+                      {{ 'tenantBranches.form.addressTypes.warehouse' | translate }}
+                    </mat-option>
+                    <mat-option [value]="addressType.OFFICE">
+                      {{ 'tenantBranches.form.addressTypes.office' | translate }}
+                    </mat-option>
+                    <mat-option [value]="addressType.OTHER">
+                      {{ 'tenantBranches.form.addressTypes.other' | translate }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group" data-testid="branch-address-phone">
+                <label class="d-block mb-12 fw-semibold gray-color" for="branch-address-phone">
+                  {{ 'tenantBranches.form.fields.addressPhone' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-phone-line" aria-hidden="true"></i>
+                  <input id="branch-address-phone" matInput type="tel" formControlName="phone" />
+                  @if (addressError('phone'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group without-icon" data-testid="branch-postal-code">
+                <label class="d-block mb-12 fw-semibold gray-color" for="branch-postal-code">
+                  {{ 'tenantBranches.form.fields.postalCode' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <input id="branch-postal-code" matInput formControlName="postal_code" />
+                  @if (addressError('postal_code'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <app-geo-cascade
+            data-testid="branch-address-geography"
+            [countryControl]="form.controls.address.controls.country_id"
+            [stateControl]="form.controls.address.controls.state_id"
+            [cityControl]="form.controls.address.controls.city_id"
+          />
+
+          <div data-testid="branch-location">
+            <app-location-picker-field
+              formControlName="location"
+              [label]="'tenantBranches.form.fields.location' | translate"
+              [placeholder]="'locationPicker.empty' | translate"
+              [displayLabel]="locationLabel()"
+              [locales]="branchLocales"
+              [required]="true"
+              (addressesResolved)="applyGeocodedAddresses($event)"
+            />
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap branch-form__actions">
+          <button
+            mat-flat-button
+            class="tagus"
+            type="submit"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+          >
+            {{ (busy() ? 'tenantBranches.form.submitting' : submitLabelKey()) | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
+            {{ 'tenantBranches.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

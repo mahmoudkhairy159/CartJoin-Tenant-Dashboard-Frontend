@@ -72,3 +72,8 @@ implementation plan, per-feature guides, and open backend questions.
 The one rule worth repeating here: **this surface never sends a tenant scope.** No `tenant_id` in a
 payload, no `?tenantId=` filter, no `X-Tenant-ID` header. The acting tenant is a claim inside the
 JWT. A spec enforces it across the source tree.
+
+The single exception is sign-in and password recovery, which run before a token exists. The backend
+resolves the store from the request's subdomain, or from an `X-Tenant-ID` header when there is no
+subdomain to read. Deploy at `<code>.example.com` and nothing extra is needed; deploy at a shared
+hostname and set `tenantId` in the environment file, or sign-in cannot resolve a store at all.

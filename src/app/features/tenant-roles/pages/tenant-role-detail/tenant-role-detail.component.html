@@ -1,0 +1,114 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'tenantRoles.detail.loading' | translate"
+  [notFoundTitle]="'tenantRoles.detail.notFound.title' | translate"
+  [notFoundDescription]="'tenantRoles.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'tenantRoles.actions.backToList' | translate"
+  [errorTitle]="'tenantRoles.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (role(); as currentRole) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentRole.name"
+      [subtitle]="currentRole.description ?? ('tenantRoles.list.noDescription' | translate)"
+      icon="ri-user-settings-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="currentRole.permission_type"
+          [labelMap]="permissionTypeLabels()"
+        />
+      </ng-container>
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-tenant-role-' + currentRole.id"
+          [routerLink]="['/tenant-roles', currentRole.id, 'edit']"
+         
+        >
+          {{ 'tenantRoles.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="destroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-tenant-role-' + currentRole.id"
+          (clicked)="confirmDelete(currentRole)"
+        >
+          {{ 'tenantRoles.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (role(); as currentRole) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <app-info-card [title]="currentRole.name">
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.name' | translate }}</dt>
+                <dd>{{ currentRole.name }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.description' | translate }}</dt>
+                <dd>
+                  {{ currentRole.description ?? ('tenantRoles.list.noDescription' | translate) }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
+                <dd>
+                  <app-status-chip
+                    [value]="currentRole.permission_type"
+                    [labelMap]="permissionTypeLabels()"
+                  />
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
+                <dd>{{ currentRole.admins_count }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
+                <dd>{{ currentRole.created_at | localDateTime }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
+                <dd>{{ currentRole.updated_at | localDateTime }}</dd>
+              </div>
+            </ng-container>
+
+            <section class="tenant-role-detail__permissions">
+              <h5>{{ 'tenantRoles.detail.permissions.title' | translate }}</h5>
+              @if (currentRole.permission_type === rolePermissionType.ALL) {
+                <p class="tenant-role-detail__all-grant">
+                  <i class="ri-shield-check-line" aria-hidden="true"></i>
+                  {{ 'tenantRoles.detail.permissions.all' | translate }}
+                </p>
+              } @else if ((currentRole.permissions?.length ?? 0) > 0) {
+                <app-permission-matrix
+                  [groups]="permissionGroups()"
+                  [selectedKeys]="currentRole.permissions ?? []"
+                  [selectAllLabel]="'tenantRoles.form.permissions.selectAll' | translate"
+                  [unknownGroupLabel]="'tenantRoles.form.permissions.unknownGroup' | translate"
+                  [readOnly]="true"
+                />
+              } @else {
+                <p class="muted-color">{{ 'tenantRoles.detail.permissions.empty' | translate }}</p>
+              }
+            </section>
+          </app-info-card>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

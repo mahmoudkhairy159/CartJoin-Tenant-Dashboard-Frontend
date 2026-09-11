@@ -11,10 +11,10 @@
  * to its English twin — the two failures `core/i18n/catalogue.spec.ts` enforces.
  *
  * Usage:
- *   node scripts/merge-i18n-fragments.mjs            # merge every fragment
- *   node scripts/merge-i18n-fragments.mjs --check    # report, write nothing
+ *   bun run i18n:merge            # merge every fragment
+ *   bun run i18n:merge --check    # report, write nothing
  *
- * A fragment is `admin-dashboard-frontend-documentation/.i18n-fragments/<name>.json`
+ * A fragment is `tenant-dashboard-frontend-documentation/.i18n-fragments/<name>.json`
  * shaped `{ "en": { …namespace tree… }, "ar": { …same tree… } }`.
  */
 
@@ -23,7 +23,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const fragmentsDir = join(root, 'admin-dashboard-frontend-documentation', '.i18n-fragments');
+const fragmentsDir = join(root, 'tenant-dashboard-frontend-documentation', '.i18n-fragments');
 const catalogues = {
   en: join(root, 'public', 'i18n', 'en.json'),
   ar: join(root, 'public', 'i18n', 'ar.json'),

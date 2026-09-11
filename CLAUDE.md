@@ -43,11 +43,21 @@ Neither sibling is ever edited from here.
 
 ## Hard rules
 
-1. **Never send a tenant scope.** No `tenant_id` in a payload, no `?tenantId=` filter, no
-   `X-Tenant-ID` header. The acting tenant is a JWT claim resolved server-side by
-   `InitializeCurrentTenant`. *(The platform admin dashboard's opposite rule does not carry over —
-   `tenant_id` is legitimate there and forbidden here.)* Enforced by
+1. **Never send a tenant scope, with exactly one exception.** No `tenant_id` in a payload, no
+   `?tenantId=` filter, no `X-Tenant-ID` header. The acting tenant is a JWT claim resolved
+   server-side by `InitializeCurrentTenant`. *(The platform admin dashboard's opposite rule does not
+   carry over — `tenant_id` is legitimate there and forbidden here.)* Enforced by
    `src/app/core/interceptors/no-tenant-scope.spec.ts`.
+
+   **The exception is the five pre-token auth requests** — login, forgot-password,
+   resend-otp-code, verify-otp-code, reset-password. They run before a JWT exists, so there is no
+   claim to resolve the store from, and `Modules/Auth/App/Traits/ResolvesTenantAuthContext` falls
+   back to an `X-Tenant-ID` header and then to the request's **subdomain**, matched against
+   `tenants.code`. With neither it throws and sign-in fails: verified against the deployed API,
+   where `POST /auth/login` without the header answers **500** and the same call with
+   `X-Tenant-ID: 1` answers the expected **401**. `tenantIdentityInterceptor` owns this and is the
+   only file permitted to name the header; it sends nothing unless `environment.tenantId` is set,
+   which it need not be when the dashboard is deployed at `<code>.example.com`.
 2. **404 means "not found."** The backend returns 404, never 403, for unknown or out-of-scope
    resources — including another tenant's records, which are indistinguishable from missing ones.
    Render a not-found state; never log out on a 404.

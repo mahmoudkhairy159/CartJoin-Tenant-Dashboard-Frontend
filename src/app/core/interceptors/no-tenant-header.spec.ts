@@ -13,11 +13,14 @@ import { localeInterceptor } from './locale.interceptor';
 import { apiUrl } from '../../../testing/api-url';
 
 /**
- * `X-Tenant-ID` belongs to the vendor portal and the guest storefront, which
- * have no other way to say which store they mean. This application does: the
- * acting tenant is a claim inside the JWT, resolved server-side by
- * `InitializeCurrentTenant`. Sending the header here is at best redundant and
- * at worst a mismatch the backend rejects, so it must never appear.
+ * `X-Tenant-ID` is redundant once a token exists: the acting tenant is a claim
+ * inside the JWT, resolved server-side by `InitializeCurrentTenant`. Sending it
+ * anyway is at best noise and at worst a mismatch the backend rejects, so no
+ * authenticated request may carry it.
+ *
+ * The five pre-token auth paths are the documented exception — there is no
+ * claim to read yet — and `tenantIdentityInterceptor` owns that case. It is not
+ * in this chain, so nothing here should produce the header at all.
  */
 describe('tenant header contract', () => {
   function configure(): void {

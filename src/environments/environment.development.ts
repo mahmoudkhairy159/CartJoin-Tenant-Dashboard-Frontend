@@ -8,6 +8,13 @@
  */
 export const environment = {
   apiBaseUrl: 'https://app-cart-join.mahmoud-khairy.com/api/tenant/v1',
+  /**
+   * The dev server runs on localhost and the API on a shared hostname, so
+   * neither carries a tenant subdomain: without this, sign-in cannot resolve a
+   * store and `POST /auth/login` answers 500. Point it at whichever tenant you
+   * are testing against.
+   */
+  tenantId: 1 as number | null,
   devTools: true as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.

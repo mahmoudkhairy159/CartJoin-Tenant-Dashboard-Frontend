@@ -1,0 +1,220 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'tenantBranches.detail.loading' | translate"
+  [notFoundTitle]="'tenantBranches.detail.notFound.title' | translate"
+  [notFoundDescription]="'tenantBranches.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'tenantBranches.actions.backToList' | translate"
+  [errorTitle]="'tenantBranches.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (branch(); as currentBranch) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentBranch.name"
+      [subtitle]="currentBranch.slug"
+      icon="ri-map-pin-line"
+    >
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="branchesUpdatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-branch-' + currentBranch.id"
+          [routerLink]="['/tenant-branches', currentBranch.id, 'edit']"
+          [queryParams]="scopeQueryParams()"
+        >
+          {{ 'tenantBranches.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="branchesDestroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-branch-' + currentBranch.id"
+          (clicked)="confirmDelete(currentBranch)"
+        >
+          {{ 'tenantBranches.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (branch(); as currentBranch) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="branch-detail__grid">
+            <div class="branch-detail__grid-item">
+              <app-info-card [title]="'tenantBranches.detail.address' | translate">
+                @if (currentBranch.address; as branchAddress) {
+                  <ng-container infoCardRow>
+                    @for (localized of localizedAddresses(); track localized.locale) {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.form.locales.' + localized.locale | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          <bdi [attr.dir]="localized.locale === 'ar' ? 'rtl' : 'ltr'">
+                            {{ localized.address }}
+                          </bdi>
+                        </dd>
+                      </div>
+                    } @empty {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.detail.fields.address' | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          {{ 'tenantBranches.detail.emptyValue' | translate }}
+                        </dd>
+                      </div>
+                    }
+
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'tenantBranches.detail.coordinates' | translate }}
+                      </dt>
+                      <dd class="gray-color" data-testid="branch-coordinates">
+                        <bdi dir="ltr"
+                          >{{ branchAddress.latitude }}, {{ branchAddress.longitude }}</bdi
+                        >
+                        @if (branchAddress.latitude !== null && branchAddress.longitude !== null) {
+                          <app-location-map
+                            class="branch-detail__map"
+                            data-testid="branch-location-map"
+                            [latitude]="branchAddress.latitude"
+                            [longitude]="branchAddress.longitude"
+                          />
+                        }
+                      </dd>
+                    </div>
+
+                    <!-- Geography: the platform reports the three ids with their
+                   resolved names, so this renders "Egypt / Cairo Governorate /
+                   Cairo" without a lookup per identifier. The row is shown only
+                   when at least one level resolved — an address with no
+                   geography, or one pointing at a deleted record, gets nothing
+                   rather than a row of dashes. -->
+                    @if (geographyLabel(); as geography) {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.detail.fields.geography' | translate }}
+                        </dt>
+                        <dd class="gray-color" data-testid="branch-geography">
+                          @if (branchAddress.country?.name; as name) {
+                            <bdi dir="auto">{{ name }}</bdi>
+                          }
+                          @if (branchAddress.state?.name; as name) {
+                            @if (branchAddress.country?.name) {
+                              /
+                            }
+                            <bdi dir="auto">{{ name }}</bdi>
+                          }
+                          @if (branchAddress.city?.name; as name) {
+                            @if (branchAddress.country?.name || branchAddress.state?.name) {
+                              /
+                            }
+                            <bdi dir="auto">{{ name }}</bdi>
+                          }
+                        </dd>
+                      </div>
+                    }
+
+                    @if (addressTypeLabel(); as typeLabel) {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.detail.fields.addressType' | translate }}
+                        </dt>
+                        <dd class="gray-color">{{ typeLabel }}</dd>
+                      </div>
+                    }
+                    @if (branchAddress.phone; as addressPhone) {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.detail.fields.addressPhone' | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{ addressPhone }}</bdi>
+                        </dd>
+                      </div>
+                    }
+                    @if (branchAddress.postal_code; as postalCode) {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'tenantBranches.detail.fields.postalCode' | translate }}
+                        </dt>
+                        <dd class="gray-color">{{ postalCode }}</dd>
+                      </div>
+                    }
+                  </ng-container>
+                }
+                @if (!currentBranch.address) {
+                  <p class="gray-color mb-0" data-testid="branch-address-missing">
+                    {{ 'tenantBranches.detail.noAddress' | translate }}
+                  </p>
+                }
+              </app-info-card>
+            </div>
+
+            <div class="branch-detail__grid-item">
+              <app-info-card [title]="'tenantBranches.detail.names' | translate">
+                <ng-container infoCardRow>
+                  @for (entry of currentBranch.translations | keyvalue; track entry.key) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'tenantBranches.form.locales.' + entry.key | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        <bdi [attr.dir]="entry.key === 'ar' ? 'rtl' : 'ltr'">
+                          {{ entry.value?.name }}
+                        </bdi>
+                      </dd>
+                    </div>
+                  }
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'tenantBranches.detail.fields.slug' | translate }}
+                    </dt>
+                    <dd class="gray-color">{{ currentBranch.slug }}</dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="branch-detail__grid-item">
+              <app-info-card [title]="'tenantBranches.detail.audit' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'tenantBranches.detail.fields.createdBy' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      {{
+                        currentBranch.created_by?.name ??
+                          ('tenantBranches.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'tenantBranches.detail.fields.updatedBy' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      {{
+                        currentBranch.updated_by?.name ??
+                          ('tenantBranches.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

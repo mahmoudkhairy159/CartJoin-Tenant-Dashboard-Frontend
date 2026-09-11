@@ -1,0 +1,116 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { CrudApiService } from '@core/api/crud-api.service';
+import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
+import { ExportJobDispatch } from '@domain/models/export-job.model';
+import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
+import {
+  TenantBranchCreatePayload,
+  TenantBranchUpdatePayload,
+} from '../models/tenant-branch-payload.model';
+
+export interface TenantBranchWriteOptions {
+  context?: HttpContext;
+}
+
+/** Accepts a stale `tenant_id` so a form model can never resubmit it (FR-022). */
+export type TenantBranchUpdateInput = TenantBranchUpdatePayload & {
+  tenant_id?: number | null;
+};
+
+/**
+ * Branches have no active state and no `toggle-is-active` route (R-105), so —
+ * unlike every resource cloned from the Admins blueprint — this service is
+ * constructed **without** a `toggleActiveVerb`, and the inherited
+ * {@link toggleActive} is overridden to throw rather than address a route that
+ * does not exist.
+ *
+ * No `importFileValidator` is registered either: the base class turns whatever
+ * the validator returns into an error *message*, but the shared branch/tenant
+ * validator returns a failure *code* (`'tooLarge'`). The import dialog owns
+ * that mapping, so the check lives there and only there.
+ */
+@Injectable({ providedIn: 'root' })
+export class TenantBranchesApiService extends CrudApiService<
+  TenantBranch,
+  number,
+  TenantBranchListItem
+> {
+  constructor(api: ApiClient) {
+    super(api, 'tenant-branches');
+  }
+
+  override list(
+    query: TenantBranchListQuery = {},
+  ): Observable<Paginated<TenantBranchListItem> | undefined> {
+    return this.api.get<Paginated<TenantBranchListItem>>(this.resourcePath, {
+      params: toQueryParams(toBranchQueryRecord(query)),
+    });
+  }
+
+  override create(
+    payload: TenantBranchCreatePayload,
+    options?: TenantBranchWriteOptions,
+  ): Observable<TenantBranch | undefined>;
+  override create(payload: Partial<TenantBranch> | FormData): Observable<TenantBranch | undefined>;
+  override create(
+    payload: TenantBranchCreatePayload | Partial<TenantBranch> | FormData,
+    options: TenantBranchWriteOptions = {},
+  ): Observable<TenantBranch | undefined> {
+    return this.api.post<TenantBranch>(this.resourcePath, payload, options);
+  }
+
+  override update(
+    id: number,
+    payload: TenantBranchUpdateInput,
+    options?: TenantBranchWriteOptions,
+  ): Observable<TenantBranch | undefined>;
+  override update(
+    id: number,
+    payload: Partial<TenantBranch>,
+  ): Observable<TenantBranch | undefined>;
+  override update(
+    id: number,
+    payload: TenantBranchUpdateInput | Partial<TenantBranch>,
+    options: TenantBranchWriteOptions = {},
+  ): Observable<TenantBranch | undefined> {
+    return this.api.put<TenantBranch>(`${this.resourcePath}/${id}`, payload, options);
+  }
+
+  /**
+   * Not a route on this resource (R-105). Overridden to fail loudly at the
+   * call site instead of issuing a 404 that looks like a missing record.
+   */
+  override toggleActive(): never {
+    throw new Error('Tenant branches have no active state; there is no toggle-is-active route.');
+  }
+
+  /** No branch export route exists on this guard. */
+  override readonly startExport = undefined as never;
+  override readonly exportStatus = undefined as never;
+  override readonly downloadExport = undefined as never;
+  override readonly downloadSyncExport = undefined as never;
+}
+
+/**
+ * The branch index query: paging and `search`, and nothing else.
+ *
+ * `tenantId` is absent because the controller overwrites it with the acting
+ * store. `createdBetween`, `createdBy` and `updatedBy` are absent because the
+ * controller accepts them but `TenantBranchFilter` implements no matching
+ * method, so they would silently return the unfiltered collection.
+ * `sortBy`/`sortDirection` are absent because the branch index reads no sort
+ * parameter at all.
+ */
+function toBranchQueryRecord(query: TenantBranchListQuery): Record<string, QueryParamValue> {
+  return {
+    page: query.page,
+    per_page: query.per_page,
+    search: query.search,
+  };
+}
