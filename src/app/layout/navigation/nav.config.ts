@@ -8,6 +8,11 @@ import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
 import {
+  PAYMENT_GATEWAY_PERMISSIONS,
+  PAYMENT_PERMISSIONS,
+  REFUND_PERMISSIONS,
+} from '@features/payments/payments.permissions';
+import {
   TENANT_VENDOR_PERMISSIONS,
   VENDOR_ADDRESS_PERMISSIONS,
   VENDOR_PAYOUT_ACCOUNT_PERMISSIONS,
@@ -161,6 +166,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-arrow-go-back-line',
         route: '/returns',
         permission: RETURN_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.payments',
+        icon: 'ri-bank-card-2-line',
+        route: '/payments',
+        permission: PAYMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.refunds',
+        icon: 'ri-refund-2-line',
+        route: '/refunds',
+        permission: REFUND_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.paymentGateways',
+        icon: 'ri-secure-payment-line',
+        route: '/payment-gateways',
+        permission: PAYMENT_GATEWAY_PERMISSIONS.show,
       },
     ],
   },

@@ -21,6 +21,11 @@ import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
 import {
+  PAYMENT_GATEWAY_PERMISSIONS,
+  PAYMENT_PERMISSIONS,
+  REFUND_PERMISSIONS,
+} from '@features/payments/payments.permissions';
+import {
   PRICE_LIST_PERMISSIONS,
   USER_GROUP_PERMISSIONS,
 } from '@features/price-lists/price-lists.permissions';
@@ -168,6 +173,41 @@ export const routes: Routes = [
           permission: RETURN_PERMISSIONS.show,
           title: 'returns.title',
           breadcrumb: 'returns.title',
+        },
+      },
+      {
+        path: 'payments',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/payments/payments.routes').then((module) => module.paymentsRoutes),
+        data: {
+          permission: PAYMENT_PERMISSIONS.show,
+          title: 'payments.title',
+          breadcrumb: 'payments.title',
+        },
+      },
+      {
+        path: 'payment-gateways',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/payments/payment-gateways.routes').then(
+            (module) => module.paymentGatewaysRoutes,
+          ),
+        data: {
+          permission: PAYMENT_GATEWAY_PERMISSIONS.show,
+          title: 'paymentGateways.title',
+          breadcrumb: 'paymentGateways.title',
+        },
+      },
+      {
+        path: 'refunds',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/payments/refunds.routes').then((module) => module.refundsRoutes),
+        data: {
+          permission: REFUND_PERMISSIONS.show,
+          title: 'refunds.title',
+          breadcrumb: 'refunds.title',
         },
       },
       {

@@ -1,0 +1,80 @@
+<app-entity-card
+  [title]="'refunds.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center payment-list__toolbar">
+    <app-filter-bar
+      class="payment-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'refunds.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+    <!-- No create control: a refund is raised against an order, from the order. -->
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'refunds.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'refunds.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as refundPage) {
+    <div
+      class="payment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (refundPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="refundPage"
+          [tableLabel]="'refunds.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="payment-list__numeric">{{ row.amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              [attr.data-testid]="'view-refund-' + row.id"
+              [routerLink]="detailLink(row)"
+            >
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'refunds.actions.view' | translate }}</span>
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'refunds.list.filteredEmpty.title' | translate"
+          [description]="'refunds.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-refund-2-line"
+          [title]="'refunds.list.empty.title' | translate"
+          [description]="'refunds.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

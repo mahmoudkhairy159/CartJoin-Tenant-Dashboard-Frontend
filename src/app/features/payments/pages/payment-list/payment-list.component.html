@@ -1,0 +1,166 @@
+<app-entity-card
+  [title]="'payments.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center payment-list__toolbar">
+    <app-filter-bar
+      class="payment-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'payments.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (actionError(); as message) {
+    <app-alert tone="danger" data-testid="payment-action-error">
+      {{ message | translate }}
+    </app-alert>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'payments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'payments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as paymentPage) {
+    <div
+      class="payment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (paymentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="paymentPage"
+          [tableLabel]="'payments.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="provider" let-row>
+            <bdi dir="ltr">{{ row.provider ?? dash() }}</bdi>
+          </ng-template>
+
+          <!-- Decimal strings, rendered exactly as received. -->
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="payment-list__numeric">{{ row.amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="refunded_amount" let-row>
+            <bdi dir="ltr" class="payment-list__numeric">{{ row.refunded_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? ''"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <!--
+            The proof is behind the approval key, not the read key, and must be
+            fetched rather than linked — the bearer token lives in an
+            interceptor.
+          -->
+          <ng-template appDataTableCell="has_proof" let-row>
+            @if (row.has_proof) {
+              @if (canConfirmCapture()) {
+                <button
+                  type="button"
+                  mat-button
+                  [attr.data-testid]="'payment-proof-' + row.id"
+                  [disabled]="busyId() !== null"
+                  (click)="openProof(row)"
+                >
+                  <i class="ri-file-text-line" aria-hidden="true"></i>
+                  <span>{{ 'payments.actions.viewProof' | translate }}</span>
+                </button>
+              } @else {
+                <bdi>{{ 'payments.proof.attached' | translate }}</bdi>
+              }
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            @if (awaitsCapture(row) && canConfirmCapture()) {
+              @if (rejectingId() === row.id) {
+                <form
+                  class="payment-list__reject"
+                  [formGroup]="rejectForm"
+                  (ngSubmit)="confirmReject()"
+                >
+                  <input
+                    class="input-control"
+                    type="text"
+                    dir="auto"
+                    maxlength="1000"
+                    formControlName="reason"
+                    [attr.data-testid]="'payment-reject-reason-' + row.id"
+                    [attr.placeholder]="'payments.reject.reason' | translate"
+                  />
+                  <button
+                    type="submit"
+                    mat-button
+                    class="menu-item--danger"
+                    [attr.data-testid]="'payment-reject-confirm-' + row.id"
+                    [disabled]="busyId() !== null"
+                  >
+                    {{ 'payments.actions.reject' | translate }}
+                  </button>
+                  <button type="button" mat-button (click)="cancelReject()">
+                    {{ 'actions.cancel' | translate }}
+                  </button>
+                </form>
+              } @else {
+                <span class="d-inline-flex align-items-center gap-1">
+                  <app-action-button
+                    variant="primary"
+                    icon="ri-check-line"
+                    [testId]="'payment-approve-' + row.id"
+                    [disabled]="busyId() !== null"
+                    (clicked)="approve(row)"
+                  >
+                    {{ 'payments.actions.approve' | translate }}
+                  </app-action-button>
+                  <button
+                    type="button"
+                    mat-button
+                    class="menu-item--danger"
+                    [attr.data-testid]="'payment-reject-' + row.id"
+                    (click)="startReject(row)"
+                  >
+                    {{ 'payments.actions.reject' | translate }}
+                  </button>
+                </span>
+              }
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'payments.list.filteredEmpty.title' | translate"
+          [description]="'payments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-bank-card-2-line"
+          [title]="'payments.list.empty.title' | translate"
+          [description]="'payments.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

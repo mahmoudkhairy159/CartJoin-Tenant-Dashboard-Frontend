@@ -1,0 +1,223 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'paymentGateways.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'paymentGateways.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="payment-gateway-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-provider">
+                {{ 'paymentGateways.form.fields.provider' | translate }}
+              </label>
+              @if (isCreateMode()) {
+                <mat-select
+                  id="gateway-provider"
+                  class="input-control"
+                  formControlName="provider"
+                  data-testid="gateway-provider"
+                >
+                  @for (provider of providers; track provider) {
+                    <mat-option [value]="provider">{{ providerLabels()[provider] }}</mat-option>
+                  }
+                </mat-select>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'paymentGateways.form.fields.providerHint' | translate }}
+                </p>
+              } @else {
+                <!--
+                  Immutable after creation: sending the key at all is a 422, so
+                  the value is shown and never submitted.
+                -->
+                <p class="fw-semibold mb-0" data-testid="gateway-provider-readonly">
+                  <bdi dir="auto">{{ currentProviderLabel() }}</bdi>
+                </p>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'paymentGateways.form.fields.providerLocked' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-label">
+                {{ 'paymentGateways.form.fields.label' | translate }}
+              </label>
+              <input
+                id="gateway-label"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="label"
+                data-testid="gateway-label"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'paymentGateways.form.fields.labelHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-sort-order">
+                {{ 'paymentGateways.form.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="gateway-sort-order"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="gateway-sort-order"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6 d-flex align-items-center">
+            <mat-checkbox formControlName="is_active" data-testid="gateway-is-active">
+              {{ 'paymentGateways.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <section class="gateway-form__config">
+          <h6>{{ 'paymentGateways.form.credentials.title' | translate }}</h6>
+
+          <!--
+            Credentials are write-only: they go up and never come back. An empty
+            editor therefore means "leave what is stored alone", and replacing
+            them has to be asked for explicitly.
+          -->
+          @if (!replacingConfig()) {
+            <p class="muted-color" data-testid="gateway-config-state">
+              {{
+                (hasStoredConfig()
+                  ? 'paymentGateways.form.credentials.stored'
+                  : 'paymentGateways.form.credentials.none'
+                ) | translate
+              }}
+            </p>
+            <app-action-button
+              variant="secondary"
+              icon="ri-key-2-line"
+              testId="gateway-replace-config"
+              (clicked)="startReplacingConfig()"
+            >
+              {{
+                (hasStoredConfig()
+                  ? 'paymentGateways.form.credentials.replace'
+                  : 'paymentGateways.form.credentials.add'
+                ) | translate
+              }}
+            </app-action-button>
+          } @else {
+            <p class="muted-color">
+              {{ 'paymentGateways.form.credentials.hint' | translate }}
+            </p>
+
+            <ul class="gateway-form__rows" formArrayName="config">
+              @for (row of configRows.controls; track row; let index = $index) {
+                <li [formGroupName]="index" [attr.data-testid]="'gateway-config-' + index">
+                  <div class="row">
+                    <div class="col-lg-5">
+                      <input
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="key"
+                        [attr.data-testid]="'gateway-config-key-' + index"
+                        [attr.placeholder]="'paymentGateways.form.credentials.key' | translate"
+                        [attr.aria-label]="'paymentGateways.form.credentials.key' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-5">
+                      <input
+                        class="input-control"
+                        type="password"
+                        autocomplete="off"
+                        dir="ltr"
+                        formControlName="value"
+                        [attr.data-testid]="'gateway-config-value-' + index"
+                        [attr.placeholder]="'paymentGateways.form.credentials.value' | translate"
+                        [attr.aria-label]="'paymentGateways.form.credentials.value' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-2 d-flex align-items-center">
+                      <button
+                        type="button"
+                        mat-button
+                        [attr.data-testid]="'gateway-config-remove-' + index"
+                        (click)="removeConfigRow(index)"
+                      >
+                        {{ 'actions.remove' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+
+            <div class="d-flex flex-wrap gap-2">
+              <app-action-button
+                variant="secondary"
+                icon="ri-add-fill"
+                testId="gateway-config-add"
+                (clicked)="addConfigRow()"
+              >
+                {{ 'paymentGateways.form.credentials.addRow' | translate }}
+              </app-action-button>
+              @if (!isCreateMode()) {
+                <button type="button" mat-button (click)="cancelReplacingConfig()">
+                  {{ 'paymentGateways.form.credentials.keepExisting' | translate }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-payment-gateway"
+            [disabled]="busy()"
+          >
+            {{ 'paymentGateways.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'paymentGateways.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

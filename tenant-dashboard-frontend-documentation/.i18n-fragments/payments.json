@@ -1,0 +1,464 @@
+{
+  "en": {
+    "nav": {
+      "payments": "Payments",
+      "refunds": "Refunds",
+      "paymentGateways": "Payment methods"
+    },
+    "actions": { "remove": "Remove" },
+    "payments": {
+      "title": "Payments",
+      "emptyValue": "—",
+      "statuses": {
+        "pending": "Pending",
+        "awaiting_confirmation": "Awaiting confirmation",
+        "pending_approval": "Needs your approval",
+        "paid": "Paid",
+        "failed": "Failed",
+        "refunded": "Refunded",
+        "partial_refund": "Partly refunded"
+      },
+      "providers": {
+        "cod": "Cash on delivery",
+        "bank_transfer": "Bank transfer",
+        "paymob": "Paymob",
+        "system_credit": "Store credit"
+      },
+      "list": {
+        "title": "Payments",
+        "loading": "Loading payments…",
+        "error": { "title": "Payments could not be loaded" },
+        "empty": {
+          "title": "No payments yet",
+          "description": "Payments appear here as customers pay for their orders."
+        },
+        "filteredEmpty": {
+          "title": "No payments match these filters",
+          "description": "Try a different status or method, or clear the filters."
+        }
+      },
+      "columns": {
+        "order": "Order",
+        "provider": "Method",
+        "amount": "Amount",
+        "refunded": "Refunded",
+        "status": "Status",
+        "proof": "Proof",
+        "paidAt": "Paid"
+      },
+      "filters": {
+        "status": "Status",
+        "provider": "Method",
+        "searchHint": "Searches order numbers and transaction references."
+      },
+      "proof": {
+        "attached": "Attached",
+        "errors": { "failed": "The proof could not be opened. Try again." }
+      },
+      "approve": {
+        "title": "Approve this payment",
+        "prompt": "Confirm that {{amount}} was received?",
+        "success": "Payment approved."
+      },
+      "reject": {
+        "reason": "Why are you rejecting it?",
+        "success": "Payment rejected.",
+        "errors": { "reasonRequired": "A reason is required to reject a payment." }
+      },
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "viewProof": "View proof"
+      }
+    },
+    "paymentGateways": {
+      "title": "Payment methods",
+      "list": {
+        "title": "Payment methods",
+        "loading": "Loading payment methods…",
+        "actionsFor": "Actions for {{name}}",
+        "error": { "title": "Payment methods could not be loaded" },
+        "empty": {
+          "title": "No payment methods yet",
+          "description": "Add a method so customers have a way to pay."
+        },
+        "filteredEmpty": {
+          "title": "No payment methods match these filters",
+          "description": "Clear the filters to see them all."
+        }
+      },
+      "columns": {
+        "label": "Name",
+        "provider": "Provider",
+        "credentials": "Credentials",
+        "status": "Status",
+        "order": "Order"
+      },
+      "filters": {
+        "provider": "Provider",
+        "status": "Status",
+        "searchHint": "Searches payment method names."
+      },
+      "credentials": { "stored": "Stored", "none": "Not set" },
+      "form": {
+        "createTitle": "New payment method",
+        "editTitle": "Edit payment method",
+        "loading": "Loading payment method…",
+        "error": { "title": "Payment method could not be loaded" },
+        "created": "Payment method added.",
+        "updated": "Payment method updated.",
+        "fields": {
+          "provider": "Provider",
+          "providerHint": "Each provider can be set up once. It cannot be changed afterwards.",
+          "providerLocked": "The provider cannot be changed after the method is created.",
+          "label": "Name",
+          "labelHint": "What customers see at checkout.",
+          "sortOrder": "Order at checkout",
+          "isActive": "Offer this method to customers"
+        },
+        "credentials": {
+          "title": "Credentials",
+          "stored": "Credentials are stored. They cannot be shown again.",
+          "none": "No credentials are stored for this method.",
+          "hint": "These are write-only: once saved they cannot be read back, only replaced.",
+          "replace": "Replace credentials",
+          "add": "Add credentials",
+          "addRow": "Add another",
+          "keepExisting": "Keep the stored credentials",
+          "key": "Name",
+          "value": "Value"
+        }
+      },
+      "actions": {
+        "create": "New payment method",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save payment method",
+        "cancel": "Cancel"
+      },
+      "delete": {
+        "title": "Delete payment method",
+        "prompt": "Delete {{name}}? Customers will no longer be offered it.",
+        "promptWithConfig": "Delete {{name}}? Its stored credentials go with it and cannot be recovered — they were never readable.",
+        "success": "Payment method deleted.",
+        "notFound": "That payment method no longer exists."
+      }
+    },
+    "refunds": {
+      "title": "Refunds",
+      "statuses": {
+        "1": "Pending",
+        "2": "Waiting on you",
+        "3": "Succeeded",
+        "4": "Failed"
+      },
+      "list": {
+        "title": "Refunds",
+        "loading": "Loading refunds…",
+        "error": { "title": "Refunds could not be loaded" },
+        "empty": {
+          "title": "No refunds yet",
+          "description": "Refunds are raised from an order, and each one appears here once it is."
+        },
+        "filteredEmpty": {
+          "title": "No refunds match these filters",
+          "description": "Try a different status, or clear the filters."
+        }
+      },
+      "columns": {
+        "order": "Order",
+        "amount": "Amount",
+        "status": "Status",
+        "destination": "Goes back to",
+        "reason": "Reason",
+        "createdAt": "Raised"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches order numbers and provider references."
+      },
+      "detail": {
+        "title": "Refund",
+        "loading": "Loading refund…",
+        "error": { "title": "Refund could not be loaded" },
+        "notFound": {
+          "title": "Refund not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "backToList": "Back to refunds",
+        "items": "What is being refunded",
+        "settlement": "Settlement",
+        "history": "History",
+        "noHistory": "No steps recorded yet.",
+        "fields": {
+          "order": "Order",
+          "destination": "Goes back to",
+          "payment": "Original payment",
+          "providerRef": "Provider reference",
+          "reason": "Reason",
+          "settledAt": "Settled",
+          "failureReason": "Why it failed",
+          "withdrawnAt": "Withdrawn"
+        }
+      },
+      "items": {
+        "orderItem": "Order line",
+        "quantity": "Qty",
+        "amount": "Amount",
+        "tax": "Tax"
+      },
+      "settlement": {
+        "hint": "This refund has to be paid out by hand. Confirm it once the money has moved, or withdraw it if it will not be paid.",
+        "none": "There is nothing to settle here. Either it is already finished, or the payment provider will complete it."
+      },
+      "settle": {
+        "comment": "Note (optional)",
+        "success": "Refund marked as settled."
+      },
+      "withdraw": {
+        "reason": "Why are you withdrawing it?",
+        "success": "Refund withdrawn.",
+        "errors": { "reasonRequired": "A reason is required to withdraw a refund." }
+      },
+      "errors": {
+        "noLongerPending": "This refund is no longer waiting on you — it may have been settled elsewhere."
+      },
+      "actions": {
+        "view": "View",
+        "settle": "Mark as settled",
+        "withdraw": "Withdraw"
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "payments": "المدفوعات",
+      "refunds": "المبالغ المستردة",
+      "paymentGateways": "وسائل الدفع"
+    },
+    "actions": { "remove": "إزالة" },
+    "payments": {
+      "title": "المدفوعات",
+      "emptyValue": "—",
+      "statuses": {
+        "pending": "قيد الانتظار",
+        "awaiting_confirmation": "بانتظار التأكيد",
+        "pending_approval": "بانتظار موافقتك",
+        "paid": "مدفوع",
+        "failed": "فشل",
+        "refunded": "مسترد",
+        "partial_refund": "مسترد جزئيًا"
+      },
+      "providers": {
+        "cod": "الدفع عند الاستلام",
+        "bank_transfer": "تحويل بنكي",
+        "paymob": "باي موب",
+        "system_credit": "رصيد المتجر"
+      },
+      "list": {
+        "title": "المدفوعات",
+        "loading": "جارٍ تحميل المدفوعات…",
+        "error": { "title": "تعذّر تحميل المدفوعات" },
+        "empty": {
+          "title": "لا توجد مدفوعات بعد",
+          "description": "تظهر المدفوعات هنا عندما يسدّد العملاء قيمة طلباتهم."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد مدفوعات مطابقة لعوامل التصفية",
+          "description": "جرّب حالة أو وسيلة دفع مختلفة، أو امسح عوامل التصفية."
+        }
+      },
+      "columns": {
+        "order": "الطلب",
+        "provider": "وسيلة الدفع",
+        "amount": "المبلغ",
+        "refunded": "المسترد",
+        "status": "الحالة",
+        "proof": "الإثبات",
+        "paidAt": "تاريخ الدفع"
+      },
+      "filters": {
+        "status": "الحالة",
+        "provider": "وسيلة الدفع",
+        "searchHint": "يبحث في أرقام الطلبات ومراجع المعاملات."
+      },
+      "proof": {
+        "attached": "مرفق",
+        "errors": { "failed": "تعذّر فتح الإثبات. حاول مرة أخرى." }
+      },
+      "approve": {
+        "title": "اعتماد هذه الدفعة",
+        "prompt": "هل تؤكّد استلام مبلغ {{amount}}؟",
+        "success": "تم اعتماد الدفعة."
+      },
+      "reject": {
+        "reason": "ما سبب الرفض؟",
+        "success": "تم رفض الدفعة.",
+        "errors": { "reasonRequired": "لا بد من ذكر سبب لرفض الدفعة." }
+      },
+      "actions": {
+        "approve": "اعتماد",
+        "reject": "رفض",
+        "viewProof": "عرض الإثبات"
+      }
+    },
+    "paymentGateways": {
+      "title": "وسائل الدفع",
+      "list": {
+        "title": "وسائل الدفع",
+        "loading": "جارٍ تحميل وسائل الدفع…",
+        "actionsFor": "إجراءات {{name}}",
+        "error": { "title": "تعذّر تحميل وسائل الدفع" },
+        "empty": {
+          "title": "لا توجد وسائل دفع بعد",
+          "description": "أضف وسيلة دفع حتى يتمكّن العملاء من السداد."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد وسائل دفع مطابقة لعوامل التصفية",
+          "description": "امسح عوامل التصفية لعرضها كلها."
+        }
+      },
+      "columns": {
+        "label": "الاسم",
+        "provider": "المزوّد",
+        "credentials": "بيانات الاعتماد",
+        "status": "الحالة",
+        "order": "الترتيب"
+      },
+      "filters": {
+        "provider": "المزوّد",
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء وسائل الدفع."
+      },
+      "credentials": { "stored": "محفوظة", "none": "غير محدّدة" },
+      "form": {
+        "createTitle": "وسيلة دفع جديدة",
+        "editTitle": "تعديل وسيلة الدفع",
+        "loading": "جارٍ تحميل وسيلة الدفع…",
+        "error": { "title": "تعذّر تحميل وسيلة الدفع" },
+        "created": "تمت إضافة وسيلة الدفع.",
+        "updated": "تم تحديث وسيلة الدفع.",
+        "fields": {
+          "provider": "المزوّد",
+          "providerHint": "يمكن إعداد كل مزوّد مرة واحدة، ولا يمكن تغييره بعد ذلك.",
+          "providerLocked": "لا يمكن تغيير المزوّد بعد إنشاء وسيلة الدفع.",
+          "label": "الاسم",
+          "labelHint": "الاسم الذي يراه العملاء عند الدفع.",
+          "sortOrder": "الترتيب عند الدفع",
+          "isActive": "إتاحة هذه الوسيلة للعملاء"
+        },
+        "credentials": {
+          "title": "بيانات الاعتماد",
+          "stored": "بيانات الاعتماد محفوظة، ولا يمكن عرضها مرة أخرى.",
+          "none": "لا توجد بيانات اعتماد محفوظة لهذه الوسيلة.",
+          "hint": "هذه البيانات للكتابة فقط: بعد حفظها لا يمكن قراءتها، بل استبدالها فقط.",
+          "replace": "استبدال بيانات الاعتماد",
+          "add": "إضافة بيانات اعتماد",
+          "addRow": "إضافة صف آخر",
+          "keepExisting": "الإبقاء على البيانات المحفوظة",
+          "key": "الاسم",
+          "value": "القيمة"
+        }
+      },
+      "actions": {
+        "create": "وسيلة دفع جديدة",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "save": "حفظ وسيلة الدفع",
+        "cancel": "إلغاء"
+      },
+      "delete": {
+        "title": "حذف وسيلة الدفع",
+        "prompt": "هل تحذف {{name}}؟ لن تُعرض على العملاء بعد الآن.",
+        "promptWithConfig": "هل تحذف {{name}}؟ ستُحذف بيانات اعتمادها معها ولا يمكن استرجاعها — فهي لم تكن قابلة للقراءة أصلًا.",
+        "success": "تم حذف وسيلة الدفع.",
+        "notFound": "لم تعد وسيلة الدفع هذه موجودة."
+      }
+    },
+    "refunds": {
+      "title": "المبالغ المستردة",
+      "statuses": {
+        "1": "قيد الانتظار",
+        "2": "بانتظارك",
+        "3": "تم بنجاح",
+        "4": "فشل"
+      },
+      "list": {
+        "title": "المبالغ المستردة",
+        "loading": "جارٍ تحميل المبالغ المستردة…",
+        "error": { "title": "تعذّر تحميل المبالغ المستردة" },
+        "empty": {
+          "title": "لا توجد مبالغ مستردة بعد",
+          "description": "يُنشأ الاسترداد من صفحة الطلب، ويظهر هنا بمجرد إنشائه."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد مبالغ مطابقة لعوامل التصفية",
+          "description": "جرّب حالة مختلفة، أو امسح عوامل التصفية."
+        }
+      },
+      "columns": {
+        "order": "الطلب",
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "destination": "يعود إلى",
+        "reason": "السبب",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في أرقام الطلبات ومراجع المزوّدين."
+      },
+      "detail": {
+        "title": "الاسترداد",
+        "loading": "جارٍ تحميل الاسترداد…",
+        "error": { "title": "تعذّر تحميل الاسترداد" },
+        "notFound": {
+          "title": "الاسترداد غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "backToList": "العودة إلى المبالغ المستردة",
+        "items": "ما يجري استرداده",
+        "settlement": "التسوية",
+        "history": "السجل",
+        "noHistory": "لم تُسجَّل أي خطوات بعد.",
+        "fields": {
+          "order": "الطلب",
+          "destination": "يعود إلى",
+          "payment": "الدفعة الأصلية",
+          "providerRef": "مرجع المزوّد",
+          "reason": "السبب",
+          "settledAt": "تاريخ التسوية",
+          "failureReason": "سبب الفشل",
+          "withdrawnAt": "تاريخ السحب"
+        }
+      },
+      "items": {
+        "orderItem": "بند الطلب",
+        "quantity": "الكمية",
+        "amount": "المبلغ",
+        "tax": "الضريبة"
+      },
+      "settlement": {
+        "hint": "يجب صرف هذا المبلغ يدويًا. أكّده بعد تحويل المال، أو اسحبه إن كان لن يُصرف.",
+        "none": "لا يوجد ما تسوّيه هنا، فإمّا أنه اكتمل أو أن مزوّد الدفع سيتولّى إتمامه."
+      },
+      "settle": {
+        "comment": "ملاحظة (اختيارية)",
+        "success": "تم تسجيل الاسترداد كمُسوّى."
+      },
+      "withdraw": {
+        "reason": "ما سبب السحب؟",
+        "success": "تم سحب الاسترداد.",
+        "errors": { "reasonRequired": "لا بد من ذكر سبب لسحب الاسترداد." }
+      },
+      "errors": {
+        "noLongerPending": "لم يعد هذا الاسترداد بانتظارك، وربما سُوّي من مكان آخر."
+      },
+      "actions": {
+        "view": "عرض",
+        "settle": "تسجيل كمُسوّى",
+        "withdraw": "سحب"
+      }
+    }
+  }
+}

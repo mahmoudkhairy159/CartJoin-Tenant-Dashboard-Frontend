@@ -5,7 +5,8 @@
     "retry": "Try again",
     "skipToContent": "Skip to main content",
     "save": "Save",
-    "close": "Close"
+    "close": "Close",
+    "remove": "Remove"
   },
   "app": {
     "title": "CartJoin Admin"
@@ -405,7 +406,8 @@
     "customers": "Customers",
     "vendors": "Vendors",
     "vendorAddresses": "Vendor addresses",
-    "vendorPayoutAccounts": "Payout accounts"
+    "vendorPayoutAccounts": "Payout accounts",
+    "paymentGateways": "Payment methods"
   },
   "notifications": {
     "title": "Notifications",
@@ -3353,6 +3355,248 @@
       "markReceived": "Record what arrived",
       "restock": "Return to stock",
       "refund": "Issue refund"
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "emptyValue": "—",
+    "statuses": {
+      "pending": "Pending",
+      "awaiting_confirmation": "Awaiting confirmation",
+      "pending_approval": "Needs your approval",
+      "paid": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partial_refund": "Partly refunded"
+    },
+    "providers": {
+      "cod": "Cash on delivery",
+      "bank_transfer": "Bank transfer",
+      "paymob": "Paymob",
+      "system_credit": "Store credit"
+    },
+    "list": {
+      "title": "Payments",
+      "loading": "Loading payments…",
+      "error": {
+        "title": "Payments could not be loaded"
+      },
+      "empty": {
+        "title": "No payments yet",
+        "description": "Payments appear here as customers pay for their orders."
+      },
+      "filteredEmpty": {
+        "title": "No payments match these filters",
+        "description": "Try a different status or method, or clear the filters."
+      }
+    },
+    "columns": {
+      "order": "Order",
+      "provider": "Method",
+      "amount": "Amount",
+      "refunded": "Refunded",
+      "status": "Status",
+      "proof": "Proof",
+      "paidAt": "Paid"
+    },
+    "filters": {
+      "status": "Status",
+      "provider": "Method",
+      "searchHint": "Searches order numbers and transaction references."
+    },
+    "proof": {
+      "attached": "Attached",
+      "errors": {
+        "failed": "The proof could not be opened. Try again."
+      }
+    },
+    "approve": {
+      "title": "Approve this payment",
+      "prompt": "Confirm that {{amount}} was received?",
+      "success": "Payment approved."
+    },
+    "reject": {
+      "reason": "Why are you rejecting it?",
+      "success": "Payment rejected.",
+      "errors": {
+        "reasonRequired": "A reason is required to reject a payment."
+      }
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "viewProof": "View proof"
+    }
+  },
+  "paymentGateways": {
+    "title": "Payment methods",
+    "list": {
+      "title": "Payment methods",
+      "loading": "Loading payment methods…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Payment methods could not be loaded"
+      },
+      "empty": {
+        "title": "No payment methods yet",
+        "description": "Add a method so customers have a way to pay."
+      },
+      "filteredEmpty": {
+        "title": "No payment methods match these filters",
+        "description": "Clear the filters to see them all."
+      }
+    },
+    "columns": {
+      "label": "Name",
+      "provider": "Provider",
+      "credentials": "Credentials",
+      "status": "Status",
+      "order": "Order"
+    },
+    "filters": {
+      "provider": "Provider",
+      "status": "Status",
+      "searchHint": "Searches payment method names."
+    },
+    "credentials": {
+      "stored": "Stored",
+      "none": "Not set"
+    },
+    "form": {
+      "createTitle": "New payment method",
+      "editTitle": "Edit payment method",
+      "loading": "Loading payment method…",
+      "error": {
+        "title": "Payment method could not be loaded"
+      },
+      "created": "Payment method added.",
+      "updated": "Payment method updated.",
+      "fields": {
+        "provider": "Provider",
+        "providerHint": "Each provider can be set up once. It cannot be changed afterwards.",
+        "providerLocked": "The provider cannot be changed after the method is created.",
+        "label": "Name",
+        "labelHint": "What customers see at checkout.",
+        "sortOrder": "Order at checkout",
+        "isActive": "Offer this method to customers"
+      },
+      "credentials": {
+        "title": "Credentials",
+        "stored": "Credentials are stored. They cannot be shown again.",
+        "none": "No credentials are stored for this method.",
+        "hint": "These are write-only: once saved they cannot be read back, only replaced.",
+        "replace": "Replace credentials",
+        "add": "Add credentials",
+        "addRow": "Add another",
+        "keepExisting": "Keep the stored credentials",
+        "key": "Name",
+        "value": "Value"
+      }
+    },
+    "actions": {
+      "create": "New payment method",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save payment method",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete payment method",
+      "prompt": "Delete {{name}}? Customers will no longer be offered it.",
+      "promptWithConfig": "Delete {{name}}? Its stored credentials go with it and cannot be recovered — they were never readable.",
+      "success": "Payment method deleted.",
+      "notFound": "That payment method no longer exists."
+    }
+  },
+  "refunds": {
+    "title": "Refunds",
+    "statuses": {
+      "1": "Pending",
+      "2": "Waiting on you",
+      "3": "Succeeded",
+      "4": "Failed"
+    },
+    "list": {
+      "title": "Refunds",
+      "loading": "Loading refunds…",
+      "error": {
+        "title": "Refunds could not be loaded"
+      },
+      "empty": {
+        "title": "No refunds yet",
+        "description": "Refunds are raised from an order, and each one appears here once it is."
+      },
+      "filteredEmpty": {
+        "title": "No refunds match these filters",
+        "description": "Try a different status, or clear the filters."
+      }
+    },
+    "columns": {
+      "order": "Order",
+      "amount": "Amount",
+      "status": "Status",
+      "destination": "Goes back to",
+      "reason": "Reason",
+      "createdAt": "Raised"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches order numbers and provider references."
+    },
+    "detail": {
+      "title": "Refund",
+      "loading": "Loading refund…",
+      "error": {
+        "title": "Refund could not be loaded"
+      },
+      "notFound": {
+        "title": "Refund not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "backToList": "Back to refunds",
+      "items": "What is being refunded",
+      "settlement": "Settlement",
+      "history": "History",
+      "noHistory": "No steps recorded yet.",
+      "fields": {
+        "order": "Order",
+        "destination": "Goes back to",
+        "payment": "Original payment",
+        "providerRef": "Provider reference",
+        "reason": "Reason",
+        "settledAt": "Settled",
+        "failureReason": "Why it failed",
+        "withdrawnAt": "Withdrawn"
+      }
+    },
+    "items": {
+      "orderItem": "Order line",
+      "quantity": "Qty",
+      "amount": "Amount",
+      "tax": "Tax"
+    },
+    "settlement": {
+      "hint": "This refund has to be paid out by hand. Confirm it once the money has moved, or withdraw it if it will not be paid.",
+      "none": "There is nothing to settle here. Either it is already finished, or the payment provider will complete it."
+    },
+    "settle": {
+      "comment": "Note (optional)",
+      "success": "Refund marked as settled."
+    },
+    "withdraw": {
+      "reason": "Why are you withdrawing it?",
+      "success": "Refund withdrawn.",
+      "errors": {
+        "reasonRequired": "A reason is required to withdraw a refund."
+      }
+    },
+    "errors": {
+      "noLongerPending": "This refund is no longer waiting on you — it may have been settled elsewhere."
+    },
+    "actions": {
+      "view": "View",
+      "settle": "Mark as settled",
+      "withdraw": "Withdraw"
     }
   }
 }
