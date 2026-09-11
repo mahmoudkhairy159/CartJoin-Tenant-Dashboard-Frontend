@@ -1,0 +1,140 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'brands.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'brands.detail.notFound.title' | translate"
+        [description]="'brands.detail.notFound.description' | translate"
+        [actionLabel]="'brands.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'brands.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="brand-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="brand-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <app-avatar-field
+          [currentImageUrl]="currentImageUrl()"
+          [displayName]="form.controls.en.controls.name.value"
+          [disabled]="busy()"
+          [validator]="validateImage"
+          [accept]="imageAccept"
+          hintKey="brands.form.hints.image"
+          (fileChange)="onImageFile($event)"
+          (validationChange)="onImageValidation($event)"
+        />
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        @if (!isCreateMode()) {
+          <div class="brand-form__slugs">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'brands.form.fields.slugEn' | translate }}
+              </label>
+              <div class="brand-form__static-field"><bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi></div>
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'brands.form.fields.slugAr' | translate }}
+              </label>
+              <div class="brand-form__static-field"><bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi></div>
+            </div>
+            <p class="brand-form__hint">{{ 'brands.form.hints.slugFixed' | translate }}</p>
+          </div>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="brand-website">
+                {{ 'brands.form.fields.website' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'brands.form.fields.website' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="brand-website"
+                  type="url"
+                  inputmode="url"
+                  dir="ltr"
+                  formControlName="website_url"
+                  placeholder="https://"
+                />
+              </mat-form-field>
+            </div>
+            <p class="brand-form__hint">{{ 'brands.form.hints.website' | translate }}</p>
+            @if (controlError('website_url'); as error) {
+              <p class="brand-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="brand-sort-order">
+                {{ 'brands.form.fields.sortOrder' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'brands.form.fields.sortOrder' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="brand-sort-order"
+                  type="number"
+                  min="1"
+                  formControlName="sort_order"
+                  inputmode="numeric"
+                />
+              </mat-form-field>
+            </div>
+            <p class="brand-form__hint">{{ 'brands.form.hints.sortOrder' | translate }}</p>
+            @if (controlError('sort_order'); as error) {
+              <p class="brand-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6 d-flex align-items-center">
+            <mat-slide-toggle formControlName="is_active">
+              {{ 'brands.form.fields.isActive' | translate }}
+            </mat-slide-toggle>
+          </div>
+        </div>
+
+        <div class="brand-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'brands.form.submitting'
+                : isCreateMode()
+                  ? 'brands.actions.save'
+                  : 'brands.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

@@ -8,6 +8,10 @@ import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
+import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 
 /**
  * Application routes.
@@ -95,6 +99,51 @@ export const routes: Routes = [
           permission: TENANT_ADMIN_PERMISSIONS.show,
           title: 'tenantAdmins.title',
           breadcrumb: 'tenantAdmins.title',
+        },
+      },
+      {
+        path: 'categories',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/categories/categories.routes').then(
+            (module) => module.categoriesRoutes,
+          ),
+        data: {
+          permission: CATEGORY_PERMISSIONS.show,
+          title: 'categories.title',
+          breadcrumb: 'categories.title',
+        },
+      },
+      {
+        path: 'brands',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/brands/brands.routes').then((module) => module.brandsRoutes),
+        data: {
+          permission: BRAND_PERMISSIONS.show,
+          title: 'brands.title',
+          breadcrumb: 'brands.title',
+        },
+      },
+      {
+        path: 'taxes',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
+        data: {
+          permission: TAX_PERMISSIONS.show,
+          title: 'taxes.title',
+          breadcrumb: 'taxes.title',
+        },
+      },
+      {
+        path: 'banners',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
+        data: {
+          permission: BANNER_PERMISSIONS.show,
+          title: 'banners.title',
+          breadcrumb: 'banners.title',
         },
       },
       {

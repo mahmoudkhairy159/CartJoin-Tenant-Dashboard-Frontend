@@ -1,0 +1,137 @@
+/*
+ * Tagus accordion tokens (see the FAQ preview panel): var(--appTintSurfaceColor) panel, 8px
+ * radius, heraBlue chevron, `padding-inline-start` so RTL mirrors.
+ */
+
+:host {
+  display: block;
+}
+
+.category-tree-node--inactive {
+  .category-tree-node__label,
+  .category-tree-node__slug,
+  .category-tree-node__order {
+    opacity: 0.55;
+  }
+}
+
+.category-tree-node__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background: var(--appTintSurfaceColor);
+  transition: border-color var(--app-motion-duration) var(--app-motion-ease);
+
+  &:hover {
+    border-color: rgba(117, 127, 239, 0.28);
+  }
+}
+
+.category-tree-node__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--heraBlueColor);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: -2px;
+  }
+}
+
+.category-tree-node__toggle--leaf {
+  color: var(--paragraphColor);
+  cursor: default;
+}
+
+.category-tree-node__chevron {
+  transition: transform var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.category-tree-node__chevron--open {
+  transform: rotate(90deg);
+}
+
+/* RTL: the chevron's resting direction flips with the document. */
+:host-context([dir='rtl']) .category-tree-node__chevron--open {
+  transform: rotate(-90deg);
+}
+
+.category-tree-node__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--blackColor);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--heraBlueColor);
+  }
+}
+
+.category-tree-node__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.category-tree-node__slug {
+  max-width: 220px;
+  overflow: hidden;
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-tree-node__order {
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+}
+
+.category-tree-node__children {
+  /* One depth step; logical property so RTL mirrors. */
+  margin: 6px 0 6px;
+  padding: 0 0 0 24px;
+  padding-inline-start: 24px;
+  padding-inline-end: 0;
+  list-style: none;
+}
+
+:host-context(body.dark-theme) {
+  .category-tree-node__row {
+    background: var(--appElevatedSurfaceColor);
+    border-color: var(--appBorderColor);
+  }
+
+  .category-tree-node__label {
+    color: var(--whiteColor);
+  }
+
+  .category-tree-node__slug,
+  .category-tree-node__order,
+  .category-tree-node__toggle--leaf {
+    color: rgba(255, 255, 255, 0.72);
+  }
+}
+
+@media (max-width: 767px) {
+  .category-tree-node__slug {
+    display: none;
+  }
+}

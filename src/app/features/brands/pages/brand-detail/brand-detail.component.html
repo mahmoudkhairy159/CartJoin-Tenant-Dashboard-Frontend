@@ -1,0 +1,195 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'brands.detail.loading' | translate"
+  [notFoundTitle]="'brands.detail.notFound.title' | translate"
+  [notFoundDescription]="'brands.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'brands.actions.backToList' | translate"
+  [errorTitle]="'brands.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? '#' + current.id"
+      [subtitle]="current.website_url ?? ('brands.detail.noWebsite' | translate)"
+      icon="ri-price-tag-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'brands.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1 ? 'brands.actions.deactivate' : 'brands.actions.activate')
+              | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'brands.actions.delete' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'brands.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="brand-detail__content">
+            <app-entity-card [title]="'brands.detail.identity' | translate">
+              <div class="entity-detail__overview brand-detail__overview">
+                <figure
+                  class="entity-detail__media"
+                  [class.entity-detail__media--empty]="!current.image_url"
+                >
+                  @if (current.image_url; as url) {
+                    <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                  } @else {
+                    <span class="entity-detail__media-placeholder" aria-hidden="true">
+                      <i class="ri-price-tag-3-line"></i>
+                    </span>
+                  }
+                  <figcaption>{{ 'brands.detail.logo' | translate }}</figcaption>
+                </figure>
+
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-hashtag" aria-hidden="true"></i
+                      >{{ 'table.columns.id' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-global-line" aria-hidden="true"></i
+                      >{{ 'brands.columns.website' | translate }}
+                    </dt>
+                    <dd>
+                      @if (current.website_url) {
+                        <a
+                          [href]="current.website_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          dir="ltr"
+                        >
+                          {{ current.website_url }}
+                        </a>
+                      } @else {
+                        <bdi>{{ 'brands.emptyValue' | translate }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-sort-asc" aria-hidden="true"></i
+                      >{{ 'brands.columns.order' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-line" aria-hidden="true"></i
+                      >{{ 'brands.columns.createdAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-refresh-line" aria-hidden="true"></i
+                      >{{ 'brands.columns.updatedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </app-entity-card>
+
+            <app-entity-card [title]="'brands.detail.translations' | translate">
+              <div class="entity-detail__locales">
+                <article class="entity-detail__locale" lang="en">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
+                    <div>
+                      <h6>{{ 'brands.form.locales.en' | translate }}</h6>
+                      <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
+                    </div>
+                  </header>
+                  <dl class="entity-detail__locale-fields">
+                    <div>
+                      <dt>{{ 'brands.form.fields.name' | translate }}</dt>
+                      <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'brands.form.fields.description' | translate }}</dt>
+                      <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+                    </div>
+                  </dl>
+                </article>
+
+                <article class="entity-detail__locale" lang="ar">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
+                    <div>
+                      <h6>{{ 'brands.form.locales.ar' | translate }}</h6>
+                      <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
+                    </div>
+                  </header>
+                  <dl class="entity-detail__locale-fields">
+                    <div>
+                      <dt>{{ 'brands.form.fields.name' | translate }}</dt>
+                      <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'brands.form.fields.description' | translate }}</dt>
+                      <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+                    </div>
+                  </dl>
+                </article>
+              </div>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -3,6 +3,10 @@ import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
+import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 
 /**
  * The single source of the sidebar, the header's apps launcher, and nav search.
@@ -17,8 +21,8 @@ import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.per
  * complete planned information architecture lives in
  * `tenant-dashboard-frontend-documentation/frontend-implementation-plan.md`.
  *
- * Groups still to come: Catalog, Inventory, Customers & Vendors, Commerce,
- * Marketing, Finance, Content, Operations.
+ * Groups still to come: Inventory, Customers & Vendors, Commerce, Marketing,
+ * Finance, Content, Operations.
  */
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -77,6 +81,37 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-admin-line',
         route: '/tenant-admins',
         permission: TENANT_ADMIN_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.catalog',
+    icon: 'ri-shopping-bag-3-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.categories',
+        icon: 'ri-price-tag-3-line',
+        route: '/categories',
+        permission: CATEGORY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.brands',
+        icon: 'ri-copyright-line',
+        route: '/brands',
+        permission: BRAND_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.taxes',
+        icon: 'ri-percent-line',
+        route: '/taxes',
+        permission: TAX_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.banners',
+        icon: 'ri-image-line',
+        route: '/banners',
+        permission: BANNER_PERMISSIONS.show,
       },
     ],
   },

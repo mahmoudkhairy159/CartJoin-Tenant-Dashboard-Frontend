@@ -1394,5 +1394,516 @@
       "state": "State",
       "statePlaceholder": "Search states"
     }
+  },
+  "brands": {
+    "title": "Brands",
+    "emptyValue": "—",
+    "actions": {
+      "backToList": "Back to brands",
+      "create": "Create brand",
+      "save": "Save brand",
+      "update": "Update brand",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "website": "Website",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, slugs, websites, and tenant names.",
+      "status": "Status",
+      "website": "Website",
+      "websitePlaceholder": "Domain or URL fragment"
+    },
+    "list": {
+      "title": "Brands",
+      "loading": "Loading brands…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load brands"
+      },
+      "empty": {
+        "title": "No brands yet",
+        "description": "Create the first brand to start labeling this tenant's products."
+      },
+      "filteredEmpty": {
+        "title": "No matching brands",
+        "description": "No brand matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Brand",
+      "createTitle": "Create brand",
+      "editTitle": "Edit brand",
+      "loading": "Loading brand…",
+      "created": "Brand created.",
+      "updated": "Brand updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "slugEn": "Slug (English)",
+        "slugAr": "Slug (Arabic)",
+        "website": "Website",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {},
+      "hints": {
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
+        "slugFixed": "Slugs are generated at creation and never change — even after renaming.",
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "website": "Must include the scheme, e.g. https://example.com. Optional.",
+        "sortOrder": "Display order among brands (1 by default)."
+      },
+      "imageInvalidType": "Only JPG, PNG, GIF, BMP and WebP images are accepted (SVG is not).",
+      "imageTooLarge": "The file must be 5 MB or smaller.",
+      "error": {
+        "title": "Could not load brand"
+      }
+    },
+    "detail": {
+      "title": "Brand",
+      "loading": "Loading brand…",
+      "logo": "Logo",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishSlug": "Slug (English)",
+      "englishDescription": "Description (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicSlug": "Slug (Arabic)",
+      "arabicDescription": "Description (Arabic)",
+      "identity": "Details",
+      "noWebsite": "No website",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Brand not found",
+        "description": "This brand does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load brand"
+      }
+    },
+    "delete": {
+      "title": "Delete brand",
+      "prompt": "Delete \"{{name}}\"? This cannot be undone.",
+      "success": "Brand deleted.",
+      "notFound": "This brand no longer exists."
+    },
+    "toggle": {
+      "success": "Active state updated."
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "emptyValue": "—",
+    "rootLevel": "—",
+    "actions": {
+      "backToList": "Back to categories",
+      "create": "Create category",
+      "save": "Save category",
+      "update": "Update category",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "tree": "Tree view"
+    },
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "parent": "Parent",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, slugs, and parent names.",
+      "parent": "Parent",
+      "status": "Status"
+    },
+    "list": {
+      "title": "Categories",
+      "loading": "Loading categories…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load categories"
+      },
+      "empty": {
+        "title": "No categories yet",
+        "description": "Create the first category to start organizing this tenant's catalog."
+      },
+      "filteredEmpty": {
+        "title": "No matching categories",
+        "description": "No category matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Category",
+      "createTitle": "Create category",
+      "editTitle": "Edit category",
+      "loading": "Loading category…",
+      "created": "Category created.",
+      "updated": "Category updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "slug": "Slug",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description",
+        "description": "Description",
+        "parent": "Parent category",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {
+        "parent": "No parent (root)"
+      },
+      "hints": {
+        "slug": "The slug is required per locale and unique within the tenant. It is derived from the name until you edit it.",
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "parent": "Must belong to the same tenant; the edited category and its descendants are excluded.",
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
+        "icon": "Same rules as the image.",
+        "sortOrder": "Siblings are ordered by this value (1 by default)."
+      },
+      "imageInvalidType": "Only JPG, PNG, GIF, BMP and WebP images are accepted (SVG is not).",
+      "imageTooLarge": "The file must be 5 MB or smaller.",
+      "error": {
+        "title": "Could not load category"
+      },
+      "errors": {
+        "depth": "This parent would exceed the maximum nesting depth of 5 levels."
+      }
+    },
+    "detail": {
+      "title": "Category",
+      "loading": "Loading category…",
+      "rootLevel": "Root category",
+      "media": "Media",
+      "image": "Image",
+      "icon": "Icon",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishSlug": "Slug (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicSlug": "Slug (Arabic)",
+      "identity": "Details",
+      "treeLink": "Hierarchy",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Category not found",
+        "description": "This category does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load category"
+      }
+    },
+    "tree": {
+      "title": "Category tree",
+      "breadcrumb": "Tree",
+      "loading": "Loading tree…",
+      "expand": "Expand {{name}}",
+      "collapse": "Collapse {{name}}",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "empty": {
+        "title": "No categories",
+        "description": "This tenant has no categories yet."
+      },
+      "error": {
+        "title": "Could not load the tree"
+      }
+    },
+    "delete": {
+      "title": "Delete category",
+      "prompt": "Delete \"{{name}}\"? Children are not deleted and may be orphaned.",
+      "success": "Category deleted.",
+      "notFound": "This category no longer exists."
+    },
+    "toggle": {
+      "success": "Active state updated."
+    },
+    "errors": {
+      "depth": "This parent would exceed the maximum nesting depth of 5 levels."
+    }
+  },
+  "taxes": {
+    "actions": {
+      "activate": "Activate",
+      "backToList": "Back to taxes",
+      "create": "Create tax",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save tax",
+      "update": "Save changes",
+      "view": "View"
+    },
+    "columns": {
+      "actions": "Actions",
+      "code": "Code",
+      "country": "Country",
+      "name": "Name",
+      "rate": "Rate",
+      "status": "Status"
+    },
+    "delete": {
+      "prompt": "{{code}} will be permanently deleted if the platform allows it.",
+      "success": "Tax deleted.",
+      "title": "Delete tax?"
+    },
+    "detail": {
+      "createdAt": "Created at",
+      "error": {
+        "title": "Unable to load tax"
+      },
+      "identity": "Tax details",
+      "loading": "Loading tax...",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This tax no longer exists or the address is incorrect.",
+        "title": "Tax not found"
+      },
+      "timestamps": "History",
+      "title": "Tax details",
+      "updatedAt": "Updated at"
+    },
+    "emptyValue": "—",
+    "filters": {
+      "country": "Country",
+      "searchHint": "Search matches the translated name and tax code.",
+      "status": "Status"
+    },
+    "form": {
+      "created": "Tax created.",
+      "createTitle": "Create tax",
+      "editTitle": "Edit tax",
+      "error": {
+        "title": "Unable to load tax form"
+      },
+      "fields": {
+        "code": "Tax code",
+        "country": "Country",
+        "isActive": "Active",
+        "name": "Name",
+        "rate": "Rate"
+      },
+      "hints": {
+        "code": "The backend currently validates this code globally across the platform.",
+        "rate": "Enter a percentage from 0 to 100 with up to four decimal places."
+      },
+      "loading": "Loading tax form...",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "notFound": {
+        "description": "This tax no longer exists or the address is incorrect.",
+        "title": "Tax not found"
+      },
+      "placeholders": {
+        "country": "Search countries"
+      },
+      "submitting": "Saving...",
+      "updated": "Tax updated.",
+      "validation": {
+        "rate": "Enter a value from 0 to 100 with up to four decimal places."
+      }
+    },
+    "list": {
+      "actionsFor": "Actions for {{code}}",
+      "empty": {
+        "description": "Create the first tax to start managing platform tax rules.",
+        "title": "No taxes yet"
+      },
+      "error": {
+        "title": "Unable to load taxes"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No tax matches the current filters.",
+        "title": "No matching taxes"
+      },
+      "loading": "Loading taxes...",
+      "title": "Taxes"
+    },
+    "sort": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "direction": "Direction",
+      "field": "Sort by",
+      "none": "Default order",
+      "options": {
+        "createdAt": "Created at",
+        "id": "ID",
+        "updatedAt": "Updated at"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "title": "Taxes",
+    "toggle": {
+      "success": "Tax status updated."
+    }
+  },
+  "banners": {
+    "title": "Banners",
+    "emptyValue": "—",
+    "always": "Always on",
+    "placement": {
+      "HOMEPAGE_HERO": "Homepage Hero",
+      "HOMEPAGE_PROMO": "Homepage Promo",
+      "CATEGORY_TOP": "Category Top",
+      "PRODUCT_PAGE_SIDE": "Product Page Side",
+      "POPUP": "Popup",
+      "SIDEBAR_STICKY": "Sidebar Sticky"
+    },
+    "actions": {
+      "backToList": "Back to banners",
+      "create": "Create banner",
+      "save": "Save banner",
+      "update": "Update banner",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "columns": {
+      "title": "Title",
+      "placement": "Placement",
+      "link": "Link",
+      "period": "Period",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches banner titles and links.",
+      "placement": "Placement",
+      "status": "Status"
+    },
+    "list": {
+      "title": "Banners",
+      "loading": "Loading banners…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load banners"
+      },
+      "empty": {
+        "title": "No banners yet",
+        "description": "No banner exists on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching banners",
+        "description": "No banner matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Banner",
+      "createTitle": "Create banner",
+      "editTitle": "Edit banner",
+      "loading": "Loading banner…",
+      "created": "Banner created.",
+      "updated": "Banner updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "translations": {
+        "title": "Localized banner content",
+        "description": "Add the customer-facing title, subtitle and description for each supported language."
+      },
+      "fields": {
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "description": "Description",
+        "placement": "Placement",
+        "link": "Link URL",
+        "linkTarget": "Opens in",
+        "sortOrder": "Sort order",
+        "isActive": "Active",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at"
+      },
+      "placeholders": {},
+      "hints": {
+        "image": "Desktop banner image (JPG, PNG, GIF, BMP, WebP up to 5 MB).",
+        "mobileImage": "Mobile banner image — same rules.",
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "link": "Optional. Must include the scheme, e.g. https://example.com/promo.",
+        "period": "Optional scheduling. Leave both empty for an always-on banner; end must not precede start."
+      },
+      "errors": {
+        "linkUrl": "Enter a valid URL beginning with http:// or https://.",
+        "wholeNumber": "Enter a whole number.",
+        "period": "End date must be the same as or later than the start date."
+      },
+      "newTab": "New tab",
+      "sameTab": "Same tab",
+      "imageInvalidType": "Only JPG, PNG, GIF, BMP and WebP images are accepted.",
+      "imageTooLarge": "The file must be 5 MB or smaller.",
+      "error": {
+        "title": "Could not load banner"
+      }
+    },
+    "detail": {
+      "title": "Banner",
+      "loading": "Loading banner…",
+      "media": "Media",
+      "desktopImage": "Desktop",
+      "mobileImage": "Mobile",
+      "translations": "Translations",
+      "englishTitle": "Title (English)",
+      "englishSubtitle": "Subtitle (English)",
+      "arabicTitle": "Title (Arabic)",
+      "arabicSubtitle": "Subtitle (Arabic)",
+      "identity": "Details",
+      "schedule": "Schedule",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Banner not found",
+        "description": "This banner does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load banner"
+      }
+    },
+    "delete": {
+      "title": "Delete banner",
+      "prompt": "Delete \"{{name}}\"? This cannot be undone.",
+      "success": "Banner deleted.",
+      "notFound": "This banner no longer exists."
+    },
+    "toggle": {
+      "success": "Active state updated."
+    }
   }
 }

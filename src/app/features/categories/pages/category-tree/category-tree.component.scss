@@ -1,0 +1,17 @@
+.category-tree__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.category-tree__tenant {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.category-tree__body {
+  display: grid;
+  gap: 8px;
+}

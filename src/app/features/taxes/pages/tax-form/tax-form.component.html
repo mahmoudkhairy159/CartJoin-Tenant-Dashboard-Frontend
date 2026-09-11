@@ -1,0 +1,119 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'taxes.form.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'taxes.form.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (status() === 'not-found') {
+  <app-not-found-state
+    [title]="'taxes.form.notFound.title' | translate"
+    [description]="'taxes.form.notFound.description' | translate"
+    [actionLabel]="'taxes.actions.backToList' | translate"
+    (action)="backToList()"
+  />
+} @else {
+  <mat-card class="tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="tax-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="row">
+          <div class="col-lg-6">
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="country_id"
+              [label]="'taxes.form.fields.country' | translate"
+              [placeholder]="'taxes.form.placeholders.country' | translate"
+              [source]="countrySource"
+              [required]="true"
+            />
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tax-code">
+                {{ 'taxes.form.fields.code' | translate }} <span>*</span>
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'taxes.form.fields.code' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="tax-code"
+                  type="text"
+                  formControlName="code"
+                  maxlength="50"
+                  dir="ltr"
+                />
+              </mat-form-field>
+            </div>
+            <p class="tax-form__hint">{{ 'taxes.form.hints.code' | translate }}</p>
+            @if (controlError('code'); as error) {
+              <p class="tax-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tax-rate">
+                {{ 'taxes.form.fields.rate' | translate }} <span>*</span>
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'taxes.form.fields.rate' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="tax-rate"
+                  type="text"
+                  formControlName="rate"
+                  inputmode="decimal"
+                  dir="ltr"
+                />
+              </mat-form-field>
+            </div>
+            <p class="tax-form__hint">{{ 'taxes.form.hints.rate' | translate }}</p>
+            @if (controlError('rate'); as error) {
+              <p class="tax-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <mat-slide-toggle formControlName="is_active">
+          {{ 'taxes.form.fields.isActive' | translate }}
+        </mat-slide-toggle>
+
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="tax-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <div class="tax-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'taxes.form.submitting'
+                : isCreateMode()
+                  ? 'taxes.actions.save'
+                  : 'taxes.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
+

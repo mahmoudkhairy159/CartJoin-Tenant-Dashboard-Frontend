@@ -1,0 +1,162 @@
+<app-entity-card [title]="'taxes.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="d-flex align-items-center tax-list__toolbar">
+    <app-filter-bar
+      class="tax-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'taxes.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="tax-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-tax"
+        (clicked)="create()"
+      >
+        {{ 'taxes.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'taxes.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'taxes.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as taxPage) {
+    <div
+      class="tax-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (taxPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="taxPage"
+          [tableLabel]="'taxes.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="code" let-row>
+            <bdi dir="ltr">{{ row.code }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="rate" let-row>
+            <bdi dir="ltr">{{ row.rate }}%</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="country_name" let-row>
+            <bdi dir="auto">{{ row.country_name ?? ('taxes.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="tax-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'tax-row-menu-' + row.id"
+                [attr.aria-label]="'taxes.list.actionsFor' | translate: { code: row.code }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'tax-detail-' + row.id"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'taxes.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'tax-edit-' + row.id"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'taxes.actions.edit' | translate }}</span>
+                </a>
+                <button
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  type="button"
+                  [attr.data-testid]="'tax-toggle-' + row.id"
+                  [disabled]="togglingId() !== null"
+                  (click)="toggleActive(row)"
+                >
+                  <i class="ri-toggle-line" aria-hidden="true"></i>
+                  <span>
+                    {{
+                      (row.is_active === 1 ? 'taxes.actions.deactivate' : 'taxes.actions.activate')
+                        | translate
+                    }}
+                  </span>
+                </button>
+                <mat-divider />
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'tax-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'taxes.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'taxes.list.filteredEmpty.title' | translate"
+          [description]="'taxes.list.filteredEmpty.description' | translate"
+          [actionLabel]="'taxes.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-percent-line"
+          [title]="'taxes.list.empty.title' | translate"
+          [description]="'taxes.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>
+

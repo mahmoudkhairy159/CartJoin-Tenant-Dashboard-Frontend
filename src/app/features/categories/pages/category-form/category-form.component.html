@@ -1,0 +1,125 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'categories.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'categories.detail.notFound.title' | translate"
+        [description]="'categories.detail.notFound.description' | translate"
+        [actionLabel]="'categories.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'categories.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="category-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="category-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <p class="category-form__hint">{{ 'categories.form.hints.slug' | translate }}</p>
+
+        <div class="row">
+          <div class="col-lg-6">
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="parent_id"
+              [label]="'categories.form.fields.parent' | translate"
+              [placeholder]="'categories.form.placeholders.parent' | translate"
+              [source]="parentSource"
+            />
+            <p class="category-form__hint">{{ 'categories.form.hints.parent' | translate }}</p>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <app-avatar-field
+              [currentImageUrl]="currentImageUrl()"
+              [displayName]="form.controls.en.controls.name.value"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              [accept]="imageAccept"
+              hintKey="categories.form.hints.image"
+              (fileChange)="onImageFile($event)"
+              (validationChange)="onImageValidation($event)"
+            />
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <app-avatar-field
+              [currentImageUrl]="currentIconUrl()"
+              [displayName]="form.controls.en.controls.name.value"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              [accept]="imageAccept"
+              hintKey="categories.form.hints.icon"
+              (fileChange)="onIconFile($event)"
+              (validationChange)="onIconValidation($event)"
+            />
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="category-sort-order">
+                {{ 'categories.form.fields.sortOrder' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'categories.form.fields.sortOrder' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="category-sort-order"
+                  type="number"
+                  min="1"
+                  formControlName="sort_order"
+                  inputmode="numeric"
+                />
+              </mat-form-field>
+            </div>
+            <p class="category-form__hint">{{ 'categories.form.hints.sortOrder' | translate }}</p>
+            @if (controlError('sort_order'); as error) {
+              <p class="category-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6 d-flex align-items-center">
+            <mat-slide-toggle formControlName="is_active">
+              {{ 'categories.form.fields.isActive' | translate }}
+            </mat-slide-toggle>
+          </div>
+        </div>
+
+        <div class="category-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'categories.form.submitting'
+                : isCreateMode()
+                  ? 'categories.actions.save'
+                  : 'categories.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

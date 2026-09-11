@@ -18,6 +18,10 @@ export const ENTITY_DESTINATIONS = {
   'tenant-admin': { path: ['/tenant-admins'], permission: 'tenant-admins.show' },
   'tenant-role': { path: ['/tenant-roles'], permission: 'tenant-roles.show' },
   'tenant-branch': { path: ['/tenant-branches'], permission: 'my-tenant-management.show' },
+  brand: { path: ['/brands'], permission: 'brands.show' },
+  category: { path: ['/categories'], permission: 'categories.show' },
+  tax: { path: ['/taxes'], permission: 'taxes.show' },
+  banner: { path: ['/banners'], permission: 'banners.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;

@@ -1,0 +1,170 @@
+<app-entity-card [title]="'brands.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="d-flex align-items-center brand-list__toolbar">
+    <app-filter-bar
+      class="brand-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'brands.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="brand-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-brand"
+        (clicked)="create()"
+      >
+        {{ 'brands.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'brands.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'brands.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as brandPage) {
+    <div
+      class="brand-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (brandPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="brandPage"
+          [tableLabel]="'brands.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <span class="brand-list__name">
+              @if (row.image_url; as imageUrl) {
+                <img [src]="imageUrl" alt="" class="brand-list__thumb" loading="lazy" />
+              }
+              <bdi dir="auto">{{ row.name }}</bdi>
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="slug" let-row>
+            <bdi dir="ltr">{{ row.slug }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="website_url" let-row>
+            @if (row.website_url) {
+              <a [href]="row.website_url" target="_blank" rel="noopener noreferrer" dir="ltr">
+                {{ row.website_url }}
+              </a>
+            } @else {
+              <bdi>{{ 'brands.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="sort_order" let-row>
+            <bdi dir="ltr">{{ row.sort_order ?? ('brands.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="brand-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'brand-row-menu-' + row.id"
+                [attr.aria-label]="'brands.list.actionsFor' | translate: { name: row.name }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'brands.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'brands.actions.edit' | translate }}</span>
+                </a>
+                <button
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  type="button"
+                  [disabled]="togglingId() !== null"
+                  (click)="toggleActive(row)"
+                >
+                  <i class="ri-toggle-line" aria-hidden="true"></i>
+                  <span>
+                    {{
+                      (row.is_active === 1
+                          ? 'brands.actions.deactivate'
+                          : 'brands.actions.activate'
+                      ) | translate
+                    }}
+                  </span>
+                </button>
+                <mat-divider />
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'brands.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'brands.list.filteredEmpty.title' | translate"
+          [description]="'brands.list.filteredEmpty.description' | translate"
+          [actionLabel]="'brands.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-price-tag-3-line"
+          [title]="'brands.list.empty.title' | translate"
+          [description]="'brands.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

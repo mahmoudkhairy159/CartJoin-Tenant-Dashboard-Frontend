@@ -1,0 +1,14 @@
+.tax-form__form {
+  display: grid;
+  gap: 20px;
+}
+
+.tax-form__hint {
+  margin: 8px 0 0;
+  color: var(--paragraphColor);
+  font-size: 0.75rem;
+}
+
+.tax-form__actions {
+  gap: 12px;
+}

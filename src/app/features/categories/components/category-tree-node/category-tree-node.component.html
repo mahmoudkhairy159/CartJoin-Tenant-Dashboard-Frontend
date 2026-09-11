@@ -1,0 +1,60 @@
+<div
+  class="category-tree-node"
+  [class.category-tree-node--inactive]="node().is_active === 0"
+  role="treeitem"
+  [attr.aria-expanded]="hasChildren() ? expanded() : undefined"
+>
+  <div class="category-tree-node__row">
+    @if (hasChildren()) {
+      <button
+        type="button"
+        class="category-tree-node__toggle"
+        [attr.aria-label]="(expanded() ? 'categories.tree.collapse' : 'categories.tree.expand')
+          | translate: { name: node().name }"
+        [attr.aria-controls]="uid"
+        [attr.aria-expanded]="expanded()"
+        (click)="toggle()"
+      >
+        <i
+          class="ri-arrow-right-s-line category-tree-node__chevron"
+          [class.category-tree-node__chevron--open]="expanded()"
+          aria-hidden="true"
+        ></i>
+      </button>
+    } @else {
+      <span class="category-tree-node__toggle category-tree-node__toggle--leaf" aria-hidden="true">
+        <i class="ri-subtract-line"></i>
+      </span>
+    }
+
+    <a
+      *appHasPermission="permissions.show"
+      class="category-tree-node__label"
+      [routerLink]="['/categories', node().id]"
+    >
+      <bdi dir="auto">{{ node().name }}</bdi>
+    </a>
+
+    <span class="category-tree-node__meta">
+      <bdi class="category-tree-node__slug" dir="auto">{{ node().slug }}</bdi>
+      <span class="category-tree-node__order" dir="ltr">#{{ node().sort_order ?? 1 }}</span>
+      <app-status-chip [value]="node().is_active" [labelMap]="statusLabels()" />
+    </span>
+  </div>
+
+  @if (hasChildren() && expanded()) {
+    <ul class="category-tree-node__children" role="group" [attr.id]="uid">
+      @for (child of children(); track child.id) {
+        <li role="none">
+          <app-category-tree-node
+            [node]="child"
+            [depth]="depth() + 1"
+            [statusLabels]="statusLabels()"
+            [expandedIds]="expandedIds()"
+            (expandedIdsChange)="onChildExpanded($event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</div>

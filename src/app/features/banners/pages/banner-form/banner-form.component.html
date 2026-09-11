@@ -1,0 +1,207 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'banners.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'banners.detail.notFound.title' | translate"
+        [description]="'banners.detail.notFound.description' | translate"
+        [actionLabel]="'banners.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'banners.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="banner-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="banner-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-placement">
+                {{ 'banners.form.fields.placement' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
+                <mat-select id="banner-placement" formControlName="placement">
+                  @for (option of placementOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+                @if (controlError('placement'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <app-avatar-field
+              [currentImageUrl]="currentImageUrl()"
+              [displayName]="form.controls.en.controls.title.value"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              labelKey="banners.detail.desktopImage"
+              hintKey="banners.form.hints.image"
+              (fileChange)="onImageFile($event)"
+              (validationChange)="onImageValidation($event)"
+            />
+            @if (imageError(); as error) {
+              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <app-avatar-field
+              [currentImageUrl]="currentMobileImageUrl()"
+              [displayName]="form.controls.en.controls.title.value"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              labelKey="banners.detail.mobileImage"
+              hintKey="banners.form.hints.mobileImage"
+              (fileChange)="onMobileImageFile($event)"
+              (validationChange)="onMobileImageValidation($event)"
+            />
+            @if (mobileImageError(); as error) {
+              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-link">
+                {{ 'banners.form.fields.link' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
+                <input matInput id="banner-link" type="url" dir="ltr" formControlName="link_url" placeholder="https://" />
+                @if (controlError('link_url'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-link-target">
+                {{ 'banners.form.fields.linkTarget' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
+                <mat-select id="banner-link-target" formControlName="link_target">
+                  <mat-option value="_blank">{{ 'banners.form.newTab' | translate }}</mat-option>
+                  <mat-option value="_self">{{ 'banners.form.sameTab' | translate }}</mat-option>
+                </mat-select>
+                @if (controlError('link_target'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-sort">
+                {{ 'banners.form.fields.sortOrder' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
+                <input matInput id="banner-sort" type="number" min="1" formControlName="sort_order" inputmode="numeric" />
+                @if (controlError('sort_order'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-starts">
+                {{ 'banners.form.fields.startsAt' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input matInput id="banner-starts" type="datetime-local" formControlName="starts_at" />
+                @if (controlError('starts_at'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="banner-ends">
+                {{ 'banners.form.fields.endsAt' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input matInput id="banner-ends" type="datetime-local" formControlName="ends_at" />
+                @if (controlError('ends_at'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            @if (periodError(); as error) {
+              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+            <p class="banner-form__hint">{{ 'banners.form.hints.period' | translate }}</p>
+          </div>
+        </div>
+
+        <section class="banner-form__translation-section" aria-labelledby="banner-translations-title">
+          <header class="banner-form__section-header">
+            <span class="banner-form__section-icon" aria-hidden="true">
+              <i class="ri-translate-2"></i>
+            </span>
+            <div>
+              <h6 id="banner-translations-title" class="mb-0">
+                {{ 'banners.form.translations.title' | translate }}
+              </h6>
+              <p>{{ 'banners.form.translations.description' | translate }}</p>
+            </div>
+          </header>
+          <app-translatable-input
+            [form]="form"
+            [locales]="locales()"
+            [fields]="translatableFields()"
+          />
+        </section>
+
+        <mat-slide-toggle formControlName="is_active">
+          {{ 'banners.form.fields.isActive' | translate }}
+        </mat-slide-toggle>
+
+        <div class="banner-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'banners.form.submitting'
+                : isCreateMode()
+                  ? 'banners.actions.save'
+                  : 'banners.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

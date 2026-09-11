@@ -1,0 +1,148 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'taxes.detail.loading' | translate"
+  [notFoundTitle]="'taxes.detail.notFound.title' | translate"
+  [notFoundDescription]="'taxes.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'taxes.actions.backToList' | translate"
+  [errorTitle]="'taxes.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.code"
+      icon="ri-percent-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'tax-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'taxes.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [testId]="'tax-toggle-' + current.id"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1 ? 'taxes.actions.deactivate' : 'taxes.actions.activate')
+              | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'tax-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'taxes.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="tax-detail__grid">
+            <div class="tax-detail__grid-item">
+              <app-info-card [title]="'taxes.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.columns.code' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.code }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.columns.rate' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.rate }}%</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
+                    <dd class="gray-color">
+<!-- Geo has no detail page on this surface, so this is a label, not a link. -->
+                      <bdi dir="auto">{{
+                        current.country_name ?? ('taxes.emptyValue' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="tax-detail__grid-item">
+              <app-info-card [title]="'taxes.detail.names' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.form.locales.en' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ englishName() || ('taxes.emptyValue' | translate) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.form.locales.ar' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="rtl">{{ arabicName() || ('taxes.emptyValue' | translate) }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="tax-detail__grid-item">
+              <app-info-card [title]="'taxes.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'taxes.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
