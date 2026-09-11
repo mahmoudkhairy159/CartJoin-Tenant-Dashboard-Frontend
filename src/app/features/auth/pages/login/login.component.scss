@@ -1,0 +1,18 @@
+/* The fields are the card's own content now, so they carry rhythm rather than
+   the nested white panel Tagus's demo wraps them in. */
+.login-fields {
+  display: grid;
+  gap: 22px;
+  margin-block-end: 26px;
+}
+
+.login-fields mat-form-field {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .login-fields {
+    gap: 18px;
+    margin-block-end: 22px;
+  }
+}

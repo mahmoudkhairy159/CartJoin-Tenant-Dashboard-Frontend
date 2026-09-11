@@ -1,0 +1,960 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "retry": "Try again",
+    "skipToContent": "Skip to main content",
+    "save": "Save",
+    "close": "Close"
+  },
+  "app": {
+    "title": "CartJoin Admin"
+  },
+  "appearance": {
+    "cardBorder": "Card borders",
+    "cardRounded": "Rounded cards",
+    "headerDark": "Dark header",
+    "languageArabic": "العربية",
+    "languageEnglish": "English",
+    "sidebarDark": "Dark sidebar",
+    "sidebarHidden": "Hide sidebar",
+    "sidebarRight": "Sidebar on the opposite side",
+    "useDark": "Use dark appearance",
+    "useLight": "Use light appearance"
+  },
+  "auth": {
+    "backToLogin": "Back to sign in",
+    "login": {
+      "attemptWarning": "One more failed attempt can block this account. Contact another administrator if you need help.",
+      "cooldown": "Try again in {{seconds}}s",
+      "errors": {
+        "blocked": "This account is blocked. Contact another administrator to restore access.",
+        "inactive": "This account is inactive. Contact another administrator.",
+        "invalid": "The identity or password is incorrect.",
+        "throttled": "Too many attempts. Wait for the countdown before trying again."
+      },
+      "forgotPassword": "Forgot password?",
+      "identity": "Identity",
+      "password": "Password",
+      "placeholders": {
+        "identity": "Enter your email, username or phone",
+        "password": "Enter your password"
+      },
+      "submit": "Sign in",
+      "subtitle": "Use your email, username or phone to access the platform admin.",
+      "title": "Admin sign in",
+      "resetDone": "Password reset. Sign in with your new password.",
+      "submitting": "Signing in…"
+    },
+    "logout": "Sign out",
+    "recovery": {
+      "code": "Code",
+      "email": "Email",
+      "placeholders": {
+        "code": "Enter the code you received",
+        "email": "Enter email address"
+      },
+      "request": {
+        "copy": "Enter the email for the account. If it can receive a reset code, the next step will be available.",
+        "submit": "Send code",
+        "title": "Recover password"
+      },
+      "reset": {
+        "codeRejected": "That code is no longer valid. Request a new one.",
+        "confirmation": "Confirm new password",
+        "copy": "Your new password must be different from any you have used before.",
+        "password": "New password",
+        "placeholders": {
+          "confirmation": "Re-enter the new password",
+          "password": "Enter a new password"
+        },
+        "policyRejected": "That password does not meet the policy.",
+        "restart": "Start over",
+        "submit": "Reset password",
+        "title": "Set new password",
+        "submitting": "Resetting password…"
+      },
+      "throttled": "Too many attempts. Try again in {{seconds}}s",
+      "verify": {
+        "codeFormat": "Enter the code exactly as it was sent.",
+        "copy": "Enter the code you received.",
+        "invalid": "The code is invalid or expired.",
+        "resend": "Resend code",
+        "resent": "A new code was sent if the address can receive one.",
+        "submit": "Verify",
+        "title": "Verify code",
+        "submitting": "Verifying…"
+      }
+    },
+    "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
+    "signingOut": "Signing out…",
+    "signedOut": "You are signed out",
+    "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long."
+  },
+  "contentViewer": {
+    "empty": "This version has no content.",
+    "notes": {
+      "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
+      "text": "Plain text, shown exactly as stored.",
+      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
+    },
+    "modes": {
+      "label": "Content view",
+      "source": "Source",
+      "rendered": "Preview"
+    }
+  },
+  "dialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "unsavedChanges": {
+      "body": "Your changes to this page have not been saved.",
+      "discard": "Discard changes",
+      "stay": "Keep editing",
+      "title": "Discard unsaved changes?"
+    },
+    "close": "Close dialog"
+  },
+  "entitySelect": {
+    "noMatches": "No matches"
+  },
+  "errors": {
+    "forbidden": {
+      "message": "You do not have permission to view this page.",
+      "title": "Not permitted",
+      "toast": "You do not have permission to do that."
+    },
+    "generic": "Something went wrong.",
+    "notFound": {
+      "message": "The page or record could not be found.",
+      "title": "Not found"
+    },
+    "offline": "Cannot reach the server. Check your connection and try again.",
+    "server": "The server could not complete the request. Try again shortly.",
+    "backToDashboard": "Back to dashboard",
+    "throttled": "Too many attempts. Please try again in a moment."
+  },
+  "export": {
+    "actions": {
+      "download": "Download",
+      "export": "Export",
+      "import": "Import",
+      "reRun": "Run export again",
+      "recheck": "Check status",
+      "retry": "Try again"
+    },
+    "cooldown": {
+      "message": "Too many export requests. Wait a moment and try again.",
+      "remaining": "Try again in {{seconds}}s."
+    },
+    "phase": {
+      "expired": "This export expired. Run it again for a fresh file.",
+      "failed": "Export failed.",
+      "polling": "Preparing your file",
+      "ready": "Your file is ready",
+      "starting": "Starting export…",
+      "timeout": "This export is taking longer than expected. Check its status in a moment."
+    },
+    "status": {
+      "COMPLETED": "Completed",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed",
+      "PROCESSING": "Processing",
+      "QUEUED": "Queued"
+    },
+    "import": {
+      "actions": {
+        "close": "Close",
+        "import": "Import",
+        "validate": "Validate file"
+      },
+      "dispatched": {
+        "message": "The import was accepted and continues in the background. It may take a few minutes to finish."
+      },
+      "errors": {
+        "chunkSize": "Chunk size must be a whole number between 10 and 1000.",
+        "invalidExtension": "The file must be xlsx, xls or csv.",
+        "tooLarge": "The file must be 10 MB or smaller."
+      },
+      "fields": {
+        "chunkSize": "Chunk size (10–1000)",
+        "override": "Update existing administrators"
+      },
+      "file": {
+        "hint": "XLSX, XLS or CSV, up to 10 MB",
+        "label": "File",
+        "prompt": "Drop a spreadsheet here, or click to browse",
+        "remove": "Remove"
+      },
+      "phase": {
+        "expired": "This validation expired. Run it again.",
+        "failed": "Validation failed.",
+        "polling": "Checking the file",
+        "ready": "Validation finished",
+        "starting": "Validating file…",
+        "timeout": "This validation is taking longer than expected. Check its status in a moment."
+      },
+      "preview": {
+        "empty": "The preview returned no details.",
+        "title": "Dry-run preview"
+      },
+      "template": {
+        "action": "Download template",
+        "downloading": "Preparing…",
+        "hint": "New to this import? Start from the spreadsheet template.",
+        "missing": "The template file is not available on the server. Ask an operator to publish it."
+      },
+      "title": "Import administrators"
+    },
+    "empty": {
+      "message": "Nothing matches these filters, so there is no file to download."
+    }
+  },
+  "filters": {
+    "all": "All",
+    "clearAll": "Clear all filters",
+    "search": "Search",
+    "selectPlaceholder": "Select value",
+    "typeValue": "Type a value",
+    "title": "Filters",
+    "viewOptions": "View Options",
+    "active": "Active filters",
+    "clearChip": "Clear {{label}}",
+    "titleWithCount": "Filters ({{count}} active)",
+    "sort": {
+      "field": "Sort by",
+      "direction": "Direction",
+      "none": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending"
+    },
+    "tenant": "Tenant",
+    "status": "Status"
+  },
+  "jobs": {
+    "title": "Job center",
+    "sessionScope": "This list covers exports and imports started in this browser session only. The platform does not expose a job history, so reloading the page clears it.",
+    "reRunElsewhere": "Run this export again from its own list screen, where its filters live.",
+    "actions": {
+      "clearFinished": "Clear finished",
+      "dismiss": "Dismiss"
+    },
+    "columns": {
+      "resource": "Resource",
+      "kind": "Type",
+      "status": "Status",
+      "jobId": "Job ID",
+      "actions": "Actions"
+    },
+    "kind": {
+      "export": "Export",
+      "import": "Import",
+      "report-export": "Report export"
+    },
+    "phase": {
+      "idle": "Not started",
+      "starting": "Starting",
+      "polling": "In progress",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired",
+      "timeout": "Still running"
+    },
+    "live": {
+      "idle": "No jobs are running.",
+      "active": "{{count}} job(s) still running."
+    },
+    "empty": {
+      "title": "No jobs yet",
+      "description": "Start an export or an import and it will appear here while it runs."
+    },
+    "resources": {
+      "admins": "Administrators",
+      "users": "Users",
+      "tenants": "Tenants",
+      "tenantBranches": "Tenant branches",
+      "tenantAdmins": "Tenant administrators",
+      "vendors": "Vendors",
+      "reports": {
+        "revenue": "Revenue report",
+        "orders": "Orders report",
+        "inventory": "Inventory report",
+        "coupons": "Coupons report",
+        "payments": "Payments report",
+        "shipping": "Shipping report",
+        "products": "Products report",
+        "users": "Users report",
+        "refunds": "Refunds report",
+        "profit": "Profit report"
+      }
+    }
+  },
+  "loading": {
+    "skeleton": "Loading"
+  },
+  "locationPicker": {
+    "clickToSelect": "Click on the map to select a location.",
+    "confirm": "Confirm location",
+    "empty": "Select location",
+    "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates.",
+    "keyMissingLong": "No Google Maps key is configured, so the map cannot be shown. Enter the coordinates below, or add googleMapsApiKey to the environment file to enable the map.",
+    "latitude": "Latitude",
+    "loading": "Loading map…",
+    "longitude": "Longitude",
+    "noMatches": "No places match that search.",
+    "resolving": "Looking up the address…",
+    "searchLabel": "Search for a place",
+    "searchPlaceholder": "Search for a place…",
+    "title": "Select location",
+    "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
+  },
+  "morphActor": {
+    "chooseTypeFirst": "Choose a type first."
+  },
+  "nav": {
+    "account": "Account",
+    "appearance": "Appearance settings",
+    "brand": "CartJoin Admin",
+    "dashboard": "Dashboard",
+    "administration": "Administration",
+    "roles": "Roles",
+    "admins": "Admins",
+    "tenancy": "Tenancy",
+    "tenants": "Tenants",
+    "branches": "Branches",
+    "tenantAdministration": "Tenant Administration",
+    "tenantRoles": "Tenant Roles",
+    "tenantAdmins": "Tenant Admins",
+    "footer": "CartJoin Admin",
+    "language": "Language",
+    "search": "Search",
+    "searchPlaceholder": "Search here..",
+    "jumpTo": "Jump to a page…",
+    "noJumpResults": "No pages match",
+    "apps": "Web Apps",
+    "notifications": "Notifications",
+    "noNotifications": "No notifications yet",
+    "viewAll": "View All",
+    "primary": "Primary navigation",
+    "toggleSidebar": "Toggle sidebar",
+    "sections": {
+      "main": "Main"
+    },
+    "geo": "Geography",
+    "countries": "Countries",
+    "states": "States",
+    "cities": "Cities",
+    "platform": "Platform",
+    "support": "Support",
+    "faqs": "FAQs",
+    "faqCategories": "FAQ Categories",
+    "configurations": "Configurations",
+    "currencies": "Currencies",
+    "configs": "Platform configs",
+    "tags": "Tags",
+    "colors": "Colors",
+    "taxes": "Taxes",
+    "users": "Users",
+    "marketplace": "Marketplace",
+    "catalog": "Catalog",
+    "categories": "Categories",
+    "brands": "Brands",
+    "products": "Products",
+    "vendors": "Vendors",
+    "tenantVendors": "Tenant Vendors",
+    "vendorRoles": "Vendor Roles",
+    "vendorAdmins": "Vendor Admins",
+    "platformSettings": "Platform settings",
+    "featureFlags": "Feature flags",
+    "banners": "Banners",
+    "flashSales": "Flash sales",
+    "coupons": "Coupons",
+    "commerce": "Commerce",
+    "finance": "Finance",
+    "commissions": "Commissions",
+    "commissionAdjustments": "Commission adjustments",
+    "commissionReports": "Commission reports",
+    "settlements": "Settlements",
+    "payouts": "Payouts",
+    "walletOverview": "Wallet liability",
+    "walletReconciliation": "Wallet reconciliation",
+    "giftCardOverview": "Gift card liability",
+    "giftCardReconciliation": "Gift card reconciliation",
+    "giftCardSecurity": "Gift card security",
+    "loyaltyOverview": "Loyalty liability",
+    "loyaltyReconciliation": "Loyalty reconciliation",
+    "loyaltyRiskAlerts": "Loyalty risk alerts",
+    "priceLists": "Price lists",
+    "userGroups": "User groups",
+    "orders": "Orders",
+    "invoices": "Invoices",
+    "payments": "Payments",
+    "refunds": "Refunds",
+    "returns": "Returns",
+    "shipments": "Shipments",
+    "shippingProviders": "Shipping providers",
+    "inventoryBalances": "Inventory balances",
+    "invoiceSequences": "Invoice numbering",
+    "operations": "Operations",
+    "auditLogs": "Audit logs",
+    "reports": "Reports",
+    "jobCenter": "Job center",
+    "webhooks": "Webhooks",
+    "webhookDeliveries": "Webhook deliveries",
+    "searchQueryLog": "Search query log",
+    "supportTickets": "Support tickets",
+    "cmsModeration": "CMS moderation",
+    "cmsPages": "CMS pages",
+    "navigationMenus": "Navigation menus",
+    "contentBlocks": "Content blocks",
+    "reviews": "Reviews",
+    "seo": "SEO",
+    "seoRedirects": "Redirects",
+    "seoMeta": "Meta overrides",
+    "storefrontSettings": "Storefront settings"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "emptyValue": "—",
+    "list": {
+      "title": "Platform notifications",
+      "loading": "Loading notifications…",
+      "channelNote": "This list covers in-app notifications only. Email, SMS and push deliveries of the same message are not browsable here.",
+      "viewNotification": "View notification #{{id}}",
+      "rowActions": "More actions for notification #{{id}}",
+      "error": {
+        "title": "Notifications could not be loaded"
+      },
+      "empty": {
+        "title": "No notifications yet",
+        "description": "Notifications appear here once the platform sends or queues one."
+      },
+      "filteredEmpty": {
+        "title": "No notifications match these filters",
+        "description": "Try widening the date range or clearing a filter.",
+        "action": "Clear all filters"
+      }
+    },
+    "columns": {
+      "title": "Title",
+      "message": "Message",
+      "type": "Type",
+      "audience": "Recipient kind",
+      "status": "Delivery status",
+      "readState": "Read",
+      "scope": "Scope",
+      "channel": "Channel",
+      "target": "Target",
+      "sentAt": "Sent at",
+      "createdAt": "Created at"
+    },
+    "filters": {
+      "search": "Search title, message or type",
+      "status": "Delivery status",
+      "type": "Type",
+      "audience": "Recipient kind",
+      "readState": "Read state",
+      "scope": "Scope",
+      "createdAtRange": "Created between",
+      "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "readState": {
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "scope": {
+      "broadcast": "Broadcast",
+      "direct": "Direct"
+    },
+    "status": {
+      "pending": "Queued",
+      "sent": "Delivered",
+      "failed": "Failed"
+    },
+    "channel": {
+      "database": "In-app",
+      "email": "Email",
+      "sms": "SMS",
+      "fcm": "Push"
+    },
+    "type": {
+      "custom": "Custom",
+      "customerCreated": "Customer created",
+      "customerUpdated": "Customer updated",
+      "customerActivated": "Customer activated",
+      "customerDeactivated": "Customer deactivated",
+      "tenantCreated": "Tenant created",
+      "tenantUpdated": "Tenant updated",
+      "paymentReceived": "Payment received",
+      "paymentFailed": "Payment failed",
+      "newPolicyUpdate": "Policy update",
+      "systemAnnouncement": "System announcement",
+      "systemUpdate": "System update"
+    },
+    "target": {
+      "allCustomers": "All customers",
+      "allTenantAdmins": "All tenant admins",
+      "specificCustomers": "Selected customers",
+      "specificTenantAdmins": "Selected tenant admins",
+      "allAdmins": "All platform admins",
+      "specificAdmins": "Selected platform admins",
+      "allVendorAdmins": "All vendor admins",
+      "specificVendorAdmins": "Selected vendor admins"
+    },
+    "userType": {
+      "customer": "Customer",
+      "tenantAdmin": "Tenant admin",
+      "admin": "Platform admin",
+      "vendorAdmin": "Vendor admin"
+    },
+    "stats": {
+      "title": "Delivery overview",
+      "total": "Total",
+      "sent": "Delivered",
+      "pending": "Queued",
+      "failed": "Failed",
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "actions": {
+      "broadcast": "Send notification",
+      "edit": "Edit",
+      "markAsRead": "Mark as read",
+      "resend": "Resend",
+      "delete": "Delete",
+      "backToList": "Back to notifications",
+      "markedAsRead": "Marked as read.",
+      "resent": "Queued for resending.",
+      "deleted": "Notification deleted.",
+      "alreadyGone": "That notification no longer exists."
+    },
+    "delete": {
+      "title": "Delete this notification?",
+      "body": "\"{{title}}\" will be removed permanently. Recipients who already received it keep their copy.",
+      "action": "Delete notification"
+    },
+    "detail": {
+      "title": "Notification",
+      "loading": "Loading notification…",
+      "summary": "Summary",
+      "recipient": "Recipient",
+      "owningTenant": "Owning tenant",
+      "topic": "Topic",
+      "recipientsCount": "Reported recipients",
+      "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the Recipients tab instead.",
+      "notFound": {
+        "title": "Notification not found",
+        "description": "It may have been deleted, or the link may be wrong."
+      },
+      "error": {
+        "title": "Notification could not be loaded"
+      },
+      "tabs": {
+        "translations": "Translations",
+        "recipients": "Recipients"
+      },
+      "translations": {
+        "locale": "Language",
+        "empty": "No translations were stored for this notification."
+      },
+      "recipients": {
+        "empty": "No recipient records were returned for this broadcast."
+      }
+    },
+    "edit": {
+      "title": "Edit notification",
+      "loading": "Loading notification…",
+      "saved": "Notification updated.",
+      "channelWarning": "Saving a channel other than in-app removes this notification from the platform list, which only shows in-app messages.",
+      "topicNote": "The topic cannot be changed here: the API accepts a topic id but publishes no way to browse topics, so the current topic is left untouched.",
+      "error": {
+        "missing": "That notification no longer exists, so nothing was saved."
+      },
+      "validation": {
+        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}."
+      }
+    },
+    "broadcast": {
+      "title": "Send a notification",
+      "audienceTitle": "Audience",
+      "contentTitle": "Message",
+      "immediateNote": "Delivery starts as soon as this is accepted. There is no scheduling, no attachments and no way to recall a sent notification.",
+      "userType": "Recipient kind",
+      "audience": "Who receives it",
+      "audienceAll": "Everyone of this kind",
+      "audienceSpecific": "Selected recipients only",
+      "addRecipient": "Add recipient",
+      "removeRecipient": "Remove {{name}}",
+      "recipientId": "Recipient ID",
+      "recipientIdHint": "Vendor admins have no searchable directory on this API, so enter the ID.",
+      "type": "Type",
+      "channels": "Channels",
+      "channelsHint": "At least one channel is required. In-app and push are preselected because that is what the API sends by default.",
+      "addTranslations": "Add per-language copy",
+      "locale": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "data": "Extra payload (JSON)",
+      "dataHint": "Optional JSON object attached to the notification, for example {\"url\": \"/orders/12\"}.",
+      "submit": "Send now",
+      "sent": "Notification queued for delivery.",
+      "validation": {
+        "titleLength": "Keep the title to 255 characters or fewer.",
+        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}.",
+        "channels": "Choose at least one channel.",
+        "recipients": "Add at least one recipient, or send to everyone of this kind.",
+        "translationPair": "Each language needs both a title and a message, or neither.",
+        "copyRequired": "Enter a title and message, or fill in at least one language below."
+      },
+      "error": {
+        "noRecipients": "Nobody matches this audience, so nothing was sent.",
+        "unknownRecipient": "Recipient #{{id}} does not exist, so nothing was sent.",
+        "invalidAudience": "That recipient kind is not one the platform accepts."
+      }
+    },
+    "inbox": {
+      "title": "My notifications",
+      "loading": "Loading your notifications…",
+      "markAllAsRead": "Mark all as read",
+      "allMarkedAsRead": "All your notifications are marked as read.",
+      "payload": "Payload",
+      "viewAll": "View all",
+      "error": {
+        "title": "Your notifications could not be loaded"
+      },
+      "empty": {
+        "title": "Nothing here yet",
+        "description": "Notifications addressed to your account will show up here."
+      }
+    }
+  },
+  "page": {
+    "dashboard": {
+      "placeholder": "Authentication and shell are ready for feature modules.",
+      "title": "Dashboard",
+      "widgets": {
+        "title": "Platform signals",
+        "description": "Live counters from the admin dashboard widgets. Figures are cached on the server for five minutes.",
+        "refresh": "Refresh",
+        "emptyValue": "—",
+        "generatedAt": "Generated {{timestamp}}",
+        "unavailable": "This widget is not available right now.",
+        "period": {
+          "label": "Reporting period",
+          "today": "Today",
+          "7d": "7 days",
+          "30d": "30 days"
+        },
+        "error": {
+          "title": "This widget could not load"
+        },
+        "cards": {
+          "overview": "Platform overview",
+          "payment_health": "Payment health",
+          "vendor_approvals": "Vendor approvals",
+          "support": "Support"
+        },
+        "metrics": {
+          "revenue": "Revenue",
+          "orders": "Orders",
+          "tenants": "Tenants",
+          "vendors": "Vendors",
+          "failed_payments": "Failed payments",
+          "pending_vendor_approvals": "Pending vendor approvals",
+          "open_support_tickets": "Open support tickets"
+        },
+        "links": {
+          "payments": "Review failed payments",
+          "tenantVendors": "Review pending vendors",
+          "supportTickets": "Open the support queue"
+        }
+      },
+      "header": {
+        "greeting": "Good to see you, {{name}}",
+        "generatedAt": "Figures generated {{timestamp}} · cached for five minutes"
+      },
+      "jump": {
+        "title": "Jump to"
+      },
+      "kpis": {
+        "paidRevenue": "Paid revenue",
+        "ordersPlaced": "Orders placed",
+        "newCustomers": "New customers",
+        "totalCustomers": "{{count}} customers in total"
+      },
+      "links": {
+        "orders": "Open the order book",
+        "users": "Open customers"
+      },
+      "charts": {
+        "trendTitle": "Orders and revenue",
+        "trendSubtitle": "Orders placed and paid revenue per bucket in the selected period",
+        "statusTitle": "Orders by status",
+        "paymentsTitle": "Payments by status",
+        "orders": "Orders",
+        "revenue": "Revenue",
+        "payments": "Payments",
+        "empty": "Nothing recorded in this period yet."
+      },
+      "recentOrders": {
+        "title": "Recent orders",
+        "subtitle": "The eight newest orders across every tenant",
+        "viewAll": "View all orders",
+        "empty": "No orders have been placed yet.",
+        "columns": {
+          "order": "Order",
+          "tenant": "Tenant",
+          "customer": "Customer",
+          "status": "Status",
+          "payment": "Payment",
+          "total": "Total",
+          "placed": "Placed"
+        }
+      },
+      "attention": {
+        "title": "Needs attention",
+        "subtitle": "Queues that are waiting on the platform team",
+        "productsUnderReview": "Products under review",
+        "pendingReviews": "Reviews awaiting moderation"
+      },
+      "top": {
+        "tenantsTitle": "Top tenants",
+        "vendorsTitle": "Top vendors",
+        "byPaidRevenue": "By paid revenue in the period",
+        "byPaidOrders": "By paid order value in the period",
+        "orders": "{{count}} orders",
+        "empty": "No paid activity in this period."
+      },
+      "marketplace": {
+        "title": "Marketplace",
+        "activeTenants": "Active tenants",
+        "activeVendors": "Active vendors",
+        "approvedLinks": "Approved vendor links",
+        "activeProducts": "Active / all products",
+        "categoriesBrands": "Categories / brands"
+      }
+    }
+  },
+  "paginator": {
+    "firstPage": "First page",
+    "itemsPerPage": "Items per page:",
+    "lastPage": "Last page",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "range": "{{start}} – {{end}} of {{total}}"
+  },
+  "passwordPolicy": {
+    "digit": "One digit",
+    "hide": "Hide password",
+    "lowercase": "One lowercase letter",
+    "matchesConfirmation": "Passwords match",
+    "maxLength": "No more than 256 characters",
+    "minLength": "At least 8 characters",
+    "show": "Show password",
+    "symbol": "One symbol",
+    "uppercase": "One uppercase letter"
+  },
+  "pickers": {
+    "calendarLabel": "Calendar",
+    "openDate": "Open calendar",
+    "closeDate": "Close calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Previous 24 years",
+    "nextYears": "Next 24 years",
+    "switchToMonth": "Switch to month view",
+    "switchToYear": "Switch to year view",
+    "openTime": "Open time list",
+    "timeListLabel": "Time list",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "period": "AM/PM",
+    "now": "Now",
+    "clear": "Clear"
+  },
+  "profile": {
+    "actions": {
+      "closeAccount": "Close account",
+      "save": "Save profile"
+    },
+    "avatar": {
+      "copy": "This will be displayed on your profile.",
+      "hint": "JPG, PNG or SVG, up to 5 MB",
+      "invalidType": "Avatar must be jpeg, png, jpg or svg.",
+      "prompt": "Drop an image here, or click to browse",
+      "remove": "Remove",
+      "title": "Your photo",
+      "tooLarge": "Avatar must be 5 MB or smaller.",
+      "upload": "Upload image"
+    },
+    "changePassword": {
+      "changed": "Password changed.",
+      "confirmation": "Confirm new password",
+      "current": "Current password",
+      "currentIncorrect": "Current password is incorrect.",
+      "next": "New password",
+      "placeholders": {
+        "confirmation": "Re-enter the new password",
+        "current": "Enter your current password",
+        "next": "Enter a new password"
+      },
+      "submit": "Change password",
+      "title": "Change password",
+      "submitting": "Updating password…"
+    },
+    "closure": {
+      "prompt": "This is not self-reversible. Type your username exactly to continue.",
+      "title": "Close account"
+    },
+    "copy": "Update your personal details and avatar for this administrator account.",
+    "devices": {
+      "count": "{{count}} registered browsers",
+      "currentMissing": "This browser is not registered.",
+      "currentRegistered": "This browser is registered.",
+      "emptyDescription": "Register this browser to receive notifications.",
+      "emptyTitle": "No devices registered",
+      "loadFailed": "Unable to load registered devices.",
+      "register": "Register browser",
+      "registerFailed": "Unable to register this browser.",
+      "registered": "This browser is now registered.",
+      "title": "Notification devices",
+      "loading": "Loading devices…",
+      "tokenLabel": "Device token",
+      "currentBadge": "This browser"
+    },
+    "fallbackName": "Administrator",
+    "fields": {
+      "avatar": "Avatar",
+      "birthDate": "Birth date",
+      "email": "Email",
+      "name": "Name",
+      "phone": "Phone",
+      "username": "Username"
+    },
+    "placeholders": {
+      "birthDate": "Select a date",
+      "email": "Enter email address",
+      "name": "Enter your full name",
+      "phone": "Enter phone with country code",
+      "username": "Enter your username"
+    },
+    "saved": "Profile updated.",
+    "settings": "Settings",
+    "title": "Profile"
+  },
+  "relationships": {
+    "overview": "Overview",
+    "children": "Child categories",
+    "loading": "Loading related records…",
+    "empty": "No related records",
+    "variant": "Variant ID",
+    "salePrice": "Sale price",
+    "stockLimit": "Stock limit",
+    "soldCount": "Sold"
+  },
+  "settingsForm": {
+    "actions": {
+      "reset": "Reset changes",
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "boolean": {
+      "disabled": "Disabled",
+      "enabled": "Enabled"
+    },
+    "file": {
+      "empty": "No file set",
+      "readOnly": "File settings are read-only until the API exposes an upload flow."
+    },
+    "locales": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "editor": {
+      "placeholder": "Write and format terms, policy, or rich content…",
+      "placeholderAr": "اكتب ونسّق المحتوى العربي…"
+    }
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "table": {
+    "empty": "No data.",
+    "columns": {
+      "id": "ID",
+      "actions": "Actions"
+    }
+  },
+  "uploads": {
+    "errors": {
+      "model": "This record type does not support direct file uploads.",
+      "empty": "Choose at least one file to upload.",
+      "batchSize": "You can upload at most 10 files at a time.",
+      "fileName": "The file name must be 255 characters or fewer.",
+      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded.",
+      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB.",
+      "expired": "The upload link expired before the file finished. Retry to get a new one.",
+      "cancelled": "Upload cancelled.",
+      "storage": "The file could not be sent to storage. Please try again."
+    },
+    "phases": {
+      "idle": "Waiting",
+      "validating": "Checking",
+      "minting": "Preparing",
+      "uploading": "Uploading",
+      "done": "Uploaded",
+      "error": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "actions": {
+      "cancel": "Cancel upload",
+      "retry": "Retry upload",
+      "retryFailed": "Retry failed uploads"
+    }
+  },
+  "validation": {
+    "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
+    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00.",
+    "moneyZero": "Enter a non-zero amount.",
+    "beforeToday": "Enter a date before today.",
+    "e164": "Use + followed by 10 to 15 digits.",
+    "email": "Enter a valid email.",
+    "invalid": "Invalid value.",
+    "maxLength": "Use no more than the allowed number of characters.",
+    "minLength": "Use at least 6 characters.",
+    "passwordPolicy": "Use a password that meets every rule.",
+    "pattern": "Use the required format.",
+    "required": "Required.",
+    "min": "Value is below the allowed minimum.",
+    "max": "Value is above the allowed maximum.",
+    "latLngRange": "Coordinates are outside the valid range.",
+    "timezone": "Enter a valid IANA timezone."
+  },
+  "workingHoursEditor": {
+    "open": "Open",
+    "closed": "Closed",
+    "addSlot": "Add time range",
+    "removeSlot": "Remove range",
+    "start": "Opens",
+    "end": "Closes",
+    "slotRequired": "An open day needs at least one time range.",
+    "rangeInvalid": "Opening time must be before closing time.",
+    "days": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
+    },
+    "rangeOverlap": "Time ranges on the same day cannot overlap.",
+    "applyToOtherDays": "Apply these hours to other open days",
+    "removeSlotFor": "Remove slot {{index}} for {{day}}"
+  }
+}

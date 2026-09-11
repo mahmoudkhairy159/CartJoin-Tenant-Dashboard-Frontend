@@ -1,0 +1,224 @@
+:host {
+  display: block;
+}
+
+.settings-form__panel mat-form-field,
+.settings-form__locale-panel mat-form-field {
+  width: 100%;
+}
+
+.settings-form__panel-title {
+  margin-block-end: 22px;
+  font-weight: 600;
+}
+
+.settings-form__tabs,
+.settings-form__locale-tabs {
+  display: block;
+}
+
+.settings-form__tabs ::ng-deep .mat-mdc-tab-header,
+.settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
+  margin-block-end: 22px;
+  border-bottom: 1px solid var(--appBorderColor);
+}
+
+.settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
+  margin-block-start: 4px;
+}
+
+.settings-form__tabs ::ng-deep .mat-mdc-tab,
+.settings-form__locale-tabs ::ng-deep .mat-mdc-tab {
+  min-width: auto;
+  padding: 0 18px;
+}
+
+.settings-form__tabs ::ng-deep .mdc-tab__text-label,
+.settings-form__locale-tabs ::ng-deep .mdc-tab__text-label {
+  color: var(--paragraphColor);
+  font-weight: 600;
+}
+
+.settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
+.settings-form__locale-tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+  color: var(--blackColor);
+}
+
+.settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline,
+.settings-form__locale-tabs ::ng-deep .mdc-tab-indicator__content--underline {
+  border-color: var(--blackColor);
+  border-width: 2px;
+}
+
+.settings-form__tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-form__tab-flag {
+  color: var(--dangerColor);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.settings-form__locale-panel {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  margin-block-end: 22px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.settings-form__field-label {
+  text-align: start;
+  unicode-bidi: isolate;
+}
+
+.settings-form__field-label[dir='ltr'] {
+  text-align: left;
+}
+
+.settings-form__field-label[dir='rtl'] {
+  text-align: right;
+}
+
+.settings-form__field--rtl mat-form-field ::ng-deep .mat-mdc-form-field-infix {
+  direction: rtl;
+  text-align: right;
+}
+
+.settings-form__file {
+  min-height: 97px;
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.settings-form__file a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--heraBlueColor);
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+.settings-form__hint {
+  margin: 8px 0 0;
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-form__actions {
+  gap: 10px;
+  margin-block-start: 5px;
+}
+
+:host-context(body.dark-theme) .settings-form__file,
+:host-context(body.dark-theme) .settings-form__locale-panel {
+  background-color: var(--appElevatedSurfaceColor);
+  border-color: var(--appBorderColor);
+}
+
+:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mat-mdc-tab-header,
+:host-context(body.dark-theme) .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
+  border-color: var(--appBorderColor);
+}
+
+:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
+:host-context(body.dark-theme)
+  .settings-form__locale-tabs
+  ::ng-deep
+  .mdc-tab--active
+  .mdc-tab__text-label {
+  color: var(--whiteColor);
+}
+
+:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline,
+:host-context(body.dark-theme)
+  .settings-form__locale-tabs
+  ::ng-deep
+  .mdc-tab-indicator__content--underline {
+  border-color: var(--whiteColor);
+}
+
+
+.settings-form__editor {
+  display: block;
+  width: 100%;
+
+  ::ng-deep .ql-toolbar.ql-snow {
+    border-color: var(--appBorderColor);
+    background-color: var(--appMutedSurfaceColor);
+  }
+
+  ::ng-deep .ql-container.ql-snow {
+    min-height: 220px;
+    border-color: var(--appBorderColor);
+    background-color: var(--appSurfaceColor);
+  }
+
+  ::ng-deep .ql-editor {
+    min-height: 220px;
+    color: var(--blackColor);
+    line-height: 1.8;
+  }
+
+  ::ng-deep .ql-editor.ql-blank::before {
+    color: var(--paragraphColor);
+    font-style: normal;
+  }
+}
+
+:host-context(body.dark-theme) .settings-form__editor {
+  ::ng-deep .ql-toolbar.ql-snow,
+  ::ng-deep .ql-container.ql-snow {
+    border-color: var(--appBorderColor);
+  }
+
+  ::ng-deep .ql-toolbar.ql-snow {
+    background-color: var(--appMutedSurfaceColor);
+  }
+
+  ::ng-deep .ql-container.ql-snow {
+    background-color: var(--appSurfaceColor);
+  }
+
+  ::ng-deep .ql-editor {
+    color: var(--whiteColor);
+  }
+
+  ::ng-deep .ql-picker,
+  ::ng-deep .ql-stroke {
+    color: var(--paragraphColor);
+    stroke: var(--paragraphColor);
+  }
+}
+
+@media (max-width: 767px) {
+  .settings-form__locale-panel {
+    padding: 15px;
+  }
+
+  .settings-form__tabs ::ng-deep .mat-mdc-tab,
+  .settings-form__locale-tabs ::ng-deep .mat-mdc-tab {
+    padding: 0 12px;
+  }
+
+  .settings-form__actions {
+    button {
+      width: 100%;
+    }
+  }
+}
+
+
+.settings-form__error {
+  margin: 6px 0 0;
+  color: var(--dangerColor);
+  font-size: 12px;
+}

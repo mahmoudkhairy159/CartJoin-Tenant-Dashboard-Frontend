@@ -1,0 +1,67 @@
+<app-auth-card
+  [title]="'auth.login.title' | translate"
+  [subtitle]="'auth.login.subtitle' | translate"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
+    <app-auth-alert
+      tone="success"
+      [message]="resetDone() ? 'auth.login.resetDone' : null"
+    />
+
+    <app-auth-alert tone="danger" [message]="formError()" />
+
+    <app-auth-alert
+      tone="warning"
+      [message]="attemptWarning() ? 'auth.login.attemptWarning' : null"
+    />
+
+    <div class="login-fields">
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="login-identity">
+          {{ 'auth.login.identity' | translate }} <span>*</span>
+        </label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <!-- A placeholder, not a <mat-label>: the outer label already names
+               the field, and a floating label would stack on the value. -->
+          <input
+            id="login-identity"
+            matInput
+            formControlName="identity"
+            autocomplete="username"
+            [placeholder]="'auth.login.placeholders.identity' | translate"
+          />
+        </mat-form-field>
+        @if (fieldError('identity'); as error) {
+          <p class="app-field-error">{{ error | translate }}</p>
+        }
+      </div>
+
+      <app-password-field
+        formControlName="password"
+        [label]="'auth.login.password' | translate"
+        [hint]="'auth.login.placeholders.password' | translate"
+        [error]="fieldError('password')"
+        [required]="true"
+        autocomplete="current-password"
+        appearance="fill"
+      >
+        <!-- Paired with the field it resets, rather than stranded below the
+             form where it competes with the submit button. -->
+        <a passwordFieldAction routerLink="/auth/forgot-password" class="main-color fw-medium">
+          {{ 'auth.login.forgotPassword' | translate }}
+        </a>
+      </app-password-field>
+    </div>
+
+    <app-auth-submit-button
+      [label]="'auth.login.submit' | translate"
+      [busyLabel]="'auth.login.submitting' | translate"
+      [busy]="busy()"
+      [cooldownLabel]="
+        cooldownRemaining() > 0
+          ? ('auth.login.cooldown' | translate: { seconds: cooldownRemaining() })
+          : null
+      "
+    />
+  </form>
+</app-auth-card>

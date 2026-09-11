@@ -1,0 +1,19 @@
+// Layout is built on logical properties (inline-start/end, margin-inline, …),
+// so direction flips fall out of `dir` on <html> automatically. Only glyphs
+// that encode a physical direction need mirroring here.
+
+[dir='rtl'] .ri-arrow-right-line::before {
+  content: '\ea60';
+}
+
+[dir='rtl'] .ri-arrow-left-line::before {
+  content: '\ea64';
+}
+
+[dir='rtl'] .ri-arrow-right-s-line::before {
+  content: '\ea64';
+}
+
+[dir='rtl'] .ri-arrow-left-s-line::before {
+  content: '\ea60';
+}

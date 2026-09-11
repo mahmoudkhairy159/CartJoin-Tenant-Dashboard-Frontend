@@ -1,0 +1,802 @@
+.tagus-form-group {
+    .mat-mdc-form-field {
+        display: block;
+
+        .mat-mdc-form-field-focus-overlay {
+            display: none;
+        }
+    }
+    .mdc-text-field--filled {
+        &:not(.mdc-text-field--disabled) {
+            background-color: transparent;
+        }
+    }
+    .mdc-text-field--focused {
+        &:not(.mdc-text-field--disabled) {
+            .mdc-floating-label {
+                color: var(--heraBlueColor) !important;
+            }
+        }
+    }
+    .mat-mdc-text-field-wrapper {
+        border: 1px solid #B1B5C3;
+        border-radius: 10px;
+        padding: 0 15px 0 60px;
+    }
+    .date-input {
+        .mat-mdc-text-field-wrapper {
+            padding: 0 15px 0 20px;
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                margin-right: -20px;
+            }
+        }
+    }
+    .mat-mdc-icon-button {
+        &.mat-mdc-button-base {
+            padding: 8px 0 12px 0;
+        }
+    }
+    .mdc-line-ripple {
+        display: none;
+    }
+    .mdc-text-field {
+        &:not(.mdc-text-field--disabled) {
+            .mdc-floating-label {
+                color: #A9A9C8;
+            }
+        }
+    }
+    i {
+        top: 15px;
+        left: -38px;
+        line-height: 1;
+        color: #A9A9C8;
+        position: absolute;
+        font: {
+            size: 25px;
+            weight: normal;
+        };
+        &.ri-facebook-fill {
+            color: #3b5998;
+        }
+        &.ri-twitter-fill {
+            color: #00acee;
+        }
+        &.ri-linkedin-fill {
+            color: #0072b1;
+        }
+    }
+    .mat-mdc-form-field-icon-suffix {
+        padding: {
+            left: 0;
+            right: 10px;
+        };
+        i {
+            position: unset;
+        }
+    }
+    input[type="file"] {
+        border: 1px solid #B1B5C3;
+        border-radius: 10px;
+        padding: 15px 25px;
+        cursor: pointer;
+        display: block;
+        width: 100%;
+    }
+    label {
+        span {
+            color: red;
+        }
+    }
+    /*
+     * Autofilled inputs must look like typed ones. Chrome paints its own
+     * highlight over the input box, which shows through as a pale band inset
+     * inside our bordered wrapper. `background-clip: text` confines that paint
+     * to the glyphs (so nothing is visible), `text-fill-color` restores the
+     * theme text colour that the highlight would otherwise force, and the
+     * absurd transition delay keeps the highlight from flashing back on focus.
+     */
+    input {
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: var(--blackColor);
+            caret-color: var(--blackColor);
+            transition: background-color 100000s ease-in-out 0s;
+        }
+    }
+    &.without-icon {
+        .mat-mdc-text-field-wrapper {
+            // Symmetric inset: mat-select's arrow sits on the inline-end edge,
+            // so a one-sided physical padding leaves it flush against the border
+            // in RTL (see filter-bar's same fix in _overlays.scss).
+            padding-inline: 15px;
+        }
+    }
+    .mat-mdc-checkbox {
+        margin-top: -5px;
+
+        .mdc-checkbox {
+            margin: 0 -5px 0 -10px;
+        }
+    }
+    &.custom-style {
+        .mat-mdc-text-field-wrapper {
+            border: none;
+            border-radius: 0 0 8px 8px;
+            border-bottom: 1px solid #D9D9D9;
+            background-color: var(--whiteColor);
+            padding: {
+                left: 0;
+                right: 0;
+            };
+            &:not(.mdc-text-field--outlined) {
+                .mat-mdc-form-field-infix {
+                    padding-top: 22px;
+                }
+            }
+        }
+        .mdc-text-field {
+            .mdc-floating-label {
+                margin-top: -5px;
+            }
+        }
+    }
+    .mdc-text-field--no-label {
+        &:not(.mdc-text-field--outlined) {
+            &:not(.mdc-text-field--textarea) {
+                .mat-mdc-form-field-infix {
+                    padding-top: 18px;
+                }
+            }
+        }
+    }
+    .mat-calendar {
+        .mat-calendar-header {
+            padding: 0;
+        }
+        .mat-calendar-controls {
+            margin: 0 0 15px;
+        }
+        .mat-calendar-period-button {
+            margin: 0;
+        }
+        .mdc-button {
+            padding: 0px !important;
+            border-radius: 0 !important;
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                padding: 12px;
+                margin-right: 0;
+            }
+        }
+        .mat-calendar-arrow {
+            margin: 0 0 0 6px;
+        }
+        .mat-calendar-content {
+            padding: 25px 10px 10px 10px;
+            background: #F4F5FA;
+        }
+        .mat-calendar-table-header {
+            th {
+                padding: 0 0 8px 0;
+                color: var(--blackColor);
+            }
+        }
+        .mat-calendar-body-cell {
+            font-weight: 500;
+        }
+        .mat-calendar-table-header-divider {
+            display: none;
+        }
+        .mat-calendar-body-today {
+            &:not(.mat-calendar-body-selected) {
+                &:not(.mat-calendar-body-comparison-identical) {
+                    background-color: var(--heraBlueColor) !important;
+                    border-color: var(--heraBlueColor) !important;
+                    color: var(--whiteColor) !important;
+                }
+            }
+        }
+    }
+}
+.tagus-search-box {
+    position: relative;
+
+    .input-search {
+        background-color: #F5F7FA;
+        font-size: var(--fontSize);
+        color: var(--blackColor);
+        outline: 0 !important;
+        // Tagus strips the native outline; keyboard focus still needs a
+        // visible ring, and it must survive the dark surface.
+        &:focus-visible {
+            box-shadow: 0 0 0 2px var(--heraBlueColor);
+        }
+        border-radius: 30px;
+        display: block;
+        height: 50px;
+        border: none;
+        width: 100%;
+        padding: {
+            left: 22px;
+            right: 22px;
+        };
+        &::placeholder {
+            color: #A9A9C8;
+        }
+    }
+    button {
+        top: 50%;
+        border: 0;
+        padding: 0;
+        right: 22px;
+        cursor: pointer;
+        margin-top: 1px;
+        position: absolute;
+        font-size: 22px !important;
+        transform: translateY(-50%);
+        color: var(--heraBlueColor);
+        background-color: transparent;
+        transition: var(--transition);
+
+        &.bg-color {
+            right: 0;
+            width: 50px;
+            height: 50px;
+            margin-top: 0;
+            border-radius: 50%;
+            color: var(--whiteColor);
+            background-color: var(--heraBlueColor);
+
+            i {
+                left: 0;
+                right: 0;
+                top: 50%;
+                position: absolute;
+                transform: translateY(-50%);
+            }
+            &:hover {
+                color: var(--whiteColor);
+                background-color: var(--aareRiverColor);
+            }
+        }
+        &.mdc-button {
+            font-size: var(--fontSize) !important;
+            border-radius: 30px !important;
+            height: 50px !important;
+            margin-top: 0;
+            height: 50px;
+            right: 0;
+        }
+    }
+}
+.tagus-wizard {
+    .mat-horizontal-content-container {
+        padding: 0;
+    }
+    .mat-horizontal-stepper-header-container {
+        margin-bottom: 20px;
+    }
+    .mat-horizontal-stepper-header {
+        height: auto;
+        padding: 0;
+
+        .mat-step-icon {
+            background-color: #f3f3ff;
+            color: var(--heraBlueColor);
+            margin-right: 0;
+            height: 45px;
+            width: 45px;
+            font: {
+                size: 20px;
+                weight: 700;
+            };
+        }
+    }
+    .mat-step-icon-content {
+        line-height: 1;
+    }
+    .mat-step-text-label {
+        margin-left: 15px;
+        padding-right: 15px;
+        background: var(--whiteColor);
+        font: {
+            size: var(--fontSize);
+            weight: 700;
+        };
+    }
+    .mat-step-header {
+        &.cdk-keyboard-focused, &.cdk-program-focused, &:hover:not([aria-disabled]), &:hover[aria-disabled=false] {
+            background-color: transparent;
+        }
+        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
+            background-color: var(--heraBlueColor);
+            color: var(--whiteColor);
+        }
+    }
+    &.mat-stepper-vertical {
+        .mat-step-header {
+            .mat-step-header-ripple {
+                display: none;
+            }
+        }
+        .mat-step-text-label {
+            margin-left: 0;
+            padding-right: 0;
+        }
+        .mat-vertical-stepper-header {
+            height: auto;
+            padding: 20px 0;
+        }
+        .mat-vertical-content {
+            padding: 0 0 0 25px;
+        }
+        .mat-step-icon {
+            background-color: #f3f3ff;
+            color: var(--heraBlueColor);
+            height: 45px;
+            width: 45px;
+            font: {
+                size: 20px;
+                weight: 700;
+            };
+        }
+        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
+            background-color: var(--heraBlueColor);
+            color: var(--whiteColor);
+        }
+        .mat-stepper-vertical-line {
+            &::before {
+                left: -14px;
+            }
+        }
+    }
+}
+.tagus-form {
+    .mat-mdc-checkbox {
+        .mdc-checkbox {
+            margin: {
+                left: -10px;
+                right: -5px;
+            };
+        }
+        .mdc-form-field {
+            color: #A9A9C8;
+        }
+        .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
+            display: none;
+        }
+    }
+    .login-with-socials {
+        .mdc-button {
+            &.gray {
+                &.mat-mdc-unelevated-button {
+                    .mat-mdc-button-persistent-ripple {
+                        &::before {
+                            display: none;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+.tagus-form {
+    .login-with-socials {
+        .mdc-button {
+            .mdc-button__label {
+                position: unset;
+            }
+        }
+    }
+}
+
+// Dark Mode
+.dark-theme {
+    .tagus-form-group {
+        .mat-mdc-text-field-wrapper {
+            border-color: rgba(255, 255, 255, .10);
+        }
+        .mdc-text-field {
+            &:not(.mdc-text-field--disabled) {
+                .mdc-floating-label {
+                    color: #A9A9C8;
+                }
+            }
+        }
+        i {
+            color: #A9A9C8;
+        }
+        input[type="file"] {
+            border-color: #1f2226;
+        }
+        &.custom-style {
+            .mat-mdc-text-field-wrapper {
+                border-bottom-color: #1f2226;
+                background-color: #14171c;
+            }
+        }
+        .mat-calendar {
+            .mat-calendar-content {
+                background: #1e2227;
+            }
+            .mat-calendar-table-header {
+                th {
+                    color: var(--whiteColor);
+                }
+            }
+        }
+    }
+    .tagus-search-box {
+        .input-search {
+            background-color: #1e2227;
+            color: var(--whiteColor);
+            
+            &::placeholder {
+                color: #828690;
+            }
+        }
+        button {
+            &.bg-color {
+                background-color: var(--heraBlueColor) !important;
+            }
+        }
+    }
+    .tagus-wizard {
+        &.mat-stepper-horizontal, &.mat-stepper-vertical {
+            background-color: #14171c;
+        }
+        .mat-horizontal-stepper-header {
+            .mat-step-icon {
+                background-color: #1e2227;
+            }
+        }
+        .mat-step-text-label {
+            background: #14171c;
+        }
+        &.mat-stepper-vertical {
+            .mat-step-icon {
+                background-color: #1e2227;
+            }
+        }
+    }
+    .tagus-form {
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    left: -10px;
+                    right: -5px;
+                };
+            }
+            .mdc-form-field {
+                color: #A9A9C8;
+            }
+            .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
+                display: none;
+            }
+        }
+        .login-with-socials {
+            .mdc-button {
+                &.gray {
+                    &.mat-mdc-unelevated-button {
+                        .mat-mdc-button-persistent-ripple {
+                            &::before {
+                                display: none;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// RTL CSS
+.rtl-enabled {
+    .tagus-form-group {
+        .mat-mdc-text-field-wrapper {
+            padding: {
+                left: 15px;
+                right: 60px;
+            };
+        }
+        .date-input {
+            .mat-mdc-text-field-wrapper {
+                padding: {
+                    left: 15px;
+                    right: 20px;
+                };
+            }
+            .mat-mdc-icon-button {
+                &.mat-mdc-button-base {
+                    margin: {
+                        right: 0;
+                        left: -20px;
+                    };
+                }
+            }
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                margin: {
+                    right: 0;
+                    left: 0;
+                };
+            }
+        }
+        i {
+            right: -38px;
+            left: auto;
+        }
+        .mat-mdc-form-field-icon-suffix {
+            padding: {
+                left: 10px;
+                right: 0;
+            };
+        }
+        &.without-icon {
+            .mat-mdc-text-field-wrapper {
+                // Keep both sides at 15px — do not zero the physical left.
+                // In RTL the select arrow lives on the left; padding-left: 0
+                // was Tagus's text-input default and parks the caret on the border.
+                padding-inline: 15px;
+            }
+        }
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    left: -5px;
+                    right: -10px;
+                };
+            }
+        }
+        &.custom-style {
+            .mat-mdc-text-field-wrapper {
+                padding: {
+                    left: 0;
+                    right: 0;
+                };
+            }
+        }
+        .mat-calendar {
+            .mat-mdc-icon-button {
+                &.mat-mdc-button-base {
+                    margin-left: 0;
+                }
+            }
+            .mat-calendar-arrow {
+                margin: 0 6px 0 0;
+            }
+        }
+    }
+    .tagus-search-box {
+        button {
+            right: auto;
+            left: 22px;
+    
+            &.bg-color {
+                right: auto;
+                left: 0;
+            }
+            &.mdc-button {
+                right: auto;
+                left: 0;
+            }
+        }
+    }
+    .tagus-wizard {
+        .mat-step-text-label {
+            padding: {
+                left: 15px;
+                right: 0;
+            };
+            margin: {
+                left: 0;
+                right: 15px;
+            };
+        }
+        &.mat-stepper-vertical {
+            .mat-step-text-label {
+                margin-right: 0;
+                padding-left: 0;
+            }
+            .mat-vertical-content {
+                padding: 0 25px 0 0;
+            }
+            .mat-stepper-vertical-line {
+                &::before {
+                    left: auto;
+                    right: -14px;
+                }
+            }
+        }
+        .mat-vertical-stepper-header {
+            .mat-step-icon {
+                margin: {
+                    right: 0;
+                    left: 12px;
+                };
+            }
+        }
+    }
+    .tagus-form {
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    right: -10px;
+                    left: -5px;
+                };
+            }
+        }
+    }
+}
+
+/*
+ * Auth CTAs and back-link, ported from Tagus authentication/{login,reset-password}
+ * so every `.tagus-form` screen shares one sizing/hover treatment.
+ */
+.tagus-form {
+    .mdc-button {
+        margin-top: 20px;
+        padding: 17px 35px !important;
+        font: {
+            size: 18px !important;
+            family: var(--headingFontFamily) !important;
+        }
+    }
+
+    .info {
+        margin-top: 15px;
+
+        a:hover {
+            color: var(--blackColor) !important;
+        }
+    }
+
+    .back-to-login {
+        margin-top: 25px;
+
+        a {
+            padding-inline-start: 20px;
+
+            i {
+                top: 50%;
+                inset-inline-start: -5px;
+                line-height: 1;
+                font-size: 18px;
+                margin-top: 2px;
+                position: absolute;
+                transform: translateY(-50%);
+            }
+
+            &:hover {
+                color: var(--blackColor) !important;
+            }
+        }
+    }
+}
+
+body.dark-theme {
+    .tagus-form {
+        .info a:hover,
+        .back-to-login a:hover {
+            color: var(--whiteColor) !important;
+        }
+    }
+    /* --blackColor inverts on the dark surface, but the autofill rule sets
+       -webkit-text-fill-color, which wins over `color` and so must be restated. */
+    .tagus-form-group input {
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+            -webkit-text-fill-color: var(--whiteColor);
+            caret-color: var(--whiteColor);
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .tagus-form {
+        .mdc-button {
+            margin-top: 15px;
+            font-size: 15px !important;
+            padding: 17px 30px !important;
+        }
+
+        .back-to-login {
+            margin-top: 15px;
+        }
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+    .tagus-form {
+        .mdc-button {
+            margin-top: 15px;
+            font-size: 16px !important;
+        }
+
+        .back-to-login {
+            margin-top: 20px;
+        }
+    }
+}
+/* Field-level validation copy shared by every plain form-group field (auth
+   screens, plain inputs beside custom value accessors). Custom accessors
+   (password-field, entity-select) carry their own equivalent rule. */
+.app-field-error {
+    margin: 6px 0 0;
+    color: var(--dangerColor);
+    font-size: 13px;
+}
+
+// ── App date/time pickers ───────────────────────────────────────────────────
+//
+// Two Tagus rules fight these components:
+//
+//  1. `.tagus-form-group i` is a *leading* icon at `position:absolute;
+//     left:-38px` (mirrored to `right:-38px` under `.rtl-enabled`). Our picker
+//     icon is a suffix that lives *inside* the field, so it must opt out —
+//     inheriting that threw it outside the rounded border.
+//  2. `.rtl-enabled .tagus-form-group .mat-mdc-form-field-icon-suffix
+//     .mat-mdc-button-base` zeroes the suffix button's margins, which left the
+//     icon flush against the border. That selector is four classes deep, so
+//     the override below has to be deeper still — component styles cannot win
+//     this one, and the wrapper element is rendered by mat-form-field so it
+//     carries no component attribute to scope against.
+//
+// Logical properties throughout: one rule covers LTR and RTL.
+.tagus-form-group {
+  &.date-field,
+  &.time-field {
+    .mat-mdc-form-field-icon-suffix {
+      display: flex;
+      align-items: center;
+
+      i,
+      svg,
+      .mat-datepicker-toggle {
+        position: static;
+        inset: auto;
+      }
+    }
+  }
+
+  /* Location picker keeps its reticle *inside* the trigger pill. The Tagus
+     leading-icon rule (and its `.rtl-enabled` mirror at `right:-38px`) would
+     otherwise park the icon over the sidebar expansion chevron — clicks there
+     then open the map dialog. Must beat `.rtl-enabled .tagus-form-group i`
+     (0,2,1), so keep three classes here. */
+  &.location-picker.without-icon i {
+    position: static;
+    inset: auto;
+  }
+}
+
+.tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.rtl-enabled .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.rtl-enabled .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
+  margin-inline-end: 8px;
+}
+
+// The Material calendar defaults to a compact 296px grid, which reads cramped
+// next to this app's form density and beside the three-column time panel.
+// Sized through Material's own tokens rather than by overriding internals, so
+// the calendar keeps computing its own layout.
+.mat-datepicker-content {
+  --mat-datepicker-calendar-container-shape: 10px;
+
+  .mat-calendar {
+    width: 340px;
+    height: 380px;
+  }
+}

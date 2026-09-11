@@ -1,0 +1,244 @@
+/**
+ * Shared entity-detail composition: the card/grid of icon "fact" tiles beside
+ * a media figure, plus the EN/AR locale articles used by every translatable
+ * entity's detail screen (products, brands, banners, flash sales, …).
+ *
+ * Pages opt in with stable hooks and scope layout to their own class:
+ *
+ *   <div class="entity-detail">                    // page grid + gap
+ *     <div class="entity-detail__overview">        // media + facts row
+ *       <figure class="entity-detail__media">…     // product/brand/banner art
+ *       <dl class="entity-detail__facts">…
+ *     <div class="entity-detail__locales">         // EN/AR translation cards
+ *       <article class="entity-detail__locale" lang="en">…
+ *
+ * Pages may override per-feature sizing via their own component SCSS.
+ */
+
+.entity-detail__overview {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 25px;
+}
+
+.entity-detail__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintSurfaceColor);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 320px;
+    padding: 22px;
+    object-fit: contain;
+  }
+
+  figcaption {
+    position: absolute;
+    inset-inline: 12px auto;
+    inset-block-end: 12px;
+    padding: 4px 10px;
+    border-radius: var(--appRadiusPill);
+    background: var(--appElevatedSurfaceColor);
+    color: var(--appTextColor);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--appCardShadow);
+  }
+}
+
+.entity-detail__media--empty {
+  border-style: dashed;
+  border-color: var(--appControlBorderColor);
+}
+
+.entity-detail__media-placeholder {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  background: var(--appNeutralSoftColor);
+  color: var(--heraBlueColor);
+
+  i {
+    font-size: 42px;
+    line-height: 1;
+  }
+}
+
+.entity-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: stretch;
+  gap: 12px;
+  margin: 0;
+}
+
+.entity-detail__fact {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintFillColor);
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: var(--appTextColor);
+    font-size: 12.5px;
+    font-weight: 600;
+
+    i {
+      color: var(--heraBlueColor);
+      font-size: 17px;
+      line-height: 1;
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.entity-detail__locales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.entity-detail__locale {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintFillColor);
+}
+
+.entity-detail__locale-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 18px;
+  border-block-end: 1px solid var(--appBorderColor);
+  background-color: var(--appTintSurfaceColor);
+
+  > div {
+    min-width: 0;
+  }
+
+  h6 {
+    margin: 0 0 3px;
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: var(--appTextColor);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.entity-detail__locale-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--appRadiusCard);
+  background-color: var(--heraBlueColor);
+  color: var(--whiteColor);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.entity-detail__locale-fields {
+  margin: 0;
+  padding: 2px 18px;
+
+  > div {
+    padding-block: 14px;
+    border-block-end: 1px solid var(--appBorderColor);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  dt {
+    margin: 0 0 6px;
+    color: var(--appTextColor);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1199px) {
+  .entity-detail__overview {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+
+  .entity-detail__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .entity-detail__overview,
+  .entity-detail__locales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entity-detail__media {
+    min-height: 220px;
+  }
+
+  .entity-detail__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .entity-detail__fact,
+  .entity-detail__locale-header {
+    padding: 14px;
+  }
+
+  .entity-detail__locale-fields {
+    padding-inline: 14px;
+  }
+}

@@ -1,0 +1,66 @@
+/*
+ * Tagus-consistent motion layer: uses existing theme tokens only, keeps motion
+ * subtle, and fully respects reduced-motion preferences.
+ */
+:root {
+    --app-motion-duration: 220ms;
+    --app-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes app-fade-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// Enter once per route; nested cards and refreshed rows stay still.
+.main-content main > router-outlet + * {
+    display: block;
+    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.tagus-mat-table table tbody tr,
+.tagus-table-card,
+.sidebar-menu-link,
+.sidemenu-link {
+    transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.tagus-mat-table table tbody tr:focus-within,
+.tagus-table-card:focus-within {
+    background-color: var(--appPrimarySoftColor);
+}
+
+.dot-btn,
+.action-button,
+.default-btn {
+    transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        transition-delay: 0ms !important;
+        animation-delay: 0ms !important;
+    }
+
+    .main-content main > router-outlet + * {
+        animation: none;
+    }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Generated from the Laravel backend by scripts/generate-backend-types.mjs.
+# Prettier and the generator disagree on line wrapping, so formatting these
+# would put `prettier --check` and `gen:types:check` in permanent conflict.
+src/app/domain/enums/
+src/app/core/authorization/permission-keys.ts

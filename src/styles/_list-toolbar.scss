@@ -1,0 +1,105 @@
+// Shared list-card toolbar layout.
+//
+// `app-filter-bar` uses `display: contents` so its pill row and its active-chip
+// row participate in this flex container. Order keeps:
+//   row 1 — Filters/Search + Export/Create
+//   row 2 — active filter chips (full width)
+// without every feature re-declaring the grid.
+//
+// `.tagus-card-header-actions` must claim the leftover header width. Without
+// that, shrink-to-fit + flex-wrap sizes the cluster to the search box alone and
+// drops Create/Export onto a second line (roles and other search-only lists).
+
+.tagus-card-header-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+.tagus-card-header-actions > .d-flex {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+}
+
+// Same order value → document order among Export / Create is preserved.
+.tagus-card-header-actions > .d-flex > [class*='__actions-group'],
+.tagus-card-header-actions > .d-flex > app-action-button,
+.tagus-card-header-actions > .d-flex > app-export-button {
+    order: 2;
+    flex: 0 0 auto;
+}
+
+.tagus-card-header-actions > .d-flex > [class*='__actions-group'],
+.tagus-card-header-actions > .d-flex > [class*='__actions'] {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+// Keep the card title top-aligned when the toolbar grows a chip row.
+.mat-mdc-card.tagus-card > .mat-mdc-card-header {
+    align-items: flex-start;
+}
+
+.mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
+    flex: 0 0 auto;
+}
+
+// Scope / meta markers ("All tenants", an enum label beside a code). Tagus's
+// ui-kit `.text-bg-light` is a Bootstrap white pill with black `!important`
+// text — unreadable against the dark card. Restated here as the muted outline
+// chip the status-chip uses, so every `badge text-bg-light` in a list toolbar
+// or table cell reads as descriptive metadata, in both themes.
+.badge.text-bg-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border: 1px solid var(--appBorderColor);
+    border-radius: var(--appRadiusBadge);
+    background-color: var(--appMutedSoftColor) !important;
+    color: var(--appTextColor) !important;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+
+    i {
+        font-size: 14px;
+        line-height: 1;
+    }
+}
+
+// Every list body dims while a refetch is in flight so the stale page stays
+// readable but not interactive. One rule replaces the per-feature
+// `.<feature>__body.is-refreshing` copies.
+.app-list-body,
+[class*='__body'] {
+    &.is-refreshing {
+        opacity: 0.65;
+        pointer-events: none;
+        transition: opacity var(--app-motion-duration) var(--app-motion-ease);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-list-body.is-refreshing,
+    [class*='__body'].is-refreshing {
+        transition: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .tagus-card-header-actions > .d-flex {
+        justify-content: stretch;
+    }
+
+    .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

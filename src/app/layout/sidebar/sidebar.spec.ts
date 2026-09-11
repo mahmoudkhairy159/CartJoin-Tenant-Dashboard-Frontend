@@ -1,0 +1,136 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { NavItem } from '@core/models/nav-item.model';
+import { SidebarComponent } from './sidebar.component';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import {
+  signInAsOwner,
+  tenantAdminWithPermissions,
+  tenantAdminWithUnknownPermissions,
+} from '../../../testing/session.stub';
+
+@Component({
+  standalone: true,
+  template: '',
+})
+class SidebarRouteStubComponent {}
+
+const DASHBOARD_SHOW = 'dashboard.show' satisfies PermissionKey;
+const ORDERS_SHOW = 'orders.show' satisfies PermissionKey;
+const SETTINGS_MANAGE = 'settings.manage' satisfies PermissionKey;
+
+describe('SidebarComponent', () => {
+  const items: readonly NavItem[] = [
+    {
+      label: 'Dashboard',
+      icon: 'ri-dashboard-line',
+      route: '/dashboard',
+      permission: DASHBOARD_SHOW,
+    },
+    {
+      label: 'My Store',
+      icon: 'ri-store-2-line',
+      children: [
+        {
+          label: 'Store settings',
+          icon: 'ri-tools-line',
+          route: '/settings',
+          permission: SETTINGS_MANAGE,
+        },
+        {
+          label: 'Orders',
+          icon: 'ri-shopping-bag-line',
+          route: '/orders',
+          permission: ORDERS_SHOW,
+        },
+      ],
+    },
+  ];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SidebarComponent],
+      providers: [
+        provideRouter([
+          { path: 'dashboard', component: SidebarRouteStubComponent },
+          { path: 'orders', component: SidebarRouteStubComponent },
+          { path: 'settings', component: SidebarRouteStubComponent },
+        ]),
+        {
+          provide: TranslateService,
+          useValue: {
+            translate: (key: string) => () => key,
+            instant: (key: string) => key,
+            onTranslationRefresh: of(undefined),
+          },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  function render(items: readonly NavItem[]): string {
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', items);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent as string;
+  }
+
+  it('filters items by role and hides a group whose children are all denied', () => {
+    TestBed.inject(SessionStore).setTenantAdmin(tenantAdminWithPermissions([DASHBOARD_SHOW]));
+
+    const text = render(items);
+
+    expect(text).toContain('Dashboard');
+    expect(text).not.toContain('My Store');
+    expect(text).not.toContain('Store settings');
+  });
+
+  it('keeps a group when one child is permitted, and drops only the denied child', () => {
+    TestBed.inject(SessionStore).setTenantAdmin(tenantAdminWithPermissions([ORDERS_SHOW]));
+
+    const text = render(items);
+
+    expect(text).toContain('My Store');
+    expect(text).toContain('Orders');
+    expect(text).not.toContain('Store settings');
+  });
+
+  it('shows every item for a role granting all permissions', () => {
+    signInAsOwner();
+
+    expect(render(items)).toContain('Store settings');
+  });
+
+  it('renders nothing at all without a session', () => {
+    const text = render(items);
+
+    expect(text).not.toContain('Dashboard');
+    expect(text).not.toContain('My Store');
+  });
+
+  /**
+   * A CUSTOM role whose permission list never arrived must not blank the
+   * sidebar — `PermissionService` runs permissively until the list is hydrated,
+   * and the server still refuses anything the operator may not do.
+   */
+  it('stays usable when the permission list is unknown', () => {
+    TestBed.inject(SessionStore).setTenantAdmin(tenantAdminWithUnknownPermissions());
+
+    const text = render(items);
+
+    expect(text).toContain('Dashboard');
+    expect(text).toContain('Orders');
+  });
+
+  it('renders the real navigation for an owner', () => {
+    signInAsOwner();
+
+    expect(render(NAV_ITEMS)).toContain('nav.dashboard');
+  });
+});

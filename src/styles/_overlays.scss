@@ -1,0 +1,525 @@
+// Styles for panels the CDK renders in the overlay container rather than
+// inside the component that owns them. They lived in `filter-bar.component.ts`
+// behind `::ng-deep`, which is exactly the smell this file removes: the markup
+// is never in the component's DOM, so the rules were global already — they just
+// counted against the component's style budget and pretended to be scoped.
+//
+// Keep every rule prefixed with the panel's own `panelClass`, so it can only
+// reach the overlay it was written for.
+
+// ---------------------------------------------------------------------------
+// Filter bar popover (`<mat-menu class="filter-bar-menu">`)
+// ---------------------------------------------------------------------------
+
+// Compact the selects to the toolbar family's 41px, matching the pill that
+// opens the popover.
+.filter-bar-menu {
+  .tagus-form-group {
+    .mat-mdc-text-field-wrapper {
+      border-radius: 8px;
+      background-color: var(--whiteColor);
+      min-height: 41px;
+    }
+
+    .mat-mdc-form-field-infix {
+      min-height: 41px;
+      padding: {
+        top: 10px;
+        bottom: 10px;
+      }
+    }
+
+    .mat-mdc-select-value,
+    .mat-mdc-select-placeholder,
+    .mat-mdc-select-min-line,
+    input.mat-mdc-input-element {
+      color: var(--blackColor);
+      font-size: 14px;
+    }
+
+    .mat-mdc-select-placeholder,
+    input.mat-mdc-input-element::placeholder {
+      color: #a9a9c8;
+    }
+  }
+
+  // Form groups use padding-inline: 15px for `.without-icon` (_form.scss).
+  // Keep the same inset here so the compact filter selects stay aligned with
+  // the rest of the form family in both directions.
+  .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper,
+  .filter-bar__control .entity-select.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
+    padding-inline: 15px;
+  }
+
+  // The `fill` appearance lifts the arrow 8px to clear a floating label.
+  // These selects have no label and a compact infix, so it just rides high.
+  .mat-mdc-select-arrow-wrapper {
+    --mat-select-arrow-transform: none;
+    height: auto;
+    align-self: center;
+    margin-inline-start: 8px;
+  }
+
+  // Arrow colour rides a custom property rather than three competing colour
+  // rules: the open state sets it on the select, which is nearer than the
+  // theme's value on the panel, so the accent wins by inheritance instead of
+  // by a specificity fight with the dark-theme override.
+  .mat-select-open {
+    --filter-bar-arrow-color: var(--heraBlueColor);
+  }
+
+  // MDC draws a solid triangle; the pill that opens this popover uses
+  // ri-arrow-down-s-line. Draw that chevron instead so the control matches
+  // its own trigger, and let Material's existing 180deg open-state rotation
+  // carry it. Borders stay physical — a down chevron is a down chevron in
+  // either direction, and logical ones would point it sideways in RTL.
+  .mat-mdc-select-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    color: var(--filter-bar-arrow-color, var(--paragraphColor));
+    // Not var(--transition): .5s on all properties reads as lag here.
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+
+    svg {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      margin-top: -3px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      border-radius: 1px;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+body.dark-theme {
+  .filter-bar-menu {
+    --filter-bar-arrow-color: #a9a9c8;
+
+    .tagus-form-group .mat-mdc-text-field-wrapper {
+      background-color: #1e2227;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for
+    // paginator selects; that bleeds into this overlay and makes "Default
+    // order" / chosen values invisible on the dark field surface.
+    .tagus-form-group {
+      .mat-mdc-select-value,
+      .mat-mdc-select-min-line,
+      input.mat-mdc-input-element {
+        color: var(--whiteColor);
+      }
+
+      .mat-mdc-select-placeholder,
+      input.mat-mdc-input-element::placeholder {
+        color: #828690;
+      }
+
+      .entity-select__chevron {
+        color: #a9a9c8;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-bar-menu .mat-mdc-select-arrow {
+    transition: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Language switcher menu (`<mat-menu class="language-menu-dropdown">`)
+// ---------------------------------------------------------------------------
+//
+// The base panel (width, radius, shadow, row padding, hover) comes from Tagus
+// in styles.scss, including its RTL and dark-theme blocks. What Tagus cannot
+// supply is the selected row: its menu marks the active language with a flag
+// image, and flags are demo assets we do not ship — and a flag is a country,
+// not a language. The active row is marked with a check in that same slot plus
+// the app's accent, so "which language am I in" is legible without colour
+// alone carrying it.
+//
+// These rules are global rather than component-scoped because the panel is
+// rendered by MatMenu into the CDK overlay: a component style would compile to
+// `.language-menu-dropdown[_ngcontent-…]` and never match.
+.language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  width: auto;
+  min-width: 168px;
+
+  ul li {
+    position: relative;
+  }
+
+  ul li button {
+    // Tagus sets the flag gutter physically and re-flips it in its RTL
+    // block; one logical pair covers both directions.
+    padding: {
+      block: 9px;
+      inline: 42px 14px;
+    }
+    border-radius: 6px;
+    // The row is a flex line so the endonym's own bdi cannot drag the
+    // check out of its gutter.
+    display: flex;
+    align-items: center;
+
+    // Reserved for the check: always present so rows never shift by a few
+    // pixels as the selection moves between them.
+    i {
+      position: absolute;
+      inset-inline-start: 14px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--heraBlueColor);
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0;
+    }
+
+    &[aria-current='true'] {
+      color: var(--heraBlueColor);
+      font-weight: 600;
+      background-color: rgba(117, 127, 239, 0.08);
+
+      i {
+        opacity: 1;
+      }
+    }
+  }
+
+  .mat-mdc-menu-content {
+    padding: 8px;
+  }
+}
+
+body.dark-theme {
+  .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
+    &[aria-current='true'] {
+      color: var(--whiteColor);
+      background-color: var(--heraBlueColor);
+
+      i {
+        color: var(--whiteColor);
+      }
+    }
+  }
+}
+
+/*
+ * Shared chrome for the record-editing dialogs (vendor addresses, documents,
+ * payout accounts). These live in the CDK overlay, outside any feature's
+ * component tree, so the rules are global rather than repeated per dialog.
+ */
+.app-dialog {
+  .tagus-form-group {
+    margin-bottom: 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  /*
+   * `mat-dialog-content` caps its own height; without this a two-section form
+   * scrolls inside a box barely taller than one field on a short viewport.
+   */
+  [mat-dialog-content] {
+    max-height: min(70vh, 640px);
+  }
+}
+
+.app-dialog__lede {
+  margin-bottom: 20px;
+}
+
+/*
+ * Grouping related fields under a rule keeps a longer record form scannable —
+ * the address dialog splits into "details" and "location".
+ */
+.app-dialog__section + .app-dialog__section {
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f3f9;
+}
+
+.app-dialog__section-title {
+  margin: 0 0 16px;
+  color: var(--blackColor);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/*
+ * `geo-cascade` lays itself out on the full-page grid (`col-lg-4`), which
+ * collapses each picker to ~140px inside a dialog and clips its placeholder.
+ * Inside a dialog the three levels flex instead, wrapping to two-up rather
+ * than shrinking below a usable width.
+ */
+.app-dialog .geo-cascade {
+  display: flex;
+  flex-wrap: wrap;
+
+  > [class*='col-'] {
+    flex: 1 1 200px;
+    max-width: 100%;
+  }
+}
+
+body.dark-theme {
+  .app-dialog__section + .app-dialog__section {
+    border-top-color: #1f2226;
+  }
+
+  .app-dialog__section-title {
+    color: var(--whiteColor);
+  }
+}
+
+.app-dialog__error {
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  background: rgba(238, 54, 140, 0.1);
+  color: #ee368c;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.app-dialog__error-text {
+  color: #ee368c;
+  font-size: 12.5px;
+}
+
+/* Tagus drop zone — same tokens as avatar-field / import-dialog. */
+.app-dialog__drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 148px;
+  padding: 24px 28px;
+  text-align: center;
+  background: rgba(117, 127, 239, 0.04);
+  border: 1px dashed #b1b5c3;
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.app-dialog__drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.app-dialog__drop-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: rgba(117, 127, 239, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/*
+ * Tagus parks every `.tagus-form-group i` as a leading glyph
+ * (`position:absolute; left:-38px`, RTL `right:-38px`). That throws the
+ * upload cloud outside the dashed drop zone — same trap as date/location
+ * pickers. Beat both LTR and RTL rules (0,2,1) so the icon stays centered.
+ */
+.tagus-form-group .app-dialog__drop i,
+.rtl-enabled .tagus-form-group .app-dialog__drop i {
+  position: static;
+  inset: auto;
+  top: auto;
+  right: auto;
+  left: auto;
+  display: block;
+  color: var(--heraBlueColor);
+  font-size: 1.75rem;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.app-dialog__file-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.app-dialog__drop:has(.app-dialog__file-input:focus-visible),
+.app-dialog__drop.is-dragging {
+  border-color: var(--heraBlueColor);
+  background: rgba(117, 127, 239, 0.08);
+  box-shadow: 0 0 0 3px rgba(117, 127, 239, 0.12);
+}
+
+.app-dialog__drop.is-invalid {
+  border-color: var(--dangerColor);
+  background: rgba(238, 54, 140, 0.04);
+  box-shadow: none;
+}
+
+.app-dialog__prompt {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--blackColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.app-dialog__hint {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.app-dialog__chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #eef0f7;
+  border-radius: 8px;
+  background: #f7faff;
+  font-size: 0.8125rem;
+}
+
+.app-dialog__chosen-name {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--blackColor);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-dialog__chosen-size {
+  color: var(--paragraphColor);
+  flex: 0 0 auto;
+}
+
+.app-dialog__remove {
+  margin-inline-start: auto;
+  padding: 0;
+  color: var(--dangerColor);
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 0 0 auto;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+body.dark-theme {
+  .app-dialog__drop {
+    border-color: #3c4452;
+    background: rgba(117, 127, 239, 0.08);
+  }
+
+  .app-dialog__drop-icon {
+    background: rgba(117, 127, 239, 0.18);
+  }
+
+  .app-dialog__prompt,
+  .app-dialog__chosen-name {
+    color: var(--whiteColor);
+  }
+
+  .app-dialog__chosen {
+    border-color: #1f2226;
+    background: #14171c;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tagus-inspired snackbar/toast shell
+// ---------------------------------------------------------------------------
+// The real toast content is `ToastComponent`; this global shell only removes
+// Material's default snackbar chrome because snackbars live in the CDK overlay.
+.mat-mdc-snack-bar-container.app-toast-shell {
+  --mdc-snackbar-container-color: transparent;
+  --mdc-snackbar-supporting-text-color: inherit;
+  --mat-snack-bar-button-color: inherit;
+
+  margin: 16px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: app-toast-enter 190ms cubic-bezier(0.2, 0, 0, 1);
+
+  .mdc-snackbar__surface {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .mat-mdc-snack-bar-label,
+  .mdc-snackbar__label {
+    padding: 0;
+  }
+}
+
+@keyframes app-toast-enter {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-mdc-snack-bar-container.app-toast-shell {
+    animation: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .mat-mdc-snack-bar-container.app-toast-shell {
+    margin: 12px;
+  }
+}

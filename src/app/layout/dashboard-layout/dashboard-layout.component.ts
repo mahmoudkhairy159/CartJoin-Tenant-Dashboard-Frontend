@@ -1,0 +1,231 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerComponent } from '@layout/customizer/customizer.component';
+import { FooterComponent } from '@layout/footer/footer.component';
+import { HeaderComponent } from '@layout/header/header.component';
+import { PageHeaderComponent } from '@layout/page-header/page-header.component';
+import { SidebarComponent } from '@layout/sidebar/sidebar.component';
+import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
+
+@Component({
+  selector: 'app-dashboard-layout',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    SidebarComponent,
+    HeaderComponent,
+    FooterComponent,
+    CustomizerComponent,
+    PageHeaderComponent,
+    TranslatePipe,
+  ],
+  template: `
+    <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
+    <div
+      [class.card-borderd-theme]="theme.state().cardBorder"
+      [class.card-border-radius]="!theme.state().cardRounded"
+    >
+      <app-sidebar />
+      <div
+        class="main-content d-flex flex-column"
+        [class.active]="collapse.collapsed()"
+        [class.right-sidebar]="theme.state().sidebarRight"
+        [class.hide-sidebar]="theme.state().sidebarHidden"
+      >
+        <app-header />
+        <main id="app-main-content" tabindex="-1" class="flex-grow-1">
+          <app-page-header />
+          <router-outlet />
+        </main>
+        <app-footer />
+      </div>
+      <app-customizer />
+    </div>
+  `,
+  styles: `
+    /*
+     * Ported from Tagus's root app.scss: the shell is a padded content column
+     * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
+     * hide-sidebar states change its inline padding only. Logical properties
+     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     */
+    .skip-link {
+      position: fixed;
+      inset-block-start: -100vh;
+      inset-inline-start: 25px;
+      z-index: 9999;
+      padding: 10px 20px;
+      color: var(--blackColor);
+      background: var(--whiteColor);
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .skip-link:focus-visible {
+      inset-block-start: 20px;
+    }
+
+    .main-content {
+      overflow: hidden;
+      min-height: 100vh;
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
+      padding: {
+        block-start: 114px;
+        inline-start: 285px;
+        inline-end: 25px;
+      }
+
+      &.active {
+        padding-inline-start: 85px;
+      }
+
+      &.right-sidebar {
+        padding: {
+          inline-start: 25px;
+          inline-end: 285px;
+        }
+
+        &.active {
+          padding-inline-end: 85px;
+        }
+      }
+
+      &.hide-sidebar {
+        padding-inline-start: 85px;
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 85px;
+          }
+        }
+      }
+    }
+
+    /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
+    @media only screen and (max-width: 1199px) {
+      .main-content {
+        padding: {
+          block-start: 114px;
+          inline: 25px;
+        }
+
+        &.active,
+        &.hide-sidebar {
+          padding-inline: 25px;
+        }
+
+        &.right-sidebar {
+          padding-inline: 25px;
+
+          &.active {
+            padding-inline: 25px;
+          }
+        }
+      }
+    }
+
+    @media only screen and (max-width: 767px) {
+      .main-content {
+        padding: {
+          block-start: 145px;
+          inline: 15px;
+        }
+
+        &.active,
+        &.hide-sidebar {
+          padding-inline: 15px;
+        }
+
+        &.right-sidebar {
+          padding-inline: 15px;
+
+          &.active {
+            padding-inline: 15px;
+          }
+        }
+      }
+    }
+
+    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
+      .main-content {
+        padding-inline-start: 265px;
+
+        &.active {
+          padding-inline-start: 85px;
+        }
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 265px;
+          }
+
+          &.active {
+            padding-inline-end: 85px;
+          }
+        }
+
+        &.hide-sidebar {
+          padding-inline-start: 85px;
+
+          &.right-sidebar {
+            padding: {
+              inline-start: 25px;
+              inline-end: 85px;
+            }
+          }
+        }
+      }
+    }
+
+    @media only screen and (min-width: 1600px) {
+      .main-content {
+        padding: {
+          inline-start: 325px;
+          inline-end: 25px;
+        }
+
+        &.active {
+          padding-inline-start: 85px;
+        }
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 325px;
+          }
+
+          &.active {
+            padding-inline-end: 85px;
+          }
+        }
+
+        &.hide-sidebar {
+          padding-inline-start: 85px;
+
+          &.right-sidebar {
+            padding: {
+              inline-start: 25px;
+              inline-end: 85px;
+            }
+          }
+        }
+      }
+    }
+  `,
+})
+export class DashboardLayoutComponent {
+  readonly theme = inject(ThemeService);
+  readonly collapse = inject(SidebarCollapseService);
+}

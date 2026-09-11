@@ -1,0 +1,112 @@
+/*
+ * Extension tokens on top of the ported Tagus theme (plan §8.1: "extend, don't
+ * replace"). Every value here is either a Tagus literal lifted out of
+ * `styles.scss` (hera blue, aare river, the table-badge pink, the card
+ * hairline, the control border, the dark card surfaces) or an rgba tint of
+ * one, so feature SCSS can stop repeating hex literals and dark-theme blocks.
+ *
+ * Naming: `--app<Role><Kind>Color`. Roles are semantic (Heading, Text, Border,
+ * Surface, Positive, Negative, Warning, Neutral, Muted), never a colour name.
+ * Dark values live in `body.dark-theme` below so a consumer never needs its
+ * own `:host-context(body.dark-theme)` block for these roles.
+ */
+:root {
+    /* ---- Status palette (Bootstrap-derived, kept for validation copy and
+            Tagus ui-kit badges/alerts) --------------------------------- */
+    --successColor: #198754;
+    --warningColor: #ffc107;
+    --dangerColor: #dc3545;
+    --infoColor: #0dcaf0;
+    --secondaryColor: #6c757d;
+
+    /* ---- Tagus data-status triad (styles.scss table badges) -----------
+            Every status chip, badge, count pill, negative action button and
+            destructive confirm shares these — never `--dangerColor` for a
+            status or a button, which is the Bootstrap alert red. */
+    --appPositiveColor: var(--aareRiverColor);
+    --appNegativeColor: #ee368c;
+    --appNeutralColor: var(--heraBlueColor);
+    --appWarningColor: #b57500; /* amber darkened to read on white */
+    --appMutedColor: var(--paragraphColor);
+
+    --appPositiveSoftColor: rgba(0, 182, 155, 0.1);
+    --appNegativeSoftColor: rgba(238, 54, 140, 0.1);
+    --appNeutralSoftColor: rgba(117, 127, 239, 0.1);
+    --appWarningSoftColor: rgba(255, 193, 7, 0.16);
+    --appMutedSoftColor: rgba(91, 91, 152, 0.1);
+
+    /* Legacy aliases retained for existing consumers. */
+    --appPrimarySoftColor: var(--appNeutralSoftColor);
+    --appSuccessSoftColor: rgba(0, 182, 155, 0.12);
+
+    /* ---- Text --------------------------------------------------------- */
+    --appHeadingColor: var(--blackColor);
+    --appTextColor: var(--paragraphColor);
+    --appMutedTextColor: #a9a9c8;
+    --appOnAccentColor: var(--whiteColor);
+
+    /* ---- Surfaces ----------------------------------------------------- */
+    --appSurfaceColor: var(--whiteColor);
+    --appElevatedSurfaceColor: var(--whiteColor);
+    --appControlSurfaceColor: var(--whiteColor);
+    --appMutedSurfaceColor: #f7f8f7;
+    --appMutedFillColor: #f3f6f9;
+    --appTintSurfaceColor: #f7faff;
+    --appTintFillColor: #fbfcff;
+
+    /* ---- Borders ------------------------------------------------------ */
+    --appBorderColor: #eef0f7;
+    --appHairlineColor: #f7faff;
+    --appControlBorderColor: #b1b5c3;
+    --appSubtleBorderColor: rgba(117, 127, 239, 0.16);
+
+    /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
+            30px pills) ------------------------------------------------- */
+    --appRadiusCard: 10px;
+    --appRadiusControl: 8px;
+    --appRadiusButton: 5px;
+    --appRadiusBadge: 4px;
+    --appRadiusPill: 30px;
+
+    /* ---- Shadows and gradients --------------------------------------- */
+    --appCardShadow: 0 4px 20px rgba(47, 143, 232, 0.07);
+    --appHoverShadow: 0 10px 30px rgba(47, 143, 232, 0.08);
+    --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.55);
+    --appHeroGradient: radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.16), transparent 34%),
+        linear-gradient(135deg, rgba(117, 127, 239, 0.14), var(--whiteColor) 55%);
+}
+
+body.dark-theme {
+    --appWarningColor: #ffc107;
+    --appMutedColor: #828690;
+
+    --appNegativeSoftColor: rgba(238, 54, 140, 0.16);
+    --appNeutralSoftColor: rgba(117, 127, 239, 0.16);
+    --appPositiveSoftColor: rgba(0, 182, 155, 0.14);
+    --appWarningSoftColor: rgba(255, 193, 7, 0.18);
+    --appMutedSoftColor: rgba(255, 255, 255, 0.08);
+    --appSuccessSoftColor: rgba(0, 182, 155, 0.14);
+
+    --appHeadingColor: var(--whiteColor);
+    --appTextColor: #828690;
+    --appMutedTextColor: #828690;
+
+    --appSurfaceColor: #14171c;
+    --appElevatedSurfaceColor: #1e2227;
+    --appControlSurfaceColor: #1e2227;
+    --appMutedSurfaceColor: #1e2227;
+    --appMutedFillColor: #1d2024;
+    --appTintSurfaceColor: #181b20;
+    --appTintFillColor: #181b20;
+
+    --appBorderColor: rgba(255, 255, 255, 0.08);
+    --appHairlineColor: rgba(255, 255, 255, 0.06);
+    --appControlBorderColor: rgba(255, 255, 255, 0.1);
+    --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
+
+    --appCardShadow: none;
+    --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.4);
+    --appHeroGradient: radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.12), transparent 34%),
+        linear-gradient(135deg, rgba(117, 127, 239, 0.16), #14171c 55%);
+}

@@ -1,0 +1,82 @@
+import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
+import { ApiError } from '@core/models/api-error.model';
+import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
+import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { recoveryEmailValidators } from '@shared/validators/admin-auth.validators';
+
+@Component({
+  selector: 'app-forgot-password',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    MatFormFieldModule,
+    MatInputModule,
+    AuthCardComponent,
+    AuthAlertComponent,
+    AuthSubmitButtonComponent,
+  ],
+  templateUrl: './forgot-password.component.html',
+  styleUrl: './forgot-password.component.scss',
+})
+export class ForgotPasswordComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(AuthApiService);
+  private readonly recovery = inject(PasswordRecoveryStore);
+  private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly error = this.submitState.formError;
+  readonly busy = this.submitState.busy;
+  readonly cooldownRemaining = this.submitState.cooldownRemaining;
+  readonly form = this.fb.group({
+    email: ['', recoveryEmailValidators()],
+  });
+
+  submit(): void {
+    if (!this.submitState.begin(this.form)) {
+      if (this.form.invalid) {
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+      }
+      return;
+    }
+
+    const { email } = this.form.getRawValue();
+    this.api.forgotPassword({ email }).subscribe({
+      // The backend answers 200 whether or not the address exists. Advancing
+      // unconditionally is what keeps the flow non-enumerable (FR-020).
+      next: () => {
+        this.submitState.finish();
+        this.recovery.request(email);
+        void this.router.navigate(['/auth/verify-code']);
+      },
+      error: (failure: ApiError) => {
+        this.submitState.fail(failure, {
+          form: this.form,
+          throttledMessage: 'auth.recovery.throttled',
+          defaultMessage: 'errors.generic',
+        });
+      },
+    });
+  }
+
+  fieldError(): string | null {
+    return fieldError(this.form.controls.email);
+  }
+}

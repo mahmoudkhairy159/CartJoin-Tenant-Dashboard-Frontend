@@ -1,0 +1,63 @@
+<app-auth-card
+  [title]="'auth.recovery.verify.title' | translate"
+  [subtitle]="'auth.recovery.verify.copy' | translate"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
+    <app-auth-alert [tone]="alertTone()" [message]="message()" />
+
+    <div class="recovery-fields">
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="recovery-code">
+          {{ 'auth.recovery.code' | translate }} <span>*</span>
+        </label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <input
+            id="recovery-code"
+            matInput
+            formControlName="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            [placeholder]="'auth.recovery.placeholders.code' | translate"
+            [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
+            [attr.aria-describedby]="fieldError() ? 'recovery-code-error' : null"
+          />
+        </mat-form-field>
+        @if (fieldError(); as failure) {
+          <p class="app-field-error" id="recovery-code-error">{{ failure | translate }}</p>
+        }
+      </div>
+    </div>
+
+    <app-auth-submit-button
+      [label]="'auth.recovery.verify.submit' | translate"
+      [busyLabel]="'auth.recovery.verify.submitting' | translate"
+      [busy]="busy()"
+    />
+
+    <!-- The polite region announces the cooldown countdown and, when it
+         reaches zero, that the resend action is available again. -->
+    <div class="resend-region" aria-live="polite">
+      <app-auth-submit-button
+        type="button"
+        variant="secondary"
+        class="resend"
+        [label]="'auth.recovery.verify.resend' | translate"
+        [busy]="busy()"
+        [disabled]="cooldownRemaining() > 0"
+        [cooldownLabel]="
+          cooldownRemaining() > 0
+            ? ('auth.recovery.throttled' | translate: { seconds: cooldownRemaining() })
+            : null
+        "
+        (pressed)="resend()"
+      />
+    </div>
+
+    <div class="text-center back-to-login">
+      <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">
+        <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+        {{ 'auth.backToLogin' | translate }}
+      </a>
+    </div>
+  </form>
+</app-auth-card>
