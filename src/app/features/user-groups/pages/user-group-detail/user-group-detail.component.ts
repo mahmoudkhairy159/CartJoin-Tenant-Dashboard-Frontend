@@ -1,0 +1,247 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of, tap } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { UserGroup, UserGroupMember } from '@domain/models/price-list.model';
+import { USER_GROUP_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { PriceListsApiService } from '@features/price-lists/services/price-lists-api.service';
+import { defaultGroupLabels } from '@features/price-lists/pages/price-list-views';
+import { ReferenceApiService } from '@features/reference/services/reference-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+
+const MEMBERS_PAGE_SIZE = 25;
+
+/**
+ * A customer group and who is in it.
+ *
+ * Unlike price-list items, **membership is not a sync**: `addMembers` adds and
+ * `removeMember` removes one, so the editor is a picker plus a list rather than
+ * a form that replaces the set.
+ *
+ * The member rows are a paginated list of three columns — id, name, email —
+ * because that is exactly what the endpoint selects. There is no customer
+ * detail page on this surface yet, so a name is text rather than a link.
+ */
+@Component({
+  selector: 'app-user-group-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    ActionButtonComponent,
+    EntitySelectComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
+  templateUrl: './user-group-detail.component.html',
+  styleUrl: './user-group-detail.component.scss',
+})
+export class UserGroupDetailComponent {
+  private readonly api = inject(PriceListsApiService);
+  private readonly reference = inject(ReferenceApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
+
+  readonly permissionsMap = USER_GROUP_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly group = signal<UserGroup | null>(null);
+  readonly groupId = signal<number | null>(null);
+
+  readonly membersStatus = signal<PageStatus>('loading');
+  readonly members = signal<readonly UserGroupMember[]>([]);
+  readonly membersPage = signal(1);
+  readonly membersTotal = signal(0);
+  readonly adding = signal(false);
+
+  /** The customer about to be added. Cleared after each successful add. */
+  readonly customerControl = new FormControl<number | null>(null);
+
+  readonly defaultLabels = translatedComputed(() => defaultGroupLabels(this.i18n));
+
+  readonly hasMorePages = computed(
+    () => this.membersPage() * MEMBERS_PAGE_SIZE < this.membersTotal(),
+  );
+
+  readonly customerSource = (query: { search?: string; per_page: number }) =>
+    this.reference.customerOptions({ search: query.search, per_page: query.per_page }) as never;
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.groupId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+      this.loadMembers(id, 1);
+    });
+  }
+
+  reload(): void {
+    const id = this.groupId();
+    if (id !== null) {
+      this.load(id);
+      this.loadMembers(id, this.membersPage());
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/user-groups']);
+  }
+
+  editLink(): (string | number)[] {
+    return ['/user-groups', this.groupId() ?? 0, 'edit'];
+  }
+
+  nextPage(): void {
+    const id = this.groupId();
+    if (id !== null && this.hasMorePages()) {
+      this.loadMembers(id, this.membersPage() + 1);
+    }
+  }
+
+  previousPage(): void {
+    const id = this.groupId();
+    if (id !== null && this.membersPage() > 1) {
+      this.loadMembers(id, this.membersPage() - 1);
+    }
+  }
+
+  /** Adds one customer. The endpoint takes an array, so this sends one of them. */
+  addMember(): void {
+    const id = this.groupId();
+    const userId = this.customerControl.value;
+    if (id === null || userId === null || this.adding()) {
+      return;
+    }
+
+    this.adding.set(true);
+    this.api
+      .addUserGroupMembers(id, [userId])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.adding.set(false);
+          this.customerControl.setValue(null);
+          this.toast.success('userGroups.members.added');
+          // Back to the first page: a new member may be anywhere in the order,
+          // and the first page is where an operator will look for it.
+          this.loadMembers(id, 1);
+          this.load(id);
+        },
+        error: (error: ApiError) => {
+          this.adding.set(false);
+          this.toast.error(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  confirmRemove(member: UserGroupMember): void {
+    const id = this.groupId();
+    if (id === null) {
+      return;
+    }
+
+    this.confirm.run(
+      {
+        title: 'userGroups.members.remove.title',
+        body: 'userGroups.members.remove.prompt',
+        bodyParams: { name: member.name },
+        confirmLabel: 'userGroups.members.remove.confirm',
+        destructive: true,
+      },
+      () => this.api.removeUserGroupMember(id, member.id),
+      {
+        success: 'userGroups.members.remove.success',
+        onSuccess: () => {
+          this.loadMembers(id, this.membersPage());
+          this.load(id);
+        },
+      },
+    );
+  }
+
+  private load(id: number): void {
+    this.api
+      .showUserGroup(id)
+      .pipe(
+        tap((group) => {
+          if (!group) {
+            this.status.set('not-found');
+            return;
+          }
+          this.group.set(group);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  private loadMembers(id: number, page: number): void {
+    this.membersStatus.set('loading');
+
+    this.api
+      .userGroupMembers(id, { page, per_page: MEMBERS_PAGE_SIZE })
+      .pipe(
+        tap((result) => {
+          this.members.set(result?.items ?? []);
+          this.membersTotal.set(result?.pagination.total ?? 0);
+          this.membersPage.set(page);
+          this.membersStatus.set('ready');
+        }),
+        catchError(() => {
+          this.membersStatus.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}

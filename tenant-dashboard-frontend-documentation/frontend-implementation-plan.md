@@ -145,15 +145,14 @@ below is added by the phase that builds its routes, so the sidebar never offers 
 | tenant-roles | `Modules/TenantAdmin/routes/tenant-api.php` | `features/tenant-roles` | catalog `GET /permissions` (was `/tenant-permissions`); `permission-matrix` excludes `UNCATALOGUED_PERMISSION_KEYS`; add `list-dropdown`/`all` | `tenant-roles.*` |
 | tenant-admins | same | `features/tenant-admins` | drop `tenant/{id}` + `restore-account`; keep `deactivate`, async export/import/validate; `is_owner` badge; block self-deactivate | `tenant-admins.*` |
 
-## Phase 3 — Catalog  ◐ partly delivered
+## Phase 3 — Catalog  ✔ delivered
 
-**Delivered:** products (with variants, images, publish/unpublish and a synchronous
-export), attributes with their groups and values, categories, brands, taxes, banners.
+Products (with variants, images, publish/unpublish and a synchronous export),
+attributes with their groups and values, categories, brands, taxes, banners,
+inventory (locations, balances, adjustments, movements), product prices, price
+lists and customer groups.
 
-**Remaining:** inventory (locations, balances, adjustments, movements), product
-prices, price lists and user groups.
-
-Findings from the delivered half:
+Findings:
 
 - **The tenant product surface is much larger than the admin one**, which has only the
   five CRUD routes. Variants, images, publish, dropdown, export and import are all
@@ -175,6 +174,29 @@ Findings from the delivered half:
   from everyone the backend would actually let through.
 - **All three attribute resources share one key**, `catalog.attributes.manage`, reads
   included.
+- **The four inventory endpoints disagree on the page-size parameter**: locations
+  read `per_page`, the other three read `perPage`. Sending the wrong one is
+  silent, so each resource has its own parameter builder.
+- **Inventory location names nest the locale under the field** (`name: { en, ar }`),
+  the inverse of every other translatable form here. The usual shape is a 422.
+- **Adjustments have no update and no delete route**, so there is no edit screen.
+  A mistake is corrected by posting the opposite adjustment.
+- **Nothing in inventory is sortable**, and `dateRange` is whitelisted on eight
+  indexes across the phase but rendered on none — no shared date-pair control
+  exists yet.
+- **A variant is reached only through its product.** No endpoint lists variants
+  across products, so the three screens that need one share
+  `app-variant-picker`, a two-step control.
+- **`is_active` on a product price is readable and filterable but not writable.**
+  Neither request accepts it and there is no toggle route, so the form renders no
+  switch.
+- **Price lists and customer groups answer creates with a message, not the
+  record**, so a create returns to the list rather than opening what was made.
+- **Saving price-list items is a sync, not a patch.** An item left out is an item
+  deleted, which the editor says plainly.
+- **`StoreProductPriceRequest` does not scope `variant_id` to the acting store.**
+  Recorded in `backend-patches/`; the dashboard's picker only ever offers the
+  store's own variants, but the endpoint is what has to enforce it.
 
 ### Original plan for the phase
 

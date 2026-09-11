@@ -19,7 +19,14 @@ export type ComponentLoader = () => Promise<Type<unknown>>;
 export interface CrudRouteLoaders {
   list: ComponentLoader;
   form: ComponentLoader;
-  detail: ComponentLoader;
+  /**
+   * Optional. Omit it for a resource whose `show` response carries nothing the
+   * list row does not already have — product prices, for instance, where a
+   * detail page would be a second request to see the same six fields. The
+   * `:id` route is then not declared at all, so `/thing/7` falls through to
+   * not-found rather than rendering a blank page.
+   */
+  detail?: ComponentLoader;
 }
 
 export interface CrudRoutesConfig {
@@ -75,16 +82,22 @@ export function createCrudRoutes(config: CrudRoutesConfig): Routes {
         breadcrumb: `${namespace}.form.createTitle`,
       },
     },
-    {
-      path: ':id',
-      loadComponent: loaders.detail,
-      canMatch: [permissionGuard],
-      data: {
-        permission: permissions.show,
-        title: `${namespace}.detail.title`,
-        breadcrumb: `${namespace}.detail.title`,
-      },
-    },
+    // Declared only when the feature has a detail page, and before `:id/edit`
+    // so the more specific path is not shadowed.
+    ...(loaders.detail
+      ? [
+          {
+            path: ':id',
+            loadComponent: loaders.detail,
+            canMatch: [permissionGuard],
+            data: {
+              permission: permissions.show,
+              title: `${namespace}.detail.title`,
+              breadcrumb: `${namespace}.detail.title`,
+            },
+          },
+        ]
+      : []),
     {
       path: ':id/edit',
       loadComponent: loaders.form,

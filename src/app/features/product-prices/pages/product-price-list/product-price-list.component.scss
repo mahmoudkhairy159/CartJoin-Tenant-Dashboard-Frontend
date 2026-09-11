@@ -1,0 +1,20 @@
+.price-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.price-list__filters {
+  min-width: 0;
+}
+
+.price-list__body {
+  position: relative;
+}
+
+.price-list__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

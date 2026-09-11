@@ -69,48 +69,14 @@
         <ul class="adjustment-form__rows" formArrayName="items">
           @for (control of items.controls; track control; let index = $index) {
             <li [formGroupName]="index" [attr.data-testid]="'adjustment-line-' + index">
+              <app-variant-picker
+                formControlName="variant_id"
+                [testId]="'adjustment-variant-' + index"
+                [productLabel]="'inventory.adjustments.form.fields.product' | translate"
+                [variantLabel]="'inventory.adjustments.form.fields.variant' | translate"
+              />
+
               <div class="row">
-                <!--
-                  Product first: no endpoint lists variants across products, so
-                  the product decides which variants exist to pick from.
-                -->
-                <div class="col-lg-4">
-                  <app-entity-select
-                    formControlName="product_id"
-                    [label]="'inventory.adjustments.form.fields.product' | translate"
-                    [placeholder]="'filters.selectPlaceholder' | translate"
-                    [source]="productSource"
-                  />
-                </div>
-
-                <div class="col-lg-4">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color">
-                      {{ 'inventory.adjustments.form.fields.variant' | translate }}
-                    </label>
-                    <mat-select
-                      class="input-control"
-                      formControlName="variant_id"
-                      [attr.data-testid]="'adjustment-variant-' + index"
-                    >
-                      @for (variant of variantsFor(control); track variant.id) {
-                        <mat-option [value]="variant.id">{{ variantLabel(variant) }}</mat-option>
-                      }
-                    </mat-select>
-                    @if (isLoadingVariants(control)) {
-                      <p class="muted-color mt-8 mb-0">
-                        {{ 'inventory.adjustments.form.lines.loadingVariants' | translate }}
-                      </p>
-                    } @else if (
-                      control.controls.product_id.value && variantsFor(control).length === 0
-                    ) {
-                      <p class="muted-color mt-8 mb-0">
-                        {{ 'inventory.adjustments.form.lines.noVariants' | translate }}
-                      </p>
-                    }
-                  </div>
-                </div>
-
                 <div class="col-lg-3">
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-semibold gray-color">

@@ -1,0 +1,180 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'userGroups.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'userGroups.detail.notFound.title' | translate"
+        [message]="'userGroups.detail.notFound.description' | translate"
+        [retryLabel]="'userGroups.detail.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'userGroups.detail.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (group(); as record) {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
+      <h5 class="mb-0">
+        <bdi dir="auto">{{ record.name }}</bdi>
+      </h5>
+      <div class="d-flex align-items-center gap-3">
+        <app-status-chip
+          [value]="record.is_default ? 'true' : 'false'"
+          [labelMap]="defaultLabels()"
+          [variant]="record.is_default ? 'success' : 'muted'"
+        />
+        <a
+          *appHasPermission="permissionsMap.update"
+          mat-button
+          data-testid="edit-user-group"
+          [routerLink]="editLink()"
+        >
+          <i class="ri-pencil-line" aria-hidden="true"></i>
+          <span>{{ 'userGroups.actions.edit' | translate }}</span>
+        </a>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (record.description) {
+        <p class="mb-0">
+          <bdi dir="auto">{{ record.description }}</bdi>
+        </p>
+      } @else {
+        <p class="muted-color mb-0">{{ 'userGroups.detail.noDescription' | translate }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">
+        {{ 'userGroups.members.title' | translate: { count: membersTotal() } }}
+      </h5>
+    </mat-card-header>
+    <mat-card-content>
+      <!--
+        Adding is not a sync: `addMembers` appends and `removeMember` takes one
+        away, so this is a picker plus a list rather than a replaceable set.
+      -->
+      <div *appHasPermission="permissionsMap.manageMembers" class="user-group-detail__add">
+        <div class="row align-items-end">
+          <div class="col-lg-8">
+            <app-entity-select
+              [formControl]="customerControl"
+              [label]="'userGroups.members.fields.customer' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="customerSource"
+            />
+          </div>
+          <div class="col-lg-4">
+            <app-action-button
+              variant="primary"
+              icon="ri-user-add-line"
+              testId="add-user-group-member"
+              [disabled]="adding() || customerControl.value === null"
+              (clicked)="addMember()"
+            >
+              {{ 'userGroups.members.actions.add' | translate }}
+            </app-action-button>
+          </div>
+        </div>
+      </div>
+
+      @if (membersStatus() === 'loading') {
+        <app-loading-block [label]="'userGroups.members.loading' | translate" />
+      } @else if (membersStatus() === 'error') {
+        <app-error-state
+          [title]="'userGroups.members.error.title' | translate"
+          [message]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
+        />
+      } @else if (members().length === 0) {
+        <p class="muted-color mb-0" data-testid="user-group-members__empty">
+          {{ 'userGroups.members.empty' | translate }}
+        </p>
+      } @else {
+        <table class="user-group-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'userGroups.members.title' | translate: { count: membersTotal() }
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'userGroups.members.columns.name' | translate }}</th>
+              <th scope="col">{{ 'userGroups.members.columns.email' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'table.columns.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of members(); track member.id) {
+              <tr [attr.data-testid]="'user-group-member-' + member.id">
+                <td>
+                  <bdi dir="auto">{{ member.name }}</bdi>
+                </td>
+                <td>
+                  <bdi dir="ltr">{{ member.email }}</bdi>
+                </td>
+                <td class="text-end">
+                  <button
+                    *appHasPermission="permissionsMap.manageMembers"
+                    type="button"
+                    mat-button
+                    class="menu-item--danger"
+                    [attr.data-testid]="'remove-user-group-member-' + member.id"
+                    (click)="confirmRemove(member)"
+                  >
+                    {{ 'userGroups.members.actions.remove' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <!--
+          The members endpoint paginates but returns no resource, so the shared
+          paginator has nothing to bind to. Two buttons, which is all the shape
+          supports.
+        -->
+        <div class="d-flex align-items-center gap-2 mt-15">
+          <button
+            type="button"
+            mat-button
+            data-testid="user-group-members-previous"
+            [disabled]="membersPage() === 1"
+            (click)="previousPage()"
+          >
+            {{ 'paginator.previousPage' | translate }}
+          </button>
+          <button
+            type="button"
+            mat-button
+            data-testid="user-group-members-next"
+            [disabled]="!hasMorePages()"
+            (click)="nextPage()"
+          >
+            {{ 'paginator.nextPage' | translate }}
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+}

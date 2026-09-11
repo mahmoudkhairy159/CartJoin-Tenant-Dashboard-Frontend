@@ -1,0 +1,100 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'userGroups.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'userGroups.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="user-group-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="user-group-name">
+                {{ 'userGroups.form.fields.name' | translate }}
+              </label>
+              <input
+                id="user-group-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="name"
+                data-testid="user-group-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="user-group-description">
+                {{ 'userGroups.form.fields.description' | translate }}
+              </label>
+              <textarea
+                id="user-group-description"
+                class="input-control"
+                rows="2"
+                dir="auto"
+                formControlName="description"
+                data-testid="user-group-description"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <mat-checkbox formControlName="is_default" data-testid="user-group-is-default">
+              {{ 'userGroups.form.fields.isDefault' | translate }}
+            </mat-checkbox>
+            <!--
+              Nothing clears the flag on other groups server-side, so the hint
+              does not promise that only one group can hold it.
+            -->
+            <p class="muted-color mt-8 mb-0">
+              {{ 'userGroups.form.fields.isDefaultHint' | translate }}
+            </p>
+          </div>
+        </div>
+
+        @if (!isCreateMode()) {
+          <p class="muted-color mt-15 mb-0">{{ 'userGroups.form.membersNotice' | translate }}</p>
+        }
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-user-group"
+            [disabled]="busy()"
+          >
+            {{ 'userGroups.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'userGroups.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

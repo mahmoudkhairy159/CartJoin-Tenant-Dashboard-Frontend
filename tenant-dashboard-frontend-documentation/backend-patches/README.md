@@ -136,6 +136,64 @@ it is elsewhere. If the 500 comes from something further in — a null `$tenantA
 
 ---
 
+## `StoreProductPriceRequest` accepts a variant from any store
+
+`Modules/Pricing/App/Http/Requests/Tenant/ProductPrice/StoreProductPriceRequest` validates:
+
+```php
+'variant_id' => ['required', 'exists:product_variants,id'],
+```
+
+The rule is not tenant-scoped. `ProductPriceController` stamps `tenant_id` and `vendor_id` from the
+auth context on the way in, and `requireTenantOwnership()` guards `show`, `update` and `destroy` —
+but `store` does none of that for the variant itself. So a store can create a price row that points
+at another store's variant. The row is then owned by the creating store, and the index scope hides
+it from the store that owns the variant.
+
+Every comparable request in the codebase already does this correctly. `StoreInventoryAdjustmentRequest`
+uses a closure that checks `product_variants.tenant_id`, `StorePriceListRequest` scopes its
+`user_groups` lookup the same way, and `AddMembersRequest` scopes `users`. Pricing looks like the one
+that was missed.
+
+**Proposed change.** Scope the rule the way the inventory request does:
+
+```php
+'variant_id' => [
+    'required', 'integer',
+    function (string $attribute, mixed $value, Closure $fail) use ($tenantId) {
+        $exists = DB::table('product_variants')
+            ->where('id', $value)
+            ->where('tenant_id', $tenantId)
+            ->exists();
+
+        if (! $exists) {
+            $fail('The selected variant does not belong to this tenant.');
+        }
+    },
+],
+```
+
+`UpdateProductPriceRequest` has the same unscoped rule on its `sometimes` branch and needs the same
+treatment. The dashboard cannot close this: its variant picker only ever offers the acting store's
+own variants, but the endpoint is what enforces it.
+
+---
+
+## Both `PriceList` and `UserGroup` creates answer with a message, not the record
+
+`PriceListController::store` and `UserGroupController::store` call
+`messageResponse($this->createdMessage(), true, 201)` instead of returning the new resource, unlike
+every other create on this surface.
+
+The practical cost is small but real: there is no id to navigate to, so a successful create returns
+to the list rather than opening what was just made. For a price list that is a second click before
+its items can be added, which is the whole point of creating one.
+
+**Proposed change.** Return the created resource, matching `handleStore()` and the rest of the API.
+The dashboard already handles both shapes, so this is safe to change.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -159,3 +217,18 @@ Recorded so they are not rediscovered as bugs.
   granted storefront access.
 - **`GiftCard`** builds its keys through `array_map` with a concatenated prefix. Also handled, also
   worth knowing about when reading the catalogue by eye.
+- **Inventory disagrees with itself about the page-size parameter.** `InventoryLocationController`
+  goes through `BaseController::handleIndex`, which reads `per_page` (default 10). The balance,
+  adjustment and movement controllers are hand-written and read `perPage` (default 15). Both work;
+  the client sends whichever each endpoint expects. Worth aligning if the module is ever revisited,
+  because the mismatch is silent — sending the wrong key yields the default page size rather than an
+  error.
+- **Inventory location names nest the locale under the field** (`name.en`, `name.ar`) where every
+  other translatable request on this guard nests the field under the locale (`en.name`). The client
+  handles it; it is the only form in the dashboard that does.
+- **`ProductPriceResource` exposes `is_active` but nothing can set it.** Neither the store nor the
+  update request accepts the field and there is no toggle route, yet `active` is a working index
+  filter. A price is created active and stays that way as far as the dashboard is concerned.
+- **Three different shapes for an enum.** `InventoryLocationResource` emits
+  `type: { value, label }`; `ProductPriceResource` emits flat `type` and `type_label`; most other
+  resources emit a bare scalar. Each client model records which one it receives.

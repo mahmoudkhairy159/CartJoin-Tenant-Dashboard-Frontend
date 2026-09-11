@@ -4,6 +4,11 @@ import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
+import { PRODUCT_PRICE_PERMISSIONS } from '@features/product-prices/product-prices.permissions';
+import {
+  PRICE_LIST_PERMISSIONS,
+  USER_GROUP_PERMISSIONS,
+} from '@features/price-lists/price-lists.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -129,6 +134,34 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-image-line',
         route: '/banners',
         permission: BANNER_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // Pricing sits apart from the catalog: a price rule is about what a
+    // variant costs, not about what it is, and the three resources carry
+    // three unrelated permission keys.
+    label: 'nav.pricing',
+    icon: 'ri-price-tag-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.productPrices',
+        icon: 'ri-price-tag-2-line',
+        route: '/product-prices',
+        permission: PRODUCT_PRICE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.priceLists',
+        icon: 'ri-list-check-2',
+        route: '/price-lists',
+        permission: PRICE_LIST_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.userGroups',
+        icon: 'ri-group-line',
+        route: '/user-groups',
+        permission: USER_GROUP_PERMISSIONS.show,
       },
     ],
   },

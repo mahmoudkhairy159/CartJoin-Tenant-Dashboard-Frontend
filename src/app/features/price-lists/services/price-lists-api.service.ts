@@ -1,0 +1,240 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  PriceList,
+  PriceListItem,
+  PriceListPayload,
+  SyncPriceListItemsPayload,
+  UserGroup,
+  UserGroupMember,
+  UserGroupPayload,
+} from '@domain/models/price-list.model';
+
+export interface PriceListWriteOptions {
+  context?: HttpContext;
+}
+
+export interface PriceListListQuery {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  userGroupId?: number;
+  currencyId?: number;
+  isActive?: 0 | 1;
+}
+
+export interface UserGroupListQuery {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  isDefault?: 0 | 1;
+}
+
+/** One page is plenty for a picker; search narrows it server-side. */
+const GROUP_OPTIONS_PAGE_SIZE = 50;
+
+/**
+ * Negotiated pricing — both resources from
+ * `Modules/PriceList/routes/tenant-api.php`:
+ *
+ * ```php
+ * user-groups   index store show update destroy  + members / addMembers / removeMember
+ * price-lists   index store show update destroy  + items / syncItems / deleteItem
+ * ```
+ *
+ * **One service for both**, because a price list points at a user group and
+ * neither is useful without the other. Composing `ApiClient` rather than
+ * extending `CrudApiService`: the two resources are declared with
+ * `Route::controller(...)->prefix(...)` and carry nested collections that a
+ * single-resource base class has no room for.
+ *
+ * ⚠️ **Both `store` endpoints return a message, not the created record.** They
+ * call `messageResponse(...)` rather than handing back a resource, so there is
+ * no id to navigate to afterwards and a create returns to the list.
+ */
+@Injectable({ providedIn: 'root' })
+export class PriceListsApiService {
+  private readonly api = inject(ApiClient);
+
+  private readonly priceListsPath = 'price-lists';
+  private readonly userGroupsPath = 'user-groups';
+
+  // ------------------------------------------------------------------
+  // Price lists
+  // ------------------------------------------------------------------
+
+  listPriceLists(query: PriceListListQuery = {}): Observable<Paginated<PriceList> | undefined> {
+    return this.api.get<Paginated<PriceList>>(this.priceListsPath, {
+      params: toQueryParams(priceListListParams(query)),
+    });
+  }
+
+  showPriceList(id: number): Observable<PriceList | undefined> {
+    return this.api.get<PriceList>(`${this.priceListsPath}/${id}`);
+  }
+
+  /** Answers a message, not the new record — there is no id to return to. */
+  createPriceList(
+    payload: PriceListPayload,
+    options: PriceListWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.post<void>(this.priceListsPath, payload, options);
+  }
+
+  updatePriceList(
+    id: number,
+    payload: PriceListPayload,
+    options: PriceListWriteOptions = {},
+  ): Observable<PriceList | undefined> {
+    return this.api.put<PriceList>(`${this.priceListsPath}/${id}`, payload, options);
+  }
+
+  destroyPriceList(id: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.priceListsPath}/${id}`);
+  }
+
+  /** Paginated, and the only filter it reads is `per_page`. */
+  priceListItems(
+    id: number,
+    query: { page?: number; per_page?: number } = {},
+  ): Observable<Paginated<PriceListItem> | undefined> {
+    return this.api.get<Paginated<PriceListItem>>(`${this.priceListsPath}/${id}/items`, {
+      params: toQueryParams({ page: query.page, per_page: query.per_page }),
+    });
+  }
+
+  /**
+   * Replaces the list's items outright.
+   *
+   * `syncItems` is a sync, not an append: an item left out of the payload is an
+   * item removed. Always send the complete set.
+   */
+  syncPriceListItems(
+    id: number,
+    payload: SyncPriceListItemsPayload,
+    options: PriceListWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.post<void>(`${this.priceListsPath}/${id}/items`, payload, options);
+  }
+
+  deletePriceListItem(id: number, itemId: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.priceListsPath}/${id}/items/${itemId}`);
+  }
+
+  // ------------------------------------------------------------------
+  // User groups
+  // ------------------------------------------------------------------
+
+  /**
+   * `options` exists for the price-list screen, which reads this list only to
+   * label its audience column and must stay silent when the role cannot see
+   * groups.
+   */
+  listUserGroups(
+    query: UserGroupListQuery = {},
+    options: PriceListWriteOptions = {},
+  ): Observable<Paginated<UserGroup> | undefined> {
+    return this.api.get<Paginated<UserGroup>>(this.userGroupsPath, {
+      ...options,
+      params: toQueryParams({
+        page: query.page,
+        per_page: query.per_page,
+        search: query.search,
+        isDefault: query.isDefault,
+      }),
+    });
+  }
+
+  showUserGroup(id: number): Observable<UserGroup | undefined> {
+    return this.api.get<UserGroup>(`${this.userGroupsPath}/${id}`);
+  }
+
+  createUserGroup(
+    payload: UserGroupPayload,
+    options: PriceListWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.post<void>(this.userGroupsPath, payload, options);
+  }
+
+  updateUserGroup(
+    id: number,
+    payload: UserGroupPayload,
+    options: PriceListWriteOptions = {},
+  ): Observable<UserGroup | undefined> {
+    return this.api.put<UserGroup>(`${this.userGroupsPath}/${id}`, payload, options);
+  }
+
+  destroyUserGroup(id: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.userGroupsPath}/${id}`);
+  }
+
+  /** Three columns: id, name, email. Not wrapped in a resource. */
+  userGroupMembers(
+    id: number,
+    query: { page?: number; per_page?: number } = {},
+  ): Observable<Paginated<UserGroupMember> | undefined> {
+    return this.api.get<Paginated<UserGroupMember>>(`${this.userGroupsPath}/${id}/members`, {
+      params: toQueryParams({ page: query.page, per_page: query.per_page }),
+    });
+  }
+
+  /** Adds to the group; unlike price-list items this is not a replace. */
+  addUserGroupMembers(
+    id: number,
+    userIds: readonly number[],
+    options: PriceListWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.post<void>(
+      `${this.userGroupsPath}/${id}/members`,
+      { user_ids: userIds },
+      options,
+    );
+  }
+
+  removeUserGroupMember(id: number, userId: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.userGroupsPath}/${id}/members/${userId}`);
+  }
+
+  /**
+   * Options for a user-group picker, built from the list. No `list-dropdown`
+   * route exists for either resource on this guard.
+   */
+  userGroupOptionsSource(
+    query: { search?: string; per_page?: number } = {},
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.listUserGroups({
+      search: query.search,
+      per_page: query.per_page ?? GROUP_OPTIONS_PAGE_SIZE,
+    }).pipe(
+      map((page) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((group) => ({
+                id: group.id,
+                name: group.name || `#${group.id}`,
+              })),
+            }
+          : undefined,
+      ),
+    );
+  }
+}
+
+/** `dateRange` is whitelisted but has no control; omitted. */
+export function priceListListParams(query: PriceListListQuery): Record<string, QueryParamValue> {
+  return {
+    page: query.page,
+    per_page: query.per_page,
+    search: query.search,
+    userGroupId: query.userGroupId,
+    currencyId: query.currencyId,
+    isActive: query.isActive,
+  };
+}

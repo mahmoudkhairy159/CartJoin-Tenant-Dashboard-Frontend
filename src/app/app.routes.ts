@@ -16,6 +16,11 @@ import {
   ATTRIBUTE_PERMISSIONS,
   PRODUCT_PERMISSIONS,
 } from '@features/products/products.permissions';
+import { PRODUCT_PRICE_PERMISSIONS } from '@features/product-prices/product-prices.permissions';
+import {
+  PRICE_LIST_PERMISSIONS,
+  USER_GROUP_PERMISSIONS,
+} from '@features/price-lists/price-lists.permissions';
 
 /**
  * Application routes.
@@ -127,6 +132,45 @@ export const routes: Routes = [
           permission: ATTRIBUTE_PERMISSIONS.manage,
           title: 'attributes.title',
           breadcrumb: 'attributes.title',
+        },
+      },
+      {
+        path: 'product-prices',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/product-prices/product-prices.routes').then(
+            (module) => module.productPricesRoutes,
+          ),
+        data: {
+          permission: PRODUCT_PRICE_PERMISSIONS.show,
+          title: 'productPrices.title',
+          breadcrumb: 'productPrices.title',
+        },
+      },
+      {
+        path: 'price-lists',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/price-lists/price-lists.routes').then(
+            (module) => module.priceListsRoutes,
+          ),
+        data: {
+          permission: PRICE_LIST_PERMISSIONS.show,
+          title: 'priceLists.title',
+          breadcrumb: 'priceLists.title',
+        },
+      },
+      {
+        path: 'user-groups',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/user-groups/user-groups.routes').then(
+            (module) => module.userGroupsRoutes,
+          ),
+        data: {
+          permission: USER_GROUP_PERMISSIONS.show,
+          title: 'userGroups.title',
+          breadcrumb: 'userGroups.title',
         },
       },
       {

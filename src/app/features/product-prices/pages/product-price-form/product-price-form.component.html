@@ -1,0 +1,160 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'productPrices.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'productPrices.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="product-price-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <app-variant-picker
+          formControlName="variant_id"
+          testId="product-price-variant"
+          [productLabel]="'productPrices.form.fields.product' | translate"
+          [variantLabel]="'productPrices.form.fields.variant' | translate"
+        />
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-type">
+                {{ 'productPrices.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="price-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="product-price-type"
+              >
+                @for (type of priceTypes; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-amount">
+                {{ 'productPrices.form.fields.price' | translate }}
+              </label>
+              <!--
+                A text input, not a number one: the value is carried as a
+                decimal string end to end so no float ever touches money.
+              -->
+              <input
+                id="price-amount"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="price"
+                data-testid="product-price-amount"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'productPrices.form.fields.priceHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-min-quantity">
+                {{ 'productPrices.form.fields.minQuantity' | translate }}
+              </label>
+              <input
+                id="price-min-quantity"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="min_quantity"
+                data-testid="product-price-min-quantity"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'productPrices.form.fields.minQuantityHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-start-at">
+                {{ 'productPrices.form.fields.startAt' | translate }}
+              </label>
+              <input
+                id="price-start-at"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="start_at"
+                data-testid="product-price-start-at"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-end-at">
+                {{ 'productPrices.form.fields.endAt' | translate }}
+              </label>
+              <input
+                id="price-end-at"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="end_at"
+                data-testid="product-price-end-at"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!--
+          No active switch: neither request accepts `is_active` and there is no
+          toggle route, so the flag is not the dashboard's to change.
+        -->
+        <p class="muted-color mt-15 mb-0">
+          {{ 'productPrices.form.activeNotice' | translate }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-product-price"
+            [disabled]="busy()"
+          >
+            {{ 'productPrices.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'productPrices.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

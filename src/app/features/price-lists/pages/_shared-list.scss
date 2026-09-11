@@ -1,0 +1,23 @@
+// The toolbar recipe the price-list and user-group screens share.
+@mixin negotiated-list {
+  .negotiated-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .negotiated-list__filters {
+    min-width: 0;
+  }
+
+  .negotiated-list__body {
+    position: relative;
+  }
+
+  .negotiated-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

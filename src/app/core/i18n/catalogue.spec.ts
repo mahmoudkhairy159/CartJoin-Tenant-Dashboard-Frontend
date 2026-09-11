@@ -41,13 +41,15 @@ function stripComments(source: string): string {
  * would otherwise ship a raw `tenantAdmins.detail.title` into the page title
  * and breadcrumb — which is exactly what happened once.
  */
-function crudRouteKeys(namespace: string): string[] {
+function crudRouteKeys(namespace: string, hasDetail: boolean): string[] {
   return [
     `${namespace}.title`,
     `${namespace}.list.title`,
-    `${namespace}.detail.title`,
     `${namespace}.form.createTitle`,
     `${namespace}.form.editTitle`,
+    // The detail loader is optional: a resource whose `show` adds nothing to
+    // the list row declares no `:id` route, so it owns no detail title either.
+    ...(hasDetail ? [`${namespace}.detail.title`] : []),
   ];
 }
 
@@ -89,9 +91,13 @@ function referencedKeys(): string[] {
       }
     }
 
+    // A route file that passes a `detail:` loader has a detail page; one that
+    // does not, does not. `crud-routes.ts` itself declares the optional field
+    // rather than calling the factory, so its own `detail?:` does not count.
+    const declaresDetail = /^\s*detail:\s/m.test(source);
     for (const match of source.matchAll(namespacePattern)) {
       if (match[1]) {
-        crudRouteKeys(match[1]).forEach((key) => found.add(key));
+        crudRouteKeys(match[1], declaresDetail).forEach((key) => found.add(key));
       }
     }
   }

@@ -1,0 +1,228 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Observable, catchError, of, tap } from 'rxjs';
+
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { PriceList, PriceListPayload } from '@domain/models/price-list.model';
+import { ReferenceApiService } from '@features/reference/services/reference-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
+import { PriceListsApiService } from '../../services/price-lists-api.service';
+
+/**
+ * A price list's own fields. **Its items are edited on the detail page**, not
+ * here: `syncItems` is a separate endpoint behind a separate permission key, so
+ * a role may be able to rename a list without being able to change what is in
+ * it.
+ *
+ * ⚠️ **Create returns a message, not the new record**, so there is no id to
+ * navigate to and a successful create goes back to the list.
+ *
+ * The currency must be an **active** one — `StorePriceListRequest` checks
+ * `exists:currencies,id` with `is_active = 1` — so the picker offers only those.
+ */
+@Component({
+  selector: 'app-price-list-form',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    ActionButtonComponent,
+    AlertComponent,
+    EntitySelectComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+  ],
+  templateUrl: './price-list-form.component.html',
+})
+export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(PriceListsApiService);
+  private readonly reference = inject(ReferenceApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly permissionsMap = PRICE_LIST_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('ready');
+  readonly loadError = signal('errors.generic');
+  readonly listId = signal<number | null>(null);
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+
+  readonly isCreateMode = computed(() => this.listId() === null);
+  readonly titleKey = computed(() =>
+    this.isCreateMode() ? 'priceLists.form.createTitle' : 'priceLists.form.editTitle',
+  );
+
+  readonly currencySource = (query: { search?: string; per_page: number }) =>
+    this.reference.currencyOptions({ search: query.search, per_page: query.per_page }) as never;
+
+  readonly groupSource = (query: { search?: string; per_page: number }) =>
+    this.api.userGroupOptionsSource({ search: query.search, per_page: query.per_page }) as never;
+
+  readonly form = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(255)]],
+    currency_id: this.fb.control<number | null>(null, Validators.required),
+    // Null is meaningful here: it makes the list apply to every customer.
+    user_group_id: this.fb.control<number | null>(null),
+    is_active: this.fb.control(true),
+    valid_from: this.fb.control<string>(''),
+    valid_to: this.fb.control<string>(''),
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.listId.set(id);
+      if (id === null) {
+        this.status.set('ready');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  reload(): void {
+    const id = this.listId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/price-lists']);
+  }
+
+  submit(): void {
+    if (!this.submitState.begin(this.form)) {
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+
+    // `after_or_equal:valid_from` server-side; caught here so the message names
+    // the field rather than arriving as a whole-form 422.
+    if (raw.valid_from && raw.valid_to && raw.valid_to < raw.valid_from) {
+      this.submitState.finish();
+      this.toast.error('priceLists.form.errors.endBeforeStart');
+      return;
+    }
+
+    const payload: PriceListPayload = {
+      name: raw.name,
+      currency_id: raw.currency_id as number,
+      user_group_id: raw.user_group_id,
+      is_active: raw.is_active,
+      valid_from: raw.valid_from || null,
+      valid_to: raw.valid_to || null,
+    };
+
+    const id = this.listId();
+    // Create answers with a message and update with the record, so the two
+    // branches have different element types. Only completion matters here.
+    const request: Observable<unknown> =
+      id === null
+        ? this.api.createPriceList(payload, formWriteOptions())
+        : this.api.updatePriceList(id, payload, formWriteOptions());
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.submitState.finish();
+        this.form.markAsPristine();
+        this.toast.success(id === null ? 'priceLists.form.created' : 'priceLists.form.updated');
+        // A create answers with a message and no id, so there is nowhere to go
+        // but back; an edit returns to the list for the same reason as the rest
+        // of the app.
+        this.backToList();
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.status.set('not-found');
+          this.submitState.finish();
+          return;
+        }
+        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+      },
+    });
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .showPriceList(id)
+      .pipe(
+        tap((list) => {
+          if (!list) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patch(list);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  private patch(list: PriceList): void {
+    this.form.patchValue({
+      name: list.name,
+      currency_id: list.currency_id,
+      user_group_id: list.user_group_id,
+      is_active: list.is_active,
+      valid_from: datePart(list.valid_from),
+      valid_to: datePart(list.valid_to),
+    });
+    this.form.markAsPristine();
+  }
+}
+
+/** Trims a timestamp to the date part a `<input type="date">` accepts. */
+function datePart(value: string | null): string {
+  return value ? value.slice(0, 10) : '';
+}

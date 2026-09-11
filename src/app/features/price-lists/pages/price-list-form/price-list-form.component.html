@@ -1,0 +1,135 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'priceLists.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'priceLists.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="price-list-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-list-name">
+                {{ 'priceLists.form.fields.name' | translate }}
+              </label>
+              <input
+                id="price-list-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="name"
+                data-testid="price-list-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'priceLists.form.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+            />
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="user_group_id"
+              [label]="'priceLists.form.fields.audience' | translate"
+              [placeholder]="'priceLists.form.fields.audiencePlaceholder' | translate"
+              [source]="groupSource"
+            />
+            <!-- Null is a real choice here, not an unfilled field. -->
+            <p class="muted-color mt-8 mb-0">
+              {{ 'priceLists.form.fields.audienceHint' | translate }}
+            </p>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-list-valid-from">
+                {{ 'priceLists.form.fields.validFrom' | translate }}
+              </label>
+              <input
+                id="price-list-valid-from"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="valid_from"
+                data-testid="price-list-valid-from"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="price-list-valid-to">
+                {{ 'priceLists.form.fields.validTo' | translate }}
+              </label>
+              <input
+                id="price-list-valid-to"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="valid_to"
+                data-testid="price-list-valid-to"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-12 d-flex align-items-center">
+            <mat-checkbox formControlName="is_active" data-testid="price-list-is-active">
+              {{ 'priceLists.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <!--
+          Items live on the detail page: `syncItems` is a separate endpoint
+          behind `price_lists.manage_items`, a different key from this form's.
+        -->
+        @if (!isCreateMode()) {
+          <p class="muted-color mt-15 mb-0">{{ 'priceLists.form.itemsNotice' | translate }}</p>
+        }
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-price-list"
+            [disabled]="busy()"
+          >
+            {{ 'priceLists.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'priceLists.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

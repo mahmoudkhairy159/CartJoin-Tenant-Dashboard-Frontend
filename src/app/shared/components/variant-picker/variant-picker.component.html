@@ -1,0 +1,45 @@
+<div class="row variant-picker">
+  <div class="col-lg-6">
+    <app-entity-select
+      [formControl]="productControl"
+      [label]="productLabel() || ('pickers.variant.product' | translate)"
+      [placeholder]="'filters.selectPlaceholder' | translate"
+      [source]="productSource"
+    />
+  </div>
+
+  <div class="col-lg-6">
+    <div class="tagus-form-group">
+      <label class="d-block mb-12 fw-semibold gray-color">
+        {{ variantLabel() || ('pickers.variant.variant' | translate) }}
+      </label>
+      <mat-select
+        class="input-control"
+        [formControl]="variantControl"
+        [attr.data-testid]="testId()"
+        (blur)="markTouched()"
+      >
+        @for (variant of variants(); track variant.id) {
+          <mat-option [value]="variant.id">{{ label(variant) }}</mat-option>
+        }
+      </mat-select>
+
+      @if (loading()) {
+        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.loading' | translate }}</p>
+      } @else if (unresolved()) {
+        <!--
+          A variant id arrived from the form but the product it belongs to is
+          not known — no endpoint maps a variant back to its product. The
+          current value is kept and will still be submitted.
+        -->
+        <p class="muted-color mt-8 mb-0" [attr.data-testid]="testId() + '-unresolved'">
+          {{ 'pickers.variant.unresolved' | translate: { id: variantControl.value } }}
+        </p>
+      } @else if (productControl.value && variants().length === 0) {
+        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.none' | translate }}</p>
+      } @else if (!productControl.value) {
+        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.pickProduct' | translate }}</p>
+      }
+    </div>
+  </div>
+</div>
