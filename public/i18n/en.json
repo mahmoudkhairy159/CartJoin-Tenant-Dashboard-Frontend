@@ -3072,5 +3072,143 @@
       "verified": "Verification",
       "searchHint": "Searches providers and vendor names."
     }
+  },
+  "orders": {
+    "title": "Orders",
+    "emptyValue": "—",
+    "statuses": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "refund_requested": "Refund requested",
+      "refunded": "Refunded"
+    },
+    "paymentStatuses": {
+      "pending": "Payment pending",
+      "awaiting_confirmation": "Awaiting confirmation",
+      "pending_approval": "Awaiting approval",
+      "paid": "Paid",
+      "failed": "Payment failed",
+      "refunded": "Refunded",
+      "partial_refund": "Partly refunded"
+    },
+    "shippingStatuses": {
+      "pending": "Not shipped",
+      "processing": "Being packed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "returned": "Returned"
+    },
+    "list": {
+      "title": "Orders",
+      "loading": "Loading orders…",
+      "error": {
+        "title": "Orders could not be loaded"
+      },
+      "empty": {
+        "title": "No orders yet",
+        "description": "Orders appear here as customers place them."
+      },
+      "filteredEmpty": {
+        "title": "No orders match these filters",
+        "description": "Try a different status, or clear the filters to see everything."
+      }
+    },
+    "columns": {
+      "number": "Order",
+      "customer": "Customer",
+      "status": "Status",
+      "payment": "Payment",
+      "shipping": "Shipping",
+      "total": "Total",
+      "placedAt": "Placed"
+    },
+    "filters": {
+      "status": "Status",
+      "payment": "Payment",
+      "shipping": "Shipping",
+      "searchHint": "Searches order numbers and customer details."
+    },
+    "detail": {
+      "title": "Order",
+      "loading": "Loading order…",
+      "error": {
+        "title": "Order could not be loaded"
+      },
+      "notFound": {
+        "title": "Order not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "backToList": "Back to orders",
+      "items": "Items",
+      "noItems": "This order has no items.",
+      "addresses": "Addresses",
+      "lifecycle": "Status",
+      "history": "History",
+      "noHistory": "No status changes recorded yet.",
+      "notes": "Notes",
+      "noNotes": "No notes on this order yet.",
+      "fields": {
+        "customer": "Customer",
+        "email": "Email",
+        "phone": "Phone",
+        "placedAt": "Placed",
+        "vendor": "Vendor",
+        "coupon": "Coupon",
+        "invoice": "Invoice"
+      }
+    },
+    "items": {
+      "product": "Product",
+      "sku": "SKU",
+      "unitPrice": "Unit price",
+      "quantity": "Qty",
+      "lineTotal": "Line total"
+    },
+    "totals": {
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "couponDiscount": "Coupon",
+      "tax": "Tax",
+      "shipping": "Shipping",
+      "grandTotal": "Total",
+      "giftCard": "Gift card",
+      "wallet": "Wallet",
+      "payable": "Left to pay"
+    },
+    "transitions": {
+      "title": "Change status",
+      "prompt": "Move order {{number}} to {{status}}?",
+      "confirm": "Change status",
+      "moveTo": "Move to {{status}}",
+      "success": "Order status updated.",
+      "illegal": "That change is no longer possible from the order's current status.",
+      "none": "There is nothing to change from this status with your permissions.",
+      "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again."
+    },
+    "cancel": {
+      "action": "Cancel order",
+      "title": "Cancel order",
+      "prompt": "Cancel order {{number}}? This cannot be undone.",
+      "confirm": "Cancel order",
+      "success": "Order cancelled."
+    },
+    "notes": {
+      "add": "Add a note",
+      "submit": "Add note",
+      "added": "Note added.",
+      "keepInternal": "Keep this note internal",
+      "internal": "Internal",
+      "customerVisible": "Customer can see this",
+      "errors": {
+        "required": "Write something before adding the note."
+      }
+    },
+    "actions": {
+      "view": "View"
+    }
   }
 }

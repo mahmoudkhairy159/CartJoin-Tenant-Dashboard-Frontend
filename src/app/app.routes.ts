@@ -18,6 +18,7 @@ import {
 } from '@features/products/products.permissions';
 import { PRODUCT_PRICE_PERMISSIONS } from '@features/product-prices/product-prices.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import {
   PRICE_LIST_PERMISSIONS,
   USER_GROUP_PERMISSIONS,
@@ -144,6 +145,17 @@ export const routes: Routes = [
           permission: USERS_PERMISSIONS.show,
           title: 'users.title',
           breadcrumb: 'users.title',
+        },
+      },
+      {
+        path: 'orders',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/orders/orders.routes').then((module) => module.ordersRoutes),
+        data: {
+          permission: ORDER_PERMISSIONS.show,
+          title: 'orders.title',
+          breadcrumb: 'orders.title',
         },
       },
       {

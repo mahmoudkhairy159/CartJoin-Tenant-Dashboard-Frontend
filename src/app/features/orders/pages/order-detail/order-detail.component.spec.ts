@@ -1,0 +1,216 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { OrderStatus } from '@domain/enums/order-status';
+import { Order } from '@domain/models/order.model';
+import { OrderDetailComponent } from './order-detail.component';
+import { apiUrl } from '../../../../../testing/api-url';
+import { signInAsOwner, signInWith } from '../../../../../testing/session.stub';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+
+describe('OrderDetailComponent', () => {
+  let fixture: ComponentFixture<OrderDetailComponent>;
+  let http: HttpTestingController;
+
+  function setUp(): void {
+    TestBed.configureTestingModule({
+      imports: [OrderDetailComponent],
+      providers: [
+        provideRouter([{ path: 'orders', children: [] }]),
+        provideNoopAnimations(),
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideTranslateStub(),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '4' })) } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  }
+
+  function render(overrides: Partial<Order> = {}): void {
+    fixture = TestBed.createComponent(OrderDetailComponent);
+    fixture.detectChanges();
+    http
+      .expectOne((r) => r.url === apiUrl('/orders/4'))
+      .flush(envelope({ ...order(), ...overrides }));
+    fixture.detectChanges();
+  }
+
+  afterEach(() => {
+    http
+      .match(() => true)
+      .forEach((request) => {
+        if (!request.cancelled) {
+          request.flush(envelope(order()));
+        }
+      });
+    http.verify();
+  });
+
+  /**
+   * Cancellation is excluded from the forward moves even though it is in the
+   * same transition map: it is a different route, a different key and a
+   * different prompt.
+   */
+  it('separates the forward move from cancellation', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.PENDING });
+
+    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.CONFIRMED]);
+    expect(fixture.componentInstance.canCancel()).toBe(true);
+  });
+
+  it('stops offering cancellation once the order has shipped', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.SHIPPED });
+
+    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.DELIVERED]);
+    expect(fixture.componentInstance.canCancel()).toBe(false);
+  });
+
+  /** The one backwards edge in the graph, so worth pinning through the UI too. */
+  it('offers both refunded and confirmed from refund requested', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.REFUND_REQUESTED });
+
+    expect(fixture.componentInstance.availableTransitions()).toEqual([
+      OrderStatus.CONFIRMED,
+      OrderStatus.REFUNDED,
+    ]);
+  });
+
+  it('says so when the order has reached a terminal status', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.CANCELLED });
+
+    expect(fixture.componentInstance.isTerminal()).toBe(true);
+    expect(fixture.componentInstance.availableTransitions()).toEqual([]);
+    expect(find('order-terminal-notice')).not.toBeNull();
+  });
+
+  /** `orders.update_status` and `orders.cancel` are separate grants. */
+  it('offers cancellation without the status key', () => {
+    setUp();
+    signInWith(['orders.show', 'orders.cancel'] as PermissionKey[]);
+    render({ status: OrderStatus.PENDING });
+
+    expect(fixture.componentInstance.availableTransitions()).toEqual([]);
+    expect(fixture.componentInstance.canCancel()).toBe(true);
+  });
+
+  it('offers nothing at all to a read-only role', () => {
+    setUp();
+    signInWith(['orders.show'] as PermissionKey[]);
+    render({ status: OrderStatus.PENDING });
+
+    expect(fixture.componentInstance.availableTransitions()).toEqual([]);
+    expect(fixture.componentInstance.canCancel()).toBe(false);
+    expect(find('order-no-actions')).not.toBeNull();
+  });
+
+  /**
+   * Money is rendered as received. The rows drop amounts that are absent or
+   * zero, so an order without a coupon shows no coupon line.
+   */
+  it('omits zero-valued total rows and keeps the strings untouched', () => {
+    setUp();
+    signInAsOwner();
+    render({ tax_total: '8.50', coupon_discount: '0.00' });
+
+    const rows = fixture.componentInstance.totals();
+    const keys = rows.map((row) => row.labelKey);
+    expect(keys).toContain('orders.totals.tax');
+    expect(keys).not.toContain('orders.totals.couponDiscount');
+    expect(rows.find((row) => row.labelKey === 'orders.totals.tax')?.value).toBe('8.50');
+  });
+
+  /** Gift card and wallet credit change what is owed, so the split is shown. */
+  it('shows a payable row only when it differs from the total', () => {
+    setUp();
+    signInAsOwner();
+    render({ grand_total: '100.00', payable_total: '80.00', wallet_total: '20.00' });
+
+    const keys = fixture.componentInstance.totals().map((row) => row.labelKey);
+    expect(keys).toContain('orders.totals.wallet');
+    expect(keys).toContain('orders.totals.payable');
+  });
+
+  it('posts a note as internal by default', () => {
+    setUp();
+    signInAsOwner();
+    render();
+
+    fixture.componentInstance.noteForm.controls.body.setValue('Called the customer');
+    fixture.componentInstance.addNote();
+
+    const body = http.expectOne((r) => r.url === apiUrl('/orders/4/notes') && r.method === 'POST')
+      .request.body as Record<string, unknown>;
+    expect(body['body']).toBe('Called the customer');
+    expect(body['is_internal']).toBe(true);
+  });
+
+  it('does not post an empty note', () => {
+    setUp();
+    signInAsOwner();
+    render();
+
+    fixture.componentInstance.addNote();
+
+    http.expectNone((r) => r.method === 'POST');
+    expect(fixture.componentInstance.noteError()).toBe('orders.notes.errors.required');
+  });
+
+  function find(testId: string): HTMLElement | null {
+    return fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+  }
+});
+
+function envelope<T>(data: T) {
+  return { success: true, statusCode: 200, data };
+}
+
+function order(): Order {
+  return {
+    id: 4,
+    tenant_id: 1,
+    user_id: 5,
+    vendor_id: null,
+    order_number: 'ORD-1',
+    status: OrderStatus.PENDING,
+    status_label: 'Pending',
+    payment_status: OrderPaymentStatus.PENDING,
+    shipping_status: null,
+    subtotal: '100.00',
+    discount_total: '0.00',
+    coupon_discount: '0.00',
+    coupon_code: null,
+    tax_total: '0.00',
+    shipping_total: '0.00',
+    grand_total: '100.00',
+    payable_total: '100.00',
+    gift_card_total: '0.00',
+    wallet_total: '0.00',
+    external_payment_due: '100.00',
+    currency_id: 1,
+    placed_at: null,
+    user: { id: 5, name: 'Ada', email: 'ada@example.com', phone: null },
+    items: [],
+    addresses: [],
+    status_history: [],
+    notes: [],
+    invoice_id: null,
+    created_at: null,
+    updated_at: null,
+  };
+}

@@ -1,0 +1,384 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'orders.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'orders.detail.notFound.title' | translate"
+        [message]="'orders.detail.notFound.description' | translate"
+        [retryLabel]="'orders.detail.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'orders.detail.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (order(); as record) {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
+      <h5 class="mb-0">
+        <bdi dir="ltr">{{ record.order_number }}</bdi>
+      </h5>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        @if (record.payment_status) {
+          <app-status-chip
+            [value]="record.payment_status"
+            [labelMap]="paymentLabels()"
+            [variant]="paymentVariant(record.payment_status)"
+          />
+        }
+        @if (record.shipping_status) {
+          <app-status-chip
+            [value]="record.shipping_status"
+            [labelMap]="shippingLabels()"
+            [variant]="shippingVariant(record.shipping_status)"
+          />
+        }
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <dl class="order-detail__summary">
+        <div>
+          <dt>{{ 'orders.detail.fields.customer' | translate }}</dt>
+          <dd>
+            @if (record.user?.id) {
+              <app-entity-link type="user" [id]="record.user.id">
+                <bdi dir="auto">{{ record.user.name ?? dash() }}</bdi>
+              </app-entity-link>
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'orders.detail.fields.email' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.user?.email ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'orders.detail.fields.phone' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.user?.phone ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'orders.detail.fields.placedAt' | translate }}</dt>
+          <dd>{{ placedAt() }}</dd>
+        </div>
+        @if (record.vendor) {
+          <div>
+            <dt>{{ 'orders.detail.fields.vendor' | translate }}</dt>
+            <dd>
+              <bdi dir="auto">{{ record.vendor.name ?? dash() }}</bdi>
+            </dd>
+          </div>
+        }
+        @if (record.coupon_code) {
+          <div>
+            <dt>{{ 'orders.detail.fields.coupon' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ record.coupon_code }}</bdi>
+            </dd>
+          </div>
+        }
+        @if (record.invoice_number) {
+          <div>
+            <dt>{{ 'orders.detail.fields.invoice' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+            </dd>
+          </div>
+        }
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'orders.detail.items' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      @if (items().length === 0) {
+        <p class="muted-color mb-0" data-testid="order-items-empty">
+          {{ 'orders.detail.noItems' | translate }}
+        </p>
+      } @else {
+        <table class="order-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'orders.detail.items' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'orders.items.product' | translate }}</th>
+              <th scope="col">{{ 'orders.items.sku' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'orders.items.unitPrice' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'orders.items.quantity' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'orders.items.lineTotal' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-testid]="'order-item-' + item.id">
+                <td>
+                  <!--
+                    A snapshot taken at checkout. The product may since have
+                    been renamed or removed, so this is not linked to a catalog
+                    page that might show something different.
+                  -->
+                  <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+                  @if (item.variant_name) {
+                    <span class="muted-color">
+                      — <bdi dir="auto">{{ item.variant_name }}</bdi>
+                    </span>
+                  }
+                </td>
+                <td>
+                  <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <!--
+        Every figure is the decimal string the API sent. Nothing here is summed
+        or reformatted client-side.
+      -->
+      <dl class="order-detail__totals">
+        @for (row of totals(); track row.labelKey) {
+          <div [class.order-detail__total--emphasis]="row.emphasis">
+            <dt>{{ row.labelKey | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="order-detail__numeric">{{ row.value }}</bdi>
+            </dd>
+          </div>
+        }
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  @if (addresses().length > 0) {
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="border-bottom">
+        <h5 class="mb-0">{{ 'orders.detail.addresses' | translate }}</h5>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="order-detail__addresses">
+          @for (address of addresses(); track address.id) {
+            <section [attr.data-testid]="'order-address-' + address.id">
+              <h6>{{ address.type }}</h6>
+              <address class="mb-0">
+                <bdi dir="auto">
+                  {{ address.first_name }} {{ address.last_name }}<br />
+                  {{ address.address_line_1 }}<br />
+                  @if (address.address_line_2) {
+                    {{ address.address_line_2 }}<br />
+                  }
+                  {{ address.city }} {{ address.state }} {{ address.postal_code }}<br />
+                  {{ address.country }}
+                </bdi>
+                @if (address.phone) {
+                  <br /><bdi dir="ltr">{{ address.phone }}</bdi>
+                }
+              </address>
+            </section>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'orders.detail.lifecycle' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <!--
+        Only moves the backend's transition map allows, intersected with what
+        the role holds. Cancelling is separate: its own route, its own key.
+      -->
+      @if (isTerminal()) {
+        <app-alert tone="info" data-testid="order-terminal-notice">
+          {{ 'orders.transitions.terminal' | translate: { status: statusText(record.status) } }}
+        </app-alert>
+      } @else if (availableTransitions().length === 0 && !canCancel()) {
+        <p class="muted-color" data-testid="order-no-actions">
+          {{ 'orders.transitions.none' | translate }}
+        </p>
+      } @else {
+        <div class="d-flex flex-wrap gap-2">
+          @for (target of availableTransitions(); track target) {
+            <app-action-button
+              variant="primary"
+              icon="ri-arrow-right-line"
+              [testId]="'order-transition-' + target"
+              (clicked)="changeStatus(target)"
+            >
+              {{ 'orders.transitions.moveTo' | translate: { status: statusText(target) } }}
+            </app-action-button>
+          }
+          @if (canCancel()) {
+            <app-action-button
+              variant="danger"
+              icon="ri-close-circle-line"
+              testId="order-cancel"
+              (clicked)="confirmCancel()"
+            >
+              {{ 'orders.cancel.action' | translate }}
+            </app-action-button>
+          }
+        </div>
+      }
+
+      <section class="order-detail__history">
+        <h6>{{ 'orders.detail.history' | translate }}</h6>
+        @if (history().length === 0) {
+          <p class="muted-color mb-0" data-testid="order-history-empty">
+            {{ 'orders.detail.noHistory' | translate }}
+          </p>
+        } @else {
+          <ul class="order-detail__timeline">
+            @for (entry of history(); track entry.id) {
+              <li [attr.data-testid]="'order-history-' + entry.id">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  @if (entry.from_status) {
+                    <bdi dir="auto" class="muted-color">{{ statusText(entry.from_status) }}</bdi>
+                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                  }
+                  <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                  <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+                </div>
+                @if (entry.comment) {
+                  <p class="muted-color mb-0">
+                    <bdi dir="auto">{{ entry.comment }}</bdi>
+                  </p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'orders.detail.notes' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      @if (notes().length === 0) {
+        <p class="muted-color" data-testid="order-notes-empty">
+          {{ 'orders.detail.noNotes' | translate }}
+        </p>
+      } @else {
+        <ul class="order-detail__notes">
+          @for (note of notes(); track note.id) {
+            <li [attr.data-testid]="'order-note-' + note.id">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span
+                  class="order-detail__note-tag"
+                  [class.order-detail__note-tag--internal]="isInternal(note)"
+                >
+                  {{
+                    (isInternal(note) ? 'orders.notes.internal' : 'orders.notes.customerVisible')
+                      | translate
+                  }}
+                </span>
+                <span class="muted-color">{{ formatDate(note.created_at) }}</span>
+              </div>
+              <p class="mb-0">
+                <bdi dir="auto">{{ note.body }}</bdi>
+              </p>
+            </li>
+          }
+        </ul>
+      }
+
+      <form
+        *appHasPermission="permissionsMap.addNote"
+        class="order-detail__note-form"
+        [formGroup]="noteForm"
+        (ngSubmit)="addNote()"
+      >
+        @if (noteError(); as message) {
+          <app-alert tone="danger" data-testid="order-note-error">
+            {{ message | translate }}
+          </app-alert>
+        }
+
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="order-note-body">
+            {{ 'orders.notes.add' | translate }}
+          </label>
+          <textarea
+            id="order-note-body"
+            class="input-control"
+            rows="3"
+            dir="auto"
+            maxlength="5000"
+            formControlName="body"
+            data-testid="order-note-body"
+          ></textarea>
+        </div>
+
+        <!--
+          Internal by default, matching the controller's own default. A note the
+          customer can read should be a deliberate choice.
+        -->
+        <mat-checkbox formControlName="is_internal" data-testid="order-note-internal">
+          {{ 'orders.notes.keepInternal' | translate }}
+        </mat-checkbox>
+
+        <div class="mt-15">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-chat-new-line"
+            testId="order-note-submit"
+            [disabled]="addingNote()"
+          >
+            {{ 'orders.notes.submit' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+
+      <div class="mt-25">
+        <button mat-button type="button" (click)="backToList()">
+          {{ 'orders.detail.backToList' | translate }}
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

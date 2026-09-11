@@ -1,0 +1,114 @@
+<app-entity-card
+  [title]="'orders.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center order-list__toolbar">
+    <app-filter-bar
+      class="order-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'orders.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+    <!--
+      No export control: `GET /orders/export` logs a line and returns a UUID
+      that nothing can be done with. No create control: customers place orders.
+    -->
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'orders.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'orders.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as orderPage) {
+    <div
+      class="order-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (orderPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="orderPage"
+          [tableLabel]="'orders.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="order_number" let-row>
+            <a class="fw-semibold" [routerLink]="detailLink(row)">
+              <bdi dir="ltr">{{ row.order_number }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="payment_status" let-row>
+            @if (row.payment_status) {
+              <app-status-chip
+                [value]="row.payment_status"
+                [labelMap]="paymentLabels()"
+                [variant]="paymentVariant(row.payment_status)"
+              />
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="shipping_status" let-row>
+            @if (row.shipping_status) {
+              <app-status-chip
+                [value]="row.shipping_status"
+                [labelMap]="shippingLabels()"
+                [variant]="shippingVariant(row.shipping_status)"
+              />
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </ng-template>
+
+          <!-- A decimal string, rendered exactly as the API sent it. -->
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="order-list__numeric">{{ row.grand_total }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              [attr.data-testid]="'view-order-' + row.id"
+              [routerLink]="detailLink(row)"
+            >
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'orders.actions.view' | translate }}</span>
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'orders.list.filteredEmpty.title' | translate"
+          [description]="'orders.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shopping-cart-2-line"
+          [title]="'orders.list.empty.title' | translate"
+          [description]="'orders.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

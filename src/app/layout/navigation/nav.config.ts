@@ -5,6 +5,7 @@ import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-bran
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import {
   TENANT_VENDOR_PERMISSIONS,
   VENDOR_ADDRESS_PERMISSIONS,
@@ -140,6 +141,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-image-line',
         route: '/banners',
         permission: BANNER_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.commerce',
+    icon: 'ri-shopping-cart-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.orders',
+        icon: 'ri-shopping-cart-2-line',
+        route: '/orders',
+        permission: ORDER_PERMISSIONS.show,
       },
     ],
   },

@@ -1,0 +1,132 @@
+.order-detail__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 0;
+
+  dt {
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--gray-color);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.order-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--appBorderColor);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 13px;
+    color: var(--gray-color);
+    font-weight: 600;
+  }
+
+  .text-end {
+    text-align: end;
+  }
+}
+
+.order-detail__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-detail__totals {
+  margin: 20px 0 0;
+  margin-inline-start: auto;
+  max-width: 360px;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+  }
+
+  dt {
+    color: var(--gray-color);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.order-detail__total--emphasis {
+  border-top: 1px solid var(--appBorderColor);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 700;
+
+  dt {
+    color: inherit;
+  }
+}
+
+.order-detail__addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+
+  h6 {
+    margin-bottom: 8px;
+    text-transform: capitalize;
+  }
+
+  address {
+    font-style: normal;
+    line-height: 1.7;
+  }
+}
+
+.order-detail__history,
+.order-detail__note-form {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid var(--appBorderColor);
+
+  h6 {
+    margin-bottom: 12px;
+  }
+}
+
+.order-detail__timeline,
+.order-detail__notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li + li {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--appBorderColor);
+  }
+}
+
+.order-detail__note-tag {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--appSurfaceMutedColor, rgba(0, 0, 0, 0.05));
+  color: var(--gray-color);
+}
+
+.order-detail__note-tag--internal {
+  background: rgba(255, 193, 7, 0.18);
+  color: var(--headingColor);
+}

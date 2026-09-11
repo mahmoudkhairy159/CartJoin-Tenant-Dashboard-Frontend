@@ -1,0 +1,274 @@
+{
+  "en": {
+    "nav": {
+      "commerce": "Commerce",
+      "orders": "Orders"
+    },
+    "orders": {
+      "title": "Orders",
+      "emptyValue": "—",
+      "statuses": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "processing": "Processing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "refund_requested": "Refund requested",
+        "refunded": "Refunded"
+      },
+      "paymentStatuses": {
+        "pending": "Payment pending",
+        "awaiting_confirmation": "Awaiting confirmation",
+        "pending_approval": "Awaiting approval",
+        "paid": "Paid",
+        "failed": "Payment failed",
+        "refunded": "Refunded",
+        "partial_refund": "Partly refunded"
+      },
+      "shippingStatuses": {
+        "pending": "Not shipped",
+        "processing": "Being packed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "returned": "Returned"
+      },
+      "list": {
+        "title": "Orders",
+        "loading": "Loading orders…",
+        "error": { "title": "Orders could not be loaded" },
+        "empty": {
+          "title": "No orders yet",
+          "description": "Orders appear here as customers place them."
+        },
+        "filteredEmpty": {
+          "title": "No orders match these filters",
+          "description": "Try a different status, or clear the filters to see everything."
+        }
+      },
+      "columns": {
+        "number": "Order",
+        "customer": "Customer",
+        "status": "Status",
+        "payment": "Payment",
+        "shipping": "Shipping",
+        "total": "Total",
+        "placedAt": "Placed"
+      },
+      "filters": {
+        "status": "Status",
+        "payment": "Payment",
+        "shipping": "Shipping",
+        "searchHint": "Searches order numbers and customer details."
+      },
+      "detail": {
+        "title": "Order",
+        "loading": "Loading order…",
+        "error": { "title": "Order could not be loaded" },
+        "notFound": {
+          "title": "Order not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "backToList": "Back to orders",
+        "items": "Items",
+        "noItems": "This order has no items.",
+        "addresses": "Addresses",
+        "lifecycle": "Status",
+        "history": "History",
+        "noHistory": "No status changes recorded yet.",
+        "notes": "Notes",
+        "noNotes": "No notes on this order yet.",
+        "fields": {
+          "customer": "Customer",
+          "email": "Email",
+          "phone": "Phone",
+          "placedAt": "Placed",
+          "vendor": "Vendor",
+          "coupon": "Coupon",
+          "invoice": "Invoice"
+        }
+      },
+      "items": {
+        "product": "Product",
+        "sku": "SKU",
+        "unitPrice": "Unit price",
+        "quantity": "Qty",
+        "lineTotal": "Line total"
+      },
+      "totals": {
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "couponDiscount": "Coupon",
+        "tax": "Tax",
+        "shipping": "Shipping",
+        "grandTotal": "Total",
+        "giftCard": "Gift card",
+        "wallet": "Wallet",
+        "payable": "Left to pay"
+      },
+      "transitions": {
+        "title": "Change status",
+        "prompt": "Move order {{number}} to {{status}}?",
+        "confirm": "Change status",
+        "moveTo": "Move to {{status}}",
+        "success": "Order status updated.",
+        "illegal": "That change is no longer possible from the order's current status.",
+        "none": "There is nothing to change from this status with your permissions.",
+        "terminal": "This order is {{status}}. Nothing follows that status, so it cannot be moved again."
+      },
+      "cancel": {
+        "action": "Cancel order",
+        "title": "Cancel order",
+        "prompt": "Cancel order {{number}}? This cannot be undone.",
+        "confirm": "Cancel order",
+        "success": "Order cancelled."
+      },
+      "notes": {
+        "add": "Add a note",
+        "submit": "Add note",
+        "added": "Note added.",
+        "keepInternal": "Keep this note internal",
+        "internal": "Internal",
+        "customerVisible": "Customer can see this",
+        "errors": { "required": "Write something before adding the note." }
+      },
+      "actions": { "view": "View" }
+    }
+  },
+  "ar": {
+    "nav": {
+      "commerce": "المبيعات",
+      "orders": "الطلبات"
+    },
+    "orders": {
+      "title": "الطلبات",
+      "emptyValue": "—",
+      "statuses": {
+        "pending": "قيد الانتظار",
+        "confirmed": "مؤكَّد",
+        "processing": "قيد التجهيز",
+        "shipped": "تم الشحن",
+        "delivered": "تم التسليم",
+        "cancelled": "ملغى",
+        "refund_requested": "طلب استرداد",
+        "refunded": "مسترد"
+      },
+      "paymentStatuses": {
+        "pending": "الدفع معلّق",
+        "awaiting_confirmation": "بانتظار التأكيد",
+        "pending_approval": "بانتظار الموافقة",
+        "paid": "مدفوع",
+        "failed": "فشل الدفع",
+        "refunded": "مسترد",
+        "partial_refund": "مسترد جزئيًا"
+      },
+      "shippingStatuses": {
+        "pending": "لم يُشحن",
+        "processing": "قيد التغليف",
+        "shipped": "تم الشحن",
+        "delivered": "تم التسليم",
+        "returned": "مرتجع"
+      },
+      "list": {
+        "title": "الطلبات",
+        "loading": "جارٍ تحميل الطلبات…",
+        "error": { "title": "تعذّر تحميل الطلبات" },
+        "empty": {
+          "title": "لا توجد طلبات بعد",
+          "description": "تظهر الطلبات هنا فور قيام العملاء بإنشائها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد طلبات مطابقة لعوامل التصفية",
+          "description": "جرّب حالة مختلفة، أو امسح عوامل التصفية لعرض الكل."
+        }
+      },
+      "columns": {
+        "number": "الطلب",
+        "customer": "العميل",
+        "status": "الحالة",
+        "payment": "الدفع",
+        "shipping": "الشحن",
+        "total": "الإجمالي",
+        "placedAt": "تاريخ الطلب"
+      },
+      "filters": {
+        "status": "الحالة",
+        "payment": "الدفع",
+        "shipping": "الشحن",
+        "searchHint": "يبحث في أرقام الطلبات وبيانات العملاء."
+      },
+      "detail": {
+        "title": "الطلب",
+        "loading": "جارٍ تحميل الطلب…",
+        "error": { "title": "تعذّر تحميل الطلب" },
+        "notFound": {
+          "title": "الطلب غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "backToList": "العودة إلى الطلبات",
+        "items": "المنتجات",
+        "noItems": "لا توجد منتجات في هذا الطلب.",
+        "addresses": "العناوين",
+        "lifecycle": "الحالة",
+        "history": "السجل",
+        "noHistory": "لم تُسجَّل أي تغييرات على الحالة بعد.",
+        "notes": "الملاحظات",
+        "noNotes": "لا توجد ملاحظات على هذا الطلب بعد.",
+        "fields": {
+          "customer": "العميل",
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "placedAt": "تاريخ الطلب",
+          "vendor": "البائع",
+          "coupon": "قسيمة الخصم",
+          "invoice": "الفاتورة"
+        }
+      },
+      "items": {
+        "product": "المنتج",
+        "sku": "الكود",
+        "unitPrice": "سعر الوحدة",
+        "quantity": "الكمية",
+        "lineTotal": "إجمالي البند"
+      },
+      "totals": {
+        "subtotal": "المجموع الفرعي",
+        "discount": "الخصم",
+        "couponDiscount": "قسيمة الخصم",
+        "tax": "الضريبة",
+        "shipping": "الشحن",
+        "grandTotal": "الإجمالي",
+        "giftCard": "بطاقة الهدايا",
+        "wallet": "المحفظة",
+        "payable": "المتبقي للدفع"
+      },
+      "transitions": {
+        "title": "تغيير الحالة",
+        "prompt": "هل تنقل الطلب {{number}} إلى {{status}}؟",
+        "confirm": "تغيير الحالة",
+        "moveTo": "النقل إلى {{status}}",
+        "success": "تم تحديث حالة الطلب.",
+        "illegal": "لم يعد هذا التغيير ممكنًا من حالة الطلب الحالية.",
+        "none": "لا يوجد تغيير متاح من هذه الحالة بصلاحياتك.",
+        "terminal": "حالة هذا الطلب {{status}}، ولا شيء يليها، لذا لا يمكن نقله مرة أخرى."
+      },
+      "cancel": {
+        "action": "إلغاء الطلب",
+        "title": "إلغاء الطلب",
+        "prompt": "هل تلغي الطلب {{number}}؟ لا يمكن التراجع عن ذلك.",
+        "confirm": "إلغاء الطلب",
+        "success": "تم إلغاء الطلب."
+      },
+      "notes": {
+        "add": "إضافة ملاحظة",
+        "submit": "إضافة الملاحظة",
+        "added": "تمت إضافة الملاحظة.",
+        "keepInternal": "اجعل هذه الملاحظة داخلية",
+        "internal": "داخلية",
+        "customerVisible": "يمكن للعميل رؤيتها",
+        "errors": { "required": "اكتب نصًا قبل إضافة الملاحظة." }
+      },
+      "actions": { "view": "عرض" }
+    }
+  }
+}
