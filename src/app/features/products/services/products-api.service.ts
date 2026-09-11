@@ -1,0 +1,209 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { CrudApiService } from '@core/api/crud-api.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { Paginated } from '@core/models/paginated.model';
+import { Product, ProductCreatePayload, ProductUpdatePayload } from '@domain/models/product.model';
+import {
+  GenerateVariantsPayload,
+  ProductImage,
+  ProductVariant,
+  ReorderImagesPayload,
+  UpdateVariantPayload,
+} from '@domain/models/product-variant.model';
+import { ProductDropdownQuery, ProductListQuery } from '../models/product-filters.model';
+import { productDropdownParams, productExportParams, productListParams } from './product-query.util';
+
+export interface ProductWriteOptions {
+  context?: HttpContext;
+}
+
+/**
+ * `Modules/Product/routes/tenant-api.php` — the store's own catalog, on the
+ * module-prefixed path `product/products` (a bare `products` path 404s).
+ *
+ * This is the one feature where the tenant surface is **much larger** than the
+ * platform-admin one, which has only the five CRUD routes. Here a store also
+ * gets:
+ *
+ * ```php
+ * GET    product/products/list-dropdown                   listDropdown
+ * GET    product/products/export                          export      (streams a file)
+ * POST   product/products/import                          import
+ * POST   product/products/{id}/publish                    publish
+ * POST   product/products/{id}/unpublish                  unpublish
+ * GET    product/products/{id}/variants                   variants.index
+ * POST   product/products/{id}/variants/generate          variants.generate
+ * PUT    product/products/{id}/variants/{variantId}       variants.update
+ * DELETE product/products/{id}/variants/{variantId}       variants.destroy
+ * POST   product/products/{id}/images                     images.upload
+ * PUT    product/products/{id}/images/reorder             images.reorder
+ * DELETE product/products/{id}/images/{imageId}           images.delete
+ * ```
+ *
+ * **Export is synchronous**, not the queued-job flavour: `GET .../export`
+ * streams the file straight back, so there is no job id to poll and no download
+ * step. **Import is dispatch-only** — it returns a result but there is no
+ * validate-preview route and no status route on this guard.
+ *
+ * Update is PUT-only (JSON). There is no `POST` + `_method=PUT` spoof route, so
+ * a product's own image cannot ride on the update; product imagery goes through
+ * the dedicated image endpoints below.
+ */
+@Injectable({ providedIn: 'root' })
+export class ProductsApiService extends CrudApiService<Product, number, Product> {
+  /** No `toggle-is-active` route: publishing is the lifecycle here. */
+  override readonly toggleActive = undefined as never;
+  /** Export streams synchronously — there is no job to start, poll or download. */
+  override readonly startExport = undefined as never;
+  override readonly exportStatus = undefined as never;
+  override readonly downloadExport = undefined as never;
+  /** Import has no validate-preview or status route on this guard. */
+  override readonly startImportValidation = undefined as never;
+  override readonly importValidationStatus = undefined as never;
+
+  constructor(api: ApiClient) {
+    super(api, 'product/products');
+  }
+
+  listRecords(query: ProductListQuery = {}): Observable<Paginated<Product> | undefined> {
+    return this.list(productListParams(query));
+  }
+
+  /** `{ id, name }` pairs for a product picker; accepts `search`, `status`, `type`. */
+  dropdown(query: ProductDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams(productDropdownParams(query)),
+    });
+  }
+
+  createRecord(
+    payload: ProductCreatePayload,
+    options: ProductWriteOptions = {},
+  ): Observable<Product | undefined> {
+    return this.api.post<Product>(this.resourcePath, payload, options);
+  }
+
+  updateRecord(
+    id: number,
+    payload: ProductUpdatePayload,
+    options: ProductWriteOptions = {},
+  ): Observable<Product | undefined> {
+    return this.api.put<Product>(`${this.resourcePath}/${id}`, payload, options);
+  }
+
+  // ------------------------------------------------------------------
+  // Lifecycle — both gated on `catalog.products.update`, not on a key of
+  // their own, so anyone who may edit a product may also publish it.
+  // ------------------------------------------------------------------
+
+  publish(id: number): Observable<Product | undefined> {
+    return this.api.post<Product>(`${this.resourcePath}/${id}/publish`);
+  }
+
+  unpublish(id: number): Observable<Product | undefined> {
+    return this.api.post<Product>(`${this.resourcePath}/${id}/unpublish`);
+  }
+
+  /**
+   * Streams the current filter set as a file.
+   *
+   * Paging is dropped: an export of "page 2" is never what the operator means.
+   * The export filter whitelist is narrower than the list's — no `categoryId`,
+   * no `isFeatured` — so those two are not sent.
+   */
+  exportFile(query: ProductListQuery = {}): Observable<Blob> {
+    return this.api.getBlob(`${this.resourcePath}/export`, {
+      params: toQueryParams(productExportParams(query)),
+    });
+  }
+
+  /** `file` must be `.xlsx`, `.xls` or `.csv`; the backend validates the mime. */
+  import(file: File): Observable<unknown> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.api.post<unknown>(`${this.resourcePath}/import`, body);
+  }
+
+  // ------------------------------------------------------------------
+  // Variants — nested under the product, all gated on the product's own keys
+  // ------------------------------------------------------------------
+
+  variants(productId: number): Observable<ProductVariant[] | undefined> {
+    return this.api.get<ProductVariant[]>(`${this.resourcePath}/${productId}/variants`);
+  }
+
+  /**
+   * Builds the cartesian product of the supplied attribute-value matrix.
+   *
+   * Each inner array is one attribute's chosen values, and every id must belong
+   * to an attribute owned by the acting store — `GenerateVariantsRequest`
+   * scopes the `exists` rule to the tenant, so another store's value is a 422
+   * rather than a silent cross-tenant read.
+   */
+  generateVariants(
+    productId: number,
+    payload: GenerateVariantsPayload,
+  ): Observable<ProductVariant[] | undefined> {
+    return this.api.post<ProductVariant[]>(
+      `${this.resourcePath}/${productId}/variants/generate`,
+      payload,
+    );
+  }
+
+  updateVariant(
+    productId: number,
+    variantId: number,
+    payload: UpdateVariantPayload,
+    options: ProductWriteOptions = {},
+  ): Observable<ProductVariant | undefined> {
+    return this.api.put<ProductVariant>(
+      `${this.resourcePath}/${productId}/variants/${variantId}`,
+      payload,
+      options,
+    );
+  }
+
+  destroyVariant(productId: number, variantId: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.resourcePath}/${productId}/variants/${variantId}`);
+  }
+
+  // ------------------------------------------------------------------
+  // Images
+  // ------------------------------------------------------------------
+
+  /**
+   * Uploads one image directly as multipart.
+   *
+   * Note this does **not** use the presigned-upload flow: the controller takes
+   * the file itself (`$request->file('file')`) and answers 201 with the new
+   * `{ id, url }`.
+   */
+  uploadImage(productId: number, file: File, altText?: string): Observable<ProductImage | undefined> {
+    const body = new FormData();
+    body.append('file', file);
+    if (altText) {
+      body.append('alt_text', altText);
+    }
+    return this.api.post<ProductImage>(`${this.resourcePath}/${productId}/images`, body);
+  }
+
+  /** Replace-all ordering: the payload is the complete id list, in order. */
+  reorderImages(
+    productId: number,
+    payload: ReorderImagesPayload,
+  ): Observable<ProductImage[] | undefined> {
+    return this.api.put<ProductImage[]>(
+      `${this.resourcePath}/${productId}/images/reorder`,
+      payload,
+    );
+  }
+
+  deleteImage(productId: number, imageId: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.resourcePath}/${productId}/images/${imageId}`);
+  }
+}

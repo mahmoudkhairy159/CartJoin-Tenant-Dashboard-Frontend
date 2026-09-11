@@ -1,0 +1,148 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'products.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'products.detail.notFound.title' | translate"
+        [description]="'products.detail.notFound.description' | translate"
+        [actionLabel]="'products.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'products.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="product-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="product-form__summary">{{ summary | translate }}</app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-sku">
+                {{ 'products.form.fields.sku' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'products.form.fields.sku' | translate }}</mat-label>
+                <input matInput id="product-sku" formControlName="sku" dir="ltr" autocomplete="off" />
+              </mat-form-field>
+            </div>
+            <p class="product-form__hint">{{ 'products.form.hints.sku' | translate }}</p>
+            @if (controlError('sku'); as error) {
+              <p class="product-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-slug">
+                {{ 'products.form.fields.slug' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'products.form.fields.slug' | translate }}</mat-label>
+                <input matInput id="product-slug" formControlName="slug" dir="ltr" autocomplete="off" />
+              </mat-form-field>
+            </div>
+            <p class="product-form__hint">{{ 'products.form.hints.slug' | translate }}</p>
+            @if (controlError('slug'); as error) {
+              <p class="product-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-4 col-md-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-type">
+                {{ 'products.form.fields.type' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'products.form.fields.type' | translate }}</mat-label>
+                <mat-select id="product-type" formControlName="type">
+                  @for (option of typeOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-status">
+                {{ 'products.form.fields.status' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'products.form.fields.status' | translate }}</mat-label>
+                <mat-select id="product-status" formControlName="status">
+                  @for (option of statusOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <p class="product-form__hint">{{ 'products.form.hints.status' | translate }}</p>
+          </div>
+
+          <div class="col-lg-4 col-md-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="product-weight-unit">
+                {{ 'products.form.fields.weightUnit' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'products.form.fields.weightUnit' | translate }}</mat-label>
+                <mat-select id="product-weight-unit" formControlName="weight_unit">
+                  @for (option of weightUnitOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-12">
+            <app-entity-multi-picker
+              formControlName="categories"
+              [label]="'products.form.fields.categories' | translate"
+              [placeholder]="'products.form.placeholders.categories' | translate"
+              [source]="categorySource"
+            />
+            <p class="product-form__hint">{{ 'products.form.hints.categories' | translate }}</p>
+          </div>
+        </div>
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="product-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'products.form.submitting'
+                : isCreateMode()
+                  ? 'products.actions.save'
+                  : 'products.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

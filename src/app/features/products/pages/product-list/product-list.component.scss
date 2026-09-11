@@ -1,0 +1,38 @@
+.product-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.product-list__badge {
+  flex: 0 0 auto;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.product-list__body {
+  position: relative;
+}
+
+.product-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.product-list__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.product-list__thumb {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--appBorderColor);
+}

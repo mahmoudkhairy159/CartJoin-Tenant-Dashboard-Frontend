@@ -1,0 +1,302 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { ProductStatus } from '@domain/enums/product-status';
+import { ProductType } from '@domain/enums/product-type';
+import { WeightUnit } from '@domain/enums/weight-unit';
+import { Product } from '@domain/models/product.model';
+import { CategoriesApiService } from '@features/categories/services/categories-api.service';
+import { EntityMultiPickerComponent } from '@shared/components/entity-multi-picker/entity-multi-picker.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { translationField } from '@shared/utils/translations';
+import { ProductsApiService } from '../../services/products-api.service';
+import { ProductFormValue, toProductCreatePayload, toProductUpdatePayload } from './product-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+
+const NAME_MAX_LENGTH = 255;
+const IDENTIFIER_MAX_LENGTH = 255;
+
+@Component({
+  selector: 'app-product-form',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    AlertComponent,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    EntityMultiPickerComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    NotFoundStateComponent,
+    TranslatableInputComponent,
+  ],
+  templateUrl: './product-form.component.html',
+  styleUrl: './product-form.component.scss',
+})
+export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(ProductsApiService);
+  private readonly categoriesApi = inject(CategoriesApiService);
+  private readonly categoryPicker = viewChild(EntityMultiPickerComponent);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly recordId = signal<number | null>(null);
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+  readonly isCreateMode = computed(() => this.recordId() === null);
+  readonly titleKey = computed(() =>
+    this.isCreateMode() ? 'products.form.createTitle' : 'products.form.editTitle',
+  );
+
+  private initialFormSnapshot = '';
+
+  /** Categories belong to the acting store, so the feed needs no owner. */
+  readonly categorySource = (query: { search?: string }) =>
+    this.categoriesApi.dropdownSource({ search: query.search });
+
+  readonly form = this.fb.group({
+    en: this.fb.group({
+      // Nullable in the request, NOT NULL in the DB — required client-side
+      // (Constraint 1: a blank name is a 500, not a 422).
+      name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
+      slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
+      description: this.fb.control(''),
+    }),
+    ar: this.fb.group({
+      name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
+      slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
+      description: this.fb.control(''),
+    }),
+    sku: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
+    slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
+    type: this.fb.control<ProductType | null>(ProductType.SIMPLE),
+    status: this.fb.control<ProductStatus | null>(ProductStatus.DRAFT),
+    weight_unit: this.fb.control<WeightUnit | null>(WeightUnit.KG),
+    categories: this.fb.control<readonly number[]>([]),
+  });
+
+  readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('products.form.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('products.form.locales.ar'), dir: 'rtl' },
+  ]);
+
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    { controlName: 'name', label: this.i18n.instant('products.form.fields.name'), required: true },
+    { controlName: 'slug', label: this.i18n.instant('products.form.fields.localeSlug') },
+    {
+      controlName: 'description',
+      label: this.i18n.instant('products.form.fields.description'),
+      multiline: true,
+      rows: 5,
+    },
+  ]);
+
+  readonly typeOptions = translatedComputed(() => [
+    { value: ProductType.SIMPLE, label: this.i18n.instant('products.type.simple') },
+    { value: ProductType.VARIABLE, label: this.i18n.instant('products.type.variable') },
+  ]);
+
+  readonly statusOptions = translatedComputed(() => [
+    { value: ProductStatus.DRAFT, label: this.i18n.instant('products.status.draft') },
+    { value: ProductStatus.ACTIVE, label: this.i18n.instant('products.status.active') },
+    { value: ProductStatus.INACTIVE, label: this.i18n.instant('products.status.inactive') },
+    { value: ProductStatus.ARCHIVED, label: this.i18n.instant('products.status.archived') },
+    { value: ProductStatus.UNDER_REVIEW, label: this.i18n.instant('products.status.underReview') },
+  ]);
+
+  readonly weightUnitOptions = translatedComputed(() => [
+    { value: WeightUnit.G, label: this.i18n.instant('products.weightUnit.g') },
+    { value: WeightUnit.KG, label: this.i18n.instant('products.weightUnit.kg') },
+    { value: WeightUnit.LB, label: this.i18n.instant('products.weightUnit.lb') },
+  ]);
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.recordId.set(numericRouteId(params.get('id')));
+      this.reload();
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.formSnapshot() !== this.initialFormSnapshot;
+  }
+
+  reload(): void {
+    const id = this.recordId();
+    if (id === null) {
+      this.form.reset({
+        en: { name: '', slug: '', description: '' },
+        ar: { name: '', slug: '', description: '' },
+        sku: '',
+        slug: '',
+        type: ProductType.SIMPLE,
+        status: ProductStatus.DRAFT,
+        weight_unit: WeightUnit.KG,
+        categories: [],
+      });
+      this.rememberCleanForm();
+      this.status.set('ready');
+      return;
+    }
+
+    this.status.set('loading');
+    this.api
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (record) => {
+          if (!record) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patch(record);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  submit(): void {
+    this.submitState.setFormError(null);
+
+    if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
+      return;
+    }
+
+    const value = this.form.getRawValue() as ProductFormValue;
+    const id = this.recordId();
+    const writeOptions = formWriteOptions();
+    const request =
+      id === null
+        ? this.api.createRecord(toProductCreatePayload(value), writeOptions)
+        : this.api.updateRecord(id, toProductUpdatePayload(value), writeOptions);
+
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.submitState.finish();
+        this.form.markAsPristine();
+        this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
+        void this.router.navigate(['/products']);
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.status.set('not-found');
+          this.submitState.finish();
+          return;
+        }
+        const result = this.submitState.fail(error, {
+          form: this.form,
+          defaultMessage: 'errors.generic',
+        });
+
+        // Duplicate SKU / blank name surface as 500 with a flat errors[]
+        // (Constraints 1 & 4) — offer the save hint instead of a crash toast.
+        if (result.statusCode >= 500) {
+          this.submitState.setFormError('products.form.errors.saveHint');
+        }
+      },
+    });
+  }
+
+  controlError(path: 'sku' | 'slug'): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/products']);
+  }
+
+  private rememberCleanForm(): void {
+    this.form.markAsPristine();
+    this.initialFormSnapshot = this.formSnapshot();
+  }
+
+  private formSnapshot(): string {
+    return JSON.stringify(this.form.getRawValue());
+  }
+
+  /** Binds from `translations`, never the active-locale projections. */
+  private patch(record: Product): void {
+    this.form.reset({
+      en: {
+        name: translationField(record.translations, 'en', 'name'),
+        slug: translationField(record.translations, 'en', 'slug'),
+        description: translationField(record.translations, 'en', 'description'),
+      },
+      ar: {
+        name: translationField(record.translations, 'ar', 'name'),
+        slug: translationField(record.translations, 'ar', 'slug'),
+        description: translationField(record.translations, 'ar', 'description'),
+      },
+      sku: record.sku ?? '',
+      slug: record.slug ?? '',
+      type: record.type,
+      status: record.status,
+      weight_unit: WeightUnit.KG,
+      categories: (record.categories ?? []).map((category) => category.id),
+    });
+    this.categoryPicker()?.labelEntries(
+      Object.fromEntries(
+        (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+      ),
+    );
+    this.form.markAsPristine();
+  }
+}

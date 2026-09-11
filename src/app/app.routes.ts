@@ -12,6 +12,7 @@ import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 
 /**
  * Application routes.
@@ -99,6 +100,17 @@ export const routes: Routes = [
           permission: TENANT_ADMIN_PERMISSIONS.show,
           title: 'tenantAdmins.title',
           breadcrumb: 'tenantAdmins.title',
+        },
+      },
+      {
+        path: 'products',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/products/products.routes').then((module) => module.productsRoutes),
+        data: {
+          permission: PRODUCT_PERMISSIONS.show,
+          title: 'products.title',
+          breadcrumb: 'products.title',
         },
       },
       {

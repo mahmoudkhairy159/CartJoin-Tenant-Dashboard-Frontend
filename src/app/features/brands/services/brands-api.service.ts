@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { toQueryParams } from '@core/api/query-params.util';
@@ -23,6 +24,9 @@ import { brandListParams } from './brand-query.util';
  * categories/taxes decision: the shared URL-query pipeline carries scalar
  * filters and no shared date-pair control exists yet.
  */
+/** One page is plenty for a picker; the search narrows it server-side. */
+const BRAND_OPTIONS_PAGE_SIZE = 50;
+
 @Injectable({ providedIn: 'root' })
 export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
   constructor(api: ApiClient) {
@@ -35,13 +39,36 @@ export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
   }
 
   /**
-   * Brands have **no `list-dropdown` route on this guard.**
+   * Options for a brand picker, built from the list.
    *
+   * Brands have **no `list-dropdown` route on this guard** —
    * `Modules/Brand/routes/tenant-api.php` registers only the apiResource and
-   * `toggle-is-active`; the platform-admin surface adds the dropdown. A picker
-   * that needs brand options therefore reads {@link listRecords} with a large
-   * `per_page` — slower, but it exists. Calling a dropdown here would 404.
+   * `toggle-is-active`, while the platform-admin surface adds the dropdown. So
+   * a picker reads the list and projects it. Heavier per keystroke than a real
+   * dropdown, but it is what exists; calling one here would 404.
+   *
+   * Only active brands are offered: a disabled brand is not something to newly
+   * attach a product to.
    */
+  optionsSource(
+    query: { search?: string; per_page?: number } = {},
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.listRecords({
+      search: query.search,
+      per_page: query.per_page ?? BRAND_OPTIONS_PAGE_SIZE,
+      isActive: 1,
+    }).pipe(
+      map((page) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((brand) => ({ id: brand.id, name: brand.name ?? `#${brand.id}` })),
+            }
+          : undefined,
+      ),
+    );
+  }
+
   createRecord(
     payload: BrandCreatePayload,
     options: { context?: import('@angular/common/http').HttpContext } = {},

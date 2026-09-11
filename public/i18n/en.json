@@ -698,7 +698,8 @@
     "minutes": "Minutes",
     "period": "AM/PM",
     "now": "Now",
-    "clear": "Clear"
+    "clear": "Clear",
+    "removeSelected": "Remove {{name}}"
   },
   "profile": {
     "actions": {
@@ -1904,6 +1905,203 @@
     },
     "toggle": {
       "success": "Active state updated."
+    }
+  },
+  "products": {
+    "title": "Products",
+    "emptyValue": "—",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "underReview": "Under Review"
+    },
+    "type": {
+      "simple": "Simple",
+      "variable": "Variable"
+    },
+    "weightUnit": {
+      "g": "Grams",
+      "kg": "Kilograms",
+      "lb": "Pounds"
+    },
+    "featured": {
+      "yes": "Featured",
+      "no": "Not featured"
+    },
+    "actions": {
+      "backToList": "Back to products",
+      "create": "Create product",
+      "save": "Save product",
+      "update": "Update product",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "publish": "Publish",
+      "unpublish": "Unpublish"
+    },
+    "columns": {
+      "name": "Name",
+      "sku": "SKU",
+      "brand": "Brand",
+      "type": "Type",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, SKUs, slugs, and tenant names.",
+      "brand": "Brand",
+      "category": "Category",
+      "status": "Status",
+      "type": "Type",
+      "featured": "Featured"
+    },
+    "list": {
+      "title": "Products",
+      "loading": "Loading products…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load products"
+      },
+      "empty": {
+        "title": "No products yet",
+        "description": "No product exists on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching products",
+        "description": "No product matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Product",
+      "createTitle": "Create product",
+      "editTitle": "Edit product",
+      "loading": "Loading product…",
+      "created": "Product created. A default variant with price 0 was added — set a price on the tenant surface before it becomes visible.",
+      "updated": "Product updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "localeSlug": "Slug (per locale)",
+        "description": "Description",
+        "sku": "SKU",
+        "slug": "URL slug",
+        "type": "Type",
+        "status": "Status",
+        "weightUnit": "Weight unit",
+        "categories": "Categories"
+      },
+      "placeholders": {
+        "categories": "Search categories…"
+      },
+      "hints": {
+        "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
+        "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
+        "status": "Status changes fire platform events. Some transitions affect storefront visibility.",
+        "categories": "The first category becomes the primary category. Categories belong to the owning tenant."
+      },
+      "error": {
+        "title": "Could not load product"
+      },
+      "errors": {
+        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry."
+      }
+    },
+    "detail": {
+      "title": "Product",
+      "loading": "Loading product…",
+      "image": "Image",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishDescription": "Description (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicDescription": "Description (Arabic)",
+      "identity": "Details",
+      "vendor": "Vendor",
+      "featured": "Featured",
+      "noSku": "No SKU",
+      "publishedAt": "Published",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Product not found",
+        "description": "This product does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load product"
+      }
+    },
+    "delete": {
+      "title": "Delete product",
+      "prompt": "Permanently delete \"{{name}}\"? This cannot be undone and removes its variants and images.",
+      "success": "Product deleted.",
+      "notFound": "This product no longer exists."
+    },
+    "publish": {
+      "title": "Publish this product?",
+      "prompt": "{{name}} will become visible in your storefront.",
+      "success": "Product published."
+    },
+    "unpublish": {
+      "title": "Unpublish this product?",
+      "prompt": "{{name}} will be hidden from your storefront.",
+      "success": "Product unpublished."
+    },
+    "variants": {
+      "title": "Variants",
+      "loading": "Loading variants…",
+      "error": {
+        "title": "Variants could not be loaded"
+      },
+      "empty": {
+        "title": "No variants yet",
+        "description": "Generate variants from this product's attributes."
+      },
+      "columns": {
+        "sku": "SKU",
+        "attributes": "Combination",
+        "price": "Price",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "delete": "Delete variant",
+        "deleteOne": "Delete variant {{sku}}"
+      },
+      "delete": {
+        "title": "Delete this variant?",
+        "prompt": "Variant {{sku}} will be removed from this product.",
+        "success": "Variant deleted."
+      }
+    },
+    "images": {
+      "title": "Images",
+      "uploaded": "Image uploaded.",
+      "empty": {
+        "title": "No images yet",
+        "description": "Upload a photograph to show this product in your storefront."
+      },
+      "actions": {
+        "upload": "Upload image",
+        "delete": "Delete image",
+        "moveEarlier": "Move earlier",
+        "moveLater": "Move later"
+      },
+      "errors": {
+        "type": "That file is not an image.",
+        "size": "That image is larger than 5 MB."
+      },
+      "delete": {
+        "title": "Delete this image?",
+        "prompt": "The image will be removed from this product.",
+        "success": "Image deleted."
+      }
     }
   }
 }
