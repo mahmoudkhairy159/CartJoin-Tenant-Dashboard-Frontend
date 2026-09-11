@@ -145,7 +145,39 @@ below is added by the phase that builds its routes, so the sidebar never offers 
 | tenant-roles | `Modules/TenantAdmin/routes/tenant-api.php` | `features/tenant-roles` | catalog `GET /permissions` (was `/tenant-permissions`); `permission-matrix` excludes `UNCATALOGUED_PERMISSION_KEYS`; add `list-dropdown`/`all` | `tenant-roles.*` |
 | tenant-admins | same | `features/tenant-admins` | drop `tenant/{id}` + `restore-account`; keep `deactivate`, async export/import/validate; `is_owner` badge; block self-deactivate | `tenant-admins.*` |
 
-## Phase 3 — Catalog
+## Phase 3 — Catalog  ◐ partly delivered
+
+**Delivered:** products (with variants, images, publish/unpublish and a synchronous
+export), attributes with their groups and values, categories, brands, taxes, banners.
+
+**Remaining:** inventory (locations, balances, adjustments, movements), product
+prices, price lists and user groups.
+
+Findings from the delivered half:
+
+- **The tenant product surface is much larger than the admin one**, which has only the
+  five CRUD routes. Variants, images, publish, dropdown, export and import are all
+  tenant-only, so products were a port of the base plus substantial new work.
+- **Variant prices arrive as numbers, not strings.** `ProductVariantResource` casts each
+  with `(float)`, unlike every other money field in the API. Documented on the model;
+  they are rendered as received and never summed.
+- **Brands have no `list-dropdown`** here, so the brand picker reads the list and
+  projects it (`BrandsApiService.optionsSource`).
+- **None of the four reference features has an export**, though all four do on the admin
+  surface.
+- **The category tree takes no argument.** The admin endpoint requires `tenant_id` and
+  500s without it, so that screen gates on a tenant picker; here the tree loads straight
+  away.
+- **Geo has no detail page**, so countries, states and cities render as labels rather
+  than links that would 404.
+- **`catalog.products.publish` is catalogued but unused** — the publish routes are gated
+  on `catalog.products.update`, so gating the button on the publish key would hide it
+  from everyone the backend would actually let through.
+- **All three attribute resources share one key**, `catalog.attributes.manage`, reads
+  included.
+
+### Original plan for the phase
+
 | Feature | Backend | Clone from | Diffs |
 |---|---|---|---|
 | products | `Modules/Product/routes/tenant-api.php` | `features/products` | + publish/unpublish, sync `GET /export`, `POST /import`; **new** detail tabs Variants (index/generate/update/destroy) and Images (presigned upload/reorder/delete) |
