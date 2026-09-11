@@ -1,0 +1,121 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <h5 class="mb-0">{{ 'shippingRateQuotes.form.createTitle' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="rate-quote-form__summary">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <!-- Quotes are written down here, not fetched: there is no carrier call. -->
+      <p class="muted-color mb-15">{{ 'shippingRateQuotes.form.description' | translate }}</p>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <app-entity-select
+            formControlName="provider_id"
+            [label]="'shippingRateQuotes.form.fields.provider' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="providerSource"
+            [required]="true"
+          />
+          <p class="muted-color mt-8 mb-0">
+            {{ 'shippingRateQuotes.form.hints.provider' | translate }}
+          </p>
+        </div>
+
+        <div class="col-lg-6">
+          <app-entity-select
+            formControlName="currency_id"
+            [label]="'shippingRateQuotes.form.fields.currency' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="currencySource"
+            [required]="true"
+          />
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-amount">
+              {{ 'shippingRateQuotes.form.fields.amount' | translate }}
+            </label>
+            <!-- A text input: the value is a decimal string end to end. -->
+            <input
+              id="rate-quote-amount"
+              class="input-control"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              formControlName="amount"
+              data-testid="rate-quote-amount"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-shipment">
+              {{ 'shippingRateQuotes.form.fields.shipment' | translate }}
+            </label>
+            <input
+              id="rate-quote-shipment"
+              class="input-control"
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="shipment_id"
+              data-testid="rate-quote-shipment"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'shippingRateQuotes.form.hints.shipment' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-expires">
+              {{ 'shippingRateQuotes.form.fields.expiresAt' | translate }}
+            </label>
+            <input
+              id="rate-quote-expires"
+              class="input-control"
+              type="datetime-local"
+              dir="ltr"
+              formControlName="expires_at"
+              data-testid="rate-quote-expires"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'shippingRateQuotes.form.hints.expiresAt' | translate }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-25">
+        <app-action-button
+          type="submit"
+          variant="primary"
+          icon="ri-save-line"
+          testId="save-rate-quote"
+          [disabled]="busy()"
+        >
+          {{ 'shippingRateQuotes.form.save' | translate }}
+        </app-action-button>
+        <app-action-button
+          type="button"
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          testId="cancel-rate-quote"
+          (clicked)="backToList()"
+        >
+          {{ 'actions.cancel' | translate }}
+        </app-action-button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

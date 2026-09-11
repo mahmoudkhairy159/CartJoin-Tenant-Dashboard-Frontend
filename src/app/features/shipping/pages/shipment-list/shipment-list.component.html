@@ -1,0 +1,84 @@
+<app-entity-card
+  [title]="'shipments.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center shipping-list__toolbar">
+    <app-filter-bar
+      class="shipping-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'shipments.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'shipments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'shipments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as shipmentPage) {
+    <div
+      class="shipping-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (shipmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="shipmentPage"
+          [tableLabel]="'shipments.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="tracking_number" let-row>
+            @if (row.tracking_number) {
+              <bdi dir="ltr" class="shipping-list__numeric">{{ row.tracking_number }}</bdi>
+            } @else {
+              {{ 'shipping.emptyValue' | translate }}
+            }
+          </ng-template>
+
+          <!-- No create and no delete on this guard, so the only action is to open it. -->
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'shipment-view-' + row.id"
+            >
+              {{ 'shipments.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'shipments.list.filteredEmpty.title' | translate"
+          [description]="'shipments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-truck-line"
+          [title]="'shipments.list.empty.title' | translate"
+          [description]="'shipments.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

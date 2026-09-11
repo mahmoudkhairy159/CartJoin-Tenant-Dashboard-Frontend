@@ -1,0 +1,66 @@
+.shipping-zone-form__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.shipping-zone-form__picker-type {
+  flex: 0 0 auto;
+  min-width: 160px;
+  max-width: 100%;
+}
+
+.shipping-zone-form__picker-value {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.shipping-zone-form__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shipping-zone-form__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  // Logical, so the remove button keeps its trailing edge in RTL.
+  padding-block: 6px;
+  padding-inline: 12px 8px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.shipping-zone-form__chip-type {
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shipping-zone-form__chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--appBorderColor);
+  }
+}

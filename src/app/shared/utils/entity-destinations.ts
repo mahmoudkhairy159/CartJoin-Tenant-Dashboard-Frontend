@@ -25,6 +25,9 @@ export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: 'catalog.products.show' },
   user: { path: ['/users'], permission: 'users.show' },
   order: { path: ['/orders'], permission: 'orders.show' },
+  'shipping-zone': { path: ['/shipping-zones'], permission: 'shipping-zones.show' },
+  'shipping-method': { path: ['/shipping-methods'], permission: 'shipping-methods.show' },
+  shipment: { path: ['/shipments'], permission: 'shipments.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;

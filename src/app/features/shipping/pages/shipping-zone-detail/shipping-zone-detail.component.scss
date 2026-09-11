@@ -1,0 +1,37 @@
+.shipping-zone-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.shipping-zone-detail__grid-item {
+  min-width: 0;
+}
+
+.shipping-zone-detail__regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shipping-zone-detail__region {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding-block: 6px;
+  padding-inline: 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.shipping-zone-detail__region-type {
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

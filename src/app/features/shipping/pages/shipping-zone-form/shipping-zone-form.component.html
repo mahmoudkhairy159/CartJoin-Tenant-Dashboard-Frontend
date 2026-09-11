@@ -1,0 +1,175 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'shippingZones.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'shippingZones.detail.notFound.title' | translate"
+        [message]="'shippingZones.detail.notFound.description' | translate"
+        [retryLabel]="'shippingZones.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'shippingZones.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="shipping-zone-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-zone-name">
+                {{ 'shippingZones.form.fields.name' | translate }}
+              </label>
+              <input
+                id="shipping-zone-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="name"
+                data-testid="shipping-zone-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-zone-sort-order">
+                {{ 'shippingZones.form.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="shipping-zone-sort-order"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="shipping-zone-sort-order"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'shippingZones.form.hints.sortOrder' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <mat-checkbox formControlName="is_active" data-testid="shipping-zone-is-active">
+              {{ 'shippingZones.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <!--
+          Sending `regions` replaces the whole set, so the editor is explicit
+          about listing everything the zone will have after the save.
+        -->
+        <section class="shipping-zone-form__regions mt-25">
+          <h6 class="mb-8">{{ 'shippingZones.form.regions.title' | translate }}</h6>
+          <p class="muted-color mb-15">
+            {{ 'shippingZones.form.regions.description' | translate }}
+          </p>
+
+          <div class="shipping-zone-form__picker">
+            <mat-select
+              class="input-control shipping-zone-form__picker-type"
+              [formControl]="regionType"
+              (selectionChange)="changeRegionType()"
+              [attr.aria-label]="'shippingZones.form.regions.level' | translate"
+              data-testid="shipping-zone-region-type"
+            >
+              @for (type of regionTypes; track type) {
+                <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+              }
+            </mat-select>
+
+            <app-entity-select
+              class="shipping-zone-form__picker-value"
+              [formControl]="regionPick"
+              [label]="'shippingZones.form.regions.add' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="regionSource"
+              [reloadToken]="regionType.value"
+              (selectedOptionChange)="addRegion($event)"
+            />
+          </div>
+
+          @if (regions().length > 0) {
+            <ul class="shipping-zone-form__list" data-testid="shipping-zone-regions">
+              @for (
+                region of regions();
+                track region.regionable_type + ':' + region.regionable_id;
+                let index = $index
+              ) {
+                <li class="shipping-zone-form__chip">
+                  <span class="shipping-zone-form__chip-type">
+                    {{ typeLabels()[region.regionable_type] }}
+                  </span>
+                  <bdi dir="auto">{{ region.label }}</bdi>
+                  <button
+                    type="button"
+                    class="shipping-zone-form__chip-remove"
+                    [attr.aria-label]="
+                      'shippingZones.form.regions.remove' | translate: { name: region.label }
+                    "
+                    (click)="removeRegion(index)"
+                  >
+                    <i class="ri-close-line" aria-hidden="true"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-color mb-0">{{ 'shippingZones.form.regions.empty' | translate }}</p>
+          }
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-shipping-zone"
+            [disabled]="busy()"
+          >
+            {{ 'shippingZones.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-shipping-zone"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

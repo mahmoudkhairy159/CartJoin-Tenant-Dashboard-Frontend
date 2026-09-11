@@ -374,7 +374,7 @@
     "refunds": "Refunds",
     "returns": "Returns",
     "shipments": "Shipments",
-    "shippingProviders": "Shipping providers",
+    "shippingProviders": "Carriers",
     "inventoryBalances": "Stock levels",
     "operations": "Operations",
     "auditLogs": "Audit logs",
@@ -409,7 +409,12 @@
     "vendorPayoutAccounts": "Payout accounts",
     "paymentGateways": "Payment methods",
     "creditNotes": "Credit notes",
-    "invoiceSettings": "Invoice settings"
+    "invoiceSettings": "Invoice settings",
+    "shipping": "Shipping",
+    "shippingZones": "Zones",
+    "shippingMethods": "Methods",
+    "shippingRates": "Rates",
+    "shippingRateQuotes": "Rate quotes"
   },
   "notifications": {
     "title": "Notifications",
@@ -3776,6 +3781,544 @@
       "footerTerms": "Footer text",
       "logoPath": "Logo file path",
       "logoPathHint": "A path to a file already in storage. There is no upload here yet."
+    }
+  },
+  "shipping": {
+    "emptyValue": "—",
+    "methodTypes": {
+      "1": "Flat rate",
+      "2": "By weight",
+      "3": "Free",
+      "4": "Pickup"
+    },
+    "shipmentStatuses": {
+      "1": "Pending",
+      "2": "Picked",
+      "3": "Packed",
+      "4": "Dispatched",
+      "5": "In transit",
+      "6": "Delivered",
+      "7": "Returned"
+    }
+  },
+  "shippingZones": {
+    "title": "Shipping zones",
+    "list": {
+      "title": "Shipping zones",
+      "loading": "Loading zones…",
+      "error": {
+        "title": "Zones could not be loaded"
+      },
+      "empty": {
+        "title": "No zones yet",
+        "description": "A zone groups the countries, states and cities you ship to. Methods and rates hang off it."
+      },
+      "filteredEmpty": {
+        "title": "No zones match these filters",
+        "description": "Clear the filters to see them all."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "columns": {
+      "name": "Zone",
+      "regions": "Regions",
+      "methods": "Methods",
+      "sortOrder": "Order",
+      "status": "Status"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches zone names."
+    },
+    "regionTypes": {
+      "country": "Country",
+      "state": "State",
+      "city": "City"
+    },
+    "actions": {
+      "create": "Add zone",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "backToList": "Back to zones"
+    },
+    "delete": {
+      "title": "Delete zone",
+      "prompt": "Delete {{name}}? Its shipping methods and their rates go with it.",
+      "success": "Zone deleted.",
+      "notFound": "That zone no longer exists."
+    },
+    "detail": {
+      "title": "Zone",
+      "loading": "Loading zone…",
+      "error": {
+        "title": "Zone could not be loaded"
+      },
+      "notFound": {
+        "title": "Zone not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "identity": "Details",
+      "timestamps": "History",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "regions": "Regions covered",
+      "noRegions": "This zone covers no regions yet, so nothing matches it at checkout."
+    },
+    "form": {
+      "createTitle": "Add zone",
+      "editTitle": "Edit zone",
+      "loading": "Loading zone…",
+      "error": {
+        "title": "Zone could not be loaded"
+      },
+      "save": "Save zone",
+      "created": "Zone created.",
+      "updated": "Zone updated.",
+      "fields": {
+        "name": "Zone name",
+        "sortOrder": "Display order",
+        "isActive": "Active"
+      },
+      "hints": {
+        "sortOrder": "Lower numbers appear first at checkout."
+      },
+      "regions": {
+        "title": "Regions covered",
+        "description": "Saving replaces the whole list, so it should show everything the zone covers.",
+        "level": "Region level",
+        "add": "Add a region",
+        "remove": "Remove {{name}}",
+        "empty": "No regions added yet."
+      }
+    }
+  },
+  "shippingMethods": {
+    "title": "Shipping methods",
+    "list": {
+      "title": "Shipping methods",
+      "loading": "Loading methods…",
+      "error": {
+        "title": "Methods could not be loaded"
+      },
+      "empty": {
+        "title": "No methods yet",
+        "description": "A method is one way to ship into a zone — a flat rate, a weight-based rate, free delivery or pickup."
+      },
+      "filteredEmpty": {
+        "title": "No methods match these filters",
+        "description": "Try a different type or zone, or clear the filters."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "columns": {
+      "name": "Method",
+      "zone": "Zone",
+      "type": "Type",
+      "carrier": "Carrier",
+      "estimatedDays": "Days",
+      "rates": "Rates",
+      "status": "Status"
+    },
+    "filters": {
+      "type": "Type",
+      "zone": "Zone",
+      "status": "Status",
+      "searchHint": "Searches method names, descriptions and carriers."
+    },
+    "actions": {
+      "create": "Add method",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "backToList": "Back to methods"
+    },
+    "delete": {
+      "title": "Delete method",
+      "prompt": "Delete {{name}}? Its rates go with it.",
+      "success": "Method deleted.",
+      "notFound": "That method no longer exists."
+    },
+    "detail": {
+      "title": "Method",
+      "loading": "Loading method…",
+      "error": {
+        "title": "Method could not be loaded"
+      },
+      "notFound": {
+        "title": "Method not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "identity": "Details",
+      "description": "Description and history",
+      "noDescription": "No description.",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "form": {
+      "createTitle": "Add method",
+      "editTitle": "Edit method",
+      "loading": "Loading method…",
+      "error": {
+        "title": "Method could not be loaded"
+      },
+      "save": "Save method",
+      "created": "Method created.",
+      "updated": "Method updated.",
+      "fields": {
+        "zone": "Zone",
+        "name": "Method name",
+        "type": "Pricing type",
+        "carrier": "Carrier",
+        "estimatedDays": "Estimated days",
+        "sortOrder": "Display order",
+        "description": "Description",
+        "isActive": "Active"
+      },
+      "hints": {
+        "zone": "Chosen once: a method cannot be moved to another zone afterwards.",
+        "zoneLocked": "The zone is fixed once the method exists.",
+        "estimatedDays": "Shown to the customer as the expected delivery time."
+      }
+    }
+  },
+  "shippingRates": {
+    "title": "Shipping rates",
+    "list": {
+      "title": "Shipping rates",
+      "loading": "Loading rates…",
+      "error": {
+        "title": "Rates could not be loaded"
+      },
+      "empty": {
+        "title": "No rates yet",
+        "description": "A rate is what a method charges, optionally between order-value or weight limits."
+      },
+      "filteredEmpty": {
+        "title": "No rates match these filters",
+        "description": "Clear the filters to see them all."
+      },
+      "actionsFor": "Actions for the {{rate}} rate"
+    },
+    "columns": {
+      "method": "Method",
+      "rate": "Rate",
+      "free": "Free",
+      "orderBounds": "Order value",
+      "weightBounds": "Weight"
+    },
+    "filters": {
+      "method": "Method",
+      "free": "Free shipping",
+      "searchHint": "Searches method names and carriers."
+    },
+    "free": {
+      "yes": "Free",
+      "no": "Charged"
+    },
+    "bounds": {
+      "any": "Any",
+      "between": "From {{from}} to {{to}}",
+      "from": "From {{from}}",
+      "upTo": "Up to {{to}}"
+    },
+    "actions": {
+      "create": "Add rate",
+      "edit": "Edit",
+      "delete": "Delete",
+      "backToList": "Back to rates"
+    },
+    "delete": {
+      "title": "Delete rate",
+      "prompt": "Delete the {{rate}} rate?",
+      "success": "Rate deleted.",
+      "notFound": "That rate no longer exists."
+    },
+    "form": {
+      "createTitle": "Add rate",
+      "editTitle": "Edit rate",
+      "loading": "Loading rate…",
+      "error": {
+        "title": "Rate could not be loaded"
+      },
+      "notFound": {
+        "title": "Rate not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "save": "Save rate",
+      "created": "Rate created.",
+      "updated": "Rate updated.",
+      "fields": {
+        "method": "Method",
+        "rate": "Rate",
+        "isFree": "Free shipping",
+        "minOrderAmount": "Min order value",
+        "maxOrderAmount": "Max order value",
+        "minWeight": "Min weight",
+        "maxWeight": "Max weight"
+      },
+      "hints": {
+        "method": "Chosen once: a rate cannot be moved to another method afterwards.",
+        "methodLocked": "The method is fixed once the rate exists.",
+        "rate": "Up to two decimal places.",
+        "isFree": "The rate is still stored, but nothing is charged."
+      },
+      "bounds": {
+        "title": "When this rate applies",
+        "description": "Leave a limit empty for no limit on that side."
+      }
+    }
+  },
+  "shipments": {
+    "title": "Shipments",
+    "list": {
+      "title": "Shipments",
+      "loading": "Loading shipments…",
+      "error": {
+        "title": "Shipments could not be loaded"
+      },
+      "empty": {
+        "title": "No shipments yet",
+        "description": "A shipment is created when an order is dispatched."
+      },
+      "filteredEmpty": {
+        "title": "No shipments match these filters",
+        "description": "Try a different status, or clear the filters."
+      }
+    },
+    "columns": {
+      "order": "Order",
+      "status": "Status",
+      "carrier": "Carrier",
+      "tracking": "Tracking number",
+      "shippedAt": "Shipped",
+      "deliveredAt": "Delivered"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches carriers, tracking numbers and order numbers."
+    },
+    "actions": {
+      "view": "Open",
+      "backToList": "Back to shipments"
+    },
+    "detail": {
+      "title": "Shipment",
+      "loading": "Loading shipment…",
+      "error": {
+        "title": "Shipment could not be loaded"
+      },
+      "notFound": {
+        "title": "Shipment not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "identity": "Shipment",
+      "tracking": "Tracking",
+      "trackingUrl": "Tracking link",
+      "openTracking": "Open tracking page",
+      "method": "Shipping method",
+      "vendor": "Vendor",
+      "timeline": "Timeline",
+      "noEvents": "Nothing has been recorded for this shipment yet."
+    },
+    "statusChange": {
+      "action": "Change status",
+      "title": "Change shipment status",
+      "prompt": "Set this shipment to {{status}}?",
+      "confirm": "Change status",
+      "success": "Shipment status changed."
+    },
+    "tracking": {
+      "title": "Carrier and tracking",
+      "description": "Clearing a box removes the stored value.",
+      "save": "Save tracking",
+      "saved": "Tracking saved."
+    },
+    "events": {
+      "title": "Record an event",
+      "description": "Events are a log, not a sequence: any status can be recorded, in any order.",
+      "add": "Add event",
+      "added": "Event recorded.",
+      "location": "Location",
+      "occurredAt": "Happened at",
+      "descriptionField": "What happened",
+      "errors": {
+        "statusRequired": "Choose the status this event reports."
+      }
+    }
+  },
+  "shippingProviders": {
+    "title": "Carriers",
+    "emptyValue": "—",
+    "list": {
+      "title": "Connected carriers",
+      "loading": "Loading carriers…",
+      "error": {
+        "title": "Carriers could not be loaded"
+      },
+      "empty": {
+        "title": "No carriers connected",
+        "description": "Connect a carrier by its id to store credentials and create labels through it."
+      },
+      "filteredEmpty": {
+        "title": "No carriers match these filters",
+        "description": "Clear the filters to see them all."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "columns": {
+      "provider": "Carrier",
+      "code": "Code",
+      "capabilities": "Supports",
+      "credentials": "Credentials",
+      "status": "Status"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches carrier names and codes."
+    },
+    "capabilities": {
+      "labels": "Labels",
+      "tracking": "Tracking",
+      "none": "Nothing declared"
+    },
+    "credentials": {
+      "stored": "Stored",
+      "none": "Not set",
+      "title": "Carrier credentials",
+      "description": "Stored credentials are never shown again. Whatever you save here replaces the whole set.",
+      "key": "Name",
+      "value": "Value",
+      "add": "Add another",
+      "remove": "Remove this entry",
+      "save": "Save credentials",
+      "saved": "Credentials saved.",
+      "errors": {
+        "empty": "Add at least one credential before saving.",
+        "notConnected": "This carrier is not connected to your store."
+      }
+    },
+    "actions": {
+      "connect": "Connect carrier",
+      "credentials": "Credentials",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "detach": "Disconnect"
+    },
+    "toggle": {
+      "activated": "Carrier activated.",
+      "deactivated": "Carrier deactivated."
+    },
+    "detach": {
+      "title": "Disconnect carrier",
+      "prompt": "Disconnect {{name}} from your store?",
+      "promptWithCredentials": "Disconnect {{name}}? Its stored credentials go with it and cannot be recovered.",
+      "success": "Carrier disconnected.",
+      "notFound": "That carrier is no longer connected."
+    },
+    "connect": {
+      "title": "Connect a carrier",
+      "description": "Carriers are set up by the platform, and their list is not available here. Ask your platform administrator for the carrier's id.",
+      "providerId": "Carrier id",
+      "providerIdHint": "The numeric id of the carrier on the platform.",
+      "isActive": "Start using it straight away",
+      "submit": "Connect",
+      "success": "Carrier connected.",
+      "errors": {
+        "unknownProvider": "No carrier has that id."
+      }
+    }
+  },
+  "shippingRateQuotes": {
+    "title": "Rate quotes",
+    "list": {
+      "title": "Rate quotes",
+      "loading": "Loading rate quotes…",
+      "error": {
+        "title": "Rate quotes could not be loaded"
+      },
+      "empty": {
+        "title": "No rate quotes yet",
+        "description": "Record a price a carrier quoted so it is on hand when the shipment is prepared."
+      },
+      "filteredEmpty": {
+        "title": "No quotes match these filters",
+        "description": "Clear the filters to see them all."
+      },
+      "actionsFor": "Actions for the {{amount}} quote"
+    },
+    "columns": {
+      "provider": "Carrier",
+      "amount": "Amount",
+      "currency": "Currency",
+      "shipment": "Shipment",
+      "expiry": "Validity",
+      "createdAt": "Recorded"
+    },
+    "filters": {
+      "provider": "Carrier",
+      "searchHint": "Searches carrier names and codes."
+    },
+    "expiry": {
+      "expired": "Expired",
+      "valid": "Valid",
+      "never": "No expiry"
+    },
+    "actions": {
+      "create": "Record quote",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete quote",
+      "prompt": "Delete the {{amount}} quote?",
+      "success": "Quote deleted.",
+      "notFound": "That quote no longer exists."
+    },
+    "form": {
+      "createTitle": "Record a rate quote",
+      "description": "Quotes are written down here rather than fetched — this dashboard cannot call a carrier.",
+      "save": "Save quote",
+      "created": "Quote recorded.",
+      "fields": {
+        "provider": "Carrier",
+        "currency": "Currency",
+        "amount": "Amount",
+        "shipment": "Shipment id",
+        "expiresAt": "Valid until"
+      },
+      "hints": {
+        "provider": "Only carriers your store has connected.",
+        "shipment": "Optional. Leave empty for a general quote.",
+        "expiresAt": "Must be in the future. Leave empty for a quote that never expires."
+      }
+    }
+  },
+  "shipmentLabels": {
+    "title": "Labels",
+    "empty": "No labels for this shipment yet.",
+    "uploaded": "Label uploaded.",
+    "actions": {
+      "open": "Open",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete label",
+      "prompt": "Delete this label? The file is removed with it.",
+      "success": "Label deleted."
+    },
+    "upload": {
+      "title": "Add a label",
+      "description": "Only carriers your store has connected can be chosen.",
+      "provider": "Carrier",
+      "file": "Label file",
+      "hint": "PDF, ZPL, PNG or JPEG, up to 10 MB.",
+      "submit": "Upload label"
+    },
+    "errors": {
+      "tooLarge": "That file is larger than 10 MB.",
+      "unsupportedType": "Labels must be a PDF, ZPL, PNG or JPEG file.",
+      "fileRequired": "Choose a label file to upload.",
+      "providerRequired": "Choose which carrier this label is for."
     }
   }
 }

@@ -1,0 +1,139 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'shippingZones.detail.loading' | translate"
+  [notFoundTitle]="'shippingZones.detail.notFound.title' | translate"
+  [notFoundDescription]="'shippingZones.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'shippingZones.actions.backToList' | translate"
+  [errorTitle]="'shippingZones.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header detailPageHeader [title]="current.name" icon="ri-map-2-line">
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.is_active ? 'true' : 'false'"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'shipping-zone-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'shippingZones.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'shipping-zone-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'shippingZones.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="shipping-zone-detail__grid">
+            <div class="shipping-zone-detail__grid-item">
+              <app-info-card [title]="'shippingZones.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.columns.name' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.name }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.sort_order }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.columns.status' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-status-chip
+                        [value]="current.is_active ? 'true' : 'false'"
+                        [labelMap]="statusLabels()"
+                        [variant]="current.is_active ? 'success' : 'muted'"
+                      />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="shipping-zone-detail__grid-item">
+              <app-info-card [title]="'shippingZones.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            Geography has no detail page on this surface, so a region is a
+            label. Without the eager-loaded record there is only an id, and
+            showing it beats inventing a name.
+          -->
+          <section class="mt-25">
+            <h6 class="mb-15">{{ 'shippingZones.detail.regions' | translate }}</h6>
+            @if (current.regions?.length) {
+              <ul class="shipping-zone-detail__regions" data-testid="shipping-zone-regions">
+                @for (region of current.regions; track region.id) {
+                  <li class="shipping-zone-detail__region">
+                    <span class="shipping-zone-detail__region-type">
+                      {{ typeLabels()[region.regionable_type] ?? region.regionable_type }}
+                    </span>
+                    <bdi dir="auto">
+                      {{ region.regionable?.name ?? '#' + region.regionable_id }}
+                    </bdi>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted-color mb-0">{{ 'shippingZones.detail.noRegions' | translate }}</p>
+            }
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -1,0 +1,211 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'shippingMethods.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'shippingMethods.detail.notFound.title' | translate"
+        [message]="'shippingMethods.detail.notFound.description' | translate"
+        [retryLabel]="'shippingMethods.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'shippingMethods.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="shipping-method-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            @if (isCreateMode()) {
+              <app-entity-select
+                formControlName="shipping_zone_id"
+                [label]="'shippingMethods.form.fields.zone' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="zoneSource"
+                [required]="true"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'shippingMethods.form.hints.zone' | translate }}
+              </p>
+            } @else {
+              <!--
+                No route moves a method between zones, so after creation this is
+                a fact about the record rather than a field.
+              -->
+              <div class="tagus-form-group">
+                <span class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'shippingMethods.form.fields.zone' | translate }}
+                </span>
+                <p class="mb-0" data-testid="shipping-method-zone-locked">
+                  <bdi dir="auto">{{ lockedZoneName() }}</bdi>
+                </p>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'shippingMethods.form.hints.zoneLocked' | translate }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-name">
+                {{ 'shippingMethods.form.fields.name' | translate }}
+              </label>
+              <input
+                id="shipping-method-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="name"
+                data-testid="shipping-method-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-type">
+                {{ 'shippingMethods.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="shipping-method-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="shipping-method-type"
+              >
+                @for (type of types; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-carrier">
+                {{ 'shippingMethods.form.fields.carrier' | translate }}
+              </label>
+              <input
+                id="shipping-method-carrier"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="carrier"
+                data-testid="shipping-method-carrier"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-days">
+                {{ 'shippingMethods.form.fields.estimatedDays' | translate }}
+              </label>
+              <input
+                id="shipping-method-days"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="estimated_days"
+                data-testid="shipping-method-estimated-days"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'shippingMethods.form.hints.estimatedDays' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-sort-order">
+                {{ 'shippingMethods.form.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="shipping-method-sort-order"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="shipping-method-sort-order"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-method-description">
+                {{ 'shippingMethods.form.fields.description' | translate }}
+              </label>
+              <textarea
+                id="shipping-method-description"
+                class="input-control"
+                rows="3"
+                dir="auto"
+                formControlName="description"
+                data-testid="shipping-method-description"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <mat-checkbox formControlName="is_active" data-testid="shipping-method-is-active">
+              {{ 'shippingMethods.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-shipping-method"
+            [disabled]="busy()"
+          >
+            {{ 'shippingMethods.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-shipping-method"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

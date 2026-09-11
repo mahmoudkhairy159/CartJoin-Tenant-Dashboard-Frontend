@@ -1,0 +1,61 @@
+.shipment-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.shipment-detail__grid-item {
+  min-width: 0;
+}
+
+.shipment-detail__error {
+  margin-bottom: 15px;
+  color: var(--appNegativeColor);
+}
+
+.shipment-detail__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shipment-detail__event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--appHairlineColor);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.shipment-detail__event-body {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.shipment-detail__labels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shipment-detail__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+}

@@ -1,0 +1,34 @@
+// The toolbar recipe the provider and rate-quote lists share.
+@mixin provider-list {
+  .provider-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .provider-list__filters {
+    min-width: 0;
+  }
+
+  .provider-list__body {
+    position: relative;
+  }
+
+  .provider-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .provider-list__reject {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    .input-control {
+      min-width: 180px;
+    }
+  }
+}

@@ -27,6 +27,16 @@ import {
   PRICE_LIST_PERMISSIONS,
   USER_GROUP_PERMISSIONS,
 } from '@features/price-lists/price-lists.permissions';
+import {
+  SHIPMENT_PERMISSIONS,
+  SHIPPING_METHOD_PERMISSIONS,
+  SHIPPING_RATE_PERMISSIONS,
+  SHIPPING_ZONE_PERMISSIONS,
+} from '@features/shipping/shipping.permissions';
+import {
+  SHIPPING_PROVIDER_PERMISSIONS,
+  SHIPPING_RATE_QUOTE_PERMISSIONS,
+} from '@features/shipping-providers/shipping-providers.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -207,6 +217,49 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-settings-3-line',
         route: '/invoices/settings',
         permission: INVOICE_SETTINGS_PERMISSIONS.manage,
+      },
+    ],
+  },
+  {
+    label: 'nav.shipping',
+    icon: 'ri-truck-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.shipments',
+        icon: 'ri-truck-line',
+        route: '/shipments',
+        permission: SHIPMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shippingZones',
+        icon: 'ri-map-2-line',
+        route: '/shipping-zones',
+        permission: SHIPPING_ZONE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shippingMethods',
+        icon: 'ri-route-line',
+        route: '/shipping-methods',
+        permission: SHIPPING_METHOD_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shippingRates',
+        icon: 'ri-price-tag-3-line',
+        route: '/shipping-rates',
+        permission: SHIPPING_RATE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shippingProviders',
+        icon: 'ri-plug-line',
+        route: '/shipping-providers',
+        permission: SHIPPING_PROVIDER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shippingRateQuotes',
+        icon: 'ri-money-dollar-circle-line',
+        route: '/shipping-rate-quotes',
+        permission: SHIPPING_RATE_QUOTE_PERMISSIONS.show,
       },
     ],
   },

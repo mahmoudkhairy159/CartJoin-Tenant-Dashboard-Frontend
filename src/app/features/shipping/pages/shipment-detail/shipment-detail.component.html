@@ -1,0 +1,496 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'shipments.detail.loading' | translate"
+  [notFoundTitle]="'shipments.detail.notFound.title' | translate"
+  [notFoundDescription]="'shipments.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'shipments.actions.backToList' | translate"
+  [errorTitle]="'shipments.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (shipment(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.order?.order_number ?? '#' + current.order_id"
+      [subtitle]="current.carrier"
+      icon="ri-truck-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          The API enforces no ordering, so every other status is offered and the
+          confirmation — not a hidden button — is what guards against a slip.
+        -->
+        <span *appHasPermission="shipmentPermissions.update" class="d-inline-flex">
+          <button
+            type="button"
+            mat-button
+            class="gray"
+            data-testid="shipment-status-menu"
+            [matMenuTriggerFor]="statusMenu"
+          >
+            <i class="ri-exchange-line" aria-hidden="true"></i>
+            <span>{{ 'shipments.statusChange.action' | translate }}</span>
+          </button>
+          <mat-menu #statusMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+            @for (target of availableStatuses(); track target) {
+              <button
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'shipment-status-' + target"
+                (click)="changeStatus(target)"
+              >
+                {{ statusText(target) }}
+              </button>
+            }
+          </mat-menu>
+        </span>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (shipment(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="shipment-tabs">
+      <!-- Overview -->
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="shipment-detail__grid">
+            <div class="shipment-detail__grid-item">
+              <app-info-card [title]="'shipments.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.columns.order' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="order" [id]="current.order_id">
+                        <bdi dir="ltr">{{
+                          current.order?.order_number ?? '#' + current.order_id
+                        }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.detail.method' | translate }}</dt>
+                    <dd class="gray-color">
+                      @if (current.shipping_method_id) {
+                        <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
+                          <bdi dir="auto">{{
+                            current.shipping_method?.name ?? '#' + current.shipping_method_id
+                          }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi>{{ dash() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <!--
+                      A vendor is a real actor but has no tenant-side page, so
+                      the name is readable text rather than a dead link.
+                    -->
+                    <dt class="fw-semibold">{{ 'shipments.detail.vendor' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.vendor?.name ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.columns.shippedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ formatDate(current.shipped_at) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ formatDate(current.delivered_at) }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="shipment-detail__grid-item">
+              <app-info-card [title]="'shipments.detail.tracking' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.columns.carrier' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.carrier ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.columns.tracking' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.tracking_number ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shipments.detail.trackingUrl' | translate }}</dt>
+                    <dd class="gray-color">
+                      @if (trackingHref(current.tracking_url); as href) {
+                        <a
+                          [href]="href"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="shipment-tracking-link"
+                        >
+                          {{ 'shipments.detail.openTracking' | translate }}
+                        </a>
+                      } @else {
+                        <bdi dir="ltr">{{ current.tracking_url ?? dash() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!-- Its own route and its own permission, so its own form. -->
+          <section *appHasPermission="shipmentPermissions.tracking" class="mt-25">
+            <h6 class="mb-8">{{ 'shipments.tracking.title' | translate }}</h6>
+            <p class="muted-color mb-15">{{ 'shipments.tracking.description' | translate }}</p>
+
+            <form [formGroup]="trackingForm" (ngSubmit)="saveTracking()">
+              @if (trackingError(); as message) {
+                <p class="shipment-detail__error" data-testid="shipment-tracking-error">
+                  {{ message | translate }}
+                </p>
+              }
+
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-carrier">
+                      {{ 'shipments.columns.carrier' | translate }}
+                    </label>
+                    <input
+                      id="shipment-carrier"
+                      class="input-control"
+                      type="text"
+                      dir="auto"
+                      maxlength="255"
+                      formControlName="carrier"
+                      data-testid="shipment-carrier"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="shipment-tracking-number"
+                    >
+                      {{ 'shipments.columns.tracking' | translate }}
+                    </label>
+                    <input
+                      id="shipment-tracking-number"
+                      class="input-control"
+                      type="text"
+                      dir="ltr"
+                      maxlength="255"
+                      formControlName="tracking_number"
+                      data-testid="shipment-tracking-number"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-url">
+                      {{ 'shipments.detail.trackingUrl' | translate }}
+                    </label>
+                    <input
+                      id="shipment-tracking-url"
+                      class="input-control"
+                      type="url"
+                      dir="ltr"
+                      maxlength="255"
+                      formControlName="tracking_url"
+                      data-testid="shipment-tracking-url"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-save-line"
+                testId="save-shipment-tracking"
+                [disabled]="savingTracking()"
+              >
+                {{ 'shipments.tracking.save' | translate }}
+              </app-action-button>
+            </form>
+          </section>
+        </div>
+      </ng-template>
+
+      <!-- Timeline -->
+      <ng-template appDetailTabContent="timeline">
+        <div class="app-detail-tabs__panel">
+          @if (current.events?.length) {
+            <ol class="shipment-detail__timeline" data-testid="shipment-events">
+              @for (event of current.events; track event.id) {
+                <li class="shipment-detail__event">
+                  <app-status-chip
+                    [value]="event.status ?? 0"
+                    [labelMap]="statusLabels()"
+                    [variant]="statusVariant(event.status)"
+                  />
+                  <div class="shipment-detail__event-body">
+                    <p class="mb-0">
+                      <bdi dir="auto">{{ event.description ?? dash() }}</bdi>
+                    </p>
+                    <p class="muted-color mb-0">
+                      <bdi dir="auto">{{ event.location ?? dash() }}</bdi>
+                      <span aria-hidden="true"> · </span>
+                      <bdi dir="ltr">{{ formatDate(event.occurred_at ?? event.created_at) }}</bdi>
+                    </p>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted-color">{{ 'shipments.detail.noEvents' | translate }}</p>
+          }
+
+          <section *appHasPermission="shipmentPermissions.events" class="mt-25">
+            <h6 class="mb-8">{{ 'shipments.events.title' | translate }}</h6>
+            <!--
+              The backend applies no transition rule to an event: a carrier feed
+              is a log, so any status may be recorded in any order.
+            -->
+            <p class="muted-color mb-15">{{ 'shipments.events.description' | translate }}</p>
+
+            <form [formGroup]="eventForm" (ngSubmit)="addEvent()">
+              @if (eventError(); as message) {
+                <p class="shipment-detail__error" data-testid="shipment-event-error">
+                  {{ message | translate }}
+                </p>
+              }
+
+              <div class="row">
+                <div class="col-lg-3">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-event-status">
+                      {{ 'shipments.columns.status' | translate }}
+                    </label>
+                    <mat-select
+                      id="shipment-event-status"
+                      class="input-control"
+                      formControlName="status"
+                      data-testid="shipment-event-status"
+                    >
+                      @for (value of statuses; track value) {
+                        <mat-option [value]="value">{{ statusText(value) }}</mat-option>
+                      }
+                    </mat-select>
+                  </div>
+                </div>
+                <div class="col-lg-3">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="shipment-event-location"
+                    >
+                      {{ 'shipments.events.location' | translate }}
+                    </label>
+                    <input
+                      id="shipment-event-location"
+                      class="input-control"
+                      type="text"
+                      dir="auto"
+                      maxlength="255"
+                      formControlName="location"
+                      data-testid="shipment-event-location"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-3">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-event-at">
+                      {{ 'shipments.events.occurredAt' | translate }}
+                    </label>
+                    <input
+                      id="shipment-event-at"
+                      class="input-control"
+                      type="datetime-local"
+                      dir="ltr"
+                      formControlName="occurred_at"
+                      data-testid="shipment-event-occurred-at"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-3">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="shipment-event-description"
+                    >
+                      {{ 'shipments.events.descriptionField' | translate }}
+                    </label>
+                    <input
+                      id="shipment-event-description"
+                      class="input-control"
+                      type="text"
+                      dir="auto"
+                      formControlName="description"
+                      data-testid="shipment-event-description"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-add-line"
+                testId="add-shipment-event"
+                [disabled]="savingEvent()"
+              >
+                {{ 'shipments.events.add' | translate }}
+              </app-action-button>
+            </form>
+          </section>
+        </div>
+      </ng-template>
+
+      <!-- Labels -->
+      <ng-template appDetailTabContent="labels">
+        <div class="app-detail-tabs__panel">
+          @if (labelError(); as message) {
+            <p class="shipment-detail__error" data-testid="shipment-label-error">
+              {{ message | translate }}
+            </p>
+          }
+
+          @if (labels().length > 0) {
+            <ul class="shipment-detail__labels" data-testid="shipment-labels">
+              @for (label of labels(); track label.id) {
+                <li class="shipment-detail__label">
+                  <div>
+                    <p class="mb-0 fw-semibold">
+                      <bdi dir="auto">{{ label.provider?.name ?? '#' + label.provider_id }}</bdi>
+                    </p>
+                    <p class="muted-color mb-0">
+                      <bdi dir="ltr">{{ label.tracking_number ?? dash() }}</bdi>
+                    </p>
+                  </div>
+                  <span class="d-inline-flex align-items-center gap-2">
+                    @if (label.label_url) {
+                      <a
+                        [href]="label.label_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        mat-button
+                        class="gray"
+                        [attr.data-testid]="'shipment-label-open-' + label.id"
+                      >
+                        {{ 'shipmentLabels.actions.open' | translate }}
+                      </a>
+                    }
+                    <button
+                      *appHasPermission="labelPermissions.destroy"
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [attr.data-testid]="'shipment-label-delete-' + label.id"
+                      (click)="confirmDeleteLabel(label)"
+                    >
+                      {{ 'shipmentLabels.actions.delete' | translate }}
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else if (labelsLoaded()) {
+            <p class="muted-color">{{ 'shipmentLabels.empty' | translate }}</p>
+          }
+
+          <section *appHasPermission="labelPermissions.create" class="mt-25">
+            <h6 class="mb-8">{{ 'shipmentLabels.upload.title' | translate }}</h6>
+            <!--
+              The provider catalogue is not readable from this guard, so the
+              picker offers the providers this store has enabled.
+            -->
+            <p class="muted-color mb-15">{{ 'shipmentLabels.upload.description' | translate }}</p>
+
+            <form [formGroup]="labelForm" (ngSubmit)="uploadLabel()">
+              <div class="row">
+                <div class="col-lg-4">
+                  <app-entity-select
+                    formControlName="provider_id"
+                    [label]="'shipmentLabels.upload.provider' | translate"
+                    [placeholder]="'filters.selectPlaceholder' | translate"
+                    [source]="providerSource"
+                    [required]="true"
+                  />
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="shipment-label-tracking"
+                    >
+                      {{ 'shipments.columns.tracking' | translate }}
+                    </label>
+                    <input
+                      id="shipment-label-tracking"
+                      class="input-control"
+                      type="text"
+                      dir="ltr"
+                      maxlength="255"
+                      formControlName="tracking_number"
+                      data-testid="shipment-label-tracking"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-label-file">
+                      {{ 'shipmentLabels.upload.file' | translate }}
+                    </label>
+                    <input
+                      id="shipment-label-file"
+                      class="input-control"
+                      type="file"
+                      [accept]="labelAccept"
+                      data-testid="shipment-label-file"
+                      (change)="pickLabelFile($event)"
+                    />
+                    <p class="muted-color mt-8 mb-0">
+                      {{ 'shipmentLabels.upload.hint' | translate }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-upload-2-line"
+                testId="upload-shipment-label"
+                [disabled]="uploadingLabel()"
+              >
+                {{ 'shipmentLabels.upload.submit' | translate }}
+              </app-action-button>
+            </form>
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

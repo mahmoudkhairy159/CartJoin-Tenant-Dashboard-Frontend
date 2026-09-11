@@ -1,5 +1,13 @@
 import { EntityType } from '@shared/utils/entity-destinations';
 import { RelatedListTab } from '@shared/utils/related-list';
+import {
+  SHIPPING_METHOD_FILTER_SPEC,
+  SHIPPING_RATE_FILTER_SPEC,
+} from '@features/shipping/models/shipping-filters.model';
+import {
+  SHIPPING_METHOD_PERMISSIONS,
+  SHIPPING_RATE_PERMISSIONS,
+} from '@features/shipping/shipping.permissions';
 
 const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
 
@@ -35,6 +43,42 @@ export function relatedDetailTabs(
   }
 
   switch (type) {
+    // `shippingZoneId` is whitelisted by `ShippingMethodController::index` and
+    // implemented by `ShippingMethodFilter` — both halves verified, so the tab
+    // is a real server-side scope rather than an unfiltered table.
+    case 'shipping-zone':
+      return [
+        {
+          id: 'methods',
+          labelKey: 'shippingMethods.title',
+          icon: 'ri-truck-line',
+          permission: SHIPPING_METHOD_PERMISSIONS.show,
+          scope: { shippingZoneId: id },
+          filters: SHIPPING_METHOD_FILTER_SPEC,
+          load: () =>
+            import('@features/shipping/pages/shipping-method-list/shipping-method-list.component').then(
+              (module) => module.ShippingMethodListComponent,
+            ),
+        },
+      ];
+
+    // Likewise `shippingMethodId` on `ShippingRateController::index`.
+    case 'shipping-method':
+      return [
+        {
+          id: 'rates',
+          labelKey: 'shippingRates.title',
+          icon: 'ri-price-tag-3-line',
+          permission: SHIPPING_RATE_PERMISSIONS.show,
+          scope: { shippingMethodId: id },
+          filters: SHIPPING_RATE_FILTER_SPEC,
+          load: () =>
+            import('@features/shipping/pages/shipping-rate-list/shipping-rate-list.component').then(
+              (module) => module.ShippingRateListComponent,
+            ),
+        },
+      ];
+
     default:
       return NO_TABS;
   }

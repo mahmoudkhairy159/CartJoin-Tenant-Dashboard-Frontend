@@ -1,0 +1,23 @@
+// The toolbar recipe every shipping list shares.
+@mixin shipping-list {
+  .shipping-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .shipping-list__filters {
+    min-width: 0;
+  }
+
+  .shipping-list__body {
+    position: relative;
+  }
+
+  .shipping-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

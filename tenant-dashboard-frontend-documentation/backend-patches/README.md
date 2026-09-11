@@ -222,6 +222,50 @@ handler.
 
 ---
 
+## The provider catalogue is unreachable from the tenant guard
+
+**Where.** `Modules/ShippingProvider/routes/tenant-api.php`,
+`ShippingProviderService::listTenantProviders`.
+
+**What happens.** `POST /shipping-providers/{providerId}/enable` needs the id of a platform
+`shipping_providers` row, but no route on this guard returns that table.
+`GET /shipping-providers` queries the *binding* table with `tenantId` merged into the filters, so it
+answers only with providers the store has already enabled — by definition never the one being
+looked for.
+
+**Why it matters.** A store operator cannot discover a carrier's id without asking a platform
+administrator out of band. The dashboard presents a numeric id field with a hint explaining exactly
+that, because an empty picker would be worse; but the honest control still cannot be filled in from
+inside the product.
+
+**Proposed change.** Add a read-only catalogue route on the tenant guard — say
+`GET /shipping-providers/available`, gated by `shipping-providers.show`, returning
+`{id, code, name, supports_labels, supports_tracking}` for active platform providers, optionally
+excluding the ones already bound. The client would replace the id field with a picker and drop the
+explanatory hint.
+
+---
+
+## Two rate-quote filters are implemented but never forwarded, and one forwarded filter does not exist
+
+**Where.** `Modules/ShippingProvider/App/Http/Controllers/Tenant/ProviderRateQuoteController::index`
+and `Modules/ShippingProvider/App/Filters/ProviderRateQuoteFilter`.
+
+**What happens.** The controller whitelists `['search', 'providerId', 'isActive', 'dateRange']`.
+`ProviderRateQuoteFilter` implements `search, providerId, shipmentId, currencyId, amountRange,
+dateRange` — there is no `isActive` method, so that key is forwarded and silently dropped, while
+`shipmentId` and `currencyId` are implemented and never reachable.
+
+**Why it matters.** A shipment's detail page cannot show the quotes recorded against it: the only
+way to scope quotes to a shipment is `shipmentId`, which the controller never passes through. The
+dashboard therefore has no quotes tab on a shipment, and offers no "active" filter, because it would
+appear to work and do nothing.
+
+**Proposed change.** Swap `isActive` for `shipmentId` and `currencyId` in the controller's
+`$request->only(...)` list. Both filter methods already exist and need no new code.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -278,5 +322,31 @@ Recorded so they are not rediscovered as bugs.
   this guard. The screen says so explicitly, because a masked string that looks like an account
   number invites someone to try using it.
 - **The tenant vendor address controller returns the `Admin` resource class**
-  (`Modules\Vendor\Appesources\Admin\VendorAddress`). The shape happens to suit, but it is why
+  (`Modules\Vendor\App
+esources\Admin\VendorAddress`). The shape happens to suit, but it is why
   `tenant_id` appears on a tenant-guard payload at all.
+- **Two shipping list routes are gated by nothing.** `GET shipping/zones/{zone}/methods`
+  (`ShippingMethodController::listForZone`) and `GET shipping/methods/{method}/rates`
+  (`ShippingRateController::listForMethod`) appear in no `only()` list, so they require
+  authentication and nothing more, while the flat indexes beside them require
+  `shipping-methods.show` / `shipping-rates.show`. The dashboard uses the gated flat indexes with
+  `shippingZoneId` / `shippingMethodId` instead, so what a screen shows stays in step with what the
+  role holds.
+- **`Route::apiResource('shipping/zones', …)->whereNumber('zones')` constrains a parameter that does
+  not exist** — the generated parameter is `zone`, singular. Harmless today, because every id the
+  client sends is numeric, but the constraint is not doing what it reads as doing.
+- **Every shipping index hardcodes `paginate(15)`.** Zones, methods, rates, shipments, provider
+  bindings and rate quotes all ignore `per_page` and `perPage`. `page` is still honoured, so the
+  pager works; the client omits the size parameter and offers no size selector rather than
+  pretending otherwise. Same situation as the orders index.
+- **A shipment event applies no transition rule.** `AddShipmentEventRequest` validates `status`
+  against `ShipmentStatus::values()` and nothing else, and `UpdateShipmentRequest` is the same. That
+  looks deliberate — a carrier feed is a log, and events can arrive out of order — so the client
+  offers every status rather than inventing a state machine the server does not have.
+- **`ShipmentFilter::vendorId` is implemented but not whitelisted** by
+  `ShipmentController::index`, so a marketplace store cannot narrow shipments to one vendor.
+- **Shipment labels return an unpaginated collection** where every other list on these two modules
+  paginates. The client models them as a plain array.
+- **`shipping-providers.enable` gates three actions** — `enable`, `activate` and `deactivate` — so
+  there is no separate key for turning a carrier off. Worth knowing when reading the catalogue,
+  since the key's name suggests one action.

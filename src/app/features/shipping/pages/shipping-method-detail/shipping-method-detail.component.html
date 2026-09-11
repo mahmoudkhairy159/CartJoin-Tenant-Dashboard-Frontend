@@ -1,0 +1,150 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'shippingMethods.detail.loading' | translate"
+  [notFoundTitle]="'shippingMethods.detail.notFound.title' | translate"
+  [notFoundDescription]="'shippingMethods.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'shippingMethods.actions.backToList' | translate"
+  [errorTitle]="'shippingMethods.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.carrier"
+      icon="ri-truck-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.type ?? 0"
+          [labelMap]="typeLabels()"
+          [variant]="typeVariant(current.type)"
+        />
+        <app-status-chip
+          [value]="current.is_active ? 'true' : 'false'"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'shipping-method-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'shippingMethods.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'shipping-method-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'shippingMethods.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="shipping-method-detail__grid">
+            <div class="shipping-method-detail__grid-item">
+              <app-info-card [title]="'shippingMethods.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingMethods.columns.zone' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="shipping-zone" [id]="current.shipping_zone_id">
+                        <bdi dir="auto">{{
+                          current.shipping_zone?.name ?? '#' + current.shipping_zone_id
+                        }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingMethods.columns.carrier' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{
+                        current.carrier ?? ('shipping.emptyValue' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingMethods.columns.estimatedDays' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{
+                        current.estimated_days ?? ('shipping.emptyValue' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.sort_order }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="shipping-method-detail__grid-item">
+              <app-info-card [title]="'shippingMethods.detail.description' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingMethods.form.fields.description' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{
+                        current.description ?? ('shippingMethods.detail.noDescription' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingMethods.detail.createdAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingMethods.detail.updatedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

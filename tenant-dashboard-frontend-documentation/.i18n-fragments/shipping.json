@@ -1,0 +1,1052 @@
+{
+  "en": {
+    "nav": {
+      "shipping": "Shipping",
+      "shipments": "Shipments",
+      "shippingZones": "Zones",
+      "shippingMethods": "Methods",
+      "shippingRates": "Rates",
+      "shippingProviders": "Carriers",
+      "shippingRateQuotes": "Rate quotes"
+    },
+    "shipping": {
+      "emptyValue": "—",
+      "methodTypes": {
+        "1": "Flat rate",
+        "2": "By weight",
+        "3": "Free",
+        "4": "Pickup"
+      },
+      "shipmentStatuses": {
+        "1": "Pending",
+        "2": "Picked",
+        "3": "Packed",
+        "4": "Dispatched",
+        "5": "In transit",
+        "6": "Delivered",
+        "7": "Returned"
+      }
+    },
+    "shippingZones": {
+      "title": "Shipping zones",
+      "list": {
+        "title": "Shipping zones",
+        "loading": "Loading zones…",
+        "error": { "title": "Zones could not be loaded" },
+        "empty": {
+          "title": "No zones yet",
+          "description": "A zone groups the countries, states and cities you ship to. Methods and rates hang off it."
+        },
+        "filteredEmpty": {
+          "title": "No zones match these filters",
+          "description": "Clear the filters to see them all."
+        },
+        "actionsFor": "Actions for {{name}}"
+      },
+      "columns": {
+        "name": "Zone",
+        "regions": "Regions",
+        "methods": "Methods",
+        "sortOrder": "Order",
+        "status": "Status"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches zone names."
+      },
+      "regionTypes": {
+        "country": "Country",
+        "state": "State",
+        "city": "City"
+      },
+      "actions": {
+        "create": "Add zone",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "backToList": "Back to zones"
+      },
+      "delete": {
+        "title": "Delete zone",
+        "prompt": "Delete {{name}}? Its shipping methods and their rates go with it.",
+        "success": "Zone deleted.",
+        "notFound": "That zone no longer exists."
+      },
+      "detail": {
+        "title": "Zone",
+        "loading": "Loading zone…",
+        "error": { "title": "Zone could not be loaded" },
+        "notFound": {
+          "title": "Zone not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "identity": "Details",
+        "timestamps": "History",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "regions": "Regions covered",
+        "noRegions": "This zone covers no regions yet, so nothing matches it at checkout."
+      },
+      "form": {
+        "createTitle": "Add zone",
+        "editTitle": "Edit zone",
+        "loading": "Loading zone…",
+        "error": { "title": "Zone could not be loaded" },
+        "save": "Save zone",
+        "created": "Zone created.",
+        "updated": "Zone updated.",
+        "fields": {
+          "name": "Zone name",
+          "sortOrder": "Display order",
+          "isActive": "Active"
+        },
+        "hints": {
+          "sortOrder": "Lower numbers appear first at checkout."
+        },
+        "regions": {
+          "title": "Regions covered",
+          "description": "Saving replaces the whole list, so it should show everything the zone covers.",
+          "level": "Region level",
+          "add": "Add a region",
+          "remove": "Remove {{name}}",
+          "empty": "No regions added yet."
+        }
+      }
+    },
+    "shippingMethods": {
+      "title": "Shipping methods",
+      "list": {
+        "title": "Shipping methods",
+        "loading": "Loading methods…",
+        "error": { "title": "Methods could not be loaded" },
+        "empty": {
+          "title": "No methods yet",
+          "description": "A method is one way to ship into a zone — a flat rate, a weight-based rate, free delivery or pickup."
+        },
+        "filteredEmpty": {
+          "title": "No methods match these filters",
+          "description": "Try a different type or zone, or clear the filters."
+        },
+        "actionsFor": "Actions for {{name}}"
+      },
+      "columns": {
+        "name": "Method",
+        "zone": "Zone",
+        "type": "Type",
+        "carrier": "Carrier",
+        "estimatedDays": "Days",
+        "rates": "Rates",
+        "status": "Status"
+      },
+      "filters": {
+        "type": "Type",
+        "zone": "Zone",
+        "status": "Status",
+        "searchHint": "Searches method names, descriptions and carriers."
+      },
+      "actions": {
+        "create": "Add method",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "backToList": "Back to methods"
+      },
+      "delete": {
+        "title": "Delete method",
+        "prompt": "Delete {{name}}? Its rates go with it.",
+        "success": "Method deleted.",
+        "notFound": "That method no longer exists."
+      },
+      "detail": {
+        "title": "Method",
+        "loading": "Loading method…",
+        "error": { "title": "Method could not be loaded" },
+        "notFound": {
+          "title": "Method not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "identity": "Details",
+        "description": "Description and history",
+        "noDescription": "No description.",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "form": {
+        "createTitle": "Add method",
+        "editTitle": "Edit method",
+        "loading": "Loading method…",
+        "error": { "title": "Method could not be loaded" },
+        "save": "Save method",
+        "created": "Method created.",
+        "updated": "Method updated.",
+        "fields": {
+          "zone": "Zone",
+          "name": "Method name",
+          "type": "Pricing type",
+          "carrier": "Carrier",
+          "estimatedDays": "Estimated days",
+          "sortOrder": "Display order",
+          "description": "Description",
+          "isActive": "Active"
+        },
+        "hints": {
+          "zone": "Chosen once: a method cannot be moved to another zone afterwards.",
+          "zoneLocked": "The zone is fixed once the method exists.",
+          "estimatedDays": "Shown to the customer as the expected delivery time."
+        }
+      }
+    },
+    "shippingRates": {
+      "title": "Shipping rates",
+      "list": {
+        "title": "Shipping rates",
+        "loading": "Loading rates…",
+        "error": { "title": "Rates could not be loaded" },
+        "empty": {
+          "title": "No rates yet",
+          "description": "A rate is what a method charges, optionally between order-value or weight limits."
+        },
+        "filteredEmpty": {
+          "title": "No rates match these filters",
+          "description": "Clear the filters to see them all."
+        },
+        "actionsFor": "Actions for the {{rate}} rate"
+      },
+      "columns": {
+        "method": "Method",
+        "rate": "Rate",
+        "free": "Free",
+        "orderBounds": "Order value",
+        "weightBounds": "Weight"
+      },
+      "filters": {
+        "method": "Method",
+        "free": "Free shipping",
+        "searchHint": "Searches method names and carriers."
+      },
+      "free": {
+        "yes": "Free",
+        "no": "Charged"
+      },
+      "bounds": {
+        "any": "Any",
+        "between": "From {{from}} to {{to}}",
+        "from": "From {{from}}",
+        "upTo": "Up to {{to}}"
+      },
+      "actions": {
+        "create": "Add rate",
+        "edit": "Edit",
+        "delete": "Delete",
+        "backToList": "Back to rates"
+      },
+      "delete": {
+        "title": "Delete rate",
+        "prompt": "Delete the {{rate}} rate?",
+        "success": "Rate deleted.",
+        "notFound": "That rate no longer exists."
+      },
+      "form": {
+        "createTitle": "Add rate",
+        "editTitle": "Edit rate",
+        "loading": "Loading rate…",
+        "error": { "title": "Rate could not be loaded" },
+        "notFound": {
+          "title": "Rate not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "save": "Save rate",
+        "created": "Rate created.",
+        "updated": "Rate updated.",
+        "fields": {
+          "method": "Method",
+          "rate": "Rate",
+          "isFree": "Free shipping",
+          "minOrderAmount": "Min order value",
+          "maxOrderAmount": "Max order value",
+          "minWeight": "Min weight",
+          "maxWeight": "Max weight"
+        },
+        "hints": {
+          "method": "Chosen once: a rate cannot be moved to another method afterwards.",
+          "methodLocked": "The method is fixed once the rate exists.",
+          "rate": "Up to two decimal places.",
+          "isFree": "The rate is still stored, but nothing is charged."
+        },
+        "bounds": {
+          "title": "When this rate applies",
+          "description": "Leave a limit empty for no limit on that side."
+        }
+      }
+    },
+    "shipments": {
+      "title": "Shipments",
+      "list": {
+        "title": "Shipments",
+        "loading": "Loading shipments…",
+        "error": { "title": "Shipments could not be loaded" },
+        "empty": {
+          "title": "No shipments yet",
+          "description": "A shipment is created when an order is dispatched."
+        },
+        "filteredEmpty": {
+          "title": "No shipments match these filters",
+          "description": "Try a different status, or clear the filters."
+        }
+      },
+      "columns": {
+        "order": "Order",
+        "status": "Status",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "shippedAt": "Shipped",
+        "deliveredAt": "Delivered"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches carriers, tracking numbers and order numbers."
+      },
+      "actions": {
+        "view": "Open",
+        "backToList": "Back to shipments"
+      },
+      "detail": {
+        "title": "Shipment",
+        "loading": "Loading shipment…",
+        "error": { "title": "Shipment could not be loaded" },
+        "notFound": {
+          "title": "Shipment not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "identity": "Shipment",
+        "tracking": "Tracking",
+        "trackingUrl": "Tracking link",
+        "openTracking": "Open tracking page",
+        "method": "Shipping method",
+        "vendor": "Vendor",
+        "timeline": "Timeline",
+        "noEvents": "Nothing has been recorded for this shipment yet."
+      },
+      "statusChange": {
+        "action": "Change status",
+        "title": "Change shipment status",
+        "prompt": "Set this shipment to {{status}}?",
+        "confirm": "Change status",
+        "success": "Shipment status changed."
+      },
+      "tracking": {
+        "title": "Carrier and tracking",
+        "description": "Clearing a box removes the stored value.",
+        "save": "Save tracking",
+        "saved": "Tracking saved."
+      },
+      "events": {
+        "title": "Record an event",
+        "description": "Events are a log, not a sequence: any status can be recorded, in any order.",
+        "add": "Add event",
+        "added": "Event recorded.",
+        "location": "Location",
+        "occurredAt": "Happened at",
+        "descriptionField": "What happened",
+        "errors": {
+          "statusRequired": "Choose the status this event reports."
+        }
+      }
+    },
+    "shippingProviders": {
+      "title": "Carriers",
+      "emptyValue": "—",
+      "list": {
+        "title": "Connected carriers",
+        "loading": "Loading carriers…",
+        "error": { "title": "Carriers could not be loaded" },
+        "empty": {
+          "title": "No carriers connected",
+          "description": "Connect a carrier by its id to store credentials and create labels through it."
+        },
+        "filteredEmpty": {
+          "title": "No carriers match these filters",
+          "description": "Clear the filters to see them all."
+        },
+        "actionsFor": "Actions for {{name}}"
+      },
+      "columns": {
+        "provider": "Carrier",
+        "code": "Code",
+        "capabilities": "Supports",
+        "credentials": "Credentials",
+        "status": "Status"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches carrier names and codes."
+      },
+      "capabilities": {
+        "labels": "Labels",
+        "tracking": "Tracking",
+        "none": "Nothing declared"
+      },
+      "credentials": {
+        "stored": "Stored",
+        "none": "Not set",
+        "title": "Carrier credentials",
+        "description": "Stored credentials are never shown again. Whatever you save here replaces the whole set.",
+        "key": "Name",
+        "value": "Value",
+        "add": "Add another",
+        "remove": "Remove this entry",
+        "save": "Save credentials",
+        "saved": "Credentials saved.",
+        "errors": {
+          "empty": "Add at least one credential before saving.",
+          "notConnected": "This carrier is not connected to your store."
+        }
+      },
+      "actions": {
+        "connect": "Connect carrier",
+        "credentials": "Credentials",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "detach": "Disconnect"
+      },
+      "toggle": {
+        "activated": "Carrier activated.",
+        "deactivated": "Carrier deactivated."
+      },
+      "detach": {
+        "title": "Disconnect carrier",
+        "prompt": "Disconnect {{name}} from your store?",
+        "promptWithCredentials": "Disconnect {{name}}? Its stored credentials go with it and cannot be recovered.",
+        "success": "Carrier disconnected.",
+        "notFound": "That carrier is no longer connected."
+      },
+      "connect": {
+        "title": "Connect a carrier",
+        "description": "Carriers are set up by the platform, and their list is not available here. Ask your platform administrator for the carrier's id.",
+        "providerId": "Carrier id",
+        "providerIdHint": "The numeric id of the carrier on the platform.",
+        "isActive": "Start using it straight away",
+        "submit": "Connect",
+        "success": "Carrier connected.",
+        "errors": {
+          "unknownProvider": "No carrier has that id."
+        }
+      }
+    },
+    "shippingRateQuotes": {
+      "title": "Rate quotes",
+      "list": {
+        "title": "Rate quotes",
+        "loading": "Loading rate quotes…",
+        "error": { "title": "Rate quotes could not be loaded" },
+        "empty": {
+          "title": "No rate quotes yet",
+          "description": "Record a price a carrier quoted so it is on hand when the shipment is prepared."
+        },
+        "filteredEmpty": {
+          "title": "No quotes match these filters",
+          "description": "Clear the filters to see them all."
+        },
+        "actionsFor": "Actions for the {{amount}} quote"
+      },
+      "columns": {
+        "provider": "Carrier",
+        "amount": "Amount",
+        "currency": "Currency",
+        "shipment": "Shipment",
+        "expiry": "Validity",
+        "createdAt": "Recorded"
+      },
+      "filters": {
+        "provider": "Carrier",
+        "searchHint": "Searches carrier names and codes."
+      },
+      "expiry": {
+        "expired": "Expired",
+        "valid": "Valid",
+        "never": "No expiry"
+      },
+      "actions": {
+        "create": "Record quote",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete quote",
+        "prompt": "Delete the {{amount}} quote?",
+        "success": "Quote deleted.",
+        "notFound": "That quote no longer exists."
+      },
+      "form": {
+        "createTitle": "Record a rate quote",
+        "description": "Quotes are written down here rather than fetched — this dashboard cannot call a carrier.",
+        "save": "Save quote",
+        "created": "Quote recorded.",
+        "fields": {
+          "provider": "Carrier",
+          "currency": "Currency",
+          "amount": "Amount",
+          "shipment": "Shipment id",
+          "expiresAt": "Valid until"
+        },
+        "hints": {
+          "provider": "Only carriers your store has connected.",
+          "shipment": "Optional. Leave empty for a general quote.",
+          "expiresAt": "Must be in the future. Leave empty for a quote that never expires."
+        }
+      }
+    },
+    "shipmentLabels": {
+      "title": "Labels",
+      "empty": "No labels for this shipment yet.",
+      "uploaded": "Label uploaded.",
+      "actions": {
+        "open": "Open",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete label",
+        "prompt": "Delete this label? The file is removed with it.",
+        "success": "Label deleted."
+      },
+      "upload": {
+        "title": "Add a label",
+        "description": "Only carriers your store has connected can be chosen.",
+        "provider": "Carrier",
+        "file": "Label file",
+        "hint": "PDF, ZPL, PNG or JPEG, up to 10 MB.",
+        "submit": "Upload label"
+      },
+      "errors": {
+        "tooLarge": "That file is larger than 10 MB.",
+        "unsupportedType": "Labels must be a PDF, ZPL, PNG or JPEG file.",
+        "fileRequired": "Choose a label file to upload.",
+        "providerRequired": "Choose which carrier this label is for."
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "shipping": "الشحن",
+      "shipments": "الشحنات",
+      "shippingZones": "المناطق",
+      "shippingMethods": "طرق الشحن",
+      "shippingRates": "أسعار الشحن",
+      "shippingProviders": "شركات الشحن",
+      "shippingRateQuotes": "عروض الأسعار"
+    },
+    "shipping": {
+      "emptyValue": "—",
+      "methodTypes": {
+        "1": "سعر ثابت",
+        "2": "حسب الوزن",
+        "3": "مجاني",
+        "4": "استلام من المتجر"
+      },
+      "shipmentStatuses": {
+        "1": "قيد الانتظار",
+        "2": "تم التجهيز",
+        "3": "تم التغليف",
+        "4": "تم الإرسال",
+        "5": "في الطريق",
+        "6": "تم التسليم",
+        "7": "مرتجعة"
+      }
+    },
+    "shippingZones": {
+      "title": "مناطق الشحن",
+      "list": {
+        "title": "مناطق الشحن",
+        "loading": "جارٍ تحميل المناطق…",
+        "error": { "title": "تعذّر تحميل المناطق" },
+        "empty": {
+          "title": "لا توجد مناطق بعد",
+          "description": "تجمع المنطقة الدول والمحافظات والمدن التي تشحن إليها، وتتفرّع منها طرق الشحن وأسعارها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد مناطق مطابقة لعوامل التصفية",
+          "description": "امسح عوامل التصفية لعرضها كلها."
+        },
+        "actionsFor": "إجراءات {{name}}"
+      },
+      "columns": {
+        "name": "المنطقة",
+        "regions": "النطاقات",
+        "methods": "طرق الشحن",
+        "sortOrder": "الترتيب",
+        "status": "الحالة"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء المناطق."
+      },
+      "regionTypes": {
+        "country": "دولة",
+        "state": "محافظة",
+        "city": "مدينة"
+      },
+      "actions": {
+        "create": "إضافة منطقة",
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "backToList": "العودة إلى المناطق"
+      },
+      "delete": {
+        "title": "حذف المنطقة",
+        "prompt": "هل تحذف {{name}}؟ ستُحذف معها طرق الشحن وأسعارها.",
+        "success": "تم حذف المنطقة.",
+        "notFound": "لم تعد هذه المنطقة موجودة."
+      },
+      "detail": {
+        "title": "المنطقة",
+        "loading": "جارٍ تحميل المنطقة…",
+        "error": { "title": "تعذّر تحميل المنطقة" },
+        "notFound": {
+          "title": "المنطقة غير موجودة",
+          "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
+        },
+        "identity": "التفاصيل",
+        "timestamps": "السجل",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث",
+        "regions": "النطاقات المشمولة",
+        "noRegions": "لا تشمل هذه المنطقة أي نطاق بعد، فلن تنطبق على أي طلب."
+      },
+      "form": {
+        "createTitle": "إضافة منطقة",
+        "editTitle": "تعديل المنطقة",
+        "loading": "جارٍ تحميل المنطقة…",
+        "error": { "title": "تعذّر تحميل المنطقة" },
+        "save": "حفظ المنطقة",
+        "created": "تم إنشاء المنطقة.",
+        "updated": "تم تحديث المنطقة.",
+        "fields": {
+          "name": "اسم المنطقة",
+          "sortOrder": "ترتيب العرض",
+          "isActive": "مفعّلة"
+        },
+        "hints": {
+          "sortOrder": "الأرقام الأصغر تظهر أولًا عند إتمام الشراء."
+        },
+        "regions": {
+          "title": "النطاقات المشمولة",
+          "description": "يستبدل الحفظ القائمة بالكامل، لذا ينبغي أن تعرض كل ما تشمله المنطقة.",
+          "level": "مستوى النطاق",
+          "add": "إضافة نطاق",
+          "remove": "إزالة {{name}}",
+          "empty": "لم تُضف أي نطاقات بعد."
+        }
+      }
+    },
+    "shippingMethods": {
+      "title": "طرق الشحن",
+      "list": {
+        "title": "طرق الشحن",
+        "loading": "جارٍ تحميل طرق الشحن…",
+        "error": { "title": "تعذّر تحميل طرق الشحن" },
+        "empty": {
+          "title": "لا توجد طرق شحن بعد",
+          "description": "طريقة الشحن هي أسلوب واحد للشحن داخل المنطقة: سعر ثابت أو حسب الوزن أو مجاني أو استلام من المتجر."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد طرق مطابقة لعوامل التصفية",
+          "description": "جرّب نوعًا أو منطقة مختلفة، أو امسح عوامل التصفية."
+        },
+        "actionsFor": "إجراءات {{name}}"
+      },
+      "columns": {
+        "name": "الطريقة",
+        "zone": "المنطقة",
+        "type": "النوع",
+        "carrier": "شركة الشحن",
+        "estimatedDays": "الأيام",
+        "rates": "الأسعار",
+        "status": "الحالة"
+      },
+      "filters": {
+        "type": "النوع",
+        "zone": "المنطقة",
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء الطرق وأوصافها وشركات الشحن."
+      },
+      "actions": {
+        "create": "إضافة طريقة",
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "backToList": "العودة إلى طرق الشحن"
+      },
+      "delete": {
+        "title": "حذف الطريقة",
+        "prompt": "هل تحذف {{name}}؟ ستُحذف معها أسعارها.",
+        "success": "تم حذف الطريقة.",
+        "notFound": "لم تعد هذه الطريقة موجودة."
+      },
+      "detail": {
+        "title": "طريقة الشحن",
+        "loading": "جارٍ تحميل الطريقة…",
+        "error": { "title": "تعذّر تحميل الطريقة" },
+        "notFound": {
+          "title": "الطريقة غير موجودة",
+          "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
+        },
+        "identity": "التفاصيل",
+        "description": "الوصف والسجل",
+        "noDescription": "لا يوجد وصف.",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "form": {
+        "createTitle": "إضافة طريقة",
+        "editTitle": "تعديل الطريقة",
+        "loading": "جارٍ تحميل الطريقة…",
+        "error": { "title": "تعذّر تحميل الطريقة" },
+        "save": "حفظ الطريقة",
+        "created": "تم إنشاء الطريقة.",
+        "updated": "تم تحديث الطريقة.",
+        "fields": {
+          "zone": "المنطقة",
+          "name": "اسم الطريقة",
+          "type": "نوع التسعير",
+          "carrier": "شركة الشحن",
+          "estimatedDays": "عدد الأيام المتوقعة",
+          "sortOrder": "ترتيب العرض",
+          "description": "الوصف",
+          "isActive": "مفعّلة"
+        },
+        "hints": {
+          "zone": "يُختار مرة واحدة، إذ لا يمكن نقل الطريقة إلى منطقة أخرى بعد ذلك.",
+          "zoneLocked": "تثبت المنطقة بمجرد إنشاء الطريقة.",
+          "estimatedDays": "تظهر للعميل باعتبارها مدة التسليم المتوقعة."
+        }
+      }
+    },
+    "shippingRates": {
+      "title": "أسعار الشحن",
+      "list": {
+        "title": "أسعار الشحن",
+        "loading": "جارٍ تحميل الأسعار…",
+        "error": { "title": "تعذّر تحميل الأسعار" },
+        "empty": {
+          "title": "لا توجد أسعار بعد",
+          "description": "السعر هو ما تتقاضاه الطريقة، ويمكن تقييده بحدود لقيمة الطلب أو وزنه."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد أسعار مطابقة لعوامل التصفية",
+          "description": "امسح عوامل التصفية لعرضها كلها."
+        },
+        "actionsFor": "إجراءات السعر {{rate}}"
+      },
+      "columns": {
+        "method": "الطريقة",
+        "rate": "السعر",
+        "free": "مجاني",
+        "orderBounds": "قيمة الطلب",
+        "weightBounds": "الوزن"
+      },
+      "filters": {
+        "method": "الطريقة",
+        "free": "شحن مجاني",
+        "searchHint": "يبحث في أسماء الطرق وشركات الشحن."
+      },
+      "free": {
+        "yes": "مجاني",
+        "no": "مدفوع"
+      },
+      "bounds": {
+        "any": "بلا حدود",
+        "between": "من {{from}} إلى {{to}}",
+        "from": "ابتداءً من {{from}}",
+        "upTo": "حتى {{to}}"
+      },
+      "actions": {
+        "create": "إضافة سعر",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "backToList": "العودة إلى الأسعار"
+      },
+      "delete": {
+        "title": "حذف السعر",
+        "prompt": "هل تحذف السعر {{rate}}؟",
+        "success": "تم حذف السعر.",
+        "notFound": "لم يعد هذا السعر موجودًا."
+      },
+      "form": {
+        "createTitle": "إضافة سعر",
+        "editTitle": "تعديل السعر",
+        "loading": "جارٍ تحميل السعر…",
+        "error": { "title": "تعذّر تحميل السعر" },
+        "notFound": {
+          "title": "السعر غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "save": "حفظ السعر",
+        "created": "تم إنشاء السعر.",
+        "updated": "تم تحديث السعر.",
+        "fields": {
+          "method": "الطريقة",
+          "rate": "السعر",
+          "isFree": "شحن مجاني",
+          "minOrderAmount": "أدنى قيمة للطلب",
+          "maxOrderAmount": "أقصى قيمة للطلب",
+          "minWeight": "أدنى وزن",
+          "maxWeight": "أقصى وزن"
+        },
+        "hints": {
+          "method": "تُختار مرة واحدة، إذ لا يمكن نقل السعر إلى طريقة أخرى بعد ذلك.",
+          "methodLocked": "تثبت الطريقة بمجرد إنشاء السعر.",
+          "rate": "بحد أقصى رقمان عشريان.",
+          "isFree": "يبقى السعر مخزّنًا لكن لا يُحصَّل منه شيء."
+        },
+        "bounds": {
+          "title": "متى ينطبق هذا السعر",
+          "description": "اترك الحد فارغًا إذا لم تكن هناك حدود من تلك الجهة."
+        }
+      }
+    },
+    "shipments": {
+      "title": "الشحنات",
+      "list": {
+        "title": "الشحنات",
+        "loading": "جارٍ تحميل الشحنات…",
+        "error": { "title": "تعذّر تحميل الشحنات" },
+        "empty": {
+          "title": "لا توجد شحنات بعد",
+          "description": "تُنشأ الشحنة عند إرسال الطلب."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد شحنات مطابقة لعوامل التصفية",
+          "description": "جرّب حالة مختلفة، أو امسح عوامل التصفية."
+        }
+      },
+      "columns": {
+        "order": "الطلب",
+        "status": "الحالة",
+        "carrier": "شركة الشحن",
+        "tracking": "رقم التتبّع",
+        "shippedAt": "تاريخ الإرسال",
+        "deliveredAt": "تاريخ التسليم"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في شركات الشحن وأرقام التتبّع وأرقام الطلبات."
+      },
+      "actions": {
+        "view": "فتح",
+        "backToList": "العودة إلى الشحنات"
+      },
+      "detail": {
+        "title": "الشحنة",
+        "loading": "جارٍ تحميل الشحنة…",
+        "error": { "title": "تعذّر تحميل الشحنة" },
+        "notFound": {
+          "title": "الشحنة غير موجودة",
+          "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
+        },
+        "identity": "الشحنة",
+        "tracking": "التتبّع",
+        "trackingUrl": "رابط التتبّع",
+        "openTracking": "فتح صفحة التتبّع",
+        "method": "طريقة الشحن",
+        "vendor": "البائع",
+        "timeline": "المسار الزمني",
+        "noEvents": "لم يُسجَّل شيء لهذه الشحنة بعد."
+      },
+      "statusChange": {
+        "action": "تغيير الحالة",
+        "title": "تغيير حالة الشحنة",
+        "prompt": "هل تضبط حالة هذه الشحنة على {{status}}؟",
+        "confirm": "تغيير الحالة",
+        "success": "تم تغيير حالة الشحنة."
+      },
+      "tracking": {
+        "title": "شركة الشحن والتتبّع",
+        "description": "إفراغ الحقل يحذف القيمة المخزّنة.",
+        "save": "حفظ بيانات التتبّع",
+        "saved": "تم حفظ بيانات التتبّع."
+      },
+      "events": {
+        "title": "تسجيل حدث",
+        "description": "الأحداث سجلّ لا تسلسل، فيمكن تسجيل أي حالة وبأي ترتيب.",
+        "add": "إضافة حدث",
+        "added": "تم تسجيل الحدث.",
+        "location": "الموقع",
+        "occurredAt": "وقت الحدوث",
+        "descriptionField": "ماذا حدث",
+        "errors": {
+          "statusRequired": "اختر الحالة التي يشير إليها هذا الحدث."
+        }
+      }
+    },
+    "shippingProviders": {
+      "title": "شركات الشحن",
+      "emptyValue": "—",
+      "list": {
+        "title": "شركات الشحن المرتبطة",
+        "loading": "جارٍ تحميل شركات الشحن…",
+        "error": { "title": "تعذّر تحميل شركات الشحن" },
+        "empty": {
+          "title": "لا توجد شركات شحن مرتبطة",
+          "description": "اربط شركة شحن بمعرّفها لتخزين بياناتها وإنشاء بطاقات الشحن عبرها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد شركات مطابقة لعوامل التصفية",
+          "description": "امسح عوامل التصفية لعرضها كلها."
+        },
+        "actionsFor": "إجراءات {{name}}"
+      },
+      "columns": {
+        "provider": "شركة الشحن",
+        "code": "الرمز",
+        "capabilities": "الإمكانات",
+        "credentials": "بيانات الربط",
+        "status": "الحالة"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء شركات الشحن ورموزها."
+      },
+      "capabilities": {
+        "labels": "بطاقات الشحن",
+        "tracking": "التتبّع",
+        "none": "لا شيء معلن"
+      },
+      "credentials": {
+        "stored": "مخزّنة",
+        "none": "غير مضبوطة",
+        "title": "بيانات ربط شركة الشحن",
+        "description": "لا تُعرض البيانات المخزّنة مرة أخرى، وما تحفظه هنا يستبدل المجموعة بالكامل.",
+        "key": "الاسم",
+        "value": "القيمة",
+        "add": "إضافة عنصر آخر",
+        "remove": "إزالة هذا العنصر",
+        "save": "حفظ البيانات",
+        "saved": "تم حفظ بيانات الربط.",
+        "errors": {
+          "empty": "أضف عنصرًا واحدًا على الأقل قبل الحفظ.",
+          "notConnected": "شركة الشحن هذه غير مرتبطة بمتجرك."
+        }
+      },
+      "actions": {
+        "connect": "ربط شركة شحن",
+        "credentials": "بيانات الربط",
+        "activate": "تفعيل",
+        "deactivate": "إيقاف",
+        "detach": "فكّ الربط"
+      },
+      "toggle": {
+        "activated": "تم تفعيل شركة الشحن.",
+        "deactivated": "تم إيقاف شركة الشحن."
+      },
+      "detach": {
+        "title": "فكّ ربط شركة الشحن",
+        "prompt": "هل تفكّ ربط {{name}} بمتجرك؟",
+        "promptWithCredentials": "هل تفكّ ربط {{name}}؟ ستُحذف بيانات الربط المخزّنة معها بلا إمكانية استرجاع.",
+        "success": "تم فكّ الربط.",
+        "notFound": "لم تعد شركة الشحن هذه مرتبطة."
+      },
+      "connect": {
+        "title": "ربط شركة شحن",
+        "description": "تُضبط شركات الشحن على مستوى المنصة، وقائمتها غير متاحة هنا. اطلب معرّف شركة الشحن من مدير المنصة.",
+        "providerId": "معرّف شركة الشحن",
+        "providerIdHint": "الرقم التعريفي لشركة الشحن على المنصة.",
+        "isActive": "ابدأ استخدامها فورًا",
+        "submit": "ربط",
+        "success": "تم ربط شركة الشحن.",
+        "errors": {
+          "unknownProvider": "لا توجد شركة شحن بهذا المعرّف."
+        }
+      }
+    },
+    "shippingRateQuotes": {
+      "title": "عروض الأسعار",
+      "list": {
+        "title": "عروض الأسعار",
+        "loading": "جارٍ تحميل عروض الأسعار…",
+        "error": { "title": "تعذّر تحميل عروض الأسعار" },
+        "empty": {
+          "title": "لا توجد عروض أسعار بعد",
+          "description": "سجّل السعر الذي عرضته شركة الشحن ليكون جاهزًا عند تجهيز الشحنة."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد عروض مطابقة لعوامل التصفية",
+          "description": "امسح عوامل التصفية لعرضها كلها."
+        },
+        "actionsFor": "إجراءات العرض {{amount}}"
+      },
+      "columns": {
+        "provider": "شركة الشحن",
+        "amount": "المبلغ",
+        "currency": "العملة",
+        "shipment": "الشحنة",
+        "expiry": "الصلاحية",
+        "createdAt": "تاريخ التسجيل"
+      },
+      "filters": {
+        "provider": "شركة الشحن",
+        "searchHint": "يبحث في أسماء شركات الشحن ورموزها."
+      },
+      "expiry": {
+        "expired": "منتهٍ",
+        "valid": "ساري",
+        "never": "بلا انتهاء"
+      },
+      "actions": {
+        "create": "تسجيل عرض",
+        "delete": "حذف"
+      },
+      "delete": {
+        "title": "حذف العرض",
+        "prompt": "هل تحذف العرض {{amount}}؟",
+        "success": "تم حذف العرض.",
+        "notFound": "لم يعد هذا العرض موجودًا."
+      },
+      "form": {
+        "createTitle": "تسجيل عرض سعر",
+        "description": "تُسجَّل العروض هنا يدويًا ولا تُجلب، فلوحة التحكم هذه لا تتصل بشركات الشحن.",
+        "save": "حفظ العرض",
+        "created": "تم تسجيل العرض.",
+        "fields": {
+          "provider": "شركة الشحن",
+          "currency": "العملة",
+          "amount": "المبلغ",
+          "shipment": "معرّف الشحنة",
+          "expiresAt": "ساري حتى"
+        },
+        "hints": {
+          "provider": "شركات الشحن المرتبطة بمتجرك فقط.",
+          "shipment": "اختياري، اتركه فارغًا لعرض عام.",
+          "expiresAt": "يجب أن يكون في المستقبل. اتركه فارغًا لعرض لا ينتهي."
+        }
+      }
+    },
+    "shipmentLabels": {
+      "title": "بطاقات الشحن",
+      "empty": "لا توجد بطاقات لهذه الشحنة بعد.",
+      "uploaded": "تم رفع البطاقة.",
+      "actions": {
+        "open": "فتح",
+        "delete": "حذف"
+      },
+      "delete": {
+        "title": "حذف البطاقة",
+        "prompt": "هل تحذف هذه البطاقة؟ سيُحذف الملف معها.",
+        "success": "تم حذف البطاقة."
+      },
+      "upload": {
+        "title": "إضافة بطاقة",
+        "description": "لا يمكن اختيار سوى شركات الشحن المرتبطة بمتجرك.",
+        "provider": "شركة الشحن",
+        "file": "ملف البطاقة",
+        "hint": "بصيغة PDF أو ZPL أو PNG أو JPEG، بحد أقصى ١٠ ميغابايت.",
+        "submit": "رفع البطاقة"
+      },
+      "errors": {
+        "tooLarge": "حجم الملف يتجاوز ١٠ ميغابايت.",
+        "unsupportedType": "يجب أن تكون البطاقة بصيغة PDF أو ZPL أو PNG أو JPEG.",
+        "fileRequired": "اختر ملف البطاقة المراد رفعه.",
+        "providerRequired": "اختر شركة الشحن التي تخصّها هذه البطاقة."
+      }
+    }
+  }
+}

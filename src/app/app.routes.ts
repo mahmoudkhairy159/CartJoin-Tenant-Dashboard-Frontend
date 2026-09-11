@@ -29,6 +29,16 @@ import {
   PRICE_LIST_PERMISSIONS,
   USER_GROUP_PERMISSIONS,
 } from '@features/price-lists/price-lists.permissions';
+import {
+  SHIPMENT_PERMISSIONS,
+  SHIPPING_METHOD_PERMISSIONS,
+  SHIPPING_RATE_PERMISSIONS,
+  SHIPPING_ZONE_PERMISSIONS,
+} from '@features/shipping/shipping.permissions';
+import {
+  SHIPPING_PROVIDER_PERMISSIONS,
+  SHIPPING_RATE_QUOTE_PERMISSIONS,
+} from '@features/shipping-providers/shipping-providers.permissions';
 
 /**
  * Application routes.
@@ -208,6 +218,83 @@ export const routes: Routes = [
           permission: REFUND_PERMISSIONS.show,
           title: 'refunds.title',
           breadcrumb: 'refunds.title',
+        },
+      },
+      {
+        path: 'shipping-zones',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping/shipping-zones.routes').then(
+            (module) => module.shippingZonesRoutes,
+          ),
+        data: {
+          permission: SHIPPING_ZONE_PERMISSIONS.show,
+          title: 'shippingZones.title',
+          breadcrumb: 'shippingZones.title',
+        },
+      },
+      {
+        path: 'shipping-methods',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping/shipping-methods.routes').then(
+            (module) => module.shippingMethodsRoutes,
+          ),
+        data: {
+          permission: SHIPPING_METHOD_PERMISSIONS.show,
+          title: 'shippingMethods.title',
+          breadcrumb: 'shippingMethods.title',
+        },
+      },
+      {
+        path: 'shipping-rates',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping/shipping-rates.routes').then(
+            (module) => module.shippingRatesRoutes,
+          ),
+        data: {
+          permission: SHIPPING_RATE_PERMISSIONS.show,
+          title: 'shippingRates.title',
+          breadcrumb: 'shippingRates.title',
+        },
+      },
+      {
+        path: 'shipments',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping/shipments.routes').then((module) => module.shipmentsRoutes),
+        data: {
+          permission: SHIPMENT_PERMISSIONS.show,
+          title: 'shipments.title',
+          breadcrumb: 'shipments.title',
+        },
+      },
+      {
+        // No parent permission: connecting a provider and editing its
+        // credentials carry different keys from reading the list, so a role may
+        // hold one without the others.
+        path: 'shipping-providers',
+        loadChildren: () =>
+          import('@features/shipping-providers/shipping-providers.routes').then(
+            (module) => module.shippingProvidersRoutes,
+          ),
+        data: {
+          title: 'shippingProviders.title',
+          breadcrumb: 'shippingProviders.title',
+        },
+      },
+      {
+        path: 'shipping-rate-quotes',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping-providers/shipping-rate-quotes.routes').then(
+            (module) => module.shippingRateQuotesRoutes,
+          ),
+        data: {
+          permission: SHIPPING_RATE_QUOTE_PERMISSIONS.show,
+          title: 'shippingRateQuotes.title',
+          breadcrumb: 'shippingRateQuotes.title',
         },
       },
       {
