@@ -1,0 +1,95 @@
+<app-entity-card
+  [title]="'returns.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center return-list__toolbar">
+    <app-filter-bar
+      class="return-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'returns.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  <!--
+    Context, not a control: `GET /return-policy` has no write half, so the
+    window can be stated and not changed from here.
+  -->
+  @if (returnWindowDays(); as days) {
+    <app-alert tone="info" data-testid="return-policy-window">
+      {{ 'returns.policy.window' | translate: { days } }}
+    </app-alert>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'returns.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'returns.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as returnPage) {
+    <div
+      class="return-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (returnPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="returnPage"
+          [tableLabel]="'returns.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="return_number" let-row>
+            <a class="fw-semibold" [routerLink]="detailLink(row)">
+              <bdi dir="ltr">{{ row.return_number }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="reason" let-row>
+            <bdi dir="auto">{{ row.reason ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              [attr.data-testid]="'view-return-' + row.id"
+              [routerLink]="detailLink(row)"
+            >
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'returns.actions.view' | translate }}</span>
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'returns.list.filteredEmpty.title' | translate"
+          [description]="'returns.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-arrow-go-back-line"
+          [title]="'returns.list.empty.title' | translate"
+          [description]="'returns.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

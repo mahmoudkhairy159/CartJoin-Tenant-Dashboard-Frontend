@@ -3210,5 +3210,149 @@
     "actions": {
       "view": "View"
     }
+  },
+  "returns": {
+    "title": "Returns",
+    "emptyValue": "—",
+    "statuses": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Rejected",
+      "4": "Received",
+      "5": "Restocked",
+      "6": "Refunded",
+      "7": "Exchanged"
+    },
+    "conditions": {
+      "1": "New",
+      "2": "Good",
+      "3": "Damaged",
+      "4": "Unusable"
+    },
+    "refundMethods": {
+      "1": "Original payment",
+      "2": "Store credit",
+      "3": "Exchange"
+    },
+    "policy": {
+      "window": "Customers have {{days}} days to start a return. This window is set outside the dashboard."
+    },
+    "list": {
+      "title": "Returns",
+      "loading": "Loading returns…",
+      "error": {
+        "title": "Returns could not be loaded"
+      },
+      "empty": {
+        "title": "No returns yet",
+        "description": "Returns appear here when a customer sends something back."
+      },
+      "filteredEmpty": {
+        "title": "No returns match these filters",
+        "description": "Try a different status, or clear the filters to see everything."
+      }
+    },
+    "columns": {
+      "number": "Return",
+      "order": "Order",
+      "status": "Status",
+      "reason": "Reason",
+      "refundMethod": "Refund method",
+      "requestedAt": "Requested"
+    },
+    "filters": {
+      "status": "Status",
+      "refundMethod": "Refund method",
+      "searchHint": "Searches return numbers and reasons."
+    },
+    "detail": {
+      "title": "Return",
+      "loading": "Loading return…",
+      "error": {
+        "title": "Return could not be loaded"
+      },
+      "notFound": {
+        "title": "Return not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "backToList": "Back to returns",
+      "items": "Items",
+      "noItems": "This return has no items.",
+      "shipments": "How it came back",
+      "handling": "Handling",
+      "history": "History",
+      "noHistory": "No steps recorded yet.",
+      "fields": {
+        "order": "Order",
+        "customer": "Customer",
+        "reason": "Customer's reason",
+        "refundMethod": "Refund method",
+        "requestedAt": "Requested",
+        "rejectionReason": "Why it was rejected"
+      }
+    },
+    "items": {
+      "item": "Order line",
+      "requested": "Sent back",
+      "received": "Received",
+      "condition": "Condition",
+      "vendorAdvice": "Vendor's advice"
+    },
+    "transitions": {
+      "illegal": "That step is no longer possible from the return's current status.",
+      "none": "There is nothing to do from this status with your permissions.",
+      "terminal": "This return is {{status}}. Nothing follows that status."
+    },
+    "approve": {
+      "title": "Approve return",
+      "prompt": "Approve return {{number}}? The customer will be told to send the goods back.",
+      "success": "Return approved."
+    },
+    "reject": {
+      "title": "Reject this return",
+      "reason": "Why are you rejecting it?",
+      "success": "Return rejected.",
+      "errors": {
+        "reasonRequired": "A reason is required to reject a return."
+      }
+    },
+    "inspection": {
+      "title": "Record what arrived",
+      "hint": "Set the quantity and condition for each line, and tick the ones going back on the shelf.",
+      "restockLine": "Put this line back into stock",
+      "saved": "Inspection recorded.",
+      "errors": {
+        "noItems": "This return has no lines to inspect.",
+        "invalid": "Check the highlighted lines before saving."
+      }
+    },
+    "restock": {
+      "title": "Return stock to the shelf",
+      "hint": "Only the lines ticked during inspection go back into stock.",
+      "prompt": "Put the inspected lines back into stock?",
+      "success": "Stock returned."
+    },
+    "refund": {
+      "title": "Refund the customer",
+      "hint": "The amount is worked out by the system. Choose how the customer gets it back.",
+      "method": "Refund method",
+      "success": "Refund issued.",
+      "errors": {
+        "unavailable": "That refund method is not switched on for your store. Pick another one."
+      }
+    },
+    "notes": {
+      "title": "Internal notes",
+      "save": "Save notes",
+      "saved": "Notes saved."
+    },
+    "actions": {
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject",
+      "markReceived": "Record what arrived",
+      "restock": "Return to stock",
+      "refund": "Issue refund"
+    }
   }
 }

@@ -6,6 +6,7 @@ import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.per
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
 import {
   TENANT_VENDOR_PERMISSIONS,
   VENDOR_ADDRESS_PERMISSIONS,
@@ -154,6 +155,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-shopping-cart-2-line',
         route: '/orders',
         permission: ORDER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.returns',
+        icon: 'ri-arrow-go-back-line',
+        route: '/returns',
+        permission: RETURN_PERMISSIONS.show,
       },
     ],
   },
