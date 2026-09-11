@@ -1,0 +1,206 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'attributes.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error' || status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'attributes.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="attribute-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="attribute-type">
+                {{ 'attributes.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="attribute-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="attribute-type"
+              >
+                @for (type of attributeTypes; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <app-entity-select
+              formControlName="attribute_group_id"
+              [label]="'attributes.form.fields.group' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="groupSource"
+            />
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="attribute-sort-order">
+                {{ 'attributes.form.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="attribute-sort-order"
+                class="input-control"
+                type="number"
+                min="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="attribute-sort-order"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6 d-flex align-items-center gap-3">
+            <mat-checkbox formControlName="is_filterable" data-testid="attribute-is-filterable">
+              {{ 'attributes.form.fields.isFilterable' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="is_required" data-testid="attribute-is-required">
+              {{ 'attributes.form.fields.isRequired' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <!--
+          Values ride along with the attribute: the store request accepts them
+          inline, so a whole axis is one round trip. On update the array
+          replaces the set, which is why the warning is here and not buried.
+        -->
+        <section class="attribute-form__values">
+          <div class="d-flex align-items-center justify-content-space-between flex-wrap">
+            <h6 class="mb-0">{{ 'attributes.form.values.title' | translate }}</h6>
+            <app-action-button
+              variant="secondary"
+              icon="ri-add-fill"
+              testId="add-attribute-value"
+              (clicked)="addValue()"
+            >
+              {{ 'attributes.form.values.add' | translate }}
+            </app-action-button>
+          </div>
+
+          @if (!isCreateMode() && values.length > 0) {
+            <div
+              class="alert alert-warning mt-15"
+              role="status"
+              data-testid="attribute-values-replace-notice"
+            >
+              {{ 'attributes.form.values.replaceNotice' | translate }}
+            </div>
+          }
+
+          @if (values.length === 0) {
+            <p class="muted-color mt-15" data-testid="attribute-values-empty">
+              {{ 'attributes.form.values.empty' | translate }}
+            </p>
+          } @else {
+            <ul class="attribute-form__value-rows" formArrayName="values">
+              @for (control of values.controls; track control; let index = $index) {
+                <li [formGroupName]="index" [attr.data-testid]="'attribute-value-row-' + index">
+                  <div class="row">
+                    <div class="col-lg-3" formGroupName="en">
+                      <input
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="label"
+                        [attr.aria-label]="'attributes.form.values.labelEn' | translate"
+                        [placeholder]="'attributes.form.values.labelEn' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-3" formGroupName="en">
+                      <input
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="value"
+                        [attr.aria-label]="'attributes.form.values.valueEn' | translate"
+                        [placeholder]="'attributes.form.values.valueEn' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-3" formGroupName="ar">
+                      <input
+                        class="input-control"
+                        type="text"
+                        dir="rtl"
+                        formControlName="label"
+                        [attr.aria-label]="'attributes.form.values.labelAr' | translate"
+                        [placeholder]="'attributes.form.values.labelAr' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-2" formGroupName="ar">
+                      <input
+                        class="input-control"
+                        type="text"
+                        dir="rtl"
+                        formControlName="value"
+                        [attr.aria-label]="'attributes.form.values.valueAr' | translate"
+                        [placeholder]="'attributes.form.values.valueAr' | translate"
+                      />
+                    </div>
+                    <div class="col-lg-1 d-flex align-items-center gap-2">
+                      <input
+                        class="attribute-form__colour"
+                        type="color"
+                        formControlName="color_hex"
+                        [attr.aria-label]="'attributes.form.values.colour' | translate"
+                      />
+                      <button
+                        type="button"
+                        class="attribute-form__remove"
+                        [attr.data-testid]="'remove-attribute-value-' + index"
+                        [attr.aria-label]="'attributes.form.values.remove' | translate"
+                        (click)="removeValue(index)"
+                      >
+                        <i class="ri-close-line" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-attribute"
+            [disabled]="busy()"
+          >
+            {{ 'attributes.actions.save' | translate }}
+          </app-action-button>
+          <button mat-button type="button" (click)="backToList()">
+            {{ 'attributes.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

@@ -7,7 +7,7 @@ import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
-import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { ATTRIBUTE_PERMISSIONS, PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 
 /**
  * The single source of the sidebar, the header's apps launcher, and nav search.
@@ -95,6 +95,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-shopping-bag-3-line',
         route: '/products',
         permission: PRODUCT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.attributes',
+        icon: 'ri-list-settings-line',
+        route: '/attributes',
+        permission: ATTRIBUTE_PERMISSIONS.manage,
       },
       {
         label: 'nav.categories',

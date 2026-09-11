@@ -1,0 +1,52 @@
+/* Composed from the shared list-toolbar and table rules; no new visual system. */
+.attribute-list__toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.attribute-list__body.is-refreshing {
+  opacity: 0.6;
+}
+
+.attribute-list__values-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--heraBlueColor);
+  cursor: pointer;
+}
+
+.attribute-list__values {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attribute-list__values li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--appHairlineColor);
+  border-radius: var(--appRadiusPill);
+  font-size: 13px;
+}
+
+.attribute-list__swatch {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--appHairlineColor);
+}
+
+.attribute-list__flags {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

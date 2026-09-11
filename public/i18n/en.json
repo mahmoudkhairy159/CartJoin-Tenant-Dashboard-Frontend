@@ -394,7 +394,8 @@
     "storeProfile": "Store profile",
     "workingHours": "Working hours",
     "storeOwners": "Owners",
-    "team": "Team"
+    "team": "Team",
+    "attributes": "Attributes"
   },
   "notifications": {
     "title": "Notifications",
@@ -2102,6 +2103,98 @@
         "prompt": "The image will be removed from this product.",
         "success": "Image deleted."
       }
+    }
+  },
+  "attributes": {
+    "title": "Attributes",
+    "noGroup": "Ungrouped",
+    "noValues": "No values",
+    "valueCount": "{{count}} values",
+    "types": {
+      "1": "Select",
+      "2": "Text",
+      "3": "Colour",
+      "4": "Yes / No"
+    },
+    "flags": {
+      "filterable": "Filterable",
+      "notFilterable": "Not filterable",
+      "required": "Required",
+      "optional": "Optional"
+    },
+    "columns": {
+      "name": "Attribute",
+      "type": "Type",
+      "group": "Group",
+      "values": "Values",
+      "flags": "Flags"
+    },
+    "filters": {
+      "group": "Group",
+      "filterable": "Filterable",
+      "required": "Required"
+    },
+    "actions": {
+      "create": "Add attribute",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save attribute",
+      "cancel": "Cancel"
+    },
+    "list": {
+      "loading": "Loading attributes…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Attributes could not be loaded"
+      },
+      "empty": {
+        "title": "No attributes yet",
+        "description": "Attributes describe how your products vary — colour, size, material."
+      },
+      "filteredEmpty": {
+        "title": "No attributes match",
+        "description": "Try a different search or clear the filters."
+      }
+    },
+    "form": {
+      "createTitle": "Add attribute",
+      "editTitle": "Edit attribute",
+      "loading": "Loading attribute…",
+      "created": "Attribute created.",
+      "updated": "Attribute updated.",
+      "error": {
+        "title": "Attribute could not be loaded"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Attribute name",
+        "type": "Type",
+        "group": "Group",
+        "sortOrder": "Sort order",
+        "isFilterable": "Filterable in the storefront",
+        "isRequired": "Required on every product"
+      },
+      "values": {
+        "title": "Values",
+        "add": "Add value",
+        "empty": "No values yet. Add one for each option this attribute offers.",
+        "replaceNotice": "Saving replaces the whole value list. A value you remove is removed from every variant that uses it.",
+        "labelEn": "Label (English)",
+        "valueEn": "Value (English)",
+        "labelAr": "Label (Arabic)",
+        "valueAr": "Value (Arabic)",
+        "colour": "Colour",
+        "remove": "Remove value"
+      }
+    },
+    "delete": {
+      "title": "Delete this attribute?",
+      "prompt": "{{name}} will be removed.",
+      "promptWithValues": "{{name}} and its {{count}} values will be removed. Variants defined by those values lose their meaning.",
+      "success": "Attribute deleted."
     }
   }
 }

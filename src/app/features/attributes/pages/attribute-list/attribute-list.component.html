@@ -1,0 +1,163 @@
+<app-entity-card
+  [title]="'attributes.title' | translate"
+  [count]="page()?.pagination?.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center attribute-list__toolbar">
+    <app-filter-bar
+      class="me-15"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="managePermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-attribute"
+      (clicked)="create()"
+    >
+      {{ 'attributes.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'attributes.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'attributes.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as current) {
+    <div class="attribute-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (current.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="current"
+          [tableLabel]="'attributes.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name ?? '#' + row.id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-row>
+            {{ typeLabels()[row.type] ?? row.type_label ?? row.type }}
+          </ng-template>
+
+          <ng-template appDataTableCell="group" let-row>
+            <bdi dir="auto">{{
+              row.attribute_group?.name ?? ('attributes.noGroup' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <!--
+            Values live on their attribute rather than on a screen of their own:
+            "Red" means nothing without "Colour", and the resource already
+            embeds them.
+          -->
+          <ng-template appDataTableCell="values" let-row>
+            <button
+              type="button"
+              class="attribute-list__values-toggle"
+              [attr.data-testid]="'toggle-attribute-values-' + row.id"
+              [attr.aria-expanded]="isExpanded(row)"
+              (click)="toggleValues(row)"
+            >
+              <i
+                [class]="isExpanded(row) ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'"
+                aria-hidden="true"
+              ></i>
+              {{ valueSummary(row) }}
+            </button>
+
+            @if (isExpanded(row)) {
+              <ul class="attribute-list__values" [attr.data-testid]="'attribute-values-' + row.id">
+                @for (value of row.values ?? []; track value.id) {
+                  <li>
+                    @if (value.color_hex) {
+                      <span
+                        class="attribute-list__swatch"
+                        [style.background-color]="value.color_hex"
+                        aria-hidden="true"
+                      ></span>
+                    }
+                    <bdi dir="auto">{{ value.label ?? value.value ?? '#' + value.id }}</bdi>
+                  </li>
+                }
+              </ul>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="flags" let-row>
+            <span class="attribute-list__flags">
+              @if (row.is_filterable) {
+                <span class="badge text-bg-light">{{ 'attributes.flags.filterable' | translate }}</span>
+              }
+              @if (row.is_required) {
+                <span class="badge text-bg-light">{{ 'attributes.flags.required' | translate }}</span>
+              }
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="menu"
+              [attr.data-testid]="'attribute-row-menu-' + row.id"
+              [attr.aria-label]="'attributes.list.actionsFor' | translate: { name: row.name }"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button
+                *appHasPermission="managePermission"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-attribute-' + row.id"
+                (click)="edit(row)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'attributes.actions.edit' | translate }}</span>
+              </button>
+              <button
+                *appHasPermission="managePermission"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                [attr.data-testid]="'delete-attribute-' + row.id"
+                (click)="confirmDelete(row)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'attributes.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          data-testid="attributes-filtered-empty"
+          icon="ri-search-line"
+          [title]="'attributes.list.filteredEmpty.title' | translate"
+          [description]="'attributes.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          data-testid="attributes-empty"
+          icon="ri-list-settings-line"
+          [title]="'attributes.list.empty.title' | translate"
+          [description]="'attributes.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>
