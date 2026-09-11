@@ -1,0 +1,343 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Observable, catchError, of, tap } from 'rxjs';
+
+import { SessionStore } from '@core/auth/session.store';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
+import { TenantVendor, canTransitionTo } from '@domain/models/tenant-vendor.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { TENANT_VENDOR_PERMISSIONS } from '../../tenant-vendors.permissions';
+import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
+import { commissionLabel, tenantVendorStatusVariant } from '../tenant-vendor-views';
+
+/** One offerable status move: what it is called, what it needs, what it does. */
+interface StatusAction {
+  target: TenantVendorStatus;
+  labelKey: string;
+  promptKey: string;
+  permission: PermissionKey;
+  icon: string;
+  destructive: boolean;
+}
+
+/**
+ * Every move the backend implements, in the order a store would reach for them.
+ * Which of these is offered depends on the current status and the role.
+ */
+const STATUS_ACTIONS: readonly StatusAction[] = [
+  {
+    target: TenantVendorStatus.APPROVED,
+    labelKey: 'tenantVendors.actions.approve',
+    promptKey: 'tenantVendors.transitions.approvePrompt',
+    permission: TENANT_VENDOR_PERMISSIONS.approve,
+    icon: 'ri-check-line',
+    destructive: false,
+  },
+  {
+    target: TenantVendorStatus.SUSPENDED,
+    labelKey: 'tenantVendors.actions.suspend',
+    promptKey: 'tenantVendors.transitions.suspendPrompt',
+    permission: TENANT_VENDOR_PERMISSIONS.suspend,
+    icon: 'ri-pause-circle-line',
+    destructive: true,
+  },
+  {
+    target: TenantVendorStatus.PENDING,
+    labelKey: 'tenantVendors.actions.markPending',
+    promptKey: 'tenantVendors.transitions.pendingPrompt',
+    permission: TENANT_VENDOR_PERMISSIONS.pending,
+    icon: 'ri-time-line',
+    destructive: false,
+  },
+  {
+    target: TenantVendorStatus.REJECTED,
+    labelKey: 'tenantVendors.actions.reject',
+    promptKey: 'tenantVendors.transitions.rejectPrompt',
+    permission: TENANT_VENDOR_PERMISSIONS.reject,
+    icon: 'ri-close-circle-line',
+    destructive: true,
+  },
+];
+
+/**
+ * One vendor's standing with this store.
+ *
+ * **Only legal moves are offered.** The backend's state machine allows
+ * pending → approved or rejected, approved → suspended, and suspended →
+ * approved or pending; everything else is a 422. Rendering all four buttons and
+ * letting the server refuse would teach the operator nothing, so the map in
+ * `tenant-vendor.model.ts` decides what appears.
+ *
+ * Rejection is called out as terminal, because nothing in the state machine
+ * leads back out of it and the button otherwise looks like the reversible
+ * neighbour of suspend.
+ *
+ * Each move carries optional notes, kept on the association as the reason for
+ * the most recent change.
+ */
+@Component({
+  selector: 'app-tenant-vendor-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    ActionButtonComponent,
+    AlertComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
+  templateUrl: './tenant-vendor-detail.component.html',
+  styleUrl: './tenant-vendor-detail.component.scss',
+})
+export class TenantVendorDetailComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(TenantVendorsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
+
+  readonly permissionsMap = TENANT_VENDOR_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly vendor = signal<TenantVendor | null>(null);
+  readonly vendorId = signal<number | null>(null);
+  readonly savingCommission = signal(false);
+  readonly commissionError = signal<string | null>(null);
+
+  readonly statusVariant = tenantVendorStatusVariant;
+  readonly dash = translatedComputed(() => this.i18n.instant('tenantVendors.emptyValue'));
+
+  readonly statusLabel = computed(() => {
+    const current = this.vendor();
+    return current ? this.i18n.instant(`tenantVendors.statuses.${current.status}`) : '';
+  });
+
+  readonly commission = computed(() => {
+    const current = this.vendor();
+    return current ? commissionLabel(current, this.dash()) : this.dash();
+  });
+
+  readonly isRejected = computed(() => this.vendor()?.status === TenantVendorStatus.REJECTED);
+
+  /** Legal from here, and granted to this role. Both, or the button is absent. */
+  readonly availableActions = computed<readonly StatusAction[]>(() => {
+    const current = this.vendor();
+    if (!current) {
+      return [];
+    }
+    const role = this.session.tenantAdmin()?.role;
+    return STATUS_ACTIONS.filter(
+      (action) =>
+        canTransitionTo(current.status, action.target) &&
+        this.permissions.has(role, action.permission),
+    );
+  });
+
+  readonly approvedAt = computed(() =>
+    formatBackendUtcDateTime(this.vendor()?.approved_at ?? null, this.locale, 'long', this.dash()),
+  );
+
+  readonly firstApprovedAt = computed(() =>
+    formatBackendUtcDateTime(
+      this.vendor()?.first_approved_at ?? null,
+      this.locale,
+      'long',
+      this.dash(),
+    ),
+  );
+
+  /** `decimal:0,2` server-side, so the pattern matches exactly that. */
+  readonly commissionForm = this.fb.group({
+    commission_percentage: [
+      '',
+      [Validators.required, Validators.pattern(/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/)],
+    ],
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = numericRouteId(params.get('id'));
+      this.vendorId.set(id);
+      if (id === null) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(id);
+    });
+  }
+
+  reload(): void {
+    const id = this.vendorId();
+    if (id !== null) {
+      this.load(id);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/tenant-vendors']);
+  }
+
+  /**
+   * Runs one status move.
+   *
+   * An illegal edge is a **422** with the reason, not a 404 — a concurrent
+   * writer can make a move illegal between the page loading and the button
+   * being pressed — so the server's message is surfaced and the page reloaded
+   * to show what the state actually is now.
+   */
+  runAction(action: StatusAction): void {
+    const id = this.vendorId();
+    if (id === null) {
+      return;
+    }
+
+    this.confirm.run(
+      {
+        title: action.labelKey,
+        body: action.promptKey,
+        bodyParams: { name: this.vendor()?.vendor?.name ?? `#${this.vendor()?.vendor_id}` },
+        confirmLabel: action.labelKey,
+        destructive: action.destructive,
+      },
+      () => this.requestFor(action.target, id),
+      {
+        success: 'tenantVendors.transitions.success',
+        onSuccess: () => this.load(id),
+        onError: (error) => {
+          if (error.statusCode === 422) {
+            this.toast.error(error.message || 'tenantVendors.transitions.illegal');
+            this.load(id);
+            return true;
+          }
+          return false;
+        },
+      },
+    );
+  }
+
+  saveCommission(): void {
+    const id = this.vendorId();
+    if (id === null || this.savingCommission()) {
+      return;
+    }
+
+    this.commissionForm.markAllAsTouched();
+    if (this.commissionForm.invalid) {
+      this.commissionError.set('tenantVendors.commission.errors.invalid');
+      return;
+    }
+
+    this.commissionError.set(null);
+    this.savingCommission.set(true);
+
+    this.api
+      .updateVendorCommission(
+        id,
+        { commission_percentage: this.commissionForm.getRawValue().commission_percentage },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.savingCommission.set(false);
+          this.commissionForm.markAsPristine();
+          this.toast.success('tenantVendors.commission.saved');
+          // The route answers with a message, so the new value has to be read
+          // back rather than assumed.
+          this.load(id);
+        },
+        error: (error: ApiError) => {
+          this.savingCommission.set(false);
+          this.commissionError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  private requestFor(target: TenantVendorStatus, id: number): Observable<void | undefined> {
+    switch (target) {
+      case TenantVendorStatus.APPROVED:
+        return this.api.approveVendor(id);
+      case TenantVendorStatus.SUSPENDED:
+        return this.api.suspendVendor(id);
+      case TenantVendorStatus.PENDING:
+        return this.api.markVendorPending(id);
+      case TenantVendorStatus.REJECTED:
+        return this.api.rejectVendor(id);
+      default:
+        return of(undefined);
+    }
+  }
+
+  private load(id: number): void {
+    this.status.set('loading');
+
+    this.api
+      .showVendor(id)
+      .pipe(
+        tap((vendor) => {
+          if (!vendor) {
+            this.status.set('not-found');
+            return;
+          }
+          this.vendor.set(vendor);
+          this.commissionForm.patchValue({
+            commission_percentage: String(vendor.commission_percentage ?? ''),
+          });
+          this.commissionForm.markAsPristine();
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return of(undefined);
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+          return of(undefined);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+}

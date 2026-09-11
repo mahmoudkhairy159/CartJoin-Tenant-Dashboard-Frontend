@@ -127,7 +127,9 @@
             @for (member of members(); track member.id) {
               <tr [attr.data-testid]="'user-group-member-' + member.id">
                 <td>
-                  <bdi dir="auto">{{ member.name }}</bdi>
+                  <app-entity-link type="user" [id]="member.id">
+                    <bdi dir="auto">{{ member.name }}</bdi>
+                  </app-entity-link>
                 </td>
                 <td>
                   <bdi dir="ltr">{{ member.email }}</bdi>

@@ -1,0 +1,216 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'users.detail.loading' | translate"
+  [notFoundTitle]="'users.detail.notFound.title' | translate"
+  [notFoundDescription]="'users.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'users.actions.backToList' | translate"
+  [errorTitle]="'users.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (user(); as currentUser) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentUser.name"
+      [subtitle]="headerSubtitle()"
+      [imageUrl]="currentUser.image_url"
+      [initials]="initials()"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="currentUser.is_active" [labelMap]="activeLabels()" />
+        <app-status-chip
+          [value]="currentUser.blocked"
+          [labelMap]="blockedLabels()"
+          [variant]="currentUser.blocked === 1 ? 'danger' : 'success'"
+        />
+        <app-status-chip
+          [value]="currentUser.verified_at ? 1 : 0"
+          [labelMap]="verifiedLabels()"
+          [variant]="currentUser.verified_at ? 'success' : 'neutral'"
+        />
+        @if (currentUser.deleted_by_user_at) {
+          <app-status-chip value="self-deleted" [labelMap]="selfDeletedLabels()" variant="danger" />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-user-' + currentUser.id"
+          [routerLink]="['/users', currentUser.id, 'edit']"
+        >
+          {{ 'users.actions.edit' | translate }}
+        </app-action-button>
+        <!--
+          No restore button: `restore-account` is a platform-admin route and
+          does not exist on this guard. A customer who deleted their own account
+          still shows the date below, so the state is visible even though the
+          store cannot reverse it.
+        -->
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [testId]="'toggle-user-active-' + currentUser.id"
+          (clicked)="confirmToggleActive(currentUser)"
+        >
+          {{ 'users.actions.toggleActive' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="destroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-user-' + currentUser.id"
+          (clicked)="confirmDelete(currentUser)"
+        >
+          {{ 'users.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (user(); as currentUser) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="row">
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'users.detail.account' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'users.detail.fields.name' | translate }}</dt>
+                    <dd>{{ currentUser.name }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.username' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ value(currentUser.username) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.email' | translate }}</dt>
+                    <dd>
+                      @if (currentUser.email) {
+                        <bdi dir="ltr">{{ currentUser.email }}</bdi>
+                      } @else {
+                        {{ 'users.detail.emptyValue' | translate }}
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.phone' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ currentUser.phone }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.preferableLanguage' | translate }}</dt>
+                    <dd>{{ languageLabel(currentUser.preferable_language) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.registeredFrom' | translate }}</dt>
+                    <dd>
+                      <bdi dir="auto">{{ value(currentUser.registered_from) }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'users.detail.signIn' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'users.detail.fields.lastLoginAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentUser.last_login_at
+                          ? (currentUser.last_login_at | localDateTime)
+                          : ('users.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.lastFailedLoginAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentUser.last_failed_login_at
+                          ? (currentUser.last_failed_login_at | localDateTime)
+                          : ('users.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.loginAttempts' | translate }}</dt>
+                    <dd>{{ currentUser.login_attempts }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentUser.verified_at
+                          ? (currentUser.verified_at | localDateTime)
+                          : ('users.status.unverified' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.deletedByUser' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentUser.deleted_by_user_at
+                          ? (currentUser.deleted_by_user_at | localDateTime)
+                          : ('users.detail.emptyValue' | translate)
+                      }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'users.detail.timeline' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'users.detail.fields.createdAt' | translate }}</dt>
+                    <dd>{{ currentUser.created_at | localDateTime }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.updatedAt' | translate }}</dt>
+                    <dd>{{ currentUser.updated_at | localDateTime }}</dd>
+                  </div>
+                  <!-- The resource defines these actor blocks but the admin
+                 controller never eager-loads them, so they stay absent on the
+                 wire — rendered only when the backend starts sending them. -->
+                  @if (currentUser.created_by; as actor) {
+                    <div>
+                      <dt>{{ 'users.detail.fields.createdBy' | translate }}</dt>
+                      <dd>
+                        <bdi dir="auto">{{ actor.name }}</bdi>
+                        <span class="gray-color"> · #{{ actor.id }}</span>
+                      </dd>
+                    </div>
+                  }
+                  @if (currentUser.updated_by; as actor) {
+                    <div>
+                      <dt>{{ 'users.detail.fields.updatedBy' | translate }}</dt>
+                      <dd>
+                        <bdi dir="auto">{{ actor.name }}</bdi>
+                        <span class="gray-color"> · #{{ actor.id }}</span>
+                      </dd>
+                    </div>
+                  }
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

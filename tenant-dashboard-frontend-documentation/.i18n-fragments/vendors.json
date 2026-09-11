@@ -1,0 +1,304 @@
+{
+  "en": {
+    "nav": {
+      "marketplace": "Marketplace",
+      "vendors": "Vendors",
+      "vendorAddresses": "Vendor addresses",
+      "vendorPayoutAccounts": "Payout accounts"
+    },
+    "tenantVendors": {
+      "title": "Vendors",
+      "emptyValue": "—",
+      "statuses": {
+        "1": "Pending",
+        "2": "Approved",
+        "3": "Suspended",
+        "4": "Rejected"
+      },
+      "list": {
+        "title": "Vendors",
+        "loading": "Loading vendors…",
+        "error": { "title": "Vendors could not be loaded" },
+        "empty": {
+          "title": "No vendors yet",
+          "description": "A vendor applies to sell through your store. When one does, the application appears here waiting for your decision."
+        },
+        "filteredEmpty": {
+          "title": "No vendors match these filters",
+          "description": "Try a different status, or clear the filters to see everyone."
+        }
+      },
+      "columns": {
+        "vendor": "Vendor",
+        "contact": "Contact",
+        "status": "Status",
+        "commission": "Commission",
+        "tradingSince": "Trading since"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches vendor names."
+      },
+      "detail": {
+        "title": "Vendor",
+        "loading": "Loading vendor…",
+        "error": { "title": "Vendor could not be loaded" },
+        "notFound": {
+          "title": "Vendor not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "backToList": "Back to vendors",
+        "decision": "Status and commission",
+        "notes": "Notes on the last change",
+        "fields": {
+          "email": "Email",
+          "phone": "Phone",
+          "website": "Website",
+          "tradingSince": "First approved",
+          "statusChangedAt": "Status last changed"
+        }
+      },
+      "transitions": {
+        "approvePrompt": "Approve {{name}} to sell through your store?",
+        "suspendPrompt": "Suspend {{name}}? They stop selling until you approve them again.",
+        "pendingPrompt": "Move {{name}} back to pending for another review?",
+        "rejectPrompt": "Reject {{name}}? This cannot be undone — there is no way back from rejected.",
+        "success": "Vendor status updated.",
+        "illegal": "That change is no longer possible from the vendor's current status.",
+        "none": "There is nothing to change from this status with your permissions.",
+        "rejectedTerminal": "This vendor was rejected. Nothing leads back out of rejected, so their status cannot be changed."
+      },
+      "commission": {
+        "title": "Commission",
+        "field": "Commission percentage",
+        "hint": "Between 0 and 100, with up to two decimal places.",
+        "save": "Save commission",
+        "saved": "Commission updated.",
+        "errors": { "invalid": "Enter a percentage between 0 and 100, with at most two decimals." }
+      },
+      "actions": {
+        "view": "View",
+        "approve": "Approve",
+        "suspend": "Suspend",
+        "markPending": "Move to pending",
+        "reject": "Reject"
+      }
+    },
+    "vendorAddresses": {
+      "title": "Vendor addresses",
+      "types": {
+        "1": "Legal",
+        "2": "Warehouse",
+        "3": "Office",
+        "4": "Returns"
+      },
+      "list": {
+        "title": "Vendor addresses",
+        "loading": "Loading addresses…",
+        "error": { "title": "Addresses could not be loaded" },
+        "empty": {
+          "title": "No vendor addresses",
+          "description": "Vendors add their own addresses. Any they register appear here."
+        },
+        "filteredEmpty": {
+          "title": "No addresses match these filters",
+          "description": "Try a different vendor or type, or clear the filters."
+        }
+      },
+      "columns": {
+        "vendor": "Vendor",
+        "type": "Type",
+        "address": "Address",
+        "postalCode": "Postal code",
+        "phone": "Phone"
+      },
+      "filters": {
+        "vendor": "Vendor",
+        "type": "Type",
+        "searchHint": "Searches address lines and vendor names."
+      }
+    },
+    "vendorPayoutAccounts": {
+      "title": "Payout accounts",
+      "maskedNotice": "Account references are masked before they leave the server. The full value is never available here.",
+      "verified": { "yes": "Verified", "no": "Not verified" },
+      "list": {
+        "title": "Payout accounts",
+        "loading": "Loading payout accounts…",
+        "error": { "title": "Payout accounts could not be loaded" },
+        "empty": {
+          "title": "No payout accounts",
+          "description": "Vendors register their own payout details. Any they add appear here."
+        },
+        "filteredEmpty": {
+          "title": "No payout accounts match these filters",
+          "description": "Try a different vendor or provider, or clear the filters."
+        }
+      },
+      "columns": {
+        "vendor": "Vendor",
+        "provider": "Provider",
+        "reference": "Reference",
+        "verified": "Verified",
+        "addedAt": "Added"
+      },
+      "filters": {
+        "vendor": "Vendor",
+        "provider": "Provider",
+        "verified": "Verification",
+        "searchHint": "Searches providers and vendor names."
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "marketplace": "السوق",
+      "vendors": "البائعون",
+      "vendorAddresses": "عناوين البائعين",
+      "vendorPayoutAccounts": "حسابات التحويل"
+    },
+    "tenantVendors": {
+      "title": "البائعون",
+      "emptyValue": "—",
+      "statuses": {
+        "1": "قيد المراجعة",
+        "2": "معتمَد",
+        "3": "موقوف",
+        "4": "مرفوض"
+      },
+      "list": {
+        "title": "البائعون",
+        "loading": "جارٍ تحميل البائعين…",
+        "error": { "title": "تعذّر تحميل البائعين" },
+        "empty": {
+          "title": "لا يوجد بائعون بعد",
+          "description": "يتقدّم البائع بطلب للبيع عبر متجرك، ويظهر الطلب هنا بانتظار قرارك."
+        },
+        "filteredEmpty": {
+          "title": "لا يوجد بائعون مطابقون لعوامل التصفية",
+          "description": "جرّب حالة مختلفة، أو امسح عوامل التصفية لعرض الجميع."
+        }
+      },
+      "columns": {
+        "vendor": "البائع",
+        "contact": "وسيلة التواصل",
+        "status": "الحالة",
+        "commission": "العمولة",
+        "tradingSince": "يبيع منذ"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء البائعين."
+      },
+      "detail": {
+        "title": "البائع",
+        "loading": "جارٍ تحميل بيانات البائع…",
+        "error": { "title": "تعذّر تحميل بيانات البائع" },
+        "notFound": {
+          "title": "البائع غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "backToList": "العودة إلى البائعين",
+        "decision": "الحالة والعمولة",
+        "notes": "ملاحظات آخر تغيير",
+        "fields": {
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "website": "الموقع الإلكتروني",
+          "tradingSince": "أول اعتماد",
+          "statusChangedAt": "آخر تغيير للحالة"
+        }
+      },
+      "transitions": {
+        "approvePrompt": "هل تعتمد {{name}} للبيع عبر متجرك؟",
+        "suspendPrompt": "هل توقف {{name}}؟ سيتوقف عن البيع حتى تعتمده من جديد.",
+        "pendingPrompt": "هل تعيد {{name}} إلى قيد المراجعة لمراجعة أخرى؟",
+        "rejectPrompt": "هل ترفض {{name}}؟ لا يمكن التراجع عن ذلك — لا سبيل للعودة من حالة الرفض.",
+        "success": "تم تحديث حالة البائع.",
+        "illegal": "لم يعد هذا التغيير ممكنًا من حالة البائع الحالية.",
+        "none": "لا يوجد تغيير متاح من هذه الحالة بصلاحياتك.",
+        "rejectedTerminal": "رُفض هذا البائع، ولا سبيل للعودة من حالة الرفض، لذا لا يمكن تغيير حالته."
+      },
+      "commission": {
+        "title": "العمولة",
+        "field": "نسبة العمولة",
+        "hint": "بين 0 و100، بحد أقصى خانتان عشريتان.",
+        "save": "حفظ العمولة",
+        "saved": "تم تحديث العمولة.",
+        "errors": { "invalid": "أدخل نسبة بين 0 و100، بحد أقصى خانتان عشريتان." }
+      },
+      "actions": {
+        "view": "عرض",
+        "approve": "اعتماد",
+        "suspend": "إيقاف",
+        "markPending": "إعادة إلى المراجعة",
+        "reject": "رفض"
+      }
+    },
+    "vendorAddresses": {
+      "title": "عناوين البائعين",
+      "types": {
+        "1": "قانوني",
+        "2": "مستودع",
+        "3": "مكتب",
+        "4": "المرتجعات"
+      },
+      "list": {
+        "title": "عناوين البائعين",
+        "loading": "جارٍ تحميل العناوين…",
+        "error": { "title": "تعذّر تحميل العناوين" },
+        "empty": {
+          "title": "لا توجد عناوين للبائعين",
+          "description": "يضيف البائعون عناوينهم بأنفسهم، وتظهر هنا أي عناوين يسجّلونها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد عناوين مطابقة لعوامل التصفية",
+          "description": "جرّب بائعًا أو نوعًا مختلفًا، أو امسح عوامل التصفية."
+        }
+      },
+      "columns": {
+        "vendor": "البائع",
+        "type": "النوع",
+        "address": "العنوان",
+        "postalCode": "الرمز البريدي",
+        "phone": "الهاتف"
+      },
+      "filters": {
+        "vendor": "البائع",
+        "type": "النوع",
+        "searchHint": "يبحث في سطور العناوين وأسماء البائعين."
+      }
+    },
+    "vendorPayoutAccounts": {
+      "title": "حسابات التحويل",
+      "maskedNotice": "تُخفى بيانات الحسابات قبل مغادرتها الخادم، والقيمة الكاملة غير متاحة هنا إطلاقًا.",
+      "verified": { "yes": "موثّق", "no": "غير موثّق" },
+      "list": {
+        "title": "حسابات التحويل",
+        "loading": "جارٍ تحميل حسابات التحويل…",
+        "error": { "title": "تعذّر تحميل حسابات التحويل" },
+        "empty": {
+          "title": "لا توجد حسابات تحويل",
+          "description": "يسجّل البائعون بيانات التحويل الخاصة بهم، وتظهر هنا أي حسابات يضيفونها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد حسابات مطابقة لعوامل التصفية",
+          "description": "جرّب بائعًا أو مزوّدًا مختلفًا، أو امسح عوامل التصفية."
+        }
+      },
+      "columns": {
+        "vendor": "البائع",
+        "provider": "المزوّد",
+        "reference": "المرجع",
+        "verified": "التوثيق",
+        "addedAt": "تاريخ الإضافة"
+      },
+      "filters": {
+        "vendor": "البائع",
+        "provider": "المزوّد",
+        "verified": "التوثيق",
+        "searchHint": "يبحث في المزوّدين وأسماء البائعين."
+      }
+    }
+  }
+}

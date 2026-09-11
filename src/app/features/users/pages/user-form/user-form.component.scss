@@ -1,0 +1,51 @@
+.user-form__form {
+  display: grid;
+  gap: 25px;
+}
+
+.user-form__field-hint {
+  margin: 6px 0 0;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.user-form__section {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 10px;
+
+  legend {
+    padding-inline: 8px;
+    color: var(--blackColor);
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.user-form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 12px;
+  background: var(--whiteColor);
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+:host-context(body.dark-theme) {
+  .user-form__section {
+    border-color: var(--appBorderColor);
+
+    legend {
+      color: var(--whiteColor);
+    }
+  }
+
+  .user-form__actions {
+    background: var(--appElevatedSurfaceColor);
+    border-block-start-color: var(--appControlBorderColor);
+  }
+}

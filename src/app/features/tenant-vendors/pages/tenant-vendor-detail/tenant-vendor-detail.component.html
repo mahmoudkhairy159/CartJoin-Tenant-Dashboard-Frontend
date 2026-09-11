@@ -1,0 +1,182 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'tenantVendors.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'tenantVendors.detail.notFound.title' | translate"
+        [message]="'tenantVendors.detail.notFound.description' | translate"
+        [retryLabel]="'tenantVendors.detail.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'tenantVendors.detail.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (vendor(); as record) {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
+      <h5 class="mb-0 vendor-detail__title">
+        @if (record.vendor?.logo_url; as logo) {
+          <img [src]="logo" alt="" class="vendor-detail__logo" />
+        }
+        <bdi dir="auto">{{ record.vendor?.name ?? '#' + record.vendor_id }}</bdi>
+      </h5>
+      <app-status-chip [value]="statusLabel()" [variant]="statusVariant(record.status)" />
+    </mat-card-header>
+
+    <mat-card-content>
+      <dl class="vendor-detail__summary">
+        <div>
+          <dt>{{ 'tenantVendors.detail.fields.email' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.vendor?.email ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'tenantVendors.detail.fields.phone' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.vendor?.phone ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'tenantVendors.detail.fields.website' | translate }}</dt>
+          <dd>
+            @if (record.vendor?.website; as website) {
+              <a [href]="website" target="_blank" rel="noopener noreferrer" dir="ltr">
+                {{ website }}
+              </a>
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'tenantVendors.columns.commission' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ commission() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'tenantVendors.detail.fields.tradingSince' | translate }}</dt>
+          <dd>{{ firstApprovedAt() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'tenantVendors.detail.fields.statusChangedAt' | translate }}</dt>
+          <dd>{{ approvedAt() }}</dd>
+        </div>
+      </dl>
+
+      @if (record.notes) {
+        <section class="vendor-detail__notes">
+          <h6>{{ 'tenantVendors.detail.notes' | translate }}</h6>
+          <p class="mb-0">
+            <bdi dir="auto">{{ record.notes }}</bdi>
+          </p>
+        </section>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'tenantVendors.detail.decision' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <!--
+        Only moves the state machine allows and the role holds are rendered, so
+        an empty row here means "nothing this operator can do from this status",
+        not "something failed".
+      -->
+      @if (isRejected()) {
+        <app-alert tone="warning" data-testid="tenant-vendor-rejected-notice">
+          {{ 'tenantVendors.transitions.rejectedTerminal' | translate }}
+        </app-alert>
+      } @else if (availableActions().length === 0) {
+        <p class="muted-color mb-0" data-testid="tenant-vendor-no-actions">
+          {{ 'tenantVendors.transitions.none' | translate }}
+        </p>
+      } @else {
+        <div class="d-flex flex-wrap gap-2">
+          @for (action of availableActions(); track action.target) {
+            <app-action-button
+              [variant]="action.destructive ? 'danger' : 'primary'"
+              [icon]="action.icon"
+              [testId]="'tenant-vendor-action-' + action.target"
+              (clicked)="runAction(action)"
+            >
+              {{ action.labelKey | translate }}
+            </app-action-button>
+          }
+        </div>
+      }
+
+      <section
+        *appHasPermission="permissionsMap.updateCommission"
+        class="vendor-detail__commission"
+      >
+        <h6>{{ 'tenantVendors.commission.title' | translate }}</h6>
+
+        @if (commissionError(); as message) {
+          <app-alert tone="danger" data-testid="tenant-vendor-commission-error">
+            {{ message | translate }}
+          </app-alert>
+        }
+
+        <form [formGroup]="commissionForm" (ngSubmit)="saveCommission()">
+          <div class="row align-items-end">
+            <div class="col-lg-4">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="vendor-commission">
+                  {{ 'tenantVendors.commission.field' | translate }}
+                </label>
+                <input
+                  id="vendor-commission"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="commission_percentage"
+                  data-testid="tenant-vendor-commission"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'tenantVendors.commission.hint' | translate }}
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-save-line"
+                testId="save-tenant-vendor-commission"
+                [disabled]="savingCommission()"
+              >
+                {{ 'tenantVendors.commission.save' | translate }}
+              </app-action-button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <div class="mt-25">
+        <button mat-button type="button" (click)="backToList()">
+          {{ 'tenantVendors.detail.backToList' | translate }}
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

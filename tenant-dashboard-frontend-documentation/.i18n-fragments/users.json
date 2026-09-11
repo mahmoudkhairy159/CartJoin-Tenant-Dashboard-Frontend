@@ -1,0 +1,308 @@
+{
+  "en": {
+    "users": {
+      "title": "Users",
+      "actions": {
+        "backToList": "Back to users",
+        "cancel": "Cancel",
+        "create": "Create user",
+        "delete": "Delete",
+        "edit": "Edit",
+        "save": "Save user",
+        "toggleActive": "Toggle active state",
+        "update": "Update user",
+        "view": "View"
+      },
+      "delete": {
+        "title": "Delete user?",
+        "prompt": "Delete {{name}}? This cannot be undone.",
+        "success": "User deleted."
+      },
+      "lifecycle": {
+        "toggleTitle": "Toggle active state?",
+        "togglePrompt": "Flip the active state of {{name}}'s account? The current state is reversed.",
+        "toggleSuccess": "Active state updated."
+      },
+      "filters": {
+        "blocked": "Blocked state",
+        "verified": "Verification state",
+        "active": "Active state"
+      },
+      "import": {
+        "title": "Import users",
+        "overrideLabel": "Update existing users"
+      },
+      "list": {
+        "title": "Users",
+        "actions": "User actions",
+        "actionsFor": "Actions for {{name}}",
+        "columns": {
+          "id": "ID",
+          "identity": "User",
+          "email": "Email",
+          "phone": "Phone",
+          "active": "Active",
+          "blocked": "Blocked",
+          "createdAt": "Created",
+          "verified": "Verified"
+        },
+        "loading": "Loading users…",
+        "sort": {
+          "field": "Sort by",
+          "direction": "Direction",
+          "none": "Default order",
+          "id": "ID",
+          "createdAt": "Creation date",
+          "updatedAt": "Last update",
+          "asc": "Oldest first",
+          "desc": "Newest first"
+        },
+        "empty": {
+          "title": "No users yet",
+          "description": "Create the first shopper account to get started."
+        },
+        "filteredEmpty": {
+          "title": "No matching users",
+          "description": "No user matches the current filters.",
+          "action": "Clear filters"
+        },
+        "error": {
+          "title": "Unable to load users"
+        },
+        "unverified": "Not verified"
+      },
+      "detail": {
+        "title": "User details",
+        "loading": "Loading user…",
+        "emptyValue": "Not recorded",
+        "account": "Account",
+        "signIn": "Sign-in activity",
+        "timeline": "Timeline",
+        "error": {
+          "title": "Unable to load user"
+        },
+        "notFound": {
+          "title": "User not found",
+          "description": "This user no longer exists or the address is incorrect."
+        },
+        "fields": {
+          "name": "Name",
+          "username": "Username",
+          "email": "Email",
+          "phone": "Phone",
+          "preferableLanguage": "Preferred language",
+          "registeredFrom": "Registered from",
+          "lastLoginAt": "Last sign-in",
+          "lastFailedLoginAt": "Last failed sign-in",
+          "loginAttempts": "Failed sign-in attempts",
+          "verifiedAt": "Verified at",
+          "deletedByUser": "Self-deleted at",
+          "createdAt": "Created",
+          "updatedAt": "Updated",
+          "createdBy": "Created by",
+          "updatedBy": "Updated by"
+        }
+      },
+      "form": {
+        "createTitle": "Create user",
+        "editTitle": "Edit user",
+        "loading": "Loading user form…",
+        "submitting": "Saving…",
+        "created": "User created.",
+        "updated": "User updated.",
+        "sections": {
+          "identity": "Identity",
+          "account": "Account & security"
+        },
+        "usernameManaged": "Usernames are managed by the platform and cannot be changed here.",
+        "passwordOptional": "Leave blank to keep the current password.",
+        "avatarHint": "PNG, JPG or GIF up to 10 MB.",
+        "avatarInvalidType": "The image must be a JPG, PNG or GIF file.",
+        "avatarTooLarge": "The image exceeds 10 MB.",
+        "errors": {
+          "nameMinLengthCreate": "Use at least 6 characters.",
+          "nameMinLengthUpdate": "Use at least 3 characters."
+        },
+        "error": {
+          "title": "Unable to load user form"
+        },
+        "fields": {
+          "name": "Name",
+          "email": "Email",
+          "phone": "Phone",
+          "username": "Username",
+          "password": "Password",
+          "newPassword": "New password",
+          "passwordConfirmation": "Confirm password",
+          "active": "Active",
+          "blocked": "Blocked"
+        }
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "blocked": "Blocked",
+        "notBlocked": "Not blocked",
+        "verified": "Verified",
+        "unverified": "Unverified",
+        "selfDeleted": "Self-deleted"
+      }
+    },
+    "nav": {
+      "customers": "Customers"
+    }
+  },
+  "ar": {
+    "users": {
+      "title": "المستخدمون",
+      "actions": {
+        "backToList": "العودة إلى المستخدمين",
+        "cancel": "إلغاء",
+        "create": "إنشاء مستخدم",
+        "delete": "حذف",
+        "edit": "تعديل",
+        "save": "حفظ المستخدم",
+        "toggleActive": "تبديل حالة التنشيط",
+        "update": "تحديث المستخدم",
+        "view": "عرض"
+      },
+      "delete": {
+        "title": "حذف المستخدم؟",
+        "prompt": "حذف {{name}}؟ لا يمكن التراجع عن هذا الإجراء.",
+        "success": "تم حذف المستخدم."
+      },
+      "lifecycle": {
+        "toggleTitle": "تبديل حالة التنشيط؟",
+        "togglePrompt": "عكس حالة تنشيط حساب {{name}}؟ سيتم عكس الحالة الحالية.",
+        "toggleSuccess": "تم تحديث حالة التنشيط."
+      },
+      "filters": {
+        "blocked": "حالة الحظر",
+        "verified": "حالة التوثيق",
+        "active": "حالة التفعيل"
+      },
+      "import": {
+        "title": "استيراد المستخدمين",
+        "overrideLabel": "تحديث المستخدمين الموجودين"
+      },
+      "list": {
+        "title": "المستخدمون",
+        "actions": "إجراءات المستخدم",
+        "actionsFor": "إجراءات {{name}}",
+        "columns": {
+          "id": "المعرّف",
+          "identity": "المستخدم",
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "active": "نشط",
+          "blocked": "محظور",
+          "createdAt": "تاريخ الإنشاء",
+          "verified": "موثّق"
+        },
+        "loading": "جارٍ تحميل المستخدمين…",
+        "sort": {
+          "field": "الترتيب حسب",
+          "direction": "الاتجاه",
+          "none": "الترتيب الافتراضي",
+          "id": "المعرّف",
+          "createdAt": "تاريخ الإنشاء",
+          "updatedAt": "آخر تحديث",
+          "asc": "الأقدم أولاً",
+          "desc": "الأحدث أولاً"
+        },
+        "empty": {
+          "title": "لا يوجد مستخدمون بعد",
+          "description": "أنشئ أول حساب مستخدم للبدء."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد نتائج مطابقة",
+          "description": "لا يوجد مستخدم مطابق لعوامل التصفية الحالية.",
+          "action": "مسح عوامل التصفية"
+        },
+        "error": {
+          "title": "تعذّر تحميل المستخدمين"
+        },
+        "unverified": "غير موثّق"
+      },
+      "detail": {
+        "title": "تفاصيل المستخدم",
+        "loading": "جارٍ تحميل المستخدم…",
+        "emptyValue": "غير مسجّل",
+        "account": "الحساب",
+        "signIn": "نشاط تسجيل الدخول",
+        "timeline": "الجدول الزمني",
+        "error": {
+          "title": "تعذّر تحميل المستخدم"
+        },
+        "notFound": {
+          "title": "المستخدم غير موجود",
+          "description": "هذا المستخدم لم يعد موجوداً أو أن العنوان غير صحيح."
+        },
+        "fields": {
+          "name": "الاسم",
+          "username": "اسم المستخدم",
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "preferableLanguage": "اللغة المفضلة",
+          "registeredFrom": "مصدر التسجيل",
+          "lastLoginAt": "آخر تسجيل دخول",
+          "lastFailedLoginAt": "آخر تسجيل دخول فاشل",
+          "loginAttempts": "محاولات الدخول الفاشلة",
+          "verifiedAt": "تاريخ التوثيق",
+          "deletedByUser": "تاريخ الحذف الذاتي",
+          "createdAt": "تاريخ الإنشاء",
+          "updatedAt": "آخر تحديث",
+          "createdBy": "أنشئ بواسطة",
+          "updatedBy": "حُدّث بواسطة"
+        }
+      },
+      "form": {
+        "createTitle": "إنشاء مستخدم",
+        "editTitle": "تعديل المستخدم",
+        "loading": "جارٍ تحميل نموذج المستخدم…",
+        "submitting": "جارٍ الحفظ…",
+        "created": "تم إنشاء المستخدم.",
+        "updated": "تم تحديث المستخدم.",
+        "sections": {
+          "identity": "الهوية",
+          "account": "الحساب والأمان"
+        },
+        "usernameManaged": "أسماء المستخدمين تُدار من المنصة ولا يمكن تغييرها هنا.",
+        "passwordOptional": "اتركه فارغاً للإبقاء على كلمة المرور الحالية.",
+        "avatarHint": "PNG أو JPG أو GIF حتى 10 ميجابايت.",
+        "avatarInvalidType": "يجب أن تكون الصورة بصيغة JPG أو PNG أو GIF.",
+        "avatarTooLarge": "حجم الصورة يتجاوز 10 ميجابايت.",
+        "errors": {
+          "nameMinLengthCreate": "أدخل 6 أحرف على الأقل.",
+          "nameMinLengthUpdate": "أدخل 3 أحرف على الأقل."
+        },
+        "error": {
+          "title": "تعذّر تحميل نموذج المستخدم"
+        },
+        "fields": {
+          "name": "الاسم",
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "username": "اسم المستخدم",
+          "password": "كلمة المرور",
+          "newPassword": "كلمة مرور جديدة",
+          "passwordConfirmation": "تأكيد كلمة المرور",
+          "active": "نشط",
+          "blocked": "محظور"
+        }
+      },
+      "status": {
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "blocked": "محظور",
+        "notBlocked": "غير محظور",
+        "verified": "موثّق",
+        "unverified": "غير موثّق",
+        "selfDeleted": "حذف ذاتي"
+      }
+    },
+    "nav": {
+      "customers": "العملاء"
+    }
+  }
+}

@@ -13,17 +13,16 @@ const DROPDOWN_PAGE_SIZE = 50;
  * The `list-dropdown` endpoints that feed pickers in features which do not own
  * the underlying resource.
  *
- * A price list names a currency; a user group names customers. Neither feature
- * manages those records, and neither should reach into a feature that does not
- * exist yet. This holds the read-only dropdown calls until the owning features
- * land, and it grows one method per picker rather than one per phase.
+ * A price list names a currency, and no feature owns currencies yet — they are
+ * reference data due in a later phase. This holds the read-only dropdown calls
+ * until the owning feature lands, and hands each one over when it does. The
+ * customer picker started here and now goes through `UsersApiService`.
  *
- * Both endpoints below are **unguarded beyond authentication**: neither
- * `CurrencyController::listDropdown` nor `UserController::listDropdown`
- * declares a `tenantPermission` middleware, so any signed-in tenant admin can
- * fill these pickers regardless of whether they can open the currency or
- * customer screens themselves. That is what makes it safe to use them from a
- * form gated on a different key.
+ * The endpoint below is **unguarded beyond authentication**:
+ * `CurrencyController::listDropdown` declares no `tenantPermission`, so any
+ * signed-in tenant admin can fill the picker regardless of whether they could
+ * open a currency screen. That is what makes it safe to call from a form gated
+ * on a different key.
  */
 @Injectable({ providedIn: 'root' })
 export class ReferenceApiService {
@@ -44,18 +43,6 @@ export class ReferenceApiService {
         search: query.search,
         per_page: query.per_page ?? DROPDOWN_PAGE_SIZE,
         isActive: 1,
-      }),
-    });
-  }
-
-  /** `GET users/list-dropdown` — customers of the acting store. */
-  customerOptions(
-    query: { search?: string; per_page?: number } = {},
-  ): Observable<Paginated<DropdownOption> | undefined> {
-    return this.api.get<Paginated<DropdownOption>>('users/list-dropdown', {
-      params: toQueryParams({
-        search: query.search,
-        per_page: query.per_page ?? DROPDOWN_PAGE_SIZE,
       }),
     });
   }

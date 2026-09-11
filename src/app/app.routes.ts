@@ -17,6 +17,7 @@ import {
   PRODUCT_PERMISSIONS,
 } from '@features/products/products.permissions';
 import { PRODUCT_PRICE_PERMISSIONS } from '@features/product-prices/product-prices.permissions';
+import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import {
   PRICE_LIST_PERMISSIONS,
   USER_GROUP_PERMISSIONS,
@@ -132,6 +133,30 @@ export const routes: Routes = [
           permission: ATTRIBUTE_PERMISSIONS.manage,
           title: 'attributes.title',
           breadcrumb: 'attributes.title',
+        },
+      },
+      {
+        path: 'users',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/users/users.routes').then((module) => module.usersRoutes),
+        data: {
+          permission: USERS_PERMISSIONS.show,
+          title: 'users.title',
+          breadcrumb: 'users.title',
+        },
+      },
+      {
+        // No permission on the parent: payout accounts carry their own key, so
+        // a finance role may reach that child without `tenant-vendors.show`.
+        path: 'tenant-vendors',
+        loadChildren: () =>
+          import('@features/tenant-vendors/tenant-vendors.routes').then(
+            (module) => module.tenantVendorsRoutes,
+          ),
+        data: {
+          title: 'tenantVendors.title',
+          breadcrumb: 'tenantVendors.title',
         },
       },
       {

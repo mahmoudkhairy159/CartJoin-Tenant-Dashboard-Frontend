@@ -4,6 +4,12 @@ import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
+import { USERS_PERMISSIONS } from '@features/users/users.permissions';
+import {
+  TENANT_VENDOR_PERMISSIONS,
+  VENDOR_ADDRESS_PERMISSIONS,
+  VENDOR_PAYOUT_ACCOUNT_PERMISSIONS,
+} from '@features/tenant-vendors/tenant-vendors.permissions';
 import { PRODUCT_PRICE_PERMISSIONS } from '@features/product-prices/product-prices.permissions';
 import {
   PRICE_LIST_PERMISSIONS,
@@ -136,6 +142,38 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: BANNER_PERMISSIONS.show,
       },
     ],
+  },
+  {
+    label: 'nav.marketplace',
+    icon: 'ri-store-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.vendors',
+        icon: 'ri-store-2-line',
+        route: '/tenant-vendors',
+        permission: TENANT_VENDOR_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.vendorAddresses',
+        icon: 'ri-map-pin-2-line',
+        route: '/tenant-vendors/addresses',
+        permission: VENDOR_ADDRESS_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.vendorPayoutAccounts',
+        icon: 'ri-bank-card-line',
+        route: '/tenant-vendors/payout-accounts',
+        permission: VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.customers',
+    icon: 'ri-user-3-line',
+    section: MAIN_SECTION,
+    route: '/users',
+    permission: USERS_PERMISSIONS.show,
   },
   {
     // Pricing sits apart from the catalog: a price rule is about what a

@@ -209,7 +209,39 @@ Findings:
 | product-prices (**new**) | `Modules/Pricing/routes/tenant-api.php` | `brands` blueprint | apiResource |
 | price-lists, user-groups | `Modules/PriceList/routes/tenant-api.php` | same-named | drop tenant; items/members tabs |
 
-## Phase 4 — Customers & marketplace
+## Phase 4 — Customers & marketplace  ✔ delivered
+
+Customers, vendors, vendor addresses and vendor payout accounts.
+
+Findings:
+
+- **`isActive` is a customer filter here and not on the admin surface**, and
+  `userGroupId` is the reverse. Both differences live in one hand-written
+  `indexFilters()` method, so filtering customers by group is not possible from
+  this dashboard even though customer groups are a tenant feature.
+- **No `restore-account` route.** A customer who deleted their own account
+  cannot be brought back from the store's dashboard. The date is still shown, so
+  the state is visible; the button is not.
+- **A customer's username cannot be changed** — the update request's rule is
+  commented out in the backend, so the field is read-only on edit.
+- **`GET /users/tenant/{tenantId}` exists and is useless**: it 404s unless the
+  id is the acting store's. Not wrapped, because calling it would mean a tenant
+  id on the wire for nothing.
+- **The vendor status machine is enforced with a 422, not a 404.** The five
+  legal edges are mirrored in `tenant-vendor.model.ts` so the dashboard offers
+  only moves that can succeed; the server still wins if the two disagree.
+- **Each vendor status move has its own permission key**, so a role can suspend
+  without being able to approve. The detail page intersects legality with the
+  role rather than showing four buttons.
+- **Rejected is terminal.** Nothing leads back out of it, which the screen says
+  rather than leaving the operator to discover.
+- **Vendor addresses have no ACL key** and ride on `tenant-vendors.show`; payout
+  accounts have one of their own. That resolves the open question about them.
+- **Payout account references arrive masked** and no route unmasks them, which
+  the screen states once at the top.
+
+### Original plan for the phase
+
 `users` (drop `tenant_id`; toggle, dropdown, async export/import) · `tenant-vendors` (index/show + approve/suspend/reject/pending/commission) · `vendor-addresses`, `vendor-payout-accounts` (read-only). Clone from same-named admin features.
 
 ## Phase 5 — Commerce

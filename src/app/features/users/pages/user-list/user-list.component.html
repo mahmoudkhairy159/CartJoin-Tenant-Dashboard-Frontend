@@ -1,0 +1,174 @@
+<app-entity-card
+  [title]="'users.list.title' | translate"
+  [count]="page()?.pagination?.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center user-list__toolbar">
+    <app-filter-bar
+      class="user-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="user-list__actions-group d-flex align-items-center">
+      <app-export-button
+        *appHasPermission="exportPermission"
+        [api]="exportApi"
+        filenamePrefix="users_export"
+        resourceKey="users"
+      />
+
+      <app-action-button
+        *appHasPermission="importPermission"
+        variant="secondary"
+        icon="ri-upload-2-line"
+        testId="open-import-dialog"
+        (clicked)="openImportDialog()"
+      >
+        {{ 'export.actions.import' | translate }}
+      </app-action-button>
+
+      <app-action-button
+        *appHasPermission="createPermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-user"
+        (clicked)="goToCreate()"
+      >
+        {{ 'users.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'users.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'users.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as usersPage) {
+    <div
+      class="user-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (usersPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="usersPage"
+          [tableLabel]="'users.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="identity" let-user>
+            <app-user-info
+              [name]="user.name"
+              [subtitle]="user.username"
+              [imageUrl]="user.image_url"
+            />
+          </ng-template>
+          <ng-template appDataTableCell="email" let-user>
+            @if (user.email) {
+              <bdi dir="ltr">{{ user.email }}</bdi>
+            } @else {
+              <span class="gray-color">—</span>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="phone" let-user>
+            <bdi dir="ltr">{{ user.phone }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="is_active" let-user>
+            <app-status-chip [value]="user.is_active" [labelMap]="activeLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="blocked" let-user>
+            <app-status-chip
+              [value]="user.blocked"
+              [labelMap]="blockedLabels()"
+              [variant]="user.blocked === 1 ? 'danger' : 'success'"
+            />
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-user>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'user-row-menu-' + user.id"
+              [attr.aria-label]="'users.list.actionsFor' | translate: { name: user.name }"
+              [matMenuTriggerFor]="userActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #userActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <a
+                *appHasPermission="showPermission"
+                [attr.data-testid]="'user-detail-' + user.id"
+                mat-menu-item
+                [routerLink]="['/users', user.id]"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i
+                ><span>{{ 'users.actions.view' | translate }}</span>
+              </a>
+              <a
+                *appHasPermission="updatePermission"
+                [attr.data-testid]="'edit-user-' + user.id"
+                mat-menu-item
+                [routerLink]="['/users', user.id, 'edit']"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i
+                ><span>{{ 'users.actions.edit' | translate }}</span>
+              </a>
+              <button
+                *appHasPermission="updatePermission"
+                [attr.data-testid]="'toggle-user-active-' + user.id"
+                mat-menu-item
+                type="button"
+                (click)="confirmToggleActive(user)"
+              >
+                <i class="ri-toggle-line" aria-hidden="true"></i
+                ><span>{{ 'users.actions.toggleActive' | translate }}</span>
+              </button>
+              <mat-divider />
+              <button
+                *appHasPermission="destroyPermission"
+                [attr.data-testid]="'delete-user-' + user.id"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(user)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i
+                ><span>{{ 'users.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'users.list.filteredEmpty.title' | translate"
+          [description]="'users.list.filteredEmpty.description' | translate"
+          [actionLabel]="'users.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-group-line"
+          [title]="'users.list.empty.title' | translate"
+          [description]="'users.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

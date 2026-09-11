@@ -1,0 +1,196 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header
+    ><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header
+  >
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'users.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'users.detail.notFound.title' | translate"
+        [description]="'users.detail.notFound.description' | translate"
+        [actionLabel]="'users.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'users.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="user-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="user-form__summary">{{
+            summary | translate
+          }}</app-alert>
+        }
+
+        <app-avatar-field
+          [currentImageUrl]="currentImageUrl()"
+          [displayName]="form.controls.name.value"
+          [disabled]="busy()"
+          [validator]="validateAvatar"
+          [accept]="avatarAccept"
+          hintKey="users.form.avatarHint"
+          (fileChange)="onAvatarFile($event)"
+          (validationChange)="onAvatarValidation($event)"
+        />
+
+        <fieldset class="user-form__section">
+          <legend>{{ 'users.form.sections.identity' | translate }}</legend>
+          <div class="row">
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="user-name"
+                  >{{ 'users.form.fields.name' | translate }} <span>*</span></label
+                >
+                <mat-form-field appearance="fill"
+                  ><i class="ri-user-3-line" aria-hidden="true"></i>
+                  <input id="user-name" matInput formControlName="name" autocomplete="name" />
+                  @if (controlError('name'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="user-email">{{
+                  'users.form.fields.email' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><i class="ri-mail-line" aria-hidden="true"></i>
+                  <input
+                    id="user-email"
+                    matInput
+                    type="email"
+                    formControlName="email"
+                    autocomplete="email"
+                  />
+                  @if (controlError('email'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="user-phone"
+                  >{{ 'users.form.fields.phone' | translate }} <span>*</span></label
+                >
+                <mat-form-field appearance="fill"
+                  ><i class="ri-phone-line" aria-hidden="true"></i>
+                  <input
+                    id="user-phone"
+                    matInput
+                    type="tel"
+                    formControlName="phone"
+                    autocomplete="tel"
+                  />
+                  @if (controlError('phone'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="user-username">{{
+                  'users.form.fields.username' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><i class="ri-at-line" aria-hidden="true"></i>
+                  <input
+                    id="user-username"
+                    matInput
+                    formControlName="username"
+                    [attr.readonly]="!isCreate() ? 'readonly' : null"
+                    autocomplete="username"
+                  />
+                  @if (controlError('username'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+                @if (!isCreate()) {
+                  <p class="user-form__field-hint">
+                    {{ 'users.form.usernameManaged' | translate }}
+                  </p>
+                }
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="user-form__section">
+          <legend>{{ 'users.form.sections.account' | translate }}</legend>
+          <div class="row">
+            <div class="col-lg-6 col-md-6">
+              <app-password-field
+                formControlName="password"
+                [label]="passwordLabelKey() | translate"
+                [hint]="isCreate() ? '' : ('users.form.passwordOptional' | translate)"
+                [error]="controlError('password')"
+                [confirmation]="form.controls.password_confirmation.value"
+                [showPolicy]="isCreate() || !!form.controls.password.value"
+                [required]="isCreate()"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <app-password-field
+                formControlName="password_confirmation"
+                [label]="'users.form.fields.passwordConfirmation' | translate"
+                [error]="controlError('password_confirmation')"
+                [required]="isCreate()"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">{{
+                  'users.form.fields.active' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><mat-select formControlName="is_active">
+                    <mat-option [value]="1">{{ 'users.status.active' | translate }}</mat-option>
+                    <mat-option [value]="0">{{ 'users.status.inactive' | translate }}</mat-option>
+                  </mat-select></mat-form-field
+                >
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">{{
+                  'users.form.fields.blocked' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><mat-select formControlName="blocked">
+                    <mat-option [value]="0">{{ 'users.status.notBlocked' | translate }}</mat-option>
+                    <mat-option [value]="1">{{ 'users.status.blocked' | translate }}</mat-option>
+                  </mat-select></mat-form-field
+                >
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="user-form__actions">
+          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+            {{ (busy() ? 'users.form.submitting' : submitLabelKey()) | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
+            {{ 'users.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

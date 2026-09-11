@@ -23,9 +23,10 @@ import { UserGroup, UserGroupMember } from '@domain/models/price-list.model';
 import { USER_GROUP_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
 import { PriceListsApiService } from '@features/price-lists/services/price-lists-api.service';
 import { defaultGroupLabels } from '@features/price-lists/pages/price-list-views';
-import { ReferenceApiService } from '@features/reference/services/reference-api.service';
+import { UsersApiService } from '@features/users/services/users-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -43,8 +44,9 @@ const MEMBERS_PAGE_SIZE = 25;
  * a form that replaces the set.
  *
  * The member rows are a paginated list of three columns — id, name, email —
- * because that is exactly what the endpoint selects. There is no customer
- * detail page on this surface yet, so a name is text rather than a link.
+ * because that is exactly what the endpoint selects. The name links to the
+ * customer's own page, which `app-entity-link` degrades to plain text for a
+ * role that cannot open it.
  */
 @Component({
   selector: 'app-user-group-detail',
@@ -57,6 +59,7 @@ const MEMBERS_PAGE_SIZE = 25;
     MatButtonModule,
     MatCardModule,
     ActionButtonComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     HasPermissionDirective,
@@ -68,7 +71,7 @@ const MEMBERS_PAGE_SIZE = 25;
 })
 export class UserGroupDetailComponent {
   private readonly api = inject(PriceListsApiService);
-  private readonly reference = inject(ReferenceApiService);
+  private readonly users = inject(UsersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -98,8 +101,13 @@ export class UserGroupDetailComponent {
     () => this.membersPage() * MEMBERS_PAGE_SIZE < this.membersTotal(),
   );
 
+  /**
+   * The customers feature owns this endpoint. `listDropdown` carries no
+   * `tenantPermission`, so this picker works for a role that can manage members
+   * without being able to open the customer list.
+   */
   readonly customerSource = (query: { search?: string; per_page: number }) =>
-    this.reference.customerOptions({ search: query.search, per_page: query.per_page }) as never;
+    this.users.listDropdown(query.search) as never;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

@@ -194,6 +194,34 @@ The dashboard already handles both shapes, so this is safe to change.
 
 ---
 
+## `VendorAddressController::show` turns every failure into a 404
+
+```php
+public function show(int $id): JsonResponse
+{
+    try {
+        $address = $this->vendorAddressService->findOneByTenantId(...);
+        return $this->successResponse(new VendorAddressResource($address));
+    } catch (\Exception $e) {
+        return $this->errorResponse([$e->getMessage()], __('...not-found'), 404);
+    }
+}
+```
+
+The `catch` is on bare `\Exception`, so a database error, a null relation or any
+other genuine fault is reported to the client as "not found". A store looking at a vendor address
+that fails to load has no way to tell a missing record from a broken one, and neither does anyone
+reading the logs from the client side.
+
+`VendorPayoutAccountController::show` does the same thing. The vendor index methods are better
+behaved — they catch and return 500.
+
+**Proposed change.** Catch the not-found case specifically (`ModelNotFoundException`, or whatever
+`findOneByTenantId` throws when the row is absent) and let everything else fall through to the 500
+handler.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -232,3 +260,23 @@ Recorded so they are not rediscovered as bugs.
 - **Three different shapes for an enum.** `InventoryLocationResource` emits
   `type: { value, label }`; `ProductPriceResource` emits flat `type` and `type_label`; most other
   resources emit a bare scalar. Each client model records which one it receives.
+- **Vendor addresses have no ACL key**, resolving the open question about them.
+  `VendorAddressController` gates on `tenant-vendors.show`, so seeing a vendor means seeing where it
+  ships from. Payout accounts do have a key of their own. That asymmetry is deliberate-looking and
+  the client follows it.
+- **The tenant guard exposes `GET /users/tenant/{tenantId}`**, which 404s unless the id equals the
+  acting store's — the plain index is already scoped. It is an admin-surface route that came along
+  for the ride; the client does not call it, because doing so would mean putting a tenant id on the
+  wire for no gain.
+- **`UpdateUserRequest` has its `username` rule commented out**, so a username cannot be changed
+  after creation. The form shows the field read-only on edit rather than letting an operator type
+  into something the server discards.
+- **`UpdateUserRequest` marks `phone`, `is_active` and `blocked` as `required`**, so even a one-field
+  edit has to resend all three. Not wrong, but it makes `PUT` a full replace in practice rather than
+  the partial update the `nullable` name field implies.
+- **Vendor payout references are masked inside the resource** and no route returns the full value on
+  this guard. The screen says so explicitly, because a masked string that looks like an account
+  number invites someone to try using it.
+- **The tenant vendor address controller returns the `Admin` resource class**
+  (`Modules\Vendor\Appesources\Admin\VendorAddress`). The shape happens to suit, but it is why
+  `tenant_id` appears on a tenant-guard payload at all.

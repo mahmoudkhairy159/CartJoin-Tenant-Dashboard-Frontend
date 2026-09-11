@@ -1,0 +1,41 @@
+// The toolbar recipe the three vendor lists share. Component styles are scoped,
+// so each list forwards this rather than relying on one global rule.
+@mixin vendor-list {
+  .vendor-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .vendor-list__filters {
+    min-width: 0;
+  }
+
+  .vendor-list__body {
+    position: relative;
+  }
+
+  .vendor-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .vendor-list__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  .vendor-list__logo {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--appBorderColor);
+  }
+}
