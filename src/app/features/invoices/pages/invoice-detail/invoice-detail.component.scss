@@ -1,0 +1,77 @@
+.invoice-detail__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 0;
+
+  dt {
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--gray-color);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.invoice-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--appBorderColor);
+    text-align: start;
+  }
+
+  th {
+    font-size: 13px;
+    color: var(--gray-color);
+    font-weight: 600;
+  }
+
+  .text-end {
+    text-align: end;
+  }
+}
+
+.invoice-detail__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.invoice-detail__totals {
+  margin: 20px 0 0;
+  margin-inline-start: auto;
+  max-width: 360px;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 0;
+  }
+
+  dt {
+    color: var(--gray-color);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.invoice-detail__total--emphasis {
+  border-top: 1px solid var(--appBorderColor);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 700;
+
+  dt {
+    color: inherit;
+  }
+}

@@ -1,0 +1,183 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'invoiceSettings.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'invoiceSettings.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'invoiceSettings.title' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="invoice-settings__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-12">
+            <mat-checkbox formControlName="is_enabled" data-testid="invoice-settings-enabled">
+              {{ 'invoiceSettings.fields.isEnabled' | translate }}
+            </mat-checkbox>
+            <p class="muted-color mt-8 mb-0">
+              {{ 'invoiceSettings.fields.isEnabledHint' | translate }}
+            </p>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-numbering-reset">
+                {{ 'invoiceSettings.fields.numberingReset' | translate }}
+              </label>
+              <mat-select
+                id="invoice-numbering-reset"
+                class="input-control"
+                formControlName="numbering_reset"
+                data-testid="invoice-settings-numbering"
+              >
+                @for (option of resetOptions; track option) {
+                  <mat-option [value]="option">{{ resetLabels()[option] }}</mat-option>
+                }
+              </mat-select>
+              <p class="muted-color mt-8 mb-0">
+                {{ 'invoiceSettings.fields.numberingResetHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-due-days">
+                {{ 'invoiceSettings.fields.dueDays' | translate }}
+              </label>
+              <input
+                id="invoice-due-days"
+                class="input-control"
+                type="number"
+                min="0"
+                max="65535"
+                step="1"
+                dir="ltr"
+                formControlName="due_days"
+                data-testid="invoice-settings-due-days"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'invoiceSettings.fields.dueDaysHint' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-legal-name">
+                {{ 'invoiceSettings.fields.legalName' | translate }}
+              </label>
+              <input
+                id="invoice-legal-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="legal_name"
+                data-testid="invoice-settings-legal-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-tax-number">
+                {{ 'invoiceSettings.fields.taxNumber' | translate }}
+              </label>
+              <input
+                id="invoice-tax-number"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="tax_registration_number"
+                data-testid="invoice-settings-tax-number"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-footer-terms">
+                {{ 'invoiceSettings.fields.footerTerms' | translate }}
+              </label>
+              <textarea
+                id="invoice-footer-terms"
+                class="input-control"
+                rows="3"
+                dir="auto"
+                formControlName="footer_terms"
+                data-testid="invoice-settings-footer"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="invoice-logo-path">
+                {{ 'invoiceSettings.fields.logoPath' | translate }}
+              </label>
+              <!--
+                A storage path, not a URL, and there is no upload route on this
+                guard — so a text field is the honest control, and the hint
+                says why.
+              -->
+              <input
+                id="invoice-logo-path"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="logo_path"
+                data-testid="invoice-settings-logo-path"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'invoiceSettings.fields.logoPathHint' | translate }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!--
+          The billing address that appears on every invoice is set outside the
+          dashboard: the API validates it only as "an array", with no shape to
+          guide a form, and whatever is stored is frozen onto each document.
+        -->
+        <p class="muted-color mt-15 mb-0">
+          {{ 'invoiceSettings.billingAddressNotice' | translate }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-invoice-settings"
+            [disabled]="busy()"
+          >
+            {{ 'invoiceSettings.save' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

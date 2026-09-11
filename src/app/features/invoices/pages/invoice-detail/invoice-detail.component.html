@@ -1,0 +1,272 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'invoices.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'invoices.detail.notFound.title' | translate"
+        [message]="'invoices.detail.notFound.description' | translate"
+        [retryLabel]="'invoices.detail.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'invoices.detail.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (invoice(); as record) {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
+      <h5 class="mb-0">
+        <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+      </h5>
+      <div class="d-flex align-items-center gap-2">
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        @if (record.pdf_ready) {
+          <button
+            type="button"
+            mat-button
+            data-testid="invoice-detail-pdf"
+            [disabled]="pdfBusyId() !== null"
+            (click)="downloadPdf()"
+          >
+            <i class="ri-file-pdf-line" aria-hidden="true"></i>
+            <span>{{ 'invoices.actions.pdf' | translate }}</span>
+          </button>
+        }
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <dl class="invoice-detail__summary">
+        <div>
+          <dt>{{ 'invoices.detail.fields.issuedAt' | translate }}</dt>
+          <dd>{{ formatDate(record.issued_at) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'invoices.detail.fields.dueAt' | translate }}</dt>
+          <dd>{{ formatDate(record.due_at) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'invoices.detail.fields.paidAt' | translate }}</dt>
+          <dd>{{ formatDate(record.paid_at) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'invoices.detail.fields.customer' | translate }}</dt>
+          <dd>
+            @if (record.user_id) {
+              <app-entity-link type="user" [id]="record.user_id">
+                <bdi dir="ltr">#{{ record.user_id }}</bdi>
+              </app-entity-link>
+            } @else {
+              <bdi>{{ dash() }}</bdi>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'invoices.detail.fields.taxRate' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ record.tax_rate }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'invoices.detail.items' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      @if (items().length === 0) {
+        <p class="muted-color mb-0" data-testid="invoice-items-empty">
+          {{ 'invoices.detail.noItems' | translate }}
+        </p>
+      } @else {
+        <table class="invoice-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'invoices.detail.items' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'invoices.items.name' | translate }}</th>
+              <th scope="col">{{ 'invoices.items.sku' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.quantity' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.unitPrice' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.tax' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.lineTotal' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-testid]="'invoice-item-' + item.id">
+                <td>
+                  <bdi dir="auto">{{ item.name ?? dash() }}</bdi>
+                </td>
+                <td>
+                  <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.quantity }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.unit_price }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.tax_amount }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.line_total }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <!-- Decimal strings throughout; nothing is summed client-side. -->
+      <dl class="invoice-detail__totals">
+        @for (row of totals(); track row.labelKey) {
+          <div [class.invoice-detail__total--emphasis]="row.emphasis">
+            <dt>{{ row.labelKey | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value }}</bdi>
+            </dd>
+          </div>
+        }
+      </dl>
+    </mat-card-content>
+  </mat-card>
+
+  @if (orders().length > 0) {
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="border-bottom">
+        <h5 class="mb-0">{{ 'invoices.detail.orders' | translate }}</h5>
+      </mat-card-header>
+      <mat-card-content>
+        <!--
+          One invoice can cover several orders: a multi-vendor cart is split per
+          vendor but billed once.
+        -->
+        <table class="invoice-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'invoices.detail.orders' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'invoices.orders.number' | translate }}</th>
+              <th scope="col">{{ 'invoices.orders.status' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.orders.total' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
+              <tr [attr.data-testid]="'invoice-order-' + order.id">
+                <td>
+                  <app-entity-link type="order" [id]="order.id">
+                    <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
+                  </app-entity-link>
+                </td>
+                <td>
+                  <bdi dir="auto">{{ order.status_label ?? dash() }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ order.grand_total }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ 'invoices.detail.actions' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      @if (actionError(); as message) {
+        <app-alert tone="danger" data-testid="invoice-action-error">
+          {{ message | translate }}
+        </app-alert>
+      }
+
+      <!--
+        Only draft and issued invoices can be cancelled; once paid or credited
+        the invoice is part of the financial record.
+      -->
+      @if (!canCancel()) {
+        <p class="muted-color mb-0" data-testid="invoice-no-actions">
+          {{ 'invoices.cancel.unavailable' | translate }}
+        </p>
+      } @else if (!cancelling()) {
+        <app-action-button
+          variant="danger"
+          icon="ri-close-circle-line"
+          testId="invoice-cancel-open"
+          (clicked)="startCancel()"
+        >
+          {{ 'invoices.actions.cancel' | translate }}
+        </app-action-button>
+      } @else {
+        <form [formGroup]="cancelForm" (ngSubmit)="confirmCancel()">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="invoice-cancel-reason">
+              {{ 'invoices.cancel.reason' | translate }}
+            </label>
+            <textarea
+              id="invoice-cancel-reason"
+              class="input-control"
+              rows="2"
+              dir="auto"
+              maxlength="1000"
+              formControlName="reason"
+              data-testid="invoice-cancel-reason"
+            ></textarea>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <app-action-button
+              type="submit"
+              variant="danger"
+              icon="ri-close-circle-line"
+              testId="invoice-cancel-confirm"
+              [disabled]="busy()"
+            >
+              {{ 'invoices.actions.cancel' | translate }}
+            </app-action-button>
+            <button type="button" mat-button (click)="abortCancel()">
+              {{ 'actions.cancel' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+
+      <div class="mt-25">
+        <button mat-button type="button" (click)="backToList()">
+          {{ 'invoices.detail.backToList' | translate }}
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

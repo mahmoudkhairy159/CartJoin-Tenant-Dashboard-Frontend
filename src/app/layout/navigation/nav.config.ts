@@ -13,6 +13,11 @@ import {
   REFUND_PERMISSIONS,
 } from '@features/payments/payments.permissions';
 import {
+  CREDIT_NOTE_PERMISSIONS,
+  INVOICE_PERMISSIONS,
+  INVOICE_SETTINGS_PERMISSIONS,
+} from '@features/invoices/invoices.permissions';
+import {
   TENANT_VENDOR_PERMISSIONS,
   VENDOR_ADDRESS_PERMISSIONS,
   VENDOR_PAYOUT_ACCOUNT_PERMISSIONS,
@@ -184,6 +189,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-secure-payment-line',
         route: '/payment-gateways',
         permission: PAYMENT_GATEWAY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.invoices',
+        icon: 'ri-file-list-3-line',
+        route: '/invoices',
+        permission: INVOICE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.creditNotes',
+        icon: 'ri-file-reduce-line',
+        route: '/invoices/credit-notes',
+        permission: CREDIT_NOTE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.invoiceSettings',
+        icon: 'ri-settings-3-line',
+        route: '/invoices/settings',
+        permission: INVOICE_SETTINGS_PERMISSIONS.manage,
       },
     ],
   },

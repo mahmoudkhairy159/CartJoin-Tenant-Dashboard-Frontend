@@ -407,7 +407,9 @@
     "vendors": "Vendors",
     "vendorAddresses": "Vendor addresses",
     "vendorPayoutAccounts": "Payout accounts",
-    "paymentGateways": "Payment methods"
+    "paymentGateways": "Payment methods",
+    "creditNotes": "Credit notes",
+    "invoiceSettings": "Invoice settings"
   },
   "notifications": {
     "title": "Notifications",
@@ -3597,6 +3599,183 @@
       "view": "View",
       "settle": "Mark as settled",
       "withdraw": "Withdraw"
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "emptyValue": "—",
+    "statuses": {
+      "1": "Draft",
+      "2": "Issued",
+      "3": "Paid",
+      "4": "Partly paid",
+      "5": "Cancelled",
+      "6": "Credited",
+      "7": "Partly credited"
+    },
+    "series": {
+      "standard": "Standard",
+      "credit_note": "Credit note",
+      "proforma": "Proforma"
+    },
+    "pdf": {
+      "ready": "Ready",
+      "pending": "Being prepared",
+      "notReady": "The PDF is still being prepared. Try again shortly.",
+      "errors": {
+        "failed": "The PDF could not be downloaded. Try again."
+      }
+    },
+    "list": {
+      "title": "Invoices",
+      "loading": "Loading invoices…",
+      "error": {
+        "title": "Invoices could not be loaded"
+      },
+      "empty": {
+        "title": "No invoices yet",
+        "description": "An invoice is raised automatically when a customer checks out."
+      },
+      "filteredEmpty": {
+        "title": "No invoices match these filters",
+        "description": "Try a different status, or clear the filters to see everything."
+      }
+    },
+    "columns": {
+      "number": "Invoice",
+      "status": "Status",
+      "total": "Total",
+      "issuedAt": "Issued",
+      "dueAt": "Due",
+      "pdf": "PDF"
+    },
+    "filters": {
+      "status": "Status",
+      "series": "Series",
+      "searchHint": "Searches invoice numbers."
+    },
+    "detail": {
+      "title": "Invoice",
+      "loading": "Loading invoice…",
+      "error": {
+        "title": "Invoice could not be loaded"
+      },
+      "notFound": {
+        "title": "Invoice not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "backToList": "Back to invoices",
+      "items": "Lines",
+      "noItems": "This invoice has no lines.",
+      "orders": "Orders covered",
+      "actions": "Actions",
+      "fields": {
+        "issuedAt": "Issued",
+        "dueAt": "Due",
+        "paidAt": "Paid",
+        "customer": "Customer",
+        "taxRate": "Tax rate"
+      }
+    },
+    "items": {
+      "name": "Description",
+      "sku": "SKU",
+      "quantity": "Qty",
+      "unitPrice": "Unit price",
+      "tax": "Tax",
+      "lineTotal": "Line total"
+    },
+    "orders": {
+      "number": "Order",
+      "status": "Status",
+      "total": "Total"
+    },
+    "totals": {
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "tax": "Tax",
+      "shipping": "Shipping",
+      "grandTotal": "Total"
+    },
+    "cancel": {
+      "reason": "Why are you cancelling it?",
+      "success": "Invoice cancelled.",
+      "unavailable": "Only draft and issued invoices can be cancelled. Once an invoice is paid or credited it is part of the financial record.",
+      "errors": {
+        "reasonRequired": "A reason is required to cancel an invoice.",
+        "notCancellable": "This invoice can no longer be cancelled — its status changed while this page was open."
+      }
+    },
+    "export": {
+      "action": "Export",
+      "title": "Export invoices",
+      "prompt": "Queue an export of the invoices matching your current filters? The file is prepared in the background and is not delivered through this dashboard.",
+      "confirm": "Queue export",
+      "queued": "Export queued."
+    },
+    "actions": {
+      "view": "View",
+      "pdf": "PDF",
+      "cancel": "Cancel invoice"
+    }
+  },
+  "creditNotes": {
+    "title": "Credit notes",
+    "list": {
+      "title": "Credit notes",
+      "loading": "Loading credit notes…",
+      "error": {
+        "title": "Credit notes could not be loaded"
+      },
+      "empty": {
+        "title": "No credit notes yet",
+        "description": "A credit note is raised automatically when a refund is issued."
+      },
+      "filteredEmpty": {
+        "title": "No credit notes match these filters",
+        "description": "Clear the filters to see them all."
+      }
+    },
+    "columns": {
+      "number": "Credit note",
+      "invoice": "Invoice",
+      "total": "Total",
+      "issuedAt": "Issued",
+      "pdf": "PDF"
+    },
+    "filters": {
+      "searchHint": "Searches credit note numbers."
+    },
+    "actions": {
+      "pdf": "PDF"
+    }
+  },
+  "invoiceSettings": {
+    "title": "Invoice settings",
+    "loading": "Loading invoice settings…",
+    "error": {
+      "title": "Invoice settings could not be loaded"
+    },
+    "saved": "Invoice settings saved.",
+    "save": "Save settings",
+    "numberingReset": {
+      "1": "Never",
+      "2": "Every year",
+      "3": "Every month"
+    },
+    "billingAddressNotice": "The billing address printed on your invoices is set outside this dashboard.",
+    "fields": {
+      "isEnabled": "Issue invoices for orders",
+      "isEnabledHint": "Turn this off and no new invoices are raised.",
+      "numberingReset": "Restart numbering",
+      "numberingResetHint": "When the invoice number sequence starts again from one.",
+      "dueDays": "Payment terms (days)",
+      "dueDaysHint": "Days from issue until payment is due. Leave empty for no due date.",
+      "legalName": "Legal name",
+      "taxNumber": "Tax registration number",
+      "footerTerms": "Footer text",
+      "logoPath": "Logo file path",
+      "logoPathHint": "A path to a file already in storage. There is no upload here yet."
     }
   }
 }

@@ -1,0 +1,23 @@
+// The toolbar recipe the invoice and credit-note lists share.
+@mixin invoice-list {
+  .invoice-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .invoice-list__filters {
+    min-width: 0;
+  }
+
+  .invoice-list__body {
+    position: relative;
+  }
+
+  .invoice-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -211,6 +211,17 @@ export const routes: Routes = [
         },
       },
       {
+        // No parent permission: invoices, credit notes and settings carry three
+        // different keys, so a role may hold one without the others.
+        path: 'invoices',
+        loadChildren: () =>
+          import('@features/invoices/invoices.routes').then((module) => module.invoicesRoutes),
+        data: {
+          title: 'invoices.title',
+          breadcrumb: 'invoices.title',
+        },
+      },
+      {
         // No permission on the parent: payout accounts carry their own key, so
         // a finance role may reach that child without `tenant-vendors.show`.
         path: 'tenant-vendors',
