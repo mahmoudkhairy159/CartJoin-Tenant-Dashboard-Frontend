@@ -46,6 +46,7 @@ import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommenda
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
+import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -398,6 +399,19 @@ export const routes: Routes = [
           permission: COMMISSION_PERMISSIONS.manage,
           title: 'commissions.rules.title',
           breadcrumb: 'commissions.rules.title',
+        },
+      },
+      {
+        // No parent permission: the settings singleton and the home layout are
+        // two independent keys.
+        path: 'storefront',
+        loadChildren: () =>
+          import('@features/storefront/storefront.routes').then(
+            (module) => module.storefrontRoutes,
+          ),
+        data: {
+          title: 'storefront.title',
+          breadcrumb: 'storefront.title',
         },
       },
       {

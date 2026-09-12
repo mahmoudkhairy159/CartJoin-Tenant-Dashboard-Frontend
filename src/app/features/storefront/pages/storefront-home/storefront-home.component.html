@@ -1,0 +1,219 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'storefront.home.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'storefront.home.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else {
+  <app-entity-card [title]="'storefront.home.title' | translate">
+    <div entityCardActions class="d-flex align-items-center storefront-list__toolbar">
+      <app-action-button
+        variant="secondary"
+        icon="ri-add-fill"
+        testId="add-home-section"
+        (clicked)="addSection()"
+      >
+        {{ 'storefront.home.addSection' | translate }}
+      </app-action-button>
+      <app-action-button
+        variant="primary"
+        icon="ri-save-line"
+        testId="save-home-config"
+        [disabled]="busy()"
+        (clicked)="submit()"
+      >
+        {{ 'actions.save' | translate }}
+      </app-action-button>
+    </div>
+
+    <!-- Order is the array order: there is no sort field on a section. -->
+    <p class="muted-color mb-15">{{ 'storefront.home.description' | translate }}</p>
+
+    @if (formError(); as summary) {
+      <app-alert tone="danger" data-testid="storefront-home-error">
+        {{ summary | translate }}
+      </app-alert>
+    }
+
+    @if (isEmpty()) {
+      <p class="muted-color mb-0" data-testid="storefront-home-empty">
+        {{ 'storefront.home.empty' | translate }}
+      </p>
+    } @else {
+      @for (section of sections(); track $index) {
+        <section
+          class="storefront-list__grid-item mb-25"
+          [attr.data-testid]="'home-section-' + $index"
+        >
+          <div class="d-flex align-items-center justify-content-between mb-12">
+            <h6 class="mb-0">
+              {{ 'storefront.home.sectionNumber' | translate: { number: $index + 1 } }}
+            </h6>
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                mat-button
+                class="gray"
+                [disabled]="$index === 0"
+                [attr.aria-label]="'storefront.home.moveUp' | translate"
+                [attr.data-testid]="'home-move-up-' + $index"
+                (click)="move($index, -1)"
+              >
+                <i class="ri-arrow-up-line"></i>
+              </button>
+              <button
+                type="button"
+                mat-button
+                class="gray"
+                [disabled]="$index === sections().length - 1"
+                [attr.aria-label]="'storefront.home.moveDown' | translate"
+                [attr.data-testid]="'home-move-down-' + $index"
+                (click)="move($index, 1)"
+              >
+                <i class="ri-arrow-down-line"></i>
+              </button>
+              <button
+                type="button"
+                mat-button
+                class="gray"
+                [attr.data-testid]="'home-remove-' + $index"
+                (click)="removeSection($index)"
+              >
+                {{ 'storefront.home.removeSection' | translate }}
+              </button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  [attr.for]="'section-type-' + $index"
+                >
+                  {{ 'storefront.home.fields.type' | translate }}
+                </label>
+                <!--
+                  A native select: the options are a fixed three, and this list
+                  is signal state rather than a reactive form.
+                -->
+                <select
+                  class="input-control"
+                  [id]="'section-type-' + $index"
+                  [value]="section.type"
+                  [attr.data-testid]="'section-type-' + $index"
+                  (change)="setType($index, $any($event.target).value)"
+                >
+                  @for (type of sectionTypes; track type) {
+                    <option [value]="type">{{ typeLabels()[type] }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            @if (usesPlacement(section.type)) {
+              <div class="col-lg-4 col-md-6">
+                <div class="tagus-form-group">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="'section-placement-' + $index"
+                  >
+                    {{ 'storefront.home.fields.placement' | translate }}<span>*</span>
+                  </label>
+                  <input
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    [id]="'section-placement-' + $index"
+                    [maxlength]="placementMaxLength"
+                    [value]="section.placement ?? ''"
+                    [attr.data-testid]="'section-placement-' + $index"
+                    (input)="setPlacement($index, $any($event.target).value)"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'storefront.home.hints.placement' | translate }}
+                  </p>
+                </div>
+              </div>
+            }
+
+            @if (usesCategory(section.type)) {
+              <div class="col-lg-4 col-md-6">
+                <div class="tagus-form-group">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="'section-category-' + $index"
+                  >
+                    {{ 'storefront.home.fields.categoryId' | translate }}<span>*</span>
+                  </label>
+                  <input
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    [id]="'section-category-' + $index"
+                    [value]="section.category_id ?? ''"
+                    [attr.data-testid]="'section-category-' + $index"
+                    (input)="setCategoryId($index, $any($event.target).value)"
+                  />
+                </div>
+              </div>
+            }
+
+            @if (usesLimit(section.type)) {
+              <div class="col-lg-4 col-md-6">
+                <div class="tagus-form-group">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="'section-limit-' + $index"
+                  >
+                    {{ 'storefront.home.fields.limit' | translate }}
+                  </label>
+                  <input
+                    class="input-control"
+                    type="number"
+                    [min]="limitMin"
+                    [max]="limitMax"
+                    step="1"
+                    dir="ltr"
+                    [id]="'section-limit-' + $index"
+                    [value]="section.limit ?? ''"
+                    [attr.data-testid]="'section-limit-' + $index"
+                    (input)="setLimit($index, $any($event.target).value)"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'storefront.home.hints.limit' | translate }}
+                  </p>
+                </div>
+              </div>
+            }
+
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  [attr.for]="'section-label-' + $index"
+                >
+                  {{ 'storefront.home.fields.label' | translate }}
+                </label>
+                <input
+                  class="input-control"
+                  type="text"
+                  [id]="'section-label-' + $index"
+                  [maxlength]="labelMaxLength"
+                  [value]="section.label ?? ''"
+                  [attr.data-testid]="'section-label-' + $index"
+                  (input)="setLabel($index, $any($event.target).value)"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+    }
+  </app-entity-card>
+}

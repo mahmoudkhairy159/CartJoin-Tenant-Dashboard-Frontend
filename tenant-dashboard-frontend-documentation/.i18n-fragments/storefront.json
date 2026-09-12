@@ -1,0 +1,150 @@
+{
+  "en": {
+    "nav": {
+      "storefrontSettings": "Storefront settings",
+      "storefrontHome": "Home layout"
+    },
+    "storefront": {
+      "title": "Storefront",
+      "settings": {
+        "title": "Storefront settings",
+        "loading": "Loading settings…",
+        "saved": "Settings saved.",
+        "error": { "title": "Settings unavailable" },
+        "maintenance": "Maintenance mode",
+        "announcement": "Announcement bar",
+        "branding": "Branding",
+        "footer": "Footer and appearance",
+        "fields": {
+          "maintenanceMode": "Take the storefront offline for shoppers",
+          "maintenanceMessage": "Message shown while offline",
+          "announcementEnabled": "Show the announcement bar",
+          "announcementText": "Announcement text",
+          "announcementUrl": "Announcement link",
+          "logo": "Logo path",
+          "favicon": "Favicon path",
+          "ogImage": "Default social image path",
+          "current": "Currently:",
+          "footerCopyright": "Footer copyright text",
+          "socialLinks": "Social links",
+          "customCss": "Custom CSS",
+          "cookieConsent": "Show the cookie consent notice"
+        },
+        "hints": {
+          "maintenance": "While this is on, shoppers see the message below instead of the shop. Nothing else on this page changes what they can buy.",
+          "branding": "This API stores paths and returns resolved URLs, and has no upload route — so the current image is shown for reference and the path is what you edit.",
+          "socialLinks": "One per line, as platform=url. Leave empty for none."
+        },
+        "errors": {
+          "socialLinks": "Each line must be platform=url."
+        }
+      },
+      "home": {
+        "title": "Home layout",
+        "loading": "Loading the layout…",
+        "saved": "Layout saved.",
+        "error": { "title": "Layout unavailable" },
+        "description": "Sections appear on the home page in this order. Drag is not available; use the arrows.",
+        "empty": "No sections yet. Add one to start building the home page.",
+        "addSection": "Add section",
+        "removeSection": "Remove",
+        "sectionNumber": "Section {{number}}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "sectionTypes": {
+          "banner_placement": "Banner slot",
+          "featured_category": "Featured category",
+          "featured_products": "Featured products"
+        },
+        "fields": {
+          "type": "Section type",
+          "placement": "Banner slot",
+          "categoryId": "Category ID",
+          "limit": "How many to show",
+          "label": "Heading"
+        },
+        "hints": {
+          "placement": "The banner placement key this slot renders.",
+          "limit": "Between 1 and 48."
+        },
+        "errors": {
+          "incompleteSection": "One section is missing a field its type needs."
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "storefrontSettings": "إعدادات المتجر",
+      "storefrontHome": "تخطيط الصفحة الرئيسية"
+    },
+    "storefront": {
+      "title": "المتجر",
+      "settings": {
+        "title": "إعدادات المتجر",
+        "loading": "جارٍ تحميل الإعدادات…",
+        "saved": "تم حفظ الإعدادات.",
+        "error": { "title": "الإعدادات غير متاحة" },
+        "maintenance": "وضع الصيانة",
+        "announcement": "شريط الإعلان",
+        "branding": "الهوية البصرية",
+        "footer": "التذييل والمظهر",
+        "fields": {
+          "maintenanceMode": "إيقاف المتجر مؤقتًا أمام المتسوقين",
+          "maintenanceMessage": "الرسالة التي تظهر أثناء التوقف",
+          "announcementEnabled": "إظهار شريط الإعلان",
+          "announcementText": "نص الإعلان",
+          "announcementUrl": "رابط الإعلان",
+          "logo": "مسار الشعار",
+          "favicon": "مسار أيقونة الموقع",
+          "ogImage": "مسار صورة المشاركة الافتراضية",
+          "current": "الحالي:",
+          "footerCopyright": "نص حقوق النشر في التذييل",
+          "socialLinks": "روابط التواصل",
+          "customCss": "CSS مخصص",
+          "cookieConsent": "إظهار إشعار ملفات تعريف الارتباط"
+        },
+        "hints": {
+          "maintenance": "أثناء تشغيل هذا الوضع يرى المتسوقون الرسالة أدناه بدل المتجر. لا يغيّر أي إعداد آخر في هذه الصفحة ما يمكنهم شراؤه.",
+          "branding": "تخزّن هذه الواجهة المسارات وتُرجع روابط جاهزة، ولا تملك مسارًا للتحميل — لذا تُعرض الصورة الحالية للاطلاع وتُحرّر أنت المسار.",
+          "socialLinks": "سطر لكل رابط بصيغة platform=url. اتركه فارغًا إن لم يكن هناك روابط."
+        },
+        "errors": {
+          "socialLinks": "يجب أن يكون كل سطر بصيغة platform=url."
+        }
+      },
+      "home": {
+        "title": "تخطيط الصفحة الرئيسية",
+        "loading": "جارٍ تحميل التخطيط…",
+        "saved": "تم حفظ التخطيط.",
+        "error": { "title": "التخطيط غير متاح" },
+        "description": "تظهر الأقسام في الصفحة الرئيسية بهذا الترتيب. السحب غير متاح، فاستخدم الأسهم.",
+        "empty": "لا توجد أقسام بعد. أضف قسمًا لبدء بناء الصفحة الرئيسية.",
+        "addSection": "إضافة قسم",
+        "removeSection": "إزالة",
+        "sectionNumber": "القسم {{number}}",
+        "moveUp": "تحريك لأعلى",
+        "moveDown": "تحريك لأسفل",
+        "sectionTypes": {
+          "banner_placement": "مساحة إعلانية",
+          "featured_category": "فئة مميزة",
+          "featured_products": "منتجات مميزة"
+        },
+        "fields": {
+          "type": "نوع القسم",
+          "placement": "مكان الإعلان",
+          "categoryId": "رقم الفئة",
+          "limit": "عدد العناصر المعروضة",
+          "label": "العنوان"
+        },
+        "hints": {
+          "placement": "مفتاح مكان الإعلان الذي يعرضه هذا القسم.",
+          "limit": "بين 1 و48."
+        },
+        "errors": {
+          "incompleteSection": "أحد الأقسام يفتقد حقلًا يحتاجه نوعه."
+        }
+      }
+    }
+  }
+}

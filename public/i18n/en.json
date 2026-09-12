@@ -433,7 +433,8 @@
     "commissionRules": "Commission rules",
     "settlementSettings": "Settlement schedules",
     "content": "Content",
-    "seoSettings": "SEO settings"
+    "seoSettings": "SEO settings",
+    "storefrontHome": "Home layout"
   },
   "notifications": {
     "title": "Notifications",
@@ -6735,6 +6736,78 @@
       "prompt": "The sitemap will be rebuilt in the background.",
       "confirm": "Rebuild",
       "queued": "Sitemap rebuild queued."
+    }
+  },
+  "storefront": {
+    "title": "Storefront",
+    "settings": {
+      "title": "Storefront settings",
+      "loading": "Loading settings…",
+      "saved": "Settings saved.",
+      "error": {
+        "title": "Settings unavailable"
+      },
+      "maintenance": "Maintenance mode",
+      "announcement": "Announcement bar",
+      "branding": "Branding",
+      "footer": "Footer and appearance",
+      "fields": {
+        "maintenanceMode": "Take the storefront offline for shoppers",
+        "maintenanceMessage": "Message shown while offline",
+        "announcementEnabled": "Show the announcement bar",
+        "announcementText": "Announcement text",
+        "announcementUrl": "Announcement link",
+        "logo": "Logo path",
+        "favicon": "Favicon path",
+        "ogImage": "Default social image path",
+        "current": "Currently:",
+        "footerCopyright": "Footer copyright text",
+        "socialLinks": "Social links",
+        "customCss": "Custom CSS",
+        "cookieConsent": "Show the cookie consent notice"
+      },
+      "hints": {
+        "maintenance": "While this is on, shoppers see the message below instead of the shop. Nothing else on this page changes what they can buy.",
+        "branding": "This API stores paths and returns resolved URLs, and has no upload route — so the current image is shown for reference and the path is what you edit.",
+        "socialLinks": "One per line, as platform=url. Leave empty for none."
+      },
+      "errors": {
+        "socialLinks": "Each line must be platform=url."
+      }
+    },
+    "home": {
+      "title": "Home layout",
+      "loading": "Loading the layout…",
+      "saved": "Layout saved.",
+      "error": {
+        "title": "Layout unavailable"
+      },
+      "description": "Sections appear on the home page in this order. Drag is not available; use the arrows.",
+      "empty": "No sections yet. Add one to start building the home page.",
+      "addSection": "Add section",
+      "removeSection": "Remove",
+      "sectionNumber": "Section {{number}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "sectionTypes": {
+        "banner_placement": "Banner slot",
+        "featured_category": "Featured category",
+        "featured_products": "Featured products"
+      },
+      "fields": {
+        "type": "Section type",
+        "placement": "Banner slot",
+        "categoryId": "Category ID",
+        "limit": "How many to show",
+        "label": "Heading"
+      },
+      "hints": {
+        "placement": "The banner placement key this slot renders.",
+        "limit": "Between 1 and 48."
+      },
+      "errors": {
+        "incompleteSection": "One section is missing a field its type needs."
+      }
     }
   }
 }

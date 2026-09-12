@@ -1,0 +1,242 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'storefront.settings.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'storefront.settings.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    @if (formError(); as summary) {
+      <app-alert tone="danger" data-testid="storefront-settings-error">
+        {{ summary | translate }}
+      </app-alert>
+    }
+
+    <!--
+      Maintenance mode is the one switch here that takes the shop offline for
+      shoppers, so it gets its own panel rather than a line in a checklist.
+    -->
+    <app-entity-card class="d-block mb-25" [title]="'storefront.settings.maintenance' | translate">
+      <p class="muted-color mb-15">
+        {{ 'storefront.settings.hints.maintenance' | translate }}
+      </p>
+
+      <div class="mb-15">
+        <mat-checkbox formControlName="maintenance_mode" data-testid="maintenance-mode">
+          {{ 'storefront.settings.fields.maintenanceMode' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <div class="tagus-form-group">
+        <label class="d-block mb-12 fw-semibold gray-color" for="maintenance-message">
+          {{ 'storefront.settings.fields.maintenanceMessage' | translate }}
+        </label>
+        <textarea
+          id="maintenance-message"
+          class="input-control"
+          rows="3"
+          [maxlength]="messageMaxLength"
+          formControlName="maintenance_message"
+          data-testid="maintenance-message"
+        ></textarea>
+      </div>
+    </app-entity-card>
+
+    <app-entity-card class="d-block mb-25" [title]="'storefront.settings.announcement' | translate">
+      <div class="mb-15">
+        <mat-checkbox formControlName="announcement_bar_enabled" data-testid="announcement-enabled">
+          {{ 'storefront.settings.fields.announcementEnabled' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="announcement-text">
+              {{ 'storefront.settings.fields.announcementText' | translate }}
+            </label>
+            <input
+              id="announcement-text"
+              class="input-control"
+              type="text"
+              [maxlength]="textMaxLength"
+              formControlName="announcement_bar_text"
+              data-testid="announcement-text"
+            />
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="announcement-url">
+              {{ 'storefront.settings.fields.announcementUrl' | translate }}
+            </label>
+            <input
+              id="announcement-url"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="textMaxLength"
+              formControlName="announcement_bar_url"
+              data-testid="announcement-url"
+            />
+          </div>
+        </div>
+      </div>
+    </app-entity-card>
+
+    <app-entity-card class="d-block mb-25" [title]="'storefront.settings.branding' | translate">
+      <!--
+        ⚠️ The API answers resolved URLs and accepts storage paths, and there
+        is no upload route on this guard — so the current image is shown
+        read-only and the path is what gets edited.
+      -->
+      <p class="muted-color mb-15">{{ 'storefront.settings.hints.branding' | translate }}</p>
+
+      <div class="row">
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="logo-path">
+              {{ 'storefront.settings.fields.logo' | translate }}
+            </label>
+            <input
+              id="logo-path"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="textMaxLength"
+              formControlName="logo"
+              data-testid="logo-path"
+            />
+            @if (settings()?.logo_url; as url) {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'storefront.settings.fields.current' | translate }}
+                <bdi dir="ltr">{{ url }}</bdi>
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="favicon-path">
+              {{ 'storefront.settings.fields.favicon' | translate }}
+            </label>
+            <input
+              id="favicon-path"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="textMaxLength"
+              formControlName="favicon"
+              data-testid="favicon-path"
+            />
+            @if (settings()?.favicon_url; as url) {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'storefront.settings.fields.current' | translate }}
+                <bdi dir="ltr">{{ url }}</bdi>
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="og-image-path">
+              {{ 'storefront.settings.fields.ogImage' | translate }}
+            </label>
+            <input
+              id="og-image-path"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="textMaxLength"
+              formControlName="og_default_image"
+              data-testid="og-image-path"
+            />
+            @if (settings()?.og_default_image_url; as url) {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'storefront.settings.fields.current' | translate }}
+                <bdi dir="ltr">{{ url }}</bdi>
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </app-entity-card>
+
+    <app-entity-card [title]="'storefront.settings.footer' | translate">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="footer-copyright">
+              {{ 'storefront.settings.fields.footerCopyright' | translate }}
+            </label>
+            <input
+              id="footer-copyright"
+              class="input-control"
+              type="text"
+              [maxlength]="textMaxLength"
+              formControlName="footer_copyright_text"
+              data-testid="footer-copyright"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="social-links">
+              {{ 'storefront.settings.fields.socialLinks' | translate }}
+            </label>
+            <!-- A free JSON object server-side; edited as `platform=url` lines. -->
+            <textarea
+              id="social-links"
+              class="input-control"
+              rows="4"
+              dir="ltr"
+              formControlName="social_links"
+              data-testid="social-links"
+            ></textarea>
+            <p class="muted-color mt-8 mb-0">
+              {{ 'storefront.settings.hints.socialLinks' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-12">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="custom-css">
+              {{ 'storefront.settings.fields.customCss' | translate }}
+            </label>
+            <textarea
+              id="custom-css"
+              class="input-control"
+              rows="6"
+              dir="ltr"
+              formControlName="custom_css"
+              data-testid="custom-css"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-15">
+        <mat-checkbox formControlName="cookie_consent_enabled" data-testid="cookie-consent">
+          {{ 'storefront.settings.fields.cookieConsent' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-save-line"
+        testId="save-storefront-settings"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </app-action-button>
+    </app-entity-card>
+  </form>
+}

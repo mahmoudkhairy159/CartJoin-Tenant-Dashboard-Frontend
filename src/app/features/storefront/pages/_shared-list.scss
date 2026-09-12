@@ -1,0 +1,59 @@
+// The toolbar, numeric and metric recipes the storefront screens share.
+@mixin storefront-list {
+  .storefront-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .storefront-list__filters {
+    min-width: 0;
+  }
+
+  .storefront-list__body {
+    position: relative;
+  }
+
+  .storefront-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .storefront-list__negative {
+    color: var(--appNegativeColor);
+  }
+
+  .storefront-list__positive {
+    color: var(--appPositiveColor);
+  }
+
+  .storefront-list__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .storefront-list__grid-item {
+    min-width: 0;
+  }
+
+  .storefront-list__error {
+    margin-bottom: 15px;
+    color: var(--appNegativeColor);
+  }
+
+  .storefront-list__metrics {
+    display: grid;
+    gap: 15px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 0;
+
+    dd {
+      margin: 0;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

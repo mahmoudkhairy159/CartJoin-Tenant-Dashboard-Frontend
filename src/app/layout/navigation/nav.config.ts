@@ -50,6 +50,7 @@ import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
+import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -391,6 +392,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'ri-article-line',
     section: MAIN_SECTION,
     children: [
+      {
+        label: 'nav.storefrontSettings',
+        icon: 'ri-store-3-line',
+        route: '/storefront/settings',
+        permission: STOREFRONT_PERMISSIONS.settings,
+      },
+      {
+        label: 'nav.storefrontHome',
+        icon: 'ri-layout-masonry-line',
+        route: '/storefront/home',
+        permission: STOREFRONT_PERMISSIONS.home,
+      },
       {
         label: 'nav.faqs',
         icon: 'ri-question-answer-line',
