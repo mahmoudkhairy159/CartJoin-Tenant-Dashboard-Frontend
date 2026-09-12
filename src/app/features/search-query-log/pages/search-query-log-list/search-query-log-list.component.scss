@@ -1,0 +1,26 @@
+.search-log__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.search-log__filters {
+  min-width: 0;
+}
+
+.search-log__body {
+  position: relative;
+}
+
+.search-log__numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// A search that found nothing is the actionable row.
+.search-log__zero {
+  color: var(--appNegativeColor);
+  font-weight: 600;
+}

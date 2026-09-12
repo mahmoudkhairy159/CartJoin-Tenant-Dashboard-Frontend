@@ -377,11 +377,11 @@
     "shippingProviders": "شركات الشحن",
     "inventoryBalances": "أرصدة المخزون",
     "operations": "التشغيل",
-    "auditLogs": "سجلات التدقيق",
+    "auditLogs": "سجل التغييرات",
     "reports": "التقارير",
     "webhooks": "الويب هوك",
     "webhookDeliveries": "عمليات تسليم الويب هوك",
-    "searchQueryLog": "سجل عمليات البحث",
+    "searchQueryLog": "عمليات البحث",
     "supportTickets": "تذاكر الدعم",
     "cmsPages": "الصفحات",
     "navigationMenus": "قوائم التنقل",
@@ -7518,6 +7518,109 @@
       "notFound": {
         "title": "عملية الإرسال غير موجودة",
         "description": "هذه العملية غير موجودة أو تخصّ متجرًا آخر."
+      }
+    }
+  },
+  "auditLogs": {
+    "title": "سجل التغييرات",
+    "emptyValue": "—",
+    "events": {
+      "created": "إنشاء",
+      "updated": "تعديل",
+      "deleted": "حذف"
+    },
+    "actors": {
+      "admin": "مدير المنصة",
+      "tenant-admin": "مدير المتجر",
+      "vendor-admin": "مدير البائع",
+      "user": "عميل",
+      "system": "النظام",
+      "unknown": "غير محدّد"
+    },
+    "columns": {
+      "when": "الوقت",
+      "description": "ما حدث",
+      "event": "الإجراء",
+      "subject": "السجل",
+      "causer": "المنفّذ"
+    },
+    "fields": {
+      "logName": "السجل",
+      "batch": "الدفعة",
+      "properties": "التفاصيل"
+    },
+    "filters": {
+      "event": "الإجراء",
+      "causer": "المنفّذ",
+      "searchHint": "يبحث في الوصف والإجراء."
+    },
+    "actions": {
+      "open": "فتح",
+      "backToList": "العودة إلى السجل"
+    },
+    "list": {
+      "title": "سجل التغييرات",
+      "loading": "جارٍ تحميل السجل…",
+      "error": {
+        "title": "السجل غير متاح"
+      },
+      "empty": {
+        "title": "لا توجد تسجيلات بعد",
+        "description": "تُسجَّل هنا التغييرات التي تجري على بيانات متجرك لحظة حدوثها."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد مدخلات مطابقة",
+        "description": "لا يطابق أي مدخل عوامل التصفية الحالية."
+      }
+    },
+    "detail": {
+      "title": "مدخل السجل",
+      "loading": "جارٍ تحميل المدخل…",
+      "error": {
+        "title": "المدخل غير متاح"
+      },
+      "summary": "الملخص",
+      "after": "بعد التغيير",
+      "before": "قبل التغيير",
+      "other": "تفاصيل أخرى مسجّلة"
+    },
+    "notFound": {
+      "title": "المدخل غير موجود",
+      "description": "هذا المدخل غير موجود أو يخصّ متجرًا آخر."
+    },
+    "export": {
+      "action": "تنزيل CSV",
+      "success": "تم تنزيل السجل.",
+      "empty": "لا توجد بيانات للتنزيل بعوامل التصفية الحالية."
+    }
+  },
+  "searchQueryLog": {
+    "title": "عمليات البحث",
+    "emptyValue": "—",
+    "columns": {
+      "query": "كلمة البحث",
+      "results": "النتائج",
+      "filters": "التصفية المستخدمة",
+      "when": "الوقت"
+    },
+    "filters": {
+      "results": "النتائج",
+      "zeroOnly": "بدون نتائج",
+      "searchHint": "يبحث في الكلمة التي كتبها المتسوقون."
+    },
+    "list": {
+      "title": "عمليات البحث",
+      "loading": "جارٍ تحميل عمليات البحث…",
+      "error": {
+        "title": "عمليات البحث غير متاحة"
+      },
+      "empty": {
+        "title": "لا توجد عمليات بحث بعد",
+        "description": "يظهر هنا ما يكتبه المتسوقون في بحث متجرك مع عدد النتائج التي أعادها."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد نتائج مطابقة",
+        "description": "لا تطابق أي عملية بحث عوامل التصفية الحالية."
       }
     }
   }

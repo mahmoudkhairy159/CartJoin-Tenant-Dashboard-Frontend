@@ -1,0 +1,86 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'auditLogs.detail.loading' | translate"
+  [notFoundTitle]="'auditLogs.notFound.title' | translate"
+  [notFoundDescription]="'auditLogs.notFound.description' | translate"
+  [notFoundActionLabel]="'auditLogs.actions.backToList' | translate"
+  [errorTitle]="'auditLogs.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as log) {
+    <app-detail-header
+      detailPageHeader
+      [title]="log.description ?? ('auditLogs.detail.title' | translate)"
+      [subtitle]="'#' + log.id"
+      icon="ri-history-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="eventLabel()" [variant]="eventVariant(log.event)" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <button
+          type="button"
+          mat-button
+          class="gray"
+          data-testid="audit-back"
+          (click)="backToList()"
+        >
+          {{ 'auditLogs.actions.backToList' | translate }}
+        </button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record()) {
+    <app-detail-tabs [tabs]="tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="audit__grid">
+            <div class="audit__grid-item">
+              <app-info-card
+                [title]="'auditLogs.detail.summary' | translate"
+                [rows]="detailRows()"
+              />
+            </div>
+          </div>
+
+          <!--
+            Two viewers, not a computed diff: the bag is untyped and values can
+            be nested, so a rendered diff of arbitrary JSON would be a guess.
+          -->
+          <section class="mt-25 audit__grid">
+            <div class="audit__grid-item">
+              <app-json-viewer
+                [title]="'auditLogs.detail.after' | translate"
+                [data]="changes().attributes"
+                [initiallyExpanded]="true"
+              />
+            </div>
+            <div class="audit__grid-item">
+              <app-json-viewer
+                [title]="'auditLogs.detail.before' | translate"
+                [data]="changes().old"
+                [initiallyExpanded]="true"
+              />
+            </div>
+          </section>
+
+          @if (extraProperties(); as extra) {
+            <!-- Anything the backend logged beyond the two halves. -->
+            <section class="mt-25">
+              <app-json-viewer [title]="'auditLogs.detail.other' | translate" [data]="extra" />
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

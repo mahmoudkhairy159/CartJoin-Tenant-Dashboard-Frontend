@@ -377,11 +377,11 @@
     "shippingProviders": "Carriers",
     "inventoryBalances": "Stock levels",
     "operations": "Operations",
-    "auditLogs": "Audit logs",
+    "auditLogs": "Audit log",
     "reports": "Reports",
     "webhooks": "Webhooks",
     "webhookDeliveries": "Webhook deliveries",
-    "searchQueryLog": "Search query log",
+    "searchQueryLog": "Search queries",
     "supportTickets": "Support tickets",
     "cmsPages": "Pages",
     "navigationMenus": "Navigation menus",
@@ -7518,6 +7518,109 @@
       "notFound": {
         "title": "Delivery not found",
         "description": "This delivery does not exist, or it belongs to another store."
+      }
+    }
+  },
+  "auditLogs": {
+    "title": "Audit log",
+    "emptyValue": "—",
+    "events": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant-admin": "Store admin",
+      "vendor-admin": "Vendor admin",
+      "user": "Customer",
+      "system": "The system",
+      "unknown": "Unidentified"
+    },
+    "columns": {
+      "when": "When",
+      "description": "What happened",
+      "event": "Event",
+      "subject": "Record",
+      "causer": "Done by"
+    },
+    "fields": {
+      "logName": "Log",
+      "batch": "Batch",
+      "properties": "Details"
+    },
+    "filters": {
+      "event": "Event",
+      "causer": "Done by",
+      "searchHint": "Searches the description and the event."
+    },
+    "actions": {
+      "open": "Open",
+      "backToList": "Back to the log"
+    },
+    "list": {
+      "title": "Audit log",
+      "loading": "Loading the log…",
+      "error": {
+        "title": "Log unavailable"
+      },
+      "empty": {
+        "title": "Nothing recorded yet",
+        "description": "Changes made to your store's records are recorded here as they happen."
+      },
+      "filteredEmpty": {
+        "title": "No matching entries",
+        "description": "No entry matches the current filters."
+      }
+    },
+    "detail": {
+      "title": "Log entry",
+      "loading": "Loading the entry…",
+      "error": {
+        "title": "Entry unavailable"
+      },
+      "summary": "Summary",
+      "after": "After the change",
+      "before": "Before the change",
+      "other": "Other details recorded"
+    },
+    "notFound": {
+      "title": "Entry not found",
+      "description": "This entry does not exist, or it belongs to another store."
+    },
+    "export": {
+      "action": "Download CSV",
+      "success": "Log downloaded.",
+      "empty": "There is nothing to download for these filters."
+    }
+  },
+  "searchQueryLog": {
+    "title": "Search queries",
+    "emptyValue": "—",
+    "columns": {
+      "query": "Searched for",
+      "results": "Results",
+      "filters": "Narrowed by",
+      "when": "When"
+    },
+    "filters": {
+      "results": "Results",
+      "zeroOnly": "Found nothing",
+      "searchHint": "Searches the term shoppers typed."
+    },
+    "list": {
+      "title": "Search queries",
+      "loading": "Loading searches…",
+      "error": {
+        "title": "Searches unavailable"
+      },
+      "empty": {
+        "title": "No searches yet",
+        "description": "What shoppers type into your storefront search appears here, with how many results it returned."
+      },
+      "filteredEmpty": {
+        "title": "No matching searches",
+        "description": "No search matches the current filters."
       }
     }
   }

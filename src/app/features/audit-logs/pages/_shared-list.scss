@@ -1,0 +1,28 @@
+// Recipes shared by the two audit-log screens.
+@mixin audit-logs {
+  .audit__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .audit__filters {
+    min-width: 0;
+  }
+
+  .audit__body {
+    position: relative;
+  }
+
+  .audit__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .audit__grid-item {
+    min-width: 0;
+  }
+}

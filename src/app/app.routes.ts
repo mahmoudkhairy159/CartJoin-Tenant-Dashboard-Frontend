@@ -44,6 +44,8 @@ import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissio
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
 import {
@@ -748,6 +750,30 @@ export const routes: Routes = [
           permission: WEBHOOK_PERMISSIONS.show,
           title: 'webhooks.title',
           breadcrumb: 'webhooks.title',
+        },
+      },
+      {
+        path: 'audit-logs',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/audit-logs/audit-logs.routes').then((module) => module.auditLogsRoutes),
+        data: {
+          permission: AUDIT_LOG_PERMISSIONS.show,
+          title: 'auditLogs.title',
+          breadcrumb: 'auditLogs.title',
+        },
+      },
+      {
+        path: 'search-query-log',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/search-query-log/search-query-log.routes').then(
+            (module) => module.searchQueryLogRoutes,
+          ),
+        data: {
+          permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
+          title: 'searchQueryLog.title',
+          breadcrumb: 'searchQueryLog.title',
         },
       },
       {

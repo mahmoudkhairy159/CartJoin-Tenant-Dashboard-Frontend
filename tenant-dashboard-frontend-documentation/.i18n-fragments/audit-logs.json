@@ -1,0 +1,188 @@
+{
+  "en": {
+    "nav": { "auditLogs": "Audit log", "searchQueryLog": "Search queries" },
+    "auditLogs": {
+      "title": "Audit log",
+      "emptyValue": "—",
+      "events": { "created": "Created", "updated": "Updated", "deleted": "Deleted" },
+      "actors": {
+        "admin": "Platform admin",
+        "tenant-admin": "Store admin",
+        "vendor-admin": "Vendor admin",
+        "user": "Customer",
+        "system": "The system",
+        "unknown": "Unidentified"
+      },
+      "columns": {
+        "when": "When",
+        "description": "What happened",
+        "event": "Event",
+        "subject": "Record",
+        "causer": "Done by"
+      },
+      "fields": {
+        "logName": "Log",
+        "batch": "Batch",
+        "properties": "Details"
+      },
+      "filters": {
+        "event": "Event",
+        "causer": "Done by",
+        "searchHint": "Searches the description and the event."
+      },
+      "actions": { "open": "Open", "backToList": "Back to the log" },
+      "list": {
+        "title": "Audit log",
+        "loading": "Loading the log…",
+        "error": { "title": "Log unavailable" },
+        "empty": {
+          "title": "Nothing recorded yet",
+          "description": "Changes made to your store's records are recorded here as they happen."
+        },
+        "filteredEmpty": {
+          "title": "No matching entries",
+          "description": "No entry matches the current filters."
+        }
+      },
+      "detail": {
+        "title": "Log entry",
+        "loading": "Loading the entry…",
+        "error": { "title": "Entry unavailable" },
+        "summary": "Summary",
+        "after": "After the change",
+        "before": "Before the change",
+        "other": "Other details recorded"
+      },
+      "notFound": {
+        "title": "Entry not found",
+        "description": "This entry does not exist, or it belongs to another store."
+      },
+      "export": {
+        "action": "Download CSV",
+        "success": "Log downloaded.",
+        "empty": "There is nothing to download for these filters."
+      }
+    },
+    "searchQueryLog": {
+      "title": "Search queries",
+      "emptyValue": "—",
+      "columns": {
+        "query": "Searched for",
+        "results": "Results",
+        "filters": "Narrowed by",
+        "when": "When"
+      },
+      "filters": {
+        "results": "Results",
+        "zeroOnly": "Found nothing",
+        "searchHint": "Searches the term shoppers typed."
+      },
+      "list": {
+        "title": "Search queries",
+        "loading": "Loading searches…",
+        "error": { "title": "Searches unavailable" },
+        "empty": {
+          "title": "No searches yet",
+          "description": "What shoppers type into your storefront search appears here, with how many results it returned."
+        },
+        "filteredEmpty": {
+          "title": "No matching searches",
+          "description": "No search matches the current filters."
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": { "auditLogs": "سجل التغييرات", "searchQueryLog": "عمليات البحث" },
+    "auditLogs": {
+      "title": "سجل التغييرات",
+      "emptyValue": "—",
+      "events": { "created": "إنشاء", "updated": "تعديل", "deleted": "حذف" },
+      "actors": {
+        "admin": "مدير المنصة",
+        "tenant-admin": "مدير المتجر",
+        "vendor-admin": "مدير البائع",
+        "user": "عميل",
+        "system": "النظام",
+        "unknown": "غير محدّد"
+      },
+      "columns": {
+        "when": "الوقت",
+        "description": "ما حدث",
+        "event": "الإجراء",
+        "subject": "السجل",
+        "causer": "المنفّذ"
+      },
+      "fields": {
+        "logName": "السجل",
+        "batch": "الدفعة",
+        "properties": "التفاصيل"
+      },
+      "filters": {
+        "event": "الإجراء",
+        "causer": "المنفّذ",
+        "searchHint": "يبحث في الوصف والإجراء."
+      },
+      "actions": { "open": "فتح", "backToList": "العودة إلى السجل" },
+      "list": {
+        "title": "سجل التغييرات",
+        "loading": "جارٍ تحميل السجل…",
+        "error": { "title": "السجل غير متاح" },
+        "empty": {
+          "title": "لا توجد تسجيلات بعد",
+          "description": "تُسجَّل هنا التغييرات التي تجري على بيانات متجرك لحظة حدوثها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد مدخلات مطابقة",
+          "description": "لا يطابق أي مدخل عوامل التصفية الحالية."
+        }
+      },
+      "detail": {
+        "title": "مدخل السجل",
+        "loading": "جارٍ تحميل المدخل…",
+        "error": { "title": "المدخل غير متاح" },
+        "summary": "الملخص",
+        "after": "بعد التغيير",
+        "before": "قبل التغيير",
+        "other": "تفاصيل أخرى مسجّلة"
+      },
+      "notFound": {
+        "title": "المدخل غير موجود",
+        "description": "هذا المدخل غير موجود أو يخصّ متجرًا آخر."
+      },
+      "export": {
+        "action": "تنزيل CSV",
+        "success": "تم تنزيل السجل.",
+        "empty": "لا توجد بيانات للتنزيل بعوامل التصفية الحالية."
+      }
+    },
+    "searchQueryLog": {
+      "title": "عمليات البحث",
+      "emptyValue": "—",
+      "columns": {
+        "query": "كلمة البحث",
+        "results": "النتائج",
+        "filters": "التصفية المستخدمة",
+        "when": "الوقت"
+      },
+      "filters": {
+        "results": "النتائج",
+        "zeroOnly": "بدون نتائج",
+        "searchHint": "يبحث في الكلمة التي كتبها المتسوقون."
+      },
+      "list": {
+        "title": "عمليات البحث",
+        "loading": "جارٍ تحميل عمليات البحث…",
+        "error": { "title": "عمليات البحث غير متاحة" },
+        "empty": {
+          "title": "لا توجد عمليات بحث بعد",
+          "description": "يظهر هنا ما يكتبه المتسوقون في بحث متجرك مع عدد النتائج التي أعادها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد نتائج مطابقة",
+          "description": "لا تطابق أي عملية بحث عوامل التصفية الحالية."
+        }
+      }
+    }
+  }
+}
