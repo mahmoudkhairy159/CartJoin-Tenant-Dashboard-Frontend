@@ -116,48 +116,6 @@ export interface City extends CityListItem {
 }
 
 // ---------------------------------------------------------------------------
-// Write payloads
-// ---------------------------------------------------------------------------
-
-/** `{locale}.name`, required for every supported locale at every level. */
-export interface GeoLocaleNames {
-  en: { name: string };
-  ar: { name: string };
-}
-
-/**
- * Create and update take **identical** bodies at every level: no rule anywhere
- * in the Area module is `sometimes`, so `PUT` is a full replacement and every
- * required field must be resent. One payload type each, not two.
- */
-export interface CountryPayload extends GeoLocaleNames {
-  code: string;
-  phone_code: string;
-  timezone: string;
-  currency_id: number;
-  longitude: string;
-  latitude: string;
-  is_active: 0 | 1;
-}
-
-export interface StatePayload extends GeoLocaleNames {
-  country_id: number;
-  /** The only optional field in the whole feature (`['nullable']`). */
-  code: string | null;
-  longitude: string;
-  latitude: string;
-  is_active: 0 | 1;
-}
-
-export interface CityPayload extends GeoLocaleNames {
-  country_id: number;
-  state_id: number;
-  longitude: string;
-  latitude: string;
-  is_active: 0 | 1;
-}
-
-// ---------------------------------------------------------------------------
 // Address geography (consuming screens)
 // ---------------------------------------------------------------------------
 

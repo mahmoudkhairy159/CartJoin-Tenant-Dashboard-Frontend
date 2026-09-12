@@ -38,16 +38,3 @@ export interface CurrencyDetail extends CurrencyListItem {
   created_by_admin?: CurrencyAdminRelation | null;
   updated_by_admin?: CurrencyAdminRelation | null;
 }
-
-export interface CurrencyLocaleNames {
-  en: { name: string };
-  ar: { name: string };
-}
-
-export interface CurrencyPayload extends CurrencyLocaleNames {
-  code: string;
-  symbol: string | null;
-  exchange_rate: string | null;
-  is_active: 0 | 1;
-}
-

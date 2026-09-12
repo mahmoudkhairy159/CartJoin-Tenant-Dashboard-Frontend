@@ -61,9 +61,7 @@ export const CITY_FILTER_SPEC: FilterSpec<CityFilters> = {
  * spec's own keys, which is exactly what this union guarantees.
  */
 export type GeoFilterSpec =
-  | FilterSpec<CountryFilters>
-  | FilterSpec<StateFilters>
-  | FilterSpec<CityFilters>;
+  FilterSpec<CountryFilters> | FilterSpec<StateFilters> | FilterSpec<CityFilters>;
 
 /** The widest of the three filter sets; the shared screens work in these terms. */
 export type GeoFilters = CountryFilters & CityFilters;

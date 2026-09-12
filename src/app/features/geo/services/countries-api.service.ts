@@ -5,7 +5,8 @@ import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { CurrencyListItem } from '@domain/models/currency.model';
-import { Country, CountryListItem, CountryPayload } from '@domain/models/geo.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { Country, CountryListItem } from '@domain/models/geo.model';
 import { CountryListQuery } from '../models/geo-filters.model';
 import { GeoApiService } from './geo-api.service';
 import { geoBaseParams } from './geo-query.util';
@@ -21,27 +22,28 @@ type RawCountry = Omit<Country, 'currencyId' | 'currency'> & {
 };
 
 /**
- * `/area/countries` — verified against `Modules/Area/routes/tenant-api.php:21-24` (index + show only — the tenant surface is read-only).
+ * `/area/countries` — index + show only, per
+ * `Modules/Area/routes/tenant-api.php`.
  *
- * Filters: `search` (matches the translated name **or** the code), `isActive`
- * and `currencyId`. There is no `code` filter despite
- * `documentation/modules/area.md` claiming one — `CountryFilter` implements no
- * such method, and an unbacked filter key is silently dropped rather than
- * rejected.
+ * Filters: `search` (matches the translated name **or** the code) and
+ * `currencyId`. `isActive` is **not** sent: `GeoReadController::listFilters`
+ * pins it to `1`, so this surface only ever sees active countries. There is no
+ * `code` filter despite `documentation/modules/area.md` claiming one —
+ * `CountryFilter` implements no such method, and an unbacked filter key is
+ * silently dropped rather than rejected.
  */
 @Injectable({ providedIn: 'root' })
-export class CountriesApiService extends GeoApiService<
-  Country,
-  CountryListItem,
-  CountryListQuery,
-  CountryPayload
-> {
+export class CountriesApiService extends GeoApiService<Country, CountryListItem, CountryListQuery> {
   constructor(api: ApiClient) {
     super(api, 'area/countries');
   }
 
   protected override filterParams(query: CountryListQuery): Record<string, QueryParamValue> {
-    return { isActive: query.isActive, currencyId: query.currencyId };
+    return { currencyId: query.currencyId };
+  }
+
+  protected override toOption(row: CountryListItem): DropdownOption {
+    return { id: row.id, name: row.name };
   }
 
   override listRecords(

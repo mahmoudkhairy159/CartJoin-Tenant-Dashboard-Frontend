@@ -14,9 +14,7 @@ export class CurrencyLookupService {
 
   private readonly cache = new Map<string, Observable<Paginated<DropdownOption> | undefined>>();
 
-  currencies(
-    query: CurrencyDropdownQuery = {},
-  ): Observable<Paginated<DropdownOption> | undefined> {
+  currencies(query: CurrencyDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
     if (query.search) {
       return this.api.dropdown(query);
     }
@@ -51,19 +49,16 @@ export class CurrencyLookupService {
    * request per locale/invalidations.
    */
   codes(): Observable<ReadonlyMap<number, string>> {
-    this.codeMap ??= this.api
-      .listRecords({ isActive: 1, per_page: 100 })
-      .pipe(
-        map((page) => {
-          const map = new Map<number, string>();
-          for (const item of page?.items ?? []) {
-            map.set(item.id, item.code);
-          }
-          return map as ReadonlyMap<number, string>;
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
+    this.codeMap ??= this.api.listRecords({ isActive: 1, per_page: 100 }).pipe(
+      map((page) => {
+        const map = new Map<number, string>();
+        for (const item of page?.items ?? []) {
+          map.set(item.id, item.code);
+        }
+        return map as ReadonlyMap<number, string>;
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
     return this.codeMap;
   }
 }
-

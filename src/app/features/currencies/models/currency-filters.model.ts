@@ -29,4 +29,3 @@ export interface CurrencyDropdownQuery {
 }
 
 export const CURRENCY_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
-

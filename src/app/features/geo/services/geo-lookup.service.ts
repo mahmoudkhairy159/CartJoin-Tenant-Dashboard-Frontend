@@ -1,20 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, shareReplay } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import { GEO_LEVELS, GeoLevel } from '@domain/models/geo.model';
 import { CitiesApiService } from './cities-api.service';
 import { CountriesApiService } from './countries-api.service';
 import { GeoDropdownQuery } from './geo-api.service';
 import { StatesApiService } from './states-api.service';
-
-/** Dependent-record counts shown in a cascade-delete confirmation. */
-export interface GeoChildCounts {
-  states: number;
-  cities: number;
-}
 
 /**
  * The one method {@link GeoLookupService.feed} needs from a level's API
@@ -40,10 +33,9 @@ interface GeoDropdownSource {
  * Searched feeds are **not** cached. A search is a narrowing of a list, not
  * reference data, and caching one would pin a keystroke's worth of results.
  *
- * {@link invalidate} clears a level *and every level beneath it*, mirroring
- * what the platform does to its own cache keys — and, more importantly,
- * covering the cascade delete: removing a country removes its states and
- * cities, so a stale child feed would offer options that no longer exist.
+ * The feed itself is the **index**, projected onto options: there is no
+ * `list-dropdown` on this guard, so `GeoApiService.dropdown()` reads
+ * `/area/<level>` with `search`, `per_page` and the snake_case parent id.
  */
 @Injectable({ providedIn: 'root' })
 export class GeoLookupService {
@@ -74,60 +66,23 @@ export class GeoLookupService {
   }
 
   /**
-   * Drops the cached feeds for `level` and everything under it.
+   * Drops every cached feed.
    *
-   * Called after every geo mutation. A country edit invalidates states and
-   * cities too — not out of caution, but because a country delete really does
-   * remove them.
+   * Called when the interface language changes: `name` is resolved from
+   * `Accept-Language`, so an Arabic screen must not be served the English
+   * names cached a moment earlier.
+   *
+   * There is no per-level invalidation and no child-count helper here, unlike
+   * the platform admin surface this was ported from: geography is read-only on
+   * this guard, so nothing a tenant admin does can invalidate a feed or
+   * cascade-delete a parent.
    */
-  invalidate(level: GeoLevel): void {
-    const from = GEO_LEVELS.indexOf(level);
-    const affected = new Set<string>(GEO_LEVELS.slice(from));
-
-    for (const key of [...this.cache.keys()]) {
-      const [keyLevel] = key.split(':');
-      if (keyLevel !== undefined && affected.has(keyLevel)) {
-        this.cache.delete(key);
-      }
-    }
-  }
-
-  /** Drops every cached feed — used when the interface language changes. */
   invalidateAll(): void {
     this.cache.clear();
   }
 
-  /**
-   * How many states and cities a country owns, or how many cities a state
-   * owns, for the cascade-delete confirmation.
-   *
-   * Best-effort by design: there is no impact-preview endpoint, so these are
-   * two ordinary list reads with `per_page=1` whose `pagination.total` is the
-   * only thing read. A failure resolves to `null` rather than rejecting, so a
-   * transient error degrades the dialog to a cascade warning without numbers
-   * instead of blocking a legitimate deletion.
-   */
-  childCounts(level: 'country' | 'state', id: number): Observable<GeoChildCounts | null> {
-    const cities = this.citiesApi
-      .listRecords(
-        level === 'country' ? { countryId: id, per_page: 1 } : { stateId: id, per_page: 1 },
-      )
-      .pipe(map(totalOf));
-
-    if (level === 'state') {
-      return cities.pipe(
-        map((cityCount): GeoChildCounts => ({ states: 0, cities: cityCount })),
-        catchError(() => of(null)),
-      );
-    }
-
-    const states = this.statesApi.listRecords({ countryId: id, per_page: 1 }).pipe(map(totalOf));
-
-    return forkJoin({ states, cities }).pipe(catchError(() => of(null)));
-  }
-
   private feed(
-    level: GeoLevel,
+    level: 'country' | 'state' | 'city',
     api: GeoDropdownSource,
     query: GeoDropdownQuery,
   ): Observable<Paginated<DropdownOption> | undefined> {
@@ -155,8 +110,4 @@ export class GeoLookupService {
     this.cache.set(key, feed);
     return feed;
   }
-}
-
-function totalOf(page: Paginated<unknown> | undefined): number {
-  return page?.pagination.total ?? 0;
 }

@@ -20,9 +20,7 @@ export const GEO_DROPDOWN_PAGE_SIZE = 100;
  * server-side, so emitting it would produce a URL that claims a sort the list
  * does not have. Dropping it keeps the URL honest.
  */
-export function geoSortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+export function geoSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(GEO_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

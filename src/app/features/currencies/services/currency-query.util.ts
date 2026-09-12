@@ -35,4 +35,3 @@ export function currencyBaseParams(query: BaseListQuery): Record<string, QueryPa
     ...currencySortParams(query.sort),
   };
 }
-
