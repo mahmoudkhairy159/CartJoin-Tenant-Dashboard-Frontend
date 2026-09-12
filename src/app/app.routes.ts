@@ -44,6 +44,7 @@ import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissio
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -396,6 +397,28 @@ export const routes: Routes = [
           permission: COMMISSION_PERMISSIONS.manage,
           title: 'commissions.rules.title',
           breadcrumb: 'commissions.rules.title',
+        },
+      },
+      {
+        path: 'faqs',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
+        data: {
+          permission: FAQ_PERMISSIONS.show,
+          title: 'faqs.title',
+          breadcrumb: 'faqs.title',
+        },
+      },
+      {
+        path: 'faq-categories',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/faqs/faqs.routes').then((module) => module.faqCategoriesRoutes),
+        data: {
+          permission: FAQ_CATEGORY_PERMISSIONS.show,
+          title: 'faqCategories.title',
+          breadcrumb: 'faqCategories.title',
         },
       },
       {

@@ -1,0 +1,258 @@
+{
+  "en": {
+    "nav": {
+      "content": "Content",
+      "faqs": "FAQs",
+      "faqCategories": "FAQ categories"
+    },
+    "faqs": {
+      "title": "FAQs",
+      "emptyValue": "—",
+      "created": "FAQ created.",
+      "updated": "FAQ updated.",
+      "columns": {
+        "question": "Question",
+        "category": "Category",
+        "order": "Order",
+        "status": "Status"
+      },
+      "filters": { "status": "Status", "category": "Category" },
+      "actions": {
+        "create": "Add FAQ",
+        "edit": "Edit",
+        "delete": "Delete",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "backToList": "Back to FAQs"
+      },
+      "list": {
+        "title": "FAQs",
+        "loading": "Loading FAQs…",
+        "error": { "title": "FAQs unavailable" },
+        "empty": {
+          "title": "No FAQs yet",
+          "description": "Published questions appear on the storefront in the order you set here."
+        },
+        "filteredEmpty": {
+          "title": "No matching FAQs",
+          "description": "No FAQ matches the current filters."
+        }
+      },
+      "notFound": {
+        "title": "FAQ not found",
+        "description": "This FAQ does not exist, or it belongs to another store."
+      },
+      "reorder": {
+        "action": "Reorder",
+        "save": "Save order",
+        "hint": "Use the arrows to arrange this page, then save. One request carries the rows shown here, so paging is disabled until you save or cancel.",
+        "moveUp": "Move up",
+        "moveDown": "Move down"
+      },
+      "delete": {
+        "title": "Delete this FAQ?",
+        "prompt": "“{{name}}” is removed permanently, along with its translations.",
+        "confirm": "Delete",
+        "success": "FAQ deleted."
+      },
+      "toggle": { "success": "FAQ updated." },
+      "form": {
+        "createTitle": "Add FAQ",
+        "editTitle": "Edit FAQ",
+        "loading": "Loading the FAQ…",
+        "error": { "title": "FAQ unavailable" },
+        "fields": {
+          "category": "Category",
+          "questionEn": "Question (English)",
+          "questionAr": "Question (Arabic)",
+          "answerEn": "Answer (English)",
+          "answerAr": "Answer (Arabic)",
+          "isActive": "Show this FAQ on the storefront"
+        },
+        "hints": { "order": "Lower numbers appear first." }
+      }
+    },
+    "faqCategories": {
+      "title": "FAQ categories",
+      "created": "Category created.",
+      "updated": "Category updated.",
+      "columns": {
+        "name": "Name",
+        "slug": "Slug",
+        "faqs": "FAQs",
+        "order": "Order",
+        "status": "Status"
+      },
+      "filters": { "status": "Status" },
+      "actions": {
+        "create": "Add category",
+        "edit": "Edit",
+        "delete": "Delete",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "backToList": "Back to categories"
+      },
+      "list": {
+        "title": "FAQ categories",
+        "loading": "Loading categories…",
+        "error": { "title": "Categories unavailable" },
+        "empty": {
+          "title": "No categories yet",
+          "description": "Categories group FAQs on the storefront. A FAQ can also stand on its own."
+        },
+        "filteredEmpty": {
+          "title": "No matching categories",
+          "description": "No category matches the current filters."
+        }
+      },
+      "notFound": {
+        "title": "Category not found",
+        "description": "This category does not exist, or it belongs to another store."
+      },
+      "delete": {
+        "title": "Delete this category?",
+        "prompt": "“{{name}}” is removed permanently, along with its translations.",
+        "confirm": "Delete",
+        "success": "Category deleted."
+      },
+      "toggle": { "success": "Category updated." },
+      "form": {
+        "createTitle": "Add category",
+        "editTitle": "Edit category",
+        "loading": "Loading the category…",
+        "error": { "title": "Category unavailable" },
+        "locales": { "en": "English", "ar": "Arabic" },
+        "fields": { "isActive": "Show this category on the storefront" },
+        "hints": { "slug": "Derived from the name when the category is saved." }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "content": "المحتوى",
+      "faqs": "الأسئلة الشائعة",
+      "faqCategories": "فئات الأسئلة"
+    },
+    "faqs": {
+      "title": "الأسئلة الشائعة",
+      "emptyValue": "—",
+      "created": "تم إنشاء السؤال.",
+      "updated": "تم تحديث السؤال.",
+      "columns": {
+        "question": "السؤال",
+        "category": "الفئة",
+        "order": "الترتيب",
+        "status": "الحالة"
+      },
+      "filters": { "status": "الحالة", "category": "الفئة" },
+      "actions": {
+        "create": "إضافة سؤال",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "activate": "تفعيل",
+        "deactivate": "إلغاء التفعيل",
+        "backToList": "العودة إلى الأسئلة"
+      },
+      "list": {
+        "title": "الأسئلة الشائعة",
+        "loading": "جارٍ تحميل الأسئلة…",
+        "error": { "title": "الأسئلة غير متاحة" },
+        "empty": {
+          "title": "لا توجد أسئلة بعد",
+          "description": "تظهر الأسئلة المنشورة في المتجر بالترتيب الذي تضبطه هنا."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد أسئلة مطابقة",
+          "description": "لا يطابق أي سؤال عوامل التصفية الحالية."
+        }
+      },
+      "notFound": {
+        "title": "السؤال غير موجود",
+        "description": "هذا السؤال غير موجود أو يخصّ متجرًا آخر."
+      },
+      "reorder": {
+        "action": "إعادة الترتيب",
+        "save": "حفظ الترتيب",
+        "hint": "استخدم الأسهم لترتيب هذه الصفحة ثم احفظ. الطلب الواحد يحمل الصفوف المعروضة هنا، لذا يتوقف التنقل بين الصفحات حتى تحفظ أو تلغي.",
+        "moveUp": "تحريك لأعلى",
+        "moveDown": "تحريك لأسفل"
+      },
+      "delete": {
+        "title": "حذف هذا السؤال؟",
+        "prompt": "سيُحذف «{{name}}» نهائيًا مع ترجماته.",
+        "confirm": "حذف",
+        "success": "تم حذف السؤال."
+      },
+      "toggle": { "success": "تم تحديث السؤال." },
+      "form": {
+        "createTitle": "إضافة سؤال",
+        "editTitle": "تعديل السؤال",
+        "loading": "جارٍ تحميل السؤال…",
+        "error": { "title": "السؤال غير متاح" },
+        "fields": {
+          "category": "الفئة",
+          "questionEn": "السؤال (بالإنجليزية)",
+          "questionAr": "السؤال (بالعربية)",
+          "answerEn": "الإجابة (بالإنجليزية)",
+          "answerAr": "الإجابة (بالعربية)",
+          "isActive": "إظهار هذا السؤال في المتجر"
+        },
+        "hints": { "order": "الأرقام الأصغر تظهر أولًا." }
+      }
+    },
+    "faqCategories": {
+      "title": "فئات الأسئلة",
+      "created": "تم إنشاء الفئة.",
+      "updated": "تم تحديث الفئة.",
+      "columns": {
+        "name": "الاسم",
+        "slug": "المعرّف",
+        "faqs": "الأسئلة",
+        "order": "الترتيب",
+        "status": "الحالة"
+      },
+      "filters": { "status": "الحالة" },
+      "actions": {
+        "create": "إضافة فئة",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "activate": "تفعيل",
+        "deactivate": "إلغاء التفعيل",
+        "backToList": "العودة إلى الفئات"
+      },
+      "list": {
+        "title": "فئات الأسئلة",
+        "loading": "جارٍ تحميل الفئات…",
+        "error": { "title": "الفئات غير متاحة" },
+        "empty": {
+          "title": "لا توجد فئات بعد",
+          "description": "تجمع الفئات الأسئلة في المتجر، ويمكن للسؤال أن يقف وحده."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد فئات مطابقة",
+          "description": "لا تطابق أي فئة عوامل التصفية الحالية."
+        }
+      },
+      "notFound": {
+        "title": "الفئة غير موجودة",
+        "description": "هذه الفئة غير موجودة أو تخصّ متجرًا آخر."
+      },
+      "delete": {
+        "title": "حذف هذه الفئة؟",
+        "prompt": "ستُحذف «{{name}}» نهائيًا مع ترجماتها.",
+        "confirm": "حذف",
+        "success": "تم حذف الفئة."
+      },
+      "toggle": { "success": "تم تحديث الفئة." },
+      "form": {
+        "createTitle": "إضافة فئة",
+        "editTitle": "تعديل الفئة",
+        "loading": "جارٍ تحميل الفئة…",
+        "error": { "title": "الفئة غير متاحة" },
+        "locales": { "en": "الإنجليزية", "ar": "العربية" },
+        "fields": { "isActive": "إظهار هذه الفئة في المتجر" },
+        "hints": { "slug": "يُشتق من الاسم عند حفظ الفئة." }
+      }
+    }
+  }
+}

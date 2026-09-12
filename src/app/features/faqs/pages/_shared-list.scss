@@ -1,0 +1,59 @@
+// The toolbar, numeric and metric recipes the FAQ screens share.
+@mixin faqs-list {
+  .faqs-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .faqs-list__filters {
+    min-width: 0;
+  }
+
+  .faqs-list__body {
+    position: relative;
+  }
+
+  .faqs-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .faqs-list__negative {
+    color: var(--appNegativeColor);
+  }
+
+  .faqs-list__positive {
+    color: var(--appPositiveColor);
+  }
+
+  .faqs-list__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .faqs-list__grid-item {
+    min-width: 0;
+  }
+
+  .faqs-list__error {
+    margin-bottom: 15px;
+    color: var(--appNegativeColor);
+  }
+
+  .faqs-list__metrics {
+    display: grid;
+    gap: 15px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 0;
+
+    dd {
+      margin: 0;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

@@ -27,9 +27,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
-import { QuillEditorComponent, QuillModules } from 'ngx-quill';
+import { QuillEditorComponent } from 'ngx-quill';
 
 import { fieldError } from '@shared/forms/form-errors';
+import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.config';
 import { LaravelValidationErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
 
 export interface SettingsFormEntry {
@@ -54,29 +55,6 @@ export interface SettingsFormLocaleLabels {
 }
 
 const LOCALE_KEY_PATTERN = /_(en|ar)$/;
-
-
-const RICH_TEXT_FORMATS = [
-  'header',
-  'bold',
-  'italic',
-  'underline',
-  'strike',
-  'blockquote',
-  'list',
-  'link',
-  'clean',
-] as const;
-
-const RICH_TEXT_MODULES: QuillModules = {
-  toolbar: [
-    [{ header: [2, 3, false] }],
-    ['bold', 'italic', 'underline', 'strike'],
-    [{ list: 'ordered' }, { list: 'bullet' }],
-    ['blockquote', 'link'],
-    ['clean'],
-  ],
-};
 
 const LOCALE_FIELD_ORDER = [
   'title',
@@ -142,8 +120,7 @@ export class SettingsFormComponent implements OnChanges {
       groups.set(entry.section, section);
     });
 
-    const keys =
-      order.length > 0 ? order.filter((key) => groups.has(key)) : [...groups.keys()];
+    const keys = order.length > 0 ? order.filter((key) => groups.has(key)) : [...groups.keys()];
 
     return keys.map((key) => ({
       key,
@@ -388,8 +365,10 @@ function sortLocaleEntries(entries: readonly SettingsFormEntry[]): SettingsFormE
     const rightIndex = LOCALE_FIELD_ORDER.indexOf(rightBase as (typeof LOCALE_FIELD_ORDER)[number]);
 
     if (leftIndex !== -1 || rightIndex !== -1) {
-      return (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
-        (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex);
+      return (
+        (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
+        (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex)
+      );
     }
 
     return leftBase.localeCompare(rightBase);

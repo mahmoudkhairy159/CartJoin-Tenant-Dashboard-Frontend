@@ -1,0 +1,123 @@
+<app-entity-card
+  [title]="'faqCategories.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center faqs-list__toolbar">
+    <app-filter-bar
+      class="faqs-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissions.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-faq-category"
+      (clicked)="create()"
+    >
+      {{ 'faqCategories.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'faqCategories.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'faqCategories.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as categoryPage) {
+    <div
+      class="faqs-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (categoryPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="categoryPage"
+          [tableLabel]="'faqCategories.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <a [routerLink]="editLink(row)" class="fw-semibold">{{
+              row.name || ('faqs.emptyValue' | translate)
+            }}</a>
+          </ng-template>
+
+          <!-- Server-derived from the name; never submitted. -->
+          <ng-template appDataTableCell="slug" let-row>
+            <bdi dir="ltr">{{ row.slug ?? ('faqs.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip
+              [value]="row.is_active ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="row.is_active === 1 ? 'success' : 'muted'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="editLink(row)"
+              [attr.data-testid]="'faq-category-edit-' + row.id"
+            >
+              {{ 'faqCategories.actions.edit' | translate }}
+            </a>
+            <button
+              *appHasPermission="permissions.update"
+              type="button"
+              mat-button
+              class="gray"
+              [disabled]="togglingId() !== null"
+              [attr.data-testid]="'faq-category-toggle-' + row.id"
+              (click)="toggleActive(row)"
+            >
+              {{
+                (row.is_active === 1
+                  ? 'faqCategories.actions.deactivate'
+                  : 'faqCategories.actions.activate'
+                ) | translate
+              }}
+            </button>
+            <button
+              *appHasPermission="permissions.destroy"
+              type="button"
+              mat-button
+              class="gray"
+              [attr.data-testid]="'faq-category-delete-' + row.id"
+              (click)="confirmDelete(row)"
+            >
+              {{ 'faqCategories.actions.delete' | translate }}
+            </button>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'faqCategories.list.filteredEmpty.title' | translate"
+          [description]="'faqCategories.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-folder-2-line"
+          [title]="'faqCategories.list.empty.title' | translate"
+          [description]="'faqCategories.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

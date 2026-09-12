@@ -1,0 +1,103 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'faqCategories.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'faqCategories.notFound.title' | translate"
+        [description]="'faqCategories.notFound.description' | translate"
+        [actionLabel]="'faqCategories.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'faqCategories.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="faq-category-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="faq-category-sort-order">
+                {{ 'faqCategories.columns.order' | translate }}
+              </label>
+              <input
+                id="faq-category-sort-order"
+                class="input-control"
+                type="number"
+                [min]="sortOrderMin"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="faq-category-sort-order"
+              />
+            </div>
+          </div>
+
+          @if (!isCreateMode()) {
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <!-- Derived from the name server-side; never submitted. -->
+                <label class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'faqCategories.columns.slug' | translate }}
+                </label>
+                <div class="input-control" data-testid="faq-category-slug">
+                  <bdi dir="ltr">{{ currentSlug() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                </div>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'faqCategories.form.hints.slug' | translate }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="mb-15">
+          <mat-checkbox formControlName="is_active" data-testid="faq-category-is-active">
+            {{ 'faqCategories.form.fields.isActive' | translate }}
+          </mat-checkbox>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-faq-category"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-faq-category"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

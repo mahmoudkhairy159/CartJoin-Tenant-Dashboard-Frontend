@@ -340,7 +340,7 @@
     "cities": "Cities",
     "support": "Support",
     "faqs": "FAQs",
-    "faqCategories": "FAQ Categories",
+    "faqCategories": "FAQ categories",
     "configurations": "Configurations",
     "currencies": "Currencies",
     "configs": "Platform configs",
@@ -431,7 +431,8 @@
     "walletCases": "Reconciliation cases",
     "walletReports": "Wallet liability",
     "commissionRules": "Commission rules",
-    "settlementSettings": "Settlement schedules"
+    "settlementSettings": "Settlement schedules",
+    "content": "Content"
   },
   "notifications": {
     "title": "Notifications",
@@ -6457,6 +6458,153 @@
           "delay": "Days to wait after closing before the payout is created.",
           "minimum": "Below this the balance is carried into the next period instead."
         }
+      }
+    }
+  },
+  "faqs": {
+    "title": "FAQs",
+    "emptyValue": "—",
+    "created": "FAQ created.",
+    "updated": "FAQ updated.",
+    "columns": {
+      "question": "Question",
+      "category": "Category",
+      "order": "Order",
+      "status": "Status"
+    },
+    "filters": {
+      "status": "Status",
+      "category": "Category"
+    },
+    "actions": {
+      "create": "Add FAQ",
+      "edit": "Edit",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "backToList": "Back to FAQs"
+    },
+    "list": {
+      "title": "FAQs",
+      "loading": "Loading FAQs…",
+      "error": {
+        "title": "FAQs unavailable"
+      },
+      "empty": {
+        "title": "No FAQs yet",
+        "description": "Published questions appear on the storefront in the order you set here."
+      },
+      "filteredEmpty": {
+        "title": "No matching FAQs",
+        "description": "No FAQ matches the current filters."
+      }
+    },
+    "notFound": {
+      "title": "FAQ not found",
+      "description": "This FAQ does not exist, or it belongs to another store."
+    },
+    "reorder": {
+      "action": "Reorder",
+      "save": "Save order",
+      "hint": "Use the arrows to arrange this page, then save. One request carries the rows shown here, so paging is disabled until you save or cancel.",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "delete": {
+      "title": "Delete this FAQ?",
+      "prompt": "“{{name}}” is removed permanently, along with its translations.",
+      "confirm": "Delete",
+      "success": "FAQ deleted."
+    },
+    "toggle": {
+      "success": "FAQ updated."
+    },
+    "form": {
+      "createTitle": "Add FAQ",
+      "editTitle": "Edit FAQ",
+      "loading": "Loading the FAQ…",
+      "error": {
+        "title": "FAQ unavailable"
+      },
+      "fields": {
+        "category": "Category",
+        "questionEn": "Question (English)",
+        "questionAr": "Question (Arabic)",
+        "answerEn": "Answer (English)",
+        "answerAr": "Answer (Arabic)",
+        "isActive": "Show this FAQ on the storefront"
+      },
+      "hints": {
+        "order": "Lower numbers appear first."
+      }
+    }
+  },
+  "faqCategories": {
+    "title": "FAQ categories",
+    "created": "Category created.",
+    "updated": "Category updated.",
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "faqs": "FAQs",
+      "order": "Order",
+      "status": "Status"
+    },
+    "filters": {
+      "status": "Status"
+    },
+    "actions": {
+      "create": "Add category",
+      "edit": "Edit",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "backToList": "Back to categories"
+    },
+    "list": {
+      "title": "FAQ categories",
+      "loading": "Loading categories…",
+      "error": {
+        "title": "Categories unavailable"
+      },
+      "empty": {
+        "title": "No categories yet",
+        "description": "Categories group FAQs on the storefront. A FAQ can also stand on its own."
+      },
+      "filteredEmpty": {
+        "title": "No matching categories",
+        "description": "No category matches the current filters."
+      }
+    },
+    "notFound": {
+      "title": "Category not found",
+      "description": "This category does not exist, or it belongs to another store."
+    },
+    "delete": {
+      "title": "Delete this category?",
+      "prompt": "“{{name}}” is removed permanently, along with its translations.",
+      "confirm": "Delete",
+      "success": "Category deleted."
+    },
+    "toggle": {
+      "success": "Category updated."
+    },
+    "form": {
+      "createTitle": "Add category",
+      "editTitle": "Edit category",
+      "loading": "Loading the category…",
+      "error": {
+        "title": "Category unavailable"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "isActive": "Show this category on the storefront"
+      },
+      "hints": {
+        "slug": "Derived from the name when the category is saved."
       }
     }
   }
