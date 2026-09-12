@@ -25,4 +25,10 @@ export const DASHBOARD_PERMISSIONS = {
   products: 'catalog.products.show',
   /** `/support-tickets` — `Modules/SupportTicket/config/tenant_acl.php`. */
   supportTickets: 'support-tickets.show',
+  /** `/returns` — `Modules/OrderReturn/config/tenant_acl.php`. */
+  returns: 'returns.show',
+  /** `/payments` — `Modules/Payment/config/tenant_acl.php`. */
+  payments: 'payments.show',
+  /** `/users` — `Modules/User/config/tenant_acl.php`. Customers, on this surface. */
+  users: 'users.show',
 } as const satisfies Record<string, PermissionKey>;

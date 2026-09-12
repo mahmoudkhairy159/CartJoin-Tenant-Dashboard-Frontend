@@ -1,11 +1,10 @@
 <!--
-  Tagus dashboard/ecommerce composition, scaled to what the tenant guard
-  actually returns: a slim header with the period control, a chip strip of
-  permitted shortcuts, the six KPI cards, and the "needs attention" queue.
+  The store dashboard, over the `summary` composite.
 
-  One request backs the whole screen (`overview` — the five narrow keys are
-  subsets of it), so the tiles share one status: a 404 renders nothing at all,
-  an error renders one retry rather than six.
+  One request backs the whole screen, so every tile shares one status: a 404
+  renders nothing at all, an error renders one retry rather than nine. Each
+  section answers one operator question, in the order they ask it — see the
+  class doc.
 -->
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
@@ -73,10 +72,10 @@
   </nav>
 }
 
-<!-- ------------------------------------------------------------------ KPIs -->
+<!-- --------------------------------------------------------- Period figures -->
 <div class="row dashboard-kpis">
-  @for (card of cards(); track card.id) {
-    <div class="col-xl-4 col-sm-6">
+  @for (card of heroCards(); track card.id) {
+    <div class="col-xl-3 col-sm-6">
       <app-dashboard-tile
         [widgetKey]="'kpi-' + card.id"
         [status]="status()"
@@ -86,12 +85,6 @@
         [errorMessage]="errorMessage()"
         (retry)="retry()"
       >
-        <!--
-          `revenue` is a bcmath 2dp string, projected verbatim: never parsed and
-          never locale-formatted. The hint says whether the figure follows the
-          period toggle, because four of the six are current-state counts that
-          do not.
-        -->
         <app-stat-card
           class="dashboard-kpi"
           [attr.data-testid]="'dashboard-metric-' + card.id"
@@ -100,20 +93,92 @@
           [value]="card.value"
           [valueDir]="card.valueDir"
           [tone]="card.tone"
-          [hint]="
-            card.periodScoped
-              ? ('page.dashboard.widgets.period.' + period() | translate)
-              : ('page.dashboard.widgets.currentState' | translate)
-          "
+          [hint]="'page.dashboard.widgets.period.' + period() | translate"
         />
       </app-dashboard-tile>
     </div>
   }
 </div>
 
+<!-- ------------------------------------------------- Trend and the pipeline -->
+<div class="row">
+  <div class="col-xxl-8">
+    <app-dashboard-tile
+      widgetKey="revenue-trend"
+      [status]="status()"
+      [title]="'page.dashboard.chart.title' | translate"
+      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+      [skeletonRows]="6"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+    >
+      @if (hasSeries()) {
+        <apx-chart
+          data-testid="dashboard-revenue-chart"
+          [series]="revenueChart().series"
+          [chart]="revenueChart().chart"
+          [theme]="revenueChart().theme"
+          [colors]="revenueChart().colors"
+          [stroke]="revenueChart().stroke"
+          [fill]="revenueChart().fill"
+          [dataLabels]="revenueChart().dataLabels"
+          [grid]="revenueChart().grid"
+          [markers]="revenueChart().markers"
+          [legend]="revenueChart().legend"
+          [xaxis]="revenueChart().xaxis"
+          [yaxis]="revenueChart().yaxis"
+          [tooltip]="revenueChart().tooltip"
+        />
+      } @else {
+        <!-- A gap-filled series of zeros is a quiet period, not a broken chart. -->
+        <app-empty-state
+          data-testid="dashboard-revenue-empty"
+          icon="ri-line-chart-line"
+          [title]="'page.dashboard.chart.empty.title' | translate"
+          [description]="'page.dashboard.chart.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xxl-4">
+    <app-dashboard-tile
+      widgetKey="order-pipeline"
+      [status]="status()"
+      [title]="'page.dashboard.pipeline.title' | translate"
+      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+      [skeletonRows]="6"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+    >
+      @if (statusSlices().length > 0) {
+        <apx-chart
+          data-testid="dashboard-pipeline-chart"
+          [series]="statusChart().series"
+          [labels]="statusChart().labels"
+          [chart]="statusChart().chart"
+          [theme]="statusChart().theme"
+          [colors]="statusChart().colors"
+          [stroke]="statusChart().stroke"
+          [dataLabels]="statusChart().dataLabels"
+          [legend]="statusChart().legend"
+          [plotOptions]="statusChart().plotOptions"
+        />
+      } @else {
+        <app-empty-state
+          data-testid="dashboard-pipeline-empty"
+          icon="ri-pie-chart-2-line"
+          [title]="'page.dashboard.pipeline.empty.title' | translate"
+          [description]="'page.dashboard.pipeline.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>
+
 <!-- -------------------------------------------------------- Needs attention -->
 <div class="row">
-  <div class="col-lg-6">
+  <div class="col-xxl-4">
     <app-dashboard-tile
       widgetKey="attention"
       [status]="status()"
@@ -151,7 +216,7 @@
           }
         </ul>
       } @else {
-        <!-- An empty queue is the good outcome, and says more than three zeros. -->
+        <!-- An empty queue is the good outcome, and says more than five zeros. -->
         <app-empty-state
           data-testid="dashboard-attention-empty"
           icon="ri-checkbox-circle-line"
@@ -161,4 +226,201 @@
       }
     </app-dashboard-tile>
   </div>
+
+  <!-- ------------------------------------------------------- Top products -->
+  <div class="col-xxl-8">
+    <app-dashboard-tile
+      widgetKey="top-products"
+      [status]="status()"
+      [title]="'page.dashboard.topProducts.title' | translate"
+      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+      [skeletonRows]="5"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+      [flush]="true"
+    >
+      @if (topProducts().length > 0) {
+        <div class="dashboard-table__scroll">
+          <table class="dashboard-table" data-testid="dashboard-top-products">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'page.dashboard.topProducts.product' | translate }}</th>
+                <th scope="col" class="text-end">
+                  {{ 'page.dashboard.topProducts.units' | translate }}
+                </th>
+                <th scope="col" class="text-end">
+                  {{ 'page.dashboard.topProducts.revenue' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of topProducts(); track $index) {
+                <tr>
+                  <td>
+                    <app-entity-link type="product" [id]="product.product_id">
+                      {{ product.name }}
+                    </app-entity-link>
+                    @if (product.sku) {
+                      <span class="dashboard-table__meta">{{ product.sku }}</span>
+                    }
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr">{{ product.quantity }}</bdi>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr" class="fw-semibold">{{ product.revenue }}</bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state
+          data-testid="dashboard-top-products-empty"
+          icon="ri-price-tag-3-line"
+          [title]="'page.dashboard.topProducts.empty.title' | translate"
+          [description]="'page.dashboard.topProducts.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>
+
+<!-- ------------------------------------------- Recent orders and low stock -->
+<div class="row">
+  <div class="col-xxl-8">
+    <app-dashboard-tile
+      widgetKey="recent-orders"
+      [status]="status()"
+      [title]="'page.dashboard.recentOrders.title' | translate"
+      [subtitle]="'page.dashboard.widgets.currentState' | translate"
+      [skeletonRows]="6"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+      [flush]="true"
+    >
+      @if (recentOrders().length > 0) {
+        <div class="dashboard-table__scroll">
+          <table class="dashboard-table" data-testid="dashboard-recent-orders">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'page.dashboard.recentOrders.order' | translate }}</th>
+                <th scope="col">{{ 'page.dashboard.recentOrders.customer' | translate }}</th>
+                <th scope="col">{{ 'page.dashboard.recentOrders.status' | translate }}</th>
+                <th scope="col" class="text-end">
+                  {{ 'page.dashboard.recentOrders.total' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of recentOrders(); track order.id) {
+                <tr>
+                  <td>
+                    <app-entity-link type="order" [id]="order.id">
+                      <bdi dir="ltr">{{ order.order_number }}</bdi>
+                    </app-entity-link>
+                    <span class="dashboard-table__meta">{{ orderDate(order.created_at) }}</span>
+                  </td>
+                  <td>{{ order.customer_name || emptyValue() }}</td>
+                  <td>
+                    <div class="dashboard-table__chips">
+                      <app-status-chip
+                        [value]="statusLabel(order.status)"
+                        [variant]="statusVariant(order.status)"
+                      />
+                      <app-status-chip
+                        [value]="'orders.paymentStatuses.' + order.payment_status | translate"
+                        [variant]="paymentVariant(order.payment_status)"
+                      />
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <bdi dir="ltr" class="fw-semibold">{{ order.grand_total }}</bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-empty-state
+          data-testid="dashboard-recent-orders-empty"
+          icon="ri-shopping-bag-3-line"
+          [title]="'page.dashboard.recentOrders.empty.title' | translate"
+          [description]="'page.dashboard.recentOrders.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xxl-4">
+    <app-dashboard-tile
+      widgetKey="low-stock"
+      [status]="status()"
+      [title]="'page.dashboard.lowStock.title' | translate"
+      [subtitle]="'page.dashboard.widgets.currentState' | translate"
+      [skeletonRows]="5"
+      [errorMessage]="errorMessage()"
+      (retry)="retry()"
+    >
+      @if (lowStockItems().length > 0) {
+        <ul class="dashboard-stock" data-testid="dashboard-low-stock">
+          @for (item of lowStockItems(); track item.variant_id) {
+            <li class="dashboard-stock__item">
+              <span class="dashboard-stock__name">
+                <app-entity-link type="product" [id]="item.product_id">
+                  {{ item.product_name || item.sku || emptyValue() }}
+                </app-entity-link>
+                @if (item.location_code) {
+                  <span class="dashboard-table__meta">{{ item.location_code }}</span>
+                }
+              </span>
+              <span class="dashboard-stock__counts">
+                <bdi dir="ltr" class="dashboard-stock__available">{{ item.available }}</bdi>
+                <span class="dashboard-table__meta">
+                  {{ 'page.dashboard.lowStock.threshold' | translate: { count: item.threshold } }}
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          data-testid="dashboard-low-stock-empty"
+          icon="ri-checkbox-circle-line"
+          [title]="'page.dashboard.lowStock.empty.title' | translate"
+          [description]="'page.dashboard.lowStock.empty.description' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------- Store at a glance -->
+<div class="row dashboard-kpis">
+  @for (card of stateCards(); track card.id) {
+    <div class="col-xl-3 col-sm-6">
+      <app-dashboard-tile
+        [widgetKey]="'state-' + card.id"
+        [status]="status()"
+        [title]="card.labelKey | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage()"
+        (retry)="retry()"
+      >
+        <app-stat-card
+          class="dashboard-kpi"
+          [attr.data-testid]="'dashboard-metric-' + card.id"
+          [icon]="card.icon"
+          [label]="card.labelKey | translate"
+          [value]="card.value"
+          [valueDir]="card.valueDir"
+          [tone]="card.tone"
+          [hint]="'page.dashboard.widgets.currentState' | translate"
+        />
+      </app-dashboard-tile>
+    </div>
+  }
 </div>

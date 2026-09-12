@@ -115,7 +115,18 @@
 
 body.dark-theme {
   --appPositiveColor: var(--aareRiverColor);
-  --appNegativeColor: #ee368c;
+  /* The Tagus pink reads 4.05:1 as a chip label on its own tint over the dark
+            card — the tint lifts the background just enough to fail. Lightened
+            for the dark theme only (7.16:1); the fills that use it as a
+            background keep white text, which improves with it. */
+  --appNegativeColor: #ff7fae;
+  /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so it
+            baked in the *light* accent and a neutral chip rendered 2.84:1 here.
+            The dark accent alone still measured 4.19:1 against the chip's own
+            10% tint, so the dark theme carries a lighter purple for this role
+            (6.9:1). Its only consumer is the status chip's label, so nothing
+            relies on it as a fill. */
+  --appNeutralColor: #98a0f8;
   --appRequiredMarkerColor: #ff8fb8;
   /* The near-black card reverses the requirement: the darkened accent reads
             3.70:1 as text there, so the dark theme keeps the original Tagus

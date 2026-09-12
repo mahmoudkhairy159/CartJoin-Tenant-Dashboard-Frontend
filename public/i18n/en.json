@@ -506,7 +506,7 @@
         "pendingReviews": "Reviews awaiting moderation",
         "empty": {
           "title": "Nothing is waiting",
-          "description": "No open orders, no low stock, and no open tickets."
+          "description": "No open orders, no low stock, no pending returns and no open tickets."
         }
       },
       "widgets": {
@@ -529,7 +529,59 @@
           "open_support_tickets": "Open support tickets",
           "open_orders": "Open orders",
           "low_stock": "Low stock",
-          "products": "Products"
+          "products": "Products",
+          "aov": "Average order value",
+          "new_customers": "New customers",
+          "customers": "Customers",
+          "paid_orders": "Paid orders",
+          "pending_returns": "Returns to review",
+          "failed_payments": "Failed payments"
+        }
+      },
+      "chart": {
+        "title": "Revenue and orders",
+        "revenue": "Paid revenue",
+        "orders": "Orders",
+        "totalOrders": "Orders",
+        "empty": {
+          "title": "Nothing sold in this period",
+          "description": "Once an order is paid it appears here, day by day."
+        }
+      },
+      "pipeline": {
+        "title": "Order pipeline",
+        "empty": {
+          "title": "No orders in this period",
+          "description": "Orders placed in the selected period are grouped here by status."
+        }
+      },
+      "topProducts": {
+        "title": "Best sellers",
+        "product": "Product",
+        "units": "Units",
+        "revenue": "Revenue",
+        "empty": {
+          "title": "No sales yet",
+          "description": "Products appear here once they sell, ranked by units."
+        }
+      },
+      "recentOrders": {
+        "title": "Latest orders",
+        "order": "Order",
+        "customer": "Customer",
+        "status": "Status",
+        "total": "Total",
+        "empty": {
+          "title": "No orders yet",
+          "description": "New orders appear here as customers place them."
+        }
+      },
+      "lowStock": {
+        "title": "Running out",
+        "threshold": "of {{count}}",
+        "empty": {
+          "title": "Stock is healthy",
+          "description": "Nothing is at or below its low-stock threshold."
         }
       }
     }

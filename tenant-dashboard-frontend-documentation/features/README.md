@@ -17,7 +17,7 @@ including keys it borrows from another module.
 
 | Feature | Route(s) | Keys | Backend | Worth knowing |
 |---|---|---|---|---|
-| `dashboard` | `/dashboard` | 5 | `Dashboard` | Widget keys are `overview, revenue, orders, low_stock, products, support`; the tiles borrow four *other* features' show keys, so a tile hides rather than 403s. |
+| `dashboard` | `/dashboard` | 8 | `Dashboard` | Widget keys are `overview, summary, revenue, orders, low_stock, products, support`. The screen reads **`summary`** alone — the one composite key, added for it: counters, a gap-filled revenue series, the period's status breakdown, top products, recent orders and the low-stock items, in one response. The tiles borrow seven *other* features' show keys, so a tile or a link hides rather than 403s. |
 | `my-store` | `/my-store` | 6 | `Tenant` | A **singleton** — `GET/PUT /me`, no `{id}`. Working hours and owners are their own `POST` routes; the suspension state feeds the layout banner. |
 | `tenant-branches` | `/tenant-branches` | 4 | `Tenant` | Shares `my-tenant-management.*` with My Store: a branch is not its own resource in the ACL. |
 | `tenant-roles` | `/tenant-roles` | 4 | `TenantAdmin` | The assignable catalogue is `GET /permissions` (**not** `/tenant-permissions`), and the matrix excludes `UNCATALOGUED_PERMISSION_KEYS`. |

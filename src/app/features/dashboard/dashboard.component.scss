@@ -137,96 +137,6 @@
   box-shadow: none;
 }
 
-.dashboard-kpi__link,
-.dashboard-tile__action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.dashboard-tile__action {
-  margin-top: 0;
-}
-
-.dashboard-kpi__link:hover,
-.dashboard-kpi__link:focus-visible,
-.dashboard-tile__action:hover,
-.dashboard-tile__action:focus-visible {
-  text-decoration: underline;
-}
-
-/* ---- Charts --------------------------------------------------------- */
-.dashboard-chart {
-  margin-inline: -8px;
-}
-
-.dashboard-donut {
-  position: relative;
-}
-
-.dashboard-donut__center {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.dashboard-donut__center strong {
-  color: var(--appHeadingColor);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.dashboard-donut__center span {
-  font-size: 12px;
-}
-
-.dashboard-legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  margin: 15px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dashboard-legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 13px;
-}
-
-.dashboard-legend__swatch {
-  flex: 0 0 10px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.dashboard-legend__label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--appTextColor);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dashboard-legend__value {
-  color: var(--appHeadingColor);
-  font-weight: 600;
-}
-
 /* ---- Attention queue (Tagus activity-timeline list) ----------------- */
 .dashboard-attention {
   margin: 0;
@@ -313,104 +223,103 @@
   background: var(--appAccentFillColor);
 }
 
-/* ---- Rankings (Tagus sales-by-locations) --------------------------- */
-.dashboard-ranking {
+/* ---- Compact tables (top products, recent orders) -------------------
+          Not `app-data-table`: that component carries server paging, sorting,
+          filters and row actions, none of which a five-row dashboard extract
+          has. These are read-only extracts whose rows link out to the real
+          list, so they stay plain tables and keep the card's own padding. */
+.dashboard-table__scroll {
+  overflow-x: auto;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.dashboard-table th {
+  padding: 0 15px 10px;
+  border-bottom: 1px solid var(--appBorderColor);
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dashboard-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--appHairlineColor);
+  color: var(--appHeadingColor);
+  vertical-align: middle;
+}
+
+.dashboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dashboard-table .text-end {
+  text-align: end;
+}
+
+/* A SKU, a location code or a timestamp: secondary, and never re-ordered. */
+.dashboard-table__meta {
+  display: block;
+  margin-top: 3px;
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-table__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---- Low-stock list ------------------------------------------------- */
+.dashboard-stock {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dashboard-ranking li {
-  margin-bottom: 18px;
-}
-
-.dashboard-ranking li:last-child {
-  margin-bottom: 0;
-}
-
-.dashboard-ranking__row {
+.dashboard-stock__item {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 7px;
-}
-
-.dashboard-ranking__name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--appHeadingColor);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-a.dashboard-ranking__name:hover,
-a.dashboard-ranking__name:focus-visible {
-  color: var(--heraBlueColor);
-  text-decoration: underline;
-}
-
-.dashboard-ranking__meta {
-  flex: 0 0 auto;
-  font-size: 12px;
-}
-
-.dashboard-ranking__value {
-  flex: 0 0 auto;
-  color: var(--appHeadingColor);
-  font-weight: 700;
-}
-
-.dashboard-ranking ::ng-deep .mdc-linear-progress {
-  height: 5px;
-  border-radius: 10px;
-}
-
-/* ---- Marketplace facts --------------------------------------------- */
-.dashboard-facts {
-  margin: 0;
-}
-
-.dashboard-facts > div {
-  display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--appHairlineColor);
 }
 
-.dashboard-facts > div:first-child {
+.dashboard-stock__item:first-child {
   padding-top: 0;
   border-top: 0;
 }
 
-.dashboard-facts dt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--appTextColor);
-  font-size: 13.5px;
-  font-weight: 500;
-}
-
-.dashboard-facts dt i {
-  color: var(--heraBlueColor);
-  font-size: 16px;
-}
-
-.dashboard-facts dd {
-  margin: 0;
+.dashboard-stock__name {
+  min-width: 0;
   color: var(--appHeadingColor);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
-.dashboard-facts dd span {
-  margin-inline-start: 4px;
-  font-size: 12px;
-  font-weight: 500;
+.dashboard-stock__counts {
+  flex: 0 0 auto;
+  text-align: end;
+}
+
+/* Scarcity is the point of the row, so the number carries the alarm. */
+.dashboard-stock__available {
+  display: block;
+  color: var(--appNegativeColor);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 /* ---- RTL, responsive, motion --------------------------------------- */
@@ -424,6 +333,17 @@ a.dashboard-ranking__name:focus-visible {
 
 :host-context(body.rtl-enabled) .dashboard-jump__chip {
   padding: 0 10px 0 14px;
+}
+
+/*
+ * ApexCharts renders to a canvas with its own left-to-right geometry, and
+ * mirroring it would put the newest bucket on the left while every axis label
+ * stayed where it was. The chart therefore keeps LTR flow in Arabic; its
+ * labels are translated and its legend is positioned per direction in the
+ * component's options.
+ */
+:host-context(body.rtl-enabled) .apexcharts-canvas {
+  direction: ltr;
 }
 
 @media (max-width: 767px) {
@@ -441,16 +361,18 @@ a.dashboard-ranking__name:focus-visible {
     justify-content: center;
   }
 
-  .dashboard-legend {
-    grid-template-columns: 1fr;
-  }
-
   .dashboard-attention__item {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .dashboard-attention__link {
     grid-column: 3;
+  }
+
+  /* A four-column extract does not fit a phone; the scroll container keeps
+     the rows intact rather than wrapping them into unreadable stacks. */
+  .dashboard-table {
+    min-width: 460px;
   }
 }
 
