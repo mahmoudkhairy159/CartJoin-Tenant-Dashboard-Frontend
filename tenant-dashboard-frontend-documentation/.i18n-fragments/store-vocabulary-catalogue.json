@@ -1,0 +1,76 @@
+{
+  "en": {
+    "nav": { "tenantVendors": "Vendors" },
+    "tenantBranches": {
+      "detail": { "owningTenant": "Store", "fields": { "owningTenant": "Store" } }
+    },
+    "brands": {
+      "filters": { "searchHint": "Searches names, slugs and websites." },
+      "list": { "empty": { "description": "Create the first brand to start labelling your products." } },
+      "form": { "hints": { "tenantLocked": "Brands belong to your store and cannot be moved." } }
+    },
+    "categories": {
+      "list": { "empty": { "description": "Create the first category to start organising your catalogue." } },
+      "tree": { "empty": { "description": "Your store has no categories yet." } },
+      "form": {
+        "hints": {
+          "slug": "Required per language and unique within your store. It is used in storefront URLs.",
+          "tenantLocked": "Categories belong to your store and cannot be moved.",
+          "parent": "The parent must be one of your own categories, and cannot be the category itself or one of its descendants."
+        }
+      }
+    },
+    "banners": {
+      "list": { "empty": { "description": "No banner has been created yet." } },
+      "form": { "hints": { "tenantLocked": "Banners belong to your store and cannot be moved." } }
+    },
+    "products": {
+      "filters": { "searchHint": "Searches names, SKUs and slugs." },
+      "list": { "empty": { "description": "No product has been created yet." } },
+      "form": {
+        "hints": {
+          "sku": "Unique within your store. A duplicate is rejected by the server as an internal error — pick carefully.",
+          "slug": "Auto-suffixed on collision within your store; the stored value may differ from what you type.",
+          "categories": "The first category becomes the primary one. Only your own categories can be chosen."
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": { "tenantVendors": "البائعون" },
+    "tenantBranches": {
+      "detail": { "owningTenant": "المتجر", "fields": { "owningTenant": "المتجر" } }
+    },
+    "brands": {
+      "filters": { "searchHint": "يبحث في الأسماء والمعرّفات والمواقع الإلكترونية." },
+      "list": { "empty": { "description": "أنشئ أول علامة تجارية لتصنيف منتجاتك." } },
+      "form": { "hints": { "tenantLocked": "العلامات التجارية تخصّ متجرك ولا يمكن نقلها." } }
+    },
+    "categories": {
+      "list": { "empty": { "description": "أنشئ أول تصنيف لتنظيم كتالوج متجرك." } },
+      "tree": { "empty": { "description": "لا توجد تصنيفات في متجرك بعد." } },
+      "form": {
+        "hints": {
+          "slug": "مطلوب لكل لغة وفريد داخل متجرك، ويُستخدم في روابط المتجر.",
+          "tenantLocked": "التصنيفات تخصّ متجرك ولا يمكن نقلها.",
+          "parent": "يجب أن يكون التصنيف الأب من تصنيفاتك، ولا يمكن أن يكون التصنيف نفسه أو أحد فروعه."
+        }
+      }
+    },
+    "banners": {
+      "list": { "empty": { "description": "لم يُنشأ أي بانر بعد." } },
+      "form": { "hints": { "tenantLocked": "البانرات تخصّ متجرك ولا يمكن نقلها." } }
+    },
+    "products": {
+      "filters": { "searchHint": "يبحث في الأسماء وأكواد SKU والمعرّفات." },
+      "list": { "empty": { "description": "لم يُنشأ أي منتج بعد." } },
+      "form": {
+        "hints": {
+          "sku": "فريد داخل متجرك. يرفض السيرفر التكرار كخطأ داخلي، لذا اختر بعناية.",
+          "slug": "يُضاف إليه لاحقة عند التكرار داخل متجرك، وقد تختلف القيمة المحفوظة عمّا تكتبه.",
+          "categories": "يصبح التصنيف الأول هو التصنيف الرئيسي، ولا يمكن اختيار غير تصنيفاتك."
+        }
+      }
+    }
+  }
+}

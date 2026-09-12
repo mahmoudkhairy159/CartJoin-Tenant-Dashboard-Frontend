@@ -52,14 +52,6 @@
             <app-user-info [name]="branch.name" />
           </ng-template>
 
-          <ng-template appDataTableCell="owningTenant" let-branch>
-            <app-user-info
-              [name]="branch.tenant.name"
-              [imageUrl]="branch.tenant.image_url"
-              [subtitle]="branch.tenant.slug"
-            />
-          </ng-template>
-
           <ng-template appDataTableCell="actions" let-branch>
             <span class="branches-list__actions d-inline-flex align-items-center">
               <button

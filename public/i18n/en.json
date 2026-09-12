@@ -95,7 +95,7 @@
   "contentViewer": {
     "empty": "This version has no content.",
     "notes": {
-      "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
+      "html": "Markup saved with this record. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
       "text": "Plain text, shown exactly as stored.",
       "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
     },
@@ -179,7 +179,7 @@
       },
       "fields": {
         "chunkSize": "Chunk size (10–1000)",
-        "override": "Update existing administrators"
+        "override": "Update existing staff"
       },
       "file": {
         "hint": "XLSX, XLS or CSV, up to 10 MB",
@@ -205,7 +205,7 @@
         "hint": "New to this import? Start from the spreadsheet template.",
         "missing": "The template file is not available on the server. Ask an operator to publish it."
       },
-      "title": "Import administrators"
+      "title": "Import staff"
     },
     "empty": {
       "message": "Nothing matches these filters, so there is no file to download."
@@ -353,7 +353,7 @@
     "categories": "Categories",
     "brands": "Brands",
     "products": "Products",
-    "tenantVendors": "Tenant Vendors",
+    "tenantVendors": "Vendors",
     "banners": "Banners",
     "flashSales": "Flash sales",
     "coupons": "Coupons",
@@ -816,7 +816,7 @@
       "prompt": "This is not self-reversible. Type your username exactly to continue.",
       "title": "Close account"
     },
-    "copy": "Update your personal details and avatar for this administrator account.",
+    "copy": "Update your own details and avatar.",
     "devices": {
       "count": "{{count}} registered browsers",
       "currentMissing": "This browser is not registered.",
@@ -832,7 +832,7 @@
       "tokenLabel": "Device token",
       "currentBadge": "This browser"
     },
-    "fallbackName": "Administrator",
+    "fallbackName": "Your account",
     "fields": {
       "avatar": "Avatar",
       "birthDate": "Birth date",
@@ -965,9 +965,9 @@
     "removeSlotFor": "Remove slot {{index}} for {{day}}"
   },
   "tenantRoles": {
-    "title": "Tenant roles",
+    "title": "Roles",
     "actions": {
-      "backToList": "Back to tenant roles",
+      "backToList": "Back to roles",
       "cancel": "Cancel",
       "create": "Create role",
       "delete": "Delete",
@@ -977,15 +977,15 @@
       "view": "View"
     },
     "delete": {
-      "title": "Delete tenant role?",
-      "prompt": "Delete {{name}}? {{count}} administrators currently hold this role. This cannot be undone.",
+      "title": "Delete this role?",
+      "prompt": "Delete {{name}}? {{count}} staff members currently hold this role. This cannot be undone.",
       "promptWithoutCount": "Delete {{name}}? This cannot be undone.",
-      "success": "Tenant role deleted."
+      "success": "Role deleted."
     },
     "filters": {},
     "list": {
-      "title": "Tenant roles",
-      "subtitle": "Manage the roles available to a tenant's administrators.",
+      "title": "Roles",
+      "subtitle": "The roles your staff can be given, and what each one may do.",
       "actions": "Role actions",
       "actionsFor": "Actions for {{name}}",
       "columns": {
@@ -993,7 +993,7 @@
         "name": "Role",
         "description": "Description",
         "permissionType": "Permission grant",
-        "adminsCount": "Administrators",
+        "adminsCount": "Staff",
         "createdAt": "Created",
         "updatedAt": "Updated"
       },
@@ -1008,10 +1008,10 @@
         "asc": "Oldest first",
         "desc": "Newest first"
       },
-      "loading": "Loading tenant roles…",
+      "loading": "Loading roles…",
       "empty": {
         "title": "No roles yet",
-        "description": "Create the first role for this tenant."
+        "description": "Create the first role for your staff."
       },
       "filteredEmpty": {
         "title": "No matching roles",
@@ -1019,45 +1019,45 @@
         "action": "Clear filters"
       },
       "error": {
-        "title": "Unable to load tenant roles"
+        "title": "Roles unavailable"
       }
     },
     "detail": {
-      "title": "Tenant role details",
-      "loading": "Loading tenant role…",
+      "title": "Role",
+      "loading": "Loading the role…",
       "emptyValue": "Not recorded",
       "error": {
-        "title": "Unable to load tenant role"
+        "title": "Role unavailable"
       },
       "notFound": {
-        "title": "Tenant role not found",
+        "title": "Role not found",
         "description": "This role no longer exists or the address is incorrect."
       },
       "fields": {
         "name": "Name",
         "description": "Description",
         "permissionType": "Permission grant",
-        "adminsCount": "Administrators",
+        "adminsCount": "Staff",
         "createdAt": "Created",
         "updatedAt": "Updated"
       },
       "permissions": {
         "title": "Granted permissions",
-        "all": "All tenant permissions are granted.",
+        "all": "This role grants everything.",
         "empty": "No permissions are granted.",
         "catalogueFailed": "The permission catalogue could not be loaded."
       }
     },
     "form": {
-      "createTitle": "Create tenant role",
-      "editTitle": "Edit tenant role",
-      "subtitle": "Define the role in both languages and choose its tenant permissions.",
-      "loading": "Loading tenant role form…",
+      "createTitle": "Create role",
+      "editTitle": "Edit role",
+      "subtitle": "Name the role in both languages and choose what it may do.",
+      "loading": "Loading the role…",
       "submitting": "Saving…",
-      "created": "Tenant role created.",
-      "updated": "Tenant role updated.",
+      "created": "Role created.",
+      "updated": "Role saved.",
       "error": {
-        "title": "Unable to load tenant role form"
+        "title": "Role unavailable"
       },
       "fields": {
         "name": "Name",
@@ -1073,11 +1073,11 @@
         "custom": "Choose permissions"
       },
       "permissions": {
-        "title": "Tenant permissions",
+        "title": "Permissions",
         "description": "Choose at least one permission for a custom grant.",
         "selectAll": "Select all",
         "unknownGroup": "Other permissions",
-        "allGrantNote": "The role receives the complete tenant permission catalogue."
+        "allGrantNote": "This role receives every permission, including ones added later."
       }
     },
     "states": {
@@ -1085,23 +1085,23 @@
     }
   },
   "tenantAdmins": {
-    "title": "Tenant administrators",
+    "title": "Staff",
     "actions": {
-      "backToList": "Back to tenant administrators",
+      "backToList": "Back to staff",
       "activate": "Activate",
       "cancel": "Cancel",
-      "create": "Create administrator",
+      "create": "Add staff member",
       "delete": "Delete",
       "deactivate": "Deactivate",
       "edit": "Edit",
-      "save": "Save administrator",
-      "update": "Update administrator",
+      "save": "Save staff member",
+      "update": "Update staff member",
       "view": "View"
     },
     "delete": {
-      "title": "Delete tenant administrator?",
+      "title": "Remove this staff member?",
       "prompt": "Delete {{name}}? This cannot be undone.",
-      "success": "Tenant administrator deleted."
+      "success": "Staff member removed."
     },
     "filters": {
       "role": "Role",
@@ -1110,13 +1110,13 @@
       "selfDeleted": "Self-deleted state"
     },
     "list": {
-      "title": "Tenant administrators",
-      "subtitle": "Browse and manage tenant staff across the platform.",
-      "actions": "Administrator actions",
+      "title": "Staff",
+      "subtitle": "Who can sign in to your store, and what each of them may do.",
+      "actions": "Staff actions",
       "actionsFor": "Actions for {{name}}",
       "columns": {
         "id": "ID",
-        "identity": "Administrator",
+        "identity": "Staff member",
         "email": "Email",
         "role": "Role",
         "active": "Active",
@@ -1124,7 +1124,7 @@
         "createdAt": "Created",
         "updatedAt": "Updated"
       },
-      "loading": "Loading tenant administrators…",
+      "loading": "Loading staff…",
       "sort": {
         "field": "Sort by",
         "direction": "Direction",
@@ -1136,22 +1136,22 @@
         "desc": "Newest first"
       },
       "empty": {
-        "title": "No tenant administrators yet",
-        "description": "Create the first administrator to give a tenant access."
+        "title": "No staff yet",
+        "description": "Add a colleague to give them access to your store."
       },
       "filteredEmpty": {
-        "title": "No matching administrators",
-        "description": "No administrator matches the current filters.",
+        "title": "No matching staff",
+        "description": "No staff member matches the current filters.",
         "action": "Clear filters"
       },
       "error": {
-        "title": "Unable to load tenant administrators"
+        "title": "Staff unavailable"
       },
       "noRole": "No role"
     },
     "detail": {
-      "title": "Tenant administrator details",
-      "loading": "Loading tenant administrator…",
+      "title": "Staff member",
+      "loading": "Loading the staff member…",
       "emptyValue": "Not recorded",
       "personalInfo": "Personal information",
       "access": "Access",
@@ -1159,14 +1159,14 @@
       "audit": "Audit",
       "signIn": "Sign-in history",
       "error": {
-        "title": "Unable to load tenant administrator"
+        "title": "Staff member unavailable"
       },
       "notFound": {
-        "title": "Tenant administrator not found",
-        "description": "This administrator no longer exists or the address is incorrect."
+        "title": "Staff member not found",
+        "description": "This staff member no longer exists, or the address is incorrect."
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "name": "Name",
         "email": "Email",
         "phone": "Phone",
@@ -1194,15 +1194,15 @@
       }
     },
     "form": {
-      "createTitle": "Create tenant administrator",
-      "editTitle": "Edit tenant administrator",
-      "subtitle": "Assign the administrator to a tenant and one of that tenant's roles.",
-      "loading": "Loading tenant administrator form…",
+      "createTitle": "Add staff member",
+      "editTitle": "Edit staff member",
+      "subtitle": "Their sign-in details, and the role that decides what they may do.",
+      "loading": "Loading the staff member…",
       "submitting": "Saving…",
-      "created": "Tenant administrator created.",
-      "updated": "Tenant administrator updated.",
+      "created": "Staff member added.",
+      "updated": "Staff member saved.",
       "error": {
-        "title": "Unable to load tenant administrator form"
+        "title": "Staff member unavailable"
       },
       "fields": {
         "role": "Role",
@@ -1222,11 +1222,11 @@
         "addressPhone": "Address phone",
         "postalCode": "Postal code"
       },
-      "roleNeedsTenant": "Choose a tenant before choosing a role.",
-      "rolesLoading": "Loading tenant roles…",
-      "noRoles": "This tenant has no roles. Create a role first.",
-      "createRoleFirst": "Create tenant role",
-      "roleUnavailable": "Roles could not be loaded. Viewing tenant roles is required to choose a role.",
+      "roleNeedsTenant": "Choose a role.",
+      "rolesLoading": "Loading roles…",
+      "noRoles": "Your store has no roles yet. Create one first.",
+      "createRoleFirst": "Create a role",
+      "roleUnavailable": "Roles could not be loaded, so none can be chosen. Reading roles needs its own permission.",
       "passwordOptional": "Leave blank to keep the current password.",
       "avatarHint": "JPG, PNG or SVG, up to 15 MB",
       "avatarInvalidType": "Choose a JPG, PNG or SVG image.",
@@ -1245,25 +1245,25 @@
       "notBlocked": "Not blocked",
       "verified": "Verified",
       "unverified": "Unverified",
-      "owner": "Tenant owner",
+      "owner": "Store owner",
       "selfDeleted": "Self-deleted"
     },
     "lifecycle": {
       "activateTitle": "Activate administrator?",
       "activatePrompt": "Activate {{name}}? They will be able to sign in again.",
-      "activateSuccess": "Tenant administrator activated.",
+      "activateSuccess": "Staff member activated.",
       "deactivateTitle": "Deactivate administrator?",
       "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in.",
-      "deactivateSuccess": "Tenant administrator deactivated.",
+      "deactivateSuccess": "Staff member deactivated.",
       "selfClosedNotice": "This person closed their own account. Only the platform can reinstate it."
     },
     "tab": {
       "title": "Admins",
-      "loading": "Loading tenant administrators…",
+      "loading": "Loading staff…",
       "emptyTitle": "No administrators yet",
-      "emptyDescription": "Add the first administrator for this tenant.",
+      "emptyDescription": "Add the first staff member for your store.",
       "add": "Add administrator",
-      "error": "Unable to load tenant administrators"
+      "error": "Staff unavailable"
     },
     "states": {
       "permissionDenied": "You do not have permission for this action."
@@ -1299,7 +1299,7 @@
         "createdBy": "Created by",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "owningTenant": "Owning tenant",
+        "owningTenant": "Store",
         "slug": "Slug",
         "updatedBy": "Updated by",
         "addressType": "Address type",
@@ -1313,7 +1313,7 @@
         "description": "This branch no longer exists or the address is incorrect.",
         "title": "Branch not found"
       },
-      "owningTenant": "Owning tenant",
+      "owningTenant": "Store",
       "title": "Branch details",
       "noAddress": "No address recorded for this branch."
     },
@@ -1501,7 +1501,7 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches names, slugs, websites, and tenant names.",
+      "searchHint": "Searches names, slugs and websites.",
       "status": "Status",
       "website": "Website",
       "websitePlaceholder": "Domain or URL fragment"
@@ -1515,7 +1515,7 @@
       },
       "empty": {
         "title": "No brands yet",
-        "description": "Create the first brand to start labeling this tenant's products."
+        "description": "Create the first brand to start labelling your products."
       },
       "filteredEmpty": {
         "title": "No matching brands",
@@ -1548,7 +1548,7 @@
       "hints": {
         "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
         "slugFixed": "Slugs are generated at creation and never change — even after renaming.",
-        "tenantLocked": "The owning tenant cannot change after creation.",
+        "tenantLocked": "Brands belong to your store and cannot be moved.",
         "website": "Must include the scheme, e.g. https://example.com. Optional.",
         "sortOrder": "Display order among brands (1 by default)."
       },
@@ -1629,7 +1629,7 @@
       },
       "empty": {
         "title": "No categories yet",
-        "description": "Create the first category to start organizing this tenant's catalog."
+        "description": "Create the first category to start organising your catalogue."
       },
       "filteredEmpty": {
         "title": "No matching categories",
@@ -1663,9 +1663,9 @@
         "parent": "No parent (root)"
       },
       "hints": {
-        "slug": "The slug is required per locale and unique within the tenant. It is derived from the name until you edit it.",
-        "tenantLocked": "The owning tenant cannot change after creation.",
-        "parent": "Must belong to the same tenant; the edited category and its descendants are excluded.",
+        "slug": "Required per language and unique within your store. It is used in storefront URLs.",
+        "tenantLocked": "Categories belong to your store and cannot be moved.",
+        "parent": "The parent must be one of your own categories, and cannot be the category itself or one of its descendants.",
         "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
         "icon": "Same rules as the image.",
         "sortOrder": "Siblings are ordered by this value (1 by default)."
@@ -1712,7 +1712,7 @@
       "collapseAll": "Collapse all",
       "empty": {
         "title": "No categories",
-        "description": "This tenant has no categories yet."
+        "description": "Your store has no categories yet."
       },
       "error": {
         "title": "Could not load the tree"
@@ -1899,7 +1899,7 @@
       },
       "empty": {
         "title": "No banners yet",
-        "description": "No banner exists on any tenant yet."
+        "description": "No banner has been created yet."
       },
       "filteredEmpty": {
         "title": "No matching banners",
@@ -1939,7 +1939,7 @@
       "hints": {
         "image": "Desktop banner image (JPG, PNG, GIF, BMP, WebP up to 5 MB).",
         "mobileImage": "Mobile banner image — same rules.",
-        "tenantLocked": "The owning tenant cannot change after creation.",
+        "tenantLocked": "Banners belong to your store and cannot be moved.",
         "link": "Optional. Must include the scheme, e.g. https://example.com/promo.",
         "period": "Optional scheduling. Leave both empty for an always-on banner; end must not precede start."
       },
@@ -2032,7 +2032,7 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches names, SKUs, slugs, and tenant names.",
+      "searchHint": "Searches names, SKUs and slugs.",
       "brand": "Brand",
       "category": "Category",
       "status": "Status",
@@ -2048,7 +2048,7 @@
       },
       "empty": {
         "title": "No products yet",
-        "description": "No product exists on any tenant yet."
+        "description": "No product has been created yet."
       },
       "filteredEmpty": {
         "title": "No matching products",
@@ -2061,7 +2061,7 @@
       "createTitle": "Create product",
       "editTitle": "Edit product",
       "loading": "Loading product…",
-      "created": "Product created. A default variant with price 0 was added — set a price on the tenant surface before it becomes visible.",
+      "created": "Product created. A default variant with price 0 was added — set a price before the product can sell.",
       "updated": "Product updated.",
       "submitting": "Saving…",
       "locales": {
@@ -2083,16 +2083,16 @@
         "categories": "Search categories…"
       },
       "hints": {
-        "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
-        "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
+        "sku": "Unique within your store. A duplicate is rejected by the server as an internal error — pick carefully.",
+        "slug": "Auto-suffixed on collision within your store; the stored value may differ from what you type.",
         "status": "Status changes fire platform events. Some transitions affect storefront visibility.",
-        "categories": "The first category becomes the primary category. Categories belong to the owning tenant."
+        "categories": "The first category becomes the primary one. Only your own categories can be chosen."
       },
       "error": {
         "title": "Could not load product"
       },
       "errors": {
-        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry."
+        "saveHint": "Save failed. Check that the name is filled for both languages and that the SKU is not already used in your store, then retry."
       }
     },
     "detail": {

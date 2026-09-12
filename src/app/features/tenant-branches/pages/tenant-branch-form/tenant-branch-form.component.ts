@@ -149,10 +149,6 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly branchId = signal<number | null>(null);
-  /** Owning tenant shown as read-only context on edit (FR-022). */
-  readonly owningTenant = signal<{ name: string; slug: string; image_url: string | null } | null>(
-    null,
-  );
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isCreateMode = computed(() => this.branchId() === null);
