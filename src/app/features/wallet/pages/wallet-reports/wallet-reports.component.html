@@ -1,0 +1,113 @@
+<app-entity-card
+  *appHasPermission="permissions.liabilityShow"
+  class="d-block mb-25"
+  [title]="'wallet.reports.liability.title' | translate"
+>
+  <p class="muted-color mb-15">{{ 'wallet.reports.liability.description' | translate }}</p>
+
+  @if (liabilityStatus() === 'loading') {
+    <app-loading-block [label]="'wallet.reports.liability.loading' | translate" />
+  } @else if (liabilityStatus() === 'error') {
+    <app-error-state
+      [title]="'wallet.reports.liability.title' | translate"
+      [message]="liabilityError() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="loadLiability()"
+    />
+  } @else if (liabilityRows().length > 0) {
+    <!--
+      One row per currency the store actually holds balances in — the query
+      derives the list from the accounts, so there is no row of zeroes.
+    -->
+    <app-data-table
+      [columns]="liabilityColumns()"
+      [rows]="liabilityRows()"
+      [tableLabel]="'wallet.reports.liability.title' | translate"
+      [compact]="true"
+    />
+  } @else {
+    <p class="muted-color mb-0">{{ 'wallet.reports.liability.empty' | translate }}</p>
+  }
+</app-entity-card>
+
+<app-entity-card
+  *appHasPermission="permissions.exportsCreate"
+  [title]="'wallet.reports.export.title' | translate"
+>
+  <!--
+    ⚠️ The file cannot be fetched from here: the `download` route answers the
+    same JSON row, and `file_path` is a server-side storage path. The page
+    reports the row count and checksum instead of offering a dead button.
+  -->
+  <p class="muted-color mb-15">{{ 'wallet.reports.export.description' | translate }}</p>
+
+  @if (exportError(); as message) {
+    <app-alert tone="danger" data-testid="wallet-export-error">
+      {{ message | translate }}
+    </app-alert>
+  }
+
+  <form [formGroup]="exportForm" (ngSubmit)="startExport()">
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="export-type">
+            {{ 'wallet.reports.export.exportType' | translate }}
+          </label>
+          <mat-select
+            id="export-type"
+            class="input-control"
+            formControlName="export_type"
+            data-testid="export-type"
+          >
+            @for (value of exportTypes; track value) {
+              <mat-option [value]="value">{{
+                'wallet.reports.export.types.' + value | translate
+              }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-download-2-line"
+        testId="start-wallet-export"
+        [disabled]="exportBusy()"
+      >
+        {{ 'wallet.reports.export.action' | translate }}
+      </app-action-button>
+
+      @if (exportStatusValue(); as statusValue) {
+        <app-status-chip
+          [value]="statusValue"
+          [labelMap]="exportStatusLabelMap()"
+          variant="neutral"
+        />
+      }
+
+      @if (exportState(); as job) {
+        @if (job.row_count !== null && job.row_count !== undefined) {
+          <span class="muted-color">{{
+            'wallet.reports.export.rows' | translate: { count: job.row_count }
+          }}</span>
+        }
+        @if (job.checksum) {
+          <span class="muted-color wallet-list__numeric">
+            {{ 'wallet.reports.export.checksum' | translate }}
+            <bdi dir="ltr">{{ job.checksum }}</bdi>
+          </span>
+        }
+        @if (job.expires_at) {
+          <span class="muted-color">
+            {{ 'wallet.reports.export.expiresAt' | translate }}
+            <bdi dir="ltr">{{ job.expires_at }}</bdi>
+          </span>
+        }
+      }
+    </div>
+  </form>
+</app-entity-card>

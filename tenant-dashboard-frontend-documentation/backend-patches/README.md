@@ -549,3 +549,44 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **`listAccounts` reads `$filters['tier_id']` in snake case**, where the rest of this surface uses
   camelCase query params. It compares the numeric column, and the numeric id is only on the wire at
   all because the loyalty models declare no `$hidden` — every route is keyed by `public_id`.
+- **The wallet export has no download.** `GET /wallet/exports/{uuid}/download` calls
+  `WalletReportingService::downloadExport`, which returns the export **model as JSON** — the same row
+  `showExport` answers, plus a 404 when the status is not `COMPLETED`. `storage_disk`, `file_path`
+  and `checksum` are server-side storage details; there is no stream, no signed URL and no temporary
+  link anywhere on this guard, so a tenant admin cannot actually obtain the file the job wrote. The
+  dashboard polls to completion and reports the row count and checksum rather than offering a button
+  it cannot honour. The fix is either a `Storage::download($disk, $path)` response or a temporary
+  signed URL.
+- **The wallet adjustment's idempotency key is an `Idempotency-Key` header**, validated in
+  `withValidator` and reported as a 422 on a field named `idempotency_key` that no payload ever
+  contained. Loyalty's equivalent is a body field and gift cards' is another body field, so all three
+  adjacent modules disagree. The 422 field name is the part worth fixing: a client that maps
+  validation errors onto form controls looks for a control that cannot exist.
+- **Three adjacent modules sign an adjustment three different ways.** Wallet sends a **positive**
+  amount plus a `direction` enum; loyalty sends **signed** points; gift cards send a **signed**
+  decimal. Each is defensible alone; together they are a trap when porting a screen.
+- **One wallet module serialises enums three ways.** The account and ledger payloads are hand-built
+  and wrap each enum as `{value, name, label}` with a **server-localized** label; the adjustment,
+  case and export lists return raw Eloquent models, so the same enums are bare integers there; and
+  `POST /wallet/exports` answers the status as the enum case **name** (`QUEUED`). A client reading
+  one screen's shape on another gets `null`.
+- **`WalletException`'s renderer puts `errors` as a list of error codes**, not a field map:
+  `{"errors": ["wallet-close-blocked"]}`. That is fine for display — the `message` is already
+  localized — but it does not fit the `{field: [messages]}` contract every other 422 on this guard
+  uses, so nothing can be attached to a form control.
+- **Two wallet filters are implemented but unreachable.** `WalletAdjustmentRequestFilter` implements
+  `walletAccountId` and `dateRange`, and `WalletReconciliationCaseFilter` implements
+  `walletAccountId`, but the controllers forward fixed `$request->only` whitelists that omit all
+  three. The consequence is that there is no per-account view of either adjustments or cases — the
+  query support exists, the plumbing does not.
+- **Reading the wallet adjustment queue is gated by `wallet.adjustments.approve`**, not by
+  `wallet.adjustments.request`, so a role that may raise an adjustment cannot necessarily see the
+  list of them — the opposite of loyalty, where `accounts.adjust` covers both. Worth confirming this
+  is deliberate.
+- **The reconciliation case payload carries only the numeric `wallet_account_id`**, while every
+  account route is keyed by UUID — so a case cannot be linked back to the wallet it belongs to. A
+  `wallet_account_public_id` on the case resource would close the loop.
+- **`wallet.accounts.close` covers both `begin-closing` and `close`**, while freeze and unfreeze get
+  a key each. The close preconditions (zero posted, zero held, no pending adjustment, no open case)
+  are only partly visible to the client: the first two are on the account payload, the other two are
+  not, so a legitimate-looking close can still answer 409.

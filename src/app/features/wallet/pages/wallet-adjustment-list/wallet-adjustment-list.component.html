@@ -1,0 +1,175 @@
+<app-entity-card
+  [title]="'wallet.adjustments.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center wallet-list__toolbar">
+    <app-filter-bar
+      class="wallet-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'wallet.adjustments.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'wallet.adjustments.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'wallet.adjustments.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adjustmentPage) {
+    <div
+      class="wallet-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (adjustmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adjustmentPage"
+          [tableLabel]="'wallet.adjustments.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="account" let-row>
+            @if (accountLink(row); as link) {
+              <a [routerLink]="link">{{
+                row.wallet_account?.user?.name || ('wallet.emptyValue' | translate)
+              }}</a>
+            } @else {
+              <!-- Readable text rather than a dead link when the account is absent. -->
+              <span>{{ row.wallet_account?.user?.name || ('wallet.emptyValue' | translate) }}</span>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="direction" let-row>
+            <app-status-chip
+              [value]="chip(row.direction)"
+              [labelMap]="directionLabelMap()"
+              variant="neutral"
+            />
+          </ng-template>
+
+          <!-- The amount is unsigned; `direction` is what makes it a debit. -->
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="wallet-list__numeric" [class]="directionClass(row)">
+              {{ isDebit(row) ? '−' : '+' }}{{ row.amount }}
+            </bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="chip(row.status)"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(chip(row.status))"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            @if (canDecide(row)) {
+              <!-- Two keys, not one: a role can approve without rejecting. -->
+              <button
+                *appHasPermission="permissions.adjustmentsApprove"
+                type="button"
+                mat-button
+                class="gray"
+                [attr.data-testid]="'approve-adjustment-' + row.public_id"
+                (click)="startDecision(row, 'approve')"
+              >
+                {{ 'wallet.adjustments.approve.action' | translate }}
+              </button>
+              <button
+                *appHasPermission="permissions.adjustmentsReject"
+                type="button"
+                mat-button
+                class="gray"
+                [attr.data-testid]="'reject-adjustment-' + row.public_id"
+                (click)="startDecision(row, 'reject')"
+              >
+                {{ 'wallet.adjustments.reject.action' | translate }}
+              </button>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'wallet.adjustments.filteredEmpty.title' | translate"
+          [description]="'wallet.adjustments.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-scales-3-line"
+          [title]="'wallet.adjustments.empty.title' | translate"
+          [description]="'wallet.adjustments.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+
+  @if (decision(); as pending) {
+    <section class="mt-25" data-testid="wallet-decision-form">
+      <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
+      <p class="muted-color mb-15">
+        {{
+          'wallet.adjustments.decision.description'
+            | translate
+              : {
+                  amount: pending.row.amount,
+                  customer: pending.row.wallet_account?.user?.name ?? '',
+                }
+        }}
+      </p>
+
+      @if (decisionError(); as summary) {
+        <app-alert tone="danger" data-testid="wallet-decision-error">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <form [formGroup]="decisionForm" (ngSubmit)="submitDecision()">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="decision-note">
+            {{ 'wallet.adjustments.fields.decisionNote' | translate }}<span>*</span>
+          </label>
+          <textarea
+            id="decision-note"
+            class="input-control"
+            rows="3"
+            [maxlength]="noteMaxLength"
+            formControlName="decision_note"
+            data-testid="decision-note"
+          ></textarea>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            [variant]="pending.verdict === 'reject' ? 'danger' : 'primary'"
+            icon="ri-check-line"
+            testId="submit-decision"
+            [disabled]="decisionBusy()"
+          >
+            {{ 'wallet.adjustments.decision.confirm' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-close-line"
+            testId="cancel-decision"
+            (clicked)="cancelDecision()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </section>
+  }
+</app-entity-card>

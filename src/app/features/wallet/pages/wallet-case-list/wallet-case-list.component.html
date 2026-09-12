@@ -1,0 +1,97 @@
+<app-entity-card
+  [title]="'wallet.cases.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center wallet-list__toolbar">
+    <!-- Cases are detected by the reconciliation job; there is no create route. -->
+    <app-filter-bar
+      class="wallet-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'wallet.cases.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'wallet.cases.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'wallet.cases.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as casePage) {
+    <div
+      class="wallet-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (casePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="casePage"
+          [tableLabel]="'wallet.cases.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="case_type" let-row>
+            <a [routerLink]="detailLink(row)" class="fw-semibold">
+              {{ typeLabels()[chip(row.case_type)] }}
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="severity" let-row>
+            <app-status-chip
+              [value]="chip(row.severity)"
+              [labelMap]="severityLabelMap()"
+              [variant]="severityVariantOf(chip(row.severity))"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="chip(row.status)"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(chip(row.status))"
+            />
+          </ng-template>
+
+          <!-- Decimal strings, printed as they arrived. -->
+          <ng-template appDataTableCell="difference_amount" let-row>
+            <bdi dir="ltr" class="wallet-list__numeric">{{
+              row.difference_amount ?? ('wallet.emptyValue' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'wallet-case-view-' + row.public_id"
+            >
+              {{ 'wallet.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'wallet.cases.filteredEmpty.title' | translate"
+          [description]="'wallet.cases.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shield-check-line"
+          [title]="'wallet.cases.empty.title' | translate"
+          [description]="'wallet.cases.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

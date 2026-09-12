@@ -1,0 +1,387 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'wallet.accounts.detail.loading' | translate"
+  [notFoundTitle]="'wallet.accounts.notFound.title' | translate"
+  [notFoundDescription]="'wallet.accounts.notFound.description' | translate"
+  [notFoundActionLabel]="'wallet.accounts.actions.backToList' | translate"
+  [errorTitle]="'wallet.accounts.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as account) {
+    <app-detail-header
+      detailPageHeader
+      [title]="account.user?.name || ('wallet.accounts.detail.title' | translate)"
+      [subtitle]="account.available_balance"
+      icon="ri-wallet-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="chip(account.status)"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(chip(account.status))"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Only the legal move out of the current status is offered: a refused
+          transition comes back as a 409 the operator could not have foreseen.
+        -->
+        @if (canFreeze()) {
+          <app-action-button
+            *appHasPermission="permissions.accountsFreeze"
+            variant="secondary"
+            icon="ri-snowflake-line"
+            testId="wallet-freeze"
+            (clicked)="startLifecycle('freeze')"
+          >
+            {{ 'wallet.lifecycle.freeze.action' | translate }}
+          </app-action-button>
+        }
+        @if (canUnfreeze()) {
+          <app-action-button
+            *appHasPermission="permissions.accountsUnfreeze"
+            variant="secondary"
+            icon="ri-play-circle-line"
+            testId="wallet-unfreeze"
+            (clicked)="startLifecycle('unfreeze')"
+          >
+            {{ 'wallet.lifecycle.unfreeze.action' | translate }}
+          </app-action-button>
+        }
+        @if (canBeginClosing()) {
+          <app-action-button
+            *appHasPermission="permissions.accountsClose"
+            variant="secondary"
+            icon="ri-hourglass-line"
+            testId="wallet-begin-closing"
+            (clicked)="startLifecycle('begin-closing')"
+          >
+            {{ 'wallet.lifecycle.beginClosing.action' | translate }}
+          </app-action-button>
+        }
+        @if (canClose()) {
+          <app-action-button
+            *appHasPermission="permissions.accountsClose"
+            variant="danger"
+            icon="ri-close-circle-line"
+            testId="wallet-close"
+            (clicked)="startLifecycle('close')"
+          >
+            {{ 'wallet.lifecycle.close.action' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.adjustmentsRequest"
+          variant="primary"
+          icon="ri-scales-3-line"
+          testId="wallet-adjust"
+          (clicked)="openAdjust()"
+        >
+          {{ 'wallet.adjustments.actions.propose' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as account) {
+    <app-detail-tabs [tabs]="tabs()" testId="wallet-account-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="wallet-list__grid">
+            <div class="wallet-list__grid-item">
+              <app-info-card
+                [title]="'wallet.accounts.detail.balances' | translate"
+                [rows]="balanceRows()"
+              />
+            </div>
+
+            <div class="wallet-list__grid-item">
+              <app-info-card [title]="'wallet.accounts.detail.customer' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'wallet.accounts.columns.customer' | translate }}
+                    </dt>
+                    <dd class="gray-color">{{ account.user?.name ?? dash() }}</dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'wallet.accounts.fields.email' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ account.user?.email ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'wallet.accounts.columns.lastActivity' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ account.last_activity_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          @if (pendingAction()) {
+            <section class="mt-25" data-testid="wallet-lifecycle-form">
+              <h6 class="mb-8">{{ lifecycleTitleKey() | translate }}</h6>
+              <!-- A free-text code: there is no catalogue of reason codes here. -->
+              <p class="muted-color mb-15">
+                {{ 'wallet.lifecycle.description' | translate }}
+              </p>
+
+              @if (lifecycleError(); as summary) {
+                <app-alert tone="danger" data-testid="wallet-lifecycle-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="lifecycleForm" (ngSubmit)="submitLifecycle()">
+                <div class="row">
+                  <div class="col-lg-4">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="lifecycle-reason">
+                        {{ 'wallet.lifecycle.fields.reasonCode' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="lifecycle-reason"
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        [maxlength]="reasonMaxLength"
+                        formControlName="reason_code"
+                        data-testid="lifecycle-reason"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-lg-8">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="lifecycle-note">
+                        {{ 'wallet.lifecycle.fields.note' | translate }}
+                      </label>
+                      <textarea
+                        id="lifecycle-note"
+                        class="input-control"
+                        rows="2"
+                        [maxlength]="noteMaxLength"
+                        formControlName="note"
+                        data-testid="lifecycle-note"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="submit"
+                    [variant]="pendingAction() === 'close' ? 'danger' : 'primary'"
+                    icon="ri-check-line"
+                    testId="submit-lifecycle"
+                    [disabled]="lifecycleBusy()"
+                  >
+                    {{ 'wallet.lifecycle.confirm' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-lifecycle"
+                    (clicked)="cancelLifecycle()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+
+          @if (adjustOpen()) {
+            <section class="mt-25" data-testid="wallet-adjustment-form">
+              <h6 class="mb-8">{{ 'wallet.adjustments.propose.title' | translate }}</h6>
+              <!-- Maker-checker: this raises a request, it does not move money. -->
+              <p class="muted-color mb-15">
+                {{ 'wallet.adjustments.propose.description' | translate }}
+              </p>
+
+              @if (adjustmentError(); as summary) {
+                <app-alert tone="danger" data-testid="wallet-adjustment-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="adjustmentForm" (ngSubmit)="submitAdjustment()">
+                <div class="row">
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="adjustment-direction"
+                      >
+                        {{ 'wallet.adjustments.fields.direction' | translate }}<span>*</span>
+                      </label>
+                      <mat-select
+                        id="adjustment-direction"
+                        class="input-control"
+                        formControlName="direction"
+                        data-testid="adjustment-direction"
+                      >
+                        @for (value of directions; track value) {
+                          <mat-option [value]="value">{{ directionLabelMap()[value] }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-amount">
+                        {{ 'wallet.adjustments.fields.amount' | translate }}<span>*</span>
+                      </label>
+                      <!-- A text input: the value is a decimal string end to end. -->
+                      <input
+                        id="adjustment-amount"
+                        class="input-control"
+                        type="text"
+                        inputmode="decimal"
+                        dir="ltr"
+                        formControlName="amount"
+                        data-testid="adjustment-amount"
+                      />
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'wallet.adjustments.hints.amount' | translate }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+                        {{ 'wallet.adjustments.fields.reasonCode' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="adjustment-reason"
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        [maxlength]="reasonMaxLength"
+                        formControlName="reason_code"
+                        data-testid="adjustment-reason"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-note">
+                        {{ 'wallet.adjustments.fields.note' | translate }}<span>*</span>
+                      </label>
+                      <textarea
+                        id="adjustment-note"
+                        class="input-control"
+                        rows="2"
+                        [maxlength]="noteMaxLength"
+                        formControlName="note"
+                        data-testid="adjustment-note"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-send-plane-line"
+                    testId="submit-adjustment"
+                    [disabled]="adjustmentBusy()"
+                  >
+                    {{ 'wallet.adjustments.propose.submit' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-adjustment"
+                    (clicked)="closeAdjust()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+        </div>
+      </ng-template>
+
+      <!-- Present only for a role holding `wallet.ledger.show`. -->
+      <ng-template appDetailTabContent="ledger">
+        <div class="app-detail-tabs__panel">
+          @if (ledgerStatus() === 'loading' && !ledgerPage()) {
+            <app-loading-block [label]="'wallet.ledger.loading' | translate" />
+          } @else if (ledgerStatus() === 'error' && !ledgerPage()) {
+            <app-error-state
+              [title]="'wallet.ledger.error.title' | translate"
+              [message]="ledgerError() | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="retryLedger()"
+            />
+          } @else if (ledgerPage(); as entries) {
+            @if (entries.items.length > 0) {
+              <app-data-table
+                [columns]="ledgerColumnDefs()"
+                [data]="entries"
+                [tableLabel]="'wallet.ledger.title' | translate"
+                [compact]="true"
+                (pageChange)="applyLedgerPage($event)"
+              >
+                <ng-template appDataTableCell="entry_type" let-row>
+                  <app-status-chip
+                    [value]="chip(row.entry_type)"
+                    [labelMap]="entryTypeLabelMap()"
+                    variant="neutral"
+                  />
+                </ng-template>
+
+                <!--
+                  `direction` is a plain string on this payload, not an enum,
+                  and it is what tells a credit from a debit — the amount is
+                  unsigned.
+                -->
+                <ng-template appDataTableCell="amount" let-row>
+                  <bdi
+                    dir="ltr"
+                    class="wallet-list__numeric"
+                    [class.wallet-list__positive]="row.direction === 'credit'"
+                    [class.wallet-list__negative]="row.direction === 'debit'"
+                  >
+                    {{ row.direction === 'debit' ? '−' : '+' }}{{ row.amount }}
+                  </bdi>
+                </ng-template>
+
+                <ng-template appDataTableCell="balance_after" let-row>
+                  <bdi dir="ltr" class="wallet-list__numeric">{{ row.balance_after }}</bdi>
+                </ng-template>
+              </app-data-table>
+            } @else {
+              <app-empty-state
+                icon="ri-file-list-3-line"
+                [title]="'wallet.ledger.empty.title' | translate"
+                [description]="'wallet.ledger.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

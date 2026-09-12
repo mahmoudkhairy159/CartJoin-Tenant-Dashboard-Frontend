@@ -1,0 +1,91 @@
+<app-entity-card
+  [title]="'wallet.accounts.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center wallet-list__toolbar">
+    <app-filter-bar
+      class="wallet-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'wallet.accounts.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'wallet.accounts.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'wallet.accounts.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as accountPage) {
+    <div
+      class="wallet-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (accountPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="accountPage"
+          [tableLabel]="'wallet.accounts.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="chip(row.status)"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(chip(row.status))"
+            />
+          </ng-template>
+
+          <!-- Decimal strings, printed as they arrived — never parsed. -->
+          <ng-template appDataTableCell="posted_balance" let-row>
+            <bdi dir="ltr" class="wallet-list__numeric">{{ row.posted_balance }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="held_balance" let-row>
+            <bdi dir="ltr" class="wallet-list__numeric">{{ row.held_balance }}</bdi>
+          </ng-template>
+
+          <!-- Computed server-side as posted minus held; never re-derived here. -->
+          <ng-template appDataTableCell="available_balance" let-row>
+            <bdi dir="ltr" class="wallet-list__numeric fw-semibold">{{
+              row.available_balance
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'wallet-account-view-' + row.public_id"
+            >
+              {{ 'wallet.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'wallet.accounts.filteredEmpty.title' | translate"
+          [description]="'wallet.accounts.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-wallet-3-line"
+          [title]="'wallet.accounts.empty.title' | translate"
+          [description]="'wallet.accounts.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

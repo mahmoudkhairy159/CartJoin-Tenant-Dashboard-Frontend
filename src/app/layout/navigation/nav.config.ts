@@ -46,6 +46,7 @@ import {
   GIFT_CARD_POLICY_PERMISSIONS,
 } from '@features/gift-cards/gift-cards.permissions';
 import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
+import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -343,6 +344,31 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-line-chart-line',
         route: '/loyalty/reports',
         permission: LOYALTY_PERMISSIONS.liabilityView,
+      },
+      {
+        label: 'nav.walletAccounts',
+        icon: 'ri-wallet-3-line',
+        route: '/wallet/accounts',
+        permission: WALLET_PERMISSIONS.accountsShow,
+      },
+      {
+        // Reading the queue is the *approve* grant, not the request one.
+        label: 'nav.walletAdjustments',
+        icon: 'ri-scales-3-line',
+        route: '/wallet/adjustments',
+        permission: WALLET_PERMISSIONS.adjustmentsApprove,
+      },
+      {
+        label: 'nav.walletCases',
+        icon: 'ri-shield-check-line',
+        route: '/wallet/reconciliation-cases',
+        permission: WALLET_PERMISSIONS.reconciliationShow,
+      },
+      {
+        label: 'nav.walletReports',
+        icon: 'ri-funds-line',
+        route: '/wallet/reports',
+        permission: WALLET_PERMISSIONS.liabilityShow,
       },
       {
         label: 'nav.recommendations',

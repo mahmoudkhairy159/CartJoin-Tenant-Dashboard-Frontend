@@ -1,0 +1,178 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'wallet.cases.detail.loading' | translate"
+  [notFoundTitle]="'wallet.cases.notFound.title' | translate"
+  [notFoundDescription]="'wallet.cases.notFound.description' | translate"
+  [notFoundActionLabel]="'wallet.cases.actions.backToList' | translate"
+  [errorTitle]="'wallet.cases.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="typeLabels()[chip(record.case_type)] ?? dash()"
+      [subtitle]="record.difference_amount ?? dash()"
+      icon="ri-shield-check-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="chip(record.severity)"
+          [labelMap]="severityLabelMap()"
+          [variant]="severityVariantOf(chip(record.severity))"
+        />
+        <app-status-chip
+          [value]="chip(record.status)"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(chip(record.status))"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Absent once the case is terminal: resolving one again is a 409. -->
+        @if (canResolve()) {
+          <app-action-button
+            *appHasPermission="permissions.reconciliationResolve"
+            variant="primary"
+            icon="ri-check-double-line"
+            testId="wallet-case-resolve"
+            (clicked)="openResolve()"
+          >
+            {{ 'wallet.cases.resolve.action' | translate }}
+          </app-action-button>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as record) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="wallet-list__grid">
+            <div class="wallet-list__grid-item">
+              <app-info-card
+                [title]="'wallet.cases.detail.amounts' | translate"
+                [rows]="amountRows()"
+              />
+            </div>
+
+            <div class="wallet-list__grid-item">
+              <app-info-card [title]="'wallet.cases.detail.timeline' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'wallet.cases.columns.detectedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.detected_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'wallet.cases.fields.lastDetectedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.last_detected_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'wallet.cases.fields.resolvedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.resolved_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  @if (record.resolution_note) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'wallet.cases.fields.resolutionNote' | translate }}
+                      </dt>
+                      <dd class="gray-color">{{ record.resolution_note }}</dd>
+                    </div>
+                  }
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            `evidence` is a free JSON column written by whichever detector
+            raised the case — there is no declared shape to render it against.
+          -->
+          <section class="mt-25">
+            @if (record.evidence) {
+              <app-json-viewer
+                [title]="'wallet.cases.detail.evidence' | translate"
+                [data]="record.evidence"
+                [initiallyExpanded]="true"
+              />
+            } @else {
+              <h6 class="mb-8">{{ 'wallet.cases.detail.evidence' | translate }}</h6>
+              <p class="muted-color mb-0">{{ 'wallet.cases.detail.noEvidence' | translate }}</p>
+            }
+          </section>
+
+          @if (resolveOpen()) {
+            <section class="mt-25" data-testid="wallet-case-resolve-form">
+              <h6 class="mb-8">{{ 'wallet.cases.resolve.title' | translate }}</h6>
+              <p class="muted-color mb-15">
+                {{ 'wallet.cases.resolve.description' | translate }}
+              </p>
+
+              @if (resolveError(); as summary) {
+                <app-alert tone="danger" data-testid="wallet-case-resolve-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="resolveForm" (ngSubmit)="submitResolve()">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="resolution-note">
+                    {{ 'wallet.cases.fields.resolutionNote' | translate }}<span>*</span>
+                  </label>
+                  <textarea
+                    id="resolution-note"
+                    class="input-control"
+                    rows="3"
+                    [maxlength]="noteMaxLength"
+                    formControlName="resolution_note"
+                    data-testid="resolution-note"
+                  ></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-check-double-line"
+                    testId="submit-resolve"
+                    [disabled]="resolveBusy()"
+                  >
+                    {{ 'wallet.cases.resolve.confirm' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-resolve"
+                    (clicked)="closeResolve()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

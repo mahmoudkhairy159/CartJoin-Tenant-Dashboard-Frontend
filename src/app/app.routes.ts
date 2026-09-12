@@ -366,6 +366,17 @@ export const routes: Routes = [
         },
       },
       {
+        // No parent permission: accounts, the adjustment queue, cases and the
+        // reports carry four different keys, so a role may hold one alone.
+        path: 'wallet',
+        loadChildren: () =>
+          import('@features/wallet/wallet.routes').then((module) => module.walletRoutes),
+        data: {
+          title: 'wallet.title',
+          breadcrumb: 'wallet.title',
+        },
+      },
+      {
         path: 'gift-card-policies',
         canMatch: [permissionGuard],
         loadChildren: () =>

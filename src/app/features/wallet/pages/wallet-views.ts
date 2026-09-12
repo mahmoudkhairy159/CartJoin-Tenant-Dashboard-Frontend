@@ -1,0 +1,351 @@
+import { I18nService } from '@core/i18n/i18n.service';
+import {
+  WalletAccountStatus,
+  WalletAccountStatusValues,
+} from '@domain/enums/wallet-account-status';
+import { WalletAdjustmentDirectionValues } from '@domain/enums/wallet-adjustment-direction';
+import {
+  WalletAdjustmentStatus,
+  WalletAdjustmentStatusValues,
+} from '@domain/enums/wallet-adjustment-status';
+import { WalletExportStatusValues } from '@domain/enums/wallet-export-status';
+import { WalletLedgerEntryTypeValues } from '@domain/enums/wallet-ledger-entry-type';
+import { WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
+import {
+  WalletReconciliationSeverity,
+  WalletReconciliationSeverityValues,
+} from '@domain/enums/wallet-reconciliation-severity';
+import {
+  WalletReconciliationStatus,
+  WalletReconciliationStatusValues,
+} from '@domain/enums/wallet-reconciliation-status';
+import {
+  WalletAccount,
+  WalletAdjustment,
+  WalletLedgerEntry,
+  WalletReconciliationCase,
+  enumValue,
+} from '@domain/models/wallet.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+
+/**
+ * Columns and labels for the wallet screens.
+ *
+ * Every label comes from the **generated** enum catalogue, not from the
+ * `label` the account payload carries. The backend translates that field
+ * server-side, and reading it on one screen while the raw-model lists next
+ * door have no label at all would make the same status read two ways.
+ */
+
+// ---------------------------------------------------------------------------
+// Label maps
+// ---------------------------------------------------------------------------
+
+function labelMap(
+  i18n: I18nService,
+  values: readonly number[],
+  prefix: string,
+): Record<string | number, string> {
+  return Object.fromEntries(values.map((value) => [value, i18n.instant(`${prefix}.${value}`)]));
+}
+
+export const accountStatusLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletAccountStatusValues, 'wallet.accountStatuses');
+
+export const adjustmentStatusLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletAdjustmentStatusValues, 'wallet.adjustmentStatuses');
+
+export const directionLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletAdjustmentDirectionValues, 'wallet.directions');
+
+export const entryTypeLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletLedgerEntryTypeValues, 'wallet.entryTypes');
+
+export const caseStatusLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletReconciliationStatusValues, 'wallet.caseStatuses');
+
+export const caseTypeLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletReconciliationCaseTypeValues, 'wallet.caseTypes');
+
+export const severityLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletReconciliationSeverityValues, 'wallet.severities');
+
+export const exportStatusLabels = (i18n: I18nService) =>
+  labelMap(i18n, WalletExportStatusValues, 'wallet.exportStatuses');
+
+// ---------------------------------------------------------------------------
+// Variants
+// ---------------------------------------------------------------------------
+
+export function accountStatusVariant(status: number | null): StatusChipVariant {
+  switch (status) {
+    case WalletAccountStatus.ACTIVE:
+      return 'success';
+    case WalletAccountStatus.FROZEN:
+      return 'warning';
+    case WalletAccountStatus.CLOSING:
+      return 'neutral';
+    case WalletAccountStatus.CLOSED:
+      return 'muted';
+    default:
+      return 'neutral';
+  }
+}
+
+/** `PENDING` is the one waiting on a human, so it is the one that prompts. */
+export function adjustmentStatusVariant(status: number | null): StatusChipVariant {
+  switch (status) {
+    case WalletAdjustmentStatus.POSTED:
+    case WalletAdjustmentStatus.APPROVED:
+      return 'success';
+    case WalletAdjustmentStatus.REJECTED:
+    case WalletAdjustmentStatus.FAILED:
+      return 'danger';
+    case WalletAdjustmentStatus.PENDING:
+      return 'warning';
+    default:
+      return 'muted';
+  }
+}
+
+export function caseStatusVariant(status: number | null): StatusChipVariant {
+  switch (status) {
+    case WalletReconciliationStatus.RESOLVED:
+      return 'success';
+    case WalletReconciliationStatus.OPEN:
+      return 'danger';
+    case WalletReconciliationStatus.INVESTIGATING:
+      return 'warning';
+    default:
+      return 'muted';
+  }
+}
+
+export function severityVariant(severity: number | null): StatusChipVariant {
+  switch (severity) {
+    case WalletReconciliationSeverity.CRITICAL:
+    case WalletReconciliationSeverity.HIGH:
+      return 'danger';
+    case WalletReconciliationSeverity.MEDIUM:
+      return 'warning';
+    case WalletReconciliationSeverity.LOW:
+      return 'muted';
+    default:
+      return 'neutral';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Columns
+// ---------------------------------------------------------------------------
+
+export function accountColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<WalletAccount>[] {
+  const dash = i18n.instant('wallet.emptyValue');
+
+  return [
+    {
+      reference: (row) => ({ type: 'user' as const, id: row.user?.id ?? null }),
+      key: 'customer',
+      header: i18n.instant('wallet.accounts.columns.customer'),
+      cell: (row) => row.user?.name || dash,
+    },
+    {
+      key: 'currency',
+      header: i18n.instant('wallet.accounts.columns.currency'),
+      cell: (row) => row.currency?.code ?? dash,
+    },
+    {
+      // Decimal strings, printed as they arrived — never parsed.
+      key: 'posted_balance',
+      header: i18n.instant('wallet.accounts.columns.posted'),
+      align: 'end',
+    },
+    { key: 'held_balance', header: i18n.instant('wallet.accounts.columns.held'), align: 'end' },
+    {
+      key: 'available_balance',
+      header: i18n.instant('wallet.accounts.columns.available'),
+      align: 'end',
+    },
+    { key: 'status', header: i18n.instant('wallet.accounts.columns.status') },
+    {
+      key: 'last_activity_at',
+      header: i18n.instant('wallet.accounts.columns.lastActivity'),
+      cell: (row) => formatBackendUtcDateTime(row.last_activity_at, locale, 'medium', dash),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+export function ledgerColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<WalletLedgerEntry>[] {
+  const dash = i18n.instant('wallet.emptyValue');
+
+  return [
+    {
+      key: 'created_at',
+      header: i18n.instant('wallet.ledger.columns.date'),
+      cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
+    },
+    { key: 'entry_type', header: i18n.instant('wallet.ledger.columns.type') },
+    { key: 'amount', header: i18n.instant('wallet.ledger.columns.amount'), align: 'end' },
+    {
+      key: 'balance_after',
+      header: i18n.instant('wallet.ledger.columns.balanceAfter'),
+      align: 'end',
+    },
+    {
+      key: 'description',
+      header: i18n.instant('wallet.ledger.columns.description'),
+      cell: (row) => row.description ?? dash,
+    },
+  ];
+}
+
+export function adjustmentColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<WalletAdjustment>[] {
+  const dash = i18n.instant('wallet.emptyValue');
+
+  return [
+    {
+      // Named `account`, not `customer`: it links to the wallet account, while
+      // the account list's `customer` column is a reference to the user.
+      key: 'account',
+      header: i18n.instant('wallet.adjustments.columns.customer'),
+      cell: (row) => row.wallet_account?.user?.name || dash,
+    },
+    { key: 'direction', header: i18n.instant('wallet.adjustments.columns.direction') },
+    { key: 'amount', header: i18n.instant('wallet.adjustments.columns.amount'), align: 'end' },
+    { key: 'status', header: i18n.instant('wallet.adjustments.columns.status') },
+    {
+      key: 'reason_code',
+      header: i18n.instant('wallet.adjustments.columns.reason'),
+      cell: (row) => row.reason_code ?? dash,
+    },
+    {
+      key: 'requested_at',
+      header: i18n.instant('wallet.adjustments.columns.requestedAt'),
+      cell: (row) => formatBackendUtcDateTime(row.requested_at, locale, 'medium', dash),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+export function caseColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<WalletReconciliationCase>[] {
+  const dash = i18n.instant('wallet.emptyValue');
+
+  return [
+    { key: 'case_type', header: i18n.instant('wallet.cases.columns.type') },
+    { key: 'severity', header: i18n.instant('wallet.cases.columns.severity') },
+    { key: 'status', header: i18n.instant('wallet.cases.columns.status') },
+    {
+      key: 'difference_amount',
+      header: i18n.instant('wallet.cases.columns.difference'),
+      cell: (row) => row.difference_amount ?? dash,
+      align: 'end',
+    },
+    {
+      key: 'detected_at',
+      header: i18n.instant('wallet.cases.columns.detectedAt'),
+      cell: (row) => formatBackendUtcDateTime(row.detected_at, locale, 'medium', dash),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Filters
+// ---------------------------------------------------------------------------
+
+export function accountFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'status',
+      label: i18n.instant('wallet.accounts.filters.status'),
+      options: WalletAccountStatusValues.map((value) => ({
+        label: i18n.instant(`wallet.accountStatuses.${value}`),
+        value,
+      })),
+    },
+  ];
+}
+
+export function ledgerFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'entry_type',
+      label: i18n.instant('wallet.ledger.filters.entryType'),
+      options: WalletLedgerEntryTypeValues.map((value) => ({
+        label: i18n.instant(`wallet.entryTypes.${value}`),
+        value,
+      })),
+    },
+  ];
+}
+
+export function adjustmentFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'status',
+      label: i18n.instant('wallet.adjustments.filters.status'),
+      options: WalletAdjustmentStatusValues.map((value) => ({
+        label: i18n.instant(`wallet.adjustmentStatuses.${value}`),
+        value,
+      })),
+    },
+    {
+      key: 'direction',
+      label: i18n.instant('wallet.adjustments.filters.direction'),
+      options: WalletAdjustmentDirectionValues.map((value) => ({
+        label: i18n.instant(`wallet.directions.${value}`),
+        value,
+      })),
+    },
+  ];
+}
+
+export function caseFilters(i18n: I18nService): readonly FilterDefinition[] {
+  return [
+    {
+      key: 'status',
+      label: i18n.instant('wallet.cases.filters.status'),
+      options: WalletReconciliationStatusValues.map((value) => ({
+        label: i18n.instant(`wallet.caseStatuses.${value}`),
+        value,
+      })),
+    },
+    {
+      key: 'severity',
+      label: i18n.instant('wallet.cases.filters.severity'),
+      options: WalletReconciliationSeverityValues.map((value) => ({
+        label: i18n.instant(`wallet.severities.${value}`),
+        value,
+      })),
+    },
+    {
+      key: 'case_type',
+      label: i18n.instant('wallet.cases.filters.caseType'),
+      options: WalletReconciliationCaseTypeValues.map((value) => ({
+        label: i18n.instant(`wallet.caseTypes.${value}`),
+        value,
+      })),
+    },
+  ];
+}
+
+/** Reads a row's enum whichever wire shape it arrived in, for a status chip. */
+export function chipValue(value: unknown): number {
+  return enumValue(value) ?? 0;
+}
