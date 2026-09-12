@@ -72,9 +72,7 @@ export class NotificationsApiService {
   ): Observable<Paginated<MyNotification> | undefined> {
     return this.api.get<Paginated<MyNotification>>(this.resourcePath, {
       params: toQueryParams(notificationInboxParams(query)),
-      context: options.background
-        ? new HttpContext().set(SKIP_GLOBAL_LOADING, true)
-        : undefined,
+      context: options.background ? new HttpContext().set(SKIP_GLOBAL_LOADING, true) : undefined,
     });
   }
 
@@ -102,13 +100,8 @@ export class NotificationsApiService {
     );
   }
 
-  subscribe(
-    payload: TopicSubscriptionPayload,
-  ): Observable<TopicSubscriptionResult | undefined> {
-    return this.api.post<TopicSubscriptionResult>(
-      `${this.resourcePath}/topics/subscribe`,
-      payload,
-    );
+  subscribe(payload: TopicSubscriptionPayload): Observable<TopicSubscriptionResult | undefined> {
+    return this.api.post<TopicSubscriptionResult>(`${this.resourcePath}/topics/subscribe`, payload);
   }
 
   unsubscribe(

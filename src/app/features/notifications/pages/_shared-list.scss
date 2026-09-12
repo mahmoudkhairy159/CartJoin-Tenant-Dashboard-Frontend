@@ -1,0 +1,57 @@
+// Recipes shared by the inbox, one notification, and the preferences screen.
+@mixin notifications {
+  .inbox__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .inbox__filters {
+    min-width: 0;
+  }
+
+  .inbox__body {
+    position: relative;
+  }
+
+  // An unread row is the one worth opening.
+  .inbox__unread {
+    font-weight: 700;
+  }
+
+  .inbox__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .inbox__grid-item {
+    min-width: 0;
+  }
+
+  // One topic row in the preferences screen.
+  .inbox__topic {
+    padding: 15px;
+    border: 1px solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+    margin-bottom: 15px;
+  }
+
+  .inbox__topic-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .inbox__channel-grid {
+    display: grid;
+    gap: 8px 15px;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    margin-top: 12px;
+  }
+}

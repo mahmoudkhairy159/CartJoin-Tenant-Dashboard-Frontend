@@ -777,6 +777,18 @@ export const routes: Routes = [
         },
       },
       {
+        // No `canMatch`: notifications carry no permission keys on this guard.
+        path: 'notifications',
+        loadChildren: () =>
+          import('@features/notifications/notifications.routes').then(
+            (module) => module.notificationsRoutes,
+          ),
+        data: {
+          title: 'notifications.title',
+          breadcrumb: 'notifications.title',
+        },
+      },
+      {
         path: 'profile',
         loadChildren: () =>
           import('@features/profile/profile.routes').then((module) => module.profileRoutes),

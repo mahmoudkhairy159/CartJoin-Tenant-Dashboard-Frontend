@@ -1,0 +1,96 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'notifications.preferences.title' | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'notifications.preferences.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'notifications.preferences.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <p class="muted-color mb-15">{{ 'notifications.preferences.description' | translate }}</p>
+
+      @if (rows().length === 0) {
+        <app-empty-state
+          icon="ri-notification-off-line"
+          [title]="'notifications.preferences.empty.title' | translate"
+          [description]="'notifications.preferences.empty.description' | translate"
+        />
+      } @else {
+        @for (row of rows(); track row.topic.key) {
+          <article class="inbox__topic">
+            <div class="inbox__topic-header">
+              <div>
+                <p class="fw-semibold mb-0">{{ row.topic.name || row.topic.key }}</p>
+                <p class="muted-color mb-0">
+                  <bdi dir="ltr">{{ row.topic.key }}</bdi>
+                </p>
+              </div>
+
+              @if (row.subscribed) {
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-notification-off-line"
+                  [testId]="'unsubscribe-' + row.topic.key"
+                  [disabled]="busyTopic() !== null"
+                  (clicked)="unsubscribe(row.topic)"
+                >
+                  {{ 'notifications.preferences.unsubscribe' | translate }}
+                </app-action-button>
+              } @else {
+                <app-action-button
+                  variant="primary"
+                  icon="ri-notification-3-line"
+                  [testId]="'subscribe-' + row.topic.key"
+                  [disabled]="busyTopic() !== null"
+                  (clicked)="subscribe(row.topic)"
+                >
+                  {{ 'notifications.preferences.subscribe' | translate }}
+                </app-action-button>
+              }
+            </div>
+
+            @if (row.topic.description; as description) {
+              <p class="muted-color mb-0">{{ description }}</p>
+            }
+
+            @if (row.subscribed) {
+              <!--
+                Changing channels re-subscribes: there is no update route, and
+                subscribe is idempotent by design.
+              -->
+              <div class="inbox__channel-grid">
+                @for (channel of channels; track channel) {
+                  <mat-checkbox
+                    [checked]="isChannelOn(row.topic.key, channel)"
+                    [disabled]="busyTopic() !== null"
+                    [attr.data-testid]="'channel-' + row.topic.key + '-' + channel"
+                    (change)="toggleChannel(row.topic.key, channel, $event.checked)"
+                  >
+                    {{ channelLabel(channel) }}
+                  </mat-checkbox>
+                }
+              </div>
+            } @else {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'notifications.preferences.defaultChannels' | translate }}
+                {{ describe(row.channels) }}
+              </p>
+            }
+          </article>
+        }
+
+        <!-- In-app is the only channel this dashboard can show back. -->
+        <app-alert tone="info" data-testid="notification-preferences-note">
+          {{ 'notifications.preferences.channelNote' | translate }}
+        </app-alert>
+      }
+    }
+  </mat-card-content>
+</mat-card>

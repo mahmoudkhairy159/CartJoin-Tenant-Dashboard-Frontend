@@ -1,0 +1,125 @@
+<app-entity-card
+  [title]="'notifications.inbox.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inbox__toolbar">
+    <app-filter-bar
+      class="inbox__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'notifications.filters.search' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!-- Not gated: an operator's own inbox needs no permission. -->
+    <app-action-button
+      variant="secondary"
+      icon="ri-check-double-line"
+      testId="mark-all-as-read"
+      [disabled]="markingAll()"
+      (clicked)="markAllAsRead()"
+    >
+      {{ 'notifications.inbox.markAllAsRead' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'notifications.inbox.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'notifications.inbox.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as inboxPage) {
+    <div
+      class="inbox__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (inboxPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="inboxPage"
+          [tableLabel]="'notifications.inbox.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="title" let-row>
+            <a
+              [routerLink]="detailLink(row)"
+              class="fw-semibold"
+              [class.inbox__unread]="!row.is_read"
+              >{{ row.title || dash() }}</a
+            >
+          </ng-template>
+
+          <ng-template appDataTableCell="channel" let-row>
+            <app-status-chip [value]="row.channel" [labelMap]="channelLabels()" variant="neutral" />
+          </ng-template>
+
+          <!-- The delivery's state, not the message's: an in-app row the
+               reader can see may still be pending for its email twin. -->
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="is_read" let-row>
+            <app-status-chip
+              [value]="row.is_read ? 1 : 0"
+              [labelMap]="readLabels()"
+              [variant]="row.is_read ? 'muted' : 'neutral'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="created_at" let-row>
+            <bdi dir="ltr">{{ row.created_at ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'notification-open-' + row.id"
+            >
+              {{ 'notifications.inbox.open' | translate }}
+            </a>
+            @if (!row.is_read) {
+              <button
+                type="button"
+                mat-button
+                class="gray"
+                [disabled]="markingId() !== null"
+                [attr.data-testid]="'notification-mark-read-' + row.id"
+                (click)="markAsRead(row)"
+              >
+                {{ 'notifications.inbox.markAsRead' | translate }}
+              </button>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'notifications.list.filteredEmpty.title' | translate"
+          [description]="'notifications.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-notification-3-line"
+          [title]="'notifications.inbox.empty.title' | translate"
+          [description]="'notifications.inbox.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

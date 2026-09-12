@@ -1,0 +1,88 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'notifications.detail.loading' | translate"
+  [notFoundTitle]="'notifications.detail.notFound.title' | translate"
+  [notFoundDescription]="'notifications.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'notifications.detail.backToInbox' | translate"
+  [errorTitle]="'notifications.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToInbox()"
+>
+  @if (record(); as notification) {
+    <app-detail-header
+      detailPageHeader
+      [title]="notification.title || ('notifications.detail.title' | translate)"
+      [subtitle]="notification.created_at"
+      icon="ri-notification-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="notification.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(notification.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Reading the page does not acknowledge the message. -->
+        @if (isUnread()) {
+          <app-action-button
+            variant="primary"
+            icon="ri-check-line"
+            testId="notification-mark-read"
+            [disabled]="marking()"
+            (clicked)="markAsRead()"
+          >
+            {{ 'notifications.inbox.markAsRead' | translate }}
+          </app-action-button>
+        }
+        <button
+          type="button"
+          mat-button
+          class="gray"
+          data-testid="notification-back"
+          (click)="backToInbox()"
+        >
+          {{ 'notifications.detail.backToInbox' | translate }}
+        </button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as notification) {
+    <app-detail-tabs [tabs]="tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="inbox__grid">
+            <div class="inbox__grid-item">
+              <app-info-card
+                [title]="'notifications.detail.summary' | translate"
+                [rows]="detailRows()"
+              />
+            </div>
+
+            <div class="inbox__grid-item">
+              <app-info-card [title]="'notifications.detail.message' | translate">
+                <p class="mb-0">{{ notification.message || dash() }}</p>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!-- Whatever the sender attached; its shape is not documented. -->
+          <section class="mt-25">
+            <app-json-viewer
+              [title]="'notifications.inbox.payload' | translate"
+              [data]="notification.data"
+            />
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

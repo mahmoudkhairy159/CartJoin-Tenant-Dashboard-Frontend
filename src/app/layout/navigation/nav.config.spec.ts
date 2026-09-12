@@ -6,9 +6,25 @@ function flatten(items: readonly NavItem[]): NavItem[] {
   return items.flatMap((item) => [item, ...flatten(item.children ?? [])]);
 }
 
+/**
+ * The routes that are deliberately **not** gated, because the backend gates
+ * nothing behind them.
+ *
+ * `Modules/Notification/routes/tenant-api.php` wraps every route in a single
+ * `auth:tenant-api` group and the module ships no `tenant_acl.php`, so an
+ * operator's own inbox and their own subscription preferences have no key to
+ * check — inventing one would hide an operator's own messages from them
+ * (CLAUDE.md, "Surfaces with no permission gate").
+ *
+ * Anything added here must be justified against the module's route file.
+ */
+const UNGATED_ROUTES: readonly string[] = ['/notifications/inbox', '/notifications/preferences'];
+
 describe('NAV_ITEMS tenant information architecture', () => {
   it('gates every routed entry on a generated tenant permission key', () => {
-    const routed = flatten(NAV_ITEMS).filter((item) => item.route);
+    const routed = flatten(NAV_ITEMS).filter(
+      (item) => item.route && !UNGATED_ROUTES.includes(item.route),
+    );
 
     expect(routed.length).toBeGreaterThan(0);
     for (const item of routed) {

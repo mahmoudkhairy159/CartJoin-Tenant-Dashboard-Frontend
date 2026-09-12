@@ -207,11 +207,11 @@ export class WebhookDetailComponent {
   });
 
   constructor() {
-    // The create form navigates here with the one-time secret in router state.
-    const state = this.router.lastSuccessfulNavigation?.extras?.state as
-      { secret?: string | null } | undefined;
-    if (state?.secret) {
-      this.revealedSecret.set(state.secret);
+    // The create form navigates here with the one-time secret in history
+    // state, which is where the router leaves it once the navigation ends.
+    const secret = (history.state as { secret?: unknown } | null)?.secret;
+    if (typeof secret === 'string' && secret !== '') {
+      this.revealedSecret.set(secret);
     }
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

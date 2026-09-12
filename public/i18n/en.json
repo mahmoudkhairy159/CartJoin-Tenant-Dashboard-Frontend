@@ -436,7 +436,9 @@
     "seoSettings": "SEO settings",
     "storefrontHome": "Home layout",
     "questions": "Product questions",
-    "reviewSettings": "Review settings"
+    "reviewSettings": "Review settings",
+    "notificationsInbox": "My notifications",
+    "notificationPreferences": "Notification preferences"
   },
   "notifications": {
     "title": "Notifications",
@@ -481,7 +483,8 @@
       "readState": "Read state",
       "scope": "Scope",
       "createdAtRange": "Created between",
-      "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD"
+      "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD",
+      "channel": "Channel"
     },
     "readState": {
       "read": "Read",
@@ -560,8 +563,8 @@
     },
     "detail": {
       "title": "Notification",
-      "loading": "Loading notification…",
-      "summary": "Summary",
+      "loading": "Loading the notification…",
+      "summary": "Delivery",
       "recipient": "Recipient",
       "owningTenant": "Owning tenant",
       "topic": "Topic",
@@ -569,10 +572,10 @@
       "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the Recipients tab instead.",
       "notFound": {
         "title": "Notification not found",
-        "description": "It may have been deleted, or the link may be wrong."
+        "description": "This notification does not exist, or it was addressed to someone else."
       },
       "error": {
-        "title": "Notification could not be loaded"
+        "title": "Notification unavailable"
       },
       "tabs": {
         "translations": "Translations",
@@ -584,7 +587,9 @@
       },
       "recipients": {
         "empty": "No recipient records were returned for this broadcast."
-      }
+      },
+      "message": "Message",
+      "backToInbox": "Back to my notifications"
     },
     "edit": {
       "title": "Edit notification",
@@ -650,7 +655,31 @@
       },
       "empty": {
         "title": "Nothing here yet",
-        "description": "Notifications addressed to your account will show up here."
+        "description": "Messages addressed to your account show up here — order alerts, payout notices, platform announcements."
+      },
+      "markAsRead": "Mark as read",
+      "open": "View"
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "loading": "Loading your preferences…",
+      "error": {
+        "title": "Preferences unavailable"
+      },
+      "description": "Choose which topics you hear about, and how. These settings are yours alone — they do not affect anyone else on the team.",
+      "subscribe": "Turn on",
+      "unsubscribe": "Turn off",
+      "subscribed": "You will now hear about this topic.",
+      "unsubscribed": "You will no longer hear about this topic.",
+      "channelsSaved": "Channels updated.",
+      "defaultChannels": "Default channels:",
+      "channelNote": "This dashboard can only show in-app messages. Email, SMS and push copies are delivered but cannot be browsed here.",
+      "errors": {
+        "noChannels": "Keep at least one channel, or turn the topic off entirely."
+      },
+      "empty": {
+        "title": "No topics available",
+        "description": "The platform has not published any notification topics yet."
       }
     }
   },

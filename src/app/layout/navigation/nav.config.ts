@@ -644,6 +644,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: AUDIT_LOG_PERMISSIONS.show,
       },
       {
+        // Not gated: the module has no permission keys at all.
+        label: 'nav.notificationsInbox',
+        icon: 'ri-notification-3-line',
+        route: '/notifications/inbox',
+      },
+      {
+        label: 'nav.notificationPreferences',
+        icon: 'ri-settings-4-line',
+        route: '/notifications/preferences',
+      },
+      {
         label: 'nav.searchQueryLog',
         icon: 'ri-search-eye-line',
         route: '/search-query-log',
