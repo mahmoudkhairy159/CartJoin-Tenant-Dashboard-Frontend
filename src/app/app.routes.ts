@@ -45,6 +45,7 @@ import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permis
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-settings.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
@@ -800,6 +801,17 @@ export const routes: Routes = [
           permission: STORE_SETTINGS_PERMISSIONS.show,
           title: 'storeSettings.title',
           breadcrumb: 'storeSettings.title',
+        },
+      },
+      {
+        path: 'reports',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reports/reports.routes').then((module) => module.reportsRoutes),
+        data: {
+          permission: REPORT_PERMISSIONS.show,
+          title: 'reports.title',
+          breadcrumb: 'reports.title',
         },
       },
       {

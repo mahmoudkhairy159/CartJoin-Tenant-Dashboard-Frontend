@@ -1,0 +1,317 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subscription, timer } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import {
+  REPORT_GRANULARITIES,
+  REPORT_TYPES,
+  ReportExportStatus,
+  ReportGranularity,
+  ReportPayload,
+  ReportType,
+  isReportType,
+  isTerminalReportExportStatus,
+  isValidReportRange,
+  splitReportData,
+} from '@domain/models/report.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PageStatus } from '@shared/utils/page-status';
+import { REPORT_PERMISSIONS } from '../../reports.permissions';
+import { ReportsApiService } from '../../services/reports-api.service';
+
+/** How often the export job is polled, and how long before giving up. */
+const POLL_INTERVAL_MS = 3000;
+const POLL_TIMEOUT_MS = 120000;
+
+/**
+ * One report at a time: pick the type and the period, read the snapshot.
+ *
+ * ⚠️ **Reports are precomputed.** The backend looks for an **exact**
+ * `(granularity, from, to)` snapshot written by the nightly job; anything else
+ * answers `available: false` with HTTP 200. So the unavailable state is a
+ * first-class outcome here, not an error — and the copy says the period has
+ * not been generated rather than "no data", because the two are
+ * indistinguishable in the response.
+ *
+ * ⚠️ **The payload's shape is per-type and undocumented.** Rather than declare
+ * ten shapes it cannot verify, this screen renders what it is given: scalars as
+ * metric cards, arrays of records as tables, and anything else through the JSON
+ * viewer. A generator that grows a field shows it without a frontend change.
+ *
+ * The period rules are enforced client-side because the backend's `abort_unless`
+ * answers a **bare 422 with no validation body** — there would be nothing to
+ * map onto a field.
+ *
+ * The export is an async job with this module's own vocabulary (`ready`, not
+ * `COMPLETED`), so it is polled here rather than through the shared
+ * export-button.
+ */
+@Component({
+  selector: 'app-report-view',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    JsonViewerComponent,
+    LoadingBlockComponent,
+  ],
+  templateUrl: './report-view.component.html',
+  styleUrl: './report-view.component.scss',
+})
+export class ReportViewComponent {
+  private readonly api = inject(ReportsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly permissions = REPORT_PERMISSIONS;
+  readonly types = REPORT_TYPES;
+  readonly granularities = REPORT_GRANULARITIES;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly rangeError = signal<string | null>(null);
+  readonly record = signal<ReportPayload | null>(null);
+
+  readonly type = signal<ReportType>('revenue');
+  readonly period = signal<ReportGranularity>('daily');
+  readonly from = signal(today());
+  readonly to = signal(today());
+
+  readonly exportStatus = signal<ReportExportStatus | null>(null);
+  readonly exporting = signal(false);
+  private poll: Subscription | null = null;
+
+  readonly typeLabels = translatedComputed<Record<string, string>>(() =>
+    Object.fromEntries(REPORT_TYPES.map((key) => [key, this.i18n.instant(`reports.types.${key}`)])),
+  );
+  readonly granularityLabels = translatedComputed<Record<string, string>>(() =>
+    Object.fromEntries(
+      REPORT_GRANULARITIES.map((key) => [key, this.i18n.instant(`reports.periods.${key}`)]),
+    ),
+  );
+  readonly dash = translatedComputed(() => this.i18n.instant('reports.emptyValue'));
+
+  readonly available = computed(() => this.record()?.available === true);
+  readonly unavailableReason = computed(() => this.record()?.reason ?? null);
+
+  private readonly split = computed(() => splitReportData(this.record()?.data));
+  readonly metrics = computed(() => this.split().metrics);
+  readonly tables = computed(() => this.split().tables);
+  readonly rest = computed(() => this.split().rest);
+
+  /** Ready only once the job says so; the URL is absent until then. */
+  readonly downloadUrl = computed(() => {
+    const status = this.exportStatus();
+    return status?.status === 'ready' ? (status.download_url ?? null) : null;
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const requested = params.get('type');
+      // An unknown type is not an error server-side — it answers
+      // `available: false` — so it is normalised here instead.
+      this.type.set(requested && isReportType(requested) ? requested : 'revenue');
+      this.reload();
+    });
+
+    this.destroyRef.onDestroy(() => this.poll?.unsubscribe());
+  }
+
+  selectType(type: ReportType): void {
+    // The type lives in the URL so a report is shareable.
+    void this.router.navigate(['/reports', type]);
+  }
+
+  setPeriod(period: ReportGranularity): void {
+    this.period.set(period);
+    this.reload();
+  }
+
+  setFrom(value: string): void {
+    this.from.set(value);
+    // The server defaults `to` to `from`; keeping them in step avoids an
+    // accidental backwards range, which is a 422.
+    if (this.to() < value) {
+      this.to.set(value);
+    }
+    this.reload();
+  }
+
+  setTo(value: string): void {
+    this.to.set(value);
+    this.reload();
+  }
+
+  reload(): void {
+    // `abort_unless` answers a bare 422 with no body, so the rules are checked
+    // here to produce a message worth reading.
+    if (!isValidReportRange(this.from(), this.to())) {
+      this.rangeError.set('reports.errors.range');
+      this.status.set('ready');
+      this.record.set(null);
+      return;
+    }
+
+    this.rangeError.set(null);
+    this.status.set('loading');
+
+    this.api
+      .read(this.type(), { period: this.period(), from: this.from(), to: this.to() })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (payload) => {
+          this.record.set(payload ?? null);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  metricLabel(key: string): string {
+    // The keys are the generator's own (`paid_total`, `payment_count`), and
+    // there are too many across ten types to translate one by one — so they
+    // are humanised rather than left as identifiers or faked as translations.
+    return key.replace(/_/g, ' ');
+  }
+
+  formatValue(value: string | number | boolean | null): string {
+    if (value === null || value === '') {
+      return this.dash();
+    }
+    if (typeof value === 'boolean') {
+      return this.i18n.instant(value ? 'status.active' : 'status.inactive');
+    }
+    // Money arrives as a decimal string and is shown verbatim: parsing it to a
+    // number would lose precision (surface rule 5).
+    return String(value);
+  }
+
+  cellValue(row: Record<string, unknown>, column: string): string {
+    const value = row[column];
+    if (value === null || value === undefined || value === '') {
+      return this.dash();
+    }
+    return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  }
+
+  /** Queues an export of exactly what is on screen, then polls for it. */
+  startExport(): void {
+    if (this.exporting() || !isValidReportRange(this.from(), this.to())) {
+      return;
+    }
+
+    this.exporting.set(true);
+    this.exportStatus.set(null);
+
+    this.api
+      .startExport(this.type(), { period: this.period(), from: this.from(), to: this.to() })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (dispatch) => {
+          if (!dispatch?.job_id) {
+            this.exporting.set(false);
+            this.toast.error('errors.generic');
+            return;
+          }
+          this.watch(dispatch.job_id);
+        },
+        error: (error: ApiError) => {
+          this.exporting.set(false);
+          this.toast.error(error.message);
+        },
+      });
+  }
+
+  /**
+   * Polls until the job reports a terminal status, or until the timeout.
+   *
+   * The job is matched to the calling actor server-side, so a 404 here means
+   * the job is gone (the cache entry lives a day) rather than forbidden.
+   */
+  private watch(jobId: string): void {
+    this.poll?.unsubscribe();
+    const startedAt = Date.now();
+
+    this.poll = timer(0, POLL_INTERVAL_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
+          this.stopPolling();
+          this.toast.error('reports.export.timeout');
+          return;
+        }
+
+        this.api
+          .exportStatus(jobId)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (status) => {
+              this.exportStatus.set(status ?? null);
+
+              if (!isTerminalReportExportStatus(status?.status)) {
+                return;
+              }
+
+              this.stopPolling();
+              if (status?.status === 'ready') {
+                this.toast.success('reports.export.ready');
+              } else {
+                this.toast.error('reports.export.failed');
+              }
+            },
+            error: (error: ApiError) => {
+              this.stopPolling();
+              this.toast.error(error.statusCode === 404 ? 'reports.export.expired' : error.message);
+            },
+          });
+      });
+  }
+
+  private stopPolling(): void {
+    this.poll?.unsubscribe();
+    this.poll = null;
+    this.exporting.set(false);
+  }
+}
+
+function today(): string {
+  return new Date().toISOString().slice(0, 10);
+}

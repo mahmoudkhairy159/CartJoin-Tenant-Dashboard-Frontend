@@ -1,0 +1,28 @@
+import { Routes } from '@angular/router';
+
+import { permissionGuard } from '@core/guards/permission.guard';
+import { REPORT_PERMISSIONS } from './reports.permissions';
+
+/**
+ * One screen, addressed by report type so a view is shareable.
+ *
+ * The empty path redirects to `revenue` rather than rendering a chooser: there
+ * is no index endpoint, the ten types are a client-side list, and a chooser
+ * would duplicate the type select the screen already has.
+ */
+export const reportsRoutes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'revenue' },
+  {
+    path: ':type',
+    loadComponent: () =>
+      import('./pages/report-view/report-view.component').then(
+        (module) => module.ReportViewComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'reports.title',
+      breadcrumb: 'reports.title',
+    },
+  },
+];

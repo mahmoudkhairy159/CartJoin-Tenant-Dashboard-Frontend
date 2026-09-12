@@ -1,0 +1,199 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
+    <h5 class="mb-0">{{ 'reports.title' | translate }}</h5>
+
+    <app-action-button
+      *appHasPermission="permissions.export"
+      variant="secondary"
+      icon="ri-download-2-line"
+      testId="export-report"
+      [disabled]="exporting()"
+      (clicked)="startExport()"
+    >
+      {{ 'reports.export.action' | translate }}
+    </app-action-button>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
+            {{ 'reports.fields.type' | translate }}
+          </label>
+          <mat-select
+            id="report-type"
+            class="input-control"
+            [value]="type()"
+            data-testid="report-type"
+            (valueChange)="selectType($event)"
+          >
+            @for (value of types; track value) {
+              <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="col-lg-2">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="report-period">
+            {{ 'reports.fields.period' | translate }}
+          </label>
+          <mat-select
+            id="report-period"
+            class="input-control"
+            [value]="period()"
+            data-testid="report-period"
+            (valueChange)="setPeriod($event)"
+          >
+            @for (value of granularities; track value) {
+              <mat-option [value]="value">{{ granularityLabels()[value] }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="report-from">
+            {{ 'reports.fields.from' | translate }}
+          </label>
+          <input
+            id="report-from"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            [value]="from()"
+            data-testid="report-from"
+            (change)="setFrom($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="report-to">
+            {{ 'reports.fields.to' | translate }}
+          </label>
+          <input
+            id="report-to"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            [value]="to()"
+            data-testid="report-to"
+            (change)="setTo($any($event.target).value)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- The period must match a generated snapshot exactly. -->
+    <p class="muted-color mb-15">{{ 'reports.periodHint' | translate }}</p>
+
+    @if (rangeError(); as error) {
+      <app-alert tone="danger" data-testid="report-range-error">
+        {{ error | translate }}
+      </app-alert>
+    }
+
+    @if (exportStatus(); as job) {
+      <!-- This module's own vocabulary: queued / processing / ready / failed. -->
+      <app-alert
+        [tone]="job.status === 'failed' ? 'danger' : 'info'"
+        data-testid="report-export-status"
+      >
+        <p class="mb-0">
+          {{ 'reports.export.status.' + job.status | translate }}
+          @if (downloadUrl(); as url) {
+            <a [href]="url" target="_blank" rel="noopener" class="fw-semibold">
+              {{ 'reports.export.download' | translate }}
+            </a>
+          }
+        </p>
+      </app-alert>
+    }
+
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'reports.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'reports.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else if (!available()) {
+      <!--
+        200 with `available: false`. "Not generated" and "no activity" are the
+        same response, so the copy says which it cannot distinguish.
+      -->
+      <app-empty-state
+        icon="ri-bar-chart-box-line"
+        [title]="'reports.unavailable.title' | translate"
+        [description]="'reports.unavailable.description' | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="reload()"
+      />
+    } @else {
+      @if (record(); as report) {
+        <p class="muted-color mb-15">
+          {{ 'reports.coverage' | translate }}
+          <bdi dir="ltr">{{ report.period_start ?? from() }} → {{ report.period_end ?? to() }}</bdi>
+        </p>
+      }
+
+      <!-- Scalars as metrics; the keys are the generator's own. -->
+      @if (metrics().length > 0) {
+        <dl class="reports__metrics">
+          @for (metric of metrics(); track metric.key) {
+            <div class="reports__metric">
+              <dt class="muted-color">{{ metricLabel(metric.key) }}</dt>
+              <dd class="mb-0">{{ formatValue(metric.value) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <!-- Arrays of records as plain tables, column set unioned across rows. -->
+      @for (table of tables(); track table.key) {
+        <section class="mt-25">
+          <h6 class="mb-8">{{ metricLabel(table.key) }}</h6>
+
+          @if (table.rows.length > 0) {
+            <div class="reports__table-wrap">
+              <table class="reports__table">
+                <thead>
+                  <tr>
+                    @for (column of table.columns; track column) {
+                      <th scope="col">{{ metricLabel(column) }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of table.rows; track $index) {
+                    <tr>
+                      @for (column of table.columns; track column) {
+                        <td>{{ cellValue(row, column) }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="muted-color mb-0">{{ 'reports.emptySection' | translate }}</p>
+          }
+        </section>
+      }
+
+      @if (rest(); as extra) {
+        <!-- Anything neither scalar nor a list of records. -->
+        <section class="mt-25">
+          <app-json-viewer [title]="'reports.otherData' | translate" [data]="extra" />
+        </section>
+      }
+    }
+  </mat-card-content>
+</mat-card>

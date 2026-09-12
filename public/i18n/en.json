@@ -7679,5 +7679,61 @@
       "action": "Download snapshot",
       "success": "Snapshot downloaded."
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "emptyValue": "—",
+    "loading": "Loading the report…",
+    "error": {
+      "title": "Report unavailable"
+    },
+    "coverage": "Covers",
+    "periodHint": "Reports are prepared overnight for whole days, weeks and months. Pick a period that matches one of those, or the report will come back as not ready.",
+    "emptySection": "No rows in this section.",
+    "otherData": "Other figures",
+    "types": {
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "inventory": "Inventory",
+      "coupons": "Coupons",
+      "payments": "Payments",
+      "shipping": "Shipping",
+      "products": "Products",
+      "users": "Customers",
+      "refunds": "Refunds",
+      "profit": "Profit"
+    },
+    "periods": {
+      "daily": "Day",
+      "weekly": "Week",
+      "monthly": "Month"
+    },
+    "fields": {
+      "type": "Report",
+      "period": "Covering",
+      "from": "From",
+      "to": "To"
+    },
+    "errors": {
+      "range": "Use whole dates (YYYY-MM-DD), with the start on or before the end."
+    },
+    "unavailable": {
+      "title": "Not ready for this period",
+      "description": "Nothing has been prepared for exactly this report, period and date range. It may not have run yet, or there may have been no activity — the API does not distinguish the two."
+    },
+    "export": {
+      "action": "Export",
+      "download": "Download the file",
+      "ready": "Your export is ready.",
+      "failed": "The export failed.",
+      "timeout": "The export is taking longer than expected. Try again in a few minutes.",
+      "expired": "That export is no longer available. Start a new one.",
+      "status": {
+        "queued": "Export queued…",
+        "processing": "Preparing your export…",
+        "ready": "Export ready.",
+        "failed": "The export failed."
+      }
+    }
   }
 }
