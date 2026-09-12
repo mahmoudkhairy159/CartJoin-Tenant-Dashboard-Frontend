@@ -1,0 +1,212 @@
+{
+  "en": {
+    "nav": { "recommendations": "Recommendations" },
+    "recommendations": {
+      "title": "Recommendations",
+      "emptyValue": "—",
+      "scopes": {
+        "1": "Every rail",
+        "2": "Similar products",
+        "3": "Bought together",
+        "4": "Personalised",
+        "5": "Trending"
+      },
+      "placements": {
+        "1": "Product page",
+        "2": "Cart",
+        "3": "Home page",
+        "4": "Checkout"
+      },
+      "rails": {
+        "1": "Related",
+        "2": "Bought together",
+        "3": "Recently viewed",
+        "4": "Personalised",
+        "5": "Trending",
+        "6": "Bestsellers"
+      },
+      "exclusions": {
+        "title": "Exclusions",
+        "description": "Products kept out of the recommendation rails. Everything else is chosen automatically.",
+        "loading": "Loading exclusions…",
+        "error": { "title": "Exclusions could not be loaded" },
+        "empty": {
+          "title": "Nothing is excluded",
+          "description": "Every product is eligible to be recommended."
+        },
+        "columns": {
+          "product": "Product",
+          "scope": "Kept out of"
+        },
+        "fields": {
+          "product": "Product",
+          "scope": "Rails",
+          "scopeHint": "Choose a single rail, or every rail at once."
+        },
+        "add": {
+          "title": "Exclude a product",
+          "submit": "Exclude product"
+        },
+        "added": "Product excluded.",
+        "remove": {
+          "title": "Remove exclusion",
+          "prompt": "Allow product {{product}} to be recommended again?",
+          "success": "Exclusion removed."
+        },
+        "actions": { "remove": "Remove" },
+        "errors": { "productRequired": "Choose a product to exclude." }
+      },
+      "pins": {
+        "title": "Pinned pairs",
+        "noListing": "Pins cannot be listed: this API offers no way to read back which products are pinned. Use the form below to pin or unpin a pair — you will need to know both products.",
+        "fields": {
+          "product": "Shown on",
+          "productHint": "The product whose recommendations you are curating.",
+          "relatedProduct": "Recommend",
+          "relatedHint": "The product to force into that list.",
+          "placement": "Placement",
+          "everyPlacement": "Every placement",
+          "sortOrder": "Order"
+        },
+        "actions": {
+          "pin": "Pin pair",
+          "unpin": "Unpin pair"
+        },
+        "added": "Pair pinned.",
+        "removed": "Pair unpinned.",
+        "errors": {
+          "bothRequired": "Choose both products.",
+          "sameProduct": "A product cannot be recommended alongside itself."
+        }
+      },
+      "performance": {
+        "title": "Rail performance",
+        "summary": "Totals for the window",
+        "loading": "Loading performance…",
+        "error": { "title": "Performance could not be loaded" },
+        "empty": {
+          "title": "No data for this window",
+          "description": "Impressions are recorded once the storefront starts showing recommendations."
+        },
+        "columns": {
+          "day": "Day",
+          "rail": "Rail",
+          "impressions": "Shown",
+          "clicks": "Clicks",
+          "ctr": "Click rate"
+        },
+        "fields": {
+          "rail": "Rail",
+          "allRails": "All rails",
+          "window": "Period",
+          "days": "Last {{days}} days"
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": { "recommendations": "التوصيات" },
+    "recommendations": {
+      "title": "التوصيات",
+      "emptyValue": "—",
+      "scopes": {
+        "1": "كل الأقسام",
+        "2": "منتجات مشابهة",
+        "3": "يُشترى معًا",
+        "4": "مخصّصة",
+        "5": "الأكثر رواجًا"
+      },
+      "placements": {
+        "1": "صفحة المنتج",
+        "2": "سلة الشراء",
+        "3": "الصفحة الرئيسية",
+        "4": "إتمام الشراء"
+      },
+      "rails": {
+        "1": "ذات صلة",
+        "2": "يُشترى معًا",
+        "3": "شوهد مؤخرًا",
+        "4": "مخصّصة",
+        "5": "الأكثر رواجًا",
+        "6": "الأكثر مبيعًا"
+      },
+      "exclusions": {
+        "title": "الاستثناءات",
+        "description": "منتجات مستبعدة من أقسام التوصيات، وما عداها يُختار تلقائيًا.",
+        "loading": "جارٍ تحميل الاستثناءات…",
+        "error": { "title": "تعذّر تحميل الاستثناءات" },
+        "empty": {
+          "title": "لا توجد استثناءات",
+          "description": "كل المنتجات مؤهّلة للظهور في التوصيات."
+        },
+        "columns": {
+          "product": "المنتج",
+          "scope": "مستبعد من"
+        },
+        "fields": {
+          "product": "المنتج",
+          "scope": "الأقسام",
+          "scopeHint": "اختر قسمًا واحدًا، أو كل الأقسام معًا."
+        },
+        "add": {
+          "title": "استبعاد منتج",
+          "submit": "استبعاد المنتج"
+        },
+        "added": "تم استبعاد المنتج.",
+        "remove": {
+          "title": "إزالة الاستثناء",
+          "prompt": "هل تسمح بظهور المنتج {{product}} في التوصيات مرة أخرى؟",
+          "success": "تمت إزالة الاستثناء."
+        },
+        "actions": { "remove": "إزالة" },
+        "errors": { "productRequired": "اختر منتجًا لاستبعاده." }
+      },
+      "pins": {
+        "title": "الأزواج المثبَّتة",
+        "noListing": "لا يمكن عرض المثبَّتات: لا توفّر هذه الواجهة أي طريقة لقراءة المنتجات المثبَّتة. استخدم النموذج أدناه لتثبيت زوج أو إلغاء تثبيته، وستحتاج إلى معرفة المنتجين.",
+        "fields": {
+          "product": "يظهر في",
+          "productHint": "المنتج الذي تنظّم توصياته.",
+          "relatedProduct": "التوصية بـ",
+          "relatedHint": "المنتج الذي تريد إدراجه في تلك القائمة.",
+          "placement": "الموضع",
+          "everyPlacement": "كل المواضع",
+          "sortOrder": "الترتيب"
+        },
+        "actions": {
+          "pin": "تثبيت الزوج",
+          "unpin": "إلغاء التثبيت"
+        },
+        "added": "تم تثبيت الزوج.",
+        "removed": "تم إلغاء تثبيت الزوج.",
+        "errors": {
+          "bothRequired": "اختر المنتجين.",
+          "sameProduct": "لا يمكن التوصية بمنتج إلى جانب نفسه."
+        }
+      },
+      "performance": {
+        "title": "أداء الأقسام",
+        "summary": "إجماليات المدة",
+        "loading": "جارٍ تحميل الأداء…",
+        "error": { "title": "تعذّر تحميل الأداء" },
+        "empty": {
+          "title": "لا توجد بيانات لهذه المدة",
+          "description": "تُسجَّل مرات الظهور بمجرد أن يبدأ المتجر بعرض التوصيات."
+        },
+        "columns": {
+          "day": "اليوم",
+          "rail": "القسم",
+          "impressions": "مرات الظهور",
+          "clicks": "النقرات",
+          "ctr": "نسبة النقر"
+        },
+        "fields": {
+          "rail": "القسم",
+          "allRails": "كل الأقسام",
+          "window": "المدة",
+          "days": "آخر {{days}} يومًا"
+        }
+      }
+    }
+  }
+}

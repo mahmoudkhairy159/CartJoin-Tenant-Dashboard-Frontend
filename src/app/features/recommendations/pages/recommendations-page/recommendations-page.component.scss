@@ -1,0 +1,23 @@
+.recommendations__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+
+  .tagus-form-group {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+}
+
+.recommendations__totals {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 0;
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}

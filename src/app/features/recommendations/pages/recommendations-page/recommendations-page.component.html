@@ -1,0 +1,331 @@
+<app-detail-tabs [tabs]="tabs()" testId="recommendation-tabs">
+  <!-- Exclusions: the only part of this module that can be read back. -->
+  <ng-template appDetailTabContent="exclusions">
+    <div class="app-detail-tabs__panel">
+      <p class="muted-color mb-15">{{ 'recommendations.exclusions.description' | translate }}</p>
+
+      @if (exclusionStatus() === 'loading') {
+        <app-loading-block [label]="'recommendations.exclusions.loading' | translate" />
+      } @else if (exclusionStatus() === 'error') {
+        <app-error-state
+          [title]="'recommendations.exclusions.error.title' | translate"
+          [message]="exclusionError() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="retryExclusions()"
+        />
+      } @else if (exclusions().length > 0) {
+        <!-- `rows`, not `data`: the route answers a complete array with no pager. -->
+        <app-data-table
+          [columns]="exclusionColumnDefs()"
+          [rows]="exclusions()"
+          [tableLabel]="'recommendations.exclusions.title' | translate"
+        >
+          <ng-template appDataTableCell="scope" let-row>
+            <app-status-chip
+              [value]="row.scope ?? 0"
+              [labelMap]="scopeLabelMap()"
+              variant="neutral"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              *appHasPermission="permissions.manage"
+              type="button"
+              mat-button
+              class="gray"
+              [attr.data-testid]="'exclusion-remove-' + row.id"
+              (click)="confirmRemoveExclusion(row)"
+            >
+              {{ 'recommendations.exclusions.actions.remove' | translate }}
+            </button>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-eye-off-line"
+          [title]="'recommendations.exclusions.empty.title' | translate"
+          [description]="'recommendations.exclusions.empty.description' | translate"
+        />
+      }
+
+      <section *appHasPermission="permissions.manage" class="mt-25">
+        <h6 class="mb-15">{{ 'recommendations.exclusions.add.title' | translate }}</h6>
+
+        <form [formGroup]="excludeForm" (ngSubmit)="addExclusion()">
+          @if (excludeError(); as message) {
+            <app-alert tone="danger" data-testid="exclusion-error">
+              {{ message | translate }}
+            </app-alert>
+          }
+
+          <div class="row">
+            <div class="col-lg-5">
+              <app-entity-select
+                formControlName="product_id"
+                [label]="'recommendations.exclusions.fields.product' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="productSource"
+                [required]="true"
+              />
+            </div>
+            <div class="col-lg-4">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="exclusion-scope">
+                  {{ 'recommendations.exclusions.fields.scope' | translate }}
+                </label>
+                <mat-select
+                  id="exclusion-scope"
+                  class="input-control"
+                  formControlName="scope"
+                  data-testid="exclusion-scope"
+                >
+                  @for (scope of scopes; track scope) {
+                    <mat-option [value]="scope">{{ scopeLabelMap()[scope] }}</mat-option>
+                  }
+                </mat-select>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'recommendations.exclusions.fields.scopeHint' | translate }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-add-line"
+            testId="add-exclusion"
+            [disabled]="excluding()"
+          >
+            {{ 'recommendations.exclusions.add.submit' | translate }}
+          </app-action-button>
+        </form>
+      </section>
+    </div>
+  </ng-template>
+
+  <!-- Pins: write-only, because no list route exists. -->
+  <ng-template appDetailTabContent="pins">
+    <div class="app-detail-tabs__panel">
+      <!--
+        There is no GET for pins, so this tab cannot show what is pinned. Saying
+        so is better than a table that would always be empty.
+      -->
+      <app-alert tone="info" data-testid="pins-notice">
+        {{ 'recommendations.pins.noListing' | translate }}
+      </app-alert>
+
+      <form
+        *appHasPermission="permissions.manage"
+        [formGroup]="pinForm"
+        (ngSubmit)="addPin()"
+        class="mt-15"
+      >
+        @if (pinError(); as message) {
+          <app-alert tone="danger" data-testid="pin-error">
+            {{ message | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-4">
+            <app-entity-select
+              formControlName="product_id"
+              [label]="'recommendations.pins.fields.product' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="productSource"
+              [required]="true"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'recommendations.pins.fields.productHint' | translate }}
+            </p>
+          </div>
+          <div class="col-lg-4">
+            <app-entity-select
+              formControlName="related_product_id"
+              [label]="'recommendations.pins.fields.relatedProduct' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="productSource"
+              [required]="true"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'recommendations.pins.fields.relatedHint' | translate }}
+            </p>
+          </div>
+          <div class="col-lg-2">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="pin-placement">
+                {{ 'recommendations.pins.fields.placement' | translate }}
+              </label>
+              <mat-select
+                id="pin-placement"
+                class="input-control"
+                formControlName="placement"
+                data-testid="pin-placement"
+              >
+                <mat-option [value]="null">{{
+                  'recommendations.pins.fields.everyPlacement' | translate
+                }}</mat-option>
+                @for (placement of placements; track placement) {
+                  <mat-option [value]="placement">{{ placementLabelMap()[placement] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+          <div class="col-lg-2">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="pin-sort-order">
+                {{ 'recommendations.pins.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="pin-sort-order"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="pin-sort-order"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-pushpin-line"
+            testId="add-pin"
+            [disabled]="pinBusy()"
+          >
+            {{ 'recommendations.pins.actions.pin' | translate }}
+          </app-action-button>
+          <!--
+            The same composite key drives both routes, so unpinning reuses the
+            form rather than asking for the pair a second time.
+          -->
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-unpin-line"
+            testId="remove-pin"
+            [disabled]="pinBusy()"
+            (clicked)="removePin()"
+          >
+            {{ 'recommendations.pins.actions.unpin' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+
+  <!-- Performance -->
+  <ng-template appDetailTabContent="performance">
+    <div class="app-detail-tabs__panel">
+      <div class="recommendations__filters">
+        <div class="tagus-form-group mb-0">
+          <label class="d-block mb-12 fw-semibold gray-color" for="performance-rail">
+            {{ 'recommendations.performance.fields.rail' | translate }}
+          </label>
+          <mat-select
+            id="performance-rail"
+            class="input-control"
+            [formControl]="railFilter"
+            (selectionChange)="applyPerformanceFilters()"
+            data-testid="performance-rail"
+          >
+            <mat-option [value]="null">{{
+              'recommendations.performance.fields.allRails' | translate
+            }}</mat-option>
+            @for (rail of rails; track rail) {
+              <mat-option [value]="rail">{{ railLabelMap()[rail] }}</mat-option>
+            }
+          </mat-select>
+        </div>
+
+        <div class="tagus-form-group mb-0">
+          <label class="d-block mb-12 fw-semibold gray-color" for="performance-window">
+            {{ 'recommendations.performance.fields.window' | translate }}
+          </label>
+          <mat-select
+            id="performance-window"
+            class="input-control"
+            [formControl]="windowFilter"
+            (selectionChange)="applyPerformanceFilters()"
+            data-testid="performance-window"
+          >
+            @for (days of windows; track days) {
+              <mat-option [value]="days">{{
+                'recommendations.performance.fields.days' | translate: { days }
+              }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      @if (performanceStatus() === 'loading') {
+        <app-loading-block [label]="'recommendations.performance.loading' | translate" />
+      } @else if (performanceStatus() === 'error') {
+        <app-error-state
+          [title]="'recommendations.performance.error.title' | translate"
+          [message]="performanceError() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="retryPerformance()"
+        />
+      } @else if (metrics().length > 0) {
+        <app-entity-card [title]="'recommendations.performance.summary' | translate">
+          <dl class="recommendations__totals">
+            <div>
+              <dt class="fw-semibold">
+                {{ 'recommendations.performance.columns.impressions' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ totals().impressions }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'recommendations.performance.columns.clicks' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ totals().clicks }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'recommendations.performance.columns.ctr' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <!-- No impressions means no rate, which is not the same as 0%. -->
+                <bdi dir="ltr">{{ totalCtr() === null ? dash() : totalCtr() + '%' }}</bdi>
+              </dd>
+            </div>
+          </dl>
+        </app-entity-card>
+
+        <app-data-table
+          [columns]="metricColumnDefs()"
+          [rows]="metrics()"
+          [tableLabel]="'recommendations.performance.title' | translate"
+          [compact]="true"
+        >
+          <ng-template appDataTableCell="rail" let-row>
+            <span>{{ railText(row.rail) }}</span>
+          </ng-template>
+
+          <ng-template appDataTableCell="ctr" let-row>
+            <bdi dir="ltr">{{ ctrText(row) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-line-chart-line"
+          [title]="'recommendations.performance.empty.title' | translate"
+          [description]="'recommendations.performance.empty.description' | translate"
+        />
+      }
+    </div>
+  </ng-template>
+</app-detail-tabs>

@@ -309,6 +309,26 @@ today, and promotions has the better shape.
 
 ---
 
+## Recommendation pins can be written but never read
+
+**Where.** `Modules/RecommendationEngine/routes/tenant-api.php`.
+
+**What happens.** The module ships `GET recommendations/exclusions` but no `GET
+recommendations/pins`. A pin is created with `POST recommendations/pins` and removed with `DELETE
+recommendations/pins` — both keyed by `{product_id, related_product_id, placement}` in the body —
+and there is no way to ask which pins exist.
+
+**Why it matters.** An operator cannot see what they have pinned, cannot audit it, and cannot
+unpin anything without remembering both product ids and the placement. The dashboard's pins tab
+says so explicitly and offers a pin/unpin form over the same composite key, because a table that
+could only ever be empty would be worse.
+
+**Proposed change.** Add `GET recommendations/pins`, gated by `recommendations.show`, returning
+`{id, product_id, related_product_id, placement, sort_order}` — mirroring `listExclusions`, which
+already has exactly this shape.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -420,3 +440,20 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
   segment.
 - **The flash-sale products sub-resource has no ACL keys of its own** — reading is
   `flash-sales.show` and both writing routes are `flash-sales.update`.
+- **Both recommendation deletes take a request body** rather than a path id, because an exclusion
+  and a pin are identified by composite keys. Legal, but unusual enough that a generic
+  `delete(path)` helper cannot express it.
+- **`GET recommendations/exclusions` answers `{ exclusions: [...] }`** — a named array with no
+  `data`/`pagination` envelope and no paging at all, unlike every other list on this surface.
+- **`StoreExclusionRequest` validates `product_id` as `exists:products,id` without a tenant
+  scope**, where `StoreFlashSaleProductRequest` next door scopes its `variant_id` to the acting
+  tenant. A store could therefore exclude another store's product id from its own rails. Harmless in
+  effect — the exclusion is written against the acting tenant either way — but inconsistent, and the
+  same shape that was closed elsewhere.
+- **`recommendation_metrics` is read with a raw query builder**, so `GET
+  recommendations/performance` returns `{days, rail, rows}` where `rail` is the serialised PHP enum
+  *object* rather than its scalar value. The client ignores that field: the request already knows
+  which rail it asked for.
+- **This module applies its permission middleware in the route file**, not in the controller
+  constructor as every other module on this guard does. Same effect; worth knowing when grepping for
+  `tenantPermission` to work out what gates a route.

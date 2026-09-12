@@ -42,6 +42,7 @@ import {
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
+import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 
 /**
  * Application routes.
@@ -322,6 +323,19 @@ export const routes: Routes = [
           permission: FLASH_SALE_PERMISSIONS.show,
           title: 'flashSales.title',
           breadcrumb: 'flashSales.title',
+        },
+      },
+      {
+        path: 'recommendations',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/recommendations/recommendations.routes').then(
+            (module) => module.recommendationsRoutes,
+          ),
+        data: {
+          permission: RECOMMENDATION_PERMISSIONS.show,
+          title: 'recommendations.title',
+          breadcrumb: 'recommendations.title',
         },
       },
       {

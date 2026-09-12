@@ -1,0 +1,129 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { RecommendationRail } from '@domain/enums/recommendation-rail';
+import {
+  RecommendationExclusion,
+  RecommendationExclusionCreated,
+  RecommendationExclusionList,
+  RecommendationExclusionPayload,
+  RecommendationPerformance,
+  RecommendationPinCreated,
+  RecommendationPinKey,
+  RecommendationPinPayload,
+} from '@domain/models/recommendation.model';
+
+export interface RecommendationWriteOptions {
+  context?: HttpContext;
+}
+
+export interface RecommendationPerformanceQuery {
+  rail?: RecommendationRail;
+  /** Defaults to 30 server-side. */
+  days?: number;
+}
+
+/**
+ * Recommendation curation, from
+ * `Modules/RecommendationEngine/routes/tenant-api.php`.
+ *
+ * ```
+ * GET    recommendations/exclusions     listExclusions
+ * POST   recommendations/exclusions     storeExclusion
+ * DELETE recommendations/exclusions     destroyExclusion   (body, not a path id)
+ * POST   recommendations/pins           storePin
+ * DELETE recommendations/pins           destroyPin         (body, not a path id)
+ * GET    recommendations/performance    performance
+ * ```
+ *
+ * Two things this service exists to encode:
+ *
+ * - **Both deletes carry a body.** The row is identified by a composite key
+ *   (`product_id` + `scope`, or `product_id` + `related_product_id` +
+ *   `placement`), so there is no id to put in the path. `ApiClient.delete`
+ *   takes no body, which is why these two go through `request()` directly.
+ * - **The exclusion list is not paginated** and arrives as
+ *   `{ exclusions: [...] }`, so it is unwrapped here rather than at every
+ *   call site.
+ *
+ * ⚠️ **There is no route that lists pins.** A pin can be created and removed,
+ * but never read back, so no screen can show what is currently pinned.
+ * Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
+ */
+@Injectable({ providedIn: 'root' })
+export class RecommendationsApiService {
+  private readonly api = inject(ApiClient);
+
+  private readonly exclusionsPath = 'recommendations/exclusions';
+  private readonly pinsPath = 'recommendations/pins';
+
+  // ------------------------------------------------------------------
+  // Exclusions
+  // ------------------------------------------------------------------
+
+  /** Unwraps `{ exclusions: [...] }`; the route does not paginate. */
+  listExclusions(): Observable<readonly RecommendationExclusion[]> {
+    return this.api
+      .get<RecommendationExclusionList>(this.exclusionsPath)
+      .pipe(map((result) => result?.exclusions ?? []));
+  }
+
+  createExclusion(
+    payload: RecommendationExclusionPayload,
+    options: RecommendationWriteOptions = {},
+  ): Observable<RecommendationExclusionCreated | undefined> {
+    return this.api.post<RecommendationExclusionCreated>(this.exclusionsPath, payload, options);
+  }
+
+  /** The composite key travels in the body, because there is no id in the path. */
+  destroyExclusion(
+    payload: RecommendationExclusionPayload,
+    options: RecommendationWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.request<void>('DELETE', this.exclusionsPath, {
+      ...options,
+      body: payload,
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Pins — write-only, because no list route exists
+  // ------------------------------------------------------------------
+
+  createPin(
+    payload: RecommendationPinPayload,
+    options: RecommendationWriteOptions = {},
+  ): Observable<RecommendationPinCreated | undefined> {
+    return this.api.post<RecommendationPinCreated>(this.pinsPath, payload, options);
+  }
+
+  /** Same composite key as the create, minus `sort_order`. */
+  destroyPin(
+    payload: RecommendationPinKey,
+    options: RecommendationWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.request<void>('DELETE', this.pinsPath, { ...options, body: payload });
+  }
+
+  // ------------------------------------------------------------------
+  // Performance
+  // ------------------------------------------------------------------
+
+  /**
+   * Daily impressions and clicks per rail over a trailing window.
+   *
+   * `days` defaults to 30 server-side, and `rail` narrows to one rail. The
+   * response echoes `rail` as PHP serialised the enum object, which is not a
+   * shape worth depending on — the caller already knows what it asked for.
+   */
+  performance(
+    query: RecommendationPerformanceQuery = {},
+  ): Observable<RecommendationPerformance | undefined> {
+    return this.api.get<RecommendationPerformance>('recommendations/performance', {
+      params: toQueryParams({ rail: query.rail, days: query.days }),
+    });
+  }
+}
