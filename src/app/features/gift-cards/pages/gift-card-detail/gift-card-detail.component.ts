@@ -162,8 +162,8 @@ export class GiftCardDetailComponent {
       () => this.api.suspend(card.public_id),
       {
         success: 'giftCards.suspend.success',
-        // Both routes answer with the updated card, but the shared confirm
-        // helper does not hand the result back, so the page re-reads.
+        // Both routes answer with the updated card, but re-reading also picks
+        // up whatever else the suspension changed.
         onSuccess: () => this.reload(),
         onError: (error) => this.handleMutationNotFound(error),
       },

@@ -420,7 +420,12 @@
     "recommendations": "Recommendations",
     "giftCards": "Gift cards",
     "giftCardLiability": "Gift card liability",
-    "giftCardPolicies": "Gift card rules"
+    "giftCardPolicies": "Gift card rules",
+    "loyaltyProgram": "Loyalty programme",
+    "loyaltyTiers": "Loyalty tiers",
+    "loyaltyAccounts": "Loyalty accounts",
+    "loyaltyAdjustments": "Points adjustments",
+    "loyaltyReports": "Loyalty reports"
   },
   "notifications": {
     "title": "Notifications",
@@ -5122,6 +5127,440 @@
     },
     "errors": {
       "amountRange": "The largest amount cannot be below the smallest."
+    }
+  },
+  "loyalty": {
+    "title": "Loyalty",
+    "emptyValue": "—",
+    "actions": {
+      "view": "View",
+      "edit": "Edit"
+    },
+    "programStatuses": {
+      "1": "Draft",
+      "2": "Scheduled",
+      "3": "Active",
+      "4": "Paused",
+      "5": "Winding down",
+      "6": "Inactive"
+    },
+    "versionStatuses": {
+      "1": "Draft",
+      "2": "Pending approval",
+      "3": "Scheduled",
+      "4": "Active",
+      "5": "Retired"
+    },
+    "tierStatuses": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "accountStatuses": {
+      "1": "Active",
+      "2": "Suspended",
+      "3": "Closed"
+    },
+    "adjustmentStatuses": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Rejected",
+      "4": "Posted",
+      "5": "Cancelled"
+    },
+    "metrics": {
+      "1": "Rolling points",
+      "2": "Rolling spend"
+    },
+    "dispositions": {
+      "1": "Let customers redeem during the wind-down",
+      "2": "Expire at a published deadline",
+      "3": "Migrate to a replacement programme"
+    },
+    "exportTypes": {
+      "1": "Transactions",
+      "2": "Accounts",
+      "3": "Point lots",
+      "4": "Adjustments"
+    },
+    "exportStatuses": {
+      "1": "Queued",
+      "2": "Processing",
+      "3": "Completed",
+      "4": "Failed",
+      "5": "Expired"
+    },
+    "program": {
+      "title": "Loyalty programme",
+      "loading": "Loading the programme…",
+      "unavailable": "The programme could not be read. This store may not have one set up yet, or the server may have failed — the API answers the same way for both.",
+      "error": {
+        "title": "Programme unavailable"
+      },
+      "summary": "Programme",
+      "saved": "Programme settings saved.",
+      "noVersion": "No version live",
+      "fields": {
+        "code": "Programme code",
+        "currency": "Currency",
+        "timezone": "Time zone",
+        "status": "Status",
+        "currentVersion": "Live version"
+      },
+      "hints": {
+        "timezone": "An IANA name, such as Africa/Cairo. Used to decide when points expire."
+      },
+      "setUp": {
+        "title": "Set up the programme",
+        "description": "Saving these settings creates the programme if this store does not have one.",
+        "submit": "Set up programme"
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Leave a field blank to keep what is already stored.",
+        "save": "Save settings"
+      },
+      "lifecycle": {
+        "title": "Lifecycle",
+        "description": "Pausing stops earning and redeeming; winding down publishes what happens to the points customers still hold."
+      },
+      "pause": {
+        "action": "Pause",
+        "title": "Pause the programme?",
+        "prompt": "Customers stop earning and redeeming points until it is resumed.",
+        "confirm": "Pause",
+        "success": "Programme paused."
+      },
+      "resume": {
+        "action": "Resume",
+        "title": "Resume the programme?",
+        "prompt": "Earning and redeeming start again immediately.",
+        "confirm": "Resume",
+        "success": "Programme resumed."
+      },
+      "deactivate": {
+        "action": "Deactivate",
+        "title": "Deactivate the programme?",
+        "prompt": "The programme stops entirely. Outstanding points are not disposed of by this action.",
+        "confirm": "Deactivate",
+        "success": "Programme deactivated."
+      },
+      "windDown": {
+        "action": "Wind down",
+        "title": "Wind down the programme",
+        "description": "Choose what happens to the points customers are still holding.",
+        "disposition": "Outstanding points",
+        "endsAt": "Wind-down ends at",
+        "replacement": "Replacement programme",
+        "replacementHint": "The code of the programme the points move to.",
+        "prompt": "Winding down publishes a deadline to customers and cannot be undone from here.",
+        "confirm": "Begin wind-down",
+        "success": "Wind-down started.",
+        "errors": {
+          "deadlineRequired": "This disposition needs a deadline.",
+          "replacementRequired": "This disposition needs a replacement programme."
+        }
+      }
+    },
+    "versions": {
+      "title": "Rule versions",
+      "description": "Each version fixes the earn and redemption rules. A new version starts as a draft and only takes effect once it is activated.",
+      "loading": "Loading versions…",
+      "error": {
+        "title": "Versions unavailable"
+      },
+      "empty": {
+        "title": "No versions yet",
+        "description": "Draft a version to set the earn and redemption rules."
+      },
+      "created": "Draft version created.",
+      "noExpiry": "Never expires",
+      "columns": {
+        "version": "Version",
+        "status": "Status",
+        "earn": "Earn ratio",
+        "value": "Point value",
+        "expiry": "Expiry (days)",
+        "effectiveFrom": "Effective from"
+      },
+      "activate": {
+        "action": "Activate",
+        "title": "Activate this version?",
+        "prompt": "{{version}} becomes the live rule set and the current version is retired.",
+        "confirm": "Activate",
+        "success": "Version activated."
+      },
+      "create": {
+        "title": "Draft a new version",
+        "description": "A draft changes nothing until it is activated.",
+        "submit": "Create draft"
+      },
+      "fields": {
+        "earnNumerator": "Earn numerator",
+        "earnDenominator": "Earn denominator",
+        "valueNumerator": "Value numerator",
+        "valueDenominator": "Value denominator",
+        "minimumRedemption": "Minimum redemption (points)",
+        "redemptionIncrement": "Redemption increment",
+        "percentageCap": "Percentage cap",
+        "expiryDays": "Expiry (days)",
+        "reservationTtl": "Reservation lifetime (minutes)",
+        "adjustmentThreshold": "Adjustment threshold (points)",
+        "makerChecker": "Large adjustments need a second approver",
+        "tenantFunded": "The store funds the points",
+        "stackingAllowed": "Points can stack with other discounts"
+      },
+      "hints": {
+        "earn": "Points earned per unit of spend, as a ratio.",
+        "value": "What a point is worth when it is redeemed, as a ratio.",
+        "percentageCap": "Between 0 and 100. The most of an order that points may cover.",
+        "expiryDays": "Leave blank for points that never expire.",
+        "adjustmentThreshold": "Above this many points, an adjustment needs a second approver."
+      }
+    },
+    "tiers": {
+      "title": "Tiers",
+      "loading": "Loading tiers…",
+      "error": {
+        "title": "Tiers unavailable"
+      },
+      "empty": {
+        "title": "No tiers yet",
+        "description": "Tiers reward customers who earn or spend more with a higher points multiplier."
+      },
+      "created": "Tier created.",
+      "updated": "Tier updated.",
+      "notFound": {
+        "title": "Tier not found",
+        "description": "This tier does not exist, or it belongs to another store."
+      },
+      "actions": {
+        "create": "Add tier",
+        "backToList": "Back to tiers"
+      },
+      "columns": {
+        "code": "Code",
+        "status": "Status",
+        "metric": "Qualifies on",
+        "threshold": "Threshold",
+        "multiplier": "Earn multiplier",
+        "order": "Order"
+      },
+      "deactivate": {
+        "action": "Deactivate",
+        "title": "Deactivate this tier?",
+        "prompt": "{{code}} stops qualifying new customers. Tiers are never deleted, so its history is kept.",
+        "confirm": "Deactivate",
+        "success": "Tier deactivated."
+      },
+      "form": {
+        "createTitle": "Add tier",
+        "editTitle": "Edit tier",
+        "loading": "Loading the tier…",
+        "error": {
+          "title": "Tier unavailable"
+        },
+        "locales": {
+          "en": "English",
+          "ar": "Arabic"
+        },
+        "fields": {
+          "code": "Code",
+          "metric": "Qualifies on",
+          "threshold": "Threshold",
+          "multiplierNumerator": "Multiplier numerator",
+          "multiplierDenominator": "Multiplier denominator",
+          "evaluationWindow": "Evaluation window (days)",
+          "gracePeriod": "Grace period (days)",
+          "sortOrder": "Order",
+          "effectiveFrom": "Effective from",
+          "effectiveTo": "Effective to",
+          "benefitCodes": "Benefit codes",
+          "name": "Name",
+          "description": "Description"
+        },
+        "hints": {
+          "threshold": "Points or spend a customer must reach to qualify.",
+          "multiplier": "Points earned in this tier, as a ratio of the base rate.",
+          "benefitCodes": "A comma-separated list. Each code is at most 64 characters.",
+          "metricFixed": "The API returns this as a name and does not accept it back, so it cannot be changed here.",
+          "sortOrderUnknown": "The API does not return the stored order, so this is blank. Fill it in only to change it."
+        },
+        "errors": {
+          "translationRequired": "Give the tier a name in at least one language.",
+          "dateRange": "The end date must be after the start date."
+        }
+      }
+    },
+    "accounts": {
+      "title": "Loyalty accounts",
+      "loading": "Loading accounts…",
+      "error": {
+        "title": "Accounts unavailable"
+      },
+      "empty": {
+        "title": "No loyalty accounts",
+        "description": "An account is opened the first time a customer earns points."
+      },
+      "filteredEmpty": {
+        "title": "No matching accounts",
+        "description": "No account matches the current filters."
+      },
+      "filters": {
+        "status": "Status",
+        "tier": "Tier"
+      },
+      "columns": {
+        "customer": "Customer",
+        "status": "Status",
+        "balance": "Balance",
+        "reserved": "Reserved",
+        "lifetime": "Lifetime earned",
+        "tier": "Tier",
+        "lastActivity": "Last activity"
+      },
+      "fields": {
+        "available": "Available",
+        "qualifying": "Qualifying points",
+        "tierQualifiedAt": "Tier qualified at",
+        "tierExpiresAt": "Tier expires at"
+      },
+      "detail": {
+        "title": "Loyalty account",
+        "loading": "Loading the account…",
+        "error": {
+          "title": "Account unavailable"
+        },
+        "balances": "Points",
+        "tiering": "Tier",
+        "customerElsewhere": "The customer's name and tier are shown on the accounts list — this view does not return them."
+      },
+      "notFound": {
+        "title": "Account not found",
+        "description": "This loyalty account does not exist, or it belongs to another store."
+      },
+      "actions": {
+        "backToList": "Back to accounts"
+      },
+      "suspend": {
+        "action": "Suspend",
+        "title": "Suspend this account?",
+        "description": "The customer stops earning and redeeming. The reason is recorded.",
+        "reason": "Reason",
+        "prompt": "The customer stops earning and redeeming points until the account is resumed.",
+        "confirm": "Suspend",
+        "success": "Account suspended."
+      },
+      "resume": {
+        "action": "Resume",
+        "title": "Resume this account?",
+        "prompt": "The customer can earn and redeem points again.",
+        "confirm": "Resume",
+        "success": "Account resumed."
+      }
+    },
+    "adjustments": {
+      "title": "Points adjustments",
+      "loading": "Loading adjustments…",
+      "error": {
+        "title": "Adjustments unavailable"
+      },
+      "empty": {
+        "title": "No adjustments",
+        "description": "Adjustments add or remove points from a customer's account and are recorded here."
+      },
+      "filteredEmpty": {
+        "title": "No matching adjustments",
+        "description": "No adjustment matches the current filters."
+      },
+      "filters": {
+        "status": "Status"
+      },
+      "columns": {
+        "customer": "Customer",
+        "points": "Points",
+        "status": "Status",
+        "explanation": "Explanation",
+        "requestedAt": "Requested"
+      },
+      "actions": {
+        "propose": "Adjust points"
+      },
+      "submitted": "Adjustment submitted for approval.",
+      "propose": {
+        "title": "Adjust points",
+        "description": "This submits a request. Points do not move until a second operator approves it.",
+        "submit": "Submit request"
+      },
+      "fields": {
+        "points": "Points",
+        "reasonCode": "Reason code",
+        "explanation": "Explanation",
+        "decisionNote": "Decision note",
+        "password": "Your password"
+      },
+      "hints": {
+        "points": "A negative number takes points away. Zero is not accepted.",
+        "password": "Confirming a decision re-checks your own password."
+      },
+      "errors": {
+        "pointsNonZero": "Enter a number of points other than zero."
+      },
+      "approve": {
+        "action": "Approve",
+        "title": "Approve this adjustment",
+        "success": "Adjustment approved."
+      },
+      "reject": {
+        "action": "Reject",
+        "title": "Reject this adjustment",
+        "success": "Adjustment rejected."
+      },
+      "decision": {
+        "description": "{{points}} points for {{customer}}. You cannot decide a request you made yourself.",
+        "confirm": "Confirm decision"
+      }
+    },
+    "reports": {
+      "title": "Loyalty reports",
+      "liability": {
+        "title": "Points liability",
+        "loading": "Loading liability…",
+        "hint": "Points customers are holding, and how much of that is already reserved against open orders.",
+        "outstanding": "Outstanding",
+        "reserved": "Reserved",
+        "available": "Available",
+        "negative": "Negative balances"
+      },
+      "aging": {
+        "title": "Points aging",
+        "loading": "Loading aging…",
+        "bucket": "Next {{days}} days"
+      },
+      "engagement": {
+        "title": "Engagement",
+        "loading": "Loading engagement…",
+        "activeAccounts": "Active accounts",
+        "lifetimeEarned": "Lifetime earned",
+        "lifetimeRedeemed": "Lifetime redeemed"
+      },
+      "reconciliation": {
+        "title": "Reconciliation",
+        "description": "Checks every account's balance against its ledger. This writes: it records each mismatch and clears alerts that no longer apply.",
+        "action": "Run reconciliation",
+        "prompt": "Reconciliation records a mismatch for every account that has drifted and resolves alerts that no longer drift.",
+        "confirm": "Run reconciliation",
+        "success": "Reconciliation finished.",
+        "result": "Mismatches found: {{count}}"
+      },
+      "export": {
+        "title": "Export",
+        "description": "Exports are prepared in the background. The file appears here once it is ready and expires after a while.",
+        "reportType": "Report",
+        "action": "Start export",
+        "queued": "Export queued.",
+        "rows": "{{count}} rows",
+        "download": "Download"
+      }
     }
   }
 }

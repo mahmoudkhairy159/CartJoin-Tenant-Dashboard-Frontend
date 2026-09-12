@@ -1,0 +1,102 @@
+<app-entity-card
+  [title]="'loyalty.tiers.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center loyalty-list__toolbar">
+    <!--
+      No filter bar: `LoyaltyTierService::list` takes a filter array and never
+      reads it, so any control here would be inert.
+    -->
+    <app-action-button
+      *appHasPermission="permissions.tiersManage"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-loyalty-tier"
+      (clicked)="create()"
+    >
+      {{ 'loyalty.tiers.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'loyalty.tiers.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'loyalty.tiers.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as tierPage) {
+    <div
+      class="loyalty-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (tierPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="tierPage"
+          [tableLabel]="'loyalty.tiers.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="code" let-row>
+            <a [routerLink]="editLink(row)" class="fw-semibold">
+              <bdi dir="ltr">{{ row.code }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="metric" let-row>
+            <span>{{ metricText(row) }}</span>
+          </ng-template>
+
+          <!-- Points, not money: an integer threshold printed as it arrived. -->
+          <ng-template appDataTableCell="threshold_value" let-row>
+            <bdi dir="ltr" class="loyalty-list__numeric">{{ row.threshold_value }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="editLink(row)"
+              [attr.data-testid]="'loyalty-tier-edit-' + row.public_id"
+            >
+              {{ 'loyalty.actions.edit' | translate }}
+            </a>
+
+            <!-- Deactivation replaces deletion: there is no DELETE route. -->
+            @if (isActive(row)) {
+              <button
+                *appHasPermission="permissions.tiersManage"
+                type="button"
+                mat-button
+                class="gray"
+                [attr.data-testid]="'loyalty-tier-deactivate-' + row.public_id"
+                (click)="confirmDeactivate(row)"
+              >
+                {{ 'loyalty.tiers.deactivate.action' | translate }}
+              </button>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-medal-line"
+          [title]="'loyalty.tiers.empty.title' | translate"
+          [description]="'loyalty.tiers.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

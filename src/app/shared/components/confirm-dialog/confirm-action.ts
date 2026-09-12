@@ -7,11 +7,18 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
 
-export interface ConfirmActionOptions {
+export interface ConfirmActionOptions<T = unknown> {
   /** i18n key toasted once the action succeeds. */
   success: string;
-  /** Runs after a successful action — usually the list controller's `reload()`. */
-  onSuccess?: () => void;
+  /**
+   * Runs after a successful action — usually the list controller's `reload()`.
+   *
+   * The action's own result is passed through for the few endpoints that
+   * answer something worth showing (loyalty reconciliation returns a mismatch
+   * count). Most callers ignore it and re-read the record instead, because
+   * status endpoints answer message-only envelopes.
+   */
+  onSuccess?: (result: T) => void;
   /**
    * Optional error handler. Return `true` when the caller handled the error
    * (e.g. detail 404 → not-found); otherwise a toast is shown.
@@ -20,7 +27,11 @@ export interface ConfirmActionOptions {
 }
 
 export interface ConfirmAction {
-  run<T>(data: ConfirmDialogData, action: () => Observable<T>, options: ConfirmActionOptions): void;
+  run<T>(
+    data: ConfirmDialogData,
+    action: () => Observable<T>,
+    options: ConfirmActionOptions<T>,
+  ): void;
 }
 
 /**
@@ -56,12 +67,12 @@ export function createConfirmAction(): ConfirmAction {
           takeUntilDestroyed(destroyRef),
         )
         .subscribe({
-          next: () => {
+          next: (result) => {
             // Status endpoints return message-only envelopes. ApiClient.unwrap()
             // discards the message, so "changed" and "already in that state" are
             // indistinguishable here — both read as success.
             toast.success(options.success);
-            options.onSuccess?.();
+            options.onSuccess?.(result);
           },
           error: (error: ApiError) => {
             if (options.onError?.(error) === true) {

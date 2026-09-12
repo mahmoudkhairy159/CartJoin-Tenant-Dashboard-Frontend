@@ -504,3 +504,48 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **`GiftCardFilter` implements `purchaserUserId`, `ownerUserId`, `orderId`, `amountRange` and
   `dateRange`**, all reachable because the controller forwards `request()->all()`. The list is
   ordered by `latest()` and reads no `sortBy`, so nothing on this resource is sortable.
+- **`LoyaltyException` has no renderer.** `bootstrap/app.php` registers one for `WalletException`
+  (commented API-001) and none for Loyalty, so every domain refusal on this module — including
+  "this store has no loyalty program", thrown by `showProgram` as a `LoyaltyIneligibleException`
+  that declares 422 — reaches the client as a generic **500**. A store that has never set the
+  programme up is therefore indistinguishable from a broken server, and the programme page has to
+  offer both the retry and the setup form rather than claim to know which happened. This is the one
+  loyalty finding worth patching first; the fix is a two-line renderer beside the wallet one.
+- **Every loyalty list omits `per_page`** from its hand-built `{items, pagination: {current_page,
+  last_page, total}}` block — nine endpoints, joining the gift-card index, the risk-alert list and
+  the wallet reconciliation queue. `withRequestedPageSize` restores it client-side.
+- **Two loyalty show routes answer `{}` with a 200 instead of 404** — `GET /loyalty/accounts/{uuid}`
+  and `GET /loyalty/exports/{uuid}`. The services return an empty array for a missing record, so
+  "not found" and "found nothing" are the same response and the client detects it by the absent
+  `public_id`.
+- **`GET /loyalty/program/versions/{version}` returns only `{public_id, version_number}`** — the
+  rules the version exists to carry are not readable one at a time. The list row is the only place
+  they appear, so no screen calls the show route.
+- **`GET /loyalty/tiers/{tier}` omits `status` and `sort_order`** and returns
+  `qualification_metric` as a **key string** while the list returns it as an integer. The edit form
+  therefore cannot prefill the position and must omit the metric from its update payload, or it
+  would silently rewrite the tier's qualification rule with the control's default.
+- **`GET /loyalty/reconciliation` is a read that writes.** `reconcileTenant` walks every account,
+  records a mismatch row per drift and resolves risk alerts that no longer drift. A `GET` with side
+  effects is safe to re-run but is not safe to prefetch, so the dashboard puts it behind an explicit
+  confirmed button and never calls it on page load. Worth moving to `POST`.
+- **A loyalty decision requires the operator's own password** (`current_password:tenant-api`) on top
+  of `accounts.approve-large-adjustment` — the only step-up re-authentication on this surface. The
+  service also refuses self-approval outright, whatever the role grants.
+- **`StoreExportRequest` validates `report_type` as `integer|min:1`**, but
+  `GenerateLoyaltyExportJob` only knows four values. Anything else is accepted with a 202 and then
+  fails inside the job with an `InvalidArgumentException` the operator never sees. An `in:1,2,3,4`
+  would turn that into a 422.
+- **The loyalty export flow is complete but shaped differently from every other async export here**
+  — `{public_id, status, download_available, row_count, expires_at}` where the shared export button
+  expects `{job_id, estimated_count, requested_at, completed_at}`. The reports page polls it itself
+  rather than inventing the four missing fields.
+- **Loyalty tier `translations` is a list of `{locale, name, description}` rows**
+  (`required|array|min:1`), not the `{en: {...}, ar: {...}}` locale map the rest of this surface
+  uses — and only **one** locale is required, where every other translatable resource requires both.
+- **`LoyaltyTierService::list` and the version list accept a `$filters` array and never read it.**
+  Both apply a fixed order (`sort_order`, `version_number`) and paginate. Offering filter controls
+  there would offer controls that do nothing.
+- **`listAccounts` reads `$filters['tier_id']` in snake case**, where the rest of this surface uses
+  camelCase query params. It compares the numeric column, and the numeric id is only on the wire at
+  all because the loyalty models declare no `$hidden` — every route is keyed by `public_id`.

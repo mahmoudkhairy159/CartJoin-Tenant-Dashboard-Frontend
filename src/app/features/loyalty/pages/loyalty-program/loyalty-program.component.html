@@ -1,0 +1,633 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'loyalty.program.loading' | translate" />
+} @else if (status() === 'error') {
+  <!--
+    `showProgram` throws a 422-declaring exception that has no renderer, so it
+    arrives as a 500. "Not set up yet" and "server broke" are indistinguishable
+    here, so both paths are offered rather than guessing.
+  -->
+  <app-alert tone="warning" data-testid="loyalty-program-unavailable">
+    {{ 'loyalty.program.unavailable' | translate }}
+  </app-alert>
+
+  <app-error-state
+    [title]="'loyalty.program.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+
+  @if (canSetUp()) {
+    <form [formGroup]="settingsForm" (ngSubmit)="submitSettings()" class="mt-25">
+      <h6 class="mb-8">{{ 'loyalty.program.setUp.title' | translate }}</h6>
+      <p class="muted-color mb-15">{{ 'loyalty.program.setUp.description' | translate }}</p>
+
+      @if (settingsError(); as summary) {
+        <app-alert tone="danger" data-testid="loyalty-settings-error">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-code-setup">
+              {{ 'loyalty.program.fields.code' | translate }}
+            </label>
+            <input
+              id="loyalty-code-setup"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="codeMaxLength"
+              formControlName="code"
+              data-testid="loyalty-code-setup"
+            />
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <app-entity-select
+            formControlName="currency_id"
+            [label]="'loyalty.program.fields.currency' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="currencySource"
+          />
+        </div>
+        <div class="col-lg-4">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-timezone-setup">
+              {{ 'loyalty.program.fields.timezone' | translate }}
+            </label>
+            <input
+              id="loyalty-timezone-setup"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              formControlName="timezone"
+              data-testid="loyalty-timezone-setup"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'loyalty.program.hints.timezone' | translate }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-add-line"
+        testId="loyalty-set-up"
+        [disabled]="settingsBusy()"
+      >
+        {{ 'loyalty.program.setUp.submit' | translate }}
+      </app-action-button>
+    </form>
+  }
+} @else if (program(); as current) {
+  <app-detail-tabs [tabs]="tabs()" testId="loyalty-program-tabs">
+    <ng-template appDetailTabContent="overview">
+      <div class="app-detail-tabs__panel">
+        <div class="loyalty-list__grid">
+          <div class="loyalty-list__grid-item">
+            <app-info-card [title]="'loyalty.program.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'loyalty.program.fields.code' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.code ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'loyalty.program.fields.status' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (current.status_id !== null) {
+                      <app-status-chip
+                        [value]="current.status_id"
+                        [labelMap]="programStatusLabelMap()"
+                        variant="neutral"
+                      />
+                    } @else {
+                      <!-- The hand-built payload sends the key string too. -->
+                      <bdi dir="ltr">{{ current.status ?? dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'loyalty.program.fields.currentVersion' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{
+                      current.current_version
+                        ? 'v' + current.current_version.version_number
+                        : ('loyalty.program.noVersion' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </div>
+
+          <div class="loyalty-list__grid-item">
+            <app-info-card [title]="'loyalty.program.lifecycle.title' | translate">
+              <!--
+                Pausing, resuming, winding down and deactivating all share
+                `program.activate` — a different grant from editing settings.
+              -->
+              <p class="muted-color mb-15">
+                {{ 'loyalty.program.lifecycle.description' | translate }}
+              </p>
+              <div *appHasPermission="permissions.programActivate" class="d-flex flex-wrap gap-2">
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-pause-circle-line"
+                  testId="loyalty-pause"
+                  (clicked)="confirmPause()"
+                >
+                  {{ 'loyalty.program.pause.action' | translate }}
+                </app-action-button>
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-play-circle-line"
+                  testId="loyalty-resume"
+                  (clicked)="confirmResume()"
+                >
+                  {{ 'loyalty.program.resume.action' | translate }}
+                </app-action-button>
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-hourglass-line"
+                  testId="loyalty-wind-down"
+                  (clicked)="openWindDown()"
+                >
+                  {{ 'loyalty.program.windDown.action' | translate }}
+                </app-action-button>
+                <app-action-button
+                  variant="danger"
+                  icon="ri-close-circle-line"
+                  testId="loyalty-deactivate"
+                  (clicked)="confirmDeactivate()"
+                >
+                  {{ 'loyalty.program.deactivate.action' | translate }}
+                </app-action-button>
+              </div>
+            </app-info-card>
+          </div>
+        </div>
+
+        @if (windDownOpen()) {
+          <section class="mt-25" data-testid="loyalty-wind-down-form">
+            <h6 class="mb-8">{{ 'loyalty.program.windDown.title' | translate }}</h6>
+            <p class="muted-color mb-15">
+              {{ 'loyalty.program.windDown.description' | translate }}
+            </p>
+
+            @if (windDownError(); as message) {
+              <p class="loyalty-list__error">{{ message | translate }}</p>
+            }
+
+            <form [formGroup]="windDownForm">
+              <div class="row">
+                <div class="col-lg-5">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="wind-down-disposition">
+                      {{ 'loyalty.program.windDown.disposition' | translate }}
+                    </label>
+                    <mat-select
+                      id="wind-down-disposition"
+                      class="input-control"
+                      formControlName="outstanding_points_disposition"
+                      data-testid="wind-down-disposition"
+                    >
+                      @for (value of dispositions; track value) {
+                        <mat-option [value]="value">{{ dispositionLabelMap()[value] }}</mat-option>
+                      }
+                    </mat-select>
+                  </div>
+                </div>
+
+                <!-- Required for the two dispositions that publish a deadline. -->
+                @if (windDownNeedsDeadline()) {
+                  <div class="col-lg-4">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="wind-down-ends">
+                        {{ 'loyalty.program.windDown.endsAt' | translate }}
+                      </label>
+                      <input
+                        id="wind-down-ends"
+                        class="input-control"
+                        type="datetime-local"
+                        dir="ltr"
+                        formControlName="wind_down_ends_at"
+                        data-testid="wind-down-ends"
+                      />
+                    </div>
+                  </div>
+                }
+
+                <!-- Required only for the migration disposition. -->
+                @if (windDownNeedsReplacement()) {
+                  <div class="col-lg-4">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="wind-down-replacement"
+                      >
+                        {{ 'loyalty.program.windDown.replacement' | translate }}
+                      </label>
+                      <input
+                        id="wind-down-replacement"
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="replacement_program"
+                        data-testid="wind-down-replacement"
+                      />
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'loyalty.program.windDown.replacementHint' | translate }}
+                      </p>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <app-action-button
+                  type="button"
+                  variant="danger"
+                  icon="ri-hourglass-line"
+                  testId="submit-wind-down"
+                  (clicked)="submitWindDown()"
+                >
+                  {{ 'loyalty.program.windDown.confirm' | translate }}
+                </app-action-button>
+                <app-action-button
+                  type="button"
+                  variant="secondary"
+                  icon="ri-close-line"
+                  testId="cancel-wind-down"
+                  (clicked)="closeWindDown()"
+                >
+                  {{ 'actions.cancel' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          </section>
+        }
+
+        <section *appHasPermission="permissions.programManage" class="mt-25">
+          <h6 class="mb-8">{{ 'loyalty.program.settings.title' | translate }}</h6>
+          <p class="muted-color mb-15">{{ 'loyalty.program.settings.description' | translate }}</p>
+
+          <form [formGroup]="settingsForm" (ngSubmit)="submitSettings()">
+            @if (settingsError(); as summary) {
+              <app-alert tone="danger" data-testid="loyalty-settings-error">
+                {{ summary | translate }}
+              </app-alert>
+            }
+
+            <div class="row">
+              <div class="col-lg-4">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-code">
+                    {{ 'loyalty.program.fields.code' | translate }}
+                  </label>
+                  <input
+                    id="loyalty-code"
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    [maxlength]="codeMaxLength"
+                    formControlName="code"
+                    data-testid="loyalty-code"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <app-entity-select
+                  formControlName="currency_id"
+                  [label]="'loyalty.program.fields.currency' | translate"
+                  [placeholder]="'filters.selectPlaceholder' | translate"
+                  [source]="currencySource"
+                />
+              </div>
+              <div class="col-lg-4">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-timezone">
+                    {{ 'loyalty.program.fields.timezone' | translate }}
+                  </label>
+                  <input
+                    id="loyalty-timezone"
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    formControlName="timezone"
+                    data-testid="loyalty-timezone"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.program.hints.timezone' | translate }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <app-action-button
+              type="submit"
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-loyalty-settings"
+              [disabled]="settingsBusy()"
+            >
+              {{ 'loyalty.program.settings.save' | translate }}
+            </app-action-button>
+          </form>
+        </section>
+      </div>
+    </ng-template>
+
+    <ng-template appDetailTabContent="versions">
+      <div class="app-detail-tabs__panel">
+        <p class="muted-color mb-15">{{ 'loyalty.versions.description' | translate }}</p>
+
+        @if (versionStatus() === 'loading' && !versionPage()) {
+          <app-loading-block [label]="'loyalty.versions.loading' | translate" />
+        } @else if (versionStatus() === 'error' && !versionPage()) {
+          <app-error-state
+            [title]="'loyalty.versions.error.title' | translate"
+            [message]="versionError() | translate"
+            [retryLabel]="'actions.retry' | translate"
+            (retry)="retryVersions()"
+          />
+        } @else if (versionPage(); as page) {
+          @if (page.items.length > 0) {
+            <app-data-table
+              [columns]="versionColumnDefs()"
+              [data]="page"
+              [tableLabel]="'loyalty.versions.title' | translate"
+              [compact]="true"
+              (pageChange)="applyVersionPage($event)"
+            >
+              <ng-template appDataTableCell="status" let-row>
+                <app-status-chip
+                  [value]="row.status ?? 0"
+                  [labelMap]="versionStatusLabelMap()"
+                  [variant]="versionVariant(row.status)"
+                />
+              </ng-template>
+
+              <!--
+                Only a draft can be activated, and activating is a different
+                grant from drafting.
+              -->
+              <ng-template appDataTableCell="actions" let-row>
+                @if (canActivate(row.status)) {
+                  <button
+                    *appHasPermission="permissions.programActivate"
+                    type="button"
+                    mat-button
+                    class="gray"
+                    [attr.data-testid]="'activate-version-' + row.public_id"
+                    (click)="confirmActivateVersion(row)"
+                  >
+                    {{ 'loyalty.versions.activate.action' | translate }}
+                  </button>
+                }
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <app-empty-state
+              icon="ri-git-branch-line"
+              [title]="'loyalty.versions.empty.title' | translate"
+              [description]="'loyalty.versions.empty.description' | translate"
+            />
+          }
+        }
+
+        <section *appHasPermission="permissions.programManage" class="mt-25">
+          <h6 class="mb-8">{{ 'loyalty.versions.create.title' | translate }}</h6>
+          <p class="muted-color mb-15">{{ 'loyalty.versions.create.description' | translate }}</p>
+
+          <form [formGroup]="versionForm" (ngSubmit)="submitVersion()">
+            @if (versionFormError(); as summary) {
+              <app-alert tone="danger" data-testid="loyalty-version-error">
+                {{ summary | translate }}
+              </app-alert>
+            }
+
+            <div class="row">
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="earn-numerator">
+                    {{ 'loyalty.versions.fields.earnNumerator' | translate }}
+                  </label>
+                  <input
+                    id="earn-numerator"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="earn_numerator"
+                    data-testid="earn-numerator"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="earn-denominator">
+                    {{ 'loyalty.versions.fields.earnDenominator' | translate }}
+                  </label>
+                  <input
+                    id="earn-denominator"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="earn_denominator"
+                    data-testid="earn-denominator"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.versions.hints.earn' | translate }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="value-numerator">
+                    {{ 'loyalty.versions.fields.valueNumerator' | translate }}
+                  </label>
+                  <input
+                    id="value-numerator"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="value_numerator"
+                    data-testid="value-numerator"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="value-denominator">
+                    {{ 'loyalty.versions.fields.valueDenominator' | translate }}
+                  </label>
+                  <input
+                    id="value-denominator"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="value_denominator"
+                    data-testid="value-denominator"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.versions.hints.value' | translate }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="min-redemption">
+                    {{ 'loyalty.versions.fields.minimumRedemption' | translate }}
+                  </label>
+                  <input
+                    id="min-redemption"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="minimum_redemption_points"
+                    data-testid="min-redemption"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="redemption-increment">
+                    {{ 'loyalty.versions.fields.redemptionIncrement' | translate }}
+                  </label>
+                  <input
+                    id="redemption-increment"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="redemption_increment"
+                    data-testid="redemption-increment"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="percentage-cap">
+                    {{ 'loyalty.versions.fields.percentageCap' | translate }}
+                  </label>
+                  <input
+                    id="percentage-cap"
+                    class="input-control"
+                    type="text"
+                    inputmode="decimal"
+                    dir="ltr"
+                    formControlName="percentage_cap"
+                    data-testid="percentage-cap"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.versions.hints.percentageCap' | translate }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="expiry-days">
+                    {{ 'loyalty.versions.fields.expiryDays' | translate }}
+                  </label>
+                  <input
+                    id="expiry-days"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
+                    dir="ltr"
+                    formControlName="expiry_days"
+                    data-testid="expiry-days"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.versions.hints.expiryDays' | translate }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="reservation-ttl">
+                    {{ 'loyalty.versions.fields.reservationTtl' | translate }}
+                  </label>
+                  <input
+                    id="reservation-ttl"
+                    class="input-control"
+                    type="number"
+                    [min]="limits.minReservationMinutes"
+                    [max]="limits.maxReservationMinutes"
+                    step="1"
+                    dir="ltr"
+                    formControlName="reservation_ttl_minutes"
+                    data-testid="reservation-ttl"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-threshold">
+                    {{ 'loyalty.versions.fields.adjustmentThreshold' | translate }}
+                  </label>
+                  <input
+                    id="adjustment-threshold"
+                    class="input-control"
+                    type="number"
+                    min="0"
+                    step="1"
+                    dir="ltr"
+                    formControlName="adjustment_threshold_points"
+                    data-testid="adjustment-threshold"
+                  />
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'loyalty.versions.hints.adjustmentThreshold' | translate }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mb-15">
+              <mat-checkbox formControlName="maker_checker_required" data-testid="maker-checker">
+                {{ 'loyalty.versions.fields.makerChecker' | translate }}
+              </mat-checkbox>
+              <mat-checkbox formControlName="tenant_funded" data-testid="tenant-funded">
+                {{ 'loyalty.versions.fields.tenantFunded' | translate }}
+              </mat-checkbox>
+              <mat-checkbox formControlName="stacking_allowed" data-testid="stacking-allowed">
+                {{ 'loyalty.versions.fields.stackingAllowed' | translate }}
+              </mat-checkbox>
+            </div>
+
+            <app-action-button
+              type="submit"
+              variant="primary"
+              icon="ri-add-line"
+              testId="create-loyalty-version"
+              [disabled]="versionBusy()"
+            >
+              {{ 'loyalty.versions.create.submit' | translate }}
+            </app-action-button>
+          </form>
+        </section>
+      </div>
+    </ng-template>
+  </app-detail-tabs>
+}

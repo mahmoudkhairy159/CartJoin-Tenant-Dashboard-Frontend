@@ -354,6 +354,18 @@ export const routes: Routes = [
         },
       },
       {
+        // No parent permission: the programme, tiers, accounts, the adjustment
+        // queue and the reports carry five different keys, so a role may hold
+        // one alone.
+        path: 'loyalty',
+        loadChildren: () =>
+          import('@features/loyalty/loyalty.routes').then((module) => module.loyaltyRoutes),
+        data: {
+          title: 'loyalty.title',
+          breadcrumb: 'loyalty.title',
+        },
+      },
+      {
         path: 'gift-card-policies',
         canMatch: [permissionGuard],
         loadChildren: () =>

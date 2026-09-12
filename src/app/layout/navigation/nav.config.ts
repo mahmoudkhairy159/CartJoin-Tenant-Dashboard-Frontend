@@ -45,6 +45,7 @@ import {
   GIFT_CARD_PERMISSIONS,
   GIFT_CARD_POLICY_PERMISSIONS,
 } from '@features/gift-cards/gift-cards.permissions';
+import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -311,6 +312,37 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-settings-3-line',
         route: '/gift-card-policies',
         permission: GIFT_CARD_POLICY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.loyaltyProgram',
+        icon: 'ri-award-line',
+        route: '/loyalty/program',
+        permission: LOYALTY_PERMISSIONS.programShow,
+      },
+      {
+        label: 'nav.loyaltyTiers',
+        icon: 'ri-medal-line',
+        route: '/loyalty/tiers',
+        permission: LOYALTY_PERMISSIONS.tiersShow,
+      },
+      {
+        label: 'nav.loyaltyAccounts',
+        icon: 'ri-user-star-line',
+        route: '/loyalty/accounts',
+        permission: LOYALTY_PERMISSIONS.accountsView,
+      },
+      {
+        // Reading the queue is the same grant as proposing an adjustment.
+        label: 'nav.loyaltyAdjustments',
+        icon: 'ri-scales-3-line',
+        route: '/loyalty/adjustments',
+        permission: LOYALTY_PERMISSIONS.accountsAdjust,
+      },
+      {
+        label: 'nav.loyaltyReports',
+        icon: 'ri-line-chart-line',
+        route: '/loyalty/reports',
+        permission: LOYALTY_PERMISSIONS.liabilityView,
       },
       {
         label: 'nav.recommendations',

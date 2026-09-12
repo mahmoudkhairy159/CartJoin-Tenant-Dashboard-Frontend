@@ -1,0 +1,59 @@
+// The toolbar, numeric and metric recipes the loyalty screens share.
+@mixin loyalty-list {
+  .loyalty-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .loyalty-list__filters {
+    min-width: 0;
+  }
+
+  .loyalty-list__body {
+    position: relative;
+  }
+
+  .loyalty-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .loyalty-list__negative {
+    color: var(--appNegativeColor);
+  }
+
+  .loyalty-list__positive {
+    color: var(--appPositiveColor);
+  }
+
+  .loyalty-list__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .loyalty-list__grid-item {
+    min-width: 0;
+  }
+
+  .loyalty-list__error {
+    margin-bottom: 15px;
+    color: var(--appNegativeColor);
+  }
+
+  .loyalty-list__metrics {
+    display: grid;
+    gap: 15px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 0;
+
+    dd {
+      margin: 0;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

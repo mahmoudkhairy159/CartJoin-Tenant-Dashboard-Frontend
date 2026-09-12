@@ -1,0 +1,291 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'loyalty.tiers.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'loyalty.tiers.notFound.title' | translate"
+        [description]="'loyalty.tiers.notFound.description' | translate"
+        [actionLabel]="'loyalty.tiers.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'loyalty.tiers.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="loyalty-tier-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-code">
+                {{ 'loyalty.tiers.form.fields.code' | translate }}<span>*</span>
+              </label>
+              <input
+                id="tier-code"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                [maxlength]="codeMaxLength"
+                formControlName="code"
+                data-testid="tier-code"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-metric">
+                {{ 'loyalty.tiers.form.fields.metric' | translate }}<span>*</span>
+              </label>
+              <!--
+                Editable only on create. The show route returns the metric as a
+                key string with no mapping back to its integer, so an edit
+                neither prefills nor submits it — it is shown as stored.
+              -->
+              @if (isCreateMode()) {
+                <mat-select
+                  id="tier-metric"
+                  class="input-control"
+                  formControlName="qualification_metric"
+                  data-testid="tier-metric"
+                >
+                  @for (value of metrics; track value) {
+                    <mat-option [value]="value">{{ metricLabelMap()[value] }}</mat-option>
+                  }
+                </mat-select>
+              } @else {
+                <div class="input-control" data-testid="tier-metric-readonly">
+                  <bdi dir="ltr">{{ storedMetric() ?? ('loyalty.emptyValue' | translate) }}</bdi>
+                </div>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'loyalty.tiers.form.hints.metricFixed' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-threshold">
+                {{ 'loyalty.tiers.form.fields.threshold' | translate }}<span>*</span>
+              </label>
+              <input
+                id="tier-threshold"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="threshold_value"
+                data-testid="tier-threshold"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'loyalty.tiers.form.hints.threshold' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-multiplier-numerator">
+                {{ 'loyalty.tiers.form.fields.multiplierNumerator' | translate }}<span>*</span>
+              </label>
+              <input
+                id="tier-multiplier-numerator"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="earn_multiplier_numerator"
+                data-testid="tier-multiplier-numerator"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-multiplier-denominator">
+                {{ 'loyalty.tiers.form.fields.multiplierDenominator' | translate }}<span>*</span>
+              </label>
+              <input
+                id="tier-multiplier-denominator"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="earn_multiplier_denominator"
+                data-testid="tier-multiplier-denominator"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'loyalty.tiers.form.hints.multiplier' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-window">
+                {{ 'loyalty.tiers.form.fields.evaluationWindow' | translate }}
+              </label>
+              <input
+                id="tier-window"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="evaluation_window_days"
+                data-testid="tier-window"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-grace">
+                {{ 'loyalty.tiers.form.fields.gracePeriod' | translate }}
+              </label>
+              <input
+                id="tier-grace"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="grace_period_days"
+                data-testid="tier-grace"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-sort-order">
+                {{ 'loyalty.tiers.form.fields.sortOrder' | translate }}
+              </label>
+              <input
+                id="tier-sort-order"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="tier-sort-order"
+              />
+              @if (!isCreateMode()) {
+                <!-- The show route omits `sort_order`, so there is nothing to prefill. -->
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'loyalty.tiers.form.hints.sortOrderUnknown' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-effective-from">
+                {{ 'loyalty.tiers.form.fields.effectiveFrom' | translate }}
+              </label>
+              <input
+                id="tier-effective-from"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="effective_from"
+                data-testid="tier-effective-from"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-effective-to">
+                {{ 'loyalty.tiers.form.fields.effectiveTo' | translate }}
+              </label>
+              <input
+                id="tier-effective-to"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="effective_to"
+                data-testid="tier-effective-to"
+              />
+              @if (form.errors?.['dateRange']) {
+                <p class="loyalty-list__error mt-8 mb-0">
+                  {{ 'loyalty.tiers.form.errors.dateRange' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tier-benefits">
+                {{ 'loyalty.tiers.form.fields.benefitCodes' | translate }}
+              </label>
+              <input
+                id="tier-benefits"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                formControlName="benefit_codes"
+                data-testid="tier-benefits"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'loyalty.tiers.form.hints.benefitCodes' | translate }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!--
+          Edited as a locale map and converted to the row list the API wants on
+          submit; a locale left without a name is simply not sent.
+        -->
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-loyalty-tier"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-loyalty-tier"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

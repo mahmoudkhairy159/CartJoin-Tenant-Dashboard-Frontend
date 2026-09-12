@@ -14,11 +14,9 @@ import { Observable, Subscription, catchError, map } from 'rxjs';
 import { readBlobErrorMessage } from '@core/api/blob-envelope';
 import { ExportJobService, ExportJobState } from '@core/api/export-job.service';
 import { ApiError } from '@core/models/api-error.model';
-import {
-  ExportJobDispatch,
-  ExportJobStatusResponse,
-} from '@domain/models/export-job.model';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { downloadBlob } from '@shared/utils/download-blob';
 
 /**
  * The transport the host supplies; backed by a feature API service
@@ -156,11 +154,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
             </app-action-button>
           }
           @case ('failed') {
-            <span
-              class="export-button__message"
-              role="alert"
-              data-testid="export-status"
-            >
+            <span class="export-button__message" role="alert" data-testid="export-status">
               {{ failureMessage(jobState) | translate }}
             </span>
             <app-action-button
@@ -175,11 +169,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
           @case ('expired') {
             <!-- EXPIRED must never render a download link: the file is gone and the
                  link would 404. The server's own message is rendered instead. -->
-            <span
-              class="export-button__message"
-              role="alert"
-              data-testid="export-status"
-            >
+            <span class="export-button__message" role="alert" data-testid="export-status">
               {{ expiredMessage(jobState) | translate }}
             </span>
             <app-action-button
@@ -438,9 +428,7 @@ export class ExportButtonComponent {
                 kind: emptyResult ? 'empty' : 'failed',
                 message:
                   parsed ??
-                  (emptyResult
-                    ? 'export.empty.message'
-                    : error.message || 'errors.generic'),
+                  (emptyResult ? 'export.empty.message' : error.message || 'errors.generic'),
               };
             }),
           ),
@@ -504,14 +492,7 @@ export class ExportButtonComponent {
   }
 
   private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = this.document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    // A leaked object URL pins the whole workbook in memory for the page's
-    // lifetime; the download is bound to the URL at click time, so revoke now.
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, filename, this.document);
   }
 
   private run(states: Observable<ExportJobState>): void {

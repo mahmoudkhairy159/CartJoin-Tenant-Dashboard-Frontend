@@ -1,0 +1,177 @@
+<div class="loyalty-list__grid mb-25">
+  <!-- Liability and aging share one permission, so they share one panel. -->
+  <div *appHasPermission="permissions.liabilityView" class="loyalty-list__grid-item">
+    @if (liabilityStatus() === 'loading') {
+      <app-loading-block [label]="'loyalty.reports.liability.loading' | translate" />
+    } @else if (liabilityStatus() === 'error') {
+      <app-error-state
+        [title]="'loyalty.reports.liability.title' | translate"
+        [message]="liabilityError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="loadLiability()"
+      />
+    } @else {
+      <app-info-card
+        [title]="'loyalty.reports.liability.title' | translate"
+        [rows]="liabilityRows()"
+      >
+        <p class="muted-color mb-0">{{ 'loyalty.reports.liability.hint' | translate }}</p>
+      </app-info-card>
+    }
+  </div>
+
+  <div *appHasPermission="permissions.liabilityView" class="loyalty-list__grid-item">
+    <app-entity-card [title]="'loyalty.reports.aging.title' | translate">
+      @if (agingStatus() === 'loading') {
+        <app-loading-block [label]="'loyalty.reports.aging.loading' | translate" />
+      } @else if (agingStatus() === 'error') {
+        <app-error-state
+          [title]="'loyalty.reports.aging.title' | translate"
+          [message]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="loadAging()"
+        />
+      } @else {
+        <!-- Fixed 7/30/60/90-day buckets; the API decides the set, not the client. -->
+        <dl class="loyalty-list__metrics">
+          @for (bucket of aging()?.buckets ?? []; track bucket.days) {
+            <div>
+              <dt class="fw-semibold gray-color">
+                {{ 'loyalty.reports.aging.bucket' | translate: { days: bucket.days } }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ bucket.points }}</bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+    </app-entity-card>
+  </div>
+
+  <div *appHasPermission="permissions.reportsView" class="loyalty-list__grid-item">
+    @if (engagementStatus() === 'loading') {
+      <app-loading-block [label]="'loyalty.reports.engagement.loading' | translate" />
+    } @else if (engagementStatus() === 'error') {
+      <app-error-state
+        [title]="'loyalty.reports.engagement.title' | translate"
+        [message]="engagementError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="loadEngagement()"
+      />
+    } @else {
+      <app-info-card
+        [title]="'loyalty.reports.engagement.title' | translate"
+        [rows]="engagementRows()"
+      />
+    }
+  </div>
+
+  <div *appHasPermission="permissions.reconcile" class="loyalty-list__grid-item">
+    <app-entity-card [title]="'loyalty.reports.reconciliation.title' | translate">
+      <!--
+        ⚠️ This "report" is a write: it records a mismatch row per drift and
+        resolves risk alerts that no longer drift. Never run on page load.
+      -->
+      <p class="muted-color mb-15">
+        {{ 'loyalty.reports.reconciliation.description' | translate }}
+      </p>
+
+      @if (reconciliation(); as mismatches) {
+        <p class="mb-15" data-testid="loyalty-reconciliation-result">
+          {{ 'loyalty.reports.reconciliation.result' | translate: { count: mismatches } }}
+        </p>
+      }
+
+      <app-action-button
+        variant="secondary"
+        icon="ri-scales-line"
+        testId="run-loyalty-reconciliation"
+        (clicked)="confirmReconciliation()"
+      >
+        {{ 'loyalty.reports.reconciliation.action' | translate }}
+      </app-action-button>
+    </app-entity-card>
+  </div>
+</div>
+
+<app-entity-card
+  *appHasPermission="permissions.export"
+  [title]="'loyalty.reports.export.title' | translate"
+>
+  <p class="muted-color mb-15">{{ 'loyalty.reports.export.description' | translate }}</p>
+
+  @if (exportError(); as message) {
+    <app-alert tone="danger" data-testid="loyalty-export-error">
+      {{ message | translate }}
+    </app-alert>
+  }
+
+  <form [formGroup]="exportForm" (ngSubmit)="startExport()">
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="export-report-type">
+            {{ 'loyalty.reports.export.reportType' | translate }}
+          </label>
+          <!--
+            Exactly the four types the job knows how to build: the request
+            validates only `integer|min:1`, so anything else is accepted and
+            then fails inside the job.
+          -->
+          <mat-select
+            id="export-report-type"
+            class="input-control"
+            formControlName="report_type"
+            data-testid="export-report-type"
+          >
+            @for (value of reportTypes; track value) {
+              <mat-option [value]="value">{{ exportTypeLabelMap()[value] }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-download-2-line"
+        testId="start-loyalty-export"
+        [disabled]="exportBusy()"
+      >
+        {{ 'loyalty.reports.export.action' | translate }}
+      </app-action-button>
+
+      @if (exportState(); as job) {
+        @if (exportStatusChipValue(); as statusValue) {
+          <app-status-chip
+            [value]="statusValue"
+            [labelMap]="exportStatusLabelMap()"
+            variant="neutral"
+          />
+        }
+
+        @if (job.row_count !== null && job.row_count !== undefined) {
+          <span class="muted-color">{{
+            'loyalty.reports.export.rows' | translate: { count: job.row_count }
+          }}</span>
+        }
+
+        <!-- `download_available` already means completed *and* not expired. -->
+        @if (job.download_available) {
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-file-download-line"
+            testId="download-loyalty-export"
+            (clicked)="download()"
+          >
+            {{ 'loyalty.reports.export.download' | translate }}
+          </app-action-button>
+        }
+      }
+    </div>
+  </form>
+</app-entity-card>

@@ -1,0 +1,269 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'loyalty.accounts.detail.loading' | translate"
+  [notFoundTitle]="'loyalty.accounts.notFound.title' | translate"
+  [notFoundDescription]="'loyalty.accounts.notFound.description' | translate"
+  [notFoundActionLabel]="'loyalty.accounts.actions.backToList' | translate"
+  [errorTitle]="'loyalty.accounts.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as account) {
+    <app-detail-header
+      detailPageHeader
+      [title]="'loyalty.accounts.detail.title' | translate"
+      [subtitle]="account.public_id ?? dash()"
+      icon="ri-user-star-line"
+    >
+      <ng-container detailHeaderChips>
+        @if (account.status_id !== null && account.status_id !== undefined) {
+          <app-status-chip
+            [value]="account.status_id"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(account.status_id)"
+          />
+        } @else {
+          <!-- The hand-built payload also carries the key string. -->
+          <bdi dir="ltr">{{ account.status ?? dash() }}</bdi>
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Each verb is offered only from a state that accepts it. -->
+        @if (canSuspend(account.status_id ?? null)) {
+          <app-action-button
+            *appHasPermission="permissions.accountsManageStatus"
+            variant="secondary"
+            icon="ri-pause-circle-line"
+            testId="loyalty-account-suspend"
+            (clicked)="openSuspend()"
+          >
+            {{ 'loyalty.accounts.suspend.action' | translate }}
+          </app-action-button>
+        }
+        @if (canResume(account.status_id ?? null)) {
+          <app-action-button
+            *appHasPermission="permissions.accountsManageStatus"
+            variant="secondary"
+            icon="ri-play-circle-line"
+            testId="loyalty-account-resume"
+            (clicked)="confirmResume()"
+          >
+            {{ 'loyalty.accounts.resume.action' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.accountsAdjust"
+          variant="primary"
+          icon="ri-scales-3-line"
+          testId="loyalty-account-adjust"
+          (clicked)="openAdjust()"
+        >
+          {{ 'loyalty.adjustments.actions.propose' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as account) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="loyalty-list__grid">
+            <div class="loyalty-list__grid-item">
+              <app-info-card
+                [title]="'loyalty.accounts.detail.balances' | translate"
+                [rows]="balanceRows()"
+              />
+            </div>
+
+            <div class="loyalty-list__grid-item">
+              <app-info-card [title]="'loyalty.accounts.detail.tiering' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'loyalty.accounts.fields.tierQualifiedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ account.tier_qualified_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'loyalty.accounts.fields.tierExpiresAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ account.tier_expires_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+                <!--
+                  The customer and the tier code are on the list row, not here:
+                  this payload drops both relations and there is no route that
+                  returns them for one account.
+                -->
+                <p class="muted-color mb-0">
+                  {{ 'loyalty.accounts.detail.customerElsewhere' | translate }}
+                </p>
+              </app-info-card>
+            </div>
+          </div>
+
+          @if (suspendOpen()) {
+            <section class="mt-25" data-testid="loyalty-account-suspend-form">
+              <h6 class="mb-8">{{ 'loyalty.accounts.suspend.title' | translate }}</h6>
+              <p class="muted-color mb-15">
+                {{ 'loyalty.accounts.suspend.description' | translate }}
+              </p>
+
+              <form [formGroup]="suspendForm">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="suspend-reason">
+                    {{ 'loyalty.accounts.suspend.reason' | translate }}<span>*</span>
+                  </label>
+                  <textarea
+                    id="suspend-reason"
+                    class="input-control"
+                    rows="3"
+                    [maxlength]="reasonMaxLength"
+                    formControlName="reason"
+                    data-testid="suspend-reason"
+                  ></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="button"
+                    variant="danger"
+                    icon="ri-pause-circle-line"
+                    testId="submit-suspend"
+                    (clicked)="submitSuspend()"
+                  >
+                    {{ 'loyalty.accounts.suspend.confirm' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-suspend"
+                    (clicked)="closeSuspend()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+
+          @if (adjustOpen()) {
+            <section class="mt-25" data-testid="loyalty-adjustment-form">
+              <h6 class="mb-8">{{ 'loyalty.adjustments.propose.title' | translate }}</h6>
+              <!-- Maker-checker: this submits a request, it does not move points. -->
+              <p class="muted-color mb-15">
+                {{ 'loyalty.adjustments.propose.description' | translate }}
+              </p>
+
+              @if (adjustmentError(); as summary) {
+                <app-alert tone="danger" data-testid="loyalty-adjustment-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="adjustmentForm">
+                <div class="row">
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-points">
+                        {{ 'loyalty.adjustments.fields.points' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="adjustment-points"
+                        class="input-control"
+                        type="number"
+                        step="1"
+                        dir="ltr"
+                        formControlName="points"
+                        data-testid="adjustment-points"
+                      />
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'loyalty.adjustments.hints.points' | translate }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-3 col-md-6">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="adjustment-reason-code"
+                      >
+                        {{ 'loyalty.adjustments.fields.reasonCode' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="adjustment-reason-code"
+                        class="input-control"
+                        type="number"
+                        min="1"
+                        step="1"
+                        dir="ltr"
+                        formControlName="reason_code"
+                        data-testid="adjustment-reason-code"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="adjustment-explanation"
+                      >
+                        {{ 'loyalty.adjustments.fields.explanation' | translate }}<span>*</span>
+                      </label>
+                      <textarea
+                        id="adjustment-explanation"
+                        class="input-control"
+                        rows="3"
+                        [maxlength]="explanationMaxLength"
+                        formControlName="explanation"
+                        data-testid="adjustment-explanation"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="button"
+                    variant="primary"
+                    icon="ri-send-plane-line"
+                    testId="submit-adjustment"
+                    [disabled]="adjustmentBusy()"
+                    (clicked)="submitAdjustment()"
+                  >
+                    {{ 'loyalty.adjustments.propose.submit' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-adjustment"
+                    (clicked)="closeAdjust()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
