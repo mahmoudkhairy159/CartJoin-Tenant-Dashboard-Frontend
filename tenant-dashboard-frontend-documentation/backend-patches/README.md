@@ -266,6 +266,49 @@ appear to work and do nothing.
 
 ---
 
+## A flash sale's image can never be changed
+
+**Where.** `Modules/FlashSale/routes/tenant-api.php`,
+`Modules/FlashSale/App/Http/Requests/Tenant/UpdateFlashSaleRequest`.
+
+**What happens.** The update request validates
+`image => ['sometimes', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5000']`, but the route is
+`Route::put('/{id}', 'update')` and PHP does not parse a multipart body on a `PUT` — `$_FILES` stays
+empty, so `$request->file('image')` is always null. There is no `POST /flash-sales/{id}` +
+`_method=PUT` spoof route to use instead, which is how the rest of the platform handles file
+updates.
+
+**Why it matters.** A banner set at creation is permanent. The dashboard does not offer a file input
+on the edit form, and says why, because a control that silently discards the chosen file is worse
+than no control.
+
+**Proposed change.** Add `Route::post('/{id}', 'update')` alongside the `PUT`, matching the
+convention other modules use for multipart updates. The client would then send
+`POST` + `_method=PUT` with the file, exactly as the existing `CrudApiService.updateMultipart`
+helper already does.
+
+---
+
+## A refused flash-sale transition is reported as 404
+
+**Where.** `Modules/FlashSale/App/Services/FlashSaleService::activate|end|cancel` and
+`Modules/FlashSale/App/Http/Controllers/Tenant/FlashSaleController`.
+
+**What happens.** Each lifecycle method re-checks the status under a row lock and throws a plain
+`Exception` when the transition is not allowed. The controller catches `\Exception` and routes it
+through `handleNotFoundException`, so "this sale is already ended" comes back with the same status
+code as "no such sale".
+
+**Why it matters.** The client cannot tell a stale page from a missing record. It currently reports
+a 404 from these three routes as "that is no longer possible" and re-reads, which is right in the
+common case and wrong if the sale really was deleted.
+
+**Proposed change.** Throw a dedicated exception for the invalid-transition case and answer **422**,
+as `Modules/Promotion` already does with `PromotionActivationException`. The two modules disagree
+today, and promotions has the better shape.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -350,3 +393,30 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **`shipping-providers.enable` gates three actions** — `enable`, `activate` and `deactivate` — so
   there is no separate key for turning a carrier off. Worth knowing when reading the catalogue,
   since the key's name suggests one action.
+- **`coupons.redemptions.show` has three segments** and gates only the nested redemptions route, so
+  a role can read coupons without seeing who redeemed them. `coupons.export` is likewise separate
+  from `coupons.show`. Both are reasonable; neither is inferable from the key's spelling.
+- **`CouponFilter` implements `isStackable` and `expired`, which the coupon index never forwards.**
+  `expired` *is* forwarded by `exportFilters`, so it is reachable only through the export. The
+  client offers neither control, because a filter that silently does nothing is worse than none.
+- **Coupon `isActive` and `active` are different questions.** The first reads the flag; the second
+  also requires the `starts_at`/`ends_at` window to contain now. Both are whitelisted, and the two
+  are easy to mistake for each other.
+- **Promotion `type`, `condition_type` and `reward_type` are free strings** (`string|max:100`) with
+  no catalogue anywhere on this guard, and `payload_json` is `nullable|array` with no declared
+  shape. The dashboard edits the payload as JSON rather than inventing a schema the pricing pipeline
+  never agreed to.
+- **Neither promotion write request accepts `status: ACTIVE`** — create takes only `DRAFT`, update
+  takes draft, ended and cancelled. That is deliberate (activation runs the overlap check) and worth
+  knowing before wondering why the status select is missing an option.
+- **The two discount modules disagree about lifecycle permissions.** `Modules/FlashSale` gives
+  `activate`, `end` and `cancel` a key each; `Modules/Promotion` folds activation into
+  `promotions.update`. Neither convention can be inferred from the other.
+- **Flash sales nest the locale under the field** (`name.en`), like inventory locations and unlike
+  most of the surface, which nests the field under the locale (`en.name`). Two modules now do it
+  this way; if a third appears it is probably worth standardising.
+- **`FlashSaleProduct` is addressed by `variant_id`**, not by its own row id:
+  `DELETE /flash-sales/{id}/products/{variantId}`. The row's `id` is serialised but is never a path
+  segment.
+- **The flash-sale products sub-resource has no ACL keys of its own** — reading is
+  `flash-sales.show` and both writing routes are `flash-sales.update`.

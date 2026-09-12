@@ -1,0 +1,200 @@
+import { HttpContext } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, throwError } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { CrudApiService } from '@core/api/crud-api.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
+import {
+  FlashSale,
+  FlashSalePayload,
+  FlashSaleProduct,
+  FlashSaleProductPayload,
+  validateFlashSaleImage,
+} from '@domain/models/flash-sale.model';
+import { FlashSalePageQuery, FlashSaleProductPageQuery } from '../models/flash-sale-filters.model';
+import { flashSaleListParams, flashSaleProductListParams } from './flash-sale-query.util';
+
+export interface FlashSaleWriteOptions {
+  context?: HttpContext;
+}
+
+/**
+ * Flash sales and their products, from
+ * `Modules/FlashSale/routes/tenant-api.php`.
+ *
+ * Three route-file facts this service encodes:
+ *
+ * - **Status is only ever changed by a lifecycle route.** Neither write
+ *   request accepts it, and each of `activate`, `end` and `cancel` answers a
+ *   bare message rather than the record — so callers re-read.
+ * - **A sale's product is deleted by `variant_id`**, which is the path
+ *   segment, not by the flash-sale-product row's own id. Passing the row id
+ *   would delete the wrong line or nothing at all.
+ * - **Create sends multipart when an image is chosen**, because `image` is a
+ *   real file upload.
+ *
+ * ⚠️ **The image cannot be changed after creation.** `UpdateFlashSaleRequest`
+ * validates `image`, but the route is a plain `PUT` and PHP does not parse a
+ * multipart body on PUT — there is no `POST` + `_method=PUT` spoof route to
+ * use instead. So `updateRecord` sends JSON only, and the form says the image
+ * is fixed rather than offering a control that would silently do nothing.
+ * Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
+ */
+@Injectable({ providedIn: 'root' })
+export class FlashSalesApiService extends CrudApiService<FlashSale> {
+  /** Status moves through the three lifecycle routes, not a toggle. */
+  override readonly toggleActive = undefined as never;
+  override readonly startExport = undefined as never;
+  override readonly exportStatus = undefined as never;
+  override readonly downloadExport = undefined as never;
+  override readonly downloadSyncExport = undefined as never;
+  override readonly startImport = undefined as never;
+  override readonly startImportValidation = undefined as never;
+  override readonly importValidationStatus = undefined as never;
+  override readonly listDropdown = undefined as never;
+
+  constructor(api: ApiClient) {
+    super(api, 'flash-sales');
+  }
+
+  listRecords(query: FlashSalePageQuery = {}): Observable<Paginated<FlashSale> | undefined> {
+    return this.list(flashSaleListParams(query));
+  }
+
+  showRecord(id: number): Observable<FlashSale | undefined> {
+    return this.show(id);
+  }
+
+  /**
+   * Multipart when an image is chosen, JSON otherwise.
+   *
+   * The locale maps are nested **under the field** (`name[en]`), which is this
+   * module's shape and the opposite of most of the surface.
+   */
+  createRecord(
+    payload: FlashSalePayload,
+    options: FlashSaleWriteOptions = {},
+  ): Observable<FlashSale | undefined> {
+    if (!payload.image) {
+      return this.api.post<FlashSale>(this.resourcePath, toJsonPayload(payload), options);
+    }
+
+    const message = validateFlashSaleImage(payload.image);
+    if (message) {
+      return throwError(() => imageError(message));
+    }
+
+    return this.api.post<FlashSale>(this.resourcePath, toFormData(payload), options);
+  }
+
+  /** JSON only — see the class note on why the image cannot travel here. */
+  updateRecord(
+    id: number,
+    payload: FlashSalePayload,
+    options: FlashSaleWriteOptions = {},
+  ): Observable<FlashSale | undefined> {
+    return this.api.put<FlashSale>(`${this.resourcePath}/${id}`, toJsonPayload(payload), options);
+  }
+
+  // ------------------------------------------------------------------
+  // Lifecycle — three routes, three permission keys, bare messages
+  // ------------------------------------------------------------------
+
+  /** Draft → active. Gated by `flash-sales.activate`. */
+  activate(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/activate`, undefined);
+  }
+
+  /** Active → ended. Gated by `flash-sales.end`. */
+  end(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/end`, undefined);
+  }
+
+  /** Draft or active → cancelled. Gated by `flash-sales.cancel`. */
+  cancel(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/cancel`, undefined);
+  }
+
+  // ------------------------------------------------------------------
+  // Products — nested, and keyed by variant
+  // ------------------------------------------------------------------
+
+  listProducts(
+    flashSaleId: number,
+    query: FlashSaleProductPageQuery = {},
+  ): Observable<Paginated<FlashSaleProduct> | undefined> {
+    return this.api.get<Paginated<FlashSaleProduct>>(
+      `${this.resourcePath}/${flashSaleId}/products`,
+      { params: toQueryParams(flashSaleProductListParams(query)) },
+    );
+  }
+
+  addProduct(
+    flashSaleId: number,
+    payload: FlashSaleProductPayload,
+    options: FlashSaleWriteOptions = {},
+  ): Observable<FlashSaleProduct | undefined> {
+    return this.api.post<FlashSaleProduct>(
+      `${this.resourcePath}/${flashSaleId}/products`,
+      payload,
+      options,
+    );
+  }
+
+  /** **By variant id**, not by the flash-sale-product row's id. */
+  removeProduct(flashSaleId: number, variantId: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.resourcePath}/${flashSaleId}/products/${variantId}`);
+  }
+}
+
+/** The payload without its file, for the JSON path. */
+function toJsonPayload(payload: FlashSalePayload): Record<string, unknown> {
+  const { image: _image, ...rest } = payload;
+  return rest as Record<string, unknown>;
+}
+
+/**
+ * `name[en]`, `description[ar]`, … — the bracket form Laravel parses back into
+ * the nested arrays the request rules expect.
+ */
+function toFormData(payload: FlashSalePayload): FormData {
+  const body = new FormData();
+
+  appendLocaleMap(body, 'name', payload.name);
+  appendLocaleMap(body, 'description', payload.description);
+  appendLocaleMap(body, 'slug', payload.slug);
+
+  if (payload.starts_at) {
+    body.append('starts_at', payload.starts_at);
+  }
+  if (payload.ends_at) {
+    body.append('ends_at', payload.ends_at);
+  }
+  if (payload.image) {
+    body.append('image', payload.image);
+  }
+
+  return body;
+}
+
+function appendLocaleMap(
+  body: FormData,
+  field: string,
+  values: Partial<Record<string, string | null>> | undefined,
+): void {
+  if (!values) {
+    return;
+  }
+  for (const [locale, value] of Object.entries(values)) {
+    if (value !== null && value !== undefined) {
+      body.append(`${field}[${locale}]`, value);
+    }
+  }
+}
+
+function imageError(message: string): ApiError {
+  return { statusCode: 422, message, errors: { image: [message] } };
+}

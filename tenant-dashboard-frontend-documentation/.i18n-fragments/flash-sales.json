@@ -1,0 +1,332 @@
+{
+  "en": {
+    "nav": { "flashSales": "Flash sales" },
+    "flashSales": {
+      "title": "Flash sales",
+      "emptyValue": "—",
+      "statuses": {
+        "1": "Draft",
+        "2": "Running",
+        "3": "Ended",
+        "4": "Cancelled"
+      },
+      "list": {
+        "title": "Flash sales",
+        "loading": "Loading flash sales…",
+        "error": { "title": "Flash sales could not be loaded" },
+        "empty": {
+          "title": "No flash sales yet",
+          "description": "A flash sale discounts specific variants for a limited time."
+        },
+        "filteredEmpty": {
+          "title": "No flash sales match these filters",
+          "description": "Try a different status, or clear the filters."
+        },
+        "actionsFor": "Actions for {{name}}"
+      },
+      "columns": {
+        "name": "Sale",
+        "status": "Status",
+        "products": "Items",
+        "startsAt": "Starts",
+        "endsAt": "Ends"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches flash sale names."
+      },
+      "actions": {
+        "create": "Add flash sale",
+        "view": "View",
+        "edit": "Edit",
+        "activate": "Start now",
+        "end": "End now",
+        "cancel": "Cancel sale",
+        "delete": "Delete",
+        "backToList": "Back to flash sales"
+      },
+      "activate": {
+        "title": "Start flash sale",
+        "prompt": "Start {{name}} now? Its discounts become live immediately.",
+        "success": "Flash sale started."
+      },
+      "end": {
+        "title": "End flash sale",
+        "prompt": "End {{name}} now? Its discounts stop applying immediately.",
+        "success": "Flash sale ended."
+      },
+      "cancel": {
+        "title": "Cancel flash sale",
+        "prompt": "Cancel {{name}}? A cancelled sale cannot be started again.",
+        "success": "Flash sale cancelled."
+      },
+      "lifecycle": {
+        "unavailable": "That is no longer possible for this sale — its state changed while this page was open."
+      },
+      "delete": {
+        "title": "Delete flash sale",
+        "prompt": "Delete {{name}}? Its discounted items go with it.",
+        "success": "Flash sale deleted.",
+        "notFound": "That flash sale no longer exists."
+      },
+      "detail": {
+        "title": "Flash sale",
+        "loading": "Loading flash sale…",
+        "error": { "title": "Flash sale could not be loaded" },
+        "notFound": {
+          "title": "Flash sale not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "identity": "Details",
+        "window": "Schedule",
+        "slug": "Slug",
+        "description": "Description",
+        "image": "Banner",
+        "createdAt": "Created"
+      },
+      "form": {
+        "createTitle": "Add flash sale",
+        "editTitle": "Edit flash sale",
+        "loading": "Loading flash sale…",
+        "error": { "title": "Flash sale could not be loaded" },
+        "save": "Save flash sale",
+        "created": "Flash sale created as a draft.",
+        "updated": "Flash sale updated.",
+        "fields": {
+          "nameEn": "Name (English)",
+          "nameAr": "Name (Arabic)",
+          "descriptionEn": "Description (English)",
+          "descriptionAr": "Description (Arabic)",
+          "slugEn": "Slug (English)",
+          "slugAr": "Slug (Arabic)",
+          "startsAt": "Starts",
+          "endsAt": "Ends",
+          "image": "Banner image"
+        },
+        "hints": {
+          "slug": "Used in the storefront URL. Leave empty to have one generated.",
+          "schedule": "A scheduled sale starts itself; you can also start it by hand.",
+          "image": "JPEG, PNG or WebP, just under 5 MB."
+        },
+        "window": {
+          "title": "Schedule",
+          "invalid": "The end must come after the start."
+        },
+        "image": {
+          "title": "Banner",
+          "locked": "The banner can only be set when the sale is created — the update endpoint cannot receive a file."
+        }
+      },
+      "errors": {
+        "imageTooLarge": "That image is larger than 5 MB.",
+        "imageUnsupported": "The banner must be a JPEG, PNG or WebP image."
+      }
+    },
+    "flashSaleProducts": {
+      "title": "Discounted items",
+      "loading": "Loading items…",
+      "error": { "title": "Items could not be loaded" },
+      "empty": {
+        "title": "No items yet",
+        "description": "A flash sale discounts nothing until you add at least one variant."
+      },
+      "columns": {
+        "variant": "Variant",
+        "salePrice": "Sale price",
+        "stock": "Stock",
+        "sold": "Sold",
+        "status": "Status"
+      },
+      "stock": {
+        "unlimited": "No limit",
+        "remaining": "{{remaining}} of {{limit}}"
+      },
+      "fields": {
+        "variant": "Variant id",
+        "variantHint": "The numeric id of one of your product variants.",
+        "salePrice": "Sale price",
+        "stockLimit": "Stock limit",
+        "stockHint": "Leave empty for no limit.",
+        "isActive": "Active"
+      },
+      "add": {
+        "title": "Add an item",
+        "description": "The variant must belong to your store.",
+        "submit": "Add item",
+        "success": "Item added to the sale.",
+        "invalid": "Enter a variant id and a sale price."
+      },
+      "remove": {
+        "title": "Remove item",
+        "prompt": "Remove variant {{variant}} from this sale?",
+        "success": "Item removed."
+      },
+      "actions": { "remove": "Remove" }
+    }
+  },
+  "ar": {
+    "nav": { "flashSales": "عروض سريعة" },
+    "flashSales": {
+      "title": "العروض السريعة",
+      "emptyValue": "—",
+      "statuses": {
+        "1": "مسودة",
+        "2": "جارٍ",
+        "3": "منتهٍ",
+        "4": "ملغى"
+      },
+      "list": {
+        "title": "العروض السريعة",
+        "loading": "جارٍ تحميل العروض السريعة…",
+        "error": { "title": "تعذّر تحميل العروض السريعة" },
+        "empty": {
+          "title": "لا توجد عروض سريعة بعد",
+          "description": "يخفّض العرض السريع أسعار متغيّرات محدّدة لمدة محدودة."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد عروض مطابقة لعوامل التصفية",
+          "description": "جرّب حالة مختلفة، أو امسح عوامل التصفية."
+        },
+        "actionsFor": "إجراءات {{name}}"
+      },
+      "columns": {
+        "name": "العرض",
+        "status": "الحالة",
+        "products": "العناصر",
+        "startsAt": "يبدأ",
+        "endsAt": "ينتهي"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في أسماء العروض السريعة."
+      },
+      "actions": {
+        "create": "إضافة عرض سريع",
+        "view": "عرض",
+        "edit": "تعديل",
+        "activate": "ابدأ الآن",
+        "end": "أوقف الآن",
+        "cancel": "إلغاء العرض",
+        "delete": "حذف",
+        "backToList": "العودة إلى العروض السريعة"
+      },
+      "activate": {
+        "title": "بدء العرض السريع",
+        "prompt": "هل تبدأ {{name}} الآن؟ ستصبح تخفيضاته سارية فورًا.",
+        "success": "بدأ العرض السريع."
+      },
+      "end": {
+        "title": "إيقاف العرض السريع",
+        "prompt": "هل توقف {{name}} الآن؟ ستتوقف تخفيضاته فورًا.",
+        "success": "تم إيقاف العرض السريع."
+      },
+      "cancel": {
+        "title": "إلغاء العرض السريع",
+        "prompt": "هل تلغي {{name}}؟ لا يمكن بدء عرض ملغى مرة أخرى.",
+        "success": "تم إلغاء العرض السريع."
+      },
+      "lifecycle": {
+        "unavailable": "لم يعد ذلك ممكنًا لهذا العرض، فقد تغيّرت حالته أثناء فتح الصفحة."
+      },
+      "delete": {
+        "title": "حذف العرض السريع",
+        "prompt": "هل تحذف {{name}}؟ ستُحذف معه عناصره المخفّضة.",
+        "success": "تم حذف العرض السريع.",
+        "notFound": "لم يعد هذا العرض موجودًا."
+      },
+      "detail": {
+        "title": "العرض السريع",
+        "loading": "جارٍ تحميل العرض…",
+        "error": { "title": "تعذّر تحميل العرض" },
+        "notFound": {
+          "title": "العرض غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "identity": "التفاصيل",
+        "window": "الجدولة",
+        "slug": "المعرّف النصي",
+        "description": "الوصف",
+        "image": "صورة العرض",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "form": {
+        "createTitle": "إضافة عرض سريع",
+        "editTitle": "تعديل العرض السريع",
+        "loading": "جارٍ تحميل العرض…",
+        "error": { "title": "تعذّر تحميل العرض" },
+        "save": "حفظ العرض",
+        "created": "أُنشئ العرض كمسودة.",
+        "updated": "تم تحديث العرض.",
+        "fields": {
+          "nameEn": "الاسم (بالإنجليزية)",
+          "nameAr": "الاسم (بالعربية)",
+          "descriptionEn": "الوصف (بالإنجليزية)",
+          "descriptionAr": "الوصف (بالعربية)",
+          "slugEn": "المعرّف النصي (بالإنجليزية)",
+          "slugAr": "المعرّف النصي (بالعربية)",
+          "startsAt": "يبدأ",
+          "endsAt": "ينتهي",
+          "image": "صورة العرض"
+        },
+        "hints": {
+          "slug": "يُستخدم في رابط المتجر. اتركه فارغًا ليُنشأ تلقائيًا.",
+          "schedule": "العرض المجدول يبدأ تلقائيًا، ويمكنك بدؤه يدويًا أيضًا.",
+          "image": "بصيغة JPEG أو PNG أو WebP، بحد أقصى قريب من ٥ ميغابايت."
+        },
+        "window": {
+          "title": "الجدولة",
+          "invalid": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء."
+        },
+        "image": {
+          "title": "صورة العرض",
+          "locked": "يمكن ضبط الصورة عند إنشاء العرض فقط، فنقطة التحديث لا تستطيع استقبال ملف."
+        }
+      },
+      "errors": {
+        "imageTooLarge": "حجم الصورة يتجاوز ٥ ميغابايت.",
+        "imageUnsupported": "يجب أن تكون الصورة بصيغة JPEG أو PNG أو WebP."
+      }
+    },
+    "flashSaleProducts": {
+      "title": "العناصر المخفّضة",
+      "loading": "جارٍ تحميل العناصر…",
+      "error": { "title": "تعذّر تحميل العناصر" },
+      "empty": {
+        "title": "لا توجد عناصر بعد",
+        "description": "لا يخفّض العرض السريع شيئًا حتى تضيف متغيّرًا واحدًا على الأقل."
+      },
+      "columns": {
+        "variant": "المتغيّر",
+        "salePrice": "سعر العرض",
+        "stock": "المخزون",
+        "sold": "المبيع",
+        "status": "الحالة"
+      },
+      "stock": {
+        "unlimited": "بلا حد",
+        "remaining": "{{remaining}} من {{limit}}"
+      },
+      "fields": {
+        "variant": "معرّف المتغيّر",
+        "variantHint": "الرقم التعريفي لأحد متغيّرات منتجاتك.",
+        "salePrice": "سعر العرض",
+        "stockLimit": "حد المخزون",
+        "stockHint": "اتركه فارغًا لعدم وضع حد.",
+        "isActive": "مفعّل"
+      },
+      "add": {
+        "title": "إضافة عنصر",
+        "description": "يجب أن يكون المتغيّر تابعًا لمتجرك.",
+        "submit": "إضافة العنصر",
+        "success": "تمت إضافة العنصر إلى العرض.",
+        "invalid": "أدخل معرّف المتغيّر وسعر العرض."
+      },
+      "remove": {
+        "title": "إزالة العنصر",
+        "prompt": "هل تزيل المتغيّر {{variant}} من هذا العرض؟",
+        "success": "تمت إزالة العنصر."
+      },
+      "actions": { "remove": "إزالة" }
+    }
+  }
+}

@@ -39,6 +39,7 @@ import {
 } from '@features/shipping-providers/shipping-providers.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
+import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -281,6 +282,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-price-tag-2-line',
         route: '/promotions',
         permission: PROMOTION_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.flashSales',
+        icon: 'ri-flashlight-line',
+        route: '/flash-sales',
+        permission: FLASH_SALE_PERMISSIONS.show,
       },
     ],
   },

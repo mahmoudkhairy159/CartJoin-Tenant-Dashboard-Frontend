@@ -1,0 +1,314 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'flashSales.detail.loading' | translate"
+  [notFoundTitle]="'flashSales.detail.notFound.title' | translate"
+  [notFoundDescription]="'flashSales.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'flashSales.actions.backToList' | translate"
+  [errorTitle]="'flashSales.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? '#' + current.id"
+      [subtitle]="current.slug"
+      icon="ri-flashlight-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'flash-sale-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'flashSales.actions.edit' | translate }}
+        </app-action-button>
+
+        <!-- Three verbs, three keys, each offered only from its own state. -->
+        @if (canActivate(current.status)) {
+          <app-action-button
+            *appHasPermission="permissions.activate"
+            variant="primary"
+            icon="ri-play-circle-line"
+            [testId]="'flash-sale-activate-' + current.id"
+            (clicked)="confirmActivate(current)"
+          >
+            {{ 'flashSales.actions.activate' | translate }}
+          </app-action-button>
+        }
+        @if (canEnd(current.status)) {
+          <app-action-button
+            *appHasPermission="permissions.end"
+            variant="secondary"
+            icon="ri-stop-circle-line"
+            [testId]="'flash-sale-end-' + current.id"
+            (clicked)="confirmEnd(current)"
+          >
+            {{ 'flashSales.actions.end' | translate }}
+          </app-action-button>
+        }
+        @if (canCancel(current.status)) {
+          <app-action-button
+            *appHasPermission="permissions.cancel"
+            variant="secondary"
+            icon="ri-close-circle-line"
+            [testId]="'flash-sale-cancel-' + current.id"
+            (clicked)="confirmCancel(current)"
+          >
+            {{ 'flashSales.actions.cancel' | translate }}
+          </app-action-button>
+        }
+
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'flash-sale-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'flashSales.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="flash-sale-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="flash-sale-detail__grid">
+            <div class="flash-sale-detail__grid-item">
+              <app-info-card [title]="'flashSales.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'flashSales.detail.slug' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'flashSales.detail.description' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="flash-sale-detail__grid-item">
+              <app-info-card [title]="'flashSales.detail.window' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'flashSales.columns.startsAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'flashSales.columns.endsAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'flashSales.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          @if (current.image_url; as imageUrl) {
+            <section class="mt-25">
+              <h6 class="mb-15">{{ 'flashSales.detail.image' | translate }}</h6>
+              <img
+                [src]="imageUrl"
+                alt=""
+                class="flash-sale-detail__hero"
+                loading="lazy"
+                data-testid="flash-sale-image"
+              />
+            </section>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="products">
+        <div class="app-detail-tabs__panel">
+          @if (productStatus() === 'loading' && !productPage()) {
+            <app-loading-block [label]="'flashSaleProducts.loading' | translate" />
+          } @else if (productStatus() === 'error' && !productPage()) {
+            <app-error-state
+              [title]="'flashSaleProducts.error.title' | translate"
+              [message]="productError() | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="retryProducts()"
+            />
+          } @else if (productPage(); as page) {
+            @if (page.items.length > 0) {
+              <app-data-table
+                [columns]="productColumns()"
+                [data]="page"
+                [tableLabel]="'flashSaleProducts.title' | translate"
+                (pageChange)="applyProductPage($event)"
+              >
+                <!-- A decimal string, printed as it arrived. -->
+                <ng-template appDataTableCell="sale_price" let-row>
+                  <bdi dir="ltr" class="flash-sale-list__numeric">{{ row.sale_price }}</bdi>
+                </ng-template>
+
+                <!-- A null limit means unlimited, which is not the same as zero. -->
+                <ng-template appDataTableCell="stock" let-row>
+                  <bdi dir="ltr" class="flash-sale-list__numeric">{{ stockText(row) }}</bdi>
+                </ng-template>
+
+                <ng-template appDataTableCell="is_active" let-row>
+                  <app-status-chip
+                    [value]="row.is_active ? 'true' : 'false'"
+                    [labelMap]="productStatusLabels()"
+                    [variant]="row.is_active ? 'success' : 'muted'"
+                  />
+                </ng-template>
+
+                <ng-template appDataTableCell="actions" let-row>
+                  <button
+                    *appHasPermission="permissions.update"
+                    type="button"
+                    mat-button
+                    class="gray"
+                    [attr.data-testid]="'flash-sale-product-remove-' + row.variant_id"
+                    (click)="confirmRemoveProduct(row)"
+                  >
+                    {{ 'flashSaleProducts.actions.remove' | translate }}
+                  </button>
+                </ng-template>
+              </app-data-table>
+            } @else {
+              <app-empty-state
+                icon="ri-shopping-bag-3-line"
+                [title]="'flashSaleProducts.empty.title' | translate"
+                [description]="'flashSaleProducts.empty.description' | translate"
+              />
+            }
+          }
+
+          <!-- Adding a line is `flash-sales.update`; the sub-resource has no key. -->
+          <section *appHasPermission="permissions.update" class="mt-25">
+            <h6 class="mb-8">{{ 'flashSaleProducts.add.title' | translate }}</h6>
+            <p class="muted-color mb-15">
+              {{ 'flashSaleProducts.add.description' | translate }}
+            </p>
+
+            <form [formGroup]="addForm" (ngSubmit)="addProduct()">
+              @if (addError(); as message) {
+                <p class="flash-sale-detail__error" data-testid="flash-sale-product-error">
+                  {{ message | translate }}
+                </p>
+              }
+
+              <div class="row">
+                <div class="col-lg-3 col-md-6">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-variant">
+                      {{ 'flashSaleProducts.fields.variant' | translate }}
+                    </label>
+                    <input
+                      id="sale-product-variant"
+                      class="input-control"
+                      type="number"
+                      min="1"
+                      step="1"
+                      dir="ltr"
+                      formControlName="variant_id"
+                      data-testid="sale-product-variant"
+                    />
+                    <p class="muted-color mt-8 mb-0">
+                      {{ 'flashSaleProducts.fields.variantHint' | translate }}
+                    </p>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-price">
+                      {{ 'flashSaleProducts.fields.salePrice' | translate }}
+                    </label>
+                    <input
+                      id="sale-product-price"
+                      class="input-control"
+                      type="text"
+                      inputmode="decimal"
+                      dir="ltr"
+                      formControlName="sale_price"
+                      data-testid="sale-product-price"
+                    />
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-stock">
+                      {{ 'flashSaleProducts.fields.stockLimit' | translate }}
+                    </label>
+                    <input
+                      id="sale-product-stock"
+                      class="input-control"
+                      type="number"
+                      min="1"
+                      step="1"
+                      dir="ltr"
+                      formControlName="stock_limit"
+                      data-testid="sale-product-stock"
+                    />
+                    <p class="muted-color mt-8 mb-0">
+                      {{ 'flashSaleProducts.fields.stockHint' | translate }}
+                    </p>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6 d-flex align-items-center">
+                  <mat-checkbox formControlName="is_active" data-testid="sale-product-active">
+                    {{ 'flashSaleProducts.fields.isActive' | translate }}
+                  </mat-checkbox>
+                </div>
+              </div>
+
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-add-line"
+                testId="add-sale-product"
+                [disabled]="adding()"
+              >
+                {{ 'flashSaleProducts.add.submit' | translate }}
+              </app-action-button>
+            </form>
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

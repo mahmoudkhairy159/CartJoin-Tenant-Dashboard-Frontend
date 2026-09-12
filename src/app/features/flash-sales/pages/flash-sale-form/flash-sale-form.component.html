@@ -1,0 +1,248 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'flashSales.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'flashSales.detail.notFound.title' | translate"
+        [message]="'flashSales.detail.notFound.description' | translate"
+        [retryLabel]="'flashSales.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'flashSales.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="flash-sale-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-name-en">
+                {{ 'flashSales.form.fields.nameEn' | translate }}
+              </label>
+              <input
+                id="flash-sale-name-en"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="name_en"
+                data-testid="flash-sale-name-en"
+              />
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-name-ar">
+                {{ 'flashSales.form.fields.nameAr' | translate }}
+              </label>
+              <input
+                id="flash-sale-name-ar"
+                class="input-control"
+                type="text"
+                dir="rtl"
+                maxlength="255"
+                formControlName="name_ar"
+                data-testid="flash-sale-name-ar"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-slug-en">
+                {{ 'flashSales.form.fields.slugEn' | translate }}
+              </label>
+              <input
+                id="flash-sale-slug-en"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="slug_en"
+                data-testid="flash-sale-slug-en"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'flashSales.form.hints.slug' | translate }}</p>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-slug-ar">
+                {{ 'flashSales.form.fields.slugAr' | translate }}
+              </label>
+              <input
+                id="flash-sale-slug-ar"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="slug_ar"
+                data-testid="flash-sale-slug-ar"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-description-en">
+                {{ 'flashSales.form.fields.descriptionEn' | translate }}
+              </label>
+              <textarea
+                id="flash-sale-description-en"
+                class="input-control"
+                rows="3"
+                dir="ltr"
+                formControlName="description_en"
+                data-testid="flash-sale-description-en"
+              ></textarea>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-description-ar">
+                {{ 'flashSales.form.fields.descriptionAr' | translate }}
+              </label>
+              <textarea
+                id="flash-sale-description-ar"
+                class="input-control"
+                rows="3"
+                dir="rtl"
+                formControlName="description_ar"
+                data-testid="flash-sale-description-ar"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'flashSales.form.window.title' | translate }}</h6>
+          @if (hasDateRangeError()) {
+            <app-alert tone="danger" data-testid="flash-sale-form__date-range">
+              {{ 'flashSales.form.window.invalid' | translate }}
+            </app-alert>
+          }
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-starts">
+                  {{ 'flashSales.form.fields.startsAt' | translate }}
+                </label>
+                <input
+                  id="flash-sale-starts"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="starts_at"
+                  data-testid="flash-sale-starts"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'flashSales.form.hints.schedule' | translate }}
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-ends">
+                  {{ 'flashSales.form.fields.endsAt' | translate }}
+                </label>
+                <input
+                  id="flash-sale-ends"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="ends_at"
+                  data-testid="flash-sale-ends"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'flashSales.form.image.title' | translate }}</h6>
+
+          @if (isCreateMode()) {
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-image">
+                {{ 'flashSales.form.fields.image' | translate }}
+              </label>
+              <input
+                id="flash-sale-image"
+                class="input-control"
+                type="file"
+                [accept]="imageAccept"
+                data-testid="flash-sale-image"
+                (change)="pickImage($event)"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'flashSales.form.hints.image' | translate }}</p>
+            </div>
+          } @else {
+            <!--
+              No file input on edit: the update route is a plain PUT, and a
+              multipart body on PUT never reaches the server. Offering the
+              control would silently discard the file.
+            -->
+            @if (currentImageUrl(); as imageUrl) {
+              <img
+                [src]="imageUrl"
+                alt=""
+                class="flash-sale-form__preview"
+                loading="lazy"
+                data-testid="flash-sale-current-image"
+              />
+            }
+            <p class="muted-color mt-8 mb-0">
+              {{ 'flashSales.form.image.locked' | translate }}
+            </p>
+          }
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-flash-sale"
+            [disabled]="busy()"
+          >
+            {{ 'flashSales.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-flash-sale"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
