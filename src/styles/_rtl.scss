@@ -1,19 +1,29 @@
 // Layout is built on logical properties (inline-start/end, margin-inline, …),
 // so direction flips fall out of `dir` on <html> automatically. Only glyphs
 // that encode a physical direction need mirroring here.
+//
+// The swap is by codepoint rather than by class, because the class it should
+// become is not available to `content`. That makes the pairing easy to get
+// wrong — two of these four were mirrored onto the wrong glyph until Phase 10,
+// leaving the auth screens' "back" chevron still pointing left in Arabic — so
+// `rtl-glyph-mirrors.spec.ts` now checks each codepoint against
+// `remixicon.css` and fails if a pairing drifts.
+//
+//   ri-arrow-left-line    \ea60    ri-arrow-right-line    \ea6c
+//   ri-arrow-left-s-line  \ea64    ri-arrow-right-s-line  \ea6e
 
 [dir='rtl'] .ri-arrow-right-line::before {
-  content: '\ea60';
+  content: '\ea60'; // → ri-arrow-left-line
 }
 
 [dir='rtl'] .ri-arrow-left-line::before {
-  content: '\ea64';
+  content: '\ea6c'; // → ri-arrow-right-line
 }
 
 [dir='rtl'] .ri-arrow-right-s-line::before {
-  content: '\ea64';
+  content: '\ea64'; // → ri-arrow-left-s-line
 }
 
 [dir='rtl'] .ri-arrow-left-s-line::before {
-  content: '\ea60';
+  content: '\ea6e'; // → ri-arrow-right-s-line
 }

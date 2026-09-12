@@ -9,7 +9,7 @@
     "remove": "Remove"
   },
   "app": {
-    "title": "CartJoin Admin"
+    "title": "CartJoin Store"
   },
   "appearance": {
     "cardBorder": "Card borders",
@@ -42,8 +42,8 @@
         "password": "Enter your password"
       },
       "submit": "Sign in",
-      "subtitle": "Use your email, username or phone to access the platform admin.",
-      "title": "Admin sign in",
+      "subtitle": "Use the email, username or phone your store account was created with.",
+      "title": "Sign in to your store",
       "resetDone": "Password reset. Sign in with your new password.",
       "submitting": "Signing in…"
     },
@@ -315,12 +315,12 @@
   "nav": {
     "account": "Account",
     "appearance": "Appearance settings",
-    "brand": "CartJoin Admin",
+    "brand": "CartJoin Store",
     "dashboard": "Dashboard",
     "branches": "Branches",
     "tenantRoles": "Roles",
     "tenantAdmins": "Staff",
-    "footer": "CartJoin Admin",
+    "footer": "CartJoin Store",
     "language": "Language",
     "search": "Search",
     "searchPlaceholder": "Search here..",
