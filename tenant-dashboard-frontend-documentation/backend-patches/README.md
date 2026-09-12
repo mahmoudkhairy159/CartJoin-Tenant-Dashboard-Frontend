@@ -680,3 +680,87 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **`cms-pages.publish` also gates un-publishing.** The key covers `publish`, `archive` and the
   generic status route, so a role that may take live content down is the same role that may put it
   up. That is a reasonable default, but the ACL comment only mentions publishing.
+
+### Phase 9 — Operations (support, webhooks, logs, notifications, settings, reports, reference data)
+
+- **A support ticket's conversation is unreadable on this guard.**
+  `Tenant\SupportTicketController::showWith()` eager-loads `messages` and `attachments`, but
+  `Tenant\SupportTicket\SupportTicketResource` serialises neither — so the surface that collects
+  the reply can only ever show the original `description`, one `response` string and one
+  `image_url`. Either serialise the thread or stop loading it.
+- **`support-tickets.update` has no way to clear anything.** Every rule is `sometimes`, not
+  `nullable`, so a `response` can be overwritten but never retracted — and an all-empty payload is
+  a valid request that still stamps `reviewed_by`/`reviewed_at`. The dashboard refuses to send one.
+- **`status` and `priority` are filterable but not sortable on support tickets.**
+  `indexSortableColumns()` is not overridden, so the queue can only be ordered by id or timestamps,
+  and an unsupported `sortBy` is *silently ignored* rather than rejected — a URL claiming
+  `sortBy=priority` would lie.
+- **The webhook event catalogue is not exposed.** `WebhookEventCatalog::SUBSCRIBABLE` is a PHP
+  `const` array in `App/Support`, so the type generator cannot see it and no route returns it —
+  yet `events.*` is validated with `Rule::in(...)`. Every client must therefore hard-code the 16
+  strings and re-check them by hand after any backend change. A `GET /webhooks/events` (or moving
+  the list into an enum the generator reads) would remove the only hand-maintained list in this
+  dashboard.
+- **A refused webhook replay is a 404.** `WebhookService::retryForTenant` returns `null` both for a
+  delivery that does not exist and for one whose status or whose webhook forbids a replay, and the
+  controller maps both to "not found". A 409 for the second case would let a client explain itself.
+- **Webhook delivery statuses and attempt triggers are serialised as enum *names***
+  (`$this->status?->name`), unlike every other enum on this surface, which sends the int value. Two
+  vocabularies for the same concept is a trap for any shared client code.
+- **`GET /audit-logs/export` is not an export.** It answers `AuditLogResource::collection(...)`
+  capped at 10 000 rows inside the ordinary success envelope: no `Content-Disposition`, no job id,
+  nothing to poll. Every other export on this surface streams a file or queues a job, so the shared
+  export button cannot drive this one and the dashboard converts the JSON to CSV itself.
+- **An audit log's actors are never resolved.** `subject_type`/`causer_type` are raw
+  fully-qualified class names with bare ids and no eager-loaded relation, so a row can say what
+  *kind* of thing changed and by what *kind* of actor, never which one. Worse, `subjectType` is an
+  exact-match filter over a set nothing enumerates, so it cannot be offered as a control.
+- **`search-query-log`'s controller hand-builds its filter array**, keeping only `search`,
+  `zeroResultsOnly` and `dateRange`. Anything else in the query string is dropped before the
+  repository sees it — including `per_page`'s companions — and `zeroResultsOnly` is read with
+  `$request->boolean(...)`, so there is no way to ask for "queries that *did* return results".
+- **`GET /settings` is the only self-describing resource on this guard**, and it is excellent: each
+  entry carries `value`, `type`, `display_name` and `writable`, so a client renders the registry
+  without hard-coding keys. It is worth noting as the pattern other settings surfaces should copy
+  (storefront's `home_config`, for one).
+- **`PUT /settings` refuses a non-writable key by name** (good) but **answers only a message**, and
+  `timezone`/`tax_rate` are derived server-side — so every save needs a follow-up read.
+- **`GET /settings/export` answers JSON in the shape the platform admin's import accepts**, but the
+  tenant guard has no import, so a store can take a snapshot it cannot restore. Either expose a
+  tenant-side import that respects the `tenant_writable` whitelist, or say plainly that the
+  snapshot is for support hand-off only.
+- **A report that has never been generated is a 200, not a 404.** `ReportService::read` matches an
+  **exact** `(granularity, period_start, period_end)` snapshot and otherwise answers
+  `{available: false, reason: 'not_yet_available'}` — so "no activity" and "not generated yet" are
+  indistinguishable, and an arbitrary date range effectively cannot be reported on. A `reason` that
+  distinguished the two, or a snapshot lookup that covered a range, would make the screen useful
+  beyond whole days/weeks/months.
+- **Report period validation is `abort_unless`**, so an invalid `period` or date pair is a bare 422
+  with no `errors` body — nothing a client can attach to a field. The dashboard validates client-side
+  to compensate.
+- **The report export job has its own status vocabulary**: lowercase `queued|processing|ready|failed`
+  with a `download_url`, against the `QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED` + `job_id` shape
+  every other async export uses. Its `download_url` is also `Storage::disk('local')->url(...)`,
+  which is not guaranteed to be publicly served.
+- **The ten report types are a literal array in `ReportsServiceProvider`**, so — like the webhook
+  events — they cannot be generated and an unknown type answers `available: false` rather than 404,
+  making a typo indistinguishable from an ungenerated report.
+- **`Modules/Area`'s tenant index reads `country_id`/`state_id`, not `countryId`/`stateId`**, unlike
+  every other filter on this surface, which is camelCase. A camelCase key is silently dropped, so a
+  "filtered" child list comes back whole. This dashboard had exactly that bug until Phase 9.
+- **There is no `list-dropdown` for geography on the tenant guard**, though there is for currencies,
+  and the admin guard has one for both. Any tenant client must therefore project the paginated
+  index onto options.
+- **`tags` is active-only with no way to ask otherwise**: `TagController::index` merges
+  `['isActive' => 1]`, so a retired tag is unreachable — fine, but worth documenting, because the
+  same controller on the admin guard does expose the filter.
+- **The import-template `download_url` is unusable as a link.** The payload carries a `route()` URL
+  whose route sits behind `auth:tenant-api`, so an anchor answers 401; only a token-bearing fetch
+  works. Either sign the URL or drop the field.
+
+### Decision recorded: the platform admin's job centre is not ported
+
+`Modules/Core`'s tenant routes expose no job-status endpoint, and the only async work a tenant admin
+can start — the async exports, the imports, the report exports — each polls its own module's status
+route. There is nothing for a cross-feature "job centre" to read, so the admin dashboard's `jobs`
+feature has no tenant counterpart and is deliberately absent rather than stubbed.

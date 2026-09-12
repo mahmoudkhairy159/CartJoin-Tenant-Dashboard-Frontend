@@ -1,0 +1,83 @@
+// Reference data is read, not edited, so the recipes here are all display.
+.reference__table-wrap {
+  overflow-x: auto;
+}
+
+.reference__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--appBorderColor);
+    text-align: start;
+  }
+}
+
+// A code, a filename and a config path all read left-to-right in both languages.
+.reference__code {
+  font-family: var(--appFontMono, monospace);
+  word-break: break-all;
+}
+
+.reference__swatches,
+.reference__templates {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reference__swatches {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.reference__swatch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.reference__swatch-chip {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.reference__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 15px;
+  list-style: none;
+}
+
+.reference__chip {
+  padding: 4px 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 999px;
+}
+
+.reference__template {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--appBorderColor);
+}
+
+.reference__configs {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin: 0;
+}

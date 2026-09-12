@@ -1,0 +1,293 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'referenceData.title' | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    <p class="muted-color mb-15">{{ 'referenceData.description' | translate }}</p>
+
+    <app-detail-tabs [tabs]="tabs" testId="reference-data-tabs">
+      <ng-template appDetailTabContent="currencies">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('currencies') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('currencies') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('currencies')"
+            />
+          } @else if (currencies(); as page) {
+            @if (page.items.length > 0) {
+              <div class="reference__table-wrap">
+                <table class="reference__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.name' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.symbol' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.status' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of page.items; track row.id) {
+                      <tr>
+                        <td>
+                          <bdi dir="ltr" class="reference__code">{{ row.code }}</bdi>
+                        </td>
+                        <td>{{ row.name }}</td>
+                        <td>
+                          <bdi dir="ltr">{{ row.symbol ?? dash() }}</bdi>
+                        </td>
+                        <td>
+                          <app-status-chip
+                            [value]="row.is_active"
+                            [labelMap]="activeLabels()"
+                            [variant]="row.is_active === 1 ? 'success' : 'muted'"
+                          />
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <app-paginator [data]="page" (pageChange)="load('currencies', $event.page)" />
+            } @else {
+              <app-empty-state
+                icon="ri-money-dollar-circle-line"
+                [title]="'referenceData.currencies.empty.title' | translate"
+                [description]="'referenceData.currencies.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="colors">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('colors') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('colors') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('colors')"
+            />
+          } @else if (colors(); as page) {
+            @if (page.items.length > 0) {
+              <ul class="reference__swatches">
+                @for (color of page.items; track color.id) {
+                  <li class="reference__swatch">
+                    <!-- The stored hex, shown as itself: a colour is its code. -->
+                    <span
+                      class="reference__swatch-chip"
+                      [style.background-color]="color.code"
+                      aria-hidden="true"
+                    ></span>
+                    <span>
+                      <span class="d-block fw-semibold">{{ color.title ?? dash() }}</span>
+                      <bdi dir="ltr" class="muted-color reference__code">{{
+                        color.code ?? dash()
+                      }}</bdi>
+                    </span>
+                  </li>
+                }
+              </ul>
+
+              <app-paginator [data]="page" (pageChange)="load('colors', $event.page)" />
+            } @else {
+              <app-empty-state
+                icon="ri-palette-line"
+                [title]="'referenceData.colors.empty.title' | translate"
+                [description]="'referenceData.colors.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="tags">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('tags') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('tags') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('tags')"
+            />
+          } @else if (tags(); as page) {
+            <!-- The endpoint pins isActive=1, so every row here is active. -->
+            <p class="muted-color mb-15">{{ 'referenceData.tags.activeOnly' | translate }}</p>
+
+            @if (page.items.length > 0) {
+              <ul class="reference__chips">
+                @for (tag of page.items; track tag.id) {
+                  <li class="reference__chip">{{ tag.name ?? dash() }}</li>
+                }
+              </ul>
+
+              <app-paginator [data]="page" (pageChange)="load('tags', $event.page)" />
+            } @else {
+              <app-empty-state
+                icon="ri-price-tag-3-line"
+                [title]="'referenceData.tags.empty.title' | translate"
+                [description]="'referenceData.tags.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="templates">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('templates') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('templates') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('templates')"
+            />
+          } @else if (templates(); as rows) {
+            @if (rows.length > 0) {
+              <p class="muted-color mb-15">{{ 'referenceData.templates.hint' | translate }}</p>
+
+              <ul class="reference__templates">
+                @for (template of rows; track template.key) {
+                  <li class="reference__template">
+                    <span>
+                      <span class="d-block fw-semibold">{{ template.name }}</span>
+                      <bdi dir="ltr" class="muted-color reference__code">{{
+                        template.filename
+                      }}</bdi>
+                    </span>
+
+                    <!--
+                      Fetched with the bearer token, never linked: the download
+                      route is behind auth, so an anchor would 401.
+                    -->
+                    <app-action-button
+                      variant="secondary"
+                      icon="ri-download-2-line"
+                      [testId]="'download-template-' + template.key"
+                      [disabled]="downloadingKey() !== null"
+                      (clicked)="download(template)"
+                    >
+                      {{ 'referenceData.templates.download' | translate }}
+                    </app-action-button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                icon="ri-file-excel-2-line"
+                [title]="'referenceData.templates.empty.title' | translate"
+                [description]="'referenceData.templates.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="configs">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('configs') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('configs') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('configs')"
+            />
+          } @else if (configs(); as rows) {
+            <!-- General, contacts and mobile only: the route pins those three. -->
+            <p class="muted-color mb-15">{{ 'referenceData.configs.scope' | translate }}</p>
+
+            @if (rows.length > 0) {
+              <dl class="reference__configs">
+                @for (row of rows; track row.path) {
+                  <div>
+                    <dt class="fw-semibold">
+                      <bdi dir="ltr" class="reference__code">{{ row.path }}</bdi>
+                    </dt>
+                    <dd class="gray-color mb-0">{{ row.value || dash() }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <app-empty-state
+                icon="ri-settings-5-line"
+                [title]="'referenceData.configs.empty.title' | translate"
+                [description]="'referenceData.configs.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="geography">
+        <div class="app-detail-tabs__panel">
+          @if (statusOf('geography') === 'loading') {
+            <app-loading-block [label]="'referenceData.loading' | translate" />
+          } @else if (statusOf('geography') === 'error') {
+            <app-error-state
+              [title]="'referenceData.error.title' | translate"
+              [message]="'referenceData.error.description' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="load('geography')"
+            />
+          } @else if (countries(); as page) {
+            <!-- Active-only: GeoReadController pins isActive=1 on every read. -->
+            <p class="muted-color mb-15">{{ 'referenceData.geography.hint' | translate }}</p>
+
+            @if (page.items.length > 0) {
+              <div class="reference__table-wrap">
+                <table class="reference__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.name' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.phoneCode' | translate }}</th>
+                      <th scope="col">{{ 'referenceData.columns.timezone' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (country of page.items; track country.id) {
+                      <tr>
+                        <td>
+                          <bdi dir="ltr" class="reference__code">{{ country.code }}</bdi>
+                        </td>
+                        <td>{{ country.name }}</td>
+                        <td>
+                          <bdi dir="ltr">{{ country.phone_code ?? dash() }}</bdi>
+                        </td>
+                        <td>
+                          <bdi dir="ltr">{{ country.timezone ?? dash() }}</bdi>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <app-paginator [data]="page" (pageChange)="load('geography', $event.page)" />
+            } @else {
+              <app-empty-state
+                icon="ri-earth-line"
+                [title]="'referenceData.geography.empty.title' | translate"
+                [description]="'referenceData.geography.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  </mat-card-content>
+</mat-card>

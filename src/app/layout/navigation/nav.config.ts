@@ -49,6 +49,7 @@ import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { REFERENCE_DATA_ROUTE_PERMISSIONS } from '@features/reference-data/reference-data.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-settings.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
@@ -667,6 +668,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.notificationPreferences',
         icon: 'ri-settings-4-line',
         route: '/notifications/preferences',
+      },
+      {
+        // Any of the four Core keys is enough to have something to read.
+        label: 'nav.referenceData',
+        icon: 'ri-book-2-line',
+        route: '/reference-data',
+        permission: REFERENCE_DATA_ROUTE_PERMISSIONS,
       },
       {
         label: 'nav.searchQueryLog',

@@ -439,7 +439,8 @@
     "reviewSettings": "Review settings",
     "notificationsInbox": "My notifications",
     "notificationPreferences": "Notification preferences",
-    "storeSettings": "Store settings"
+    "storeSettings": "Store settings",
+    "referenceData": "Reference data"
   },
   "notifications": {
     "title": "Notifications",
@@ -7733,6 +7734,74 @@
         "processing": "Preparing your export…",
         "ready": "Export ready.",
         "failed": "The export failed."
+      }
+    }
+  },
+  "referenceData": {
+    "title": "Reference data",
+    "emptyValue": "—",
+    "loading": "Loading…",
+    "description": "Lists the platform maintains for every store to use. You can read them here but not change them.",
+    "error": {
+      "title": "Could not load this list",
+      "description": "The list could not be read just now."
+    },
+    "tabs": {
+      "currencies": "Currencies",
+      "colors": "Colours",
+      "tags": "Tags",
+      "templates": "Import templates",
+      "configs": "Platform settings",
+      "geography": "Countries"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "symbol": "Symbol",
+      "status": "Status",
+      "phoneCode": "Dialling code",
+      "timezone": "Time zone"
+    },
+    "currencies": {
+      "empty": {
+        "title": "No currencies",
+        "description": "The platform has published no currencies yet."
+      }
+    },
+    "colors": {
+      "empty": {
+        "title": "No colours",
+        "description": "The platform has published no colours yet."
+      }
+    },
+    "tags": {
+      "activeOnly": "Only active tags are listed — this API does not return retired ones.",
+      "empty": {
+        "title": "No tags",
+        "description": "The platform has published no tags yet."
+      }
+    },
+    "templates": {
+      "hint": "Use these spreadsheets as the starting point for an import; the column order is what the importer expects.",
+      "download": "Download",
+      "missing": "That template file is not available on the server.",
+      "empty": {
+        "title": "No templates",
+        "description": "No import template is published for your store."
+      }
+    },
+    "configs": {
+      "scope": "Covers the general, contact and mobile settings the platform shares with stores.",
+      "empty": {
+        "title": "Nothing published",
+        "description": "The platform has published no settings for stores to read."
+      }
+    },
+    "geography": {
+      "hint": "Countries available for addresses and shipping. Only active ones appear.",
+      "empty": {
+        "title": "No countries",
+        "description": "No active country is published."
       }
     }
   }

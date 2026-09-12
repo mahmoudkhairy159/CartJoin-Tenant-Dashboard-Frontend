@@ -45,8 +45,8 @@ export function provideGeoLookupStub(): Provider {
       countries: () => emptyFeed(),
       states: () => emptyFeed(),
       cities: () => emptyFeed(),
-      childCounts: () => of(null),
-      invalidate: () => undefined,
+      // Geography is read-only on this guard, so the only invalidation left is
+      // the language switch — there is no per-level or cascade-delete variant.
       invalidateAll: () => undefined,
     } satisfies Partial<GeoLookupService>,
   };
