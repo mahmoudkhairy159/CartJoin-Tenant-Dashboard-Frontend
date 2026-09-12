@@ -1049,10 +1049,10 @@
       "selfDeleted": "Self-deleted"
     },
     "lifecycle": {
-      "activateTitle": "Activate administrator?",
+      "activateTitle": "Activate this staff member?",
       "activatePrompt": "Activate {{name}}? They will be able to sign in again.",
       "activateSuccess": "Staff member activated.",
-      "deactivateTitle": "Deactivate administrator?",
+      "deactivateTitle": "Deactivate this staff member?",
       "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in.",
       "deactivateSuccess": "Staff member deactivated.",
       "selfClosedNotice": "This person closed their own account. Only the platform can reinstate it."

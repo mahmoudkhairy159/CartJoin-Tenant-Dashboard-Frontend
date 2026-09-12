@@ -1049,10 +1049,10 @@
       "selfDeleted": "محذوف ذاتياً"
     },
     "lifecycle": {
-      "activateTitle": "تنشيط المسؤول؟",
+      "activateTitle": "تنشيط هذا العضو؟",
       "activatePrompt": "تنشيط {{name}}؟ سيتمكن من تسجيل الدخول مرة أخرى.",
       "activateSuccess": "تم تنشيط العضو.",
-      "deactivateTitle": "إلغاء تنشيط المسؤول؟",
+      "deactivateTitle": "إلغاء تنشيط هذا العضو؟",
       "deactivatePrompt": "إلغاء تنشيط {{name}}؟ لن يتمكن من تسجيل الدخول.",
       "deactivateSuccess": "تم إلغاء تنشيط العضو.",
       "selfClosedNotice": "أغلق هذا الشخص حسابه بنفسه. المنصة وحدها تستطيع إعادته."

@@ -69,7 +69,9 @@
       },
       "status": { "owner": "Store owner" },
       "lifecycle": {
+        "activateTitle": "Activate this staff member?",
         "activateSuccess": "Staff member activated.",
+        "deactivateTitle": "Deactivate this staff member?",
         "deactivateSuccess": "Staff member deactivated."
       },
       "tab": {
@@ -149,7 +151,9 @@
       },
       "status": { "owner": "مالك المتجر" },
       "lifecycle": {
+        "activateTitle": "تنشيط هذا العضو؟",
         "activateSuccess": "تم تنشيط العضو.",
+        "deactivateTitle": "إلغاء تنشيط هذا العضو؟",
         "deactivateSuccess": "تم إلغاء تنشيط العضو."
       },
       "tab": {
