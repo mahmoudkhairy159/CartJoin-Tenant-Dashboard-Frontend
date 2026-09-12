@@ -828,7 +828,6 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     /* Dark theme needs no overrides: surfaces, borders and text roles are
        tokens that flip under body.dark-theme (styles/_tokens.scss). */
-
   `,
 })
 export class FilterBarComponent {

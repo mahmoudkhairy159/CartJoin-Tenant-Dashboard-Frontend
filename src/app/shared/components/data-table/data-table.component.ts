@@ -285,7 +285,9 @@ export class DataTableComponent<T extends object> {
   private readonly actionSlots = contentChildren(DataTableActionsDirective);
 
   readonly items = computed(() => this.rows() ?? this.data()?.items ?? []);
-  readonly hasPager = computed(() => this.showPaginator() && this.rows() === null && this.data() !== null);
+  readonly hasPager = computed(
+    () => this.showPaginator() && this.rows() === null && this.data() !== null,
+  );
   readonly columnKeys = computed(() => this.columns().map((column) => column.key));
   readonly cellTemplatesByKey = computed(
     () =>

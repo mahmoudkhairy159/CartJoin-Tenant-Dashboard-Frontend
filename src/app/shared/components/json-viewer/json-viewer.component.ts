@@ -51,7 +51,9 @@ export interface JsonViewerRow {
               @for (row of rows(); track row.key) {
                 <div>
                   <dt class="fw-semibold">{{ row.label }}</dt>
-                  <dd class="gray-color"><bdi dir="auto">{{ row.value }}</bdi></dd>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{ row.value }}</bdi>
+                  </dd>
                 </div>
               }
             </dl>
@@ -69,7 +71,7 @@ export interface JsonViewerRow {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: var(--headingColor);
+      color: var(--appHeadingColor);
       font-weight: 500;
       cursor: pointer;
     }
@@ -108,7 +110,7 @@ export interface JsonViewerRow {
       padding: 12px;
       border-radius: 8px;
       background-color: var(--whiteColor, #fff);
-      border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+      border: 1px solid var(--appBorderColor);
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-word;

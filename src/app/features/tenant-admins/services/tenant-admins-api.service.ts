@@ -115,9 +115,7 @@ export class TenantAdminsApiService extends CrudApiService<
   }
 }
 
-function toTenantAdminQueryRecord(
-  query: TenantAdminListQuery,
-): Record<string, QueryParamValue> {
+function toTenantAdminQueryRecord(query: TenantAdminListQuery): Record<string, QueryParamValue> {
   const sort = allowedSort(query.sort);
   return {
     page: query.page,
@@ -142,7 +140,9 @@ function withoutBlankPassword<TPayload extends object>(payload: TPayload): TPayl
     password_confirmation?: string | null;
   };
   const changesPassword = !!password?.trim() || !!password_confirmation?.trim();
-  return (changesPassword
-    ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
-    : rest) as TPayload;
+  return (
+    changesPassword
+      ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
+      : rest
+  ) as TPayload;
 }

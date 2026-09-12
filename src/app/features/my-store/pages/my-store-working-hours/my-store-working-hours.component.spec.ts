@@ -48,21 +48,23 @@ describe('MyStoreWorkingHoursComponent', () => {
     signInAsOwner();
     render();
 
-    http.expectOne((r) => r.url === apiUrl('/me')).flush(
-      envelope({
-        ...tenant(),
-        working_days: [
-          {
-            id: 3,
-            day: WeekDay.Monday,
-            day_name: 'Monday',
-            is_open: 1,
-            slots: [{ id: 1, from: '09:00', to: '17:00' }],
-          },
-        ],
-        day_off: [{ id: 1, day: WeekDay.Saturday, day_name: 'Saturday', is_open: 0, slots: [] }],
-      }),
-    );
+    http
+      .expectOne((r) => r.url === apiUrl('/me'))
+      .flush(
+        envelope({
+          ...tenant(),
+          working_days: [
+            {
+              id: 3,
+              day: WeekDay.Monday,
+              day_name: 'Monday',
+              is_open: 1,
+              slots: [{ id: 1, from: '09:00', to: '17:00' }],
+            },
+          ],
+          day_off: [{ id: 1, day: WeekDay.Saturday, day_name: 'Saturday', is_open: 0, slots: [] }],
+        }),
+      );
     fixture.detectChanges();
 
     const week = fixture.componentInstance.week();

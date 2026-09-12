@@ -100,12 +100,12 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       font-weight: 500;
       cursor: pointer;
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .language-switcher button:hover:not(.is-active) {

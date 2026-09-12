@@ -45,16 +45,14 @@ export class TenantPermissionsApiService {
       this.catalogueRequest$ = undefined;
     }
 
-    this.catalogueRequest$ ??= this.api
-      .get<TenantPermissionCatalogue>('permissions')
-      .pipe(
-        map((catalogue) => toPermissionGroupViews(catalogue ?? {})),
-        catchError((error: unknown) => {
-          this.catalogueRequest$ = undefined;
-          return throwError(() => error);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
+    this.catalogueRequest$ ??= this.api.get<TenantPermissionCatalogue>('permissions').pipe(
+      map((catalogue) => toPermissionGroupViews(catalogue ?? {})),
+      catchError((error: unknown) => {
+        this.catalogueRequest$ = undefined;
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
 
     return this.catalogueRequest$;
   }

@@ -62,7 +62,10 @@ export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
         page
           ? {
               ...page,
-              items: page.items.map((brand) => ({ id: brand.id, name: brand.name ?? `#${brand.id}` })),
+              items: page.items.map((brand) => ({
+                id: brand.id,
+                name: brand.name ?? `#${brand.id}`,
+              })),
             }
           : undefined,
       ),

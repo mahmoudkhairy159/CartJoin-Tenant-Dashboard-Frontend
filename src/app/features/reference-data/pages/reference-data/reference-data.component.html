@@ -21,7 +21,10 @@
           } @else if (currencies(); as page) {
             @if (page.items.length > 0) {
               <div class="reference__table-wrap">
-                <table class="reference__table">
+                <table
+                  class="reference__table"
+                  [attr.aria-label]="'referenceData.tabs.currencies' | translate"
+                >
                   <thead>
                     <tr>
                       <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>
@@ -249,7 +252,10 @@
 
             @if (page.items.length > 0) {
               <div class="reference__table-wrap">
-                <table class="reference__table">
+                <table
+                  class="reference__table"
+                  [attr.aria-label]="'referenceData.tabs.geography' | translate"
+                >
                   <thead>
                     <tr>
                       <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>

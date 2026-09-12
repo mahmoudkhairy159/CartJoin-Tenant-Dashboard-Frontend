@@ -154,14 +154,7 @@ export interface PresignedUploadBatchResponse {
  * brand-new signature. A stale URL is never refreshed or replayed.
  */
 export type PresignedUploadPhase =
-  | 'idle'
-  | 'validating'
-  | 'minting'
-  | 'uploading'
-  | 'done'
-  | 'error'
-  | 'cancelled'
-  | 'expired';
+  'idle' | 'validating' | 'minting' | 'uploading' | 'done' | 'error' | 'cancelled' | 'expired';
 
 export interface PresignedUploadFileState {
   /** Stable client-side handle; also the `files[]` index used for 422 mapping. */

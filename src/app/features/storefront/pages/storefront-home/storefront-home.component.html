@@ -62,7 +62,7 @@
                 [attr.data-testid]="'home-move-up-' + $index"
                 (click)="move($index, -1)"
               >
-                <i class="ri-arrow-up-line"></i>
+                <i class="ri-arrow-up-line" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
@@ -73,7 +73,7 @@
                 [attr.data-testid]="'home-move-down-' + $index"
                 (click)="move($index, 1)"
               >
-                <i class="ri-arrow-down-line"></i>
+                <i class="ri-arrow-down-line" aria-hidden="true"></i>
               </button>
               <button
                 type="button"

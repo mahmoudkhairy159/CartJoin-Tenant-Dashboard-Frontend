@@ -109,32 +109,38 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentMobileImageUrl = signal<string | null>(null);
   readonly validateImage = validateBannerImage;
 
-  readonly form = this.fb.group({
-    tenant_id: this.fb.control<number | null>(null, Validators.required),
-    en: this.fb.group({
-      title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-      subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-      description: this.fb.control(''),
-    }),
-    ar: this.fb.group({
-      title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-      subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-      description: this.fb.control(''),
-    }),
-    link_url: this.fb.control('', [
-      Validators.maxLength(URL_MAX_LENGTH),
-      Validators.pattern(/^https?:\/\/.+/),
-    ]),
-    link_target: this.fb.control<'_self' | '_blank'>('_blank'),
-    placement: this.fb.control<BannerPlacement>(BannerPlacement.HOMEPAGE_HERO, Validators.required),
-    sort_order: this.fb.control<number | null>(null, [
-      Validators.min(1),
-      Validators.pattern(/^\d+$/),
-    ]),
-    is_active: this.fb.control(true),
-    starts_at: this.fb.control(''),
-    ends_at: this.fb.control(''),
-  }, { validators: dateRangeValidator('starts_at', 'ends_at', { allowEqual: true }) });
+  readonly form = this.fb.group(
+    {
+      tenant_id: this.fb.control<number | null>(null, Validators.required),
+      en: this.fb.group({
+        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
+        description: this.fb.control(''),
+      }),
+      ar: this.fb.group({
+        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
+        description: this.fb.control(''),
+      }),
+      link_url: this.fb.control('', [
+        Validators.maxLength(URL_MAX_LENGTH),
+        Validators.pattern(/^https?:\/\/.+/),
+      ]),
+      link_target: this.fb.control<'_self' | '_blank'>('_blank'),
+      placement: this.fb.control<BannerPlacement>(
+        BannerPlacement.HOMEPAGE_HERO,
+        Validators.required,
+      ),
+      sort_order: this.fb.control<number | null>(null, [
+        Validators.min(1),
+        Validators.pattern(/^\d+$/),
+      ]),
+      is_active: this.fb.control(true),
+      starts_at: this.fb.control(''),
+      ends_at: this.fb.control(''),
+    },
+    { validators: dateRangeValidator('starts_at', 'ends_at', { allowEqual: true }) },
+  );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('banners.form.locales.en'), dir: 'ltr' },
@@ -282,9 +288,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     return control
       ? fieldError(control, {
           pattern:
-            path === 'link_url'
-              ? 'banners.form.errors.linkUrl'
-              : 'banners.form.errors.wholeNumber',
+            path === 'link_url' ? 'banners.form.errors.linkUrl' : 'banners.form.errors.wholeNumber',
         })
       : null;
   }
@@ -297,9 +301,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
 
     const scheduleTouched =
       this.form.controls.starts_at.touched || this.form.controls.ends_at.touched;
-    return this.form.hasError('dateRange') && scheduleTouched
-      ? 'banners.form.errors.period'
-      : null;
+    return this.form.hasError('dateRange') && scheduleTouched ? 'banners.form.errors.period' : null;
   }
 
   backToList(): void {

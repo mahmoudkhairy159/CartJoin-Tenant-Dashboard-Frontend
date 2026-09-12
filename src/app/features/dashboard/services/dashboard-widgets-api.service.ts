@@ -85,9 +85,7 @@ export class DashboardWidgetsApiService {
 
     return this.api.get<DashboardWidget>(`dashboard/widgets/${key}`, {
       params: toQueryParams({ period }),
-      ...(options.background
-        ? { context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) }
-        : {}),
+      ...(options.background ? { context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) } : {}),
     });
   }
 }

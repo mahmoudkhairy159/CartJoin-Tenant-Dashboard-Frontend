@@ -32,9 +32,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
-import {
-  EntitySelectSource,
-} from '@shared/components/entity-select/entity-select.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { LocationPickerFieldComponent } from '@shared/components/location-picker/location-picker-field.component';
@@ -336,10 +334,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
 
   private addressLocaleGroup() {
     return this.fb.group({
-      address: [
-        '',
-        [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)],
-      ],
+      address: ['', [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)]],
     });
   }
 

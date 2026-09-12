@@ -9,13 +9,7 @@ export const TERMINAL_EXPORT_STATUSES = ['COMPLETED', 'FAILED', 'EXPIRED'] as co
  * error that the backend does not classify with a machine-readable code.
  */
 export type ExportJobPhase =
-  | 'idle'
-  | 'starting'
-  | 'polling'
-  | 'ready'
-  | 'failed'
-  | 'expired'
-  | 'timeout';
+  'idle' | 'starting' | 'polling' | 'ready' | 'failed' | 'expired' | 'timeout';
 
 export type ImportPreviewStats = Record<string, unknown>;
 

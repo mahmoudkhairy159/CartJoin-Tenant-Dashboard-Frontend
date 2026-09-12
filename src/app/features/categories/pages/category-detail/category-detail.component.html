@@ -81,7 +81,7 @@
                       <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
                     } @else {
                       <span class="category-detail__media-placeholder" aria-hidden="true">
-                        <i class="ri-image-line"></i>
+                        <i class="ri-image-line" aria-hidden="true"></i>
                       </span>
                     }
                     <figcaption>{{ 'categories.detail.image' | translate }}</figcaption>
@@ -95,7 +95,7 @@
                       <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
                     } @else {
                       <span class="category-detail__media-placeholder" aria-hidden="true">
-                        <i class="ri-shapes-line"></i>
+                        <i class="ri-shapes-line" aria-hidden="true"></i>
                       </span>
                     }
                     <figcaption>{{ 'categories.detail.icon' | translate }}</figcaption>

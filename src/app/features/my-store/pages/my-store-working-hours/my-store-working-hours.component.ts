@@ -87,7 +87,9 @@ import { MyStoreApiService } from '../../services/my-store-api.service';
             {{ 'myStore.workingHours.replaceNotice' | translate }}
           </div>
 
-          <p class="muted-color mb-20"><bdi dir="auto">{{ current.name }}</bdi></p>
+          <p class="muted-color mb-20">
+            <bdi dir="auto">{{ current.name }}</bdi>
+          </p>
 
           @if (week().length === 0) {
             <div class="mb-20" data-testid="working-hours-never-configured">

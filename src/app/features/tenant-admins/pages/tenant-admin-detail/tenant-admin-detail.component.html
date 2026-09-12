@@ -49,11 +49,10 @@
           icon="ri-pencil-line"
           [testId]="'edit-tenant-admin-' + currentAdmin.id"
           [routerLink]="['/tenant-admins', currentAdmin.id, 'edit']"
-         
         >
           {{ 'tenantAdmins.actions.edit' | translate }}
         </app-action-button>
-<!--
+        <!--
           A self-closed account shows no reinstate action: `restore-account`
           exists on the platform-admin guard only, so offering it here would be
           a button with no endpoint behind it.
@@ -103,7 +102,7 @@
           <div class="row">
             <div class="col-xxl-6 col-md-12">
               <app-info-card [title]="'tenantAdmins.detail.personalInfo' | translate">
-<!-- No owning-store row: every record here belongs to the acting store. -->
+                <!-- No owning-store row: every record here belongs to the acting store. -->
                 <ng-container infoCardRow>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.email' | translate }}</dt>

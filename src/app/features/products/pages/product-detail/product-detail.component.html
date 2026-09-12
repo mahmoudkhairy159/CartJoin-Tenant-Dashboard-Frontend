@@ -38,7 +38,7 @@
         >
           {{ 'products.actions.edit' | translate }}
         </app-action-button>
-<!--
+        <!--
           Publishing is gated on `catalog.products.update`, not on
           `catalog.products.publish`: the catalogue lists that key but the routes
           do not apply it, so gating on it would hide the action from everyone
@@ -79,7 +79,11 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()" testId="product-detail-tabs">
+    <app-detail-tabs
+      [tabs]="overviewTabs"
+      [relatedTabs]="relatedTabs()"
+      testId="product-detail-tabs"
+    >
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="product-detail__content">
@@ -93,7 +97,7 @@
                     <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
                   } @else {
                     <span class="entity-detail__media-placeholder" aria-hidden="true">
-                      <i class="ri-image-line"></i>
+                      <i class="ri-image-line" aria-hidden="true"></i>
                     </span>
                   }
                   <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
@@ -130,7 +134,9 @@
                     <dd>
                       <!-- Vendors are read-only here and have no detail page yet. -->
                       <bdi dir="ltr">{{
-                        current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate)
+                        current.vendor
+                          ? '#' + current.vendor.id
+                          : ('products.emptyValue' | translate)
                       }}</bdi>
                     </dd>
                   </div>
@@ -233,19 +239,13 @@
       </ng-template>
       <ng-template appDetailTabContent="variants">
         <div class="app-detail-tabs__panel">
-          <app-product-variants-tab
-            [productId]="current.id"
-            [statusLabels]="activeLabels()"
-          />
+          <app-product-variants-tab [productId]="current.id" [statusLabels]="activeLabels()" />
         </div>
       </ng-template>
 
       <ng-template appDetailTabContent="images">
         <div class="app-detail-tabs__panel">
-          <app-product-images-tab
-            [productId]="current.id"
-            [initialImages]="current.images ?? []"
-          />
+          <app-product-images-tab [productId]="current.id" [initialImages]="current.images ?? []" />
         </div>
       </ng-template>
 

@@ -104,7 +104,7 @@
                 [attr.data-testid]="'faq-move-up-' + row.id"
                 (click)="move(row, -1)"
               >
-                <i class="ri-arrow-up-line"></i>
+                <i class="ri-arrow-up-line" aria-hidden="true"></i>
               </button>
               <button
                 type="button"
@@ -115,7 +115,7 @@
                 [attr.data-testid]="'faq-move-down-' + row.id"
                 (click)="move(row, 1)"
               >
-                <i class="ri-arrow-down-line"></i>
+                <i class="ri-arrow-down-line" aria-hidden="true"></i>
               </button>
             } @else {
               <a

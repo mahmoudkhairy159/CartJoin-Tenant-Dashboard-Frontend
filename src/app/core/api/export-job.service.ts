@@ -86,10 +86,7 @@ export class ExportJobService {
         }),
         catchError((error: unknown) => of(this.toErrorState(error))),
       ),
-    ).pipe(
-      this.registerInto(options),
-      takeUntilDestroyed(options.destroyRef ?? this.destroyRef),
-    );
+    ).pipe(this.registerInto(options), takeUntilDestroyed(options.destroyRef ?? this.destroyRef));
   }
 
   pollStatus(

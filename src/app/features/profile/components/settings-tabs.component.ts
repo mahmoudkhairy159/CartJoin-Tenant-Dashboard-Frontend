@@ -69,12 +69,12 @@ import { TranslatePipe } from '@ngx-translate/core';
       }
       text-decoration: none;
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
 
       &:hover,
       &.active {

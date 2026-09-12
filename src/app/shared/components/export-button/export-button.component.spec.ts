@@ -2,10 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Subject, of, throwError } from 'rxjs';
 
-import {
-  ExportJobDispatch,
-  ExportJobStatusResponse,
-} from '@domain/models/export-job.model';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ExportButtonApi, ExportButtonComponent } from './export-button.component';
 
@@ -127,9 +124,7 @@ describe('ExportButtonComponent', () => {
   });
 
   it('shows a cooldown with retry instead of a generic error on a 429', () => {
-    api.start = vi.fn(() =>
-      throwError(() => ({ statusCode: 429, message: 'Too Many Attempts.' })),
-    );
+    api.start = vi.fn(() => throwError(() => ({ statusCode: 429, message: 'Too Many Attempts.' })));
     component.start();
     fixture.detectChanges();
 

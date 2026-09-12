@@ -34,7 +34,11 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { FilterSpec, positiveIntegerQueryValue, zeroOrOneQueryValue } from '@shared/utils/list-query';
+import {
+  FilterSpec,
+  positiveIntegerQueryValue,
+  zeroOrOneQueryValue,
+} from '@shared/utils/list-query';
 import { ATTRIBUTE_PERMISSIONS } from '../../../products/products.permissions';
 import { AttributeListQuery, AttributesApiService } from '../../services/attributes-api.service';
 
@@ -119,9 +123,9 @@ export class AttributeListComponent implements OnInit {
     const query = this.query();
     return Boolean(
       query.search ||
-        query.attributeGroupId !== undefined ||
-        query.isFilterable !== undefined ||
-        query.isRequired !== undefined,
+      query.attributeGroupId !== undefined ||
+      query.isFilterable !== undefined ||
+      query.isRequired !== undefined,
     );
   });
 

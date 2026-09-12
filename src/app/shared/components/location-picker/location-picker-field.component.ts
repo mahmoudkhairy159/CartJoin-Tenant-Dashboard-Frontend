@@ -121,12 +121,12 @@ let nextLocationPickerId = 0;
       text-align: start;
       cursor: pointer;
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .location-picker__trigger:hover:not(:disabled),
@@ -325,10 +325,16 @@ export class LocationPickerFieldComponent implements ControlValueAccessor, OnIni
     };
 
     this.dialog
-      .open<LocationPickerDialogComponent, LocationPickerDialogData, LocationPickerResult | undefined>(
+      .open<
         LocationPickerDialogComponent,
-        { data, width: '760px', maxWidth: '95vw', autoFocus: 'dialog' },
-      )
+        LocationPickerDialogData,
+        LocationPickerResult | undefined
+      >(LocationPickerDialogComponent, {
+        data,
+        width: '760px',
+        maxWidth: '95vw',
+        autoFocus: 'dialog',
+      })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {

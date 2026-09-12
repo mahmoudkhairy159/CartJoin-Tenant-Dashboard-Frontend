@@ -96,10 +96,14 @@
           <ng-template appDataTableCell="flags" let-row>
             <span class="attribute-list__flags">
               @if (row.is_filterable) {
-                <span class="badge text-bg-light">{{ 'attributes.flags.filterable' | translate }}</span>
+                <span class="badge text-bg-light">{{
+                  'attributes.flags.filterable' | translate
+                }}</span>
               }
               @if (row.is_required) {
-                <span class="badge text-bg-light">{{ 'attributes.flags.required' | translate }}</span>
+                <span class="badge text-bg-light">{{
+                  'attributes.flags.required' | translate
+                }}</span>
               }
             </span>
           </ng-template>

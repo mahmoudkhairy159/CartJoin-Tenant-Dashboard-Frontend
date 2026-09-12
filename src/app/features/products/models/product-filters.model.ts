@@ -38,7 +38,11 @@ export const PRODUCT_FILTER_SPEC: FilterSpec<ProductFilters> = {
   brandId: positiveIntegerQueryValue,
   categoryId: positiveIntegerQueryValue,
   status: enumQueryValue<ProductStatus>([
-    1, 2, 3, 4, 5, // ProductStatusValues, spelled via literals for the spec type
+    1,
+    2,
+    3,
+    4,
+    5, // ProductStatusValues, spelled via literals for the spec type
   ] as ProductStatus[]),
   type: enumQueryValue<ProductType>([1, 2] as ProductType[]),
   isFeatured: zeroOrOneQueryValue,

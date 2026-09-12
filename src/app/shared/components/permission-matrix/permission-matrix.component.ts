@@ -58,7 +58,11 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 
           <div class="permission-matrix__permissions">
             @for (key of unknownSelectedKeys(); track key) {
-              <mat-checkbox [checked]="true" [disabled]="readOnly()" (change)="togglePermission(key, $event.checked)">
+              <mat-checkbox
+                [checked]="true"
+                [disabled]="readOnly()"
+                (change)="togglePermission(key, $event.checked)"
+              >
                 {{ key }}
               </mat-checkbox>
             }

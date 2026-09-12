@@ -142,7 +142,6 @@ describe('SettingsFormComponent', () => {
     expect(component.richTextControl(entry('summary_en', 'string', ''))).toBe(false);
     expect(fixture.nativeElement.querySelectorAll('quill-editor').length).toBe(2);
   });
-
 });
 
 function entry(

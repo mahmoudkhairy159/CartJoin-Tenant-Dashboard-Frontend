@@ -43,7 +43,11 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       [attr.tabindex]="focusOnShow() ? -1 : null"
       #banner
     >
-      <i class="app-alert__icon" [class]="'app-alert__icon ' + resolvedIcon()" aria-hidden="true"></i>
+      <i
+        class="app-alert__icon"
+        [class]="'app-alert__icon ' + resolvedIcon()"
+        aria-hidden="true"
+      ></i>
       <div class="app-alert__body">
         @if (title(); as heading) {
           <strong class="app-alert__title">{{ heading }}</strong>

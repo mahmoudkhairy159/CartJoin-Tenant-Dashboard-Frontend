@@ -27,12 +27,7 @@ export const USER_USERNAME_MIN_LENGTH = 6;
  * Laravel measures a file `max` in kilobytes, so the ceiling is 10240 KB.
  */
 export const USER_AVATAR_MAX_BYTES = 10240 * 1024;
-export const USER_AVATAR_TYPES = [
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-  'image/gif',
-] as const;
+export const USER_AVATAR_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'] as const;
 /** File-dialog extension hints matching {@link USER_AVATAR_TYPES}. */
 export const USER_AVATAR_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif'] as const;
 

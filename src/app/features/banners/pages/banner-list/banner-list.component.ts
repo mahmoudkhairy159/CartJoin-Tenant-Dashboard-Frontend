@@ -127,12 +127,8 @@ export class BannerListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => bannerSortDefinition(this.i18n));
-  readonly columns = translatedComputed(() =>
-    bannerColumns(this.i18n, this.locale),
-  );
-  readonly filterDefinitions = translatedComputed(() =>
-    bannerFilters(this.i18n),
-  );
+  readonly columns = translatedComputed(() => bannerColumns(this.i18n, this.locale));
+  readonly filterDefinitions = translatedComputed(() => bannerFilters(this.i18n));
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.tenantAdmin()?.role, BANNER_PERMISSIONS.create)
       ? this.i18n.instant('banners.actions.create')

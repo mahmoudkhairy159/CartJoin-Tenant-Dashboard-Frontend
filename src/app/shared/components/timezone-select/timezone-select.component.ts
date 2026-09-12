@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -45,7 +38,10 @@ let nextTimezoneSelectId = 0;
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
         />
-        <mat-autocomplete #autocomplete="matAutocomplete" (optionSelected)="selectZone($event.option.value)">
+        <mat-autocomplete
+          #autocomplete="matAutocomplete"
+          (optionSelected)="selectZone($event.option.value)"
+        >
           @for (zone of filteredZones(); track zone) {
             <mat-option [value]="zone">
               <span dir="ltr">{{ zone }}</span>

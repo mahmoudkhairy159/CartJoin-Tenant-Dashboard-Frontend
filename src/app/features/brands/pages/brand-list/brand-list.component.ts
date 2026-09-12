@@ -126,12 +126,8 @@ export class BrandListComponent implements OnInit {
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => brandStatusLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => brandSortDefinition(this.i18n));
-  readonly columns = translatedComputed(() =>
-    brandListColumns(this.i18n, this.locale),
-  );
-  readonly filterDefinitions = translatedComputed(() =>
-    brandListFilters(this.i18n),
-  );
+  readonly columns = translatedComputed(() => brandListColumns(this.i18n, this.locale));
+  readonly filterDefinitions = translatedComputed(() => brandListFilters(this.i18n));
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.tenantAdmin()?.role, BRAND_PERMISSIONS.create)
       ? this.i18n.instant('brands.actions.create')

@@ -23,13 +23,15 @@
     } @else {
       <form class="branch-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="branch-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="branch-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
 
         <div class="row">
-<!--
+          <!--
             No owning-store field: a branch always belongs to the acting store,
             which the controller derives from the token.
           -->

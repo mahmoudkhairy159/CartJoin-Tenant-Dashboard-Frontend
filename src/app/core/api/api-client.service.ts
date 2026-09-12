@@ -28,10 +28,7 @@ export class ApiClient {
     return this.request<T>('GET', path, options);
   }
 
-  getBlob(
-    path: string,
-    options: Omit<ApiClientRequestOptions, 'body'> = {},
-  ): Observable<Blob> {
+  getBlob(path: string, options: Omit<ApiClientRequestOptions, 'body'> = {}): Observable<Blob> {
     return this.http.get(this.toUrl(path), {
       context: options.context,
       headers: options.headers,

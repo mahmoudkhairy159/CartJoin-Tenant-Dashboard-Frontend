@@ -39,7 +39,10 @@ export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListIt
     });
   }
 
-  createRecord(payload: TaxPayload, options: TaxWriteOptions = {}): Observable<TaxDetail | undefined> {
+  createRecord(
+    payload: TaxPayload,
+    options: TaxWriteOptions = {},
+  ): Observable<TaxDetail | undefined> {
     return this.api.post<TaxDetail>(this.resourcePath, payload, options);
   }
 
@@ -72,5 +75,4 @@ export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListIt
   override listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
     return this.dropdown({ search });
   }
-
 }

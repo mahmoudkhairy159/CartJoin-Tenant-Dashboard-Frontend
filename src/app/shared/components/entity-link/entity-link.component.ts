@@ -27,7 +27,10 @@ export class EntityLinkComponent {
   readonly type = input.required<EntityType>();
   readonly id = input<number | null | undefined>(null);
   readonly commands = computed(() =>
-    this.permissions.has(this.session.tenantAdmin()?.role, ENTITY_DESTINATIONS[this.type()].permission)
+    this.permissions.has(
+      this.session.tenantAdmin()?.role,
+      ENTITY_DESTINATIONS[this.type()].permission,
+    )
       ? entityCommands(this.type(), this.id())
       : null,
   );

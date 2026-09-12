@@ -1,4 +1,9 @@
-import { FilterSpec, ListQuery, positiveIntegerQueryValue, zeroOrOneQueryValue } from '@shared/utils/list-query';
+import {
+  FilterSpec,
+  ListQuery,
+  positiveIntegerQueryValue,
+  zeroOrOneQueryValue,
+} from '@shared/utils/list-query';
 import { TenantRoleSort } from '@features/tenant-roles/models/tenant-role-filters.model';
 
 /**

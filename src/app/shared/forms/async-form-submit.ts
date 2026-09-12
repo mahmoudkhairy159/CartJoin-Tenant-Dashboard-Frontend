@@ -99,9 +99,9 @@ function resolveFailure(
     // `exists:admins,email`, so echoing Laravel's message would disclose whether
     // an account exists (FR-020) — the caller substitutes neutral copy instead.
     const summary = options.validationSummary
-      ? (mapped.unmapped.length || !mapped.mapped.length
-          ? options.validationSummary
-          : null)
+      ? mapped.unmapped.length || !mapped.mapped.length
+        ? options.validationSummary
+        : null
       : (mapped.unmapped[0] ?? (mapped.mapped.length ? null : undefined));
     return {
       statusCode: error.statusCode,

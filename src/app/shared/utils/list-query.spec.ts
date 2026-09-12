@@ -64,9 +64,9 @@ describe('list query utilities', () => {
   });
 
   it('parses filter-bar emissions through the same spec as the URL', () => {
-    expect(
-      readFilterValues({ isActive: 1, roleId: 7, blocked: 'nope' }, TEST_FILTER_SPEC),
-    ).toEqual({ isActive: 1, roleId: 7 });
+    expect(readFilterValues({ isActive: 1, roleId: 7, blocked: 'nope' }, TEST_FILTER_SPEC)).toEqual(
+      { isActive: 1, roleId: 7 },
+    );
   });
 
   it('omits empty filters when writing query params', () => {
@@ -86,7 +86,9 @@ describe('list query utilities', () => {
 
     expect(query.sort).toEqual({ field: 'name', direction: 'asc' });
 
-    expect(readListQuery(convertToParamMap({ sortBy: 'name', sortDirection: 'random' })).sort).toBeUndefined();
+    expect(
+      readListQuery(convertToParamMap({ sortBy: 'name', sortDirection: 'random' })).sort,
+    ).toBeUndefined();
     expect(readListQuery(convertToParamMap({ sortDirection: 'asc' })).sort).toBeUndefined();
   });
 

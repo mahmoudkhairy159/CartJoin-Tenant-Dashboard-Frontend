@@ -130,10 +130,10 @@ export class TenantAdminListComponent implements OnInit {
     const query = this.query();
     return Boolean(
       query.search ||
-        query.roleId !== undefined ||
-        query.isActive !== undefined ||
-        query.blocked !== undefined ||
-        query.deletedByUser !== undefined,
+      query.roleId !== undefined ||
+      query.isActive !== undefined ||
+      query.blocked !== undefined ||
+      query.deletedByUser !== undefined,
     );
   });
   readonly roleSource: EntitySelectSource = (query) => this.loadRoleOptions(query);

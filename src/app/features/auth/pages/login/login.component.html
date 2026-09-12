@@ -3,10 +3,7 @@
   [subtitle]="'auth.login.subtitle' | translate"
 >
   <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
-    <app-auth-alert
-      tone="success"
-      [message]="resetDone() ? 'auth.login.resetDone' : null"
-    />
+    <app-auth-alert tone="success" [message]="resetDone() ? 'auth.login.resetDone' : null" />
 
     <app-auth-alert tone="danger" [message]="formError()" />
 

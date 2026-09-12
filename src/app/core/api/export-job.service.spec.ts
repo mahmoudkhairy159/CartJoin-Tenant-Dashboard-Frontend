@@ -121,9 +121,7 @@ describe('ExportJobService', () => {
   ] as const)(
     'treats any polling error as terminal with re-run recovery: %s %s',
     (statusCode, serverMessage) => {
-      const statusRequest = vi.fn(() =>
-        throwError(() => apiError(statusCode, serverMessage)),
-      );
+      const statusRequest = vi.fn(() => throwError(() => apiError(statusCode, serverMessage)));
       const states: Array<ReturnType<typeof terminalStateSnapshot>> = [];
 
       service.pollStatus('job-1', statusRequest, { destroyRef }).subscribe((state) => {
@@ -151,9 +149,7 @@ describe('ExportJobService', () => {
 
   it('does not poll when the export dispatch fails with the empty-export 400', () => {
     const startRequest = vi.fn(() =>
-      throwError(() =>
-        apiError(400, 'No admins found matching the specified criteria.'),
-      ),
+      throwError(() => apiError(400, 'No admins found matching the specified criteria.')),
     );
     const statusRequest = vi.fn(() => of(statusResponse('QUEUED')));
     const phases: string[] = [];

@@ -105,7 +105,8 @@ export class DetailTabsComponent {
 
   readonly visibleTabs = computed(() =>
     this.allTabs().filter(
-      (tab) => !tab.permission || this.permissions.has(this.session.tenantAdmin()?.role, tab.permission),
+      (tab) =>
+        !tab.permission || this.permissions.has(this.session.tenantAdmin()?.role, tab.permission),
     ),
   );
 

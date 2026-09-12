@@ -62,7 +62,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       padding: 35px;
       background-color: var(--whiteColor);
       border-radius: 15px;
-      box-shadow: var(--boxShadow);
+      box-shadow: var(--appCardShadow);
     }
 
     .auth-card__brand {

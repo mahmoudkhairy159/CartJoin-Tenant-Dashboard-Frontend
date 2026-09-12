@@ -155,8 +155,14 @@ button {
 // Quill
 @include meta.load-css('../node_modules/quill/dist/quill.snow.css');
 
-// Remix Icon (only icon font shipped alongside ported Tagus markup)
-@include meta.load-css('remixicon/fonts/remixicon.css');
+// Remix Icon — the generated subset, not the vendor stylesheet.
+//
+// `remixicon.css` declares 3,229 icon classes (156 kB); this application uses
+// 174 of them, so the rest was 150 kB of every operator's first load. The
+// subset is generated from the `ri-*` tokens in `src/**` and checked in CI:
+//   bun run gen:icons
+//   bun run gen:icons:check
+@include meta.load-css('./styles/remixicon-subset');
 
 // Utilities CSS
 @include meta.load-css("./styles/utilities");

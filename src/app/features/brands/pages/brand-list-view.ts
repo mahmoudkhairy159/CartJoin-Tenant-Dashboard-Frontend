@@ -67,9 +67,7 @@ export function brandListColumns(
   ];
 }
 
-export function brandListFilters(
-  i18n: I18nService,
-): readonly FilterDefinition[] {
+export function brandListFilters(i18n: I18nService): readonly FilterDefinition[] {
   return [
     {
       key: 'isActive',

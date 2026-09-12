@@ -1,4 +1,7 @@
-<app-entity-card [title]="'products.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'products.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center product-list__toolbar">
     <app-filter-bar
       class="product-list__filters"

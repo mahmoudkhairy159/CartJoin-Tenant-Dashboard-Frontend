@@ -91,9 +91,7 @@ export function bannerColumns(
   ];
 }
 
-export function bannerFilters(
-  i18n: I18nService,
-): readonly FilterDefinition[] {
+export function bannerFilters(i18n: I18nService): readonly FilterDefinition[] {
   return [
     {
       key: 'placement',

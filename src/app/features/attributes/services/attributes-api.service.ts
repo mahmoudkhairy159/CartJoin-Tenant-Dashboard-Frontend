@@ -155,7 +155,9 @@ export class AttributesApiService {
   // Values
   // ------------------------------------------------------------------
 
-  listValues(query: AttributeValueListQuery = {}): Observable<Paginated<AttributeValue> | undefined> {
+  listValues(
+    query: AttributeValueListQuery = {},
+  ): Observable<Paginated<AttributeValue> | undefined> {
     return this.api.get<Paginated<AttributeValue>>(this.valuesPath, {
       params: toQueryParams({ ...paging(query), attributeId: query.attributeId }),
     });

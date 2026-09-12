@@ -83,10 +83,8 @@ interface SlotRange {
                 (change)="setDayOpen(day, $event.checked)"
               >
                 {{
-                  (dayView.isOpen
-                    ? 'workingHoursEditor.open'
-                    : 'workingHoursEditor.closed'
-                  ) | translate
+                  (dayView.isOpen ? 'workingHoursEditor.open' : 'workingHoursEditor.closed')
+                    | translate
                 }}
               </mat-slide-toggle>
             </mat-panel-description>
@@ -130,7 +128,7 @@ interface SlotRange {
                           | translate
                             : {
                                 day: 'workingHoursEditor.days.' + day | translate,
-                                index: index + 1
+                                index: index + 1,
                               }
                       "
                       (click)="removeSlot(day, index)"
@@ -517,4 +515,3 @@ export class WorkingHoursEditorComponent {
     return errors;
   }
 }
-

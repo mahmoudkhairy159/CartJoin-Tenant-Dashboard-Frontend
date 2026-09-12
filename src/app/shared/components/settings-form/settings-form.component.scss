@@ -77,6 +77,13 @@
   unicode-bidi: isolate;
 }
 
+/*
+  The only physical alignment in the application, and deliberate: these labels
+  sit above a field whose *content* direction is pinned per setting (a URL is
+  always LTR, an Arabic name always RTL), so the label follows the value's
+  direction rather than the interface's. `start`/`end` would follow the page
+  and drift away from the text underneath.
+*/
 .settings-form__field-label[dir='ltr'] {
   text-align: left;
 }
@@ -138,14 +145,16 @@
   color: var(--whiteColor);
 }
 
-:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline,
+:host-context(body.dark-theme)
+  .settings-form__tabs
+  ::ng-deep
+  .mdc-tab-indicator__content--underline,
 :host-context(body.dark-theme)
   .settings-form__locale-tabs
   ::ng-deep
   .mdc-tab-indicator__content--underline {
   border-color: var(--whiteColor);
 }
-
 
 .settings-form__editor {
   display: block;
@@ -215,7 +224,6 @@
     }
   }
 }
-
 
 .settings-form__error {
   margin: 6px 0 0;

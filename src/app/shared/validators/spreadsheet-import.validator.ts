@@ -17,9 +17,7 @@ export type SpreadsheetImportExtension = (typeof SPREADSHEET_IMPORT_EXTENSIONS)[
 /** What a client-side spreadsheet check can reject a file for. */
 export type SpreadsheetImportValidationError = 'invalidExtension' | 'tooLarge';
 
-export function validateSpreadsheetImportFile(
-  file: File,
-): SpreadsheetImportValidationError | null {
+export function validateSpreadsheetImportFile(file: File): SpreadsheetImportValidationError | null {
   const extension = file.name.split('.').pop()?.toLowerCase();
 
   if (

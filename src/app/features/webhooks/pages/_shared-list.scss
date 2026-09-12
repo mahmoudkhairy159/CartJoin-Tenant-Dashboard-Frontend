@@ -28,7 +28,7 @@
   }
 
   .webhooks__secret {
-    font-family: var(--appFontMono, monospace);
+    font-family: var(--appFontMono);
   }
 
   .webhooks__grid {
@@ -58,7 +58,7 @@
     margin: 0;
 
     li {
-      font-family: var(--appFontMono, monospace);
+      font-family: var(--appFontMono);
       word-break: break-all;
     }
   }

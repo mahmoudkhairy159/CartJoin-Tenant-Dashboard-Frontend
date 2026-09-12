@@ -54,4 +54,3 @@ function toLocalePayload(value: { name: string; description: string }) {
     description: normalizeOptionalText(value.description),
   };
 }
-

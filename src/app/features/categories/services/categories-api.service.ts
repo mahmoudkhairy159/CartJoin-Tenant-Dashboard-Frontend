@@ -14,10 +14,7 @@ import {
   CategoryUpdatePayload,
 } from '@domain/models/category.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import {
-  CategoryDropdownQuery,
-  CategoryListQuery,
-} from '../models/category-filters.model';
+import { CategoryDropdownQuery, CategoryListQuery } from '../models/category-filters.model';
 import { categoryListParams } from './category-query.util';
 
 /**
@@ -31,11 +28,7 @@ import { categoryListParams } from './category-query.util';
  * accepts it.
  */
 @Injectable({ providedIn: 'root' })
-export class CategoriesApiService extends CrudApiService<
-  Category,
-  number,
-  Category
-> {
+export class CategoriesApiService extends CrudApiService<Category, number, Category> {
   constructor(api: ApiClient) {
     // PATCH for `toggle-is-active` (route file line 19 — same irregularity as
     // Brands and Taxes; Tenants and Vendors use PUT).
@@ -54,21 +47,20 @@ export class CategoriesApiService extends CrudApiService<
   dropdown(
     query: CategoryDropdownQuery = {},
   ): Observable<Paginated<CategoryDropdownOption> | undefined> {
-    return this.api.get<Paginated<CategoryDropdownOption>>(
-      `${this.resourcePath}/list-dropdown`,
-      {
-        params: toQueryParams({
-          search: query.search,
-          per_page: query.per_page,
-          parentId: query.parentId,
-          isActive: query.isActive,
-        }),
-      },
-    );
+    return this.api.get<Paginated<CategoryDropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({
+        search: query.search,
+        per_page: query.per_page,
+        parentId: query.parentId,
+        isActive: query.isActive,
+      }),
+    });
   }
 
   /** Convenience source for `entity-select`, typed as its shared option shape. */
-  dropdownSource(query: CategoryDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
+  dropdownSource(
+    query: CategoryDropdownQuery = {},
+  ): Observable<Paginated<DropdownOption> | undefined> {
     return this.dropdown(query);
   }
 

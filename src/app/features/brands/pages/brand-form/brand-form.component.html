@@ -23,7 +23,9 @@
     } @else {
       <form class="brand-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="brand-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="brand-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -49,21 +51,24 @@
               <label class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugEn' | translate }}
               </label>
-              <div class="brand-form__static-field"><bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi></div>
+              <div class="brand-form__static-field">
+                <bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi>
+              </div>
             </div>
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugAr' | translate }}
               </label>
-              <div class="brand-form__static-field"><bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi></div>
+              <div class="brand-form__static-field">
+                <bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi>
+              </div>
             </div>
             <p class="brand-form__hint">{{ 'brands.form.hints.slugFixed' | translate }}</p>
           </div>
         }
 
         <div class="row">
-          <div class="col-lg-6">
-          </div>
+          <div class="col-lg-6"></div>
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">

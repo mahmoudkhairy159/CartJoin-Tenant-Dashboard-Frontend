@@ -1,4 +1,7 @@
-<app-entity-card [title]="'taxes.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'taxes.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center tax-list__toolbar">
     <app-filter-bar
       class="tax-list__filters"
@@ -159,4 +162,3 @@
     </div>
   }
 </app-entity-card>
-

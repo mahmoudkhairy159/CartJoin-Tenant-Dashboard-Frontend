@@ -287,14 +287,9 @@ export class DashboardComponent {
   }
 
   /** An integer counter, rendered as its own digits. */
-  private counter(
-    data: DashboardOverviewMetrics | null,
-    metric: DashboardWidgetCounter,
-  ): string {
+  private counter(data: DashboardOverviewMetrics | null, metric: DashboardWidgetCounter): string {
     const value = data?.[metric];
-    return typeof value === 'number' && Number.isFinite(value)
-      ? String(value)
-      : this.emptyValue();
+    return typeof value === 'number' && Number.isFinite(value) ? String(value) : this.emptyValue();
   }
 
   /** A count of zero is calm; anything above it wants attention. */

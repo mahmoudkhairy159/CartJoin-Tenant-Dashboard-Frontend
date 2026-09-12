@@ -34,9 +34,15 @@ describe('SuspensionBannerComponent', () => {
     signInAsOwner();
     const fixture = render();
 
-    http.expectOne(apiUrl('/me/suspension-state')).flush(
-      envelope({ status: 'suspended', reason: 'Billing overdue', remediation: 'Settle the invoice' }),
-    );
+    http
+      .expectOne(apiUrl('/me/suspension-state'))
+      .flush(
+        envelope({
+          status: 'suspended',
+          reason: 'Billing overdue',
+          remediation: 'Settle the invoice',
+        }),
+      );
     fixture.detectChanges();
 
     expect(banner(fixture)).not.toBeNull();

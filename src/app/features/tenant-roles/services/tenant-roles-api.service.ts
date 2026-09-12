@@ -14,7 +14,10 @@ import {
   TENANT_ROLE_SORTABLE_COLUMNS,
   TenantRoleListQuery,
 } from '../models/tenant-role-filters.model';
-import { TenantRolePayload, TenantRoleTranslationPayload } from '../models/tenant-role-payload.model';
+import {
+  TenantRolePayload,
+  TenantRoleTranslationPayload,
+} from '../models/tenant-role-payload.model';
 import { TenantPermissionKey } from '../models/tenant-permission.model';
 
 export interface TenantRoleWriteOptions {

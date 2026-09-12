@@ -110,7 +110,11 @@ export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly nameFields = translatedComputed<readonly TranslatableInputField[]>(() => [
-    { controlName: 'name', label: this.i18n.instant('attributes.form.fields.name'), required: true },
+    {
+      controlName: 'name',
+      label: this.i18n.instant('attributes.form.fields.name'),
+      required: true,
+    },
   ]);
 
   readonly form = this.fb.group({

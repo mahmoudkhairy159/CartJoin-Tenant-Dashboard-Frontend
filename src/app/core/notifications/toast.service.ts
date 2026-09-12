@@ -31,9 +31,8 @@ export class ToastService {
     // `instant` returns the input unchanged when it is not a known key, so a
     // server-authored message survives while our own keys get translated.
     const fallbackMessage = this.i18n.instant(message);
-    const translatedMessage = kind === 'success'
-      ? this.apiMessages.consume(fallbackMessage)
-      : fallbackMessage;
+    const translatedMessage =
+      kind === 'success' ? this.apiMessages.consume(fallbackMessage) : fallbackMessage;
     this.snackBar.openFromComponent(ToastComponent, {
       data: {
         kind,
@@ -45,9 +44,6 @@ export class ToastService {
       verticalPosition: 'bottom',
       panelClass: ['app-toast-shell', `app-toast-shell-${kind}`],
     });
-    void this.announcer.announce(
-      translatedMessage,
-      kind === 'error' ? 'assertive' : 'polite',
-    );
+    void this.announcer.announce(translatedMessage, kind === 'error' ? 'assertive' : 'polite');
   }
 }

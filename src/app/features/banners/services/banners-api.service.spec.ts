@@ -35,7 +35,9 @@ describe('BannersApiService', () => {
   });
 
   it('sends the placement filter but never a tenant one', () => {
-    service.listRecords({ search: 'sale', placement: BannerPlacement.HOMEPAGE_HERO, isActive: 1 }).subscribe();
+    service
+      .listRecords({ search: 'sale', placement: BannerPlacement.HOMEPAGE_HERO, isActive: 1 })
+      .subscribe();
 
     const request = expectOne('/banners', 'GET');
     expect(request.request.params.get('search')).toBe('sale');

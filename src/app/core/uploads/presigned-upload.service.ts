@@ -232,8 +232,7 @@ export class PresignedUploadHandle {
   retryFailed(): void {
     const ids = this.state()
       .filter(
-        (file) =>
-          file.phase === 'error' || file.phase === 'expired' || file.phase === 'cancelled',
+        (file) => file.phase === 'error' || file.phase === 'expired' || file.phase === 'cancelled',
       )
       .map((file) => file.id);
 

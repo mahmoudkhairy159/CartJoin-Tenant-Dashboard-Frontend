@@ -45,7 +45,11 @@
     />
   } @else if (tree(); as currentTree) {
     @if (currentTree.length > 0) {
-      <div class="category-tree__body" role="tree" [attr.aria-label]="'categories.tree.title' | translate">
+      <div
+        class="category-tree__body"
+        role="tree"
+        [attr.aria-label]="'categories.tree.title' | translate"
+      >
         @for (root of currentTree; track root.id) {
           <app-category-tree-node
             [node]="root"

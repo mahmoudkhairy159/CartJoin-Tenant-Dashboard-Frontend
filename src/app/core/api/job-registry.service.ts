@@ -33,13 +33,7 @@ export type ReportExportStatus = 'queued' | 'processing' | 'ready' | 'failed';
  * 404s once the cache key is gone (or when another admin owns the id), so
  * expiry is inferred, never reported.
  */
-export type ReportExportPhase =
-  | 'starting'
-  | 'polling'
-  | 'ready'
-  | 'failed'
-  | 'expired'
-  | 'timeout';
+export type ReportExportPhase = 'starting' | 'polling' | 'ready' | 'failed' | 'expired' | 'timeout';
 
 export type JobRegistryKind = 'export' | 'import' | 'report-export';
 
@@ -98,12 +92,7 @@ export interface ReportJobRecord {
 }
 
 /** Phases that mean the job stopped moving. */
-const TERMINAL_PHASES: ReadonlySet<string> = new Set([
-  'ready',
-  'failed',
-  'expired',
-  'timeout',
-]);
+const TERMINAL_PHASES: ReadonlySet<string> = new Set(['ready', 'failed', 'expired', 'timeout']);
 
 @Injectable({ providedIn: 'root' })
 export class JobRegistryService {

@@ -9,13 +9,7 @@ import { TranslatableInputComponent } from './translatable-input.component';
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, TranslatableInputComponent],
-  template: `
-    <app-translatable-input
-      [form]="form"
-      [locales]="locales"
-      [fields]="fields"
-    />
-  `,
+  template: ` <app-translatable-input [form]="form" [locales]="locales" [fields]="fields" /> `,
 })
 class TranslatableInputHostComponent {
   readonly form = createTranslatableForm();

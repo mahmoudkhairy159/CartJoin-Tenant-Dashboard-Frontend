@@ -42,9 +42,7 @@ export class AppPaginatorIntl extends MatPaginatorIntl implements OnDestroy {
     this.subscriptions.add(
       this.translate.get('paginator.itemsPerPage').subscribe(() => this.refresh()),
     );
-    this.subscriptions.add(
-      this.translate.onLangChange.subscribe(() => this.refresh()),
-    );
+    this.subscriptions.add(this.translate.onLangChange.subscribe(() => this.refresh()));
   }
 
   ngOnDestroy(): void {

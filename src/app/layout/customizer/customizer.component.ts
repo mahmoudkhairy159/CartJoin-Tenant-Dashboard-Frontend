@@ -79,12 +79,12 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       visibility: hidden;
       border-radius: 10px 0 0 10px;
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
 
       .settings-header {
         top: 0;
@@ -116,12 +116,12 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
             position: absolute;
             background-color: #dad9d9;
             transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease),
+              box-shadow var(--app-motion-duration) var(--app-motion-ease),
+              transform var(--app-motion-duration) var(--app-motion-ease),
+              opacity var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &.active::before {
@@ -145,12 +145,12 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       position: fixed;
       color: var(--whiteColor);
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
 
       &.active {
         inset-inline-end: 320px;

@@ -161,9 +161,8 @@ describe('WorkingHoursEditorComponent', () => {
    * valueChanges subscription is what recomputes validity and re-renders.
    */
   function typeSlot(day: WeekDay, index: number, from: string, to: string): void {
-    const slots = component.days.controls.find(
-      (group) => group.controls.day.value === day,
-    )!.controls.slots;
+    const slots = component.days.controls.find((group) => group.controls.day.value === day)!
+      .controls.slots;
     slots.at(index).controls.from.setValue(from);
     slots.at(index).controls.to.setValue(to);
     fixture.detectChanges();
@@ -171,9 +170,7 @@ describe('WorkingHoursEditorComponent', () => {
 
   function slotInputs(day: WeekDay): HTMLInputElement[] {
     return Array.from(
-      fixture.nativeElement.querySelectorAll(
-        `[data-testid="working-day-${day}-slots"] input`,
-      ),
+      fixture.nativeElement.querySelectorAll(`[data-testid="working-day-${day}-slots"] input`),
     );
   }
 

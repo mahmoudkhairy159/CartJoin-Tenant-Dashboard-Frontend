@@ -1,7 +1,4 @@
-import {
-  CategoryCreatePayload,
-  CategoryUpdatePayload,
-} from '@domain/models/category.model';
+import { CategoryCreatePayload, CategoryUpdatePayload } from '@domain/models/category.model';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /**

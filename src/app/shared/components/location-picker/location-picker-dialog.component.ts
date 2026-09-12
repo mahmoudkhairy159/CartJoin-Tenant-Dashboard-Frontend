@@ -156,7 +156,9 @@ const PICKED_ZOOM = 15;
                 </p>
               }
               <p class="location-picker-dialog__coords">
-                <bdi dir="ltr">{{ position.lat | number: '1.0-7' }}, {{ position.lng | number: '1.0-7' }}</bdi>
+                <bdi dir="ltr"
+                  >{{ position.lat | number: '1.0-7' }}, {{ position.lng | number: '1.0-7' }}</bdi
+                >
               </p>
             } @else {
               <p class="mb-0">{{ 'locationPicker.clickToSelect' | translate }}</p>
@@ -256,12 +258,12 @@ const PICKED_ZOOM = 15;
       font-size: 14px;
       outline: 0;
       transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease),
+        transform var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .location-picker-dialog__search input:focus-visible {
@@ -397,7 +399,6 @@ export class LocationPickerDialogComponent implements OnDestroy {
         }
       }
     });
-
   }
 
   pick(event: google.maps.MapMouseEvent): void {

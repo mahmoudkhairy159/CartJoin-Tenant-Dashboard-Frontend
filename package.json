@@ -9,7 +9,9 @@
     "test": "ng test",
     "gen:types": "bun scripts/generate-backend-types.mjs",
     "i18n:merge": "bun scripts/merge-i18n-fragments.mjs",
-    "gen:types:check": "bun scripts/generate-backend-types.mjs --check"
+    "gen:types:check": "bun scripts/generate-backend-types.mjs --check",
+    "gen:icons": "bun scripts/generate-icon-subset.mjs",
+    "gen:icons:check": "bun scripts/generate-icon-subset.mjs --check"
   },
   "private": true,
   "packageManager": "bun@1.3.11",

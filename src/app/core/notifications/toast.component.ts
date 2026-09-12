@@ -80,7 +80,11 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         inset-inline: 0;
         inset-block-end: 0;
         height: 3px;
-        background: linear-gradient(90deg, var(--toast-accent), color-mix(in srgb, var(--toast-accent) 28%, transparent));
+        background: linear-gradient(
+          90deg,
+          var(--toast-accent),
+          color-mix(in srgb, var(--toast-accent) 28%, transparent)
+        );
         transform-origin: left center;
         animation: app-toast-progress 5s linear forwards;
       }
@@ -115,7 +119,11 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       :host-context(body.dark-theme) .app-toast-card {
         color: var(--whiteColor, #ffffff);
         background:
-          linear-gradient(135deg, color-mix(in srgb, var(--toast-accent) 16%, transparent), transparent 42%),
+          linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--toast-accent) 16%, transparent),
+            transparent 42%
+          ),
           #1f232c;
         border-color: color-mix(in srgb, var(--toast-accent) 30%, var(--appBorderColor));
         box-shadow:
@@ -128,8 +136,12 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       @keyframes app-toast-progress {
-        from { transform: scaleX(1); }
-        to { transform: scaleX(0); }
+        from {
+          transform: scaleX(1);
+        }
+        to {
+          transform: scaleX(0);
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {

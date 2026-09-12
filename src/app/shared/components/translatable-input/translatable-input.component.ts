@@ -62,10 +62,7 @@ export interface TranslatableInputField {
               </span>
             </ng-template>
 
-            <div
-              class="translatable-input__panel"
-              [formGroupName]="locale.code"
-            >
+            <div class="translatable-input__panel" [formGroupName]="locale.code">
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
                   <label

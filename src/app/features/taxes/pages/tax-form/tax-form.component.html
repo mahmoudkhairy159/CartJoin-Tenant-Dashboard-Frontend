@@ -29,8 +29,7 @@
         />
 
         <div class="row">
-          <div class="col-lg-6">
-          </div>
+          <div class="col-lg-6"></div>
 
           <div class="col-lg-6">
             <app-entity-select
@@ -94,7 +93,9 @@
         </mat-slide-toggle>
 
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tax-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tax-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="tax-form__actions d-flex flex-wrap">
@@ -116,4 +117,3 @@
     </mat-card-content>
   </mat-card>
 }
-

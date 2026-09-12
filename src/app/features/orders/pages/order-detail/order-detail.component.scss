@@ -7,7 +7,7 @@
   dt {
     margin-bottom: 6px;
     font-size: 13px;
-    color: var(--gray-color);
+    color: var(--appMutedColor);
   }
 
   dd {
@@ -30,7 +30,7 @@
 
   th {
     font-size: 13px;
-    color: var(--gray-color);
+    color: var(--appMutedColor);
     font-weight: 600;
   }
 
@@ -58,7 +58,7 @@
   }
 
   dt {
-    color: var(--gray-color);
+    color: var(--appMutedColor);
   }
 
   dd {
@@ -122,11 +122,11 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
-  background: var(--appSurfaceMutedColor, rgba(0, 0, 0, 0.05));
-  color: var(--gray-color);
+  background: var(--appMutedSoftColor);
+  color: var(--appMutedColor);
 }
 
 .order-detail__note-tag--internal {
-  background: rgba(255, 193, 7, 0.18);
-  color: var(--headingColor);
+  background: var(--appWarningSoftColor);
+  color: var(--appHeadingColor);
 }

@@ -42,19 +42,21 @@ describe('MyStoreOwnersComponent', () => {
   }
 
   function flushStaff(staff: { id: number; name: string; email: string }[]): void {
-    http.expectOne((r) => r.url === apiUrl('/tenant-admins')).flush(
-      envelope({
-        data: staff.map((person) => ({ ...person, image_url: null })),
-        pagination: {
-          current_page: 1,
-          per_page: 100,
-          total: staff.length,
-          last_page: 1,
-          from: 1,
-          to: staff.length,
-        },
-      }),
-    );
+    http
+      .expectOne((r) => r.url === apiUrl('/tenant-admins'))
+      .flush(
+        envelope({
+          data: staff.map((person) => ({ ...person, image_url: null })),
+          pagination: {
+            current_page: 1,
+            per_page: 100,
+            total: staff.length,
+            last_page: 1,
+            from: 1,
+            to: staff.length,
+          },
+        }),
+      );
   }
 
   it('seeds the selection from the owners embedded in the store payload', () => {

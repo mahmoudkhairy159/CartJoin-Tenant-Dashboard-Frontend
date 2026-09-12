@@ -1,5 +1,7 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header>
+  <mat-card-header
+    ><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header
+  >
   <mat-card-content>
     @if (status() === 'loading') {
       <app-loading-block [label]="'tenantAdmins.form.loading' | translate" />
@@ -20,7 +22,9 @@
     } @else {
       <form class="tenant-admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tenant-admin-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-admin-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -36,7 +40,9 @@
         <div class="row">
           <div class="col-lg-6 col-md-6">
             @if (roleAvailability() === 'loading') {
-              <p class="tenant-admin-form__notice">{{ 'tenantAdmins.form.rolesLoading' | translate }}</p>
+              <p class="tenant-admin-form__notice">
+                {{ 'tenantAdmins.form.rolesLoading' | translate }}
+              </p>
             } @else if (roleAvailability() === 'empty') {
               <p class="tenant-admin-form__notice">{{ 'tenantAdmins.form.noRoles' | translate }}</p>
               <a
@@ -47,7 +53,9 @@
                 {{ 'tenantAdmins.form.createRoleFirst' | translate }}
               </a>
             } @else if (roleAvailability() === 'error') {
-              <p class="tenant-admin-form__notice" role="alert">{{ 'tenantAdmins.form.roleUnavailable' | translate }}</p>
+              <p class="tenant-admin-form__notice" role="alert">
+                {{ 'tenantAdmins.form.roleUnavailable' | translate }}
+              </p>
             } @else {
               <app-entity-select
                 formControlName="role_id"
@@ -61,37 +69,74 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-name">{{ 'tenantAdmins.form.fields.name' | translate }} <span>*</span></label>
-              <mat-form-field appearance="fill"><i class="ri-user-3-line" aria-hidden="true"></i>
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-name"
+                >{{ 'tenantAdmins.form.fields.name' | translate }} <span>*</span></label
+              >
+              <mat-form-field appearance="fill"
+                ><i class="ri-user-3-line" aria-hidden="true"></i>
                 <input id="tenant-admin-name" matInput formControlName="name" autocomplete="name" />
-                @if (controlError('name'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+                @if (controlError('name'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-email">{{ 'tenantAdmins.form.fields.email' | translate }} <span>*</span></label>
-              <mat-form-field appearance="fill"><i class="ri-mail-line" aria-hidden="true"></i>
-                <input id="tenant-admin-email" matInput type="email" formControlName="email" autocomplete="email" />
-                @if (controlError('email'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-email"
+                >{{ 'tenantAdmins.form.fields.email' | translate }} <span>*</span></label
+              >
+              <mat-form-field appearance="fill"
+                ><i class="ri-mail-line" aria-hidden="true"></i>
+                <input
+                  id="tenant-admin-email"
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                />
+                @if (controlError('email'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-phone">{{ 'tenantAdmins.form.fields.phone' | translate }} <span>*</span></label>
-              <mat-form-field appearance="fill"><i class="ri-phone-line" aria-hidden="true"></i>
-                <input id="tenant-admin-phone" matInput type="tel" formControlName="phone" autocomplete="tel" />
-                @if (controlError('phone'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-phone"
+                >{{ 'tenantAdmins.form.fields.phone' | translate }} <span>*</span></label
+              >
+              <mat-form-field appearance="fill"
+                ><i class="ri-phone-line" aria-hidden="true"></i>
+                <input
+                  id="tenant-admin-phone"
+                  matInput
+                  type="tel"
+                  formControlName="phone"
+                  autocomplete="tel"
+                />
+                @if (controlError('phone'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-username">{{ 'tenantAdmins.form.fields.username' | translate }}</label>
-              <mat-form-field appearance="fill"><i class="ri-at-line" aria-hidden="true"></i>
-                <input id="tenant-admin-username" matInput formControlName="username" autocomplete="username" />
-                @if (controlError('username'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-username">{{
+                'tenantAdmins.form.fields.username' | translate
+              }}</label>
+              <mat-form-field appearance="fill"
+                ><i class="ri-at-line" aria-hidden="true"></i>
+                <input
+                  id="tenant-admin-username"
+                  matInput
+                  formControlName="username"
+                  autocomplete="username"
+                />
+                @if (controlError('username'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
               </mat-form-field>
             </div>
           </div>
@@ -109,20 +154,36 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">{{ 'tenantAdmins.form.fields.active' | translate }}</label>
-              <mat-form-field appearance="fill"><mat-select formControlName="is_active">
-                <mat-option [value]="1">{{ 'tenantAdmins.status.active' | translate }}</mat-option>
-                <mat-option [value]="0">{{ 'tenantAdmins.status.inactive' | translate }}</mat-option>
-              </mat-select></mat-form-field>
+              <label class="d-block mb-12 fw-semibold gray-color">{{
+                'tenantAdmins.form.fields.active' | translate
+              }}</label>
+              <mat-form-field appearance="fill"
+                ><mat-select formControlName="is_active">
+                  <mat-option [value]="1">{{
+                    'tenantAdmins.status.active' | translate
+                  }}</mat-option>
+                  <mat-option [value]="0">{{
+                    'tenantAdmins.status.inactive' | translate
+                  }}</mat-option>
+                </mat-select></mat-form-field
+              >
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">{{ 'tenantAdmins.form.fields.blocked' | translate }}</label>
-              <mat-form-field appearance="fill"><mat-select formControlName="blocked">
-                <mat-option [value]="0">{{ 'tenantAdmins.status.notBlocked' | translate }}</mat-option>
-                <mat-option [value]="1">{{ 'tenantAdmins.status.blocked' | translate }}</mat-option>
-              </mat-select></mat-form-field>
+              <label class="d-block mb-12 fw-semibold gray-color">{{
+                'tenantAdmins.form.fields.blocked' | translate
+              }}</label>
+              <mat-form-field appearance="fill"
+                ><mat-select formControlName="blocked">
+                  <mat-option [value]="0">{{
+                    'tenantAdmins.status.notBlocked' | translate
+                  }}</mat-option>
+                  <mat-option [value]="1">{{
+                    'tenantAdmins.status.blocked' | translate
+                  }}</mat-option>
+                </mat-select></mat-form-field
+              >
             </div>
           </div>
 
@@ -152,37 +213,73 @@
           <div class="row">
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">{{ 'tenantAdmins.form.fields.addressType' | translate }}</label>
-                <mat-form-field appearance="fill"><mat-select formControlName="type">
-                  <mat-option [value]="null">—</mat-option>
-                  <mat-option [value]="addressType.HOME">{{ 'tenantAdmins.form.addressTypes.home' | translate }}</mat-option>
-                  <mat-option [value]="addressType.WORK">{{ 'tenantAdmins.form.addressTypes.work' | translate }}</mat-option>
-                  <mat-option [value]="addressType.OFFICE">{{ 'tenantAdmins.form.addressTypes.office' | translate }}</mat-option>
-                  <mat-option [value]="addressType.OTHER">{{ 'tenantAdmins.form.addressTypes.other' | translate }}</mat-option>
-                </mat-select></mat-form-field>
+                <label class="d-block mb-12 fw-semibold gray-color">{{
+                  'tenantAdmins.form.fields.addressType' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><mat-select formControlName="type">
+                    <mat-option [value]="null">—</mat-option>
+                    <mat-option [value]="addressType.HOME">{{
+                      'tenantAdmins.form.addressTypes.home' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.WORK">{{
+                      'tenantAdmins.form.addressTypes.work' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.OFFICE">{{
+                      'tenantAdmins.form.addressTypes.office' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.OTHER">{{
+                      'tenantAdmins.form.addressTypes.other' | translate
+                    }}</mat-option>
+                  </mat-select></mat-form-field
+                >
               </div>
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-address">{{ 'tenantAdmins.form.fields.address' | translate }}</label>
-                <mat-form-field appearance="fill"><input id="tenant-admin-address" matInput formControlName="address" />
-                  @if (addressError('address'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-address">{{
+                  'tenantAdmins.form.fields.address' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><input id="tenant-admin-address" matInput formControlName="address" />
+                  @if (addressError('address'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-address-phone">{{ 'tenantAdmins.form.fields.addressPhone' | translate }}</label>
-                <mat-form-field appearance="fill"><input id="tenant-admin-address-phone" matInput type="tel" formControlName="phone" />
-                  @if (addressError('phone'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="tenant-admin-address-phone"
+                  >{{ 'tenantAdmins.form.fields.addressPhone' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input
+                    id="tenant-admin-address-phone"
+                    matInput
+                    type="tel"
+                    formControlName="phone"
+                  />
+                  @if (addressError('phone'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-postal-code">{{ 'tenantAdmins.form.fields.postalCode' | translate }}</label>
-                <mat-form-field appearance="fill"><input id="tenant-admin-postal-code" matInput formControlName="postal_code" />
-                  @if (addressError('postal_code'); as error) { <mat-error>{{ error | translate }}</mat-error> }
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="tenant-admin-postal-code"
+                  >{{ 'tenantAdmins.form.fields.postalCode' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input id="tenant-admin-postal-code" matInput formControlName="postal_code" />
+                  @if (addressError('postal_code'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
             </div>
@@ -203,7 +300,13 @@
           <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
             {{ (busy() ? 'tenantAdmins.form.submitting' : submitLabelKey()) | translate }}
           </button>
-          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
             {{ 'tenantAdmins.actions.cancel' | translate }}
           </button>
         </div>

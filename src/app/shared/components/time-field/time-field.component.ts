@@ -48,13 +48,7 @@ interface ClockParts {
   selector: 'app-time-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    OverlayModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    TranslatePipe,
-  ],
+  imports: [OverlayModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -160,7 +154,11 @@ interface ClockParts {
           <div class="time-field__columns">
             <div class="time-field__column">
               <p class="time-field__column-title">{{ 'pickers.hours' | translate }}</p>
-              <ul class="time-field__list" role="listbox" [attr.aria-label]="'pickers.hours' | translate">
+              <ul
+                class="time-field__list"
+                role="listbox"
+                [attr.aria-label]="'pickers.hours' | translate"
+              >
                 @for (hour of hours; track hour) {
                   <li>
                     <button
@@ -181,7 +179,11 @@ interface ClockParts {
 
             <div class="time-field__column">
               <p class="time-field__column-title">{{ 'pickers.minutes' | translate }}</p>
-              <ul class="time-field__list" role="listbox" [attr.aria-label]="'pickers.minutes' | translate">
+              <ul
+                class="time-field__list"
+                role="listbox"
+                [attr.aria-label]="'pickers.minutes' | translate"
+              >
                 @for (minute of minutes; track minute) {
                   <li>
                     <button
@@ -202,7 +204,11 @@ interface ClockParts {
 
             <div class="time-field__column time-field__column--period">
               <p class="time-field__column-title">{{ 'pickers.period' | translate }}</p>
-              <ul class="time-field__list" role="listbox" [attr.aria-label]="'pickers.period' | translate">
+              <ul
+                class="time-field__list"
+                role="listbox"
+                [attr.aria-label]="'pickers.period' | translate"
+              >
                 @for (period of periods; track period) {
                   <li>
                     <button
@@ -235,7 +241,6 @@ interface ClockParts {
     </div>
   `,
   styles: `
-
     /*
       Tagus styles .tagus-form-group i as a *leading* icon: absolutely
       positioned at left:-38px, outside the field, with a matching RTL rule at
@@ -498,8 +503,7 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
   }
 
   private commit(parts: ClockParts): void {
-    const hours24 =
-      parts.period === 'AM' ? parts.hour12 % 12 : (parts.hour12 % 12) + 12;
+    const hours24 = parts.period === 'AM' ? parts.hour12 % 12 : (parts.hour12 % 12) + 12;
     const next = `${this.pad(hours24)}:${this.pad(parts.minute)}`;
     this.value.set(next);
     this.onChange(next);
@@ -527,5 +531,4 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
       period: hours24 < 12 ? 'AM' : 'PM',
     };
   }
-
 }

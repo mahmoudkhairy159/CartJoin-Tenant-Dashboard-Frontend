@@ -50,9 +50,7 @@ export function readTranslationField<TFields extends object>(
   field: keyof TFields & string,
 ): string {
   if (Array.isArray(translations)) {
-    const row = (translations as TranslationRows<TFields>).find(
-      (entry) => entry.locale === locale,
-    );
+    const row = (translations as TranslationRows<TFields>).find((entry) => entry.locale === locale);
     const value = row?.[field];
     return typeof value === 'string' ? value : '';
   }

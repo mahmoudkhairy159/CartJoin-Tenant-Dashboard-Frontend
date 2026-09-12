@@ -155,72 +155,72 @@
   }
 
   <ng-template #stringField let-entry="entry" let-contentLocale="contentLocale">
-  <div
-    class="tagus-form-group without-icon settings-form__field"
-    [attr.data-testid]="'config-' + entry.key"
-    [class.settings-form__field--rtl]="contentLocale === 'ar'"
-  >
-    <label
-      class="settings-form__field-label d-block mb-12 fw-semibold gray-color"
-      [attr.for]="controlId(entry.key)"
-      [attr.dir]="fieldLabelDirection(entry)"
+    <div
+      class="tagus-form-group without-icon settings-form__field"
+      [attr.data-testid]="'config-' + entry.key"
+      [class.settings-form__field--rtl]="contentLocale === 'ar'"
     >
-      {{ localeFieldLabel(entry) }}
-      @if (required(entry)) {
-        <span>*</span>
-      }
-    </label>
-    @if (richTextControl(entry)) {
-      <quill-editor
-        class="settings-form__editor"
-        format="html"
-        theme="snow"
-        [id]="controlId(entry.key)"
-        [formControlName]="entry.key"
-        [modules]="richTextModules"
-        [formats]="richTextFormats"
-        [placeholder]="richTextPlaceholder(entry) | translate"
-        [readOnly]="readOnly()"
-        [sanitize]="true"
-        [trackChanges]="'user'"
-        [defaultEmptyValue]="''"
-        [attr.dir]="fieldInputDirection(entry, contentLocale)"
-      />
-      @if (errorMessage(entry.key); as message) {
-        <p class="settings-form__error" role="alert">{{ message | translate }}</p>
-      }
-    } @else {
-      <mat-form-field appearance="fill" [attr.dir]="fieldInputDirection(entry, contentLocale)">
-        @if (selectOptions(entry); as options) {
-          <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
-            @for (option of options; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        } @else if (largeControl(entry)) {
-          <textarea
-            matInput
-            [id]="controlId(entry.key)"
-            [formControlName]="entry.key"
-            [required]="required(entry)"
-            rows="4"
-            [attr.dir]="fieldInputDirection(entry, contentLocale)"
-          ></textarea>
-        } @else {
-          <input
-            matInput
-            [id]="controlId(entry.key)"
-            [type]="entry.type === 'number' ? 'number' : 'text'"
-            [formControlName]="entry.key"
-            [required]="required(entry)"
-            [attr.dir]="fieldInputDirection(entry, contentLocale)"
-          />
+      <label
+        class="settings-form__field-label d-block mb-12 fw-semibold gray-color"
+        [attr.for]="controlId(entry.key)"
+        [attr.dir]="fieldLabelDirection(entry)"
+      >
+        {{ localeFieldLabel(entry) }}
+        @if (required(entry)) {
+          <span>*</span>
         }
+      </label>
+      @if (richTextControl(entry)) {
+        <quill-editor
+          class="settings-form__editor"
+          format="html"
+          theme="snow"
+          [id]="controlId(entry.key)"
+          [formControlName]="entry.key"
+          [modules]="richTextModules"
+          [formats]="richTextFormats"
+          [placeholder]="richTextPlaceholder(entry) | translate"
+          [readOnly]="readOnly()"
+          [sanitize]="true"
+          [trackChanges]="'user'"
+          [defaultEmptyValue]="''"
+          [attr.dir]="fieldInputDirection(entry, contentLocale)"
+        />
         @if (errorMessage(entry.key); as message) {
-          <mat-error>{{ message | translate }}</mat-error>
+          <p class="settings-form__error" role="alert">{{ message | translate }}</p>
         }
-      </mat-form-field>
-    }
-  </div>
+      } @else {
+        <mat-form-field appearance="fill" [attr.dir]="fieldInputDirection(entry, contentLocale)">
+          @if (selectOptions(entry); as options) {
+            <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
+              @for (option of options; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+          } @else if (largeControl(entry)) {
+            <textarea
+              matInput
+              [id]="controlId(entry.key)"
+              [formControlName]="entry.key"
+              [required]="required(entry)"
+              rows="4"
+              [attr.dir]="fieldInputDirection(entry, contentLocale)"
+            ></textarea>
+          } @else {
+            <input
+              matInput
+              [id]="controlId(entry.key)"
+              [type]="entry.type === 'number' ? 'number' : 'text'"
+              [formControlName]="entry.key"
+              [required]="required(entry)"
+              [attr.dir]="fieldInputDirection(entry, contentLocale)"
+            />
+          }
+          @if (errorMessage(entry.key); as message) {
+            <mat-error>{{ message | translate }}</mat-error>
+          }
+        </mat-form-field>
+      }
+    </div>
   </ng-template>
 </form>

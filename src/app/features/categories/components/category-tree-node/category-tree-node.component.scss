@@ -26,7 +26,7 @@
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover {
-    border-color: rgba(117, 127, 239, 0.28);
+    border-color: var(--appControlBorderColor);
   }
 }
 
@@ -126,7 +126,7 @@
   .category-tree-node__slug,
   .category-tree-node__order,
   .category-tree-node__toggle--leaf {
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--appMutedTextColor);
   }
 }
 

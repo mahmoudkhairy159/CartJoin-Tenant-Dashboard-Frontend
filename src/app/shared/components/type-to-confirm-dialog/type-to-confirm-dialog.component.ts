@@ -74,7 +74,7 @@ export interface TypeToConfirmDialogData {
 
       <mat-dialog-actions align="end">
         <button mat-flat-button class="gray" type="button" (click)="close(false)">
-          {{ (data.cancelLabel ?? 'dialog.cancel') | translate }}
+          {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
           mat-flat-button
@@ -83,7 +83,7 @@ export interface TypeToConfirmDialogData {
           [disabled]="typed() !== data.expectedValue"
           (click)="close(true)"
         >
-          {{ (data.confirmLabel ?? 'profile.actions.closeAccount') | translate }}
+          {{ data.confirmLabel ?? 'profile.actions.closeAccount' | translate }}
         </button>
       </mat-dialog-actions>
     </div>

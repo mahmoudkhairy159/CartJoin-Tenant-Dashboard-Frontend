@@ -111,8 +111,20 @@ function category() {
 
 function payload() {
   return {
-    en: { name: 'Shoes', slug: 'shoes', meta_title: null, meta_description: null, description: null },
-    ar: { name: 'أحذية', slug: 'ahthya', meta_title: null, meta_description: null, description: null },
+    en: {
+      name: 'Shoes',
+      slug: 'shoes',
+      meta_title: null,
+      meta_description: null,
+      description: null,
+    },
+    ar: {
+      name: 'أحذية',
+      slug: 'ahthya',
+      meta_title: null,
+      meta_description: null,
+      description: null,
+    },
     parent_id: null,
     sort_order: null,
     is_active: 1 as const,

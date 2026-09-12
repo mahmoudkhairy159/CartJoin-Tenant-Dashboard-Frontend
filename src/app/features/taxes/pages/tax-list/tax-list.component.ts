@@ -211,7 +211,9 @@ export class TaxListComponent implements OnInit {
     return {
       ...query,
       ...(this.scopedTenantId() !== null ? { tenantId: this.scopedTenantId() ?? undefined } : {}),
-      ...(this.scopedCountryId() !== null ? { countryId: this.scopedCountryId() ?? undefined } : {}),
+      ...(this.scopedCountryId() !== null
+        ? { countryId: this.scopedCountryId() ?? undefined }
+        : {}),
     };
   }
 

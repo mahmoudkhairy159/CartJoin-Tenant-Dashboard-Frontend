@@ -100,7 +100,9 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
             {{ 'myStore.owners.replaceNotice' | translate }}
           </div>
 
-          <p class="muted-color mb-20"><bdi dir="auto">{{ current.name }}</bdi></p>
+          <p class="muted-color mb-20">
+            <bdi dir="auto">{{ current.name }}</bdi>
+          </p>
 
           @if (selected().length === 0) {
             <div class="mb-20" data-testid="owners-none-assigned">
@@ -122,7 +124,9 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
                   <button
                     matChipRemove
                     type="button"
-                    [attr.aria-label]="'myStore.owners.removeOwner' | translate: { name: owner.name }"
+                    [attr.aria-label]="
+                      'myStore.owners.removeOwner' | translate: { name: owner.name }
+                    "
                   >
                     <i class="ri-close-line" aria-hidden="true"></i>
                   </button>
@@ -180,7 +184,11 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
           }
 
           @if (ownersChanged() && selected().length === 0) {
-            <div class="alert alert-warning mb-20" role="alert" data-testid="owners-last-owner-blocked">
+            <div
+              class="alert alert-warning mb-20"
+              role="alert"
+              data-testid="owners-last-owner-blocked"
+            >
               {{ 'myStore.owners.lastOwnerRequired' | translate }}
             </div>
           }

@@ -1,7 +1,4 @@
-import {
-  ProductCreatePayload,
-  ProductUpdatePayload,
-} from '@domain/models/product.model';
+import { ProductCreatePayload, ProductUpdatePayload } from '@domain/models/product.model';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
 import { WeightUnit } from '@domain/enums/weight-unit';

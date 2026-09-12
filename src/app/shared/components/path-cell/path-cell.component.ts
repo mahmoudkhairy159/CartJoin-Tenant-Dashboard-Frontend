@@ -64,7 +64,7 @@ import { ToastService } from '@core/notifications/toast.service';
     .app-path-cell__value {
       unicode-bidi: isolate;
       direction: ltr;
-      font-family: var(--app-path-font, ui-monospace, 'SFMono-Regular', 'Menlo', monospace);
+      font-family: var(--appFontMono);
       font-size: 13px;
       overflow: hidden;
       text-overflow: ellipsis;

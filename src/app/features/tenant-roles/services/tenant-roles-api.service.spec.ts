@@ -71,9 +71,7 @@ describe('TenantRolesApiService', () => {
     expect(sorted.request.params.get('sortDirection')).toBe('desc');
     sorted.flush(page());
 
-    service
-      .list({ sort: { field: 'name' as 'id', direction: 'asc' } })
-      .subscribe();
+    service.list({ sort: { field: 'name' as 'id', direction: 'asc' } }).subscribe();
     const unsupported = expectOne('/tenant-roles', 'GET');
     expect(unsupported.request.params.has('sortBy')).toBe(false);
     unsupported.flush(page());

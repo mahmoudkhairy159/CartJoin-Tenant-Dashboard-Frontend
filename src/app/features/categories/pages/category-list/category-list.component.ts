@@ -128,9 +128,7 @@ export class CategoryListComponent implements OnInit {
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => categoryStatusLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => categorySortDefinition(this.i18n));
-  readonly columns = translatedComputed(() =>
-    categoryListColumns(this.i18n, this.locale),
-  );
+  readonly columns = translatedComputed(() => categoryListColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() =>
     categoryListFilters(this.i18n, categoryParentFilterSource(this.api)),
   );

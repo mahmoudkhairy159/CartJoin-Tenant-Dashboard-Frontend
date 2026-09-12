@@ -23,7 +23,7 @@
 
   // A machine key or slug reads left-to-right in both languages.
   .cms-list__key {
-    font-family: var(--appFontMono, monospace);
+    font-family: var(--appFontMono);
     word-break: break-all;
   }
 

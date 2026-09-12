@@ -76,7 +76,9 @@ import { ProductsApiService } from '../../../../services/products-api.service';
       <div class="table-responsive">
         <table class="table tagus-mat-table" data-testid="product-variants-table">
           <caption class="visually-hidden">
-            {{ 'products.variants.title' | translate }}
+            {{
+              'products.variants.title' | translate
+            }}
           </caption>
           <thead>
             <tr>
@@ -94,12 +96,16 @@ import { ProductsApiService } from '../../../../services/products-api.service';
           <tbody>
             @for (variant of variants(); track variant.id) {
               <tr [attr.data-testid]="'product-variant-' + variant.id">
-                <td><bdi dir="ltr">{{ variant.sku ?? ('products.emptyValue' | translate) }}</bdi></td>
+                <td>
+                  <bdi dir="ltr">{{ variant.sku ?? ('products.emptyValue' | translate) }}</bdi>
+                </td>
                 <td>
                   <bdi dir="auto">{{ attributeSummary(variant) }}</bdi>
                 </td>
                 <!-- Rendered as received; a float is not re-formatted here. -->
-                <td class="text-end"><bdi dir="ltr">{{ variant.price }}</bdi></td>
+                <td class="text-end">
+                  <bdi dir="ltr">{{ variant.price }}</bdi>
+                </td>
                 <td>
                   <app-status-chip
                     [value]="variant.is_active ? 1 : 0"
@@ -113,7 +119,8 @@ import { ProductsApiService } from '../../../../services/products-api.service';
                     icon="ri-delete-bin-line"
                     [testId]="'delete-product-variant-' + variant.id"
                     [ariaLabel]="
-                      'products.variants.actions.deleteOne' | translate: { sku: variant.sku ?? variant.id }
+                      'products.variants.actions.deleteOne'
+                        | translate: { sku: variant.sku ?? variant.id }
                     "
                     (clicked)="confirmDelete(variant)"
                   />

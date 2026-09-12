@@ -46,10 +46,7 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="permissionType" let-role>
-            <app-status-chip
-              [value]="role.permission_type"
-              [labelMap]="permissionTypeLabels()"
-            />
+            <app-status-chip [value]="role.permission_type" [labelMap]="permissionTypeLabels()" />
           </ng-template>
           <ng-template appDataTableCell="actions" let-role>
             <button
@@ -63,16 +60,33 @@
               <i class="ri-more-2-fill" aria-hidden="true"></i>
             </button>
             <mat-menu #roleActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
-              <a *appHasPermission="showPermission" [attr.data-testid]="'tenant-role-detail-' + role.id" mat-menu-item [routerLink]="['/tenant-roles', role.id]">
+              <a
+                *appHasPermission="showPermission"
+                [attr.data-testid]="'tenant-role-detail-' + role.id"
+                mat-menu-item
+                [routerLink]="['/tenant-roles', role.id]"
+              >
                 <i class="ri-eye-line" aria-hidden="true"></i>
                 <span>{{ 'tenantRoles.actions.view' | translate }}</span>
               </a>
-              <a *appHasPermission="updatePermission" [attr.data-testid]="'edit-tenant-role-' + role.id" mat-menu-item [routerLink]="['/tenant-roles', role.id, 'edit']">
+              <a
+                *appHasPermission="updatePermission"
+                [attr.data-testid]="'edit-tenant-role-' + role.id"
+                mat-menu-item
+                [routerLink]="['/tenant-roles', role.id, 'edit']"
+              >
                 <i class="ri-pencil-line" aria-hidden="true"></i>
                 <span>{{ 'tenantRoles.actions.edit' | translate }}</span>
               </a>
               <mat-divider />
-              <button *appHasPermission="destroyPermission" [attr.data-testid]="'delete-tenant-role-' + role.id" mat-menu-item type="button" class="menu-item--danger" (click)="confirmDelete(role)">
+              <button
+                *appHasPermission="destroyPermission"
+                [attr.data-testid]="'delete-tenant-role-' + role.id"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(role)"
+              >
                 <i class="ri-delete-bin-line" aria-hidden="true"></i>
                 <span>{{ 'tenantRoles.actions.delete' | translate }}</span>
               </button>

@@ -27,7 +27,9 @@ describe('MyStoreApiService', () => {
     service.show().subscribe();
     expectOne('/me', 'GET').flush(envelope(tenant()));
 
-    service.update({ en: { name: 'Acme' }, ar: { name: 'أكمي' }, phone: '+201234567890' }).subscribe();
+    service
+      .update({ en: { name: 'Acme' }, ar: { name: 'أكمي' }, phone: '+201234567890' })
+      .subscribe();
     expectOne('/me', 'PUT').flush(envelope(tenant()));
 
     service.suspensionState().subscribe();

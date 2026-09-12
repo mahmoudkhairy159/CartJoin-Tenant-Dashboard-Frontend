@@ -8,7 +8,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { AuthAlertComponent, AuthAlertTone } from '@features/auth/components/auth-alert/auth-alert.component';
+import {
+  AuthAlertComponent,
+  AuthAlertTone,
+} from '@features/auth/components/auth-alert/auth-alert.component';
 import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';

@@ -67,13 +67,11 @@ describe('FilterBarComponent', () => {
 
     // mat-select renders its options in a second overlay container, outside
     // the popover — open it and read them from the document body.
-    (
-      document.querySelector('.mat-mdc-select-trigger') as HTMLElement | null
-    )?.click();
+    (document.querySelector('.mat-mdc-select-trigger') as HTMLElement | null)?.click();
     fixture.detectChanges();
 
-    const options = Array.from(document.body.querySelectorAll('mat-option')).map(
-      (option) => option.textContent?.trim(),
+    const options = Array.from(document.body.querySelectorAll('mat-option')).map((option) =>
+      option.textContent?.trim(),
     );
     expect(options).toContain('filters.all');
     expect(options).toContain('Active');
@@ -126,9 +124,7 @@ describe('FilterBarComponent', () => {
     const helpIcon = fixture.nativeElement.querySelector(
       '.filter-bar__search-hint-icon',
     ) as HTMLElement;
-    const helpText = fixture.nativeElement.querySelector(
-      '.filter-bar__search-hint',
-    ) as HTMLElement;
+    const helpText = fixture.nativeElement.querySelector('.filter-bar__search-hint') as HTMLElement;
 
     expect(search.classList.contains('has-hint')).toBe(true);
     expect(helpIcon.getAttribute('title')).toBe('tenants.filters.searchHint');
@@ -158,8 +154,9 @@ describe('FilterBarComponent', () => {
   it('omits the search help entirely when no hint is provided', () => {
     expect(fixture.nativeElement.querySelector('.filter-bar__search-hint')).toBeNull();
     expect(
-      (fixture.nativeElement.querySelector('.filter-bar__search-input') as HTMLInputElement)
-        .getAttribute('aria-describedby'),
+      (
+        fixture.nativeElement.querySelector('.filter-bar__search-input') as HTMLInputElement
+      ).getAttribute('aria-describedby'),
     ).toBeNull();
   });
 

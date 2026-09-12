@@ -9,9 +9,7 @@ describe('LocalDateTimePipe', () => {
   });
 
   it('keeps explicit timezone offsets and calendar-only dates unchanged', () => {
-    expect(normalizeBackendUtc('2026-08-22T10:30:00+00:00')).toBe(
-      '2026-08-22T10:30:00+00:00',
-    );
+    expect(normalizeBackendUtc('2026-08-22T10:30:00+00:00')).toBe('2026-08-22T10:30:00+00:00');
     expect(normalizeBackendUtc('2026-08-22')).toBe('2026-08-22');
   });
 

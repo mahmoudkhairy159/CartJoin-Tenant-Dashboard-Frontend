@@ -144,8 +144,7 @@ describe('LocationPickerFieldComponent', () => {
   it('clears a stale address label when the control is reset', () => {
     setup();
     dialog.open.mockReturnValueOnce({
-      afterClosed: () =>
-        of({ latitude: 30, longitude: 31, addresses: { en: 'Somewhere' } }),
+      afterClosed: () => of({ latitude: 30, longitude: 31, addresses: { en: 'Somewhere' } }),
     });
     click('[data-testid="open-location-picker"]');
     expect(text()).toContain('Somewhere');

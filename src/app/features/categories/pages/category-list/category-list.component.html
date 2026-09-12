@@ -1,4 +1,7 @@
-<app-entity-card [title]="'categories.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'categories.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center category-list__toolbar">
     <app-filter-bar
       class="category-list__filters"
@@ -132,8 +135,8 @@
                   <span>
                     {{
                       (row.is_active === 1
-                          ? 'categories.actions.deactivate'
-                          : 'categories.actions.activate'
+                        ? 'categories.actions.deactivate'
+                        : 'categories.actions.activate'
                       ) | translate
                     }}
                   </span>

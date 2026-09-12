@@ -8,10 +8,7 @@ import { SessionPermissionsHydrator } from '@core/authorization/session-permissi
 import { RefreshScheduler } from './refresh.scheduler';
 import { SessionStore } from './session.store';
 import { TokenStorage } from './token.storage';
-import {
-  tenantAdminWithPermissions,
-  tenantAdminWithoutRole,
-} from '../../../testing/session.stub';
+import { tenantAdminWithPermissions, tenantAdminWithoutRole } from '../../../testing/session.stub';
 
 describe('AuthService', () => {
   let service: AuthService;

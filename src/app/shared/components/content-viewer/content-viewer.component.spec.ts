@@ -110,9 +110,9 @@ describe('ContentViewerComponent', () => {
     const host = markdown.nativeElement as HTMLElement;
     expect(host.querySelector('h1')).toBeNull();
     expect(host.textContent).toContain('contentViewer.notes.markdown');
-    expect(
-      host.querySelector('[data-testid="content-viewer-source-body"]')?.textContent,
-    ).toBe('# Heading');
+    expect(host.querySelector('[data-testid="content-viewer-source-body"]')?.textContent).toBe(
+      '# Heading',
+    );
   });
 
   describe('direction', () => {
@@ -120,7 +120,8 @@ describe('ContentViewerComponent', () => {
       const arabic = create({ content: 'مرحبا', locale: 'ar' });
       expect(arabic.componentInstance.dir()).toBe('rtl');
       expect(
-        arabic.nativeElement.querySelector('[data-testid="content-viewer-source-body"]')
+        arabic.nativeElement
+          .querySelector('[data-testid="content-viewer-source-body"]')
           .getAttribute('dir'),
       ).toBe('rtl');
 

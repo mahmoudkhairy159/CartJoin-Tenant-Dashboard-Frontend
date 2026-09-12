@@ -125,16 +125,18 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
       name: ['', [Validators.required, Validators.maxLength(255)]],
       description: ['', [optionalDescriptionValidator]],
     }),
-    permission_type: this.fb.control<TenantRolePermissionType>(
-      TenantRolePermissionType.CUSTOM,
-      { validators: [Validators.required] },
-    ),
+    permission_type: this.fb.control<TenantRolePermissionType>(TenantRolePermissionType.CUSTOM, {
+      validators: [Validators.required],
+    }),
     permissions: this.fb.control<readonly string[]>([]),
   });
 
   constructor() {
     this.form.controls.permission_type.valueChanges
-      .pipe(startWith(this.form.controls.permission_type.value), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        startWith(this.form.controls.permission_type.value),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((value) => {
         this.isCustom.set(value === TenantRolePermissionType.CUSTOM);
         if (value === TenantRolePermissionType.ALL) {
@@ -228,24 +230,27 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private loadRole(id: number): void {
-    this.rolesApi.show(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (role) => {
-        if (!role) {
-          this.status.set('not-found');
-          return;
-        }
-        this.patchRole(role);
-        this.status.set('ready');
-      },
-      error: (error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          return;
-        }
-        this.loadError.set(error.message || 'errors.generic');
-        this.status.set('error');
-      },
-    });
+    this.rolesApi
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (role) => {
+          if (!role) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patchRole(role);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
 
   private patchRole(role: TenantRole): void {
@@ -275,7 +280,8 @@ function optionalDescriptionValidator(control: AbstractControl): ValidationError
   const value = typeof control.value === 'string' ? control.value.trim() : '';
   if (!value) return null;
   if (value.length < 3) return { minlength: { requiredLength: 3, actualLength: value.length } };
-  if (value.length > 5000) return { maxlength: { requiredLength: 5000, actualLength: value.length } };
+  if (value.length > 5000)
+    return { maxlength: { requiredLength: 5000, actualLength: value.length } };
   return null;
 }
 

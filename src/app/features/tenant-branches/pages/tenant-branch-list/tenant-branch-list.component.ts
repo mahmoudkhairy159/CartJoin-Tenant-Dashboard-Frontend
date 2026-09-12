@@ -30,9 +30,7 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import {
-  ExportButtonApi,
-} from '@shared/components/export-button/export-button.component';
+import { ExportButtonApi } from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
@@ -52,9 +50,7 @@ import {
   TenantBranchFilters,
 } from '../../models/tenant-branch-filters.model';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
-import {
-  buildTenantBranchColumns,
-} from './tenant-branch-list-view';
+import { buildTenantBranchColumns } from './tenant-branch-list-view';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
 import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
@@ -99,11 +95,21 @@ export class TenantBranchListComponent implements OnInit {
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
 
-  get query() { return this.list.query; }
-  get status() { return this.list.status; }
-  get page() { return this.list.page; }
-  get errorMessage() { return this.list.errorMessage; }
-  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
   /** Search is the only narrowing control the branch index honours. */
   readonly isFiltered = computed(() => Boolean(this.query().search));
   readonly emptyActionLabel = computed(() =>

@@ -1,5 +1,7 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header>
+  <mat-card-header
+    ><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header
+  >
   <mat-card-content>
     @if (status() === 'loading') {
       <app-loading-block [label]="'tenantRoles.form.loading' | translate" />
@@ -20,7 +22,9 @@
     } @else {
       <form class="tenant-role-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tenant-role-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-role-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
@@ -44,7 +48,9 @@
             <h5 class="fw-semibold mb-0">{{ 'tenantRoles.form.permissions.title' | translate }}</h5>
             <p class="muted-color">{{ 'tenantRoles.form.permissions.description' | translate }}</p>
             @if (permissionError(); as error) {
-              <app-alert tone="danger" data-testid="tenant-role-form__summary">{{ error | translate }}</app-alert>
+              <app-alert tone="danger" data-testid="tenant-role-form__summary">{{
+                error | translate
+              }}</app-alert>
             }
             <app-permission-matrix
               [groups]="permissionGroups()"
@@ -65,7 +71,13 @@
           <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
             {{ (busy() ? 'tenantRoles.form.submitting' : submitLabelKey()) | translate }}
           </button>
-          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
             {{ 'tenantRoles.actions.cancel' | translate }}
           </button>
         </div>

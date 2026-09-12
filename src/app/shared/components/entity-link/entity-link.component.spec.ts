@@ -31,9 +31,7 @@ describe('EntityLinkComponent', () => {
   it('renders a real anchor with the model id and preserves bidi content', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe(
-      '/tenant-admins/42',
-    );
+    expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe('/tenant-admins/42');
     expect(fixture.nativeElement.querySelector('a bdi').textContent).toBe('Acme');
   });
   it('keeps text readable without a link when permission is missing', () => {

@@ -138,7 +138,7 @@ export type ContentViewerMode = 'source' | 'rendered';
           data-testid="content-viewer-source-body"
           [attr.dir]="dir()"
           [attr.lang]="locale() || null"
-        >{{ content() }}</pre>
+          >{{ content() }}</pre>
       }
     </section>
   `,
@@ -300,9 +300,10 @@ export class ContentViewerComponent {
    * injection point in this concatenation beyond the body Angular sanitizes.
    */
   readonly frameDocument = computed(
-    () => `<div dir="${this.dir()}" style="font: 14px/1.7 sans-serif; margin: 12px">${
-      this.content() ?? ''
-    }</div>`,
+    () =>
+      `<div dir="${this.dir()}" style="font: 14px/1.7 sans-serif; margin: 12px">${
+        this.content() ?? ''
+      }</div>`,
   );
 
   setMode(mode: ContentViewerMode): void {

@@ -45,12 +45,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
   selector: 'app-product-images-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    TranslatePipe,
-    HasPermissionDirective,
-    ActionButtonComponent,
-    EmptyStateComponent,
-  ],
+  imports: [TranslatePipe, HasPermissionDirective, ActionButtonComponent, EmptyStateComponent],
   template: `
     <div class="product-images__toolbar" *appHasPermission="permissions.update">
       <label class="product-images__upload">

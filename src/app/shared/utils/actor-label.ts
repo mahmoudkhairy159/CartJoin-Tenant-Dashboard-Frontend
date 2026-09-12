@@ -49,5 +49,7 @@ export function resolveActorEntityType(type: string | null | undefined): EntityT
  */
 export function actorLabelKey(type: string | null | undefined, namespace: string): string | null {
   const key = actorKey(type);
-  return key && (KNOWN_ACTOR_KEYS as readonly string[]).includes(key) ? `${namespace}.${key}` : null;
+  return key && (KNOWN_ACTOR_KEYS as readonly string[]).includes(key)
+    ? `${namespace}.${key}`
+    : null;
 }

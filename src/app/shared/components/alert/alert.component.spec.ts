@@ -8,7 +8,11 @@ import { AlertComponent, AlertTone } from './alert.component';
   standalone: true,
   imports: [AlertComponent],
   template: `
-    <app-alert [tone]="tone()" [dismissible]="dismissible()" (dismissed)="dismissedCount = dismissedCount + 1">
+    <app-alert
+      [tone]="tone()"
+      [dismissible]="dismissible()"
+      (dismissed)="dismissedCount = dismissedCount + 1"
+    >
       Something happened
     </app-alert>
   `,

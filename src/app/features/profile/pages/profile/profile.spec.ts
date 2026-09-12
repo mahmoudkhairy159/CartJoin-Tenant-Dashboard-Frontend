@@ -70,8 +70,6 @@ describe('ProfileComponent', () => {
     component.onAvatarChange(file);
     component.submit();
 
-    expect(profileApi.updateProfile).toHaveBeenCalledWith(
-      expect.objectContaining({ image: file }),
-    );
+    expect(profileApi.updateProfile).toHaveBeenCalledWith(expect.objectContaining({ image: file }));
   });
 });

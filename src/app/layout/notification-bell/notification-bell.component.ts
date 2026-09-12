@@ -77,7 +77,9 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
               (click)="markAsRead(row, $event)"
             >
               <span class="title">
-                <h6><bdi dir="auto">{{ row.title }}</bdi></h6>
+                <h6>
+                  <bdi dir="auto">{{ row.title }}</bdi>
+                </h6>
                 <span class="notification-bell__message" dir="auto">{{ row.message }}</span>
                 @if (row.created_at) {
                   <span class="notification-bell__time">

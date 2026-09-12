@@ -45,7 +45,11 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { ProductsApiService } from '../../services/products-api.service';
-import { ProductFormValue, toProductCreatePayload, toProductUpdatePayload } from './product-form-payload';
+import {
+  ProductFormValue,
+  toProductCreatePayload,
+  toProductUpdatePayload,
+} from './product-form-payload';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
@@ -294,7 +298,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
     this.categoryPicker()?.labelEntries(
       Object.fromEntries(
-        (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+        (record.categories ?? []).map((category) => [
+          category.id,
+          category.name ?? `#${category.id}`,
+        ]),
       ),
     );
     this.form.markAsPristine();

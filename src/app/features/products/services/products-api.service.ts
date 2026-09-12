@@ -16,7 +16,11 @@ import {
   UpdateVariantPayload,
 } from '@domain/models/product-variant.model';
 import { ProductDropdownQuery, ProductListQuery } from '../models/product-filters.model';
-import { productDropdownParams, productExportParams, productListParams } from './product-query.util';
+import {
+  productDropdownParams,
+  productExportParams,
+  productListParams,
+} from './product-query.util';
 
 export interface ProductWriteOptions {
   context?: HttpContext;
@@ -183,7 +187,11 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
    * the file itself (`$request->file('file')`) and answers 201 with the new
    * `{ id, url }`.
    */
-  uploadImage(productId: number, file: File, altText?: string): Observable<ProductImage | undefined> {
+  uploadImage(
+    productId: number,
+    file: File,
+    altText?: string,
+  ): Observable<ProductImage | undefined> {
     const body = new FormData();
     body.append('file', file);
     if (altText) {

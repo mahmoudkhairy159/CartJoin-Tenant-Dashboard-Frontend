@@ -5,10 +5,7 @@ import { CATEGORY_SORTABLE_COLUMNS, CategoryListQuery } from '../models/category
 export function categorySortParams(
   sort: ListQuerySort | undefined,
 ): Record<string, QueryParamValue> {
-  if (
-    !sort ||
-    !(CATEGORY_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)
-  ) {
+  if (!sort || !(CATEGORY_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }
 
