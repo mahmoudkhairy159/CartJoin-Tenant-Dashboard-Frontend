@@ -37,6 +37,7 @@ import {
   SHIPPING_PROVIDER_PERMISSIONS,
   SHIPPING_RATE_QUOTE_PERMISSIONS,
 } from '@features/shipping-providers/shipping-providers.permissions';
+import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -260,6 +261,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-money-dollar-circle-line',
         route: '/shipping-rate-quotes',
         permission: SHIPPING_RATE_QUOTE_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.marketing',
+    icon: 'ri-megaphone-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.coupons',
+        icon: 'ri-coupon-3-line',
+        route: '/coupons',
+        permission: COUPON_PERMISSIONS.show,
       },
     ],
   },

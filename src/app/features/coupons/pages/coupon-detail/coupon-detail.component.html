@@ -1,0 +1,249 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'coupons.detail.loading' | translate"
+  [notFoundTitle]="'coupons.detail.notFound.title' | translate"
+  [notFoundDescription]="'coupons.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'coupons.actions.backToList' | translate"
+  [errorTitle]="'coupons.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.code"
+      [subtitle]="current.name"
+      icon="ri-coupon-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.type ?? ''"
+          [labelMap]="typeLabels()"
+          [variant]="typeVariant(current.type)"
+        />
+        <app-status-chip
+          [value]="current.is_active === 1 ? 'true' : 'false'"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active === 1 ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'coupon-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'coupons.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'coupon-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'coupons.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="coupon-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="coupon-detail__grid">
+            <div class="coupon-detail__grid-item">
+              <app-info-card [title]="'coupons.detail.discount' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.columns.code' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.code }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.columns.value' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.value }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'coupons.form.fields.minOrderAmount' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.min_order_amount ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.max_discount_amount ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'coupons.form.fields.isStackable' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      {{ (current.is_stackable ? 'coupons.yes' : 'coupons.no') | translate }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'coupons.form.fields.firstOrderOnly' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      {{ (current.first_order_only ? 'coupons.yes' : 'coupons.no') | translate }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="coupon-detail__grid-item">
+              <app-info-card [title]="'coupons.detail.availability' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.columns.usage' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ usageText(current) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{
+                        current.usage_limit_per_user ?? ('coupons.usage.noPerUser' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.columns.window' | translate }}</dt>
+                    <dd class="gray-color">{{ windowText(current) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="coupon-detail__grid-item">
+              <app-info-card [title]="'coupons.detail.restrictions' | translate">
+                <ng-container infoCardRow>
+                  <!--
+                    The resource plucks ids with no names attached, so this
+                    counts them rather than inventing labels.
+                  -->
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.detail.products' | translate }}</dt>
+                    <dd class="gray-color">
+                      {{ restrictionText(current.product_ids, 'coupons.detail.allProducts') }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.detail.categories' | translate }}</dt>
+                    <dd class="gray-color">
+                      {{ restrictionText(current.category_ids, 'coupons.detail.allCategories') }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'coupons.detail.description' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="redemptions">
+        <div class="app-detail-tabs__panel">
+          <div class="coupon-detail__redemptions-toolbar">
+            <app-filter-bar
+              [searchLabel]="'nav.searchPlaceholder' | translate"
+              [searchHint]="'couponRedemptions.filters.searchHint' | translate"
+              [clearLabel]="'filters.clearAll' | translate"
+              [filters]="redemptionFilterDefs()"
+              (queryChange)="applyRedemptionFilters($event)"
+            />
+          </div>
+
+          @if (redemptionStatus() === 'loading' && !redemptionPage()) {
+            <app-loading-block [label]="'couponRedemptions.loading' | translate" />
+          } @else if (redemptionStatus() === 'error' && !redemptionPage()) {
+            <app-error-state
+              [title]="'couponRedemptions.error.title' | translate"
+              [message]="redemptionError() | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="retryRedemptions()"
+            />
+          } @else if (redemptionPage(); as page) {
+            @if (page.items.length > 0) {
+              <app-data-table
+                [columns]="redemptionColumnDefs()"
+                [data]="page"
+                [tableLabel]="'couponRedemptions.title' | translate"
+                (pageChange)="applyRedemptionPage($event)"
+              >
+                <!-- A decimal string, printed as it arrived. -->
+                <ng-template appDataTableCell="discount_amount" let-row>
+                  <bdi dir="ltr">{{ row.discount_amount }}</bdi>
+                </ng-template>
+
+                <ng-template appDataTableCell="status" let-row>
+                  <app-status-chip
+                    [value]="row.status ?? ''"
+                    [labelMap]="redemptionStatusLabelMap()"
+                    [variant]="redemptionVariant(row.status)"
+                  />
+                </ng-template>
+              </app-data-table>
+            } @else if (isRedemptionFiltered()) {
+              <app-empty-state
+                icon="ri-filter-off-line"
+                [title]="'couponRedemptions.filteredEmpty.title' | translate"
+                [description]="'couponRedemptions.filteredEmpty.description' | translate"
+                [actionLabel]="'filters.clearAll' | translate"
+                (action)="clearRedemptionFilters()"
+              />
+            } @else {
+              <app-empty-state
+                icon="ri-history-line"
+                [title]="'couponRedemptions.empty.title' | translate"
+                [description]="'couponRedemptions.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -1,6 +1,11 @@
 import { BannerCreatePayload, BannerUpdatePayload } from '@domain/models/banner.model';
 import { BannerPlacement } from '@domain/enums/banner-placement';
+import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
 import { normalizeOptionalText } from '@shared/utils/text';
+
+// Re-exported so this feature's existing imports keep working; the conversions
+// themselves are shared, because every scheduled resource needs them.
+export { toBackendDateTime, toDateTimeInputValue };
 
 /** Shape of `bannerForm.getRawValue()`. Datetimes are `yyyy-MM-ddTHH:mm`. */
 export interface BannerFormValue {
@@ -54,28 +59,6 @@ export function toBannerUpdatePayload(
   return payload;
 }
 
-/** `datetime-local` input value (`yyyy-MM-ddTHH:mm`) → ISO-8601 UTC, or null. */
-export function toBackendDateTime(local: string): string | null {
-  if (!local) {
-    return null;
-  }
-  const date = new Date(local);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-/** ISO-8601 from the API → a `datetime-local` input value. */
-export function toDateTimeInputValue(iso: string | null): string {
-  if (!iso) {
-    return '';
-  }
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 function appendFiles(
   payload: BannerCreatePayload | BannerUpdatePayload,
   files: { image: File | null; mobile_image: File | null },
@@ -95,4 +78,3 @@ function toLocalePayload(value: { title: string; subtitle: string; description: 
     description: normalizeOptionalText(value.description),
   };
 }
-

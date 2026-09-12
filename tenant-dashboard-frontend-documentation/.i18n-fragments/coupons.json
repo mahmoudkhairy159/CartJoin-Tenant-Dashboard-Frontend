@@ -1,0 +1,350 @@
+{
+  "en": {
+    "nav": {
+      "marketing": "Marketing",
+      "coupons": "Coupons"
+    },
+    "coupons": {
+      "title": "Coupons",
+      "emptyValue": "—",
+      "yes": "Yes",
+      "no": "No",
+      "types": {
+        "percentage": "Percentage",
+        "fixed": "Fixed amount",
+        "free_shipping": "Free shipping"
+      },
+      "liveNow": {
+        "yes": "Live now",
+        "no": "Not live"
+      },
+      "usage": {
+        "unlimited": "{{used}} used",
+        "limited": "{{used}} of {{limit}} used",
+        "noPerUser": "No per-customer limit"
+      },
+      "window": {
+        "always": "Always",
+        "between": "{{from}} – {{to}}",
+        "from": "From {{from}}",
+        "until": "Until {{to}}"
+      },
+      "list": {
+        "title": "Coupons",
+        "loading": "Loading coupons…",
+        "error": { "title": "Coupons could not be loaded" },
+        "empty": {
+          "title": "No coupons yet",
+          "description": "A coupon is a code a customer enters at checkout for a discount."
+        },
+        "filteredEmpty": {
+          "title": "No coupons match these filters",
+          "description": "Try a different type or status, or clear the filters."
+        },
+        "actionsFor": "Actions for {{code}}"
+      },
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "type": "Type",
+        "value": "Value",
+        "usage": "Used",
+        "window": "Valid",
+        "status": "Status",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "filters": {
+        "type": "Type",
+        "isActive": "Status",
+        "active": "Availability",
+        "firstOrderOnly": "First order only",
+        "searchHint": "Searches coupon codes and names."
+      },
+      "actions": {
+        "create": "Add coupon",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "backToList": "Back to coupons"
+      },
+      "delete": {
+        "title": "Delete coupon",
+        "prompt": "Delete {{code}}?",
+        "promptRedeemed": "{{code}} has already been redeemed. Coupons that customers have used cannot be deleted, because that would remove them from the order history — the server will refuse this.",
+        "success": "Coupon deleted.",
+        "notFound": "That coupon no longer exists."
+      },
+      "detail": {
+        "title": "Coupon",
+        "loading": "Loading coupon…",
+        "error": { "title": "Coupon could not be loaded" },
+        "notFound": {
+          "title": "Coupon not found",
+          "description": "It may have been removed, or it belongs to another store."
+        },
+        "discount": "Discount",
+        "availability": "Availability",
+        "restrictions": "Restrictions",
+        "description": "Description",
+        "products": "Products",
+        "categories": "Categories",
+        "allProducts": "Every product",
+        "allCategories": "Every category",
+        "restrictedTo": "{{count}} selected",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "form": {
+        "createTitle": "Add coupon",
+        "editTitle": "Edit coupon",
+        "loading": "Loading coupon…",
+        "error": { "title": "Coupon could not be loaded" },
+        "save": "Save coupon",
+        "created": "Coupon created.",
+        "updated": "Coupon updated.",
+        "fields": {
+          "code": "Code",
+          "type": "Type",
+          "value": "Value",
+          "nameEn": "Name (English)",
+          "nameAr": "Name (Arabic)",
+          "descriptionEn": "Description (English)",
+          "descriptionAr": "Description (Arabic)",
+          "minOrderAmount": "Minimum order",
+          "maxDiscountAmount": "Maximum discount",
+          "usageLimitGlobal": "Total uses",
+          "usageLimitPerUser": "Uses per customer",
+          "isActive": "Active",
+          "isStackable": "Can combine with other discounts",
+          "firstOrderOnly": "First order only",
+          "startsAt": "Starts",
+          "endsAt": "Ends"
+        },
+        "hints": {
+          "code": "Letters, numbers, hyphens and underscores only.",
+          "value": "A percentage for percentage coupons, an amount otherwise.",
+          "usageLimit": "Leave empty for no limit.",
+          "window": "Leave both empty for a coupon that is always valid."
+        },
+        "limits": { "title": "Limits" },
+        "window": {
+          "title": "Validity",
+          "invalid": "The end must come after the start."
+        },
+        "restrictions": {
+          "title": "Restrictions",
+          "description": "Saving replaces both lists. Leave a list empty to allow everything.",
+          "addProduct": "Restrict to a product",
+          "addCategory": "Restrict to a category",
+          "remove": "Remove {{name}}",
+          "allProducts": "Applies to every product.",
+          "allCategories": "Applies to every category."
+        }
+      }
+    },
+    "couponRedemptions": {
+      "title": "Redemptions",
+      "loading": "Loading redemptions…",
+      "error": { "title": "Redemptions could not be loaded" },
+      "empty": {
+        "title": "Not used yet",
+        "description": "Redemptions appear here as customers use this coupon."
+      },
+      "filteredEmpty": {
+        "title": "No redemptions match these filters",
+        "description": "Clear the filters to see them all."
+      },
+      "columns": {
+        "order": "Order",
+        "customer": "Customer",
+        "discount": "Discount",
+        "status": "Status",
+        "redeemedAt": "Used"
+      },
+      "filters": {
+        "status": "Status",
+        "searchHint": "Searches redemption records."
+      },
+      "statuses": {
+        "pending": "Held",
+        "confirmed": "Confirmed",
+        "released": "Released"
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "marketing": "التسويق",
+      "coupons": "أكواد الخصم"
+    },
+    "coupons": {
+      "title": "أكواد الخصم",
+      "emptyValue": "—",
+      "yes": "نعم",
+      "no": "لا",
+      "types": {
+        "percentage": "نسبة مئوية",
+        "fixed": "مبلغ ثابت",
+        "free_shipping": "شحن مجاني"
+      },
+      "liveNow": {
+        "yes": "ساري الآن",
+        "no": "غير ساري"
+      },
+      "usage": {
+        "unlimited": "استُخدم {{used}} مرة",
+        "limited": "استُخدم {{used}} من {{limit}}",
+        "noPerUser": "بلا حد لكل عميل"
+      },
+      "window": {
+        "always": "دائمًا",
+        "between": "من {{from}} إلى {{to}}",
+        "from": "ابتداءً من {{from}}",
+        "until": "حتى {{to}}"
+      },
+      "list": {
+        "title": "أكواد الخصم",
+        "loading": "جارٍ تحميل أكواد الخصم…",
+        "error": { "title": "تعذّر تحميل أكواد الخصم" },
+        "empty": {
+          "title": "لا توجد أكواد خصم بعد",
+          "description": "كود الخصم هو رمز يدخله العميل عند إتمام الشراء للحصول على تخفيض."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد أكواد مطابقة لعوامل التصفية",
+          "description": "جرّب نوعًا أو حالة مختلفة، أو امسح عوامل التصفية."
+        },
+        "actionsFor": "إجراءات {{code}}"
+      },
+      "columns": {
+        "code": "الكود",
+        "name": "الاسم",
+        "type": "النوع",
+        "value": "القيمة",
+        "usage": "الاستخدام",
+        "window": "الصلاحية",
+        "status": "الحالة",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "filters": {
+        "type": "النوع",
+        "isActive": "الحالة",
+        "active": "التوافر",
+        "firstOrderOnly": "للطلب الأول فقط",
+        "searchHint": "يبحث في أكواد الخصم وأسمائها."
+      },
+      "actions": {
+        "create": "إضافة كود",
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "backToList": "العودة إلى أكواد الخصم"
+      },
+      "delete": {
+        "title": "حذف كود الخصم",
+        "prompt": "هل تحذف {{code}}؟",
+        "promptRedeemed": "سبق استخدام {{code}}. لا يمكن حذف الأكواد التي استعملها العملاء لأن ذلك يزيلها من سجل الطلبات، وسيرفض الخادم هذه العملية.",
+        "success": "تم حذف كود الخصم.",
+        "notFound": "لم يعد هذا الكود موجودًا."
+      },
+      "detail": {
+        "title": "كود الخصم",
+        "loading": "جارٍ تحميل كود الخصم…",
+        "error": { "title": "تعذّر تحميل كود الخصم" },
+        "notFound": {
+          "title": "كود الخصم غير موجود",
+          "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
+        },
+        "discount": "التخفيض",
+        "availability": "التوافر",
+        "restrictions": "القيود",
+        "description": "الوصف",
+        "products": "المنتجات",
+        "categories": "التصنيفات",
+        "allProducts": "كل المنتجات",
+        "allCategories": "كل التصنيفات",
+        "restrictedTo": "{{count}} مختار",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      },
+      "form": {
+        "createTitle": "إضافة كود خصم",
+        "editTitle": "تعديل كود الخصم",
+        "loading": "جارٍ تحميل كود الخصم…",
+        "error": { "title": "تعذّر تحميل كود الخصم" },
+        "save": "حفظ الكود",
+        "created": "تم إنشاء كود الخصم.",
+        "updated": "تم تحديث كود الخصم.",
+        "fields": {
+          "code": "الكود",
+          "type": "النوع",
+          "value": "القيمة",
+          "nameEn": "الاسم (بالإنجليزية)",
+          "nameAr": "الاسم (بالعربية)",
+          "descriptionEn": "الوصف (بالإنجليزية)",
+          "descriptionAr": "الوصف (بالعربية)",
+          "minOrderAmount": "الحد الأدنى للطلب",
+          "maxDiscountAmount": "أقصى تخفيض",
+          "usageLimitGlobal": "إجمالي مرات الاستخدام",
+          "usageLimitPerUser": "مرات الاستخدام لكل عميل",
+          "isActive": "مفعّل",
+          "isStackable": "يمكن جمعه مع تخفيضات أخرى",
+          "firstOrderOnly": "للطلب الأول فقط",
+          "startsAt": "يبدأ",
+          "endsAt": "ينتهي"
+        },
+        "hints": {
+          "code": "حروف وأرقام وشرطات وشرطات سفلية فقط.",
+          "value": "نسبة مئوية لأكواد النسبة، ومبلغ فيما عدا ذلك.",
+          "usageLimit": "اتركه فارغًا لعدم وضع حد.",
+          "window": "اترك الحقلين فارغين ليكون الكود ساريًا دائمًا."
+        },
+        "limits": { "title": "الحدود" },
+        "window": {
+          "title": "الصلاحية",
+          "invalid": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء."
+        },
+        "restrictions": {
+          "title": "القيود",
+          "description": "يستبدل الحفظ القائمتين بالكامل. اترك القائمة فارغة للسماح بكل شيء.",
+          "addProduct": "تقييد بمنتج",
+          "addCategory": "تقييد بتصنيف",
+          "remove": "إزالة {{name}}",
+          "allProducts": "ينطبق على كل المنتجات.",
+          "allCategories": "ينطبق على كل التصنيفات."
+        }
+      }
+    },
+    "couponRedemptions": {
+      "title": "مرات الاستخدام",
+      "loading": "جارٍ تحميل سجل الاستخدام…",
+      "error": { "title": "تعذّر تحميل سجل الاستخدام" },
+      "empty": {
+        "title": "لم يُستخدم بعد",
+        "description": "تظهر هنا كل مرة يستخدم فيها عميل هذا الكود."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد سجلات مطابقة لعوامل التصفية",
+        "description": "امسح عوامل التصفية لعرضها كلها."
+      },
+      "columns": {
+        "order": "الطلب",
+        "customer": "العميل",
+        "discount": "قيمة الخصم",
+        "status": "الحالة",
+        "redeemedAt": "تاريخ الاستخدام"
+      },
+      "filters": {
+        "status": "الحالة",
+        "searchHint": "يبحث في سجلات الاستخدام."
+      },
+      "statuses": {
+        "pending": "محجوز",
+        "confirmed": "مؤكَّد",
+        "released": "مُفرَج عنه"
+      }
+    }
+  }
+}

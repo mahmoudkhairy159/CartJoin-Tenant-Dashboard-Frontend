@@ -39,6 +39,7 @@ import {
   SHIPPING_PROVIDER_PERMISSIONS,
   SHIPPING_RATE_QUOTE_PERMISSIONS,
 } from '@features/shipping-providers/shipping-providers.permissions';
+import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 
 /**
  * Application routes.
@@ -282,6 +283,17 @@ export const routes: Routes = [
         data: {
           title: 'shippingProviders.title',
           breadcrumb: 'shippingProviders.title',
+        },
+      },
+      {
+        path: 'coupons',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/coupons/coupons.routes').then((module) => module.couponsRoutes),
+        data: {
+          permission: COUPON_PERMISSIONS.show,
+          title: 'coupons.title',
+          breadcrumb: 'coupons.title',
         },
       },
       {

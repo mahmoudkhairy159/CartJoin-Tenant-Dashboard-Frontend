@@ -1,0 +1,40 @@
+.coupon-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coupon-form__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  // Logical, so the remove button keeps its trailing edge in RTL.
+  padding-block: 6px;
+  padding-inline: 12px 8px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.coupon-form__chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--appBorderColor);
+  }
+}

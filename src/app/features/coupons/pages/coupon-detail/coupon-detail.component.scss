@@ -1,0 +1,15 @@
+.coupon-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.coupon-detail__grid-item {
+  min-width: 0;
+}
+
+.coupon-detail__redemptions-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}

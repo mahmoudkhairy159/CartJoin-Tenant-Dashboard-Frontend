@@ -1,0 +1,23 @@
+// The toolbar recipe the coupon list and its redemptions tab share.
+@mixin coupon-list {
+  .coupon-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .coupon-list__filters {
+    min-width: 0;
+  }
+
+  .coupon-list__body {
+    position: relative;
+  }
+
+  .coupon-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,404 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'coupons.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'coupons.detail.notFound.title' | translate"
+        [message]="'coupons.detail.notFound.description' | translate"
+        [retryLabel]="'coupons.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'coupons.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="coupon-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-code">
+                {{ 'coupons.form.fields.code' | translate }}
+              </label>
+              <input
+                id="coupon-code"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                [maxlength]="codeMaxLength"
+                formControlName="code"
+                data-testid="coupon-code"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'coupons.form.hints.code' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-type">
+                {{ 'coupons.form.fields.type' | translate }}
+              </label>
+              <mat-select
+                id="coupon-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="coupon-type"
+              >
+                @for (type of types; track type) {
+                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-value">
+                {{ 'coupons.form.fields.value' | translate }}
+              </label>
+              <!-- A text input: the value is a decimal string end to end. -->
+              <input
+                id="coupon-value"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="value"
+                data-testid="coupon-value"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'coupons.form.hints.value' | translate }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Translatable name and description, one group per locale. -->
+        <div class="row" formGroupName="en">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-name-en">
+                {{ 'coupons.form.fields.nameEn' | translate }}
+              </label>
+              <input
+                id="coupon-name-en"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="255"
+                formControlName="name"
+                data-testid="coupon-name-en"
+              />
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-description-en">
+                {{ 'coupons.form.fields.descriptionEn' | translate }}
+              </label>
+              <input
+                id="coupon-description-en"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                formControlName="description"
+                data-testid="coupon-description-en"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="row" formGroupName="ar">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-name-ar">
+                {{ 'coupons.form.fields.nameAr' | translate }}
+              </label>
+              <input
+                id="coupon-name-ar"
+                class="input-control"
+                type="text"
+                dir="rtl"
+                maxlength="255"
+                formControlName="name"
+                data-testid="coupon-name-ar"
+              />
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-description-ar">
+                {{ 'coupons.form.fields.descriptionAr' | translate }}
+              </label>
+              <input
+                id="coupon-description-ar"
+                class="input-control"
+                type="text"
+                dir="rtl"
+                formControlName="description"
+                data-testid="coupon-description-ar"
+              />
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'coupons.form.limits.title' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-min-order">
+                  {{ 'coupons.form.fields.minOrderAmount' | translate }}
+                </label>
+                <input
+                  id="coupon-min-order"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="min_order_amount"
+                  data-testid="coupon-min-order"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-max-discount">
+                  {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
+                </label>
+                <input
+                  id="coupon-max-discount"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="max_discount_amount"
+                  data-testid="coupon-max-discount"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-limit-global">
+                  {{ 'coupons.form.fields.usageLimitGlobal' | translate }}
+                </label>
+                <input
+                  id="coupon-limit-global"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="usage_limit_global"
+                  data-testid="coupon-limit-global"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'coupons.form.hints.usageLimit' | translate }}
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-limit-user">
+                  {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
+                </label>
+                <input
+                  id="coupon-limit-user"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="usage_limit_per_user"
+                  data-testid="coupon-limit-user"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'coupons.form.window.title' | translate }}</h6>
+          @if (hasDateRangeError()) {
+            <app-alert tone="danger" data-testid="coupon-form__date-range">
+              {{ 'coupons.form.window.invalid' | translate }}
+            </app-alert>
+          }
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-starts">
+                  {{ 'coupons.form.fields.startsAt' | translate }}
+                </label>
+                <input
+                  id="coupon-starts"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="starts_at"
+                  data-testid="coupon-starts"
+                />
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-ends">
+                  {{ 'coupons.form.fields.endsAt' | translate }}
+                </label>
+                <input
+                  id="coupon-ends"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="ends_at"
+                  data-testid="coupon-ends"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'coupons.form.hints.window' | translate }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3">
+            <mat-checkbox formControlName="is_active" data-testid="coupon-is-active">
+              {{ 'coupons.form.fields.isActive' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="is_stackable" data-testid="coupon-is-stackable">
+              {{ 'coupons.form.fields.isStackable' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="first_order_only" data-testid="coupon-first-order">
+              {{ 'coupons.form.fields.firstOrderOnly' | translate }}
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <!--
+          Saving replaces both sets wholesale, so the editor lists everything
+          the coupon will be restricted to afterwards. An empty list means "no
+          restriction", which is how the backend reads it.
+        -->
+        <section class="mt-25">
+          <h6 class="mb-8">{{ 'coupons.form.restrictions.title' | translate }}</h6>
+          <p class="muted-color mb-15">
+            {{ 'coupons.form.restrictions.description' | translate }}
+          </p>
+
+          <div class="row">
+            <div class="col-lg-6">
+              <app-entity-select
+                [formControl]="productPick"
+                [label]="'coupons.form.restrictions.addProduct' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="productSource"
+                (selectedOptionChange)="addProduct($event)"
+              />
+
+              @if (products().length > 0) {
+                <ul class="coupon-form__chips" data-testid="coupon-products">
+                  @for (entry of products(); track entry.id; let index = $index) {
+                    <li class="coupon-form__chip">
+                      <bdi dir="auto">{{ entry.label }}</bdi>
+                      <button
+                        type="button"
+                        class="coupon-form__chip-remove"
+                        [attr.aria-label]="
+                          'coupons.form.restrictions.remove' | translate: { name: entry.label }
+                        "
+                        (click)="removeProduct(index)"
+                      >
+                        <i class="ri-close-line" aria-hidden="true"></i>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="muted-color mb-0">
+                  {{ 'coupons.form.restrictions.allProducts' | translate }}
+                </p>
+              }
+            </div>
+
+            <div class="col-lg-6">
+              <app-entity-select
+                [formControl]="categoryPick"
+                [label]="'coupons.form.restrictions.addCategory' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="categorySource"
+                (selectedOptionChange)="addCategory($event)"
+              />
+
+              @if (categories().length > 0) {
+                <ul class="coupon-form__chips" data-testid="coupon-categories">
+                  @for (entry of categories(); track entry.id; let index = $index) {
+                    <li class="coupon-form__chip">
+                      <bdi dir="auto">{{ entry.label }}</bdi>
+                      <button
+                        type="button"
+                        class="coupon-form__chip-remove"
+                        [attr.aria-label]="
+                          'coupons.form.restrictions.remove' | translate: { name: entry.label }
+                        "
+                        (click)="removeCategory(index)"
+                      >
+                        <i class="ri-close-line" aria-hidden="true"></i>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="muted-color mb-0">
+                  {{ 'coupons.form.restrictions.allCategories' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-coupon"
+            [disabled]="busy()"
+          >
+            {{ 'coupons.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-coupon"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
