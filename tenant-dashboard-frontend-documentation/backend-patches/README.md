@@ -590,3 +590,53 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
   a key each. The close preconditions (zero posted, zero held, no pending adjustment, no open case)
   are only partly visible to the client: the first two are on the account payload, the other two are
   not, so a legitimate-looking close can still answer 409.
+- **`SettlementResource` drops the lines it was asked to load.** `SettlementController::show`
+  eager-loads `['lines', 'payouts']` and the resource serialises neither, so the breakdown behind
+  `gross_amount` / `commission_amount` / `net_amount` is not readable from the tenant guard at all —
+  and the eager load is pure cost with no effect. A vendor disputing a statement cannot be shown what
+  it is made of. Adding `'lines' => SettlementLineResource::collection($this->whenLoaded('lines'))`
+  would close it; this is the most consequential gap in Phase 7.
+- **Two more exports queue a job and answer 202 with a message only** — `POST /commissions/export`
+  (`ExportVendorStatementJob`) and `POST /settlements/export` (`ExportSettlementStatementJob`).
+  Neither returns a job id, and neither module has a status or download route, so the file cannot be
+  collected from the dashboard. That is now **four** such exports across the surface (gift cards,
+  loyalty's is complete, wallet's is half-complete, and these two), each shaped differently.
+- **`StoreCommissionRuleRequest` reports its multi-scope error on a synthetic `scope` field.** The
+  rule has three nullable scope columns and `withValidator` rejects more than one being set, but the
+  422 names a field no payload ever contained, so a client mapping validation errors onto form
+  controls drops it. The dashboard aliases `scope` onto `vendor_id` to keep the message visible.
+- **Every manual commission adjustment type requires a reason**, but `rules()` marks `reason`
+  nullable and only `withValidator` enforces it — for correction, goodwill *and* manual, which are
+  exactly the three types an operator may write (refund and return are `systemOnly()` and rejected).
+  In practice `reason` is required and the rule set says otherwise.
+- **Three commission filter classes implement `tenantId`** (`OrderItemCommissionFilter`,
+  `CommissionRuleFilter`, `CommissionAdjustmentFilter`) and three settlement ones do too
+  (`SettlementFilter`, `PayoutFilter`, `TenantVendorSettlementSettingFilter`). The controllers
+  forward `$request->query()` wholesale, so all six are reachable from the tenant guard. They are
+  harmless — every base query is scoped by the JWT's tenant *before* filtering, so the parameter can
+  only narrow to nothing — but they are dead weight on this guard and worth removing, because their
+  presence invites exactly the mistake the guard is built to prevent.
+- **Approving a settlement answers a `Payout`, not the settlement.** That is defensible (approval is
+  the act that creates the payout) but it is the only write on this surface whose response type
+  differs from its subject, and it is easy to miss.
+- **`POST /settlements/generate` answers 200 with a message and no `data`** when the window holds no
+  activity, and 201 with the statement otherwise. Two shapes from one route; the client reads the
+  absent payload as "nothing to settle".
+- **A settlement adjustment does not adjust that settlement.** `POST /settlements/{id}/adjust` is
+  vendor- and currency-scoped and lands in a future period (BR-SP-005); the path id is only checked
+  for tenant ownership. The controller says so in a comment, which is the only place it is written
+  down — it belongs in the API reference.
+- **`SettlementPayoutException` renders itself** (409 for invalid transitions, 422 otherwise) with
+  `errors` keyed by a **stable error code** rather than by a field:
+  `{"settlement.invalid-transition": ["…"]}`. That is a third `errors` shape on this surface, after
+  Laravel's `{field: [messages]}` and Wallet's bare list of codes.
+- **`payouts.retry` is the only payout transition with its own permission key**; the other six share
+  `payouts.update`. Deliberate or not, it means a role can be allowed to re-attempt a failed transfer
+  without being allowed to start or complete one.
+- **Settlement settings are addressed by vendor id, not by their own id**
+  (`GET /settlement-settings/{vendorId}`), and the single `PUT` is an upsert keyed on `vendor_id` in
+  the body — so the resource has no create, no per-row update and no delete. Consistent within
+  itself, but unlike every other resource on this guard.
+- **`commission.manage` gates the commission-rule reads as well as its writes.** A role holding
+  `commission.show` can see the commissions but not the rules that decided them, which makes a
+  dispute hard to answer. Splitting out a `commission.rules.show` would fix it.

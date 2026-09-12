@@ -1,0 +1,472 @@
+{
+  "en": {
+    "nav": {
+      "finance": "Finance",
+      "commissions": "Commissions",
+      "commissionRules": "Commission rules",
+      "commissionAdjustments": "Commission adjustments"
+    },
+    "commissions": {
+      "title": "Commissions",
+      "emptyValue": "—",
+      "actions": {
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "backToList": "Back to commissions"
+      },
+      "statuses": {
+        "1": "Pending",
+        "2": "Available",
+        "3": "Settled",
+        "4": "Reversed"
+      },
+      "ruleStatuses": { "active": "Active", "inactive": "Inactive" },
+      "ruleTypes": { "percentage": "Percentage", "fixed": "Fixed amount" },
+      "resolutionSources": {
+        "product_rule": "Product rule",
+        "category_rule": "Category rule",
+        "vendor_rule": "Vendor rule",
+        "tenant_rule": "Store rule",
+        "vendor_contract": "Vendor contract",
+        "platform_default": "Platform default",
+        "config_default": "Configured default"
+      },
+      "adjustmentTypes": {
+        "1": "Refund",
+        "2": "Return",
+        "3": "Correction",
+        "4": "Goodwill",
+        "5": "Manual"
+      },
+      "scopes": {
+        "tenant": "Whole store",
+        "vendor": "One vendor",
+        "category": "One category",
+        "product": "One product"
+      },
+      "columns": {
+        "order": "Order",
+        "vendor": "Vendor",
+        "gross": "Gross",
+        "commission": "Commission",
+        "percentage": "Rate",
+        "currency": "Currency",
+        "status": "Status",
+        "capturedAt": "Captured"
+      },
+      "fields": {
+        "vendor": "Vendor",
+        "currency": "Currency",
+        "amount": "Amount",
+        "base": "Commission base",
+        "orderId": "Order ID",
+        "orderItem": "Order item",
+        "productId": "Product ID",
+        "categoryId": "Category ID",
+        "category": "Category",
+        "product": "Product",
+        "taxAmount": "Tax amount",
+        "shippingShare": "Shipping share",
+        "quantity": "Quantity",
+        "resolutionSource": "Decided by",
+        "rule": "Rule",
+        "settledAt": "Settled",
+        "from": "From",
+        "to": "To"
+      },
+      "filters": {
+        "status": "Status",
+        "resolutionSource": "Decided by",
+        "vendor": "Vendor",
+        "currency": "Currency",
+        "searchHint": "Searches the order and order item references."
+      },
+      "list": {
+        "title": "Commissions",
+        "loading": "Loading commissions…",
+        "error": { "title": "Commissions unavailable" },
+        "empty": {
+          "title": "No commissions captured",
+          "description": "A commission is written when an order with vendor items is captured."
+        },
+        "filteredEmpty": {
+          "title": "No matching commissions",
+          "description": "No commission matches the current filters."
+        }
+      },
+      "detail": {
+        "title": "Commission",
+        "loading": "Loading the commission…",
+        "error": { "title": "Commission unavailable" },
+        "notFound": {
+          "title": "Commission not found",
+          "description": "This commission does not exist, or it belongs to another store."
+        },
+        "amounts": "Amounts",
+        "source": "How it was decided",
+        "trace": "Resolution trace",
+        "noTrace": "This commission carries no resolution trace.",
+        "baseComponents": "Base components",
+        "noBaseComponents": "This commission carries no base breakdown."
+      },
+      "tools": {
+        "title": "Commission tools",
+        "action": "Tools"
+      },
+      "preview": {
+        "title": "Preview a rate",
+        "description": "Runs the live rule cascade against these inputs without writing anything.",
+        "submit": "Preview",
+        "clear": "Clear",
+        "raw": "Full response",
+        "hints": { "scope": "A product or category narrows which rule can win." }
+      },
+      "capture": {
+        "title": "Capture an order",
+        "description": "Writes the commission rows for every vendor item on one order.",
+        "action": "Capture",
+        "prompt": "Commissions will be captured for order {{order}}.",
+        "confirm": "Capture",
+        "success": "Capture finished.",
+        "result": "Rows written: {{count}}"
+      },
+      "export": {
+        "title": "Vendor statement export",
+        "description": "The file is prepared in the background. This API has no status or download route, so it is collected from the server rather than from here.",
+        "action": "Start export",
+        "prompt": "The statement will be prepared in the background and will not appear on this screen.",
+        "confirm": "Start export",
+        "queued": "Export queued.",
+        "errors": { "dateRange": "The end date must be after the start date." }
+      },
+      "rules": {
+        "title": "Commission rules",
+        "loading": "Loading rules…",
+        "error": { "title": "Rules unavailable" },
+        "created": "Rule created.",
+        "updated": "Rule updated.",
+        "empty": {
+          "title": "No rules yet",
+          "description": "Without a rule the platform default decides every commission."
+        },
+        "filteredEmpty": {
+          "title": "No matching rules",
+          "description": "No rule matches the current filters."
+        },
+        "notFound": {
+          "title": "Rule not found",
+          "description": "This rule does not exist, or it belongs to another store."
+        },
+        "actions": { "create": "Add rule", "backToList": "Back to rules" },
+        "columns": {
+          "scope": "Applies to",
+          "type": "Type",
+          "value": "Value",
+          "priority": "Priority",
+          "status": "Status"
+        },
+        "filters": { "status": "Status", "type": "Type" },
+        "activate": {
+          "action": "Activate",
+          "title": "Activate this rule?",
+          "prompt": "It starts deciding commissions on the next capture.",
+          "confirm": "Activate",
+          "success": "Rule activated."
+        },
+        "deactivate": {
+          "action": "Deactivate",
+          "title": "Deactivate this rule?",
+          "prompt": "Commissions fall back to the next rule in the cascade.",
+          "confirm": "Deactivate",
+          "success": "Rule deactivated."
+        },
+        "delete": {
+          "title": "Delete this rule?",
+          "prompt": "The rule is removed permanently. Commissions already captured keep the rate they were given.",
+          "confirm": "Delete",
+          "success": "Rule deleted."
+        },
+        "form": {
+          "createTitle": "Add rule",
+          "editTitle": "Edit rule",
+          "loading": "Loading the rule…",
+          "error": { "title": "Rule unavailable" },
+          "fields": { "scope": "Applies to" },
+          "hints": {
+            "scope": "A rule covers the whole store or exactly one vendor, category or product — never more than one.",
+            "value": "A percentage rate, or a fixed amount, depending on the type.",
+            "priority": "Higher priority wins when two rules could apply."
+          },
+          "errors": { "scopeRequired": "Choose what this rule applies to." }
+        }
+      },
+      "adjustments": {
+        "title": "Commission adjustments",
+        "loading": "Loading adjustments…",
+        "error": { "title": "Adjustments unavailable" },
+        "created": "Adjustment recorded.",
+        "empty": {
+          "title": "No adjustments",
+          "description": "Adjustments correct commission after it has been captured."
+        },
+        "filteredEmpty": {
+          "title": "No matching adjustments",
+          "description": "No adjustment matches the current filters."
+        },
+        "actions": { "create": "Record adjustment" },
+        "columns": {
+          "type": "Type",
+          "amount": "Amount",
+          "reason": "Reason",
+          "recordedAt": "Recorded"
+        },
+        "filters": { "type": "Type" },
+        "errors": { "amountNonZero": "Enter an amount other than zero." },
+        "form": {
+          "title": "Record an adjustment",
+          "description": "Refund and return adjustments are written by the refund pipeline and cannot be recorded here.",
+          "submit": "Record adjustment",
+          "hints": {
+            "amount": "A negative amount gives commission back to the vendor."
+          }
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "finance": "المالية",
+      "commissions": "العمولات",
+      "commissionRules": "قواعد العمولة",
+      "commissionAdjustments": "تسويات العمولة"
+    },
+    "commissions": {
+      "title": "العمولات",
+      "emptyValue": "—",
+      "actions": {
+        "view": "عرض",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "backToList": "العودة إلى العمولات"
+      },
+      "statuses": {
+        "1": "قيد الانتظار",
+        "2": "متاحة",
+        "3": "مُسوّاة",
+        "4": "معكوسة"
+      },
+      "ruleStatuses": { "active": "نشطة", "inactive": "غير نشطة" },
+      "ruleTypes": { "percentage": "نسبة مئوية", "fixed": "مبلغ ثابت" },
+      "resolutionSources": {
+        "product_rule": "قاعدة المنتج",
+        "category_rule": "قاعدة الفئة",
+        "vendor_rule": "قاعدة البائع",
+        "tenant_rule": "قاعدة المتجر",
+        "vendor_contract": "عقد البائع",
+        "platform_default": "افتراضي المنصة",
+        "config_default": "الافتراضي المُعدّ"
+      },
+      "adjustmentTypes": {
+        "1": "استرداد",
+        "2": "إرجاع",
+        "3": "تصحيح",
+        "4": "تعويض",
+        "5": "يدوية"
+      },
+      "scopes": {
+        "tenant": "المتجر كله",
+        "vendor": "بائع واحد",
+        "category": "فئة واحدة",
+        "product": "منتج واحد"
+      },
+      "columns": {
+        "order": "الطلب",
+        "vendor": "البائع",
+        "gross": "الإجمالي",
+        "commission": "العمولة",
+        "percentage": "النسبة",
+        "currency": "العملة",
+        "status": "الحالة",
+        "capturedAt": "تاريخ الالتقاط"
+      },
+      "fields": {
+        "vendor": "البائع",
+        "currency": "العملة",
+        "amount": "المبلغ",
+        "base": "أساس العمولة",
+        "orderId": "رقم الطلب",
+        "orderItem": "بند الطلب",
+        "productId": "رقم المنتج",
+        "categoryId": "رقم الفئة",
+        "category": "الفئة",
+        "product": "المنتج",
+        "taxAmount": "مبلغ الضريبة",
+        "shippingShare": "حصة الشحن",
+        "quantity": "الكمية",
+        "resolutionSource": "حُدِّدت بواسطة",
+        "rule": "القاعدة",
+        "settledAt": "تاريخ التسوية",
+        "from": "من",
+        "to": "إلى"
+      },
+      "filters": {
+        "status": "الحالة",
+        "resolutionSource": "حُدِّدت بواسطة",
+        "vendor": "البائع",
+        "currency": "العملة",
+        "searchHint": "يبحث في مراجع الطلب وبنوده."
+      },
+      "list": {
+        "title": "العمولات",
+        "loading": "جارٍ تحميل العمولات…",
+        "error": { "title": "العمولات غير متاحة" },
+        "empty": {
+          "title": "لا توجد عمولات ملتقطة",
+          "description": "تُكتب العمولة عند التقاط طلب يحتوي بنود بائعين."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد عمولات مطابقة",
+          "description": "لا تطابق أي عمولة عوامل التصفية الحالية."
+        }
+      },
+      "detail": {
+        "title": "العمولة",
+        "loading": "جارٍ تحميل العمولة…",
+        "error": { "title": "العمولة غير متاحة" },
+        "notFound": {
+          "title": "العمولة غير موجودة",
+          "description": "هذه العمولة غير موجودة أو تخصّ متجرًا آخر."
+        },
+        "amounts": "المبالغ",
+        "source": "كيف تحددت",
+        "trace": "أثر التحديد",
+        "noTrace": "لا تحمل هذه العمولة أثر تحديد.",
+        "baseComponents": "مكوّنات الأساس",
+        "noBaseComponents": "لا تحمل هذه العمولة تفصيل أساس."
+      },
+      "tools": {
+        "title": "أدوات العمولة",
+        "action": "الأدوات"
+      },
+      "preview": {
+        "title": "معاينة النسبة",
+        "description": "يشغّل سلسلة القواعد الحية على هذه المدخلات دون كتابة أي شيء.",
+        "submit": "معاينة",
+        "clear": "مسح",
+        "raw": "الاستجابة الكاملة",
+        "hints": { "scope": "تحديد منتج أو فئة يضيّق القاعدة التي قد تفوز." }
+      },
+      "capture": {
+        "title": "التقاط طلب",
+        "description": "يكتب صفوف العمولة لكل بند بائع في طلب واحد.",
+        "action": "التقاط",
+        "prompt": "ستُلتقط العمولات للطلب {{order}}.",
+        "confirm": "التقاط",
+        "success": "انتهى الالتقاط.",
+        "result": "الصفوف المكتوبة: {{count}}"
+      },
+      "export": {
+        "title": "تصدير كشف البائع",
+        "description": "يُجهَّز الملف في الخلفية. لا تملك هذه الواجهة مسار حالة أو تنزيل، لذا يُجلب من الخادم لا من هنا.",
+        "action": "بدء التصدير",
+        "prompt": "سيُجهَّز الكشف في الخلفية ولن يظهر على هذه الشاشة.",
+        "confirm": "بدء التصدير",
+        "queued": "تم إدراج التصدير في الطابور.",
+        "errors": { "dateRange": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية." }
+      },
+      "rules": {
+        "title": "قواعد العمولة",
+        "loading": "جارٍ تحميل القواعد…",
+        "error": { "title": "القواعد غير متاحة" },
+        "created": "تم إنشاء القاعدة.",
+        "updated": "تم تحديث القاعدة.",
+        "empty": {
+          "title": "لا توجد قواعد بعد",
+          "description": "بدون قاعدة يحدد افتراضي المنصة كل عمولة."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد قواعد مطابقة",
+          "description": "لا تطابق أي قاعدة عوامل التصفية الحالية."
+        },
+        "notFound": {
+          "title": "القاعدة غير موجودة",
+          "description": "هذه القاعدة غير موجودة أو تخصّ متجرًا آخر."
+        },
+        "actions": { "create": "إضافة قاعدة", "backToList": "العودة إلى القواعد" },
+        "columns": {
+          "scope": "تنطبق على",
+          "type": "النوع",
+          "value": "القيمة",
+          "priority": "الأولوية",
+          "status": "الحالة"
+        },
+        "filters": { "status": "الحالة", "type": "النوع" },
+        "activate": {
+          "action": "تفعيل",
+          "title": "تفعيل هذه القاعدة؟",
+          "prompt": "ستبدأ في تحديد العمولات عند الالتقاط التالي.",
+          "confirm": "تفعيل",
+          "success": "تم تفعيل القاعدة."
+        },
+        "deactivate": {
+          "action": "إلغاء التفعيل",
+          "title": "إلغاء تفعيل هذه القاعدة؟",
+          "prompt": "ستعود العمولات إلى القاعدة التالية في السلسلة.",
+          "confirm": "إلغاء التفعيل",
+          "success": "تم إلغاء تفعيل القاعدة."
+        },
+        "delete": {
+          "title": "حذف هذه القاعدة؟",
+          "prompt": "تُحذف القاعدة نهائيًا. العمولات الملتقطة سابقًا تحتفظ بالنسبة التي مُنحت لها.",
+          "confirm": "حذف",
+          "success": "تم حذف القاعدة."
+        },
+        "form": {
+          "createTitle": "إضافة قاعدة",
+          "editTitle": "تعديل القاعدة",
+          "loading": "جارٍ تحميل القاعدة…",
+          "error": { "title": "القاعدة غير متاحة" },
+          "fields": { "scope": "تنطبق على" },
+          "hints": {
+            "scope": "تغطي القاعدة المتجر كله أو بائعًا أو فئة أو منتجًا واحدًا — ولا تجمع بينها.",
+            "value": "نسبة مئوية أو مبلغ ثابت، حسب النوع.",
+            "priority": "تفوز الأولوية الأعلى عندما تنطبق قاعدتان."
+          },
+          "errors": { "scopeRequired": "اختر ما تنطبق عليه هذه القاعدة." }
+        }
+      },
+      "adjustments": {
+        "title": "تسويات العمولة",
+        "loading": "جارٍ تحميل التسويات…",
+        "error": { "title": "التسويات غير متاحة" },
+        "created": "تم تسجيل التسوية.",
+        "empty": {
+          "title": "لا توجد تسويات",
+          "description": "تصحّح التسويات العمولة بعد التقاطها."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد تسويات مطابقة",
+          "description": "لا تطابق أي تسوية عوامل التصفية الحالية."
+        },
+        "actions": { "create": "تسجيل تسوية" },
+        "columns": {
+          "type": "النوع",
+          "amount": "المبلغ",
+          "reason": "السبب",
+          "recordedAt": "تاريخ التسجيل"
+        },
+        "filters": { "type": "النوع" },
+        "errors": { "amountNonZero": "أدخل مبلغًا مختلفًا عن الصفر." },
+        "form": {
+          "title": "تسجيل تسوية",
+          "description": "تسويات الاسترداد والإرجاع تكتبها آلية الاسترداد ولا يمكن تسجيلها هنا.",
+          "submit": "تسجيل التسوية",
+          "hints": {
+            "amount": "المبلغ السالب يعيد العمولة إلى البائع."
+          }
+        }
+      }
+    }
+  }
+}

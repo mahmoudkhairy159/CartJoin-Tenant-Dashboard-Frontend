@@ -47,6 +47,12 @@ import {
 } from '@features/gift-cards/gift-cards.permissions';
 import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+  SETTLEMENT_SETTING_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -375,6 +381,51 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-sparkling-line',
         route: '/recommendations',
         permission: RECOMMENDATION_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.finance',
+    icon: 'ri-money-dollar-circle-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.commissions',
+        icon: 'ri-percent-line',
+        route: '/commissions',
+        permission: COMMISSION_PERMISSIONS.show,
+      },
+      {
+        // A different grant from the commissions themselves: `commission.manage`
+        // gates the whole rule resource, reads included.
+        label: 'nav.commissionRules',
+        icon: 'ri-git-merge-line',
+        route: '/commission-rules',
+        permission: COMMISSION_PERMISSIONS.manage,
+      },
+      {
+        label: 'nav.commissionAdjustments',
+        icon: 'ri-scales-3-line',
+        route: '/commission-adjustments',
+        permission: COMMISSION_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.settlements',
+        icon: 'ri-file-list-3-line',
+        route: '/settlements',
+        permission: SETTLEMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.payouts',
+        icon: 'ri-bank-card-line',
+        route: '/payouts',
+        permission: PAYOUT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.settlementSettings',
+        icon: 'ri-calendar-schedule-line',
+        route: '/settlement-settings',
+        permission: SETTLEMENT_SETTING_PERMISSIONS.show,
       },
     ],
   },

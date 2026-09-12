@@ -1,0 +1,274 @@
+<app-entity-card
+  [title]="'settlements.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center settlements-list__toolbar">
+    <app-filter-bar
+      class="settlements-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'settlements.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissions.export"
+      variant="secondary"
+      icon="ri-download-2-line"
+      testId="toggle-settlement-export"
+      (clicked)="toggleExport()"
+    >
+      {{ 'settlements.export.action' | translate }}
+    </app-action-button>
+
+    <app-action-button
+      *appHasPermission="permissions.create"
+      variant="primary"
+      icon="ri-file-add-line"
+      testId="toggle-settlement-generate"
+      (clicked)="toggleGenerate()"
+    >
+      {{ 'settlements.generate.action' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (generateOpen()) {
+    <section class="mb-25" data-testid="settlement-generate-form">
+      <h6 class="mb-8">{{ 'settlements.generate.title' | translate }}</h6>
+      <!-- The window is snapped to the vendor's cadence before generating. -->
+      <p class="muted-color mb-15">{{ 'settlements.generate.description' | translate }}</p>
+
+      @if (generateOutcome() === 'no-activity') {
+        <p class="muted-color mb-15" data-testid="settlement-generate-no-activity">
+          {{ 'settlements.generate.noActivity' | translate }}
+        </p>
+      }
+
+      <form [formGroup]="generateForm" (ngSubmit)="confirmGenerate()">
+        <div class="row">
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="vendor_id"
+              [label]="'settlements.fields.vendor' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="vendorSource"
+              [required]="true"
+            />
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'settlements.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+              [required]="true"
+            />
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="generate-from">
+                {{ 'settlements.fields.from' | translate }}<span>*</span>
+              </label>
+              <input
+                id="generate-from"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="from"
+                data-testid="generate-from"
+              />
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="generate-to">
+                {{ 'settlements.fields.to' | translate }}<span>*</span>
+              </label>
+              <input
+                id="generate-to"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="to"
+                data-testid="generate-to"
+              />
+              @if (generateForm.errors?.['dateRange']) {
+                <p class="settlements-list__error mt-8 mb-0">
+                  {{ 'settlements.errors.dateRange' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <app-action-button
+          type="submit"
+          variant="primary"
+          icon="ri-file-add-line"
+          testId="generate-settlement"
+        >
+          {{ 'settlements.generate.confirm' | translate }}
+        </app-action-button>
+      </form>
+    </section>
+  }
+
+  @if (exportOpen()) {
+    <section class="mb-25" data-testid="settlement-export-form">
+      <h6 class="mb-8">{{ 'settlements.export.title' | translate }}</h6>
+      <!-- Queued in the background; the file does not arrive here. -->
+      <p class="muted-color mb-15">{{ 'settlements.export.description' | translate }}</p>
+
+      <form [formGroup]="exportForm" (ngSubmit)="confirmExport()">
+        <div class="row">
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="vendor_id"
+              [label]="'settlements.fields.vendor' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="vendorSource"
+              [required]="true"
+            />
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'settlements.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+              [required]="true"
+            />
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-from">
+                {{ 'settlements.fields.from' | translate }}<span>*</span>
+              </label>
+              <input
+                id="settlement-export-from"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="from"
+                data-testid="settlement-export-from"
+              />
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-to">
+                {{ 'settlements.fields.to' | translate }}<span>*</span>
+              </label>
+              <input
+                id="settlement-export-to"
+                class="input-control"
+                type="date"
+                dir="ltr"
+                formControlName="to"
+                data-testid="settlement-export-to"
+              />
+              @if (exportForm.errors?.['dateRange']) {
+                <p class="settlements-list__error mt-8 mb-0">
+                  {{ 'settlements.errors.dateRange' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <app-action-button
+          type="submit"
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="export-settlements"
+        >
+          {{ 'settlements.export.confirm' | translate }}
+        </app-action-button>
+      </form>
+    </section>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'settlements.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'settlements.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as settlementPage) {
+    <div
+      class="settlements-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (settlementPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="settlementPage"
+          [tableLabel]="'settlements.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="settlement_number" let-row>
+            <a [routerLink]="detailLink(row)" class="fw-semibold">
+              <bdi dir="ltr">{{ row.settlement_number ?? '#' + row.id }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <!-- Decimal strings, printed as they arrived — never parsed. -->
+          <ng-template appDataTableCell="gross_amount" let-row>
+            <bdi dir="ltr" class="settlements-list__numeric">{{ row.gross_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="commission_amount" let-row>
+            <bdi dir="ltr" class="settlements-list__numeric">{{ row.commission_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="net_amount" let-row>
+            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{ row.net_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency_id" let-row>
+            <bdi dir="auto">{{ currencyText(row.currency_id) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'settlement-view-' + row.id"
+            >
+              {{ 'settlements.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'settlements.list.filteredEmpty.title' | translate"
+          [description]="'settlements.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-file-list-3-line"
+          [title]="'settlements.list.empty.title' | translate"
+          [description]="'settlements.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

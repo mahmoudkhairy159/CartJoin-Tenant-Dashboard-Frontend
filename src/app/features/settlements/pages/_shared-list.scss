@@ -1,0 +1,59 @@
+// The toolbar, numeric and metric recipes the settlements screens share.
+@mixin settlements-list {
+  .settlements-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .settlements-list__filters {
+    min-width: 0;
+  }
+
+  .settlements-list__body {
+    position: relative;
+  }
+
+  .settlements-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .settlements-list__negative {
+    color: var(--appNegativeColor);
+  }
+
+  .settlements-list__positive {
+    color: var(--appPositiveColor);
+  }
+
+  .settlements-list__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .settlements-list__grid-item {
+    min-width: 0;
+  }
+
+  .settlements-list__error {
+    margin-bottom: 15px;
+    color: var(--appNegativeColor);
+  }
+
+  .settlements-list__metrics {
+    display: grid;
+    gap: 15px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 0;
+
+    dd {
+      margin: 0;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

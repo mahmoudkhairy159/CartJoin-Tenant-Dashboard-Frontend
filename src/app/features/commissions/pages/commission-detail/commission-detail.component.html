@@ -1,0 +1,133 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'commissions.detail.loading' | translate"
+  [notFoundTitle]="'commissions.detail.notFound.title' | translate"
+  [notFoundDescription]="'commissions.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'commissions.actions.backToList' | translate"
+  [errorTitle]="'commissions.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="'commissions.detail.title' | translate"
+      [subtitle]="record.commission_amount"
+      icon="ri-percent-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+      <!--
+        No actions: a commission is captured and reversed by the order
+        pipeline, never edited from here.
+      -->
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as record) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="commissions-list__grid">
+            <div class="commissions-list__grid-item">
+              <app-info-card
+                [title]="'commissions.detail.amounts' | translate"
+                [rows]="amountRows()"
+              />
+            </div>
+
+            <div class="commissions-list__grid-item">
+              <app-info-card [title]="'commissions.detail.source' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'commissions.columns.order' | translate }}</dt>
+                    <dd class="gray-color">
+                      <!-- Links only when the role may open orders. -->
+                      <app-entity-link type="order" [id]="record.order_id"
+                        >#{{ record.order_id }}</app-entity-link
+                      >
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'commissions.fields.orderItem' | translate }}</dt>
+                    <dd class="gray-color">#{{ record.order_item_id }}</dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'commissions.columns.vendor' | translate }}</dt>
+                    <!-- The vendor's own id has no detail route on this surface. -->
+                    <dd class="gray-color">#{{ record.vendor_id }}</dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'commissions.fields.resolutionSource' | translate }}
+                    </dt>
+                    <dd class="gray-color">{{ resolutionLabel() }}</dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'commissions.fields.rule' | translate }}</dt>
+                    <dd class="gray-color">
+                      {{
+                        record.commission_rule_id !== null
+                          ? '#' + record.commission_rule_id
+                          : dash()
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'commissions.fields.settledAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.settled_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            The two free JSON columns: which rule won, and what the base was
+            built from. Neither has a declared shape to render against, and
+            together they are the answer when a vendor disputes a rate.
+          -->
+          <section class="mt-25">
+            @if (record.resolution_trace) {
+              <app-json-viewer
+                [title]="'commissions.detail.trace' | translate"
+                [data]="record.resolution_trace"
+                [initiallyExpanded]="true"
+              />
+            } @else {
+              <h6 class="mb-8">{{ 'commissions.detail.trace' | translate }}</h6>
+              <p class="muted-color mb-0">{{ 'commissions.detail.noTrace' | translate }}</p>
+            }
+          </section>
+
+          <section class="mt-25">
+            @if (record.base_components) {
+              <app-json-viewer
+                [title]="'commissions.detail.baseComponents' | translate"
+                [data]="record.base_components"
+              />
+            } @else {
+              <h6 class="mb-8">{{ 'commissions.detail.baseComponents' | translate }}</h6>
+              <p class="muted-color mb-0">
+                {{ 'commissions.detail.noBaseComponents' | translate }}
+              </p>
+            }
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -43,6 +43,11 @@ import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
 import {
   GIFT_CARD_PERMISSIONS,
   GIFT_CARD_POLICY_PERMISSIONS,
@@ -363,6 +368,82 @@ export const routes: Routes = [
         data: {
           title: 'loyalty.title',
           breadcrumb: 'loyalty.title',
+        },
+      },
+      {
+        // No parent permission: the list and detail are `commission.show`
+        // while the tools page's capture panel is `commission.manage`.
+        path: 'commissions',
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionsRoutes,
+          ),
+        data: {
+          title: 'commissions.title',
+          breadcrumb: 'commissions.title',
+        },
+      },
+      {
+        // A different key from the commissions themselves: `commission.manage`
+        // gates the whole rule resource, reads included.
+        path: 'commission-rules',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionRulesRoutes,
+          ),
+        data: {
+          permission: COMMISSION_PERMISSIONS.manage,
+          title: 'commissions.rules.title',
+          breadcrumb: 'commissions.rules.title',
+        },
+      },
+      {
+        path: 'settlements',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then(
+            (module) => module.settlementsRoutes,
+          ),
+        data: {
+          permission: SETTLEMENT_PERMISSIONS.show,
+          title: 'settlements.title',
+          breadcrumb: 'settlements.title',
+        },
+      },
+      {
+        path: 'payouts',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then((module) => module.payoutsRoutes),
+        data: {
+          permission: PAYOUT_PERMISSIONS.show,
+          title: 'settlements.payouts.title',
+          breadcrumb: 'settlements.payouts.title',
+        },
+      },
+      {
+        // No parent permission: reading is `settlement-settings.show` while
+        // the form is `settlement-settings.update`.
+        path: 'settlement-settings',
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then(
+            (module) => module.settlementSettingsRoutes,
+          ),
+        data: {
+          title: 'settlements.settings.title',
+          breadcrumb: 'settlements.settings.title',
+        },
+      },
+      {
+        path: 'commission-adjustments',
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionAdjustmentsRoutes,
+          ),
+        data: {
+          title: 'commissions.adjustments.title',
+          breadcrumb: 'commissions.adjustments.title',
         },
       },
       {

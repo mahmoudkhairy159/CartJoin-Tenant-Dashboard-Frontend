@@ -1,0 +1,380 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'settlements.detail.loading' | translate"
+  [notFoundTitle]="'settlements.detail.notFound.title' | translate"
+  [notFoundDescription]="'settlements.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'settlements.actions.backToList' | translate"
+  [errorTitle]="'settlements.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.settlement_number ?? '#' + record.id"
+      [subtitle]="record.net_amount"
+      icon="ri-file-list-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Only the legal move is offered: a refused transition is a 409, and
+          approving additionally needs a positive net amount.
+        -->
+        @if (canApprove()) {
+          <app-action-button
+            *appHasPermission="permissions.approve"
+            variant="primary"
+            icon="ri-check-double-line"
+            testId="settlement-approve"
+            (clicked)="startAction('approve')"
+          >
+            {{ 'settlements.approve.action' | translate }}
+          </app-action-button>
+        }
+        @if (canDispute()) {
+          <app-action-button
+            *appHasPermission="permissions.dispute"
+            variant="danger"
+            icon="ri-error-warning-line"
+            testId="settlement-dispute"
+            (clicked)="startAction('dispute')"
+          >
+            {{ 'settlements.dispute.action' | translate }}
+          </app-action-button>
+        }
+        @if (canResolve()) {
+          <app-action-button
+            *appHasPermission="permissions.resolveDispute"
+            variant="secondary"
+            icon="ri-check-line"
+            testId="settlement-resolve"
+            (clicked)="confirmResolve()"
+          >
+            {{ 'settlements.resolve.action' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.adjust"
+          variant="secondary"
+          icon="ri-scales-3-line"
+          testId="settlement-adjust"
+          (clicked)="startAction('adjust')"
+        >
+          {{ 'settlements.adjust.action' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as record) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="settlements-list__grid">
+            <div class="settlements-list__grid-item">
+              <app-info-card
+                [title]="'settlements.detail.amounts' | translate"
+                [rows]="amountRows()"
+              >
+                <!--
+                  ⚠️ The API eager-loads the settlement lines but never
+                  serialises them, so the breakdown behind these totals is not
+                  available on this guard.
+                -->
+                <p class="muted-color mb-0">{{ 'settlements.detail.noLines' | translate }}</p>
+              </app-info-card>
+            </div>
+
+            <div class="settlements-list__grid-item">
+              <app-info-card [title]="'settlements.detail.timeline' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.period_start ?? dash() }}</bdi> –
+                      <bdi dir="ltr">{{ record.period_end ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'settlements.fields.closedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.closed_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'settlements.fields.approvedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.approved_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'settlements.fields.paidAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.paid_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  @if (record.dispute_reason) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'settlements.fields.disputeReason' | translate }}
+                      </dt>
+                      <dd class="gray-color">{{ record.dispute_reason }}</dd>
+                    </div>
+                  }
+                  @if (record.approval_note) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'settlements.fields.approvalNote' | translate }}
+                      </dt>
+                      <dd class="gray-color">{{ record.approval_note }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <!-- A hash of the inputs, so a regenerated statement can be shown to match. -->
+                    <dt class="fw-semibold">
+                      {{ 'settlements.fields.calculationHash' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.calculation_hash ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          @if (createdPayoutId(); as payoutId) {
+            <p class="mt-25 mb-0" data-testid="settlement-payout-created">
+              {{ 'settlements.approve.payoutCreated' | translate: { id: payoutId } }}
+              <button type="button" mat-button class="gray" (click)="openPayouts()">
+                {{ 'settlements.approve.viewPayouts' | translate }}
+              </button>
+            </p>
+          }
+
+          @if (pendingAction(); as action) {
+            <section class="mt-25" data-testid="settlement-action-form">
+              @if (actionError(); as summary) {
+                <app-alert tone="danger" data-testid="settlement-action-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              @if (action === 'approve') {
+                <h6 class="mb-8">{{ 'settlements.approve.title' | translate }}</h6>
+                <!-- Approving creates the payout; it is not a state flag. -->
+                <p class="muted-color mb-15">
+                  {{ 'settlements.approve.description' | translate }}
+                </p>
+
+                <form [formGroup]="approveForm" (ngSubmit)="submitApprove()">
+                  <div class="row">
+                    <div class="col-lg-4">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="approve-account">
+                          {{ 'settlements.fields.payoutAccountId' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="approve-account"
+                          class="input-control"
+                          type="number"
+                          min="1"
+                          step="1"
+                          dir="ltr"
+                          formControlName="vendor_payout_account_id"
+                          data-testid="approve-account"
+                        />
+                        <p class="muted-color mt-8 mb-0">
+                          {{ 'settlements.approve.hints.account' | translate }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="col-lg-8">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="approve-note">
+                          {{ 'settlements.fields.note' | translate }}
+                        </label>
+                        <textarea
+                          id="approve-note"
+                          class="input-control"
+                          rows="2"
+                          [maxlength]="reasonMaxLength"
+                          formControlName="note"
+                          data-testid="approve-note"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      icon="ri-check-double-line"
+                      testId="submit-approve"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.approve.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-settlement-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'dispute') {
+                <h6 class="mb-8">{{ 'settlements.dispute.title' | translate }}</h6>
+                <p class="muted-color mb-15">{{ 'settlements.dispute.description' | translate }}</p>
+
+                <form [formGroup]="disputeForm" (ngSubmit)="submitDispute()">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="dispute-reason">
+                      {{ 'settlements.fields.reason' | translate }}<span>*</span>
+                    </label>
+                    <textarea
+                      id="dispute-reason"
+                      class="input-control"
+                      rows="3"
+                      [maxlength]="reasonMaxLength"
+                      formControlName="reason"
+                      data-testid="dispute-reason"
+                    ></textarea>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="danger"
+                      icon="ri-error-warning-line"
+                      testId="submit-dispute"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.dispute.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-settlement-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'adjust') {
+                <h6 class="mb-8">{{ 'settlements.adjust.title' | translate }}</h6>
+                <!--
+                  ⚠️ This does not rewrite the statement above: the adjustment
+                  is vendor- and currency-scoped and lands in a future period.
+                -->
+                <p class="muted-color mb-15">{{ 'settlements.adjust.description' | translate }}</p>
+
+                <form [formGroup]="adjustForm" (ngSubmit)="submitAdjust()">
+                  <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                      <app-entity-select
+                        formControlName="vendor_id"
+                        [label]="'settlements.fields.vendor' | translate"
+                        [placeholder]="'filters.selectPlaceholder' | translate"
+                        [source]="vendorSource"
+                        [required]="true"
+                      />
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <app-entity-select
+                        formControlName="currency_id"
+                        [label]="'settlements.fields.currency' | translate"
+                        [placeholder]="'filters.selectPlaceholder' | translate"
+                        [source]="currencySource"
+                        [required]="true"
+                      />
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="adjust-amount">
+                          {{ 'settlements.fields.amount' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="adjust-amount"
+                          class="input-control"
+                          type="text"
+                          inputmode="decimal"
+                          dir="ltr"
+                          formControlName="amount"
+                          data-testid="adjust-amount"
+                        />
+                        <p class="muted-color mt-8 mb-0">
+                          {{ 'settlements.adjust.hints.amount' | translate }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="adjust-reason">
+                          {{ 'settlements.fields.reason' | translate }}<span>*</span>
+                        </label>
+                        <textarea
+                          id="adjust-reason"
+                          class="input-control"
+                          rows="2"
+                          [maxlength]="reasonMaxLength"
+                          formControlName="reason"
+                          data-testid="adjust-reason"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      icon="ri-scales-3-line"
+                      testId="submit-adjust"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.adjust.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-settlement-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

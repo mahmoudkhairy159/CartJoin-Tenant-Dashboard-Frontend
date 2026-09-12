@@ -1,0 +1,330 @@
+<app-entity-card
+  *appHasPermission="permissions.show"
+  class="d-block mb-25"
+  [title]="'commissions.preview.title' | translate"
+>
+  <!-- A read, not a write: nothing is captured by running this. -->
+  <p class="muted-color mb-15">{{ 'commissions.preview.description' | translate }}</p>
+
+  @if (previewError(); as summary) {
+    <app-alert tone="danger" data-testid="commission-preview-error">
+      {{ summary | translate }}
+    </app-alert>
+  }
+
+  <form [formGroup]="previewForm" (ngSubmit)="runPreview()">
+    <div class="row">
+      <div class="col-lg-4 col-md-6">
+        <app-entity-select
+          formControlName="vendor_id"
+          [label]="'commissions.fields.vendor' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="vendorSource"
+          [required]="true"
+        />
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-amount">
+            {{ 'commissions.fields.amount' | translate }}<span>*</span>
+          </label>
+          <!-- A text input: the value is a decimal string end to end. -->
+          <input
+            id="preview-amount"
+            class="input-control"
+            type="text"
+            inputmode="decimal"
+            dir="ltr"
+            formControlName="amount"
+            data-testid="preview-amount"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <app-entity-select
+          formControlName="currency_id"
+          [label]="'commissions.fields.currency' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="currencySource"
+        />
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-product">
+            {{ 'commissions.fields.productId' | translate }}
+          </label>
+          <input
+            id="preview-product"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="product_id"
+            data-testid="preview-product"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-category">
+            {{ 'commissions.fields.categoryId' | translate }}
+          </label>
+          <input
+            id="preview-category"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="category_id"
+            data-testid="preview-category"
+          />
+          <p class="muted-color mt-8 mb-0">{{ 'commissions.preview.hints.scope' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-tax">
+            {{ 'commissions.fields.taxAmount' | translate }}
+          </label>
+          <input
+            id="preview-tax"
+            class="input-control"
+            type="text"
+            inputmode="decimal"
+            dir="ltr"
+            formControlName="tax_amount"
+            data-testid="preview-tax"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-shipping">
+            {{ 'commissions.fields.shippingShare' | translate }}
+          </label>
+          <input
+            id="preview-shipping"
+            class="input-control"
+            type="text"
+            inputmode="decimal"
+            dir="ltr"
+            formControlName="shipping_share"
+            data-testid="preview-shipping"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="preview-quantity">
+            {{ 'commissions.fields.quantity' | translate }}
+          </label>
+          <input
+            id="preview-quantity"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="quantity"
+            data-testid="preview-quantity"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-search-eye-line"
+        testId="run-commission-preview"
+        [disabled]="previewBusy()"
+      >
+        {{ 'commissions.preview.submit' | translate }}
+      </app-action-button>
+      @if (result()) {
+        <app-action-button
+          type="button"
+          variant="secondary"
+          icon="ri-close-line"
+          testId="clear-commission-preview"
+          (clicked)="clearResult()"
+        >
+          {{ 'commissions.preview.clear' | translate }}
+        </app-action-button>
+      }
+    </div>
+  </form>
+
+  @if (result(); as preview) {
+    <section class="mt-25" data-testid="commission-preview-result">
+      <dl class="commissions-list__metrics">
+        <div>
+          <dt class="fw-semibold gray-color">
+            {{ 'commissions.columns.commission' | translate }}
+          </dt>
+          <dd>
+            <bdi dir="ltr">{{ preview.commission_amount ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold gray-color">{{ 'commissions.fields.base' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ preview.commission_base_amount ?? dash() }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold gray-color">
+            {{ 'commissions.fields.resolutionSource' | translate }}
+          </dt>
+          <dd>{{ resolutionLabel() }}</dd>
+        </div>
+      </dl>
+
+      <!--
+        The endpoint answers a plain service return value, not a resource, so
+        the whole payload is offered rather than a subset this client guessed.
+      -->
+      <app-json-viewer [title]="'commissions.preview.raw' | translate" [data]="preview" />
+    </section>
+  }
+</app-entity-card>
+
+<app-entity-card
+  *appHasPermission="permissions.manage"
+  class="d-block mb-25"
+  [title]="'commissions.capture.title' | translate"
+>
+  <!-- Captures a whole order, not one line, and answers only a count. -->
+  <p class="muted-color mb-15">{{ 'commissions.capture.description' | translate }}</p>
+
+  <form [formGroup]="captureForm" (ngSubmit)="confirmCapture()">
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="capture-order">
+            {{ 'commissions.fields.orderId' | translate }}<span>*</span>
+          </label>
+          <input
+            id="capture-order"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="order_id"
+            data-testid="capture-order"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-price-tag-3-line"
+        testId="capture-commissions"
+      >
+        {{ 'commissions.capture.action' | translate }}
+      </app-action-button>
+
+      @if (capturedCount() !== null) {
+        <span class="muted-color" data-testid="capture-result">{{
+          'commissions.capture.result' | translate: { count: capturedCount() }
+        }}</span>
+      }
+    </div>
+  </form>
+</app-entity-card>
+
+<app-entity-card
+  *appHasPermission="permissions.show"
+  [title]="'commissions.export.title' | translate"
+>
+  <!--
+    ⚠️ The file is prepared in the background and does not arrive here: the
+    endpoint answers 202 with a message, and there is no status or download
+    route anywhere on this guard.
+  -->
+  <p class="muted-color mb-15">{{ 'commissions.export.description' | translate }}</p>
+
+  <form [formGroup]="exportForm" (ngSubmit)="confirmExport()">
+    <div class="row">
+      <div class="col-lg-3 col-md-6">
+        <app-entity-select
+          formControlName="vendor_id"
+          [label]="'commissions.fields.vendor' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="vendorSource"
+          [required]="true"
+        />
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <app-entity-select
+          formControlName="currency_id"
+          [label]="'commissions.fields.currency' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="currencySource"
+          [required]="true"
+        />
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="export-from">
+            {{ 'commissions.fields.from' | translate }}<span>*</span>
+          </label>
+          <input
+            id="export-from"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            formControlName="from"
+            data-testid="export-from"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="export-to">
+            {{ 'commissions.fields.to' | translate }}<span>*</span>
+          </label>
+          <input
+            id="export-to"
+            class="input-control"
+            type="date"
+            dir="ltr"
+            formControlName="to"
+            data-testid="export-to"
+          />
+          @if (exportForm.errors?.['dateRange']) {
+            <p class="commissions-list__error mt-8 mb-0">
+              {{ 'commissions.export.errors.dateRange' | translate }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <app-action-button
+      type="submit"
+      variant="secondary"
+      icon="ri-download-2-line"
+      testId="start-commission-export"
+    >
+      {{ 'commissions.export.action' | translate }}
+    </app-action-button>
+  </form>
+</app-entity-card>

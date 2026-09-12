@@ -1,0 +1,476 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'settlements.payouts.detail.loading' | translate"
+  [notFoundTitle]="'settlements.payouts.notFound.title' | translate"
+  [notFoundDescription]="'settlements.payouts.notFound.description' | translate"
+  [notFoundActionLabel]="'settlements.payouts.actions.backToList' | translate"
+  [errorTitle]="'settlements.payouts.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.payout_number ?? '#' + record.id"
+      [subtitle]="record.amount"
+      icon="ri-bank-card-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Only the legal move out of the current status: every refusal is a
+          409 the operator could not have foreseen.
+        -->
+        @if (canProcess()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="primary"
+            icon="ri-play-circle-line"
+            testId="payout-process"
+            (clicked)="confirmProcess()"
+          >
+            {{ 'settlements.payouts.process.action' | translate }}
+          </app-action-button>
+        }
+        @if (canRecordPaid()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="primary"
+            icon="ri-check-double-line"
+            testId="payout-paid"
+            (clicked)="startAction('paid')"
+          >
+            {{ 'settlements.payouts.paid.action' | translate }}
+          </app-action-button>
+        }
+        @if (canFail()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="danger"
+            icon="ri-close-circle-line"
+            testId="payout-fail"
+            (clicked)="startAction('fail')"
+          >
+            {{ 'settlements.payouts.fail.action' | translate }}
+          </app-action-button>
+        }
+        <!-- The one move with its own permission key. -->
+        @if (canRetry()) {
+          <app-action-button
+            *appHasPermission="permissions.retry"
+            variant="secondary"
+            icon="ri-refresh-line"
+            testId="payout-retry"
+            (clicked)="confirmRetry()"
+          >
+            {{ 'settlements.payouts.retry.action' | translate }}
+          </app-action-button>
+        }
+        @if (canHold()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="secondary"
+            icon="ri-pause-circle-line"
+            testId="payout-hold"
+            (clicked)="startAction('hold')"
+          >
+            {{ 'settlements.payouts.hold.action' | translate }}
+          </app-action-button>
+        }
+        @if (canRelease()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="secondary"
+            icon="ri-play-circle-line"
+            testId="payout-release"
+            (clicked)="confirmRelease()"
+          >
+            {{ 'settlements.payouts.release.action' | translate }}
+          </app-action-button>
+        }
+        @if (canCancel()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="danger"
+            icon="ri-delete-bin-line"
+            testId="payout-cancel"
+            (clicked)="startAction('cancel')"
+          >
+            {{ 'settlements.payouts.cancel.action' | translate }}
+          </app-action-button>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as record) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="settlements-list__grid">
+            <div class="settlements-list__grid-item">
+              <app-info-card
+                [title]="'settlements.payouts.detail.summary' | translate"
+                [rows]="summaryRows()"
+              />
+            </div>
+
+            <div class="settlements-list__grid-item">
+              <app-info-card [title]="'settlements.payouts.detail.timeline' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'settlements.payouts.fields.processingAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.processing_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'settlements.payouts.fields.transferredAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.transferred_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'settlements.payouts.fields.heldAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ record.held_at ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  @if (record.hold_reason) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'settlements.payouts.fields.holdReason' | translate }}
+                      </dt>
+                      <dd class="gray-color">{{ record.hold_reason }}</dd>
+                    </div>
+                  }
+                  @if (record.failure_reason || record.failure_code) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'settlements.payouts.fields.failure' | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        {{ record.failure_code ?? dash() }} — {{ record.failure_reason ?? dash() }}
+                      </dd>
+                    </div>
+                  }
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            A masked, immutable copy of the payout account taken when the
+            payout was created — never raw credentials, and never re-read.
+          -->
+          <section class="mt-25">
+            @if (record.destination_snapshot) {
+              <app-json-viewer
+                [title]="'settlements.payouts.detail.destination' | translate"
+                [data]="record.destination_snapshot"
+              />
+            } @else {
+              <h6 class="mb-8">{{ 'settlements.payouts.detail.destination' | translate }}</h6>
+              <p class="muted-color mb-0">
+                {{ 'settlements.payouts.detail.noDestination' | translate }}
+              </p>
+            }
+          </section>
+
+          @if (pendingAction(); as action) {
+            <section class="mt-25" data-testid="payout-action-form">
+              @if (actionError(); as summary) {
+                <app-alert tone="danger" data-testid="payout-action-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              @if (action === 'paid') {
+                <h6 class="mb-8">{{ 'settlements.payouts.paid.title' | translate }}</h6>
+                <!-- The reference is unique per tenant and provider. -->
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.paid.description' | translate }}
+                </p>
+
+                <form [formGroup]="paidForm" (ngSubmit)="submitPaid()">
+                  <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-provider">
+                          {{ 'settlements.payouts.fields.provider' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="paid-provider"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          [maxlength]="providerMaxLength"
+                          formControlName="provider"
+                          data-testid="paid-provider"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-reference">
+                          {{ 'settlements.payouts.columns.reference' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="paid-reference"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          [maxlength]="referenceMaxLength"
+                          formControlName="transfer_reference"
+                          data-testid="paid-reference"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-transferred">
+                          {{ 'settlements.payouts.fields.transferredAt' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="paid-transferred"
+                          class="input-control"
+                          type="datetime-local"
+                          dir="ltr"
+                          formControlName="transferred_at"
+                          data-testid="paid-transferred"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-proof">
+                          {{ 'settlements.payouts.fields.proofReference' | translate }}
+                        </label>
+                        <input
+                          id="paid-proof"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          [maxlength]="referenceMaxLength"
+                          formControlName="proof_reference"
+                          data-testid="paid-proof"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-note">
+                          {{ 'settlements.fields.note' | translate }}
+                        </label>
+                        <textarea
+                          id="paid-note"
+                          class="input-control"
+                          rows="2"
+                          [maxlength]="reasonMaxLength"
+                          formControlName="note"
+                          data-testid="paid-note"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      icon="ri-check-double-line"
+                      testId="submit-paid"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.payouts.paid.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-payout-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'fail') {
+                <h6 class="mb-8">{{ 'settlements.payouts.fail.title' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.fail.description' | translate }}
+                </p>
+
+                <form [formGroup]="failForm" (ngSubmit)="submitFail()">
+                  <div class="row">
+                    <div class="col-lg-4">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="fail-code">
+                          {{ 'settlements.payouts.fields.failureCode' | translate }}
+                        </label>
+                        <input
+                          id="fail-code"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          maxlength="64"
+                          formControlName="failure_code"
+                          data-testid="fail-code"
+                        />
+                      </div>
+                    </div>
+                    <div class="col-lg-8">
+                      <div class="tagus-form-group">
+                        <label class="d-block mb-12 fw-semibold gray-color" for="fail-reason">
+                          {{ 'settlements.payouts.fields.failureReason' | translate }}
+                        </label>
+                        <textarea
+                          id="fail-reason"
+                          class="input-control"
+                          rows="2"
+                          [maxlength]="reasonMaxLength"
+                          formControlName="failure_reason"
+                          data-testid="fail-reason"
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="danger"
+                      icon="ri-close-circle-line"
+                      testId="submit-fail"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.payouts.fail.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-payout-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'hold') {
+                <h6 class="mb-8">{{ 'settlements.payouts.hold.title' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.hold.description' | translate }}
+                </p>
+
+                <form [formGroup]="holdForm" (ngSubmit)="submitHold()">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="hold-reason">
+                      {{ 'settlements.fields.reason' | translate }}<span>*</span>
+                    </label>
+                    <textarea
+                      id="hold-reason"
+                      class="input-control"
+                      rows="3"
+                      [maxlength]="reasonMaxLength"
+                      formControlName="reason"
+                      data-testid="hold-reason"
+                    ></textarea>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      icon="ri-pause-circle-line"
+                      testId="submit-hold"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.payouts.hold.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-payout-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'cancel') {
+                <h6 class="mb-8">{{ 'settlements.payouts.cancel.title' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.cancel.description' | translate }}
+                </p>
+
+                <form [formGroup]="cancelForm" (ngSubmit)="submitCancel()">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="cancel-reason">
+                      {{ 'settlements.fields.reason' | translate }}
+                    </label>
+                    <textarea
+                      id="cancel-reason"
+                      class="input-control"
+                      rows="2"
+                      [maxlength]="reasonMaxLength"
+                      formControlName="reason"
+                      data-testid="cancel-reason"
+                    ></textarea>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="danger"
+                      icon="ri-delete-bin-line"
+                      testId="submit-cancel"
+                      [disabled]="actionBusy()"
+                    >
+                      {{ 'settlements.payouts.cancel.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button
+                      type="button"
+                      variant="secondary"
+                      icon="ri-close-line"
+                      testId="cancel-payout-action"
+                      (clicked)="cancelAction()"
+                    >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

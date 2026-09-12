@@ -1,0 +1,570 @@
+{
+  "en": {
+    "nav": {
+      "settlements": "Settlements",
+      "payouts": "Payouts",
+      "settlementSettings": "Settlement schedules"
+    },
+    "settlements": {
+      "title": "Settlements",
+      "emptyValue": "—",
+      "actions": { "view": "View", "edit": "Edit", "backToList": "Back to settlements" },
+      "statuses": {
+        "1": "Generating",
+        "2": "Closed",
+        "3": "Approved",
+        "4": "Payout pending",
+        "5": "Paid",
+        "6": "Disputed",
+        "7": "Failed"
+      },
+      "payoutStatuses": {
+        "1": "Pending",
+        "2": "Processing",
+        "3": "Held",
+        "4": "Paid",
+        "5": "Failed",
+        "6": "Cancelled"
+      },
+      "cadences": {
+        "1": "Weekly",
+        "2": "Every two weeks",
+        "3": "Monthly",
+        "4": "Manual"
+      },
+      "columns": {
+        "number": "Statement",
+        "vendor": "Vendor",
+        "period": "Period",
+        "gross": "Gross",
+        "commission": "Commission",
+        "net": "Net",
+        "currency": "Currency",
+        "status": "Status"
+      },
+      "fields": {
+        "vendor": "Vendor",
+        "currency": "Currency",
+        "from": "From",
+        "to": "To",
+        "amount": "Amount",
+        "reason": "Reason",
+        "note": "Note",
+        "carryForward": "Carried forward",
+        "closedAt": "Closed",
+        "approvedAt": "Approved",
+        "paidAt": "Paid",
+        "disputeReason": "Dispute reason",
+        "approvalNote": "Approval note",
+        "calculationHash": "Calculation hash",
+        "payoutAccountId": "Payout account ID"
+      },
+      "filters": {
+        "status": "Status",
+        "vendor": "Vendor",
+        "currency": "Currency",
+        "searchHint": "Searches the statement number."
+      },
+      "errors": { "dateRange": "The end date must be after the start date." },
+      "list": {
+        "title": "Settlements",
+        "loading": "Loading settlements…",
+        "error": { "title": "Settlements unavailable" },
+        "empty": {
+          "title": "No statements yet",
+          "description": "A statement is generated per vendor per period, on the schedule you configure."
+        },
+        "filteredEmpty": {
+          "title": "No matching statements",
+          "description": "No statement matches the current filters."
+        }
+      },
+      "detail": {
+        "title": "Settlement",
+        "loading": "Loading the statement…",
+        "error": { "title": "Statement unavailable" },
+        "notFound": {
+          "title": "Statement not found",
+          "description": "This statement does not exist, or it belongs to another store."
+        },
+        "amounts": "Totals",
+        "timeline": "Timeline",
+        "noLines": "This API returns the totals only — the line-by-line breakdown is not available here."
+      },
+      "generate": {
+        "action": "Generate",
+        "title": "Generate a statement",
+        "description": "The dates are a hint: the window is snapped to the vendor's configured cadence before the statement is built.",
+        "prompt": "A statement will be generated for the chosen vendor and period.",
+        "confirm": "Generate",
+        "success": "Generation finished.",
+        "noActivity": "That period held no activity, so no statement was created."
+      },
+      "export": {
+        "action": "Export",
+        "title": "Export statements",
+        "description": "The file is prepared in the background. This API has no status or download route, so it is collected from the server rather than from here.",
+        "prompt": "The statements will be prepared in the background and will not appear on this screen.",
+        "confirm": "Start export",
+        "queued": "Export queued."
+      },
+      "approve": {
+        "action": "Approve",
+        "title": "Approve and create the payout",
+        "description": "Approving is what creates the payout. Repeating it returns the payout that already exists rather than making a second one.",
+        "confirm": "Approve",
+        "success": "Statement approved.",
+        "payoutCreated": "Payout #{{id}} created.",
+        "viewPayouts": "View payouts",
+        "hints": {
+          "account": "The vendor's payout account id, shown on the payout accounts screen."
+        }
+      },
+      "dispute": {
+        "action": "Dispute",
+        "title": "Dispute this statement",
+        "description": "The statement is held until the dispute is resolved. The reason is recorded.",
+        "confirm": "Dispute",
+        "success": "Statement disputed."
+      },
+      "resolve": {
+        "action": "Resolve dispute",
+        "title": "Resolve this dispute?",
+        "prompt": "The statement returns to closed and can be approved again.",
+        "confirm": "Resolve",
+        "success": "Dispute resolved."
+      },
+      "adjust": {
+        "action": "Adjust",
+        "title": "Record an adjustment",
+        "description": "This does not rewrite the statement above: a late correction lands in a future period for the same vendor and currency.",
+        "confirm": "Record adjustment",
+        "success": "Adjustment recorded.",
+        "hints": { "amount": "A negative amount takes money back from the vendor." },
+        "errors": { "amountNonZero": "Enter an amount other than zero." }
+      },
+      "payouts": {
+        "title": "Payouts",
+        "loading": "Loading payouts…",
+        "error": { "title": "Payouts unavailable" },
+        "empty": {
+          "title": "No payouts yet",
+          "description": "A payout is created when a statement is approved."
+        },
+        "filteredEmpty": {
+          "title": "No matching payouts",
+          "description": "No payout matches the current filters."
+        },
+        "notFound": {
+          "title": "Payout not found",
+          "description": "This payout does not exist, or it belongs to another store."
+        },
+        "actions": { "backToList": "Back to payouts" },
+        "columns": {
+          "number": "Payout",
+          "amount": "Amount",
+          "reference": "Transfer reference",
+          "createdAt": "Created"
+        },
+        "fields": {
+          "settlement": "Statement",
+          "provider": "Provider",
+          "proofReference": "Proof reference",
+          "transferredAt": "Transferred at",
+          "processingAt": "Processing since",
+          "heldAt": "Held at",
+          "holdReason": "Hold reason",
+          "failure": "Failure",
+          "failureCode": "Failure code",
+          "failureReason": "Failure reason"
+        },
+        "filters": {
+          "status": "Status",
+          "stale": "Stuck processing",
+          "staleOption": "Over {{hours}} hours",
+          "missingEvidence": "Evidence",
+          "missingOnly": "Paid with no reference",
+          "searchHint": "Searches the payout number and transfer reference."
+        },
+        "detail": {
+          "title": "Payout",
+          "loading": "Loading the payout…",
+          "error": { "title": "Payout unavailable" },
+          "summary": "Summary",
+          "timeline": "Timeline",
+          "destination": "Destination",
+          "noDestination": "This payout carries no destination snapshot."
+        },
+        "process": {
+          "action": "Start processing",
+          "title": "Start processing?",
+          "prompt": "The payout moves to processing while the transfer is made.",
+          "confirm": "Start processing",
+          "success": "Payout is processing."
+        },
+        "paid": {
+          "action": "Record payment",
+          "title": "Record the transfer",
+          "description": "The reference must be unique for this provider — reusing one is refused rather than overwriting the earlier transfer.",
+          "confirm": "Record payment",
+          "success": "Payout recorded as paid."
+        },
+        "fail": {
+          "action": "Mark failed",
+          "title": "Mark this payout failed",
+          "description": "The payout can be retried afterwards.",
+          "confirm": "Mark failed",
+          "success": "Payout marked failed."
+        },
+        "retry": {
+          "action": "Retry",
+          "title": "Retry this payout?",
+          "prompt": "It returns to pending and can be processed again.",
+          "confirm": "Retry",
+          "success": "Payout queued again."
+        },
+        "hold": {
+          "action": "Hold",
+          "title": "Hold this payout",
+          "description": "Nothing is transferred while it is held. The reason is recorded.",
+          "confirm": "Hold",
+          "success": "Payout held."
+        },
+        "release": {
+          "action": "Release",
+          "title": "Release this payout?",
+          "prompt": "It returns to pending and can be processed again.",
+          "confirm": "Release",
+          "success": "Payout released."
+        },
+        "cancel": {
+          "action": "Cancel",
+          "title": "Cancel this payout",
+          "description": "A cancelled payout cannot be revived. The statement it came from stays as it is.",
+          "prompt": "This payout will be cancelled and cannot be revived.",
+          "confirm": "Cancel payout",
+          "success": "Payout cancelled."
+        }
+      },
+      "settings": {
+        "title": "Settlement schedules",
+        "loading": "Loading schedules…",
+        "error": { "title": "Schedules unavailable" },
+        "saved": "Schedule saved.",
+        "empty": {
+          "title": "No schedules yet",
+          "description": "Without a schedule a vendor's statements are only generated on request."
+        },
+        "filteredEmpty": {
+          "title": "No matching schedules",
+          "description": "No schedule matches the current filters."
+        },
+        "actions": { "create": "Add schedule" },
+        "columns": {
+          "cadence": "Cadence",
+          "closingDay": "Closing day",
+          "delay": "Payout delay",
+          "minimum": "Minimum payout",
+          "enabled": "Enabled"
+        },
+        "fields": { "timezone": "Time zone", "enabled": "Generate statements on this schedule" },
+        "filters": { "cadence": "Cadence", "enabled": "Enabled" },
+        "form": {
+          "createTitle": "Add schedule",
+          "editTitle": "Edit schedule",
+          "loading": "Loading the schedule…",
+          "error": { "title": "Schedule unavailable" },
+          "unconfigured": "This vendor has no schedule yet. Saving this form creates one.",
+          "hints": {
+            "closingDay": "The day of the month the period closes.",
+            "delay": "Days to wait after closing before the payout is created.",
+            "minimum": "Below this the balance is carried into the next period instead."
+          }
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "settlements": "التسويات",
+      "payouts": "المدفوعات",
+      "settlementSettings": "جداول التسوية"
+    },
+    "settlements": {
+      "title": "التسويات",
+      "emptyValue": "—",
+      "actions": { "view": "عرض", "edit": "تعديل", "backToList": "العودة إلى التسويات" },
+      "statuses": {
+        "1": "قيد الإنشاء",
+        "2": "مُغلقة",
+        "3": "معتمدة",
+        "4": "بانتظار الدفع",
+        "5": "مدفوعة",
+        "6": "متنازع عليها",
+        "7": "فاشلة"
+      },
+      "payoutStatuses": {
+        "1": "قيد الانتظار",
+        "2": "قيد المعالجة",
+        "3": "معلّقة",
+        "4": "مدفوعة",
+        "5": "فاشلة",
+        "6": "ملغاة"
+      },
+      "cadences": {
+        "1": "أسبوعيًا",
+        "2": "كل أسبوعين",
+        "3": "شهريًا",
+        "4": "يدويًا"
+      },
+      "columns": {
+        "number": "الكشف",
+        "vendor": "البائع",
+        "period": "الفترة",
+        "gross": "الإجمالي",
+        "commission": "العمولة",
+        "net": "الصافي",
+        "currency": "العملة",
+        "status": "الحالة"
+      },
+      "fields": {
+        "vendor": "البائع",
+        "currency": "العملة",
+        "from": "من",
+        "to": "إلى",
+        "amount": "المبلغ",
+        "reason": "السبب",
+        "note": "ملاحظة",
+        "carryForward": "المُرحّل",
+        "closedAt": "تاريخ الإغلاق",
+        "approvedAt": "تاريخ الاعتماد",
+        "paidAt": "تاريخ الدفع",
+        "disputeReason": "سبب النزاع",
+        "approvalNote": "ملاحظة الاعتماد",
+        "calculationHash": "بصمة الحساب",
+        "payoutAccountId": "رقم حساب الدفع"
+      },
+      "filters": {
+        "status": "الحالة",
+        "vendor": "البائع",
+        "currency": "العملة",
+        "searchHint": "يبحث في رقم الكشف."
+      },
+      "errors": { "dateRange": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية." },
+      "list": {
+        "title": "التسويات",
+        "loading": "جارٍ تحميل التسويات…",
+        "error": { "title": "التسويات غير متاحة" },
+        "empty": {
+          "title": "لا توجد كشوف بعد",
+          "description": "يُنشأ كشف لكل بائع لكل فترة، وفق الجدول الذي تضبطه."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد كشوف مطابقة",
+          "description": "لا يطابق أي كشف عوامل التصفية الحالية."
+        }
+      },
+      "detail": {
+        "title": "التسوية",
+        "loading": "جارٍ تحميل الكشف…",
+        "error": { "title": "الكشف غير متاح" },
+        "notFound": {
+          "title": "الكشف غير موجود",
+          "description": "هذا الكشف غير موجود أو يخصّ متجرًا آخر."
+        },
+        "amounts": "الإجماليات",
+        "timeline": "التسلسل الزمني",
+        "noLines": "تُرجع هذه الواجهة الإجماليات فقط — تفصيل البنود غير متاح هنا."
+      },
+      "generate": {
+        "action": "إنشاء",
+        "title": "إنشاء كشف",
+        "description": "التواريخ إرشادية: تُضبط النافذة على وتيرة البائع المُعدّة قبل بناء الكشف.",
+        "prompt": "سيُنشأ كشف للبائع والفترة المختارين.",
+        "confirm": "إنشاء",
+        "success": "انتهى الإنشاء.",
+        "noActivity": "لم تتضمن تلك الفترة أي نشاط، فلم يُنشأ كشف."
+      },
+      "export": {
+        "action": "تصدير",
+        "title": "تصدير الكشوف",
+        "description": "يُجهَّز الملف في الخلفية. لا تملك هذه الواجهة مسار حالة أو تنزيل، لذا يُجلب من الخادم لا من هنا.",
+        "prompt": "ستُجهَّز الكشوف في الخلفية ولن تظهر على هذه الشاشة.",
+        "confirm": "بدء التصدير",
+        "queued": "تم إدراج التصدير في الطابور."
+      },
+      "approve": {
+        "action": "اعتماد",
+        "title": "الاعتماد وإنشاء الدفعة",
+        "description": "الاعتماد هو ما يُنشئ الدفعة. تكراره يُعيد الدفعة الموجودة بدل إنشاء ثانية.",
+        "confirm": "اعتماد",
+        "success": "تم اعتماد الكشف.",
+        "payoutCreated": "أُنشئت الدفعة رقم {{id}}.",
+        "viewPayouts": "عرض المدفوعات",
+        "hints": { "account": "رقم حساب الدفع الخاص بالبائع، ويظهر في شاشة حسابات الدفع." }
+      },
+      "dispute": {
+        "action": "نزاع",
+        "title": "فتح نزاع على هذا الكشف",
+        "description": "يُحتجز الكشف حتى تُحسم المنازعة، ويُسجَّل السبب.",
+        "confirm": "فتح نزاع",
+        "success": "تم فتح النزاع."
+      },
+      "resolve": {
+        "action": "حسم النزاع",
+        "title": "حسم هذا النزاع؟",
+        "prompt": "يعود الكشف إلى حالة مُغلق ويمكن اعتماده من جديد.",
+        "confirm": "حسم",
+        "success": "تم حسم النزاع."
+      },
+      "adjust": {
+        "action": "تسوية",
+        "title": "تسجيل تسوية",
+        "description": "هذا لا يعيد كتابة الكشف أعلاه: التصحيح المتأخر يقع في فترة لاحقة لنفس البائع والعملة.",
+        "confirm": "تسجيل التسوية",
+        "success": "تم تسجيل التسوية.",
+        "hints": { "amount": "المبلغ السالب يسترد مالًا من البائع." },
+        "errors": { "amountNonZero": "أدخل مبلغًا مختلفًا عن الصفر." }
+      },
+      "payouts": {
+        "title": "المدفوعات",
+        "loading": "جارٍ تحميل المدفوعات…",
+        "error": { "title": "المدفوعات غير متاحة" },
+        "empty": {
+          "title": "لا توجد مدفوعات بعد",
+          "description": "تُنشأ الدفعة عند اعتماد كشف."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد مدفوعات مطابقة",
+          "description": "لا تطابق أي دفعة عوامل التصفية الحالية."
+        },
+        "notFound": {
+          "title": "الدفعة غير موجودة",
+          "description": "هذه الدفعة غير موجودة أو تخصّ متجرًا آخر."
+        },
+        "actions": { "backToList": "العودة إلى المدفوعات" },
+        "columns": {
+          "number": "الدفعة",
+          "amount": "المبلغ",
+          "reference": "مرجع التحويل",
+          "createdAt": "تاريخ الإنشاء"
+        },
+        "fields": {
+          "settlement": "الكشف",
+          "provider": "المزوّد",
+          "proofReference": "مرجع الإثبات",
+          "transferredAt": "تاريخ التحويل",
+          "processingAt": "قيد المعالجة منذ",
+          "heldAt": "تاريخ التعليق",
+          "holdReason": "سبب التعليق",
+          "failure": "الإخفاق",
+          "failureCode": "رمز الإخفاق",
+          "failureReason": "سبب الإخفاق"
+        },
+        "filters": {
+          "status": "الحالة",
+          "stale": "عالقة في المعالجة",
+          "staleOption": "أكثر من {{hours}} ساعة",
+          "missingEvidence": "الإثبات",
+          "missingOnly": "مدفوعة بلا مرجع",
+          "searchHint": "يبحث في رقم الدفعة ومرجع التحويل."
+        },
+        "detail": {
+          "title": "الدفعة",
+          "loading": "جارٍ تحميل الدفعة…",
+          "error": { "title": "الدفعة غير متاحة" },
+          "summary": "الملخص",
+          "timeline": "التسلسل الزمني",
+          "destination": "الوجهة",
+          "noDestination": "لا تحمل هذه الدفعة لقطة وجهة."
+        },
+        "process": {
+          "action": "بدء المعالجة",
+          "title": "بدء المعالجة؟",
+          "prompt": "تنتقل الدفعة إلى المعالجة أثناء تنفيذ التحويل.",
+          "confirm": "بدء المعالجة",
+          "success": "الدفعة قيد المعالجة."
+        },
+        "paid": {
+          "action": "تسجيل الدفع",
+          "title": "تسجيل التحويل",
+          "description": "يجب أن يكون المرجع فريدًا لهذا المزوّد — إعادة استخدامه تُرفض بدل الكتابة فوق التحويل السابق.",
+          "confirm": "تسجيل الدفع",
+          "success": "تم تسجيل الدفعة كمدفوعة."
+        },
+        "fail": {
+          "action": "تسجيل الإخفاق",
+          "title": "تسجيل إخفاق هذه الدفعة",
+          "description": "يمكن إعادة محاولة الدفعة بعد ذلك.",
+          "confirm": "تسجيل الإخفاق",
+          "success": "تم تسجيل إخفاق الدفعة."
+        },
+        "retry": {
+          "action": "إعادة المحاولة",
+          "title": "إعادة محاولة هذه الدفعة؟",
+          "prompt": "تعود إلى الانتظار ويمكن معالجتها من جديد.",
+          "confirm": "إعادة المحاولة",
+          "success": "أُعيد إدراج الدفعة."
+        },
+        "hold": {
+          "action": "تعليق",
+          "title": "تعليق هذه الدفعة",
+          "description": "لا يُحوَّل شيء أثناء التعليق، ويُسجَّل السبب.",
+          "confirm": "تعليق",
+          "success": "تم تعليق الدفعة."
+        },
+        "release": {
+          "action": "رفع التعليق",
+          "title": "رفع التعليق عن هذه الدفعة؟",
+          "prompt": "تعود إلى الانتظار ويمكن معالجتها من جديد.",
+          "confirm": "رفع التعليق",
+          "success": "تم رفع التعليق."
+        },
+        "cancel": {
+          "action": "إلغاء",
+          "title": "إلغاء هذه الدفعة",
+          "description": "الدفعة الملغاة لا يمكن إحياؤها. يبقى الكشف الذي جاءت منه كما هو.",
+          "prompt": "ستُلغى هذه الدفعة ولا يمكن إحياؤها.",
+          "confirm": "إلغاء الدفعة",
+          "success": "تم إلغاء الدفعة."
+        }
+      },
+      "settings": {
+        "title": "جداول التسوية",
+        "loading": "جارٍ تحميل الجداول…",
+        "error": { "title": "الجداول غير متاحة" },
+        "saved": "تم حفظ الجدول.",
+        "empty": {
+          "title": "لا توجد جداول بعد",
+          "description": "بدون جدول لا تُنشأ كشوف البائع إلا عند الطلب."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد جداول مطابقة",
+          "description": "لا يطابق أي جدول عوامل التصفية الحالية."
+        },
+        "actions": { "create": "إضافة جدول" },
+        "columns": {
+          "cadence": "الوتيرة",
+          "closingDay": "يوم الإغلاق",
+          "delay": "تأجيل الدفع",
+          "minimum": "الحد الأدنى للدفع",
+          "enabled": "مفعّل"
+        },
+        "fields": { "timezone": "المنطقة الزمنية", "enabled": "إنشاء الكشوف وفق هذا الجدول" },
+        "filters": { "cadence": "الوتيرة", "enabled": "مفعّل" },
+        "form": {
+          "createTitle": "إضافة جدول",
+          "editTitle": "تعديل الجدول",
+          "loading": "جارٍ تحميل الجدول…",
+          "error": { "title": "الجدول غير متاح" },
+          "unconfigured": "لا يملك هذا البائع جدولًا بعد. حفظ هذا النموذج يُنشئ واحدًا.",
+          "hints": {
+            "closingDay": "يوم الشهر الذي تُغلق فيه الفترة.",
+            "delay": "أيام الانتظار بعد الإغلاق قبل إنشاء الدفعة.",
+            "minimum": "دون هذا المبلغ يُرحَّل الرصيد إلى الفترة التالية."
+          }
+        }
+      }
+    }
+  }
+}

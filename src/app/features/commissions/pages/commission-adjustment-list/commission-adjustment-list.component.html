@@ -1,0 +1,244 @@
+<app-entity-card
+  [title]="'commissions.adjustments.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center commissions-list__toolbar">
+    <app-filter-bar
+      class="commissions-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!-- Reading is `commission.show`; writing is a second key. -->
+    <app-action-button
+      *appHasPermission="permissions.adjust"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="open-commission-adjustment"
+      (clicked)="openForm()"
+    >
+      {{ 'commissions.adjustments.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'commissions.adjustments.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'commissions.adjustments.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adjustmentPage) {
+    <div
+      class="commissions-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (adjustmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adjustmentPage"
+          [tableLabel]="'commissions.adjustments.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip
+              [value]="row.type ?? 0"
+              [labelMap]="typeLabels()"
+              [variant]="typeVariant(row.type)"
+            />
+          </ng-template>
+
+          <!-- Signed: a negative gives commission back to the vendor. -->
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi
+              dir="ltr"
+              class="commissions-list__numeric"
+              [class.commissions-list__negative]="isNegative(row)"
+              [class.commissions-list__positive]="!isNegative(row)"
+            >
+              {{ row.amount }}
+            </bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency_id" let-row>
+            <bdi dir="auto">{{ currencyText(row.currency_id) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'commissions.adjustments.filteredEmpty.title' | translate"
+          [description]="'commissions.adjustments.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-scales-3-line"
+          [title]="'commissions.adjustments.empty.title' | translate"
+          [description]="'commissions.adjustments.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+
+  @if (formOpen()) {
+    <section class="mt-25" data-testid="commission-adjustment-form">
+      <h6 class="mb-8">{{ 'commissions.adjustments.form.title' | translate }}</h6>
+      <!--
+        Refund and return are written by the refund pipeline and rejected here,
+        so the select offers only the three an operator may write.
+      -->
+      <p class="muted-color mb-15">
+        {{ 'commissions.adjustments.form.description' | translate }}
+      </p>
+
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="commission-adjustment-error">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="row">
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="vendor_id"
+              [label]="'commissions.fields.vendor' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="vendorSource"
+              [required]="true"
+            />
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'commissions.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+              [required]="true"
+            />
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-type">
+                {{ 'commissions.adjustments.columns.type' | translate }}<span>*</span>
+              </label>
+              <mat-select
+                id="adjustment-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="adjustment-type"
+              >
+                @for (value of writableTypes; track value) {
+                  <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-amount">
+                {{ 'commissions.adjustments.columns.amount' | translate }}<span>*</span>
+              </label>
+              <input
+                id="adjustment-amount"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="amount"
+                data-testid="adjustment-amount"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'commissions.adjustments.form.hints.amount' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
+                {{ 'commissions.fields.orderId' | translate }}
+              </label>
+              <input
+                id="adjustment-order"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="order_id"
+                data-testid="adjustment-order"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
+                {{ 'commissions.fields.orderItem' | translate }}
+              </label>
+              <input
+                id="adjustment-order-item"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="order_item_id"
+                data-testid="adjustment-order-item"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+                {{ 'commissions.adjustments.columns.reason' | translate }}<span>*</span>
+              </label>
+              <textarea
+                id="adjustment-reason"
+                class="input-control"
+                rows="2"
+                [maxlength]="reasonMaxLength"
+                formControlName="reason"
+                data-testid="adjustment-reason"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-send-plane-line"
+            testId="submit-commission-adjustment"
+            [disabled]="busy()"
+          >
+            {{ 'commissions.adjustments.form.submit' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-close-line"
+            testId="cancel-commission-adjustment"
+            (clicked)="closeForm()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </section>
+  }
+</app-entity-card>

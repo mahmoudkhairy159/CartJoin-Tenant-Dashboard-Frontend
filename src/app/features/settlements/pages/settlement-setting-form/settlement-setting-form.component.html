@@ -1,0 +1,177 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'settlements.settings.form.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'settlements.settings.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="settlement-setting-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        @if (unconfigured()) {
+          <!-- 404 means no schedule yet; the single PUT is an upsert. -->
+          <app-alert tone="info" data-testid="settlement-setting-unconfigured">
+            {{ 'settlements.settings.form.unconfigured' | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6">
+            <app-entity-select
+              formControlName="vendor_id"
+              [label]="'settlements.fields.vendor' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="vendorSource"
+              [required]="true"
+            />
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'settlements.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+              [required]="true"
+            />
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="setting-cadence">
+                {{ 'settlements.settings.columns.cadence' | translate }}<span>*</span>
+              </label>
+              <mat-select
+                id="setting-cadence"
+                class="input-control"
+                formControlName="cadence"
+                data-testid="setting-cadence"
+              >
+                @for (value of cadences; track value) {
+                  <mat-option [value]="value">{{ cadenceLabelMap()[value] }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <app-timezone-select
+              formControlName="timezone"
+              [label]="'settlements.settings.fields.timezone' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [required]="true"
+            />
+          </div>
+
+          <!-- Only a monthly cadence has a closing day to set. -->
+          @if (showsClosingDay()) {
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="setting-closing-day">
+                  {{ 'settlements.settings.columns.closingDay' | translate }}
+                </label>
+                <input
+                  id="setting-closing-day"
+                  class="input-control"
+                  type="number"
+                  [min]="closingDayMin"
+                  [max]="closingDayMax"
+                  step="1"
+                  dir="ltr"
+                  formControlName="closing_day"
+                  data-testid="setting-closing-day"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'settlements.settings.form.hints.closingDay' | translate }}
+                </p>
+              </div>
+            </div>
+          }
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="setting-delay">
+                {{ 'settlements.settings.columns.delay' | translate }}
+              </label>
+              <input
+                id="setting-delay"
+                class="input-control"
+                type="number"
+                min="0"
+                [max]="delayMax"
+                step="1"
+                dir="ltr"
+                formControlName="payout_delay_days"
+                data-testid="setting-delay"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'settlements.settings.form.hints.delay' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="setting-minimum">
+                {{ 'settlements.settings.columns.minimum' | translate }}
+              </label>
+              <!-- A text input: the value is a decimal string end to end. -->
+              <input
+                id="setting-minimum"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="minimum_payout_amount"
+                data-testid="setting-minimum"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'settlements.settings.form.hints.minimum' | translate }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-15">
+          <mat-checkbox formControlName="is_enabled" data-testid="setting-enabled">
+            {{ 'settlements.settings.fields.enabled' | translate }}
+          </mat-checkbox>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-settlement-setting"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-settlement-setting"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

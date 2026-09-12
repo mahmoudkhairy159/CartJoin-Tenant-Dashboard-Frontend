@@ -1,0 +1,100 @@
+<app-entity-card
+  [title]="'settlements.payouts.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center settlements-list__toolbar">
+    <!--
+      No create button: a payout is created by approving a settlement, never
+      by hand.
+    -->
+    <app-filter-bar
+      class="settlements-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'settlements.payouts.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'settlements.payouts.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'settlements.payouts.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as payoutPage) {
+    <div
+      class="settlements-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (payoutPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="payoutPage"
+          [tableLabel]="'settlements.payouts.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="payout_number" let-row>
+            <a [routerLink]="detailLink(row)" class="fw-semibold">
+              <bdi dir="ltr">{{ row.payout_number ?? '#' + row.id }}</bdi>
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{ row.amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency_id" let-row>
+            <bdi dir="auto">{{ currencyText(row.currency_id) }}</bdi>
+          </ng-template>
+
+          <!-- Absent until the transfer is recorded as paid. -->
+          <ng-template appDataTableCell="transfer_reference" let-row>
+            <bdi dir="ltr">{{
+              row.transfer_reference ?? ('settlements.emptyValue' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'payout-view-' + row.id"
+            >
+              {{ 'settlements.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'settlements.payouts.filteredEmpty.title' | translate"
+          [description]="'settlements.payouts.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-bank-card-line"
+          [title]="'settlements.payouts.empty.title' | translate"
+          [description]="'settlements.payouts.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>
