@@ -49,6 +49,7 @@ import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
+import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -401,6 +402,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-folder-2-line',
         route: '/faq-categories',
         permission: FAQ_CATEGORY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.seoRedirects',
+        icon: 'ri-links-line',
+        route: '/seo/redirects',
+        permission: SEO_PERMISSIONS.redirects,
+      },
+      {
+        label: 'nav.seoMeta',
+        icon: 'ri-price-tag-3-line',
+        route: '/seo/meta',
+        permission: SEO_PERMISSIONS.meta,
+      },
+      {
+        label: 'nav.seoSettings',
+        icon: 'ri-search-eye-line',
+        route: '/seo/settings',
+        permission: SEO_PERMISSIONS.settings,
       },
     ],
   },

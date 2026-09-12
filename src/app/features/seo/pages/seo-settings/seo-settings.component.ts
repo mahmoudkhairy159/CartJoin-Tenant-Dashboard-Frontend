@@ -1,0 +1,191 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import {
+  SEO_ROBOTS_MAX_LENGTH,
+  SEO_SITEMAP_FREQUENCIES,
+  SEO_TRACKING_ID_MAX_LENGTH,
+  SeoSettings,
+  SeoSitemapFrequency,
+} from '@domain/models/seo.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { PageStatus } from '@shared/utils/page-status';
+import { SeoApiService } from '../../services/seo-api.service';
+import { SEO_PERMISSIONS } from '../../seo.permissions';
+
+/**
+ * The six SEO fields on `tenant_settings`, plus the manual sitemap rebuild.
+ *
+ * ⚠️ **`null` does not clear a field.** `SeoSettingsController::update` runs
+ * `array_filter(..., !== null)` before saving, so a null is simply dropped and
+ * the old value survives. Clearing is done with an **empty string**, which is
+ * exactly what an emptied text input produces — so the form sends what it has
+ * and never substitutes null for blank.
+ *
+ * The sitemap rebuild is a separate permission (`seo.sitemap.regenerate`) and
+ * queues the same job the nightly schedule runs. It answers 202 with a message
+ * and nothing to poll.
+ */
+@Component({
+  selector: 'app-seo-settings',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+  ],
+  templateUrl: './seo-settings.component.html',
+  styleUrl: './seo-settings.component.scss',
+})
+export class SeoSettingsComponent implements CanLeaveWithUnsavedChanges {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(SeoApiService);
+  private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly permissions = SEO_PERMISSIONS;
+  readonly frequencies = SEO_SITEMAP_FREQUENCIES;
+  readonly trackingIdMaxLength = SEO_TRACKING_ID_MAX_LENGTH;
+  readonly robotsMaxLength = SEO_ROBOTS_MAX_LENGTH;
+
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+
+  readonly frequencyLabels = translatedComputed<Record<string, string>>(() =>
+    Object.fromEntries(
+      SEO_SITEMAP_FREQUENCIES.map((value) => [
+        value,
+        this.i18n.instant(`seo.settings.frequencies.${value}`),
+      ]),
+    ),
+  );
+
+  readonly form = this.fb.group({
+    seo_google_analytics_id: ['', Validators.maxLength(SEO_TRACKING_ID_MAX_LENGTH)],
+    seo_google_tag_manager_id: ['', Validators.maxLength(SEO_TRACKING_ID_MAX_LENGTH)],
+    seo_facebook_pixel_id: ['', Validators.maxLength(SEO_TRACKING_ID_MAX_LENGTH)],
+    seo_robots_custom: ['', Validators.maxLength(SEO_ROBOTS_MAX_LENGTH)],
+    seo_noindex_out_of_stock: this.fb.control(false),
+    seo_sitemap_change_frequency: this.fb.control<SeoSitemapFrequency>('weekly'),
+  });
+
+  constructor() {
+    this.reload();
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  reload(): void {
+    this.status.set('loading');
+    this.api
+      .showSettings()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          this.patch(settings);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  submit(): void {
+    if (!this.submitState.begin(this.form)) {
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+
+    this.api
+      .updateSettings(
+        {
+          // Trimmed strings, never nulls: a null is dropped server-side and
+          // would leave the old value in place, which is not what an emptied
+          // field means.
+          seo_google_analytics_id: raw.seo_google_analytics_id.trim(),
+          seo_google_tag_manager_id: raw.seo_google_tag_manager_id.trim(),
+          seo_facebook_pixel_id: raw.seo_facebook_pixel_id.trim(),
+          seo_robots_custom: raw.seo_robots_custom.trim(),
+          seo_noindex_out_of_stock: raw.seo_noindex_out_of_stock,
+          seo_sitemap_change_frequency: raw.seo_sitemap_change_frequency,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          this.submitState.finish();
+          this.toast.success('seo.settings.saved');
+          this.patch(settings);
+        },
+        error: (error: ApiError) => {
+          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        },
+      });
+  }
+
+  confirmRegenerate(): void {
+    this.confirm.run(
+      {
+        title: 'seo.sitemap.title',
+        body: 'seo.sitemap.prompt',
+        confirmLabel: 'seo.sitemap.confirm',
+        destructive: false,
+      },
+      () => this.api.regenerateSitemap(formWriteOptions()),
+      { success: 'seo.sitemap.queued' },
+    );
+  }
+
+  private patch(settings: SeoSettings | undefined): void {
+    this.form.reset({
+      seo_google_analytics_id: settings?.seo_google_analytics_id ?? '',
+      seo_google_tag_manager_id: settings?.seo_google_tag_manager_id ?? '',
+      seo_facebook_pixel_id: settings?.seo_facebook_pixel_id ?? '',
+      seo_robots_custom: settings?.seo_robots_custom ?? '',
+      seo_noindex_out_of_stock: Boolean(settings?.seo_noindex_out_of_stock),
+      // The resource defaults this to `weekly` rather than returning null.
+      seo_sitemap_change_frequency:
+        (settings?.seo_sitemap_change_frequency as SeoSitemapFrequency) ?? 'weekly',
+    });
+    this.form.markAsPristine();
+  }
+}

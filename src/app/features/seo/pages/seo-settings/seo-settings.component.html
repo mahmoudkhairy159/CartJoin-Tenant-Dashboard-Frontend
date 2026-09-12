@@ -1,0 +1,148 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'seo.settings.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'seo.settings.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else {
+  <app-entity-card class="d-block mb-25" [title]="'seo.settings.title' | translate">
+    <p class="muted-color mb-15">{{ 'seo.settings.description' | translate }}</p>
+
+    @if (formError(); as summary) {
+      <app-alert tone="danger" data-testid="seo-settings-error">
+        {{ summary | translate }}
+      </app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row">
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="seo-ga">
+              {{ 'seo.settings.fields.googleAnalytics' | translate }}
+            </label>
+            <input
+              id="seo-ga"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="trackingIdMaxLength"
+              formControlName="seo_google_analytics_id"
+              data-testid="seo-ga"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="seo-gtm">
+              {{ 'seo.settings.fields.googleTagManager' | translate }}
+            </label>
+            <input
+              id="seo-gtm"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="trackingIdMaxLength"
+              formControlName="seo_google_tag_manager_id"
+              data-testid="seo-gtm"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="seo-pixel">
+              {{ 'seo.settings.fields.facebookPixel' | translate }}
+            </label>
+            <input
+              id="seo-pixel"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="trackingIdMaxLength"
+              formControlName="seo_facebook_pixel_id"
+              data-testid="seo-pixel"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="seo-frequency">
+              {{ 'seo.settings.fields.changeFrequency' | translate }}
+            </label>
+            <mat-select
+              id="seo-frequency"
+              class="input-control"
+              formControlName="seo_sitemap_change_frequency"
+              data-testid="seo-frequency"
+            >
+              @for (value of frequencies; track value) {
+                <mat-option [value]="value">{{ frequencyLabels()[value] }}</mat-option>
+              }
+            </mat-select>
+            <p class="muted-color mt-8 mb-0">
+              {{ 'seo.settings.hints.changeFrequency' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-12">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="seo-robots">
+              {{ 'seo.settings.fields.robots' | translate }}
+            </label>
+            <textarea
+              id="seo-robots"
+              class="input-control"
+              rows="6"
+              dir="ltr"
+              [maxlength]="robotsMaxLength"
+              formControlName="seo_robots_custom"
+              data-testid="seo-robots"
+            ></textarea>
+            <!-- Emptying the box clears the value; the API drops nulls, not blanks. -->
+            <p class="muted-color mt-8 mb-0">{{ 'seo.settings.hints.robots' | translate }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-15">
+        <mat-checkbox formControlName="seo_noindex_out_of_stock" data-testid="seo-noindex-oos">
+          {{ 'seo.settings.fields.noindexOutOfStock' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-save-line"
+        testId="save-seo-settings"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </app-action-button>
+    </form>
+  </app-entity-card>
+
+  <app-entity-card
+    *appHasPermission="permissions.sitemap"
+    [title]="'seo.sitemap.title' | translate"
+  >
+    <!-- The same work the nightly job does; nothing to poll afterwards. -->
+    <p class="muted-color mb-15">{{ 'seo.sitemap.description' | translate }}</p>
+
+    <app-action-button
+      variant="secondary"
+      icon="ri-refresh-line"
+      testId="regenerate-sitemap"
+      (clicked)="confirmRegenerate()"
+    >
+      {{ 'seo.sitemap.action' | translate }}
+    </app-action-button>
+  </app-entity-card>
+}

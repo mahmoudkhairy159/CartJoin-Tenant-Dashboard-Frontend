@@ -432,7 +432,8 @@
     "walletReports": "Wallet liability",
     "commissionRules": "Commission rules",
     "settlementSettings": "Settlement schedules",
-    "content": "Content"
+    "content": "Content",
+    "seoSettings": "SEO settings"
   },
   "notifications": {
     "title": "Notifications",
@@ -6606,6 +6607,134 @@
       "hints": {
         "slug": "Derived from the name when the category is saved."
       }
+    }
+  },
+  "seo": {
+    "title": "SEO",
+    "emptyValue": "—",
+    "redirectTypes": {
+      "301": "Permanent (301)",
+      "302": "Temporary (302)"
+    },
+    "entityTypes": {
+      "1": "Product",
+      "2": "Category",
+      "3": "Page",
+      "4": "Brand"
+    },
+    "redirects": {
+      "title": "Redirects",
+      "loading": "Loading redirects…",
+      "created": "Redirect created.",
+      "updated": "Redirect updated.",
+      "error": {
+        "title": "Redirects unavailable"
+      },
+      "empty": {
+        "title": "No redirects yet",
+        "description": "A redirect sends an old path to a new one, so links that were shared keep working."
+      },
+      "filteredEmpty": {
+        "title": "No matching redirects",
+        "description": "No redirect matches the current filters."
+      },
+      "columns": {
+        "from": "From",
+        "to": "To",
+        "type": "Type",
+        "hits": "Hits",
+        "status": "Status",
+        "createdAt": "Created"
+      },
+      "filters": {
+        "type": "Type",
+        "status": "Status",
+        "searchHint": "Searches both paths."
+      },
+      "actions": {
+        "create": "Add redirect",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "errors": {
+        "selfRedirect": "A path cannot redirect to itself."
+      },
+      "form": {
+        "createTitle": "Add redirect",
+        "editTitle": "Edit redirect",
+        "description": "Chains are collapsed and loops refused when the redirect is saved, so a refusal here explains itself.",
+        "fields": {
+          "isActive": "Active"
+        },
+        "hints": {
+          "type": "Permanent tells search engines to update their index; temporary does not."
+        }
+      },
+      "delete": {
+        "title": "Delete this redirect?",
+        "prompt": "Requests to {{path}} will stop being redirected.",
+        "confirm": "Delete",
+        "success": "Redirect deleted."
+      }
+    },
+    "meta": {
+      "title": "Meta overrides",
+      "description": "Meta is stored per entity, so open the one you want rather than browsing a list — the API has no list route for overrides.",
+      "load": "Open",
+      "loading": "Loading the meta block…",
+      "editor": "Meta for this entity",
+      "saved": "Meta saved.",
+      "overridden": "This entity has its own meta. Clearing a field falls back to the computed default.",
+      "usingDefaults": "Nothing is overridden yet — these are the computed defaults. Saving creates an override.",
+      "jsonLd": "Structured data",
+      "fields": {
+        "entityType": "Entity type",
+        "entityId": "Entity ID",
+        "metaTitle": "Title",
+        "metaDescription": "Description",
+        "keywords": "Keywords",
+        "canonicalUrl": "Canonical URL",
+        "ogImage": "Social image path",
+        "ogImageResolved": "Resolves to:",
+        "noindex": "Ask search engines not to index this page"
+      },
+      "errors": {
+        "notFound": "No such entity on this store, or that entity type is not supported."
+      }
+    },
+    "settings": {
+      "title": "SEO settings",
+      "description": "Tracking identifiers and crawler instructions for the whole storefront.",
+      "loading": "Loading settings…",
+      "saved": "Settings saved.",
+      "error": {
+        "title": "Settings unavailable"
+      },
+      "frequencies": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "fields": {
+        "googleAnalytics": "Google Analytics ID",
+        "googleTagManager": "Google Tag Manager ID",
+        "facebookPixel": "Facebook Pixel ID",
+        "robots": "Custom robots.txt",
+        "changeFrequency": "Sitemap change frequency",
+        "noindexOutOfStock": "Ask search engines not to index out-of-stock products"
+      },
+      "hints": {
+        "changeFrequency": "What the sitemap tells crawlers about how often pages change.",
+        "robots": "Leave empty to use the generated default."
+      }
+    },
+    "sitemap": {
+      "title": "Sitemap",
+      "description": "Rebuilds the sitemap now, doing the same work as the nightly job. It runs in the background and there is nothing to wait for here.",
+      "action": "Rebuild sitemap",
+      "prompt": "The sitemap will be rebuilt in the background.",
+      "confirm": "Rebuild",
+      "queued": "Sitemap rebuild queued."
     }
   }
 }

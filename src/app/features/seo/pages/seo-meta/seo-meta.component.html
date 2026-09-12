@@ -1,0 +1,207 @@
+<app-entity-card class="d-block mb-25" [title]="'seo.meta.title' | translate">
+  <!--
+    There is no list route for meta overrides — the API addresses them one
+    entity at a time — so the screen asks which entity to open.
+  -->
+  <p class="muted-color mb-15">{{ 'seo.meta.description' | translate }}</p>
+
+  <form [formGroup]="lookupForm" (ngSubmit)="load()">
+    <div class="row">
+      <div class="col-lg-4 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="meta-entity-type">
+            {{ 'seo.meta.fields.entityType' | translate }}<span>*</span>
+          </label>
+          <mat-select
+            id="meta-entity-type"
+            class="input-control"
+            formControlName="entity_type"
+            data-testid="meta-entity-type"
+          >
+            @for (value of entityTypes; track value) {
+              <mat-option [value]="value">{{ entityTypeLabels()[value] }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="tagus-form-group">
+          <label class="d-block mb-12 fw-semibold gray-color" for="meta-entity-id">
+            {{ 'seo.meta.fields.entityId' | translate }}<span>*</span>
+          </label>
+          <input
+            id="meta-entity-id"
+            class="input-control"
+            type="number"
+            min="1"
+            step="1"
+            dir="ltr"
+            formControlName="entity_id"
+            data-testid="meta-entity-id"
+          />
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6 d-flex align-items-end">
+        <app-action-button
+          type="submit"
+          variant="secondary"
+          icon="ri-search-line"
+          testId="load-seo-meta"
+          [disabled]="loading()"
+        >
+          {{ 'seo.meta.load' | translate }}
+        </app-action-button>
+      </div>
+    </div>
+  </form>
+
+  @if (loadError(); as message) {
+    <app-alert tone="danger" data-testid="seo-meta-load-error">
+      {{ message | translate }}
+    </app-alert>
+  }
+</app-entity-card>
+
+@if (loading()) {
+  <app-loading-block [label]="'seo.meta.loading' | translate" />
+} @else if (hasMeta()) {
+  <app-entity-card [title]="'seo.meta.editor' | translate">
+    <!--
+      ⚠️ Every field arrives filled in with the *effective* value, so a
+      populated form does not mean anything is overridden yet.
+    -->
+    @if (isOverridden()) {
+      <app-alert tone="info" data-testid="seo-meta-overridden">
+        {{ 'seo.meta.overridden' | translate }}
+      </app-alert>
+    } @else {
+      <app-alert tone="info" data-testid="seo-meta-default">
+        {{ 'seo.meta.usingDefaults' | translate }}
+      </app-alert>
+    }
+
+    @if (formError(); as summary) {
+      <app-alert tone="danger" data-testid="seo-meta-error">{{ summary | translate }}</app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="meta-title">
+              {{ 'seo.meta.fields.metaTitle' | translate }}
+            </label>
+            <input
+              id="meta-title"
+              class="input-control"
+              type="text"
+              [maxlength]="titleMaxLength"
+              formControlName="title"
+              data-testid="meta-title"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="meta-canonical">
+              {{ 'seo.meta.fields.canonicalUrl' | translate }}
+            </label>
+            <input
+              id="meta-canonical"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="urlMaxLength"
+              formControlName="canonical_url"
+              data-testid="meta-canonical"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-12">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="meta-description">
+              {{ 'seo.meta.fields.metaDescription' | translate }}
+            </label>
+            <textarea
+              id="meta-description"
+              class="input-control"
+              rows="3"
+              [maxlength]="descriptionMaxLength"
+              formControlName="description"
+              data-testid="meta-description"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="meta-keywords">
+              {{ 'seo.meta.fields.keywords' | translate }}
+            </label>
+            <input
+              id="meta-keywords"
+              class="input-control"
+              type="text"
+              [maxlength]="keywordsMaxLength"
+              formControlName="keywords"
+              data-testid="meta-keywords"
+            />
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="meta-og-image">
+              {{ 'seo.meta.fields.ogImage' | translate }}
+            </label>
+            <input
+              id="meta-og-image"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [maxlength]="urlMaxLength"
+              formControlName="og_image"
+              data-testid="meta-og-image"
+            />
+            @if (meta()?.og_image_url; as resolved) {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'seo.meta.fields.ogImageResolved' | translate }}
+                <bdi dir="ltr">{{ resolved }}</bdi>
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-15">
+        <mat-checkbox formControlName="noindex" data-testid="meta-noindex">
+          {{ 'seo.meta.fields.noindex' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-save-line"
+        testId="save-seo-meta"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </app-action-button>
+    </form>
+
+    <!--
+      Structured data, attached only for entity types that have a builder. It
+      is generated, not editable, so it is shown rather than offered.
+    -->
+    @if (meta()?.json_ld; as jsonLd) {
+      <section class="mt-25">
+        <app-json-viewer [title]="'seo.meta.jsonLd' | translate" [data]="jsonLd" />
+      </section>
+    }
+  </app-entity-card>
+}

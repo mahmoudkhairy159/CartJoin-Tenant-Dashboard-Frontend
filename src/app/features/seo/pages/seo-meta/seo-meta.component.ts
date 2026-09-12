@@ -1,0 +1,206 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { SeoEntityType, SeoEntityTypeValues } from '@domain/enums/seo-entity-type';
+import {
+  SEO_META_DESCRIPTION_MAX_LENGTH,
+  SEO_META_KEYWORDS_MAX_LENGTH,
+  SEO_META_TITLE_MAX_LENGTH,
+  SEO_META_URL_MAX_LENGTH,
+  SeoMeta,
+  seoEntitySlug,
+} from '@domain/models/seo.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { SeoApiService } from '../../services/seo-api.service';
+
+/**
+ * Per-entity meta overrides.
+ *
+ * The API has no "list of overrides" route — meta is addressed one entity at a
+ * time as `/seo/meta/{slug}/{id}` — so this screen asks which entity to open
+ * rather than showing a table that does not exist.
+ *
+ * ⚠️ **The response is override-or-default.** Every field comes back filled in
+ * with the *effective* value, so a populated form does not mean anything was
+ * overridden: `override_id` is the only thing that says so, and the page
+ * reports it plainly. Saving a field that merely matched the default creates a
+ * real override, which is a decision the operator should make knowingly.
+ *
+ * An unknown entity-type slug is a **404**, not a 422, so the slug always comes
+ * from the generated enum's mapping rather than a typed string.
+ */
+@Component({
+  selector: 'app-seo-meta',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatSelectModule,
+    ActionButtonComponent,
+    AlertComponent,
+    EntityCardComponent,
+    JsonViewerComponent,
+    LoadingBlockComponent,
+  ],
+  templateUrl: './seo-meta.component.html',
+  styleUrl: './seo-meta.component.scss',
+})
+export class SeoMetaComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(SeoApiService);
+  private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly entityTypes = SeoEntityTypeValues;
+  readonly titleMaxLength = SEO_META_TITLE_MAX_LENGTH;
+  readonly descriptionMaxLength = SEO_META_DESCRIPTION_MAX_LENGTH;
+  readonly keywordsMaxLength = SEO_META_KEYWORDS_MAX_LENGTH;
+  readonly urlMaxLength = SEO_META_URL_MAX_LENGTH;
+
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+
+  readonly loading = signal(false);
+  readonly loadError = signal<string | null>(null);
+  readonly meta = signal<SeoMeta | null>(null);
+
+  readonly entityTypeLabels = translatedComputed<Record<string | number, string>>(() =>
+    Object.fromEntries(
+      SeoEntityTypeValues.map((value) => [value, this.i18n.instant(`seo.entityTypes.${value}`)]),
+    ),
+  );
+
+  readonly lookupForm = this.fb.group({
+    entity_type: this.fb.control<SeoEntityType>(SeoEntityType.PRODUCT, Validators.required),
+    entity_id: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
+  });
+
+  readonly form = this.fb.group({
+    title: ['', Validators.maxLength(SEO_META_TITLE_MAX_LENGTH)],
+    description: ['', Validators.maxLength(SEO_META_DESCRIPTION_MAX_LENGTH)],
+    keywords: ['', Validators.maxLength(SEO_META_KEYWORDS_MAX_LENGTH)],
+    og_image: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
+    canonical_url: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
+    noindex: this.fb.control(false),
+  });
+
+  /** True once a block has been loaded and the editor is worth showing. */
+  hasMeta(): boolean {
+    return this.meta() !== null;
+  }
+
+  /** Whether anything is actually overridden for this entity, or it is all default. */
+  isOverridden(): boolean {
+    return this.meta()?.override_id !== null && this.meta()?.override_id !== undefined;
+  }
+
+  load(): void {
+    this.lookupForm.markAllAsTouched();
+    if (this.lookupForm.invalid) {
+      return;
+    }
+
+    const { entity_type: entityType, entity_id: entityId } = this.lookupForm.getRawValue();
+    this.loading.set(true);
+    this.loadError.set(null);
+    this.submitState.setFormError(null);
+
+    this.api
+      // Never a literal: an unrecognised slug 404s.
+      .showMeta(seoEntitySlug(entityType), entityId as number)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (meta) => {
+          this.loading.set(false);
+          this.meta.set(meta ?? null);
+          this.patch(meta);
+        },
+        error: (error: ApiError) => {
+          this.loading.set(false);
+          this.meta.set(null);
+          // 404 here means the entity type is unknown or the entity is not
+          // this tenant's — the API does not distinguish, and neither does the
+          // copy.
+          this.loadError.set(
+            error.statusCode === 404
+              ? 'seo.meta.errors.notFound'
+              : error.message || 'errors.generic',
+          );
+        },
+      });
+  }
+
+  submit(): void {
+    const current = this.meta();
+    if (!current || !this.submitState.begin(this.form)) {
+      return;
+    }
+
+    const { entity_type: entityType, entity_id: entityId } = this.lookupForm.getRawValue();
+    const raw = this.form.getRawValue();
+
+    this.api
+      .updateMeta(
+        seoEntitySlug(entityType),
+        entityId as number,
+        {
+          // Blank clears the override for that field; the API stores what it
+          // is given and falls back per field when reading.
+          title: raw.title.trim(),
+          description: raw.description.trim(),
+          keywords: raw.keywords.trim(),
+          og_image: raw.og_image.trim(),
+          canonical_url: raw.canonical_url.trim(),
+          noindex: raw.noindex,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.submitState.finish();
+          this.form.markAsPristine();
+          this.toast.success('seo.meta.saved');
+          if (updated) {
+            this.meta.set(updated);
+            this.patch(updated);
+          }
+        },
+        error: (error: ApiError) => {
+          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        },
+      });
+  }
+
+  private patch(meta: SeoMeta | undefined): void {
+    this.form.reset({
+      title: meta?.title ?? '',
+      description: meta?.description ?? '',
+      keywords: meta?.keywords ?? '',
+      og_image: meta?.og_image ?? '',
+      canonical_url: meta?.canonical_url ?? '',
+      noindex: meta?.noindex ?? false,
+    });
+    this.form.markAsPristine();
+  }
+}

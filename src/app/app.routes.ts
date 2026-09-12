@@ -45,6 +45,7 @@ import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permis
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
+import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -397,6 +398,16 @@ export const routes: Routes = [
           permission: COMMISSION_PERMISSIONS.manage,
           title: 'commissions.rules.title',
           breadcrumb: 'commissions.rules.title',
+        },
+      },
+      {
+        // No parent permission: redirects, meta and settings are three
+        // independent keys, so a role may hold exactly one.
+        path: 'seo',
+        loadChildren: () => import('@features/seo/seo.routes').then((module) => module.seoRoutes),
+        data: {
+          title: 'seo.title',
+          breadcrumb: 'seo.title',
         },
       },
       {

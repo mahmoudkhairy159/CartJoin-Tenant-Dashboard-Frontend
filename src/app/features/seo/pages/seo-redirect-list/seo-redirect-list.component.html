@@ -1,0 +1,217 @@
+<app-entity-card
+  [title]="'seo.redirects.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center seo-list__toolbar">
+    <app-filter-bar
+      class="seo-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'seo.redirects.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!--
+      No `*appHasPermission` on the write actions: `seo.redirects.manage`
+      gates the whole controller, so seeing this list already implies them.
+    -->
+    <app-action-button
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-seo-redirect"
+      (clicked)="startCreate()"
+    >
+      {{ 'seo.redirects.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (editing(); as target) {
+    <section class="mb-25" data-testid="seo-redirect-form">
+      <h6 class="mb-8">
+        {{
+          (target === 'new' ? 'seo.redirects.form.createTitle' : 'seo.redirects.form.editTitle')
+            | translate
+        }}
+      </h6>
+      <!-- Chains are collapsed and loops refused server-side on every write. -->
+      <p class="muted-color mb-15">{{ 'seo.redirects.form.description' | translate }}</p>
+
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="seo-redirect-error">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="row">
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-from">
+                {{ 'seo.redirects.columns.from' | translate }}<span>*</span>
+              </label>
+              <input
+                id="redirect-from"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                [maxlength]="pathMaxLength"
+                formControlName="from_path"
+                data-testid="redirect-from"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-to">
+                {{ 'seo.redirects.columns.to' | translate }}<span>*</span>
+              </label>
+              <input
+                id="redirect-to"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                [maxlength]="pathMaxLength"
+                formControlName="to_path"
+                data-testid="redirect-to"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-type">
+                {{ 'seo.redirects.columns.type' | translate }}<span>*</span>
+              </label>
+              <mat-select
+                id="redirect-type"
+                class="input-control"
+                formControlName="type"
+                data-testid="redirect-type"
+              >
+                @for (value of redirectTypes; track value) {
+                  <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+                }
+              </mat-select>
+              <p class="muted-color mt-8 mb-0">
+                {{ 'seo.redirects.form.hints.type' | translate }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-15">
+          <mat-checkbox formControlName="is_active" data-testid="redirect-is-active">
+            {{ 'seo.redirects.form.fields.isActive' | translate }}
+          </mat-checkbox>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-seo-redirect"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-close-line"
+            testId="cancel-seo-redirect"
+            (clicked)="cancelEdit()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'seo.redirects.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'seo.redirects.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as redirectPage) {
+    <div
+      class="seo-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (redirectPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="redirectPage"
+          [tableLabel]="'seo.redirects.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="from_path" let-row>
+            <bdi dir="ltr" class="fw-semibold">{{ row.from_path }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="to_path" let-row>
+            <bdi dir="ltr">{{ row.to_path }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip [value]="row.type ?? 0" [labelMap]="typeLabels()" variant="neutral" />
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip
+              [value]="isActive(row) ? 1 : 0"
+              [labelMap]="statusLabels()"
+              [variant]="isActive(row) ? 'success' : 'muted'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              type="button"
+              mat-button
+              class="gray"
+              [attr.data-testid]="'seo-redirect-edit-' + row.id"
+              (click)="startEdit(row)"
+            >
+              {{ 'seo.redirects.actions.edit' | translate }}
+            </button>
+            <button
+              type="button"
+              mat-button
+              class="gray"
+              [attr.data-testid]="'seo-redirect-delete-' + row.id"
+              (click)="confirmDelete(row)"
+            >
+              {{ 'seo.redirects.actions.delete' | translate }}
+            </button>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'seo.redirects.filteredEmpty.title' | translate"
+          [description]="'seo.redirects.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-links-line"
+          [title]="'seo.redirects.empty.title' | translate"
+          [description]="'seo.redirects.empty.description' | translate"
+          [actionLabel]="'seo.redirects.actions.create' | translate"
+          (action)="startCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>
