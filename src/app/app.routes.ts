@@ -45,6 +45,7 @@ import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permis
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
 import {
   CMS_PAGE_PERMISSIONS,
   CONTENT_BLOCK_PERMISSIONS,
@@ -736,6 +737,17 @@ export const routes: Routes = [
           permission: SUPPORT_TICKET_PERMISSIONS.show,
           title: 'supportTickets.title',
           breadcrumb: 'supportTickets.title',
+        },
+      },
+      {
+        path: 'webhooks',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/webhooks/webhooks.routes').then((module) => module.webhooksRoutes),
+        data: {
+          permission: WEBHOOK_PERMISSIONS.show,
+          title: 'webhooks.title',
+          breadcrumb: 'webhooks.title',
         },
       },
       {

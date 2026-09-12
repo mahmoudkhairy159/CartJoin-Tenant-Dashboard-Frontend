@@ -1,0 +1,145 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'webhooks.delivery.loading' | translate"
+  [notFoundTitle]="'webhooks.delivery.notFound.title' | translate"
+  [notFoundDescription]="'webhooks.delivery.notFound.description' | translate"
+  [notFoundActionLabel]="'webhooks.actions.backToWebhook' | translate"
+  [errorTitle]="'webhooks.delivery.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToWebhook()"
+>
+  @if (record(); as delivery) {
+    <app-detail-header
+      detailPageHeader
+      [title]="delivery.event_type ?? ('webhooks.delivery.title' | translate)"
+      [subtitle]="delivery.id"
+      icon="ri-send-plane-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="delivery.status ?? ''"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(delivery.status)"
+        />
+        @if (delivery.http_status_code !== null) {
+          <app-status-chip
+            [value]="delivery.http_status_code"
+            [variant]="httpVariant(delivery.http_status_code)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        @if (canRetry()) {
+          <app-action-button
+            *appHasPermission="permissions.retry"
+            variant="secondary"
+            icon="ri-refresh-line"
+            testId="delivery-retry"
+            [disabled]="retrying()"
+            (clicked)="retry()"
+          >
+            {{ 'webhooks.retry.action' | translate }}
+          </app-action-button>
+        }
+        <button
+          type="button"
+          mat-button
+          class="gray"
+          data-testid="delivery-back"
+          (click)="backToWebhook()"
+        >
+          {{ 'webhooks.actions.backToWebhook' | translate }}
+        </button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as delivery) {
+    <app-detail-tabs [tabs]="tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="webhooks__grid">
+            <div class="webhooks__grid-item">
+              <app-info-card
+                [title]="'webhooks.delivery.summary' | translate"
+                [rows]="detailRows()"
+              />
+            </div>
+
+            <div class="webhooks__grid-item">
+              <app-info-card [title]="'webhooks.delivery.response' | translate">
+                <p class="mb-8">
+                  <span class="fw-semibold">{{
+                    'webhooks.deliveryColumns.httpStatus' | translate
+                  }}</span>
+                  <span class="webhooks__numeric"> {{ delivery.http_status_code ?? dash() }}</span>
+                </p>
+
+                @if (delivery.last_error; as error) {
+                  <p class="webhooks__error mb-8">{{ error }}</p>
+                }
+
+                @if (delivery.response_body; as body) {
+                  <!-- Truncated server-side to 8 KB. -->
+                  <pre class="webhooks__body-dump"><code>{{ body }}</code></pre>
+                } @else {
+                  <p class="muted-color mb-0">{{ 'webhooks.delivery.noBody' | translate }}</p>
+                }
+              </app-info-card>
+            </div>
+          </div>
+
+          <section class="mt-25">
+            <app-json-viewer
+              [title]="'webhooks.delivery.payload' | translate"
+              [data]="delivery.payload"
+            />
+          </section>
+
+          <!-- Loaded by this read only; the log list omits them. -->
+          <section class="mt-25">
+            <h6 class="mb-8">{{ 'webhooks.delivery.attempts' | translate }}</h6>
+
+            @if (delivery.attempts?.length) {
+              @for (attempt of delivery.attempts; track attempt.id) {
+                <article class="webhooks__attempt">
+                  <div class="webhooks__attempt-header">
+                    <span class="fw-semibold">
+                      {{
+                        'webhooks.delivery.attemptNumber'
+                          | translate: { number: attempt.attempt_number }
+                      }}
+                    </span>
+                    <span class="muted-color">
+                      {{ triggerLabels()[attempt.trigger ?? ''] ?? attempt.trigger ?? dash() }}
+                    </span>
+                    <span class="webhooks__numeric">{{ attempt.http_status_code ?? dash() }}</span>
+                  </div>
+
+                  <p class="muted-color mb-0">
+                    <bdi dir="ltr">{{ attempt.started_at ?? dash() }}</bdi>
+                    →
+                    <bdi dir="ltr">{{ attempt.completed_at ?? dash() }}</bdi>
+                  </p>
+
+                  @if (attempt.error; as error) {
+                    <p class="webhooks__error mb-0 mt-8">{{ error }}</p>
+                  }
+                </article>
+              }
+            } @else {
+              <p class="muted-color mb-0">{{ 'webhooks.delivery.noAttempts' | translate }}</p>
+            }
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

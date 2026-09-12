@@ -49,6 +49,7 @@ import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
 import {
   CMS_PAGE_PERMISSIONS,
   CONTENT_BLOCK_PERMISSIONS,
@@ -627,6 +628,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-customer-service-2-line',
         route: '/support-tickets',
         permission: SUPPORT_TICKET_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.webhooks',
+        icon: 'ri-webhook-line',
+        route: '/webhooks',
+        permission: WEBHOOK_PERMISSIONS.show,
       },
     ],
   },

@@ -1,0 +1,219 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'webhooks.detail.loading' | translate"
+  [notFoundTitle]="'webhooks.notFound.title' | translate"
+  [notFoundDescription]="'webhooks.notFound.description' | translate"
+  [notFoundActionLabel]="'webhooks.actions.backToList' | translate"
+  [errorTitle]="'webhooks.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as webhook) {
+    <app-detail-header
+      detailPageHeader
+      [title]="webhook.url ?? ('webhooks.detail.title' | translate)"
+      [subtitle]="'#' + webhook.id"
+      icon="ri-webhook-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="health()"
+          [labelMap]="healthLabels()"
+          [variant]="healthVariant(health())"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <a
+          *appHasPermission="permissions.update"
+          mat-button
+          class="gray"
+          [routerLink]="['/webhooks', webhook.id, 'edit']"
+          data-testid="webhook-edit"
+        >
+          {{ 'webhooks.actions.edit' | translate }}
+        </a>
+        <!-- Sending a test payload is its own permission key. -->
+        <app-action-button
+          *appHasPermission="permissions.test"
+          variant="secondary"
+          icon="ri-send-plane-line"
+          testId="webhook-test"
+          [disabled]="!deliverable()"
+          (clicked)="sendTest()"
+        >
+          {{ 'webhooks.test.action' | translate }}
+        </app-action-button>
+        <!-- Rotating is gated on `update`, not on a key of its own. -->
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="danger"
+          icon="ri-key-2-line"
+          testId="webhook-rotate"
+          (clicked)="rotateSecret()"
+        >
+          {{ 'webhooks.rotate.action' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as webhook) {
+    <app-detail-tabs [tabs]="tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <!-- The one moment the secret exists on the client. -->
+          @if (revealedSecret(); as secret) {
+            <app-alert tone="warning" data-testid="webhook-secret">
+              <p class="fw-semibold mb-8">{{ 'webhooks.secret.title' | translate }}</p>
+              <p class="mb-8">
+                <bdi dir="ltr" class="webhooks__secret">{{ secret }}</bdi>
+              </p>
+              <p class="mb-8">{{ 'webhooks.secret.description' | translate }}</p>
+              <button
+                type="button"
+                mat-button
+                class="gray"
+                data-testid="webhook-secret-dismiss"
+                (click)="dismissSecret()"
+              >
+                {{ 'webhooks.secret.dismiss' | translate }}
+              </button>
+            </app-alert>
+          }
+
+          @if (webhook.is_blocked) {
+            <!-- Set by the platform; nothing on this guard can clear it. -->
+            <app-alert tone="danger" data-testid="webhook-blocked">
+              <p class="mb-0">
+                {{ 'webhooks.blocked.description' | translate }}
+                @if (webhook.block_reason; as reason) {
+                  <span class="fw-semibold"> {{ reason }}</span>
+                }
+              </p>
+            </app-alert>
+          }
+
+          <div class="webhooks__grid">
+            <div class="webhooks__grid-item">
+              <app-info-card
+                [title]="'webhooks.detail.summary' | translate"
+                [rows]="detailRows()"
+              />
+            </div>
+
+            <div class="webhooks__grid-item">
+              <app-info-card [title]="'webhooks.detail.events' | translate">
+                @if (webhook.events.length > 0) {
+                  <ul class="webhooks__event-list">
+                    @for (event of webhook.events; track event) {
+                      <li>
+                        <bdi dir="ltr">{{ event }}</bdi>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="muted-color mb-0">{{ 'webhooks.detail.noEvents' | translate }}</p>
+                }
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="deliveries">
+        <div class="app-detail-tabs__panel">
+          @if (deliveryStatus() === 'loading' && !deliveries()) {
+            <app-loading-block [label]="'webhooks.deliveries.loading' | translate" />
+          } @else if (deliveryStatus() === 'error' && !deliveries()) {
+            <!-- Deliveries have their own permission key, so this may be a 403. -->
+            <app-empty-state
+              icon="ri-lock-line"
+              [title]="'webhooks.deliveries.error.title' | translate"
+              [description]="'webhooks.deliveries.error.description' | translate"
+              [actionLabel]="'actions.retry' | translate"
+              (action)="loadDeliveries()"
+            />
+          } @else if (deliveries(); as deliveryPage) {
+            @if (deliveryPage.items.length > 0) {
+              <app-data-table
+                [columns]="deliveryColumns()"
+                [data]="deliveryPage"
+                [tableLabel]="'webhooks.tabs.deliveries' | translate"
+                (pageChange)="applyDeliveryPage($event)"
+              >
+                <ng-template appDataTableCell="event_type" let-row>
+                  <a [routerLink]="deliveryLink(row)" class="fw-semibold">
+                    <bdi dir="ltr">{{ row.event_type ?? dash() }}</bdi>
+                  </a>
+                </ng-template>
+
+                <!-- The wire carries the enum name, so the chip is keyed by it. -->
+                <ng-template appDataTableCell="status" let-row>
+                  <app-status-chip
+                    [value]="row.status ?? ''"
+                    [labelMap]="statusLabels()"
+                    [variant]="statusVariant(row.status)"
+                  />
+                </ng-template>
+
+                <ng-template appDataTableCell="http_status_code" let-row>
+                  <span class="webhooks__numeric">{{ row.http_status_code ?? dash() }}</span>
+                </ng-template>
+
+                <ng-template appDataTableCell="attempt_count" let-row>
+                  <span class="webhooks__numeric">{{ row.attempt_count }}</span>
+                </ng-template>
+
+                <ng-template appDataTableCell="occurred_at" let-row>
+                  <bdi dir="ltr">{{ row.occurred_at ?? dash() }}</bdi>
+                </ng-template>
+
+                <ng-template appDataTableCell="actions" let-row>
+                  <a
+                    mat-button
+                    class="gray"
+                    [routerLink]="deliveryLink(row)"
+                    [attr.data-testid]="'delivery-open-' + row.id"
+                  >
+                    {{ 'webhooks.actions.open' | translate }}
+                  </a>
+                  <!--
+                    Only failed, exhausted and delivered replays are accepted,
+                    and only while the webhook itself is deliverable — a
+                    refusal is a 404, so the control is hidden instead.
+                  -->
+                  @if (canRetry(row)) {
+                    <button
+                      *appHasPermission="deliveryPermissions.retry"
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [disabled]="retryingId() !== null"
+                      [attr.data-testid]="'delivery-retry-' + row.id"
+                      (click)="retryDelivery(row)"
+                    >
+                      {{ 'webhooks.retry.action' | translate }}
+                    </button>
+                  }
+                </ng-template>
+              </app-data-table>
+            } @else {
+              <app-empty-state
+                icon="ri-send-plane-line"
+                [title]="'webhooks.deliveries.empty.title' | translate"
+                [description]="'webhooks.deliveries.empty.description' | translate"
+              />
+            }
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

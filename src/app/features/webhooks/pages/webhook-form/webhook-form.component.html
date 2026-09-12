@@ -1,0 +1,110 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'webhooks.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'webhooks.notFound.title' | translate"
+        [description]="'webhooks.notFound.description' | translate"
+        [actionLabel]="'webhooks.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'webhooks.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="webhook-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        @if (isCreateMode()) {
+          <!-- The secret is returned once, by this request only. -->
+          <app-alert tone="info" data-testid="webhook-form__secret-notice">
+            {{ 'webhooks.form.hints.secretOnce' | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="webhook-url">
+                {{ 'webhooks.form.fields.url' | translate }}<span>*</span>
+              </label>
+              <input
+                id="webhook-url"
+                class="input-control"
+                type="url"
+                dir="ltr"
+                [maxlength]="urlMaxLength"
+                formControlName="url"
+                data-testid="webhook-url"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'webhooks.form.hints.url' | translate }}</p>
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="webhooks__events">
+          <legend class="fw-semibold gray-color mb-12">
+            {{ 'webhooks.form.fields.events' | translate }}<span>*</span>
+          </legend>
+          <p class="muted-color mb-15">{{ 'webhooks.form.hints.events' | translate }}</p>
+
+          <!--
+            Checkboxes over the catalogue rather than free text: an unknown
+            event is a 422 on `events.N`, a key with no control to show it on.
+          -->
+          <div class="webhooks__event-grid">
+            @for (event of events; track event) {
+              <mat-checkbox
+                [checked]="isSelected(event)"
+                [attr.data-testid]="'webhook-event-' + event"
+                (change)="toggleEvent(event, $event.checked)"
+              >
+                <bdi dir="ltr">{{ event }}</bdi>
+              </mat-checkbox>
+            }
+          </div>
+        </fieldset>
+
+        <div class="mb-15">
+          <mat-checkbox formControlName="is_active" data-testid="webhook-is-active">
+            {{ 'webhooks.form.fields.isActive' | translate }}
+          </mat-checkbox>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-webhook"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-webhook"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>
