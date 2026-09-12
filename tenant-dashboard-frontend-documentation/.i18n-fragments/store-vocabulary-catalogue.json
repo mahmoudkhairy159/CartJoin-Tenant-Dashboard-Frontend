@@ -1,6 +1,5 @@
 {
   "en": {
-    "nav": { "tenantVendors": "Vendors" },
     "tenantBranches": {
       "detail": { "owningTenant": "Store", "fields": { "owningTenant": "Store" } }
     },
@@ -37,7 +36,6 @@
     }
   },
   "ar": {
-    "nav": { "tenantVendors": "البائعون" },
     "tenantBranches": {
       "detail": { "owningTenant": "المتجر", "fields": { "owningTenant": "المتجر" } }
     },

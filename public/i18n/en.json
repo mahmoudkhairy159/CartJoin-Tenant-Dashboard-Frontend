@@ -229,66 +229,7 @@
       "ascending": "Ascending",
       "descending": "Descending"
     },
-    "tenant": "Tenant",
     "status": "Status"
-  },
-  "jobs": {
-    "title": "Job center",
-    "sessionScope": "This list covers exports and imports started in this browser session only. The platform does not expose a job history, so reloading the page clears it.",
-    "reRunElsewhere": "Run this export again from its own list screen, where its filters live.",
-    "actions": {
-      "clearFinished": "Clear finished",
-      "dismiss": "Dismiss"
-    },
-    "columns": {
-      "resource": "Resource",
-      "kind": "Type",
-      "status": "Status",
-      "jobId": "Job ID",
-      "actions": "Actions"
-    },
-    "kind": {
-      "export": "Export",
-      "import": "Import",
-      "report-export": "Report export"
-    },
-    "phase": {
-      "idle": "Not started",
-      "starting": "Starting",
-      "polling": "In progress",
-      "ready": "Ready",
-      "failed": "Failed",
-      "expired": "Expired",
-      "timeout": "Still running"
-    },
-    "live": {
-      "idle": "No jobs are running.",
-      "active": "{{count}} job(s) still running."
-    },
-    "empty": {
-      "title": "No jobs yet",
-      "description": "Start an export or an import and it will appear here while it runs."
-    },
-    "resources": {
-      "admins": "Administrators",
-      "users": "Users",
-      "tenants": "Tenants",
-      "tenantBranches": "Tenant branches",
-      "tenantAdmins": "Tenant administrators",
-      "vendors": "Vendors",
-      "reports": {
-        "revenue": "Revenue report",
-        "orders": "Orders report",
-        "inventory": "Inventory report",
-        "coupons": "Coupons report",
-        "payments": "Payments report",
-        "shipping": "Shipping report",
-        "products": "Products report",
-        "users": "Users report",
-        "refunds": "Refunds report",
-        "profit": "Profit report"
-      }
-    }
   },
   "loading": {
     "skeleton": "Loading"
@@ -335,25 +276,15 @@
     "sections": {
       "main": "Main"
     },
-    "countries": "Countries",
-    "states": "States",
-    "cities": "Cities",
     "support": "Support",
     "faqs": "FAQs",
     "faqCategories": "FAQ categories",
-    "configurations": "Configurations",
-    "currencies": "Currencies",
-    "configs": "Platform configs",
-    "tags": "Tags",
-    "colors": "Colors",
     "taxes": "Taxes",
-    "users": "Users",
     "marketplace": "Marketplace",
     "catalog": "Catalog",
     "categories": "Categories",
     "brands": "Brands",
     "products": "Products",
-    "tenantVendors": "Vendors",
     "banners": "Banners",
     "flashSales": "Flash sales",
     "coupons": "Coupons",
@@ -363,9 +294,6 @@
     "commissionAdjustments": "Commission adjustments",
     "settlements": "Settlements",
     "payouts": "Payouts",
-    "walletOverview": "Wallet liability",
-    "giftCardOverview": "Gift card liability",
-    "loyaltyOverview": "Loyalty liability",
     "priceLists": "Price lists",
     "userGroups": "Customer groups",
     "orders": "Orders",
@@ -380,7 +308,6 @@
     "auditLogs": "Audit log",
     "reports": "Reports",
     "webhooks": "Webhooks",
-    "webhookDeliveries": "Webhook deliveries",
     "searchQueryLog": "Search queries",
     "supportTickets": "Support tickets",
     "cmsPages": "Pages",
@@ -467,23 +394,16 @@
     "columns": {
       "title": "Title",
       "message": "Message",
-      "type": "Type",
-      "audience": "Recipient kind",
       "status": "Delivery status",
       "readState": "Read",
-      "scope": "Scope",
       "channel": "Channel",
-      "target": "Target",
       "sentAt": "Sent at",
       "createdAt": "Created at"
     },
     "filters": {
       "search": "Search title, message or type",
       "status": "Delivery status",
-      "type": "Type",
-      "audience": "Recipient kind",
       "readState": "Read state",
-      "scope": "Scope",
       "createdAtRange": "Created between",
       "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD",
       "channel": "Channel"
@@ -491,10 +411,6 @@
     "readState": {
       "read": "Read",
       "unread": "Unread"
-    },
-    "scope": {
-      "broadcast": "Broadcast",
-      "direct": "Direct"
     },
     "status": {
       "pending": "Queued",
@@ -507,71 +423,11 @@
       "sms": "SMS",
       "fcm": "Push"
     },
-    "type": {
-      "custom": "Custom",
-      "customerCreated": "Customer created",
-      "customerUpdated": "Customer updated",
-      "customerActivated": "Customer activated",
-      "customerDeactivated": "Customer deactivated",
-      "tenantCreated": "Tenant created",
-      "tenantUpdated": "Tenant updated",
-      "paymentReceived": "Payment received",
-      "paymentFailed": "Payment failed",
-      "newPolicyUpdate": "Policy update",
-      "systemAnnouncement": "System announcement",
-      "systemUpdate": "System update"
-    },
-    "target": {
-      "allCustomers": "All customers",
-      "allTenantAdmins": "All tenant admins",
-      "specificCustomers": "Selected customers",
-      "specificTenantAdmins": "Selected tenant admins",
-      "allAdmins": "All platform admins",
-      "specificAdmins": "Selected platform admins",
-      "allVendorAdmins": "All vendor admins",
-      "specificVendorAdmins": "Selected vendor admins"
-    },
-    "userType": {
-      "customer": "Customer",
-      "tenantAdmin": "Tenant admin",
-      "admin": "Platform admin",
-      "vendorAdmin": "Vendor admin"
-    },
-    "stats": {
-      "title": "Delivery overview",
-      "total": "Total",
-      "sent": "Delivered",
-      "pending": "Queued",
-      "failed": "Failed",
-      "read": "Read",
-      "unread": "Unread"
-    },
-    "actions": {
-      "broadcast": "Send notification",
-      "edit": "Edit",
-      "markAsRead": "Mark as read",
-      "resend": "Resend",
-      "delete": "Delete",
-      "backToList": "Back to notifications",
-      "markedAsRead": "Marked as read.",
-      "resent": "Queued for resending.",
-      "deleted": "Notification deleted.",
-      "alreadyGone": "That notification no longer exists."
-    },
-    "delete": {
-      "title": "Delete this notification?",
-      "body": "\"{{title}}\" will be removed permanently. Recipients who already received it keep their copy.",
-      "action": "Delete notification"
-    },
     "detail": {
       "title": "Notification",
       "loading": "Loading the notification…",
       "summary": "Delivery",
-      "recipient": "Recipient",
-      "owningTenant": "Owning tenant",
       "topic": "Topic",
-      "recipientsCount": "Reported recipients",
-      "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the Recipients tab instead.",
       "notFound": {
         "title": "Notification not found",
         "description": "This notification does not exist, or it was addressed to someone else."
@@ -592,58 +448,6 @@
       },
       "message": "Message",
       "backToInbox": "Back to my notifications"
-    },
-    "edit": {
-      "title": "Edit notification",
-      "loading": "Loading notification…",
-      "saved": "Notification updated.",
-      "channelWarning": "Saving a channel other than in-app removes this notification from the platform list, which only shows in-app messages.",
-      "topicNote": "The topic cannot be changed here: the API accepts a topic id but publishes no way to browse topics, so the current topic is left untouched.",
-      "error": {
-        "missing": "That notification no longer exists, so nothing was saved."
-      },
-      "validation": {
-        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}."
-      }
-    },
-    "broadcast": {
-      "title": "Send a notification",
-      "audienceTitle": "Audience",
-      "contentTitle": "Message",
-      "immediateNote": "Delivery starts as soon as this is accepted. There is no scheduling, no attachments and no way to recall a sent notification.",
-      "userType": "Recipient kind",
-      "audience": "Who receives it",
-      "audienceAll": "Everyone of this kind",
-      "audienceSpecific": "Selected recipients only",
-      "addRecipient": "Add recipient",
-      "removeRecipient": "Remove {{name}}",
-      "recipientId": "Recipient ID",
-      "recipientIdHint": "Vendor admins have no searchable directory on this API, so enter the ID.",
-      "type": "Type",
-      "channels": "Channels",
-      "channelsHint": "At least one channel is required. In-app and push are preselected because that is what the API sends by default.",
-      "addTranslations": "Add per-language copy",
-      "locale": {
-        "en": "English",
-        "ar": "Arabic"
-      },
-      "data": "Extra payload (JSON)",
-      "dataHint": "Optional JSON object attached to the notification, for example {\"url\": \"/orders/12\"}.",
-      "submit": "Send now",
-      "sent": "Notification queued for delivery.",
-      "validation": {
-        "titleLength": "Keep the title to 255 characters or fewer.",
-        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}.",
-        "channels": "Choose at least one channel.",
-        "recipients": "Add at least one recipient, or send to everyone of this kind.",
-        "translationPair": "Each language needs both a title and a message, or neither.",
-        "copyRequired": "Enter a title and message, or fill in at least one language below."
-      },
-      "error": {
-        "noRecipients": "Nobody matches this audience, so nothing was sent.",
-        "unknownRecipient": "Recipient #{{id}} does not exist, so nothing was sent.",
-        "invalidAudience": "That recipient kind is not one the platform accepts."
-      }
     },
     "inbox": {
       "title": "My notifications",
@@ -722,10 +526,6 @@
         "metrics": {
           "revenue": "Paid revenue",
           "orders": "Orders placed",
-          "tenants": "Tenants",
-          "vendors": "Vendors",
-          "failed_payments": "Failed payments",
-          "pending_vendor_approvals": "Pending vendor approvals",
           "open_support_tickets": "Open support tickets",
           "open_orders": "Open orders",
           "low_stock": "Low stock",

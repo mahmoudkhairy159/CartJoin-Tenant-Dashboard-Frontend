@@ -764,3 +764,28 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 can start — the async exports, the imports, the report exports — each polls its own module's status
 route. There is nothing for a cross-feature "job centre" to read, so the admin dashboard's `jobs`
 feature has no tenant counterpart and is deliberately absent rather than stubbed.
+
+## The deployed dev API is older than the backend checkout
+
+Established during the Phase 10 walkthrough, signing in against the dev host in
+`src/environments/environment.development.ts` with the credential seeded by
+`Modules/TenantAdmin/Database/Seeders/TenantAdminSeeder.php`:
+
+| Observed | Against the sibling checkout |
+|---|---|
+| `GET /permissions` returns **4** ACL groups | 42 `tenant_acl.php` files, 259 keys |
+| Dashboard widget keys answer **404** | `DashboardService` names six |
+| `GET /cms/pages`, `GET /support-tickets` answer **500** | both are routed and gated |
+
+The deployment predates a good deal of the tenant surface. Two consequences, and
+both matter to anyone repeating the walkthrough:
+
+1. **A screen that renders an error or empty state there is not evidence of a
+   client defect.** The walkthrough can verify layout, theme, direction, and the
+   loading/empty/error states; it cannot verify populated data.
+2. **Client paths must not be "fixed" to match that server.** The route file in
+   the checkout is the contract — `CLAUDE.md` rule: *the route file wins*. A 404
+   from the deployed host is a deployment lag, not a contract.
+
+Re-deploy the backend from the checkout before reading anything else into a 404
+or a 500 on this host.

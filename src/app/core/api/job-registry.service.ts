@@ -14,6 +14,15 @@ import { ExportJobPhase, ExportJobStatus } from '@domain/models/export-job.model
  * activity view, not a history. Reloading the page empties it, and that
  * limitation is stated in the Job Center UI rather than hidden.
  *
+ * **No Job Center screen exists on this surface.** No tenant route exposes job
+ * status across features — each async export polls its own module — so the
+ * screen was deliberately not ported (see
+ * `tenant-dashboard-frontend-documentation/features/README.md`) and the
+ * `jobs.*` i18n namespace it would have needed was dropped with it. The
+ * registry still runs: it is what `backgroundPollContext()` reports into, and
+ * it is here so a Job Center can be added without re-plumbing every export.
+ * A `resourceKey` is therefore an opaque label id today, not a live i18n key.
+ *
  * Deliberately **in-memory**: persisting job ids to `localStorage` would
  * outlive the token they were issued under and resurrect dead ids after the
  * 24-hour expiry, producing a screen full of "expired" rows on every login.

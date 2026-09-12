@@ -73,7 +73,8 @@ export interface ImportDialogData {
    */
   fileValidator?: (file: File) => ImportFileValidationFailure | null;
   /**
-   * Job Center label key (`jobs.resources.*`) for the validation job. Optional:
+   * Job Center label id for the validation job (it would key `jobs.resources.*`,
+   * but no Job Center screen exists here — see `JobRegistryService`). Optional:
    * without it the dialog registers under `admins`, matching its default copy.
    * Registration is a side effect only — the validation flow is unchanged.
    */

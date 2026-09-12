@@ -36,7 +36,9 @@ export interface ExportJobPollOptions {
    * absent nothing is recorded and the state machine below is byte-for-byte the
    * one that shipped with the six async-export resources.
    *
-   * `resourceKey` is an i18n key suffix under `jobs.resources.*`, not a path.
+   * `resourceKey` is a label id — it *would* be an i18n key suffix under
+   * `jobs.resources.*`, but no Job Center screen exists here, so nothing
+   * renders it. See `JobRegistryService`.
    */
   register?: { resourceKey: string; kind: 'export' | 'import' };
 }

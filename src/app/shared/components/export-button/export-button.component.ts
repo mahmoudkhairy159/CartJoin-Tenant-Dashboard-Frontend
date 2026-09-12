@@ -279,7 +279,8 @@ export class ExportButtonComponent {
   /** Download filename prefix; the job id and `.xlsx` extension are appended. */
   readonly filenamePrefix = input('export');
   /**
-   * Job Center label key (`jobs.resources.*`). Optional and purely additive:
+   * Job Center label id (it would key `jobs.resources.*`, but no Job Center
+   * screen exists here — see `JobRegistryService`). Optional and additive:
    * omitting it falls back to {@link filenamePrefix}, so every already-wired
    * list registers under a sensible name without being touched. Registration
    * has no effect on the export itself.
