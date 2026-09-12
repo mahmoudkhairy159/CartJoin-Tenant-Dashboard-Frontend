@@ -44,6 +44,11 @@ import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissio
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  CMS_PAGE_PERMISSIONS,
+  CONTENT_BLOCK_PERMISSIONS,
+  NAVIGATION_MENU_PERMISSIONS,
+} from '@features/cms/cms.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
@@ -456,6 +461,39 @@ export const routes: Routes = [
         data: {
           title: 'seo.title',
           breadcrumb: 'seo.title',
+        },
+      },
+      {
+        path: 'cms/pages',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/cms/cms.routes').then((module) => module.cmsPagesRoutes),
+        data: {
+          permission: CMS_PAGE_PERMISSIONS.show,
+          title: 'cmsPages.title',
+          breadcrumb: 'cmsPages.title',
+        },
+      },
+      {
+        path: 'cms/content-blocks',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/cms/cms.routes').then((module) => module.contentBlocksRoutes),
+        data: {
+          permission: CONTENT_BLOCK_PERMISSIONS.show,
+          title: 'contentBlocks.title',
+          breadcrumb: 'contentBlocks.title',
+        },
+      },
+      {
+        path: 'cms/navigation-menus',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/cms/cms.routes').then((module) => module.navigationMenusRoutes),
+        data: {
+          permission: NAVIGATION_MENU_PERMISSIONS.show,
+          title: 'navigationMenus.title',
+          breadcrumb: 'navigationMenus.title',
         },
       },
       {

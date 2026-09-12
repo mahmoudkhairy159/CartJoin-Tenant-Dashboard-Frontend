@@ -1,0 +1,294 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+
+    <!--
+      Read-only: the status is not part of either request. The transitions
+      live on the list, behind `cms-pages.publish`.
+    -->
+    @if (record(); as page) {
+      <app-status-chip
+        [value]="page.status ?? 0"
+        [labelMap]="statusLabels()"
+        [variant]="statusVariant(page.status)"
+      />
+    } @else {
+      <app-status-chip
+        [value]="draftStatus"
+        [labelMap]="statusLabels()"
+        [variant]="statusVariant(draftStatus)"
+      />
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'cmsPages.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'cmsPages.notFound.title' | translate"
+        [description]="'cmsPages.notFound.description' | translate"
+        [actionLabel]="'cmsPages.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'cmsPages.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="cms-page-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        @if (isCreateMode()) {
+          <p class="muted-color mb-15">{{ 'cmsPages.form.hints.startsAsDraft' | translate }}</p>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-slug">
+                {{ 'cmsPages.form.fields.slug' | translate }}<span>*</span>
+              </label>
+              <input
+                id="cms-page-slug"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                [maxlength]="slugMaxLength"
+                formControlName="slug"
+                data-testid="cms-page-slug"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.slug' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-sort-order">
+                {{ 'cmsPages.columns.order' | translate }}
+              </label>
+              <input
+                id="cms-page-sort-order"
+                class="input-control"
+                type="number"
+                [min]="sortOrderMin"
+                step="1"
+                dir="ltr"
+                formControlName="sort_order"
+                data-testid="cms-page-sort-order"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.order' | translate }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!--
+          Both locales are required by the API — the rules loop over every
+          supported language and mark `title` required — so both are asked for
+          side by side rather than hidden behind a tab an operator can skip.
+        -->
+        <section formGroupName="en">
+          <h6 class="mb-15">{{ labels().en }}</h6>
+
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-title-en">
+                  {{ 'cmsPages.form.fields.title' | translate }}<span>*</span>
+                </label>
+                <input
+                  id="cms-page-title-en"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  [maxlength]="titleMaxLength"
+                  formControlName="title"
+                  data-testid="cms-page-title-en"
+                />
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-locale-slug-en">
+                  {{ 'cmsPages.form.fields.localeSlug' | translate }}
+                </label>
+                <input
+                  id="cms-page-locale-slug-en"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  [maxlength]="slugMaxLength"
+                  formControlName="slug"
+                  data-testid="cms-page-locale-slug-en"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'cmsPages.form.hints.localeSlug' | translate }}
+                </p>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <app-rich-text-input
+                formControlName="content"
+                [label]="'cmsPages.form.fields.content' | translate"
+              />
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-meta-title-en">
+                  {{ 'cmsPages.form.fields.metaTitle' | translate }}
+                </label>
+                <input
+                  id="cms-page-meta-title-en"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  [maxlength]="metaTitleMaxLength"
+                  formControlName="meta_title"
+                  data-testid="cms-page-meta-title-en"
+                />
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="cms-page-meta-description-en"
+                >
+                  {{ 'cmsPages.form.fields.metaDescription' | translate }}
+                </label>
+                <textarea
+                  id="cms-page-meta-description-en"
+                  class="input-control"
+                  rows="3"
+                  dir="ltr"
+                  [maxlength]="metaDescriptionMaxLength"
+                  formControlName="meta_description"
+                  data-testid="cms-page-meta-description-en"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section formGroupName="ar">
+          <h6 class="mb-15">{{ labels().ar }}</h6>
+
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-title-ar">
+                  {{ 'cmsPages.form.fields.title' | translate }}<span>*</span>
+                </label>
+                <input
+                  id="cms-page-title-ar"
+                  class="input-control"
+                  type="text"
+                  dir="rtl"
+                  [maxlength]="titleMaxLength"
+                  formControlName="title"
+                  data-testid="cms-page-title-ar"
+                />
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-locale-slug-ar">
+                  {{ 'cmsPages.form.fields.localeSlug' | translate }}
+                </label>
+                <input
+                  id="cms-page-locale-slug-ar"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  [maxlength]="slugMaxLength"
+                  formControlName="slug"
+                  data-testid="cms-page-locale-slug-ar"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'cmsPages.form.hints.localeSlug' | translate }}
+                </p>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <app-rich-text-input
+                formControlName="content"
+                [label]="'cmsPages.form.fields.content' | translate"
+              />
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-meta-title-ar">
+                  {{ 'cmsPages.form.fields.metaTitle' | translate }}
+                </label>
+                <input
+                  id="cms-page-meta-title-ar"
+                  class="input-control"
+                  type="text"
+                  dir="rtl"
+                  [maxlength]="metaTitleMaxLength"
+                  formControlName="meta_title"
+                  data-testid="cms-page-meta-title-ar"
+                />
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="cms-page-meta-description-ar"
+                >
+                  {{ 'cmsPages.form.fields.metaDescription' | translate }}
+                </label>
+                <textarea
+                  id="cms-page-meta-description-ar"
+                  class="input-control"
+                  rows="3"
+                  dir="rtl"
+                  [maxlength]="metaDescriptionMaxLength"
+                  formControlName="meta_description"
+                  data-testid="cms-page-meta-description-ar"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-cms-page"
+            [disabled]="busy()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-cms-page"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

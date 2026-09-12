@@ -383,7 +383,7 @@
     "webhookDeliveries": "Webhook deliveries",
     "searchQueryLog": "Search query log",
     "supportTickets": "Support tickets",
-    "cmsPages": "CMS pages",
+    "cmsPages": "Pages",
     "navigationMenus": "Navigation menus",
     "contentBlocks": "Content blocks",
     "reviews": "Reviews",
@@ -6967,6 +6967,293 @@
         "confirm": "Post answer",
         "success": "Answer posted."
       }
+    }
+  },
+  "cmsPages": {
+    "title": "Pages",
+    "emptyValue": "—",
+    "created": "Page created.",
+    "updated": "Page saved.",
+    "statuses": {
+      "1": "Draft",
+      "2": "Published",
+      "3": "Archived"
+    },
+    "columns": {
+      "title": "Title",
+      "slug": "Slug",
+      "status": "Status",
+      "publishedAt": "Published",
+      "order": "Order"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Searches the slug and the title in every language."
+    },
+    "actions": {
+      "create": "Add page",
+      "edit": "Edit",
+      "delete": "Delete",
+      "backToList": "Back to pages"
+    },
+    "list": {
+      "title": "Pages",
+      "loading": "Loading pages…",
+      "error": {
+        "title": "Pages unavailable"
+      },
+      "empty": {
+        "title": "No pages yet",
+        "description": "Pages are the standalone content your storefront links to — about, terms, delivery."
+      },
+      "filteredEmpty": {
+        "title": "No matching pages",
+        "description": "No page matches the current filters."
+      }
+    },
+    "form": {
+      "createTitle": "Add page",
+      "editTitle": "Edit page",
+      "loading": "Loading the page…",
+      "error": {
+        "title": "Page unavailable"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "slug": "Slug",
+        "localeSlug": "Slug for this language",
+        "title": "Title",
+        "content": "Content",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description"
+      },
+      "hints": {
+        "slug": "Lowercase letters, numbers and hyphens. This is the address the page is served at.",
+        "localeSlug": "Left empty, it is built from this language's title.",
+        "order": "Lower numbers come first.",
+        "startsAsDraft": "A new page starts as a draft. Publishing it is a separate step."
+      }
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page does not exist, or it belongs to another store."
+    },
+    "delete": {
+      "title": "Delete this page?",
+      "prompt": "{{name}} will be removed along with its content in every language.",
+      "confirm": "Delete",
+      "success": "Page deleted."
+    },
+    "publish": {
+      "action": "Publish",
+      "title": "Publish this page?",
+      "prompt": "{{name}} goes live on your storefront straight away.",
+      "confirm": "Publish",
+      "success": "Page published."
+    },
+    "archive": {
+      "action": "Archive",
+      "title": "Archive this page?",
+      "prompt": "{{name}} comes off your storefront. You can bring it back as a draft later.",
+      "confirm": "Archive",
+      "success": "Page archived."
+    },
+    "restore": {
+      "action": "Back to draft",
+      "title": "Return this page to draft?",
+      "prompt": "{{name}} becomes editable again. It stays off the storefront until you publish it.",
+      "confirm": "Return to draft",
+      "success": "Page returned to draft."
+    }
+  },
+  "contentBlocks": {
+    "title": "Content blocks",
+    "created": "Block created.",
+    "updated": "Block saved.",
+    "types": {
+      "1": "HTML",
+      "2": "Plain text",
+      "3": "Markdown"
+    },
+    "columns": {
+      "key": "Key",
+      "type": "Type",
+      "content": "Content",
+      "status": "Status"
+    },
+    "filters": {
+      "type": "Type",
+      "status": "Status",
+      "searchHint": "Searches the key and the content in every language."
+    },
+    "actions": {
+      "create": "Add block",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "backToList": "Back to blocks"
+    },
+    "list": {
+      "title": "Content blocks",
+      "loading": "Loading blocks…",
+      "error": {
+        "title": "Blocks unavailable"
+      },
+      "empty": {
+        "title": "No content blocks yet",
+        "description": "Blocks are snippets your storefront pulls in by key — a footer note, a delivery promise."
+      },
+      "filteredEmpty": {
+        "title": "No matching blocks",
+        "description": "No block matches the current filters."
+      }
+    },
+    "form": {
+      "createTitle": "Add block",
+      "editTitle": "Edit block",
+      "loading": "Loading the block…",
+      "error": {
+        "title": "Block unavailable"
+      },
+      "locales": {
+        "en": "Content (English)",
+        "ar": "Content (Arabic)"
+      },
+      "fields": {
+        "key": "Key",
+        "type": "Type",
+        "isActive": "Active"
+      },
+      "hints": {
+        "key": "Lowercase letters, numbers and underscores, for example footer_text.",
+        "rename": "Your storefront asks for this block by its key. Changing it leaves the old key empty wherever it was used.",
+        "type": "How your storefront renders the content. HTML and Markdown are interpreted; plain text is shown as written.",
+        "content": "Both languages may be left empty and filled in later."
+      }
+    },
+    "notFound": {
+      "title": "Block not found",
+      "description": "This block does not exist, or it belongs to another store."
+    },
+    "delete": {
+      "title": "Delete this block?",
+      "prompt": "{{name}} will be removed. Anywhere your storefront asks for it will come back empty.",
+      "confirm": "Delete",
+      "success": "Block deleted."
+    },
+    "toggle": {
+      "success": "Block updated."
+    }
+  },
+  "navigationMenus": {
+    "title": "Navigation menus",
+    "created": "Menu created.",
+    "updated": "Menu saved.",
+    "linkTypes": {
+      "1": "Page",
+      "2": "Category",
+      "3": "External link",
+      "4": "No link"
+    },
+    "linkKinds": {
+      "entity": "A page or category",
+      "external": "An external link",
+      "none": "No link"
+    },
+    "columns": {
+      "name": "Name",
+      "location": "Location",
+      "items": "Items",
+      "status": "Status"
+    },
+    "filters": {
+      "location": "Location",
+      "locationPlaceholder": "header",
+      "status": "Status",
+      "searchHint": "Searches the location and the name in every language."
+    },
+    "actions": {
+      "create": "Add menu",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "backToList": "Back to menus"
+    },
+    "list": {
+      "title": "Navigation menus",
+      "loading": "Loading menus…",
+      "error": {
+        "title": "Menus unavailable"
+      },
+      "empty": {
+        "title": "No menus yet",
+        "description": "A menu is the set of links your storefront renders in one place — the header, the footer."
+      },
+      "filteredEmpty": {
+        "title": "No matching menus",
+        "description": "No menu matches the current filters."
+      }
+    },
+    "form": {
+      "createTitle": "Add menu",
+      "editTitle": "Edit menu",
+      "loading": "Loading the menu…",
+      "error": {
+        "title": "Menu unavailable"
+      },
+      "locales": {
+        "en": "Name (English)",
+        "ar": "Name (Arabic)"
+      },
+      "fields": {
+        "location": "Location",
+        "slug": "Slug",
+        "isActive": "Active"
+      },
+      "hints": {
+        "location": "Lowercase letters, numbers and underscores, for example header or footer. Your storefront renders a menu by its location.",
+        "slug": "Left empty, it is built from the name."
+      },
+      "items": {
+        "title": "Items",
+        "add": "Add item",
+        "empty": "This menu has no items yet.",
+        "replaceWarning": "Saving stores exactly the items listed here — anything you remove is deleted.",
+        "position": "Item {{position}}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove",
+        "label": "Label",
+        "linkKind": "Links to",
+        "entityType": "Kind",
+        "page": "Page",
+        "category": "Category",
+        "url": "Address",
+        "urlHint": "A full address, including https://.",
+        "parent": "Nested under",
+        "noParent": "Top level",
+        "parentHint": "Only items already saved can be a parent. Save a new item first, then nest others under it.",
+        "target": "Opens in",
+        "isActive": "Active"
+      }
+    },
+    "notFound": {
+      "title": "Menu not found",
+      "description": "This menu does not exist, or it belongs to another store."
+    },
+    "delete": {
+      "title": "Delete this menu?",
+      "prompt": "{{name}} will be removed along with all of its items.",
+      "confirm": "Delete",
+      "success": "Menu deleted."
+    },
+    "toggle": {
+      "success": "Menu updated."
     }
   }
 }

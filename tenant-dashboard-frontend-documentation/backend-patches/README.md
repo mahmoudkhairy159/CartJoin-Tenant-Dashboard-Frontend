@@ -640,3 +640,43 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **`commission.manage` gates the commission-rule reads as well as its writes.** A role holding
   `commission.show` can see the commissions but not the rules that decided them, which makes a
   dispute hard to answer. Splitting out a `commission.rules.show` would fix it.
+
+### Phase 8 — Content (FAQs, SEO, storefront, reviews, CMS)
+
+- **`reviews.export` is catalogued but unreachable.** `Modules/Review/config/tenant_acl.php` declares
+  the key and no route on this guard references it, so a role can be granted a permission that grants
+  nothing. Either add the export route or drop the key; the dashboard renders no export control.
+- **Product questions have no permission keys of their own.** `ProductQuestionController` gates read
+  on `reviews.show`, publish on `reviews.approve` and answer on `reviews.respond`. A role that may
+  moderate reviews therefore also moderates questions, with no way to separate the two.
+- **A review's rejection reason is required and can never be read back.** The tenant guard reuses
+  `Http/Resources/User/Review/*`, which serialises no reason, no moderator and no moderated-at — so
+  the audit trail the reason is collected for is invisible to the surface that collected it.
+- **`GET` and `PUT /review-settings` are one controller method** branching on `$request->isMethod`,
+  both behind `review_settings.manage`. There is no read-only view of the setting: a role that may
+  see whether reviews auto-publish may also change it.
+- **The SEO controllers gate whole controllers rather than actions**, so `seo.redirects.manage`
+  covers reading the redirect list as well as writing it — the same read/write conflation as review
+  settings, in a second module.
+- **`PUT /seo-settings` drops nulls before validating**, so a setting cannot be cleared by sending
+  `null`; the only way to unset one is to send an empty string, which is a different stored value.
+- **Storefront branding round-trips a URL out and a path in.** The resource serialises a full asset
+  URL while the request expects a storage path, and no upload route exists on this guard — so the
+  dashboard can display the current logo and can only change it by having a path from elsewhere.
+- **`home_config` is validated as a flat whitelist**, not per section type, so a `featured_category`
+  section may carry a `limit` and a `banner_placement` a `category_id` with no complaint. The client
+  prunes each section to the fields its type uses; the server would store whatever it was sent.
+- **FAQ `is_active` is `required` on both verbs**, unlike the `nullable` it is elsewhere on this
+  surface, so an update that does not mean to touch it must still send it.
+- **The three CMS lifecycle routes answer a message, not the page.**
+  `CmsPageController::applyTransition` returns `messageResponse(...)` for publish, archive and
+  `PATCH /status`, so a client cannot refresh from the response and must re-read. Returning the
+  transitioned `CmsPageResource` would remove a round trip from the three most common CMS actions.
+- **A new menu item cannot be nested in the same request as its parent.**
+  `NavigationMenuRepository::syncItems` reads the surviving item ids, creates the new items *after*
+  that, then nulls any `parent_id` outside the survivors — silently. A payload that builds a
+  two-level menu in one call therefore comes back flat, with no error. Resolving parents by payload
+  index (or returning a 422) would make the outcome match the request.
+- **`cms-pages.publish` also gates un-publishing.** The key covers `publish`, `archive` and the
+  generic status route, so a role that may take live content down is the same role that may put it
+  up. That is a reasonable default, but the ACL comment only mentions publishing.

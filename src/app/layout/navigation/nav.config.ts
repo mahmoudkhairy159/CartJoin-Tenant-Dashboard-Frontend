@@ -48,6 +48,11 @@ import {
 import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  CMS_PAGE_PERMISSIONS,
+  CONTENT_BLOCK_PERMISSIONS,
+  NAVIGATION_MENU_PERMISSIONS,
+} from '@features/cms/cms.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
@@ -404,6 +409,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-layout-masonry-line',
         route: '/storefront/home',
         permission: STOREFRONT_PERMISSIONS.home,
+      },
+      {
+        label: 'nav.cmsPages',
+        icon: 'ri-file-text-line',
+        route: '/cms/pages',
+        permission: CMS_PAGE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.contentBlocks',
+        icon: 'ri-layout-masonry-line',
+        route: '/cms/content-blocks',
+        permission: CONTENT_BLOCK_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.navigationMenus',
+        icon: 'ri-menu-line',
+        route: '/cms/navigation-menus',
+        permission: NAVIGATION_MENU_PERMISSIONS.show,
       },
       {
         label: 'nav.faqs',

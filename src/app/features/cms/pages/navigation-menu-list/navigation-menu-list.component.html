@@ -1,0 +1,126 @@
+<app-entity-card
+  [title]="'navigationMenus.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+    <app-filter-bar
+      class="cms-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'navigationMenus.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissions.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-navigation-menu"
+      (clicked)="create()"
+    >
+      {{ 'navigationMenus.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'navigationMenus.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'navigationMenus.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as menuPage) {
+    <div
+      class="cms-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (menuPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="menuPage"
+          [tableLabel]="'navigationMenus.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <a [routerLink]="editLink(row)" class="fw-semibold">{{ row.name || dash() }}</a>
+          </ng-template>
+
+          <!-- The storefront location this menu is rendered in. -->
+          <ng-template appDataTableCell="location" let-row>
+            <bdi dir="ltr" class="cms-list__key">{{ row.location ?? dash() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="items" let-row>
+            <span class="cms-list__numeric">{{ row.items?.length ?? dash() }}</span>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip
+              [value]="row.is_active ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="row.is_active === 1 ? 'success' : 'muted'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="editLink(row)"
+              [attr.data-testid]="'navigation-menu-edit-' + row.id"
+            >
+              {{ 'navigationMenus.actions.edit' | translate }}
+            </a>
+            <button
+              *appHasPermission="permissions.update"
+              type="button"
+              mat-button
+              class="gray"
+              [disabled]="togglingId() !== null"
+              [attr.data-testid]="'navigation-menu-toggle-' + row.id"
+              (click)="toggleActive(row)"
+            >
+              {{
+                (row.is_active === 1
+                  ? 'navigationMenus.actions.deactivate'
+                  : 'navigationMenus.actions.activate'
+                ) | translate
+              }}
+            </button>
+            <button
+              *appHasPermission="permissions.destroy"
+              type="button"
+              mat-button
+              class="gray"
+              [attr.data-testid]="'navigation-menu-delete-' + row.id"
+              (click)="confirmDelete(row)"
+            >
+              {{ 'navigationMenus.actions.delete' | translate }}
+            </button>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'navigationMenus.list.filteredEmpty.title' | translate"
+          [description]="'navigationMenus.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-menu-line"
+          [title]="'navigationMenus.list.empty.title' | translate"
+          [description]="'navigationMenus.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

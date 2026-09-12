@@ -1,0 +1,64 @@
+// The toolbar, numeric and item-editor recipes the CMS screens share.
+@mixin cms-list {
+  .cms-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .cms-list__filters {
+    min-width: 0;
+  }
+
+  .cms-list__body {
+    position: relative;
+  }
+
+  .cms-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  // A machine key or slug reads left-to-right in both languages.
+  .cms-list__key {
+    font-family: var(--appFontMono, monospace);
+    word-break: break-all;
+  }
+
+  .cms-list__grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .cms-list__grid-item {
+    min-width: 0;
+  }
+
+  // One menu item's editor card. Nested items are indented by depth rather
+  // than dragged, because ordering is `sort_order` and nesting is `parent_id`.
+  .cms-list__item {
+    padding: 15px;
+    border: 1px solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+    margin-bottom: 15px;
+    min-width: 0;
+  }
+
+  .cms-list__item-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .cms-list__item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
