@@ -48,6 +48,7 @@ import {
 import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import {
   CMS_PAGE_PERMISSIONS,
   CONTENT_BLOCK_PERMISSIONS,
@@ -613,6 +614,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-arrow-left-right-line',
         route: '/inventory/movements',
         permission: INVENTORY_PERMISSIONS.movements.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.operations',
+    icon: 'ri-tools-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.supportTickets',
+        icon: 'ri-customer-service-2-line',
+        route: '/support-tickets',
+        permission: SUPPORT_TICKET_PERMISSIONS.show,
       },
     ],
   },

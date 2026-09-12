@@ -44,6 +44,7 @@ import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissio
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import {
   CMS_PAGE_PERMISSIONS,
   CONTENT_BLOCK_PERMISSIONS,
@@ -722,6 +723,19 @@ export const routes: Routes = [
           permission: BANNER_PERMISSIONS.show,
           title: 'banners.title',
           breadcrumb: 'banners.title',
+        },
+      },
+      {
+        path: 'support-tickets',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/support-tickets/support-tickets.routes').then(
+            (module) => module.supportTicketsRoutes,
+          ),
+        data: {
+          permission: SUPPORT_TICKET_PERMISSIONS.show,
+          title: 'supportTickets.title',
+          breadcrumb: 'supportTickets.title',
         },
       },
       {

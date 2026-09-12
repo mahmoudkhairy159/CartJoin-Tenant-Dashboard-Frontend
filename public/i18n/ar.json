@@ -376,7 +376,7 @@
     "shipments": "الشحنات",
     "shippingProviders": "شركات الشحن",
     "inventoryBalances": "أرصدة المخزون",
-    "operations": "العمليات",
+    "operations": "التشغيل",
     "auditLogs": "سجلات التدقيق",
     "reports": "التقارير",
     "webhooks": "الويب هوك",
@@ -7254,6 +7254,94 @@
     },
     "toggle": {
       "success": "تم تحديث القائمة."
+    }
+  },
+  "supportTickets": {
+    "title": "تذاكر الدعم",
+    "emptyValue": "—",
+    "statuses": {
+      "submitted": "مُرسلة",
+      "reviewing": "قيد المراجعة",
+      "resolved": "تم حلّها",
+      "rejected": "مرفوضة"
+    },
+    "priorities": {
+      "low": "منخفضة",
+      "normal": "عادية",
+      "high": "مرتفعة",
+      "urgent": "عاجلة"
+    },
+    "actors": {
+      "admin": "مدير المنصة",
+      "tenant-admin": "مدير المتجر",
+      "vendor-admin": "مدير البائع",
+      "user": "عميل",
+      "unknown": "جهة أخرى"
+    },
+    "creator": {
+      "none": "غير مسجّل"
+    },
+    "columns": {
+      "reference": "الرقم",
+      "subject": "الموضوع",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "raisedBy": "مُقدّم الطلب",
+      "raisedAt": "تاريخ الإرسال"
+    },
+    "fields": {
+      "response": "ردّك",
+      "reviewedBy": "أجاب عليها",
+      "reviewedAt": "تاريخ الإجابة"
+    },
+    "filters": {
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "raisedBy": "مُقدّم الطلب",
+      "searchHint": "يبحث في الموضوع."
+    },
+    "actions": {
+      "open": "فتح",
+      "backToList": "العودة إلى التذاكر"
+    },
+    "list": {
+      "title": "تذاكر الدعم",
+      "loading": "جارٍ تحميل التذاكر…",
+      "error": {
+        "title": "التذاكر غير متاحة"
+      },
+      "empty": {
+        "title": "لا توجد تذاكر",
+        "description": "تظهر هنا التذاكر التي يفتحها عملاؤك بخصوص طلباتهم."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد تذاكر مطابقة",
+        "description": "لا تطابق أي تذكرة عوامل التصفية الحالية."
+      }
+    },
+    "detail": {
+      "title": "التذكرة",
+      "loading": "جارٍ تحميل التذكرة…",
+      "error": {
+        "title": "التذكرة غير متاحة"
+      },
+      "summary": "الملخص",
+      "request": "نص الطلب",
+      "attachment": "فتح الملف المرفق",
+      "noThread": "تُرجع هذه الواجهة الرسالة الأصلية فقط، لذا لا تظهر هنا الردود المتبادلة بينك وبين العميل بعدها.",
+      "currentResponse": "ردّك الحالي"
+    },
+    "notFound": {
+      "title": "التذكرة غير موجودة",
+      "description": "هذه التذكرة غير موجودة أو تخصّ متجرًا آخر."
+    },
+    "moderation": {
+      "title": "الإجابة على هذه التذكرة",
+      "description": "يُحفظ ردّك والحالة والأولوية معًا.",
+      "responseHint": "يمكن تعديل الرد لاحقًا لكن لا يمكن حذفه.",
+      "save": "حفظ الرد",
+      "saved": "تم تحديث التذكرة.",
+      "nothingToSave": "لم يتغيّر شيء بعد."
     }
   }
 }

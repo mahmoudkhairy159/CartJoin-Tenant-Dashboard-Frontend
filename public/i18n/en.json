@@ -7255,5 +7255,93 @@
     "toggle": {
       "success": "Menu updated."
     }
+  },
+  "supportTickets": {
+    "title": "Support tickets",
+    "emptyValue": "—",
+    "statuses": {
+      "submitted": "Submitted",
+      "reviewing": "Being reviewed",
+      "resolved": "Resolved",
+      "rejected": "Rejected"
+    },
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant-admin": "Store admin",
+      "vendor-admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Someone else"
+    },
+    "creator": {
+      "none": "Not recorded"
+    },
+    "columns": {
+      "reference": "Ref",
+      "subject": "Subject",
+      "status": "Status",
+      "priority": "Priority",
+      "raisedBy": "Raised by",
+      "raisedAt": "Raised"
+    },
+    "fields": {
+      "response": "Your reply",
+      "reviewedBy": "Answered by",
+      "reviewedAt": "Answered"
+    },
+    "filters": {
+      "status": "Status",
+      "priority": "Priority",
+      "raisedBy": "Raised by",
+      "searchHint": "Searches the subject."
+    },
+    "actions": {
+      "open": "Open",
+      "backToList": "Back to tickets"
+    },
+    "list": {
+      "title": "Support tickets",
+      "loading": "Loading tickets…",
+      "error": {
+        "title": "Tickets unavailable"
+      },
+      "empty": {
+        "title": "No tickets",
+        "description": "Tickets your customers raise about their orders appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching tickets",
+        "description": "No ticket matches the current filters."
+      }
+    },
+    "detail": {
+      "title": "Ticket",
+      "loading": "Loading the ticket…",
+      "error": {
+        "title": "Ticket unavailable"
+      },
+      "summary": "Summary",
+      "request": "What was asked",
+      "attachment": "Open the attached file",
+      "noThread": "This API returns only the original message, so any later replies between you and the customer are not shown here.",
+      "currentResponse": "Your reply so far"
+    },
+    "notFound": {
+      "title": "Ticket not found",
+      "description": "This ticket does not exist, or it belongs to another store."
+    },
+    "moderation": {
+      "title": "Answer this ticket",
+      "description": "Your reply, the status and the priority are saved together.",
+      "responseHint": "A reply can be rewritten later but not removed.",
+      "save": "Save reply",
+      "saved": "Ticket updated.",
+      "nothingToSave": "Nothing has changed yet."
+    }
   }
 }
