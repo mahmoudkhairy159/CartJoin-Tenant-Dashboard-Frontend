@@ -377,10 +377,12 @@ describe('DashboardComponent', () => {
   });
 
   /**
-   * A 404 means the key left `DashboardService::KEYS` — or the deployment
-   * predates it. Degrade to nothing: never a crashed screen, never a sign-out.
+   * A 404 means the key left `DashboardService::KEYS` — or, far more likely,
+   * the deployment predates `summary`. One request backs every tile, so
+   * rendering nothing would leave a blank page; each tile says it is
+   * unavailable instead. Never a crashed screen, never a sign-out.
    */
-  it('hides the tiles when the key has left the server registry', () => {
+  it('says the widget is unavailable when the server does not know the key', () => {
     setUp();
     signInAsOwner();
     render();
@@ -390,8 +392,10 @@ describe('DashboardComponent', () => {
     );
     fixture.detectChanges();
 
-    expect(find('dashboard-widget-kpi-revenue')).toBeNull();
+    expect(find('dashboard-widget-kpi-revenue')).not.toBeNull();
     expect(find('dashboard-widget-error-kpi-revenue')).toBeNull();
+    expect(find('dashboard-metric-revenue')).toBeNull();
+    expect(text()).toContain('page.dashboard.widgets.unavailable');
   });
 
   it('honours an in-band unavailable widget as a state, not an error', () => {

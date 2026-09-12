@@ -626,8 +626,12 @@ export class DashboardComponent {
    * axis has no room for a date.
    */
   protected bucketLabel(bucket: string): string {
-    const hourly = bucket.length > 10;
-    const date = new Date(hourly ? `${bucket.replace(' ', 'T')}:00:00` : `${bucket}T00:00:00`);
+    const [day, clock] = bucket.split(' ');
+    const hourly = clock !== undefined;
+    // An hourly bucket is `HH` or `HH:00`, depending on which expression cut
+    // it server-side; accept either rather than depending on one of them.
+    const time = hourly ? (clock.includes(':') ? clock : `${clock}:00`) : '00:00';
+    const date = new Date(`${day}T${time}:00`);
 
     if (Number.isNaN(date.getTime())) {
       return bucket;
@@ -749,12 +753,15 @@ export class DashboardComponent {
           });
         }),
         catchError((error: ApiError) => {
-          // 404 = the key is gone from `DashboardService::KEYS` — or the
-          // deployment predates it. Hide the tile; never sign the operator out.
-          // 403 is toasted centrally and is a permission error, not a session
-          // error.
+          // 404 = the key is gone from `DashboardService::KEYS` — or, far more
+          // likely, the deployment predates `summary`. It is **not** `hidden`:
+          // that state renders nothing at all, which was right when a 404 lost
+          // one tile of six, but one request now backs every tile and the
+          // operator would face a blank page with nothing to read. `unavailable`
+          // says so in each tile instead. Never sign the operator out; 403 is
+          // toasted centrally and is a permission error, not a session error.
           this.state.set({
-            status: error?.statusCode === 404 ? 'hidden' : 'error',
+            status: error?.statusCode === 404 ? 'unavailable' : 'error',
             widget: null,
             errorMessage: error?.message || 'errors.generic',
           });
