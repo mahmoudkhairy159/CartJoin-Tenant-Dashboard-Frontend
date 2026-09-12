@@ -37,7 +37,6 @@
                 {{ 'banners.form.fields.placement' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
                 <mat-select id="banner-placement" formControlName="placement">
                   @for (option of placementOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -88,7 +87,6 @@
                 {{ 'banners.form.fields.link' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
                 <input
                   matInput
                   id="banner-link"
@@ -111,7 +109,6 @@
                 {{ 'banners.form.fields.linkTarget' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
                 <mat-select id="banner-link-target" formControlName="link_target">
                   <mat-option value="_blank">{{ 'banners.form.newTab' | translate }}</mat-option>
                   <mat-option value="_self">{{ 'banners.form.sameTab' | translate }}</mat-option>
@@ -129,7 +126,6 @@
                 {{ 'banners.form.fields.sortOrder' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
                 <input
                   matInput
                   id="banner-sort"

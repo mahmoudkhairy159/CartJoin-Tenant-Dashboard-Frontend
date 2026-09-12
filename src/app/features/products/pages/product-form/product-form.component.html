@@ -35,7 +35,6 @@
                 {{ 'products.form.fields.sku' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'products.form.fields.sku' | translate }}</mat-label>
                 <input
                   matInput
                   id="product-sku"
@@ -57,7 +56,6 @@
                 {{ 'products.form.fields.slug' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'products.form.fields.slug' | translate }}</mat-label>
                 <input
                   matInput
                   id="product-slug"
@@ -79,7 +77,6 @@
                 {{ 'products.form.fields.type' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'products.form.fields.type' | translate }}</mat-label>
                 <mat-select id="product-type" formControlName="type">
                   @for (option of typeOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -95,7 +92,6 @@
                 {{ 'products.form.fields.status' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'products.form.fields.status' | translate }}</mat-label>
                 <mat-select id="product-status" formControlName="status">
                   @for (option of statusOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -112,7 +108,6 @@
                 {{ 'products.form.fields.weightUnit' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'products.form.fields.weightUnit' | translate }}</mat-label>
                 <mat-select id="product-weight-unit" formControlName="weight_unit">
                   @for (option of weightUnitOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>

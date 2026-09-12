@@ -18,8 +18,26 @@ interface Crumb {
 /**
  * Ported from Tagus's `.breadcrumb-card` header block that opens every page
  * (`<h5>` + `ol.breadcrumb`), rendered from the activated route chain instead
- * of being hand-written per screen. Each route contributes its `data.title`
- * translation key; the deepest one is the active crumb.
+ * of being hand-written per screen. The deepest crumb is the active one, and
+ * its label is also the page heading.
+ *
+ * A route contributes **`data.breadcrumb`**, which every route inside this
+ * shell declares (the convention is in CLAUDE.md's definition of done). Until
+ * Phase 10 the renderer read `data.title` instead, so `breadcrumb` was dead
+ * configuration on some 200 routes and the trail carried document titles.
+ *
+ * There is deliberately **no fallback to `title`**: Angular merges a parent's
+ * `data` into a child's, so a child declaring only `title` would silently
+ * inherit its parent's `breadcrumb` anyway, and a fallback would make which of
+ * the two won depend on that inheritance. The eight routes with a title and no
+ * breadcrumb — auth, the style guide, forbidden, not-found — render no trail.
+ *
+ * Consecutive crumbs that resolve to the **same key** are collapsed. A feature
+ * is a parent route naming the feature (`orders.title`) wrapping a child list
+ * route naming its screen (`orders.list.title`), and both read "Orders" — so
+ * every list screen in the application showed "Dashboard / Orders / Orders"
+ * until that collapse was added. Deeper screens are unaffected: "New order"
+ * and "Order" differ from their parent and both still appear.
  */
 @Component({
   selector: 'app-page-header',
@@ -75,10 +93,17 @@ export class PageHeaderComponent {
 
     while (node) {
       path += node.url.map((segment) => `/${segment.path}`).join('');
-      const label = node.data['title'];
+      const label = crumbLabel(node);
 
-      if (typeof label === 'string' && path !== '' && path !== '/dashboard') {
-        crumbs.push({ label, path, active: false });
+      if (label !== null && path !== '' && path !== '/dashboard') {
+        // A parent naming the feature and a child naming its list screen
+        // resolve to the same word; showing it twice is noise, and the deeper
+        // path is the one worth linking to.
+        if (crumbs[crumbs.length - 1]?.label === label) {
+          crumbs[crumbs.length - 1] = { label, path, active: false };
+        } else {
+          crumbs.push({ label, path, active: false });
+        }
       }
 
       node = node.firstChild;
@@ -92,4 +117,10 @@ export class PageHeaderComponent {
 
     this.crumbsSignal.set(crumbs);
   }
+}
+
+/** The route's own breadcrumb key, or its parent's, which Angular inherits. */
+function crumbLabel(node: ActivatedRouteSnapshot): string | null {
+  const breadcrumb = node.data['breadcrumb'];
+  return typeof breadcrumb === 'string' && breadcrumb !== '' ? breadcrumb : null;
 }
