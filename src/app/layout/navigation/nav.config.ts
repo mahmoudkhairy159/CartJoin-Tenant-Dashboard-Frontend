@@ -49,6 +49,7 @@ import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
 import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-settings.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
@@ -636,6 +637,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-webhook-line',
         route: '/webhooks',
         permission: WEBHOOK_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.storeSettings',
+        icon: 'ri-settings-3-line',
+        route: '/settings',
+        permission: STORE_SETTINGS_PERMISSIONS.show,
       },
       {
         label: 'nav.auditLogs',

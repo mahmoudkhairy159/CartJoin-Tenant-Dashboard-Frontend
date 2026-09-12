@@ -1,0 +1,21 @@
+.settings__grid {
+  display: grid;
+  gap: 20px 25px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.settings__row {
+  min-width: 0;
+}
+
+// Read-only entries: the platform's terms and the derived columns.
+.settings__readonly {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 0;
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+}

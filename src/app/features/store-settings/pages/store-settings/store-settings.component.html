@@ -1,0 +1,145 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
+    <h5 class="mb-0">{{ 'storeSettings.title' | translate }}</h5>
+
+    <!--
+      The export answers JSON rather than a file, so this is a plain button
+      and the snapshot is written out here.
+    -->
+    <app-action-button
+      *appHasPermission="permissions.export"
+      variant="secondary"
+      icon="ri-download-2-line"
+      testId="export-store-settings"
+      [disabled]="exporting()"
+      (clicked)="exportSnapshot()"
+    >
+      {{ 'storeSettings.export.action' | translate }}
+    </app-action-button>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'storeSettings.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <!-- No create route: a missing row cannot be fixed from here. -->
+      <app-not-found-state
+        [title]="'storeSettings.notFound.title' | translate"
+        [description]="'storeSettings.notFound.description' | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="reload()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'storeSettings.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="store-settings__summary">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <p class="muted-color mb-15">{{ 'storeSettings.description' | translate }}</p>
+
+      <!-- Iterated from the response: the field set is the server's, not ours. -->
+      <div class="settings__grid">
+        @for (row of writableRows(); track row.key) {
+          <div class="settings__row">
+            @if (row.type === valueTypes.BOOLEAN) {
+              <mat-checkbox
+                [checked]="booleanOf(row.key)"
+                [attr.data-testid]="'setting-' + row.key"
+                (change)="setValue(row.key, $event.checked)"
+              >
+                {{ row.display_name }}
+              </mat-checkbox>
+            } @else {
+              <div class="tagus-form-group mb-0">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  [attr.for]="'setting-' + row.key"
+                >
+                  {{ row.display_name }}
+                </label>
+
+                @if (row.type === valueTypes.NUMBER) {
+                  <input
+                    [id]="'setting-' + row.key"
+                    class="input-control"
+                    type="number"
+                    step="1"
+                    dir="ltr"
+                    [value]="valueOf(row.key)"
+                    [attr.data-testid]="'setting-' + row.key"
+                    (input)="setNumber(row.key, $any($event.target).value)"
+                  />
+                } @else {
+                  <input
+                    [id]="'setting-' + row.key"
+                    class="input-control"
+                    type="text"
+                    [value]="valueOf(row.key)"
+                    [attr.data-testid]="'setting-' + row.key"
+                    (input)="setValue(row.key, $any($event.target).value)"
+                  />
+                }
+
+                <p class="muted-color mt-8 mb-0">
+                  <bdi dir="ltr">{{ row.key }}</bdi>
+                </p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (readOnlyRows().length > 0) {
+        <!--
+          Platform-admin-only terms and the observer-derived columns
+          (`timezone`, `tax_rate`). The API flags them `writable: false`, so
+          they are shown rather than hidden — and not as editable fields.
+        -->
+        <section class="mt-25">
+          <h6 class="mb-8">{{ 'storeSettings.readOnly.title' | translate }}</h6>
+          <p class="muted-color mb-15">{{ 'storeSettings.readOnly.description' | translate }}</p>
+
+          <dl class="settings__readonly">
+            @for (row of readOnlyRows(); track row.key) {
+              <div>
+                <dt class="fw-semibold">{{ row.display_name }}</dt>
+                <dd class="gray-color mb-0">{{ displayValue(row) }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+
+      <div class="d-flex flex-wrap gap-2 mt-25">
+        <app-action-button
+          *appHasPermission="permissions.manage"
+          type="button"
+          variant="primary"
+          icon="ri-save-line"
+          testId="save-store-settings"
+          [disabled]="saving()"
+          (clicked)="save()"
+        >
+          {{ 'actions.save' | translate }}
+        </app-action-button>
+        <app-action-button
+          type="button"
+          variant="secondary"
+          icon="ri-refresh-line"
+          testId="reload-store-settings"
+          (clicked)="reload()"
+        >
+          {{ 'storeSettings.reload' | translate }}
+        </app-action-button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

@@ -438,7 +438,8 @@
     "questions": "Product questions",
     "reviewSettings": "Review settings",
     "notificationsInbox": "My notifications",
-    "notificationPreferences": "Notification preferences"
+    "notificationPreferences": "Notification preferences",
+    "storeSettings": "Store settings"
   },
   "notifications": {
     "title": "Notifications",
@@ -7651,6 +7652,32 @@
         "title": "No matching searches",
         "description": "No search matches the current filters."
       }
+    }
+  },
+  "storeSettings": {
+    "title": "Store settings",
+    "emptyValue": "—",
+    "loading": "Loading your settings…",
+    "description": "These settings apply to your whole store. The field list comes from the platform, so it may grow over time.",
+    "saved": "Settings saved.",
+    "reload": "Discard changes",
+    "error": {
+      "title": "Settings unavailable"
+    },
+    "notFound": {
+      "title": "No settings record",
+      "description": "Your store has no settings row yet. It cannot be created from here — contact support."
+    },
+    "readOnly": {
+      "title": "Set by the platform",
+      "description": "These are either the platform's commercial terms or values worked out from your other settings, so they cannot be edited here."
+    },
+    "errors": {
+      "nothingToSave": "Nothing has changed yet."
+    },
+    "export": {
+      "action": "Download snapshot",
+      "success": "Snapshot downloaded."
     }
   }
 }

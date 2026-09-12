@@ -1,0 +1,46 @@
+{
+  "en": {
+    "nav": { "storeSettings": "Store settings" },
+    "storeSettings": {
+      "title": "Store settings",
+      "emptyValue": "—",
+      "loading": "Loading your settings…",
+      "description": "These settings apply to your whole store. The field list comes from the platform, so it may grow over time.",
+      "saved": "Settings saved.",
+      "reload": "Discard changes",
+      "error": { "title": "Settings unavailable" },
+      "notFound": {
+        "title": "No settings record",
+        "description": "Your store has no settings row yet. It cannot be created from here — contact support."
+      },
+      "readOnly": {
+        "title": "Set by the platform",
+        "description": "These are either the platform's commercial terms or values worked out from your other settings, so they cannot be edited here."
+      },
+      "errors": { "nothingToSave": "Nothing has changed yet." },
+      "export": { "action": "Download snapshot", "success": "Snapshot downloaded." }
+    }
+  },
+  "ar": {
+    "nav": { "storeSettings": "إعدادات المتجر" },
+    "storeSettings": {
+      "title": "إعدادات المتجر",
+      "emptyValue": "—",
+      "loading": "جارٍ تحميل الإعدادات…",
+      "description": "تنطبق هذه الإعدادات على متجرك بالكامل. قائمة الحقول تأتي من المنصة، وقد تزداد مع الوقت.",
+      "saved": "تم حفظ الإعدادات.",
+      "reload": "تجاهل التغييرات",
+      "error": { "title": "الإعدادات غير متاحة" },
+      "notFound": {
+        "title": "لا يوجد سجل إعدادات",
+        "description": "لا يوجد سجل إعدادات لمتجرك بعد، ولا يمكن إنشاؤه من هنا — تواصل مع الدعم."
+      },
+      "readOnly": {
+        "title": "يحدّدها النظام",
+        "description": "هذه القيم إمّا شروط تجارية تخصّ المنصة أو قيم مستخرجة من إعداداتك الأخرى، لذا لا يمكن تعديلها هنا."
+      },
+      "errors": { "nothingToSave": "لم يتغيّر شيء بعد." },
+      "export": { "action": "تنزيل نسخة", "success": "تم تنزيل النسخة." }
+    }
+  }
+}

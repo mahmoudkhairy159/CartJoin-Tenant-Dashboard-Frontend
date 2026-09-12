@@ -1,0 +1,298 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { ConfigValueType } from '@domain/enums/config-value-type';
+import {
+  TenantSettingRow,
+  TenantSettings,
+  TenantSettingsPayload,
+  tenantSettingRows,
+  tenantSettingsDiff,
+} from '@domain/models/tenant-setting.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { PageStatus } from '@shared/utils/page-status';
+import { downloadBlob } from '@shared/utils/download-blob';
+import { STORE_SETTINGS_PERMISSIONS } from '../../store-settings.permissions';
+import { StoreSettingsApiService } from '../../services/store-settings-api.service';
+
+/**
+ * The store's settings, rendered from the API's own description of them.
+ *
+ * `GET /settings` returns every entry with its `type`, `display_name` and
+ * `writable` flag, built from the backend's `settings_registry` at request
+ * time — so this screen **iterates whatever it is sent** rather than declaring
+ * a key list. A registry key added server-side appears here with no frontend
+ * change; one that stops being tenant-writable goes read-only on its own.
+ *
+ * That is also why the controls are plain `[(ngModel)]` rather than a reactive
+ * form: the field set is not known until the response arrives, and a
+ * `FormGroup` rebuilt per response would buy nothing over a value map.
+ *
+ * ⚠️ **Only changed keys are sent.** `UpdateTenantSettingRequest` refuses an
+ * empty payload with a 422, and refuses a non-writable key *by name* rather
+ * than ignoring it — so the diff drops unchanged keys, and the screen refuses
+ * to submit when nothing changed.
+ *
+ * ⚠️ **The three shipping-origin ids are validated as a unit** (state must
+ * belong to the country, city to the state), so changing one sends all three.
+ *
+ * ⚠️ **A missing settings row is a 404, never an implicit create** — hence a
+ * not-found state rather than a blank form that could not save.
+ *
+ * The `id` settings (`currency_id`, the shipping-origin trio) are numbers on
+ * the wire with `exists:` rules behind them. They are offered as plain number
+ * fields here: this screen knows the *type* of each key from the response, not
+ * its meaning, so it cannot know which picker a given id wants. Wiring the
+ * currency and geo pickers means special-casing those four keys, which is
+ * recorded as a follow-up rather than faked.
+ */
+@Component({
+  selector: 'app-store-settings',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    ActionButtonComponent,
+    AlertComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    NotFoundStateComponent,
+  ],
+  templateUrl: './store-settings.component.html',
+  styleUrl: './store-settings.component.scss',
+})
+export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
+  private readonly api = inject(StoreSettingsApiService);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+
+  readonly permissions = STORE_SETTINGS_PERMISSIONS;
+  readonly valueTypes = ConfigValueType;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly formError = signal<string | null>(null);
+  readonly saving = signal(false);
+  readonly exporting = signal(false);
+
+  private readonly record = signal<TenantSettings | null>(null);
+  /** The edited values, keyed the way the payload is. */
+  private readonly values = signal<TenantSettingsPayload>({});
+  private readonly dirty = signal(false);
+
+  readonly dash = translatedComputed(() => this.i18n.instant('storeSettings.emptyValue'));
+
+  readonly rows = computed(() => tenantSettingRows(this.record()));
+  readonly writableRows = computed(() => this.rows().filter((row) => row.writable));
+  readonly readOnlyRows = computed(() => this.rows().filter((row) => !row.writable));
+
+  constructor() {
+    this.reload();
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.dirty();
+  }
+
+  reload(): void {
+    this.status.set('loading');
+    this.formError.set(null);
+
+    this.api
+      .show()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (settings) => {
+          if (!settings) {
+            this.status.set('not-found');
+            return;
+          }
+          this.record.set(settings);
+          this.values.set(
+            Object.fromEntries(
+              Object.entries(settings.settings).map(([key, entry]) => [key, entry.value]),
+            ),
+          );
+          this.dirty.set(false);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          // A tenant with no settings row gets 404; there is no create route,
+          // so an empty form would be a dead end.
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  valueOf(key: string): string | number | boolean | null {
+    return this.values()[key] ?? null;
+  }
+
+  booleanOf(key: string): boolean {
+    return this.values()[key] === true;
+  }
+
+  /** Read-only entries are shown as text, so their value needs formatting. */
+  displayValue(row: TenantSettingRow): string {
+    if (row.value === null || row.value === '') {
+      return this.dash();
+    }
+    if (typeof row.value === 'boolean') {
+      return this.i18n.instant(row.value ? 'status.active' : 'status.inactive');
+    }
+    return String(row.value);
+  }
+
+  setValue(key: string, value: string | number | boolean | null): void {
+    this.values.update((current) => ({ ...current, [key]: value }));
+    this.dirty.set(true);
+    this.formError.set(null);
+  }
+
+  setNumber(key: string, raw: string): void {
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      // Every numeric key in the tenant scope is `nullable` or `sometimes`, so
+      // an empty field is "not set" rather than zero.
+      this.setValue(key, null);
+      return;
+    }
+
+    const parsed = Number(trimmed);
+    this.setValue(key, Number.isFinite(parsed) ? parsed : raw);
+  }
+
+  save(): void {
+    if (this.saving()) {
+      return;
+    }
+
+    const diff = this.buildPayload();
+
+    // An empty payload is a 422 (`empty-payload`), so it is refused here.
+    if (Object.keys(diff).length === 0) {
+      this.formError.set('storeSettings.errors.nothingToSave');
+      return;
+    }
+
+    this.saving.set(true);
+    this.formError.set(null);
+
+    this.api
+      .update(diff)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.dirty.set(false);
+          this.toast.success('storeSettings.saved');
+          // The route answers a message, not the settings, and `timezone` and
+          // `tax_rate` are derived server-side — so the only way to show the
+          // new state is to read it again.
+          this.reload();
+        },
+        error: (error: ApiError) => {
+          this.saving.set(false);
+          // 422s here are keyed by setting key, which is exactly what the
+          // fields are keyed by — but there is no FormGroup to map them onto,
+          // so the summary carries the server's own message.
+          this.formError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  /**
+   * The changed writable keys, plus the whole shipping-origin trio whenever
+   * any of it moved — `ValidatesShippingOrigin` checks the three together and
+   * rejects a partial chain.
+   */
+  private buildPayload(): TenantSettingsPayload {
+    const diff = tenantSettingsDiff(this.record(), this.values());
+    const settings = this.record()?.settings ?? {};
+
+    const touchedOrigin = Object.keys(diff).some((key) => key.startsWith('shipping_origin_'));
+    if (touchedOrigin) {
+      for (const [key, entry] of Object.entries(settings)) {
+        if (key.startsWith('shipping_origin_') && entry.writable) {
+          diff[key] = this.values()[key] ?? null;
+        }
+      }
+    }
+
+    return diff;
+  }
+
+  /**
+   * Saves the snapshot as a `.json` file.
+   *
+   * `GET /settings/export` answers JSON rather than a download, and the shape
+   * is deliberately the one the platform admin's import accepts — so it is
+   * written out verbatim rather than flattened to CSV.
+   */
+  exportSnapshot(): void {
+    if (this.exporting()) {
+      return;
+    }
+
+    this.exporting.set(true);
+    this.api
+      .export()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (snapshot) => {
+          this.exporting.set(false);
+
+          if (!snapshot) {
+            this.toast.error('errors.generic');
+            return;
+          }
+
+          downloadBlob(
+            new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }),
+            `store-settings-${new Date().toISOString().slice(0, 10)}.json`,
+            this.document,
+          );
+          this.toast.success('storeSettings.export.success');
+        },
+        error: (error: ApiError) => {
+          this.exporting.set(false);
+          this.toast.error(error.message);
+        },
+      });
+  }
+}
