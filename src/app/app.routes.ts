@@ -47,6 +47,7 @@ import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permis
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -399,6 +400,39 @@ export const routes: Routes = [
           permission: COMMISSION_PERMISSIONS.manage,
           title: 'commissions.rules.title',
           breadcrumb: 'commissions.rules.title',
+        },
+      },
+      {
+        path: 'reviews',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.reviewsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.show,
+          title: 'reviews.title',
+          breadcrumb: 'reviews.title',
+        },
+      },
+      {
+        path: 'questions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.questionsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.show,
+          title: 'reviews.questions.title',
+          breadcrumb: 'reviews.questions.title',
+        },
+      },
+      {
+        path: 'review-settings',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.reviewSettingsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.settings,
+          title: 'reviews.settings.title',
+          breadcrumb: 'reviews.settings.title',
         },
       },
       {

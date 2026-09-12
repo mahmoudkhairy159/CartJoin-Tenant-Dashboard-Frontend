@@ -1,0 +1,98 @@
+<app-entity-card
+  [title]="'reviews.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center reviews-list__toolbar">
+    <!--
+      No export button: `reviews.export` is catalogued but no route uses it,
+      so there is nothing for one to call.
+    -->
+    <app-filter-bar
+      class="reviews-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'reviews.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'reviews.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'reviews.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as reviewPage) {
+    <div
+      class="reviews-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (reviewPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="reviewPage"
+          [tableLabel]="'reviews.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <!-- Stars read faster than a number out of five. -->
+          <ng-template appDataTableCell="rating" let-row>
+            <span [attr.aria-label]="row.rating + '/5'">{{ stars(row.rating) }}</span>
+          </ng-template>
+
+          <ng-template appDataTableCell="title" let-row>
+            <a [routerLink]="detailLink(row)" class="fw-semibold">{{
+              row.title || row.body || ('reviews.emptyValue' | translate)
+            }}</a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="is_verified_purchase" let-row>
+            <app-status-chip
+              [value]="row.is_verified_purchase ? 1 : 0"
+              [labelMap]="verifiedLabels()"
+              [variant]="row.is_verified_purchase ? 'success' : 'muted'"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'review-view-' + row.id"
+            >
+              {{ 'reviews.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'reviews.list.filteredEmpty.title' | translate"
+          [description]="'reviews.list.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-star-line"
+          [title]="'reviews.list.empty.title' | translate"
+          [description]="'reviews.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

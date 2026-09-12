@@ -163,31 +163,31 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
 
   /** Changing the type drops the fields the new type does not use. */
   setType(index: number, type: HomeSectionType): void {
-    this.patchSection(index, pruneSection({ ...this.sections()[index], type }));
+    this.patchSection(index, (section) => pruneSection({ ...section, type }));
   }
 
   setPlacement(index: number, placement: string): void {
-    this.patchSection(index, { ...this.sections()[index], placement });
+    this.patchSection(index, (section) => ({ ...section, placement }));
   }
 
   setLabel(index: number, label: string): void {
-    this.patchSection(index, { ...this.sections()[index], label });
+    this.patchSection(index, (section) => ({ ...section, label }));
   }
 
   setCategoryId(index: number, value: string): void {
     const parsed = Number.parseInt(value, 10);
-    this.patchSection(index, {
-      ...this.sections()[index],
+    this.patchSection(index, (section) => ({
+      ...section,
       category_id: Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null,
-    });
+    }));
   }
 
   setLimit(index: number, value: string): void {
     const parsed = Number.parseInt(value, 10);
-    this.patchSection(index, {
-      ...this.sections()[index],
+    this.patchSection(index, (section) => ({
+      ...section,
       limit: Number.isSafeInteger(parsed) ? parsed : null,
-    });
+    }));
   }
 
   submit(): void {
@@ -241,9 +241,14 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     return true;
   }
 
-  private patchSection(index: number, next: HomeSection): void {
+  /**
+   * The patch is a function of the current section rather than a finished
+   * object, so the section is never read back out of the array by index — the
+   * one place it could be `undefined`.
+   */
+  private patchSection(index: number, patch: (section: HomeSection) => HomeSection): void {
     this.sections.update((current) =>
-      current.map((section, position) => (position === index ? next : section)),
+      current.map((section, position) => (position === index ? patch(section) : section)),
     );
     this.dirty.set(true);
   }

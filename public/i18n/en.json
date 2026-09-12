@@ -434,7 +434,9 @@
     "settlementSettings": "Settlement schedules",
     "content": "Content",
     "seoSettings": "SEO settings",
-    "storefrontHome": "Home layout"
+    "storefrontHome": "Home layout",
+    "questions": "Product questions",
+    "reviewSettings": "Review settings"
   },
   "notifications": {
     "title": "Notifications",
@@ -6807,6 +6809,163 @@
       },
       "errors": {
         "incompleteSection": "One section is missing a field its type needs."
+      }
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "emptyValue": "—",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "statuses": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Rejected",
+      "4": "Hidden"
+    },
+    "questionStatuses": {
+      "1": "Pending",
+      "2": "Published",
+      "3": "Hidden"
+    },
+    "columns": {
+      "rating": "Rating",
+      "review": "Review",
+      "product": "Product",
+      "customer": "Customer",
+      "status": "Status",
+      "verified": "Purchase",
+      "submittedAt": "Submitted"
+    },
+    "fields": {
+      "reason": "Reason",
+      "reply": "Reply",
+      "helpful": "Marked helpful"
+    },
+    "filters": {
+      "status": "Status",
+      "rating": "Rating",
+      "verified": "Purchase",
+      "verifiedOnly": "Verified purchases",
+      "unverifiedOnly": "Unverified",
+      "searchHint": "Searches the title and body."
+    },
+    "actions": {
+      "view": "View",
+      "backToList": "Back to reviews"
+    },
+    "list": {
+      "title": "Reviews",
+      "loading": "Loading reviews…",
+      "error": {
+        "title": "Reviews unavailable"
+      },
+      "empty": {
+        "title": "No reviews yet",
+        "description": "Reviews shoppers leave on your products appear here for moderation."
+      },
+      "filteredEmpty": {
+        "title": "No matching reviews",
+        "description": "No review matches the current filters."
+      }
+    },
+    "detail": {
+      "title": "Review",
+      "loading": "Loading the review…",
+      "error": {
+        "title": "Review unavailable"
+      },
+      "summary": "Summary",
+      "content": "What the shopper wrote",
+      "replies": "Store replies",
+      "imageCount": "{{count}} image(s) attached."
+    },
+    "notFound": {
+      "title": "Review not found",
+      "description": "This review does not exist, or it belongs to another store."
+    },
+    "approve": {
+      "action": "Approve",
+      "title": "Approve this review?",
+      "prompt": "It appears on the product page straight away.",
+      "confirm": "Approve",
+      "success": "Review approved."
+    },
+    "reject": {
+      "action": "Reject",
+      "title": "Reject this review",
+      "description": "The reason is kept for the audit trail. This API does not return it, so it will not appear on this page afterwards.",
+      "confirm": "Reject",
+      "success": "Review rejected."
+    },
+    "respond": {
+      "action": "Reply",
+      "title": "Reply as the store",
+      "description": "Your reply appears under the review on the product page.",
+      "confirm": "Post reply",
+      "success": "Reply posted."
+    },
+    "settings": {
+      "title": "Review settings",
+      "loading": "Loading the setting…",
+      "saved": "Setting saved.",
+      "error": {
+        "title": "Setting unavailable"
+      },
+      "description": "With this on, new reviews go live without anyone reading them first. Leave it off to moderate each one.",
+      "fields": {
+        "autoApprove": "Publish new reviews automatically"
+      }
+    },
+    "questions": {
+      "title": "Product questions",
+      "loading": "Loading questions…",
+      "error": {
+        "title": "Questions unavailable"
+      },
+      "empty": {
+        "title": "No questions yet",
+        "description": "Questions shoppers ask about your products appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching questions",
+        "description": "No question matches the current filters."
+      },
+      "notFound": {
+        "title": "Question not found",
+        "description": "This question does not exist, or it belongs to another store."
+      },
+      "actions": {
+        "backToList": "Back to questions"
+      },
+      "columns": {
+        "question": "Question"
+      },
+      "fields": {
+        "answer": "Answer"
+      },
+      "detail": {
+        "title": "Question",
+        "loading": "Loading the question…",
+        "error": {
+          "title": "Question unavailable"
+        },
+        "answers": "Answers",
+        "noAnswers": "No answers yet."
+      },
+      "publish": {
+        "action": "Publish",
+        "title": "Publish this question?",
+        "prompt": "It appears on the product page, along with any answers.",
+        "confirm": "Publish",
+        "success": "Question published."
+      },
+      "answer": {
+        "action": "Answer",
+        "title": "Answer as the store",
+        "description": "Your answer appears under the question on the product page.",
+        "confirm": "Post answer",
+        "success": "Answer posted."
       }
     }
   }

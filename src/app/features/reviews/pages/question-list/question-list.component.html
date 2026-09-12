@@ -1,0 +1,80 @@
+<app-entity-card
+  [title]="'reviews.questions.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center reviews-list__toolbar">
+    <app-filter-bar
+      class="reviews-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'reviews.questions.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'reviews.questions.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as questionPage) {
+    <div
+      class="reviews-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (questionPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="questionPage"
+          [tableLabel]="'reviews.questions.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="question" let-row>
+            <a [routerLink]="detailLink(row)" class="fw-semibold">{{
+              row.question || ('reviews.emptyValue' | translate)
+            }}</a>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status ?? 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <a
+              mat-button
+              class="gray"
+              [routerLink]="detailLink(row)"
+              [attr.data-testid]="'question-view-' + row.id"
+            >
+              {{ 'reviews.actions.view' | translate }}
+            </a>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'reviews.questions.filteredEmpty.title' | translate"
+          [description]="'reviews.questions.filteredEmpty.description' | translate"
+          [actionLabel]="'filters.clearAll' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-questionnaire-line"
+          [title]="'reviews.questions.empty.title' | translate"
+          [description]="'reviews.questions.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

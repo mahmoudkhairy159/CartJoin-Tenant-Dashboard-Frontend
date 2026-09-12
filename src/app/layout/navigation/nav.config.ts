@@ -51,6 +51,7 @@ import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permis
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
@@ -415,6 +416,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-folder-2-line',
         route: '/faq-categories',
         permission: FAQ_CATEGORY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.reviews',
+        icon: 'ri-star-line',
+        route: '/reviews',
+        permission: REVIEW_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.questions',
+        icon: 'ri-questionnaire-line',
+        route: '/questions',
+        permission: REVIEW_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.reviewSettings',
+        icon: 'ri-settings-3-line',
+        route: '/review-settings',
+        permission: REVIEW_PERMISSIONS.settings,
       },
       {
         label: 'nav.seoRedirects',

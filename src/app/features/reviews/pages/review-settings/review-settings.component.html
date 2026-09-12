@@ -1,0 +1,42 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'reviews.settings.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'reviews.settings.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else {
+  <app-entity-card [title]="'reviews.settings.title' | translate">
+    <!--
+      The consequence, not the field name: with this on, reviews reach the
+      storefront without anyone reading them.
+    -->
+    <p class="muted-color mb-15">{{ 'reviews.settings.description' | translate }}</p>
+
+    @if (formError(); as summary) {
+      <app-alert tone="danger" data-testid="review-settings-error">
+        {{ summary | translate }}
+      </app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="mb-15">
+        <mat-checkbox formControlName="review_auto_approve" data-testid="review-auto-approve">
+          {{ 'reviews.settings.fields.autoApprove' | translate }}
+        </mat-checkbox>
+      </div>
+
+      <app-action-button
+        type="submit"
+        variant="primary"
+        icon="ri-save-line"
+        testId="save-review-settings"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </app-action-button>
+    </form>
+  </app-entity-card>
+}

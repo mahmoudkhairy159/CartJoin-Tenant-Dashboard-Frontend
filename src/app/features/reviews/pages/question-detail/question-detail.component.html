@@ -1,0 +1,166 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'reviews.questions.detail.loading' | translate"
+  [notFoundTitle]="'reviews.questions.notFound.title' | translate"
+  [notFoundDescription]="'reviews.questions.notFound.description' | translate"
+  [notFoundActionLabel]="'reviews.questions.actions.backToList' | translate"
+  [errorTitle]="'reviews.questions.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as question) {
+    <app-detail-header
+      detailPageHeader
+      [title]="question.question || ('reviews.questions.detail.title' | translate)"
+      [subtitle]="'#' + question.id"
+      icon="ri-questionnaire-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="question.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(question.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Both verbs borrow the review keys; neither has one of its own. -->
+        @if (canPublish()) {
+          <app-action-button
+            *appHasPermission="permissions.approve"
+            variant="primary"
+            icon="ri-eye-line"
+            testId="question-publish"
+            (clicked)="confirmPublish()"
+          >
+            {{ 'reviews.questions.publish.action' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.respond"
+          variant="secondary"
+          icon="ri-reply-line"
+          testId="question-answer"
+          (clicked)="openAnswer()"
+        >
+          {{ 'reviews.questions.answer.action' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as question) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <app-info-card [title]="'reviews.questions.detail.title' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt class="fw-semibold">{{ 'reviews.columns.product' | translate }}</dt>
+                <dd class="gray-color">
+                  <app-entity-link type="product" [id]="question.product_id"
+                    >#{{ question.product_id }}</app-entity-link
+                  >
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'reviews.columns.customer' | translate }}</dt>
+                <dd class="gray-color">
+                  <app-entity-link type="user" [id]="question.user_id"
+                    >#{{ question.user_id }}</app-entity-link
+                  >
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'reviews.columns.submittedAt' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ question.created_at ?? dash() }}</bdi>
+                </dd>
+              </div>
+            </ng-container>
+
+            <p class="mb-0">{{ question.question || dash() }}</p>
+          </app-info-card>
+
+          @if (question.answers?.length) {
+            <section class="mt-25">
+              <h6 class="mb-8">{{ 'reviews.questions.detail.answers' | translate }}</h6>
+              @for (answer of question.answers; track answer.id) {
+                <article class="reviews-list__grid-item mb-12">
+                  <p class="mb-0">{{ answer.answer || dash() }}</p>
+                  @if (answer.created_at) {
+                    <p class="muted-color mt-8 mb-0">
+                      <bdi dir="ltr">{{ answer.created_at }}</bdi>
+                    </p>
+                  }
+                </article>
+              }
+            </section>
+          } @else {
+            <p class="muted-color mt-25 mb-0">
+              {{ 'reviews.questions.detail.noAnswers' | translate }}
+            </p>
+          }
+
+          @if (answerOpen()) {
+            <section class="mt-25" data-testid="question-answer-form">
+              <h6 class="mb-8">{{ 'reviews.questions.answer.title' | translate }}</h6>
+              <p class="muted-color mb-15">
+                {{ 'reviews.questions.answer.description' | translate }}
+              </p>
+
+              @if (answerError(); as summary) {
+                <app-alert tone="danger" data-testid="question-answer-error">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="question-answer">
+                    {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
+                  </label>
+                  <textarea
+                    id="question-answer"
+                    class="input-control"
+                    rows="4"
+                    [maxlength]="answerMaxLength"
+                    formControlName="answer"
+                    data-testid="question-answer"
+                  ></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-reply-line"
+                    testId="submit-answer"
+                    [disabled]="answerBusy()"
+                  >
+                    {{ 'reviews.questions.answer.confirm' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-close-line"
+                    testId="cancel-answer"
+                    (clicked)="closeAnswer()"
+                  >
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                </div>
+              </form>
+            </section>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
