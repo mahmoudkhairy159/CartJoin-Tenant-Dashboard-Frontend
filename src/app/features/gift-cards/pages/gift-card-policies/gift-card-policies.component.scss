@@ -1,0 +1,11 @@
+.gift-card-policies__denominations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gift-card-policies__denomination {
+  flex: 0 1 160px;
+}

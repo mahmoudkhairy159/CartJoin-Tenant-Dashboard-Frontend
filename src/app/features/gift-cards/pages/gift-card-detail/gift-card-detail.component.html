@@ -1,0 +1,217 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'giftCards.detail.loading' | translate"
+  [notFoundTitle]="'giftCards.detail.notFound.title' | translate"
+  [notFoundDescription]="'giftCards.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'giftCards.actions.backToList' | translate"
+  [errorTitle]="'giftCards.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.masked_code ?? dash()"
+      [subtitle]="current.current_balance"
+      icon="ri-gift-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.type_id ?? 0"
+          [labelMap]="typeLabels()"
+          variant="neutral"
+        />
+        <app-status-chip
+          [value]="current.status_id ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status_id)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Two verbs, two keys, each offered only from a state that accepts it. -->
+        @if (canSuspend(current.status_id)) {
+          <app-action-button
+            *appHasPermission="permissions.suspend"
+            variant="secondary"
+            icon="ri-pause-circle-line"
+            [testId]="'gift-card-suspend-' + current.public_id"
+            (clicked)="confirmSuspend(current)"
+          >
+            {{ 'giftCards.actions.suspend' | translate }}
+          </app-action-button>
+        }
+        @if (canCancel(current.status_id)) {
+          <app-action-button
+            *appHasPermission="permissions.cancel"
+            variant="danger"
+            icon="ri-close-circle-line"
+            [testId]="'gift-card-cancel-' + current.public_id"
+            (clicked)="confirmCancel(current)"
+          >
+            {{ 'giftCards.actions.cancel' | translate }}
+          </app-action-button>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="gift-card-detail__grid">
+            <div class="gift-card-detail__grid-item">
+              <app-info-card [title]="'giftCards.detail.balance' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.columns.balance' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr" class="gift-card-list__numeric">{{
+                        current.current_balance
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.columns.issued' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr" class="gift-card-list__numeric">{{
+                        current.initial_balance
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.columns.currency' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ currencyText(current.currency_id) }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="gift-card-detail__grid-item">
+              <app-info-card [title]="'giftCards.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <!--
+                      `masked_code` is all the API ever returns. The full code
+                      went to the recipient and cannot be recovered here.
+                    -->
+                    <dt class="fw-semibold">{{ 'giftCards.columns.code' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr" class="gift-card-list__code">{{
+                        current.masked_code ?? dash()
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.detail.publicId' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr" class="gift-card-list__code">{{ current.public_id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.detail.owner' | translate }}</dt>
+                    <dd class="gray-color">
+                      @if (current.owner_user_id) {
+                        <app-entity-link type="user" [id]="current.owner_user_id">
+                          <bdi dir="ltr">#{{ current.owner_user_id }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi>{{ dash() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'giftCards.columns.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            Its own route and its own permission key, so its own form. The
+            amount is signed: a negative claws credit back.
+          -->
+          <section *appHasPermission="permissions.adjust" class="mt-25">
+            <h6 class="mb-8">{{ 'giftCards.adjust.title' | translate }}</h6>
+            <p class="muted-color mb-15">{{ 'giftCards.adjust.description' | translate }}</p>
+
+            <form [formGroup]="adjustForm" (ngSubmit)="adjust()">
+              @if (adjustError(); as message) {
+                <p class="gift-card-detail__error" data-testid="gift-card-adjust-error">
+                  {{ message | translate }}
+                </p>
+              }
+
+              <div class="row">
+                <div class="col-lg-3 col-md-6">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="gift-card-adjust-amount"
+                    >
+                      {{ 'giftCards.adjust.fields.amount' | translate }}
+                    </label>
+                    <input
+                      id="gift-card-adjust-amount"
+                      class="input-control"
+                      type="text"
+                      inputmode="decimal"
+                      dir="ltr"
+                      formControlName="amount"
+                      data-testid="gift-card-adjust-amount"
+                    />
+                    <p class="muted-color mt-8 mb-0">
+                      {{ 'giftCards.adjust.fields.amountHint' | translate }}
+                    </p>
+                  </div>
+                </div>
+                <div class="col-lg-9 col-md-6">
+                  <div class="tagus-form-group">
+                    <label
+                      class="d-block mb-12 fw-semibold gray-color"
+                      for="gift-card-adjust-reason"
+                    >
+                      {{ 'giftCards.adjust.fields.reason' | translate }}
+                    </label>
+                    <input
+                      id="gift-card-adjust-reason"
+                      class="input-control"
+                      type="text"
+                      dir="auto"
+                      [maxlength]="reasonMaxLength"
+                      formControlName="reason"
+                      data-testid="gift-card-adjust-reason"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <app-action-button
+                type="submit"
+                variant="primary"
+                icon="ri-scales-3-line"
+                testId="submit-gift-card-adjust"
+                [disabled]="adjusting()"
+              >
+                {{ 'giftCards.adjust.submit' | translate }}
+              </app-action-button>
+            </form>
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

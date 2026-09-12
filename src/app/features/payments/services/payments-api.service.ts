@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
@@ -255,16 +256,6 @@ export class PaymentsApiService {
   }
 }
 
-/**
- * A fresh idempotency token for one refund submission.
- *
- * `crypto.randomUUID` is available in every browser this app targets; the
- * fallback exists for test environments that stub `crypto` without it.
- */
-export function newIdempotencyKey(): string {
-  const cryptoApi = globalThis.crypto as Crypto | undefined;
-  if (cryptoApi?.randomUUID) {
-    return cryptoApi.randomUUID();
-  }
-  return `refund-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
+// Re-exported so this feature's existing imports keep working; the generator
+// itself is shared, because gift cards need the same token.
+export { newIdempotencyKey };

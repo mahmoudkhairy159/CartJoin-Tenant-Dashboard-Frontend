@@ -1,0 +1,154 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <h5 class="mb-0">{{ 'giftCards.issue.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="gift-card-issue__summary">
+          {{ summary | translate }}
+        </app-alert>
+      }
+
+      <!--
+        Compensatory only: a purchased card is created by checkout, so there is
+        no card type to choose here.
+      -->
+      <p class="muted-color mb-15">{{ 'giftCards.issue.description' | translate }}</p>
+
+      <div class="row">
+        <div class="col-lg-4">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="gift-card-amount">
+              {{ 'giftCards.issue.fields.amount' | translate }}
+            </label>
+            <!-- A text input: the value is a decimal string end to end. -->
+            <input
+              id="gift-card-amount"
+              class="input-control"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              formControlName="amount"
+              data-testid="gift-card-amount"
+            />
+            <p class="muted-color mt-8 mb-0">
+              {{ 'giftCards.issue.hints.amount' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <app-entity-select
+            formControlName="currency_id"
+            [label]="'giftCards.issue.fields.currency' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="currencySource"
+            [required]="true"
+          />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="gift-card-reason">
+              {{ 'giftCards.issue.fields.reason' | translate }}
+            </label>
+            <textarea
+              id="gift-card-reason"
+              class="input-control"
+              rows="2"
+              dir="auto"
+              [maxlength]="reasonMaxLength"
+              formControlName="reason"
+              data-testid="gift-card-reason"
+            ></textarea>
+            <p class="muted-color mt-8 mb-0">
+              {{ 'giftCards.issue.hints.reason' | translate }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section class="mt-25">
+        <h6 class="mb-8">{{ 'giftCards.issue.recipient.title' | translate }}</h6>
+        <p class="muted-color mb-15">
+          {{ 'giftCards.issue.recipient.description' | translate }}
+        </p>
+
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gift-card-recipient-name">
+                {{ 'giftCards.issue.fields.recipientName' | translate }}
+              </label>
+              <input
+                id="gift-card-recipient-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="recipient_name"
+                data-testid="gift-card-recipient-name"
+              />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gift-card-recipient-email">
+                {{ 'giftCards.issue.fields.recipientEmail' | translate }}
+              </label>
+              <input
+                id="gift-card-recipient-email"
+                class="input-control"
+                type="email"
+                dir="ltr"
+                maxlength="255"
+                formControlName="recipient_email"
+                data-testid="gift-card-recipient-email"
+              />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="gift-card-message">
+                {{ 'giftCards.issue.fields.giftMessage' | translate }}
+              </label>
+              <input
+                id="gift-card-message"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="1000"
+                formControlName="gift_message"
+                data-testid="gift-card-message"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="d-flex flex-wrap gap-2 mt-25">
+        <app-action-button
+          type="submit"
+          variant="primary"
+          icon="ri-gift-line"
+          testId="save-gift-card"
+          [disabled]="busy()"
+        >
+          {{ 'giftCards.issue.submit' | translate }}
+        </app-action-button>
+        <app-action-button
+          type="button"
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          testId="cancel-gift-card"
+          (clicked)="backToList()"
+        >
+          {{ 'actions.cancel' | translate }}
+        </app-action-button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,279 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <h5 class="mb-0">{{ 'giftCardPolicies.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <!-- Two documents, one per card type; the route segment is the type's key. -->
+    <div class="tagus-form-group">
+      <label class="d-block mb-12 fw-semibold gray-color" for="policy-type">
+        {{ 'giftCardPolicies.fields.cardType' | translate }}
+      </label>
+      <mat-select
+        id="policy-type"
+        class="input-control"
+        [formControl]="selectedType"
+        data-testid="policy-type"
+      >
+        @for (type of policyTypes; track type) {
+          <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+        }
+      </mat-select>
+    </div>
+
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'giftCardPolicies.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'giftCardPolicies.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      @if (unconfigured()) {
+        <!--
+          A 404 from the show route means no policy row exists yet. The update
+          route is an upsert, so saving this blank form creates one.
+        -->
+        <app-alert tone="info" data-testid="policy-unconfigured">
+          {{ 'giftCardPolicies.unconfigured' | translate }}
+        </app-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="gift-card-policies__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <section>
+          <h6 class="mb-15">{{ 'giftCardPolicies.amounts.title' | translate }}</h6>
+          @if (hasAmountRangeError()) {
+            <app-alert tone="danger" data-testid="policy-amount-range">
+              {{ 'giftCardPolicies.errors.amountRange' | translate }}
+            </app-alert>
+          }
+
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-minimum">
+                  {{ 'giftCardPolicies.fields.minimumAmount' | translate }}
+                </label>
+                <input
+                  id="policy-minimum"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="minimum_amount"
+                  data-testid="policy-minimum"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-maximum">
+                  {{ 'giftCardPolicies.fields.maximumAmount' | translate }}
+                </label>
+                <input
+                  id="policy-maximum"
+                  class="input-control"
+                  type="text"
+                  inputmode="decimal"
+                  dir="ltr"
+                  formControlName="maximum_amount"
+                  data-testid="policy-maximum"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-expiry">
+                  {{ 'giftCardPolicies.fields.expiryDays' | translate }}
+                </label>
+                <input
+                  id="policy-expiry"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="expiry_days"
+                  data-testid="policy-expiry"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'giftCardPolicies.hints.expiryDays' | translate }}
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-status">
+                  {{ 'giftCardPolicies.fields.status' | translate }}
+                </label>
+                <mat-select
+                  id="policy-status"
+                  class="input-control"
+                  formControlName="status"
+                  data-testid="policy-status"
+                >
+                  @for (value of statuses; track value) {
+                    <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                  }
+                </mat-select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-8">{{ 'giftCardPolicies.denominations.title' | translate }}</h6>
+          <p class="muted-color mb-15">
+            {{ 'giftCardPolicies.denominations.description' | translate }}
+          </p>
+
+          <div class="gift-card-policies__denominations">
+            <div class="tagus-form-group mb-0 gift-card-policies__denomination">
+              <label class="d-block mb-12 fw-semibold gray-color" for="policy-denomination">
+                {{ 'giftCardPolicies.denominations.add' | translate }}
+              </label>
+              <input
+                id="policy-denomination"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                [formControl]="newDenomination"
+                data-testid="policy-denomination"
+              />
+            </div>
+            <app-action-button
+              type="button"
+              variant="secondary"
+              icon="ri-add-line"
+              testId="add-denomination"
+              [disabled]="!canAddDenomination()"
+              (clicked)="addDenomination()"
+            >
+              {{ 'giftCardPolicies.denominations.addAction' | translate }}
+            </app-action-button>
+          </div>
+
+          @if (denominations().length > 0) {
+            <ul class="gift-card-policies__denominations" data-testid="policy-denominations">
+              @for (amount of denominations(); track amount; let index = $index) {
+                <li class="gift-card-policies__denomination">
+                  <span class="d-inline-flex align-items-center gap-2">
+                    <bdi dir="ltr">{{ amount }}</bdi>
+                    <button
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [attr.aria-label]="
+                        'giftCardPolicies.denominations.remove' | translate: { amount }
+                      "
+                      [attr.data-testid]="'remove-denomination-' + index"
+                      (click)="removeDenomination(index)"
+                    >
+                      <i class="ri-close-line" aria-hidden="true"></i>
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-color mb-0">
+              {{ 'giftCardPolicies.denominations.empty' | translate }}
+            </p>
+          }
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'giftCardPolicies.behaviour.title' | translate }}</h6>
+          <div class="row">
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-per-order">
+                  {{ 'giftCardPolicies.fields.maximumCardsPerOrder' | translate }}
+                </label>
+                <input
+                  id="policy-per-order"
+                  class="input-control"
+                  type="number"
+                  [min]="limits.minCardsPerOrder"
+                  [max]="limits.maxCardsPerOrder"
+                  step="1"
+                  dir="ltr"
+                  formControlName="maximum_cards_per_order"
+                  data-testid="policy-per-order"
+                />
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="policy-reservation">
+                  {{ 'giftCardPolicies.fields.reservationTtl' | translate }}
+                </label>
+                <input
+                  id="policy-reservation"
+                  class="input-control"
+                  type="number"
+                  [min]="limits.minReservationMinutes"
+                  [max]="limits.maxReservationMinutes"
+                  step="1"
+                  dir="ltr"
+                  formControlName="reservation_ttl_minutes"
+                  data-testid="policy-reservation"
+                />
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'giftCardPolicies.hints.reservationTtl' | translate }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3">
+            <mat-checkbox formControlName="purchase_refundable" data-testid="policy-refundable">
+              {{ 'giftCardPolicies.fields.purchaseRefundable' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="stacking_enabled" data-testid="policy-stacking">
+              {{ 'giftCardPolicies.fields.stackingEnabled' | translate }}
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'giftCardPolicies.notifications.title' | translate }}</h6>
+          <div class="d-flex flex-wrap gap-3">
+            <mat-checkbox formControlName="notify_on_issue" data-testid="policy-notify-issue">
+              {{ 'giftCardPolicies.fields.notifyOnIssue' | translate }}
+            </mat-checkbox>
+            <mat-checkbox
+              formControlName="notify_on_redemption"
+              data-testid="policy-notify-redemption"
+            >
+              {{ 'giftCardPolicies.fields.notifyOnRedemption' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="notify_before_expiry" data-testid="policy-notify-expiry">
+              {{ 'giftCardPolicies.fields.notifyBeforeExpiry' | translate }}
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-gift-card-policy"
+            [disabled]="busy()"
+          >
+            {{ 'giftCardPolicies.save' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

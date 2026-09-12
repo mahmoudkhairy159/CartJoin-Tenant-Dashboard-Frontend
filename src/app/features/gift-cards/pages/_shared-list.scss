@@ -1,0 +1,28 @@
+// The toolbar and numeric recipe the gift-card screens share.
+@mixin gift-card-list {
+  .gift-card-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .gift-card-list__filters {
+    min-width: 0;
+  }
+
+  .gift-card-list__body {
+    position: relative;
+  }
+
+  .gift-card-list__numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .gift-card-list__code {
+    font-family: monospace;
+    letter-spacing: 0.04em;
+  }
+}

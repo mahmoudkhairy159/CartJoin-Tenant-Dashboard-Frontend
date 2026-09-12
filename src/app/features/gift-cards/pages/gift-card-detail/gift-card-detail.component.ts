@@ -1,0 +1,286 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import {
+  GIFT_CARD_ADJUSTMENT_PATTERN,
+  GIFT_CARD_REASON_MAX_LENGTH,
+  GiftCard,
+  canCancelGiftCard,
+  canSuspendGiftCard,
+} from '@domain/models/gift-card.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
+import { PageStatus } from '@shared/utils/page-status';
+import { GiftCardsApiService } from '../../services/gift-cards-api.service';
+import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
+import {
+  giftCardStatusLabels,
+  giftCardStatusVariant,
+  giftCardTypeLabels,
+} from '../gift-card-views';
+
+/**
+ * One gift card: what is left on it, and the three things that can be done
+ * to it.
+ *
+ * **Suspend, cancel and adjust each carry their own permission key**, and
+ * there is no `gift-cards.update` at all — a card's fields are never edited,
+ * only its lifecycle and its balance move.
+ *
+ * **An adjustment is signed.** A negative amount claws credit back and zero is
+ * refused by the request rules, so the field accepts a leading `-` where no
+ * other amount on this surface does. Its idempotency key is minted per
+ * submission and rotated after a success, so a retried timeout cannot apply
+ * the same adjustment twice.
+ */
+@Component({
+  selector: 'app-gift-card-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
+    EntityLinkComponent,
+    HasPermissionDirective,
+    InfoCardComponent,
+    LocalDateTimePipe,
+    StatusChipComponent,
+  ],
+  templateUrl: './gift-card-detail.component.html',
+  styleUrl: './gift-card-detail.component.scss',
+})
+export class GiftCardDetailComponent {
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
+
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(GiftCardsApiService);
+  private readonly currencyLookup = inject(CurrencyLookup);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
+
+  readonly permissions = GIFT_CARD_PERMISSIONS;
+  readonly reasonMaxLength = GIFT_CARD_REASON_MAX_LENGTH;
+  readonly canSuspend = canSuspendGiftCard;
+  readonly canCancel = canCancelGiftCard;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly record = signal<GiftCard | null>(null);
+  readonly publicId = signal<string | null>(null);
+
+  readonly adjusting = signal(false);
+  readonly adjustError = signal<string | null>(null);
+
+  /** One token per adjustment attempt, reused across retries of that attempt. */
+  private adjustmentKey = newIdempotencyKey();
+
+  readonly statusLabels = translatedComputed(() => giftCardStatusLabels(this.i18n));
+  readonly typeLabels = translatedComputed(() => giftCardTypeLabels(this.i18n));
+  readonly dash = translatedComputed(() => this.i18n.instant('giftCards.emptyValue'));
+  readonly statusVariant = giftCardStatusVariant;
+
+  readonly adjustForm = this.fb.group({
+    amount: ['', [Validators.required, Validators.pattern(GIFT_CARD_ADJUSTMENT_PATTERN)]],
+    reason: ['', [Validators.required, Validators.maxLength(GIFT_CARD_REASON_MAX_LENGTH)]],
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      // A UUID, not a number — `numericRouteId` would reject every valid id.
+      const publicId = params.get('publicId');
+      this.publicId.set(publicId);
+      if (!publicId) {
+        this.status.set('not-found');
+        return;
+      }
+      this.load(publicId);
+    });
+  }
+
+  reload(): void {
+    const publicId = this.publicId();
+    if (publicId) {
+      this.load(publicId);
+    }
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/gift-cards']);
+  }
+
+  currencyText(id: number): string {
+    return this.currencyLookup.nameFor(id) ?? `#${id}`;
+  }
+
+  // ------------------------------------------------------------------
+  // Lifecycle — two verbs, two keys
+  // ------------------------------------------------------------------
+
+  confirmSuspend(card: GiftCard): void {
+    this.confirm.run(
+      {
+        title: 'giftCards.suspend.title',
+        body: 'giftCards.suspend.prompt',
+        bodyParams: { code: card.masked_code ?? '' },
+        confirmLabel: 'giftCards.actions.suspend',
+        destructive: false,
+      },
+      () => this.api.suspend(card.public_id),
+      {
+        success: 'giftCards.suspend.success',
+        // Both routes answer with the updated card, but the shared confirm
+        // helper does not hand the result back, so the page re-reads.
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
+  }
+
+  confirmCancel(card: GiftCard): void {
+    this.confirm.run(
+      {
+        title: 'giftCards.cancel.title',
+        body: 'giftCards.cancel.prompt',
+        bodyParams: { code: card.masked_code ?? '', balance: card.current_balance },
+        confirmLabel: 'giftCards.actions.cancel',
+        destructive: true,
+      },
+      () => this.api.cancel(card.public_id),
+      {
+        success: 'giftCards.cancel.success',
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // Adjustment — signed, audited, idempotent
+  // ------------------------------------------------------------------
+
+  adjust(): void {
+    const publicId = this.publicId();
+    if (!publicId || this.adjusting()) {
+      return;
+    }
+
+    this.adjustForm.markAllAsTouched();
+    if (this.adjustForm.invalid) {
+      this.adjustError.set('giftCards.adjust.errors.invalid');
+      return;
+    }
+
+    const raw = this.adjustForm.getRawValue();
+    // `not_in:0,0.00` server-side; saying so here avoids the round trip.
+    if (Number(raw.amount) === 0) {
+      this.adjustError.set('giftCards.adjust.errors.zero');
+      return;
+    }
+
+    this.adjustError.set(null);
+    this.adjusting.set(true);
+
+    this.api
+      .adjust(
+        publicId,
+        {
+          amount: raw.amount.trim(),
+          reason: raw.reason.trim(),
+          idempotency_key: this.adjustmentKey,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (card) => {
+          this.adjusting.set(false);
+          this.adjustForm.reset({ amount: '', reason: '' });
+          // A new adjustment from here on; reusing the token would be a no-op
+          // server-side and the second correction would silently not apply.
+          this.adjustmentKey = newIdempotencyKey();
+          this.toast.success('giftCards.adjust.success');
+          if (card) {
+            this.record.set(card);
+          } else {
+            this.reload();
+          }
+        },
+        error: (error: ApiError) => {
+          this.adjusting.set(false);
+          this.adjustError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  private handleMutationNotFound(error: ApiError): boolean {
+    if (error.statusCode === 404) {
+      this.toast.info('giftCards.detail.notFound.title');
+      this.status.set('not-found');
+      this.record.set(null);
+      return true;
+    }
+    return false;
+  }
+
+  private load(publicId: string): void {
+    this.status.set('loading');
+
+    this.api
+      .showRecord(publicId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (card) => {
+          if (!card) {
+            this.status.set('not-found');
+            this.record.set(null);
+            return;
+          }
+          this.record.set(card);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            this.record.set(null);
+            return;
+          }
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+}

@@ -43,6 +43,10 @@ import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { RECOMMENDATION_PERMISSIONS } from '@features/recommendations/recommendations.permissions';
+import {
+  GIFT_CARD_PERMISSIONS,
+  GIFT_CARD_POLICY_PERMISSIONS,
+} from '@features/gift-cards/gift-cards.permissions';
 
 /**
  * Application routes.
@@ -336,6 +340,30 @@ export const routes: Routes = [
           permission: RECOMMENDATION_PERMISSIONS.show,
           title: 'recommendations.title',
           breadcrumb: 'recommendations.title',
+        },
+      },
+      {
+        // No parent permission: the list, the issue form and the liability
+        // report carry three different keys, so a role may hold one alone.
+        path: 'gift-cards',
+        loadChildren: () =>
+          import('@features/gift-cards/gift-cards.routes').then((module) => module.giftCardsRoutes),
+        data: {
+          title: 'giftCards.title',
+          breadcrumb: 'giftCards.title',
+        },
+      },
+      {
+        path: 'gift-card-policies',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/gift-cards/gift-card-policies.routes').then(
+            (module) => module.giftCardPoliciesRoutes,
+          ),
+        data: {
+          permission: GIFT_CARD_POLICY_PERMISSIONS.show,
+          title: 'giftCardPolicies.title',
+          breadcrumb: 'giftCardPolicies.title',
         },
       },
       {

@@ -329,6 +329,27 @@ already has exactly this shape.
 
 ---
 
+## The gift-card export queues a job nothing can collect
+
+**Where.** `Modules/GiftCard/routes/tenant-api.php`,
+`Modules/GiftCard/App/Services/GiftCardService::requestExport`.
+
+**What happens.** `POST /gift-card-exports` dispatches `ExportGiftCardsJob` and answers
+`202 {export_id}`. There is **no status route and no download route** on this guard to follow that
+id with.
+
+**Why it matters.** The operator is told an export was queued and then has no way to learn whether
+it finished or to fetch the file. This is the same gap the invoice export has, and the dashboard
+handles it the same way: the action stays, because the job does real work and a store may collect
+the output elsewhere, but the confirmation says plainly that the file is not delivered here.
+
+**Proposed change.** Add `GET /gift-card-exports/{id}/status` and
+`GET /gift-card-exports/{id}/download`, gated by `gift-cards.export`, matching the async export
+contract the platform already uses elsewhere (`202` → poll → download). The shared
+`ExportButtonComponent` would then drive it with no feature-specific code at all.
+
+---
+
 ## Observations that are not requests
 
 Recorded so they are not rediscovered as bugs.
@@ -457,3 +478,29 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **This module applies its permission middleware in the route file**, not in the controller
   constructor as every other module on this guard does. Same effect; worth knowing when grepping for
   `tenantPermission` to work out what gates a route.
+- **A third endpoint omits `per_page` from its pagination block.** `GiftCardController::index`
+  hand-builds `{items, pagination: {current_page, last_page, total}}`, joining the loyalty risk
+  alerts and the wallet reconciliation queue. `ApiClient` falls back to the row count, so the client
+  restores the requested size with `withRequestedPageSize`. Worth aligning if the module is ever
+  revisited.
+- **Gift-card enums are serialised twice**: `status` / `status_id` and `type` / `type_id`, where the
+  bare name is `strtolower($case->name)` and the `_id` is the backing integer. The client reads the
+  `_id` fields, since those are what the generated enums describe. No other module on this surface
+  does this.
+- **A gift card is addressed by `public_id`, a UUID**, and the resource never exposes a numeric id —
+  so `createCrudRoutes` and `numericRouteId` do not apply to this feature at all.
+- **`masked_code` is the only form of the code the API returns.** There is no route that reveals the
+  full value, which is correct, and worth stating so nobody goes looking for one.
+- **A gift-card adjustment amount is signed** (`decimal:0,2|not_in:0,0.00`), so a negative claws
+  credit back. It is the only amount on this surface where a leading `-` is meaningful.
+- **`gift-card-policies/{type}` 404s when no policy row exists**, rather than returning a default —
+  but `update` is an upsert. The client reads that 404 as "not configured yet" and offers a blank
+  form, because the alternative is an operator who cannot create the policy the API will happily
+  accept.
+- **Policy flags round-trip asymmetrically**: `GiftCardPolicyResource` casts them to booleans, while
+  `UpdateGiftCardPolicyRequest` wants `integer|in:0,1`. Sending back what was received is a 422.
+- **`gift-cards.liability-report` is the only permission key on this surface with a hyphen inside a
+  segment.** Another reason keys are opaque and never parsed.
+- **`GiftCardFilter` implements `purchaserUserId`, `ownerUserId`, `orderId`, `amountRange` and
+  `dateRange`**, all reachable because the controller forwards `request()->all()`. The list is
+  ordered by `latest()` and reads no `sortBy`, so nothing on this resource is sortable.

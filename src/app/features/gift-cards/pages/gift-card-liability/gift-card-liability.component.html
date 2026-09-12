@@ -1,0 +1,63 @@
+@if (status() === 'loading') {
+  <app-entity-card [title]="'giftCardLiability.title' | translate">
+    <app-loading-block [label]="'giftCardLiability.loading' | translate" />
+  </app-entity-card>
+} @else if (status() === 'error') {
+  <app-entity-card [title]="'giftCardLiability.title' | translate">
+    <app-error-state
+      [title]="'giftCardLiability.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  </app-entity-card>
+} @else if (rows().length > 0) {
+  <app-entity-card [title]="'giftCardLiability.title' | translate" [count]="rows().length">
+    <p class="muted-color mb-15">{{ 'giftCardLiability.description' | translate }}</p>
+
+    <!-- `rows`, not `data`: the route answers a complete array with no pager. -->
+    <app-data-table
+      [columns]="columns()"
+      [rows]="rows()"
+      [tableLabel]="'giftCardLiability.title' | translate"
+      [compact]="true"
+    >
+      <!-- Every figure is a decimal string, printed exactly as it arrived. -->
+      <ng-template appDataTableCell="issued" let-row>
+        <bdi dir="ltr" class="gift-card-list__numeric">{{ row.issued }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="outstanding" let-row>
+        <bdi dir="ltr" class="gift-card-list__numeric fw-semibold">{{ row.outstanding }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="reserved" let-row>
+        <bdi dir="ltr" class="gift-card-list__numeric">{{ row.reserved }}</bdi>
+      </ng-template>
+      <!-- Computed server-side with bcsub; never recomputed here. -->
+      <ng-template appDataTableCell="available" let-row>
+        <bdi dir="ltr" class="gift-card-list__numeric">{{ row.available }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="redeemed" let-row>
+        <bdi dir="ltr" class="gift-card-list__numeric">{{ row.redeemed }}</bdi>
+      </ng-template>
+    </app-data-table>
+  </app-entity-card>
+
+  <app-entity-card [title]="'giftCardLiability.aging.title' | translate">
+    <p class="muted-color mb-15">{{ 'giftCardLiability.aging.description' | translate }}</p>
+
+    <app-data-table
+      [columns]="agingColumnDefs()"
+      [rows]="rows()"
+      [tableLabel]="'giftCardLiability.aging.title' | translate"
+      [compact]="true"
+    />
+  </app-entity-card>
+} @else {
+  <app-entity-card [title]="'giftCardLiability.title' | translate">
+    <app-empty-state
+      icon="ri-scales-3-line"
+      [title]="'giftCardLiability.empty.title' | translate"
+      [description]="'giftCardLiability.empty.description' | translate"
+    />
+  </app-entity-card>
+}

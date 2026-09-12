@@ -417,7 +417,10 @@
     "shippingRateQuotes": "Rate quotes",
     "marketing": "Marketing",
     "promotions": "Promotions",
-    "recommendations": "Recommendations"
+    "recommendations": "Recommendations",
+    "giftCards": "Gift cards",
+    "giftCardLiability": "Gift card liability",
+    "giftCardPolicies": "Gift card rules"
   },
   "notifications": {
     "title": "Notifications",
@@ -4911,6 +4914,214 @@
         "window": "Period",
         "days": "Last {{days}} days"
       }
+    }
+  },
+  "giftCards": {
+    "title": "Gift cards",
+    "emptyValue": "—",
+    "types": {
+      "1": "Purchased",
+      "2": "Compensatory"
+    },
+    "statuses": {
+      "1": "Awaiting payment",
+      "2": "Awaiting activation",
+      "3": "Active",
+      "4": "Spent",
+      "5": "Expired",
+      "6": "Cancelled",
+      "7": "Suspended"
+    },
+    "list": {
+      "title": "Gift cards",
+      "loading": "Loading gift cards…",
+      "error": {
+        "title": "Gift cards could not be loaded"
+      },
+      "empty": {
+        "title": "No gift cards yet",
+        "description": "Cards appear here when a customer buys one, or when you issue one as compensation."
+      },
+      "filteredEmpty": {
+        "title": "No gift cards match these filters",
+        "description": "Try a different status or type, or clear the filters."
+      }
+    },
+    "columns": {
+      "code": "Code",
+      "type": "Type",
+      "status": "Status",
+      "balance": "Balance",
+      "issued": "Issued for",
+      "currency": "Currency",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "status": "Status",
+      "type": "Type",
+      "currency": "Currency",
+      "searchHint": "Searches card codes and recipients."
+    },
+    "actions": {
+      "issue": "Issue card",
+      "view": "Open",
+      "suspend": "Suspend",
+      "cancel": "Cancel card",
+      "backToList": "Back to gift cards"
+    },
+    "issue": {
+      "title": "Issue a gift card",
+      "description": "Issues a compensatory card — a goodwill credit. Cards customers buy are created at checkout.",
+      "submit": "Issue card",
+      "success": "Gift card issued.",
+      "fields": {
+        "amount": "Amount",
+        "currency": "Currency",
+        "reason": "Reason",
+        "recipientName": "Recipient name",
+        "recipientEmail": "Recipient email",
+        "giftMessage": "Message"
+      },
+      "hints": {
+        "amount": "Up to two decimal places.",
+        "reason": "Recorded against the card. Say what this is compensating for."
+      },
+      "recipient": {
+        "title": "Recipient",
+        "description": "Optional. Fill these in to send the card to someone directly."
+      }
+    },
+    "suspend": {
+      "title": "Suspend card",
+      "prompt": "Suspend {{code}}? It cannot be spent while suspended.",
+      "success": "Gift card suspended."
+    },
+    "cancel": {
+      "title": "Cancel card",
+      "prompt": "Cancel {{code}}? Its remaining balance of {{balance}} is written off and the card can never be used again.",
+      "success": "Gift card cancelled."
+    },
+    "adjust": {
+      "title": "Adjust the balance",
+      "description": "Enter a positive amount to add credit, or a negative one to take it back. Every adjustment is recorded with its reason.",
+      "submit": "Apply adjustment",
+      "success": "Balance adjusted.",
+      "fields": {
+        "amount": "Amount",
+        "amountHint": "Use a minus sign to reduce the balance.",
+        "reason": "Reason"
+      },
+      "errors": {
+        "invalid": "Enter an amount and a reason.",
+        "zero": "An adjustment of zero does nothing."
+      }
+    },
+    "export": {
+      "action": "Export",
+      "title": "Export gift cards",
+      "prompt": "Queue an export of your gift cards? The file is prepared in the background and is not delivered through this dashboard.",
+      "confirm": "Queue export",
+      "queued": "Export queued."
+    },
+    "detail": {
+      "title": "Gift card",
+      "loading": "Loading gift card…",
+      "error": {
+        "title": "Gift card could not be loaded"
+      },
+      "notFound": {
+        "title": "Gift card not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "balance": "Balance",
+      "identity": "Card",
+      "publicId": "Reference",
+      "owner": "Owner"
+    }
+  },
+  "giftCardLiability": {
+    "title": "Gift card liability",
+    "description": "Credit your customers still hold, by currency. Every figure is calculated by the server.",
+    "loading": "Loading liability…",
+    "error": {
+      "title": "Liability could not be loaded"
+    },
+    "empty": {
+      "title": "Nothing outstanding",
+      "description": "No gift card currently holds a balance."
+    },
+    "columns": {
+      "currency": "Currency",
+      "cards": "Cards",
+      "issued": "Issued",
+      "outstanding": "Outstanding",
+      "reserved": "Held",
+      "available": "Available",
+      "redeemed": "Redeemed"
+    },
+    "aging": {
+      "title": "How old the balances are",
+      "description": "Outstanding balance by how long ago the card was created.",
+      "0_30": "Up to 30 days",
+      "31_90": "31–90 days",
+      "91_365": "91–365 days",
+      "over_365": "Over a year"
+    }
+  },
+  "giftCardPolicies": {
+    "title": "Gift card rules",
+    "loading": "Loading rules…",
+    "error": {
+      "title": "Rules could not be loaded"
+    },
+    "saved": "Gift card rules saved.",
+    "save": "Save rules",
+    "unconfigured": "No rules are set for this card type yet. Saving this form creates them.",
+    "types": {
+      "purchased": "Cards customers buy",
+      "compensatory": "Cards you issue"
+    },
+    "statuses": {
+      "1": "Active",
+      "2": "Inactive"
+    },
+    "fields": {
+      "cardType": "Card type",
+      "minimumAmount": "Smallest amount",
+      "maximumAmount": "Largest amount",
+      "expiryDays": "Expires after (days)",
+      "status": "Status",
+      "maximumCardsPerOrder": "Cards per order",
+      "reservationTtl": "Hold time (minutes)",
+      "purchaseRefundable": "Purchases can be refunded",
+      "stackingEnabled": "Several cards can be used on one order",
+      "notifyOnIssue": "Email when a card is issued",
+      "notifyOnRedemption": "Email when a card is used",
+      "notifyBeforeExpiry": "Email before a card expires"
+    },
+    "hints": {
+      "expiryDays": "Leave empty for cards that never expire.",
+      "reservationTtl": "How long a card's balance is held during checkout. Between 5 and 1440 minutes."
+    },
+    "amounts": {
+      "title": "Amounts"
+    },
+    "behaviour": {
+      "title": "Behaviour"
+    },
+    "notifications": {
+      "title": "Notifications"
+    },
+    "denominations": {
+      "title": "Fixed amounts",
+      "description": "Amounts a customer can pick from. Leave empty to let them enter any amount. Up to 20.",
+      "add": "Amount",
+      "addAction": "Add amount",
+      "remove": "Remove {{amount}}",
+      "empty": "No fixed amounts — customers choose their own."
+    },
+    "errors": {
+      "amountRange": "The largest amount cannot be below the smallest."
     }
   }
 }

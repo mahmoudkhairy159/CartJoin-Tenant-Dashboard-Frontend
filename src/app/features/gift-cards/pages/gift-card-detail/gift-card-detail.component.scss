@@ -1,0 +1,18 @@
+@use '../shared-list' as list;
+
+@include list.gift-card-list;
+
+.gift-card-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.gift-card-detail__grid-item {
+  min-width: 0;
+}
+
+.gift-card-detail__error {
+  margin-bottom: 15px;
+  color: var(--appNegativeColor);
+}
