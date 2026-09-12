@@ -23,10 +23,17 @@
             Every status chip, badge, count pill, negative action button and
             destructive confirm shares these — never `--dangerColor` for a
             status or a button, which is the Bootstrap alert red. */
-  --appPositiveColor: var(--aareRiverColor);
-  --appNegativeColor: #ee368c;
+  /* Each of these is a *label* colour as often as a fill, and a status chip
+            sets it against a 10–16% tint of itself: the Tagus teal measured
+            2.33:1 there, the pink 3.32:1 and the amber 3.56:1. Darkened to
+            clear AA on the tint (5.84:1, 5.20:1, 5.53:1) — and, as a fill under
+            white text, they improve too. The dark theme keeps the bright
+            originals below, where the tint sits on a near-black card and the
+            requirement runs the other way. */
+  --appPositiveColor: #0a6b5c;
+  --appNegativeColor: #c2185b;
   --appNeutralColor: var(--heraBlueColor);
-  --appWarningColor: #b57500; /* amber darkened to read on white */
+  --appWarningColor: #8a5a00;
   --appMutedColor: var(--paragraphColor);
 
   --appPositiveSoftColor: rgba(0, 182, 155, 0.1);
@@ -42,8 +49,30 @@
   /* ---- Text --------------------------------------------------------- */
   --appHeadingColor: var(--blackColor);
   --appTextColor: var(--paragraphColor);
-  --appMutedTextColor: #a9a9c8;
+  /* 5.13:1 on white and 4.82:1 on the muted surface. The Tagus original
+            (#a9a9c8) measured 2.28:1 — legible enough to look deliberate, and
+            well below AA, so every hint in the application failed it. */
+  --appMutedTextColor: #6b6b8a;
   --appOnAccentColor: var(--whiteColor);
+
+  /* ---- Brand accent ------------------------------------------------
+            Contrast against white is the same number in both directions, so
+            one value covers purple-as-text on a white card *and* white text on
+            a purple fill: the Tagus literal (#757fef) measures 4.70:1 once
+            darkened to #5761d6, against 3.48:1 before — which is why both a
+            primary button's label and every accent link failed AA.
+
+            The two roles only diverge in the dark theme, where a fill still
+            carries white text but accent *text* now sits on a near-black card
+            and has to travel the other way. Hence: `--heraBlueColor` is the
+            accent-as-text value and is re-lightened below, while the fill
+            value stays put in both themes. */
+  --appAccentFillColor: #5761d6;
+
+  /* The required marker on a form label. Pure `red` measured 4.00:1 on white
+            and on the dark card alike; no single value clears AA on both, so
+            this one is themed (5.87:1 here, 8.45:1 in `body.dark-theme`). */
+  --appRequiredMarkerColor: #c2185b;
 
   /* ---- Surfaces ----------------------------------------------------- */
   --appSurfaceColor: var(--whiteColor);
@@ -85,8 +114,27 @@
 }
 
 body.dark-theme {
+  --appPositiveColor: var(--aareRiverColor);
+  --appNegativeColor: #ee368c;
+  --appRequiredMarkerColor: #ff8fb8;
+  /* The near-black card reverses the requirement: the darkened accent reads
+            3.70:1 as text there, so the dark theme keeps the original Tagus
+            purple, which measures 5.01:1. Fills keep `--appAccentFillColor`. */
+  --heraBlueColor: #757fef;
+
   --appWarningColor: #ffc107;
-  --appMutedColor: #828690;
+
+  /* Muted text at 4.5:1 or better on both dark surfaces.
+     `#828690` — the value until Phase 10 — measures 4.39:1 on the card
+     surface, so every hint and secondary label on a card failed WCAG AA by a
+     hair. `#8f949f` measures 5.26:1 there and 5.91:1 on the page. */
+  --appMutedColor: #8f949f;
+
+  /* The Tagus base paragraph colour had **no** dark value, so the 58 places in
+     feature styles that use it directly — every form hint, most table
+     captions — rendered #5b5b98 on #14171c: 2.90:1, unreadable. It follows the
+     muted role in dark rather than being overridden per feature. */
+  --paragraphColor: #8f949f;
 
   --appNegativeSoftColor: rgba(238, 54, 140, 0.16);
   --appNeutralSoftColor: rgba(117, 127, 239, 0.16);
@@ -96,8 +144,8 @@ body.dark-theme {
   --appSuccessSoftColor: rgba(0, 182, 155, 0.14);
 
   --appHeadingColor: var(--whiteColor);
-  --appTextColor: #828690;
-  --appMutedTextColor: #828690;
+  --appTextColor: #8f949f;
+  --appMutedTextColor: #8f949f;
 
   --appSurfaceColor: #14171c;
   --appElevatedSurfaceColor: #1e2227;

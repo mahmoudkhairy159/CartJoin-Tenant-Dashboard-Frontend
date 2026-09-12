@@ -39,7 +39,7 @@
 
     .mat-mdc-select-placeholder,
     input.mat-mdc-input-element::placeholder {
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
     }
   }
 
@@ -104,7 +104,7 @@
 
 body.dark-theme {
   .filter-bar-menu {
-    --filter-bar-arrow-color: #a9a9c8;
+    --filter-bar-arrow-color: var(--appMutedTextColor);
 
     .tagus-form-group .mat-mdc-text-field-wrapper {
       background-color: #1e2227;
@@ -127,7 +127,7 @@ body.dark-theme {
       }
 
       .entity-select__chevron {
-        color: #a9a9c8;
+        color: var(--appMutedTextColor);
       }
     }
   }
@@ -208,7 +208,7 @@ body.dark-theme {
   .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
     &[aria-current='true'] {
       color: var(--whiteColor);
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
 
       i {
         color: var(--whiteColor);

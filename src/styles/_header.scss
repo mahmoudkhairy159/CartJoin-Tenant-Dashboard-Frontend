@@ -94,7 +94,7 @@
                 border: 0;
                 
                 &::placeholder {
-                    color: #a9a9c8;
+                    color: var(--appMutedTextColor);
                     transition: var(--transition);
                 }
                 &:focus {
@@ -222,7 +222,7 @@
                     position: absolute;
                     transform: translateY(-50%);
                     color: var(--whiteColor);
-                    background-color: var(--heraBlueColor);
+                    background-color: var(--appAccentFillColor);
                     font-size: 15px;
                     font-weight: 700;
                     margin-top: 0;

@@ -44,7 +44,7 @@
     .mdc-text-field {
         &:not(.mdc-text-field--disabled) {
             .mdc-floating-label {
-                color: #A9A9C8;
+                color: var(--appMutedTextColor);
             }
         }
     }
@@ -52,7 +52,7 @@
         top: 15px;
         left: -38px;
         line-height: 1;
-        color: #A9A9C8;
+        color: var(--appMutedTextColor);
         position: absolute;
         font: {
             size: 25px;
@@ -87,7 +87,10 @@
     }
     label {
         span {
-            color: red;
+            /* The required marker was pure `red`, which measures 4.00:1 on the
+               dark card. The negative role token is the application's one red
+               and carries its own dark value. */
+            color: var(--appRequiredMarkerColor);
         }
     }
     /*
@@ -198,7 +201,7 @@
         .mat-calendar-body-today {
             &:not(.mat-calendar-body-selected) {
                 &:not(.mat-calendar-body-comparison-identical) {
-                    background-color: var(--heraBlueColor) !important;
+                    background-color: var(--appAccentFillColor) !important;
                     border-color: var(--heraBlueColor) !important;
                     color: var(--whiteColor) !important;
                 }
@@ -229,7 +232,7 @@
             right: 22px;
         };
         &::placeholder {
-            color: #A9A9C8;
+            color: var(--appMutedTextColor);
         }
     }
     button {
@@ -253,7 +256,7 @@
             margin-top: 0;
             border-radius: 50%;
             color: var(--whiteColor);
-            background-color: var(--heraBlueColor);
+            background-color: var(--appAccentFillColor);
 
             i {
                 left: 0;
@@ -317,7 +320,7 @@
             background-color: transparent;
         }
         .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
-            background-color: var(--heraBlueColor);
+            background-color: var(--appAccentFillColor);
             color: var(--whiteColor);
         }
     }
@@ -349,7 +352,7 @@
             };
         }
         .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
-            background-color: var(--heraBlueColor);
+            background-color: var(--appAccentFillColor);
             color: var(--whiteColor);
         }
         .mat-stepper-vertical-line {
@@ -368,7 +371,7 @@
             };
         }
         .mdc-form-field {
-            color: #A9A9C8;
+            color: var(--appMutedTextColor);
         }
         .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
             display: none;
@@ -407,12 +410,12 @@
         .mdc-text-field {
             &:not(.mdc-text-field--disabled) {
                 .mdc-floating-label {
-                    color: #A9A9C8;
+                    color: var(--appMutedTextColor);
                 }
             }
         }
         i {
-            color: #A9A9C8;
+            color: var(--appMutedTextColor);
         }
         input[type="file"] {
             border-color: #1f2226;
@@ -445,7 +448,7 @@
         }
         button {
             &.bg-color {
-                background-color: var(--heraBlueColor) !important;
+                background-color: var(--appAccentFillColor) !important;
             }
         }
     }
@@ -476,7 +479,7 @@
                 };
             }
             .mdc-form-field {
-                color: #A9A9C8;
+                color: var(--appMutedTextColor);
             }
             .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
                 display: none;

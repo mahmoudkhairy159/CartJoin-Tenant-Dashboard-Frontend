@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
   selector: 'app-action-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, NgTemplateOutlet, RouterLink],
+  imports: [MatButtonModule, NgClass, NgTemplateOutlet, RouterLink],
   host: {
     class: 'action-button-host',
   },
@@ -38,7 +38,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
     @if (link(); as route) {
       <a
         mat-flat-button
-        [class]="buttonClass()"
+        [ngClass]="buttonClass()"
         [routerLink]="route"
         [attr.data-testid]="testId() || null"
         [attr.aria-label]="ariaLabel() || null"
@@ -52,7 +52,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
     } @else {
       <button
         mat-flat-button
-        [class]="buttonClass()"
+        [ngClass]="buttonClass()"
         [type]="type()"
         [disabled]="disabled()"
         [attr.data-testid]="testId() || null"

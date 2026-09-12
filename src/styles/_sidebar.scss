@@ -251,7 +251,7 @@
                                 background-color: #adadb9;
                             }
                             &:hover, &.active {
-                                background-color: var(--heraBlueColor);
+                                background-color: var(--appAccentFillColor);
                                 color: var(--whiteColor);
 
                                 .badge {
@@ -303,7 +303,7 @@
                         }
                     }
                     &:hover {
-                        background-color: var(--heraBlueColor) !important;
+                        background-color: var(--appAccentFillColor) !important;
                         color: var(--whiteColor);
 
                         .mat-content {
@@ -734,7 +734,7 @@
                                     background-color: #5c5c5c;
                                 }
                                 &:hover, &.active {
-                                    background-color: var(--heraBlueColor);
+                                    background-color: var(--appAccentFillColor);
                                     color: var(--whiteColor);
     
                                     &::after {
@@ -754,7 +754,7 @@
                             }
                         }
                         &:hover {
-                            background-color: var(--heraBlueColor) !important;
+                            background-color: var(--appAccentFillColor) !important;
                             color: var(--whiteColor);
     
                             .mat-content {
@@ -863,7 +863,7 @@
                                     background-color: #5c5c5c;
                                 }
                                 &:hover, &.active {
-                                    background-color: var(--heraBlueColor);
+                                    background-color: var(--appAccentFillColor);
                                     color: var(--whiteColor);
     
                                     &::after {
@@ -883,7 +883,7 @@
                             }
                         }
                         &:hover {
-                            background-color: var(--heraBlueColor) !important;
+                            background-color: var(--appAccentFillColor) !important;
                             color: var(--whiteColor);
     
                             .mat-content {

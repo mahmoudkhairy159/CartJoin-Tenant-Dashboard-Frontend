@@ -22,7 +22,12 @@ html {
 :root {
     --fontFamily: 'Open Sans', sans-serif;
     --headingFontFamily: 'Raleway', sans-serif;
-    --heraBlueColor: #757fef;
+    /* Darkened from the Tagus literal #757fef (3.48:1 against white, both as
+       text and under white text) to reach AA: #5761d6 measures 5.08:1 on the
+       white card and 4.66:1 on the grey page behind it. `body.dark-theme` in
+       `styles/_tokens.scss` restores the original for the dark surface, and
+       `--appAccentFillColor` carries the fill role in both themes. */
+    --heraBlueColor: #5761d6;
     --aareRiverColor: #00b69b;
     --blackColor: #260944;
     --paragraphColor: #5b5b98;
@@ -136,7 +141,7 @@ button {
     color: var(--whiteColor);
     padding: 11px 31px 11px 15px;
     transition: var(--transition);
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
 
     i {
         transform: translateY(-50%);
@@ -190,7 +195,7 @@ button {
                 x: hidden;
             };
             .menu-header {
-                background-color: var(--heraBlueColor);
+                background-color: var(--appAccentFillColor);
                 border-radius: 5px 5px 0 0;
                 padding: 15px;
 
@@ -476,7 +481,7 @@ button {
                     }
 
                     i {
-                        color: #a9a9c8;
+                        color: var(--appMutedTextColor);
                         font-size: 16px;
                         line-height: 1;
                         transition: var(--transition);
@@ -698,7 +703,7 @@ button {
                     border: 0;
                     
                     &::placeholder {
-                        color: #A9A9C8;
+                        color: var(--appMutedTextColor);
                         transition: var(--transition);
                     }
                     &:focus {
@@ -768,7 +773,7 @@ button {
                                     margin-left: -10px;
     
                                     .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                        border-color: #a9a9c8;
+                                        border-color: var(--appMutedTextColor);
                                     }
                                 }
                             }
@@ -820,7 +825,7 @@ button {
                                         margin-left: -10px;
         
                                         .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                            border-color: #a9a9c8;
+                                            border-color: var(--appMutedTextColor);
                                         }
                                     }
                                 }
@@ -1177,7 +1182,7 @@ button {
                                             margin-right: 0;
                                         }
                                         &.mdc-tab--active {
-                                            background-color: var(--heraBlueColor);
+                                            background-color: var(--appAccentFillColor);
                                             color: var(--whiteColor);
         
                                             .mdc-tab__text-label {
@@ -1242,7 +1247,7 @@ button {
                 .mdc-text-field {
                     &:not(.mdc-text-field--disabled) {
                         .mdc-floating-label {
-                            color: #A9A9C8;
+                            color: var(--appMutedTextColor);
                         }
                     }
                 }
@@ -1250,7 +1255,7 @@ button {
                     top: 15.5px;
                     left: -38px;
                     line-height: 1;
-                    color: #A9A9C8;
+                    color: var(--appMutedTextColor);
                     position: absolute;
                     font: {
                         size: 25px;
@@ -1274,7 +1279,7 @@ button {
                     color: var(--whiteColor);
                     min-width: unset !important;
                     padding: 17px 50px !important;
-                    background-color: var(--heraBlueColor);
+                    background-color: var(--appAccentFillColor);
                     font: {
                         family: var(--headingFontFamily) !important;
                         weight: 600 !important;
@@ -1345,7 +1350,7 @@ button {
             display: none;
         }
         &.bg-main-color {
-            background-color: var(--heraBlueColor) !important;
+            background-color: var(--appAccentFillColor) !important;
         }
         &.enrolled-created-box {
             .mat-mdc-tab-group {
@@ -1382,7 +1387,7 @@ button {
                                         margin-right: 0;
                                     }
                                     &.mdc-tab--active {
-                                        background-color: var(--heraBlueColor);
+                                        background-color: var(--appAccentFillColor);
                                         color: var(--whiteColor);
 
                                         .mdc-tab__text-label {
@@ -1515,7 +1520,7 @@ button {
                 .mdc-text-field {
                     &:not(.mdc-text-field--disabled) {
                         .mdc-floating-label {
-                            color: #A9A9C8;
+                            color: var(--appMutedTextColor);
                         }
                     }
                 }
@@ -1523,7 +1528,7 @@ button {
                     top: 15.5px;
                     left: -38px;
                     line-height: 1;
-                    color: #A9A9C8;
+                    color: var(--appMutedTextColor);
                     position: absolute;
                     font: {
                         size: 25px;
@@ -1548,7 +1553,7 @@ button {
                 color: var(--whiteColor);
                 min-width: unset !important;
                 padding: 17px 50px !important;
-                background-color: var(--heraBlueColor);
+                background-color: var(--appAccentFillColor);
                 font: {
                     family: var(--headingFontFamily) !important;
                     weight: 600 !important;
@@ -1965,7 +1970,7 @@ quill-editor {
                     right: 20px;
                 };
                 &::placeholder {
-                    color: #A9A9C8;
+                    color: var(--appMutedTextColor);
                     transition: var(--transition);
                 }
                 &:focus {
@@ -1995,7 +2000,7 @@ quill-editor {
                     right: 20px;
                 };
                 &::placeholder {
-                    color: #A9A9C8;
+                    color: var(--appMutedTextColor);
                     transition: var(--transition);
                 }
                 &:focus {
@@ -2008,7 +2013,7 @@ quill-editor {
             }
         }
         button {
-            background-color: var(--heraBlueColor);
+            background-color: var(--appAccentFillColor);
             transition: var(--transition);
             padding: 15px 28px 15px 50px;
             color: var(--whiteColor);
@@ -2147,7 +2152,7 @@ quill-editor {
                                 .mat-mdc-checkbox {
                                     .mdc-checkbox {
                                         .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                            border-color: #a9a9c8;
+                                            border-color: var(--appMutedTextColor);
                                         }
                                     }
                                 }
@@ -2169,7 +2174,7 @@ quill-editor {
                                     .mat-mdc-checkbox {
                                         .mdc-checkbox {            
                                             .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not([data-indeterminate=true])~.mdc-checkbox__background {
-                                                border-color: #a9a9c8;
+                                                border-color: var(--appMutedTextColor);
                                             }
                                         }
                                     }
@@ -2276,7 +2281,7 @@ quill-editor {
                                                 color: var(--whiteColor);
                                             }
                                             &.mdc-tab--active {
-                                                background-color: var(--heraBlueColor);
+                                                background-color: var(--appAccentFillColor);
                                                 color: var(--whiteColor);
             
                                                 .mdc-tab__text-label {
@@ -2377,7 +2382,7 @@ quill-editor {
                                             color: var(--whiteColor);
                                         }
                                         &.mdc-tab--active {
-                                            background-color: var(--heraBlueColor);
+                                            background-color: var(--appAccentFillColor);
                                             color: var(--whiteColor);
 
                                             .mdc-tab__text-label {
@@ -2431,7 +2436,7 @@ quill-editor {
             }
         }
         &.bg-main-color {
-            background-color: var(--heraBlueColor) !important;
+            background-color: var(--appAccentFillColor) !important;
         }
     }
 
@@ -2462,7 +2467,7 @@ quill-editor {
                 }
                 &:hover, &.active {
                     span {
-                        background-color: var(--heraBlueColor);
+                        background-color: var(--appAccentFillColor);
                     }
                 }
             }
@@ -2787,7 +2792,7 @@ quill-editor {
                 }
 
                 .filter-bar__label {
-                    color: #a9a9c8;
+                    color: var(--appMutedTextColor);
                 }
 
                 .filter-bar__field.is-active .filter-bar__label {

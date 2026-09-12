@@ -96,7 +96,7 @@ body.dark-theme {
     display: grid;
     place-items: center;
     color: var(--whiteColor);
-    background: var(--heraBlueColor);
+    background: var(--appAccentFillColor);
     font-weight: 700;
   }
 
@@ -178,9 +178,9 @@ body.dark-theme {
 
   &.action-button--primary,
   &.default-btn.tagus.small {
-    --mdc-filled-button-container-color: var(--heraBlueColor);
+    --mdc-filled-button-container-color: var(--appAccentFillColor);
     --mdc-filled-button-label-text-color: var(--whiteColor);
-    --mat-button-filled-container-color: var(--heraBlueColor);
+    --mat-button-filled-container-color: var(--appAccentFillColor);
     --mat-button-filled-label-text-color: var(--whiteColor);
     display: inline-flex !important;
     align-items: center;
@@ -318,7 +318,7 @@ body.dark-theme {
     height: 64px;
     overflow: hidden;
     border-radius: 50%;
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
     color: var(--whiteColor);
     font-size: 22px;
     font-weight: 600;
