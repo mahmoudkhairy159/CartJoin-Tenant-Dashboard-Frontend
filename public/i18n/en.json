@@ -415,7 +415,8 @@
     "shippingMethods": "Methods",
     "shippingRates": "Rates",
     "shippingRateQuotes": "Rate quotes",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "promotions": "Promotions"
   },
   "notifications": {
     "title": "Notifications",
@@ -4498,6 +4499,135 @@
       "pending": "Held",
       "confirmed": "Confirmed",
       "released": "Released"
+    }
+  },
+  "promotions": {
+    "title": "Promotions",
+    "emptyValue": "—",
+    "yes": "Yes",
+    "no": "No",
+    "statuses": {
+      "1": "Draft",
+      "2": "Active",
+      "3": "Ended",
+      "4": "Cancelled"
+    },
+    "list": {
+      "title": "Promotions",
+      "loading": "Loading promotions…",
+      "error": {
+        "title": "Promotions could not be loaded"
+      },
+      "empty": {
+        "title": "No promotions yet",
+        "description": "A promotion applies a discount automatically when its rules match — no code needed."
+      },
+      "filteredEmpty": {
+        "title": "No promotions match these filters",
+        "description": "Try a different status or type, or clear the filters."
+      },
+      "actionsFor": "Actions for {{name}}"
+    },
+    "columns": {
+      "name": "Promotion",
+      "type": "Type",
+      "status": "Status",
+      "priority": "Priority",
+      "rules": "Rules",
+      "rewards": "Rewards",
+      "startsAt": "Starts"
+    },
+    "filters": {
+      "status": "Status",
+      "type": "Type",
+      "typePlaceholder": "Exact type",
+      "searchHint": "Searches promotion names."
+    },
+    "actions": {
+      "create": "Add promotion",
+      "view": "View",
+      "edit": "Edit",
+      "activate": "Activate",
+      "delete": "Delete",
+      "backToList": "Back to promotions"
+    },
+    "activate": {
+      "title": "Activate promotion",
+      "prompt": "Take {{name}} live? It will be refused if another active promotion that cannot be combined already covers the same window at the same priority.",
+      "success": "Promotion activated."
+    },
+    "delete": {
+      "title": "Delete promotion",
+      "prompt": "Delete {{name}}?",
+      "success": "Promotion deleted.",
+      "notFound": "That promotion no longer exists."
+    },
+    "detail": {
+      "title": "Promotion",
+      "loading": "Loading promotion…",
+      "error": {
+        "title": "Promotion could not be loaded"
+      },
+      "notFound": {
+        "title": "Promotion not found",
+        "description": "It may have been removed, or it belongs to another store."
+      },
+      "identity": "Details",
+      "window": "Schedule",
+      "endsAt": "Ends",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "rules": "Rules",
+      "rewards": "Rewards",
+      "noRules": "This promotion has no rules, so nothing triggers it.",
+      "noRewards": "This promotion has no rewards, so it gives nothing."
+    },
+    "form": {
+      "createTitle": "Add promotion",
+      "editTitle": "Edit promotion",
+      "loading": "Loading promotion…",
+      "error": {
+        "title": "Promotion could not be loaded"
+      },
+      "save": "Save promotion",
+      "created": "Promotion created as a draft.",
+      "updated": "Promotion updated.",
+      "payload": "Settings (JSON)",
+      "payloadInvalid": "This must be a JSON object, or left empty.",
+      "fields": {
+        "name": "Name",
+        "type": "Type",
+        "status": "Status",
+        "priority": "Priority",
+        "isStackable": "Can combine with other promotions",
+        "startsAt": "Starts",
+        "endsAt": "Ends"
+      },
+      "hints": {
+        "type": "A free-text identifier your pricing rules recognise.",
+        "status": "Activating is a separate action, because it checks for overlaps first.",
+        "priority": "Lower numbers are applied first."
+      },
+      "window": {
+        "title": "Schedule",
+        "invalid": "The end cannot come before the start."
+      },
+      "rules": {
+        "title": "Rules",
+        "description": "Every rule must match for the promotion to apply.",
+        "conditionType": "Condition",
+        "add": "Add rule",
+        "remove": "Remove this rule",
+        "empty": "No rules yet."
+      },
+      "rewards": {
+        "title": "Rewards",
+        "description": "What the customer gets when the rules match.",
+        "rewardType": "Reward",
+        "add": "Add reward",
+        "remove": "Remove this reward",
+        "empty": "No rewards yet."
+      }
     }
   }
 }

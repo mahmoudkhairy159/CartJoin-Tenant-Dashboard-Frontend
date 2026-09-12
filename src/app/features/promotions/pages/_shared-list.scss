@@ -1,0 +1,18 @@
+// The toolbar recipe the promotion list shares with its detail tables.
+@mixin promotion-list {
+  .promotion-list__toolbar {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .promotion-list__filters {
+    min-width: 0;
+  }
+
+  .promotion-list__body {
+    position: relative;
+  }
+}

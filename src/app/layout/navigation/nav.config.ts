@@ -38,6 +38,7 @@ import {
   SHIPPING_RATE_QUOTE_PERMISSIONS,
 } from '@features/shipping-providers/shipping-providers.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
+import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -274,6 +275,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-coupon-3-line',
         route: '/coupons',
         permission: COUPON_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.promotions',
+        icon: 'ri-price-tag-2-line',
+        route: '/promotions',
+        permission: PROMOTION_PERMISSIONS.show,
       },
     ],
   },

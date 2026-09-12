@@ -40,6 +40,7 @@ import {
   SHIPPING_RATE_QUOTE_PERMISSIONS,
 } from '@features/shipping-providers/shipping-providers.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
+import { PROMOTION_PERMISSIONS } from '@features/promotions/promotions.permissions';
 
 /**
  * Application routes.
@@ -294,6 +295,19 @@ export const routes: Routes = [
           permission: COUPON_PERMISSIONS.show,
           title: 'coupons.title',
           breadcrumb: 'coupons.title',
+        },
+      },
+      {
+        path: 'promotions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/promotions/promotions.routes').then(
+            (module) => module.promotionsRoutes,
+          ),
+        data: {
+          permission: PROMOTION_PERMISSIONS.show,
+          title: 'promotions.title',
+          breadcrumb: 'promotions.title',
         },
       },
       {

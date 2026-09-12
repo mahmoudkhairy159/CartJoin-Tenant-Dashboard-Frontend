@@ -1,0 +1,20 @@
+.promotion-form__entry {
+  padding: 15px;
+  margin-bottom: 15px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+}
+
+.promotion-form__entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.promotion-form__payload {
+  font-family: monospace;
+  font-size: 13px;
+}

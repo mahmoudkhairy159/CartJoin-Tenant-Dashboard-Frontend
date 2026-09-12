@@ -1,0 +1,30 @@
+.promotion-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.promotion-detail__grid-item {
+  min-width: 0;
+}
+
+.promotion-detail__payload {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--appHairlineColor);
+  border-radius: var(--appRadiusControl);
+  background-color: var(--appMutedSurfaceColor);
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.promotion-detail__entry {
+  margin-bottom: 15px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}

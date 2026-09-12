@@ -1,0 +1,175 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'promotions.detail.loading' | translate"
+  [notFoundTitle]="'promotions.detail.notFound.title' | translate"
+  [notFoundDescription]="'promotions.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'promotions.actions.backToList' | translate"
+  [errorTitle]="'promotions.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.type"
+      icon="ri-megaphone-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'promotion-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'promotions.actions.edit' | translate }}
+        </app-action-button>
+        @if (canActivate(current.status)) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="primary"
+            icon="ri-play-circle-line"
+            [testId]="'promotion-activate-' + current.id"
+            (clicked)="confirmActivate(current)"
+          >
+            {{ 'promotions.actions.activate' | translate }}
+          </app-action-button>
+        }
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'promotion-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'promotions.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="promotion-detail__grid">
+            <div class="promotion-detail__grid-item">
+              <app-info-card [title]="'promotions.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.columns.type' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.type || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.columns.priority' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.priority ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'promotions.form.fields.isStackable' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      {{ (current.is_stackable ? 'promotions.yes' : 'promotions.no') | translate }}
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="promotion-detail__grid-item">
+              <app-info-card [title]="'promotions.detail.window' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.columns.startsAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.detail.endsAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'promotions.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+
+          <!--
+            Payloads are shown as JSON because that is what they are: the API
+            declares `nullable|array` and describes no fields inside it.
+          -->
+          <section class="mt-25">
+            <h6 class="mb-15">{{ 'promotions.detail.rules' | translate }}</h6>
+            @for (rule of current.rules; track rule.id) {
+              <div class="promotion-detail__entry">
+                <p class="fw-semibold mb-8">
+                  <bdi dir="ltr">{{ rule.condition_type }}</bdi>
+                </p>
+                <pre class="promotion-detail__payload" dir="ltr">{{
+                  payloadText(rule.payload_json)
+                }}</pre>
+              </div>
+            } @empty {
+              <p class="muted-color mb-0">{{ 'promotions.detail.noRules' | translate }}</p>
+            }
+          </section>
+
+          <section class="mt-25">
+            <h6 class="mb-15">{{ 'promotions.detail.rewards' | translate }}</h6>
+            @for (reward of current.rewards; track reward.id) {
+              <div class="promotion-detail__entry">
+                <p class="fw-semibold mb-8">
+                  <bdi dir="ltr">{{ reward.reward_type }}</bdi>
+                </p>
+                <pre class="promotion-detail__payload" dir="ltr">{{
+                  payloadText(reward.payload_json)
+                }}</pre>
+              </div>
+            } @empty {
+              <p class="muted-color mb-0">{{ 'promotions.detail.noRewards' | translate }}</p>
+            }
+          </section>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

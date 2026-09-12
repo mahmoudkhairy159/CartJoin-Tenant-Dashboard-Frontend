@@ -1,0 +1,347 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'promotions.form.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'promotions.detail.notFound.title' | translate"
+        [message]="'promotions.detail.notFound.description' | translate"
+        [retryLabel]="'promotions.actions.backToList' | translate"
+        (retry)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'promotions.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="border-bottom">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <app-alert tone="danger" data-testid="promotion-form__summary">
+            {{ summary | translate }}
+          </app-alert>
+        }
+
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="promotion-name">
+                {{ 'promotions.form.fields.name' | translate }}
+              </label>
+              <input
+                id="promotion-name"
+                class="input-control"
+                type="text"
+                dir="auto"
+                maxlength="255"
+                formControlName="name"
+                data-testid="promotion-name"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="promotion-type">
+                {{ 'promotions.form.fields.type' | translate }}
+              </label>
+              <!--
+                A free string: the backend validates only `string|max:100` and
+                publishes no catalogue of accepted values on this guard.
+              -->
+              <input
+                id="promotion-type"
+                class="input-control"
+                type="text"
+                dir="ltr"
+                maxlength="100"
+                formControlName="type"
+                data-testid="promotion-type"
+              />
+              <p class="muted-color mt-8 mb-0">{{ 'promotions.form.hints.type' | translate }}</p>
+            </div>
+          </div>
+
+          @if (!isCreateMode()) {
+            <div class="col-lg-4">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="promotion-status">
+                  {{ 'promotions.form.fields.status' | translate }}
+                </label>
+                <!--
+                  "Active" is absent on purpose: going live runs the overlap
+                  check, which only the activate action performs.
+                -->
+                <mat-select
+                  id="promotion-status"
+                  class="input-control"
+                  formControlName="status"
+                  data-testid="promotion-status"
+                >
+                  @for (value of updatableStatuses; track value) {
+                    <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                  }
+                </mat-select>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'promotions.form.hints.status' | translate }}
+                </p>
+              </div>
+            </div>
+          }
+
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="promotion-priority">
+                {{ 'promotions.form.fields.priority' | translate }}
+              </label>
+              <input
+                id="promotion-priority"
+                class="input-control"
+                type="number"
+                min="0"
+                step="1"
+                dir="ltr"
+                formControlName="priority"
+                data-testid="promotion-priority"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'promotions.form.hints.priority' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 d-flex align-items-center">
+            <mat-checkbox formControlName="is_stackable" data-testid="promotion-is-stackable">
+              {{ 'promotions.form.fields.isStackable' | translate }}
+            </mat-checkbox>
+          </div>
+        </div>
+
+        <section class="mt-25">
+          <h6 class="mb-15">{{ 'promotions.form.window.title' | translate }}</h6>
+          @if (hasDateRangeError()) {
+            <app-alert tone="danger" data-testid="promotion-form__date-range">
+              {{ 'promotions.form.window.invalid' | translate }}
+            </app-alert>
+          }
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="promotion-starts">
+                  {{ 'promotions.form.fields.startsAt' | translate }}
+                </label>
+                <input
+                  id="promotion-starts"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="starts_at"
+                  data-testid="promotion-starts"
+                />
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="promotion-ends">
+                  {{ 'promotions.form.fields.endsAt' | translate }}
+                </label>
+                <input
+                  id="promotion-ends"
+                  class="input-control"
+                  type="datetime-local"
+                  dir="ltr"
+                  formControlName="ends_at"
+                  data-testid="promotion-ends"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!--
+          `payload_json` is `nullable|array` with no declared shape anywhere on
+          this guard, so it is edited as JSON rather than as invented fields.
+        -->
+        <section class="mt-25" formArrayName="rules">
+          <h6 class="mb-8">{{ 'promotions.form.rules.title' | translate }}</h6>
+          <p class="muted-color mb-15">{{ 'promotions.form.rules.description' | translate }}</p>
+
+          @for (entry of rules.controls; track entry; let index = $index) {
+            <div class="promotion-form__entry" [formGroupName]="index">
+              <div class="promotion-form__entry-header">
+                <div class="flex-grow-1">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="'rule-kind-' + index"
+                  >
+                    {{ 'promotions.form.rules.conditionType' | translate }}
+                  </label>
+                  <input
+                    [id]="'rule-kind-' + index"
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    maxlength="100"
+                    formControlName="kind"
+                    [attr.data-testid]="'rule-kind-' + index"
+                  />
+                </div>
+                <button
+                  type="button"
+                  mat-button
+                  class="gray"
+                  [attr.aria-label]="'promotions.form.rules.remove' | translate"
+                  [attr.data-testid]="'rule-remove-' + index"
+                  (click)="removeRule(index)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <label
+                class="d-block mb-12 fw-semibold gray-color"
+                [attr.for]="'rule-payload-' + index"
+              >
+                {{ 'promotions.form.payload' | translate }}
+              </label>
+              <textarea
+                [id]="'rule-payload-' + index"
+                class="input-control promotion-form__payload"
+                rows="4"
+                dir="ltr"
+                formControlName="payload"
+                [attr.data-testid]="'rule-payload-' + index"
+              ></textarea>
+              @if (entry.controls.payload.hasError('jsonObject')) {
+                <p class="text-danger mt-8 mb-0">
+                  {{ 'promotions.form.payloadInvalid' | translate }}
+                </p>
+              }
+            </div>
+          } @empty {
+            <p class="muted-color mb-15">{{ 'promotions.form.rules.empty' | translate }}</p>
+          }
+
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-add-line"
+            testId="add-rule"
+            (clicked)="addRule()"
+          >
+            {{ 'promotions.form.rules.add' | translate }}
+          </app-action-button>
+        </section>
+
+        <section class="mt-25" formArrayName="rewards">
+          <h6 class="mb-8">{{ 'promotions.form.rewards.title' | translate }}</h6>
+          <p class="muted-color mb-15">{{ 'promotions.form.rewards.description' | translate }}</p>
+
+          @for (entry of rewards.controls; track entry; let index = $index) {
+            <div class="promotion-form__entry" [formGroupName]="index">
+              <div class="promotion-form__entry-header">
+                <div class="flex-grow-1">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="'reward-kind-' + index"
+                  >
+                    {{ 'promotions.form.rewards.rewardType' | translate }}
+                  </label>
+                  <input
+                    [id]="'reward-kind-' + index"
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    maxlength="100"
+                    formControlName="kind"
+                    [attr.data-testid]="'reward-kind-' + index"
+                  />
+                </div>
+                <button
+                  type="button"
+                  mat-button
+                  class="gray"
+                  [attr.aria-label]="'promotions.form.rewards.remove' | translate"
+                  [attr.data-testid]="'reward-remove-' + index"
+                  (click)="removeReward(index)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <label
+                class="d-block mb-12 fw-semibold gray-color"
+                [attr.for]="'reward-payload-' + index"
+              >
+                {{ 'promotions.form.payload' | translate }}
+              </label>
+              <textarea
+                [id]="'reward-payload-' + index"
+                class="input-control promotion-form__payload"
+                rows="4"
+                dir="ltr"
+                formControlName="payload"
+                [attr.data-testid]="'reward-payload-' + index"
+              ></textarea>
+              @if (entry.controls.payload.hasError('jsonObject')) {
+                <p class="text-danger mt-8 mb-0">
+                  {{ 'promotions.form.payloadInvalid' | translate }}
+                </p>
+              }
+            </div>
+          } @empty {
+            <p class="muted-color mb-15">{{ 'promotions.form.rewards.empty' | translate }}</p>
+          }
+
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-add-line"
+            testId="add-reward"
+            (clicked)="addReward()"
+          >
+            {{ 'promotions.form.rewards.add' | translate }}
+          </app-action-button>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-25">
+          <app-action-button
+            type="submit"
+            variant="primary"
+            icon="ri-save-line"
+            testId="save-promotion"
+            [disabled]="busy()"
+          >
+            {{ 'promotions.form.save' | translate }}
+          </app-action-button>
+          <app-action-button
+            type="button"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cancel-promotion"
+            (clicked)="backToList()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
