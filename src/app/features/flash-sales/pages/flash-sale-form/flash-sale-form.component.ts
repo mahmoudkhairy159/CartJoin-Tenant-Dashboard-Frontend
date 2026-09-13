@@ -39,9 +39,9 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 /**
  * Create or edit a flash sale.
  *
- * **Locales nest under the field here** (`name: { en, ar }`), which is this
- * module's shape and the opposite of most of the surface. The service builds
- * the `name[en]` bracket form when the payload travels as multipart.
+ * The form keeps its locale maps under each field (`name: { en, ar }`); the
+ * service regroups them locale-first on the way out, as `en.name` /
+ * `en[name]`, which is what the backend validates.
  *
  * ⚠️ **The image can only be set at creation.** `UpdateFlashSaleRequest`
  * validates `image`, but its route is a plain `PUT` and PHP does not parse a

@@ -65,12 +65,12 @@ describe('FlashSalesApiService', () => {
     );
   });
 
-  it('uploads an image as multipart with bracketed locale keys', () => {
+  it('uploads an image as multipart with locale-first keys', () => {
     service.createRecord({ name: { en: 'Weekend' }, image: imageFile('hero.png') }).subscribe();
 
     const body = expectOne('/flash-sales', 'POST').request.body as FormData;
     expect(body instanceof FormData).toBe(true);
-    expect(body.get('name[en]')).toBe('Weekend');
+    expect(body.get('en[name]')).toBe('Weekend');
     expect(body.get('image')).toBeInstanceOf(File);
   });
 

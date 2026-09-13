@@ -71,8 +71,8 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
   /**
    * Multipart when an image is chosen, JSON otherwise.
    *
-   * The locale maps are nested **under the field** (`name[en]`), which is this
-   * module's shape and the opposite of most of the surface.
+   * Translations travel locale-first (`en.name` / `en[name]`), the shape
+   * `StoreFlashSaleRequest` validates — the same as the rest of the surface.
    */
   createRecord(
     payload: FlashSalePayload,
@@ -150,15 +150,50 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
   }
 }
 
-/** The payload without its file, for the JSON path. */
+/** The payload without its file, translations regrouped by locale. */
 function toJsonPayload(payload: FlashSalePayload): Record<string, unknown> {
-  const { image: _image, ...rest } = payload;
-  return rest as Record<string, unknown>;
+  const { image: _image, name, description, slug, ...rest } = payload;
+  const body: Record<string, unknown> = { ...(rest as Record<string, unknown>) };
+
+  for (const [locale, translation] of Object.entries(
+    groupByLocale({ name, description, slug }),
+  )) {
+    body[locale] = translation;
+  }
+
+  return body;
 }
 
 /**
- * `name[en]`, `description[ar]`, … — the bracket form Laravel parses back into
- * the nested arrays the request rules expect.
+ * `{ name: { en, ar } }` → `{ en: { name }, ar: { name } }`.
+ *
+ * The backend reads translations locale-first; only the locales the caller
+ * actually supplied a value for appear.
+ */
+function groupByLocale(
+  fields: Record<string, Partial<Record<string, string | null>> | undefined>,
+): Record<string, Record<string, string>> {
+  const grouped: Record<string, Record<string, string>> = {};
+
+  for (const [field, values] of Object.entries(fields)) {
+    if (!values) {
+      continue;
+    }
+    for (const [locale, value] of Object.entries(values)) {
+      if (value === null || value === undefined) {
+        continue;
+      }
+      grouped[locale] ??= {};
+      grouped[locale][field] = value;
+    }
+  }
+
+  return grouped;
+}
+
+/**
+ * `en[name]`, `ar[description]`, … — the bracket form Laravel parses back into
+ * the locale-first arrays the request rules expect.
  */
 function toFormData(payload: FlashSalePayload): FormData {
   const body = new FormData();
@@ -180,6 +215,12 @@ function toFormData(payload: FlashSalePayload): FormData {
   return body;
 }
 
+/**
+ * Translations go over the wire locale-first — `en[name]` — the shape
+ * `StoreFlashSaleRequest` validates and the one astrotomic stores. The
+ * attribute-first spelling this used to send (`name[en]`) is the shape the
+ * request rules once asked for, which the model could never persist.
+ */
 function appendLocaleMap(
   body: FormData,
   field: string,
@@ -190,7 +231,7 @@ function appendLocaleMap(
   }
   for (const [locale, value] of Object.entries(values)) {
     if (value !== null && value !== undefined) {
-      body.append(`${field}[${locale}]`, value);
+      body.append(`${locale}[${field}]`, value);
     }
   }
 }
