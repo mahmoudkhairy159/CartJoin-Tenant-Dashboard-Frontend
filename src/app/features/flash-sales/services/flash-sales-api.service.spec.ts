@@ -39,16 +39,17 @@ describe('FlashSalesApiService', () => {
   });
 
   /**
-   * The reason this spec exists. This module nests the locale **under the
-   * field**; almost everything else nests the field under the locale, and
-   * sending that shape here is a 422.
+   * The reason this spec exists. The form keeps its locale maps under each
+   * field; the wire shape is locale-first, like the rest of the surface, and
+   * sending the field-first shape here is a 422.
    */
-  it('nests locales under the field, not the other way round', () => {
+  it('regroups the form-s per-field locale maps into locale-first payloads', () => {
     service.createRecord({ name: { en: 'Weekend', ar: 'نهاية الأسبوع' } }).subscribe();
 
     const body = expectOne('/flash-sales', 'POST').request.body as Record<string, unknown>;
-    expect(body['name']).toEqual({ en: 'Weekend', ar: 'نهاية الأسبوع' });
-    expect(Object.keys(body)).not.toContain('en');
+    expect(body['en']).toEqual({ name: 'Weekend' });
+    expect(body['ar']).toEqual({ name: 'نهاية الأسبوع' });
+    expect(Object.keys(body)).not.toContain('name');
     expect(Object.keys(body)).not.toContain('tenant_id');
   });
 
