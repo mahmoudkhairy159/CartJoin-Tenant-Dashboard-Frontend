@@ -63,12 +63,14 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
             class="avatar-field__input"
             [accept]="accept()"
             [disabled]="disabled()"
+            [attr.aria-invalid]="error() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
             (change)="onChange($event)"
           />
 
           <i class="ri-image-add-line" aria-hidden="true"></i>
           <p class="avatar-field__prompt">{{ 'profile.avatar.prompt' | translate }}</p>
-          <p class="avatar-field__hint">{{ hintKey() | translate }}</p>
+          <p class="avatar-field__hint" [id]="hintId">{{ hintKey() | translate }}</p>
         </div>
 
         @if (selected(); as file) {
@@ -82,7 +84,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
         }
 
         @if (error(); as failure) {
-          <p class="app-field-error" role="alert">{{ failure | translate }}</p>
+          <p class="app-field-error" role="alert" [id]="errorId">{{ failure | translate }}</p>
         }
       </div>
     </div>
@@ -286,10 +288,17 @@ export class AvatarFieldComponent {
   readonly validationChange = output<string | null>();
 
   readonly inputId = `avatar-${Math.random().toString(36).slice(2, 9)}`;
+  readonly hintId = `${this.inputId}-hint`;
+  readonly errorId = `${this.inputId}-error`;
 
   readonly selected = signal<File | null>(null);
   readonly error = signal<string | null>(null);
   readonly dragging = signal(false);
+
+  /** The hint always; the error only while it is on screen. */
+  readonly describedBy = computed(() =>
+    [this.hintId, this.error() ? this.errorId : null].filter(Boolean).join(' '),
+  );
 
   private readonly objectUrl = signal<string | null>(null);
 

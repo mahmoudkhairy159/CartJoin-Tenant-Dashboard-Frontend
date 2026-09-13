@@ -1,16 +1,25 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import {
-  ControlValueAccessor,
-  FormsModule,
-  NG_VALUE_ACCESSOR,
-  ReactiveFormsModule,
-} from '@angular/forms';
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ControlValueAccessor, FormsModule, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import {
   EntitySelectComponent,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
+import { fieldError } from '@shared/forms/form-errors';
+
+let nextEntityMultiPickerId = 0;
 
 /**
  * Tenant-scoped multi picker for coupon product/category restrictions.
@@ -27,21 +36,30 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntitySelectComponent, FormsModule, ReactiveFormsModule, TranslatePipe],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => EntityMultiPickerComponent),
-      multi: true,
-    },
-  ],
   template: `
     <div class="entity-multi-picker" [class.is-disabled]="disabled()">
+      <!--
+        The form control lives on this wrapper, so the inner search input has
+        none of its own; the hint and error ids are handed down to it instead.
+      -->
       <app-entity-select
         [label]="label()"
         [placeholder]="placeholder()"
         [source]="source()"
+        [describedBy]="describedByIds()"
+        [invalid]="!!errorMessage()"
         (selectedOptionChange)="onSelected($event)"
       />
+
+      @if (hint()) {
+        <p class="entity-multi-picker__hint" [id]="hintId">{{ hint() }}</p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p class="entity-multi-picker__error mat-mdc-form-field-error" role="alert" [id]="errorId">
+          {{ message | translate }}
+        </p>
+      }
 
       @if (entries().length > 0) {
         <div class="entity-multi-picker__chips" role="list" [attr.aria-label]="label()">
@@ -67,6 +85,18 @@ import {
     .entity-multi-picker {
       display: grid;
       gap: 10px;
+    }
+
+    .entity-multi-picker__hint {
+      margin: 0;
+      color: var(--paragraphColor);
+      font-size: 0.8125rem;
+    }
+
+    .entity-multi-picker__error {
+      margin: 0;
+      font-size: 12px;
+      color: var(--dangerColor);
     }
 
     /* Tagus chip treatment: soft border, pill radius, muted close icon. */
@@ -130,17 +160,57 @@ import {
     }
   `,
 })
-export class EntityMultiPickerComponent implements ControlValueAccessor {
+export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ngControl = inject(NgControl, { optional: true, self: true });
+
   /** Searchable feed the host binds — same shape as `app-entity-select`. */
   readonly source = input.required<EntitySelectSource>();
   readonly label = input('');
   readonly placeholder = input('');
+  /** Optional helper text under the search input; empty renders nothing. */
+  readonly hint = input('');
 
   readonly entries = signal<readonly { id: number; name: string }[]>([]);
   readonly disabled = signal(false);
 
+  private readonly instanceId = nextEntityMultiPickerId++;
+  readonly hintId = `entity-multi-picker-${this.instanceId}-hint`;
+  readonly errorId = `entity-multi-picker-${this.instanceId}-error`;
+
+  /** Bumped on every control event; `fieldError` reads non-reactive state. */
+  private readonly controlRevision = signal(0);
+
+  readonly errorMessage = computed(() => {
+    this.controlRevision();
+    const control = this.ngControl?.control;
+    return control ? fieldError(control) : null;
+  });
+
+  readonly describedByIds = computed(() => {
+    const ids = [this.hint() ? this.hintId : null, this.errorMessage() ? this.errorId : null];
+    const present = ids.filter(Boolean);
+    return present.length > 0 ? present.join(' ') : null;
+  });
+
   private onChange: (value: readonly number[]) => void = () => undefined;
   private onTouched: () => void = () => undefined;
+
+  constructor() {
+    // Registered here rather than through NG_VALUE_ACCESSOR so the control can
+    // be injected and its error rendered, as app-entity-select does.
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+  }
+
+  ngOnInit(): void {
+    this.ngControl?.control?.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.controlRevision.update((value) => value + 1);
+      this.changeDetector.markForCheck();
+    });
+  }
 
   writeValue(value: readonly number[] | null): void {
     this.entries.set((value ?? []).map((id) => ({ id, name: `#${id}` })));

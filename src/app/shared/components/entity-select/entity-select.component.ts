@@ -110,8 +110,8 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
           [attr.aria-busy]="loading() ? 'true' : null"
-          [attr.aria-describedby]="errorMessage() ? errorId : null"
-          [attr.aria-invalid]="errorMessage() ? 'true' : null"
+          [attr.aria-describedby]="describedByIds()"
+          [attr.aria-invalid]="errorMessage() || invalid() ? 'true' : null"
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
         />
@@ -249,6 +249,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
    * works). Left at its default, this component behaves exactly as before.
    */
   readonly reloadToken = input<unknown>(null);
+  /**
+   * Extra `aria-describedby` id(s) from a host that wraps this control and
+   * owns the message — app-entity-multi-picker renders its own error because
+   * the form control lives on the wrapper, not on this search input.
+   */
+  readonly describedBy = input<string | null>(null);
+  /** Host-driven invalid state, for the same wrapper case. */
+  readonly invalid = input(false);
 
   /**
    * Emits the `DropdownOption` behind every value this component settles on —
@@ -451,6 +459,12 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   errorMessage(): string | null {
     const control = this.ngControl?.control;
     return control ? fieldError(control) : null;
+  }
+
+  /** The host's ids first, then this control's own error while it is shown. */
+  describedByIds(): string | null {
+    const ids = [this.describedBy(), this.errorMessage() ? this.errorId : null].filter(Boolean);
+    return ids.length > 0 ? ids.join(' ') : null;
   }
 
   private watchControlState(): void {

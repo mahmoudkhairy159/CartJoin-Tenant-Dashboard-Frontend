@@ -75,6 +75,46 @@ describe('TranslatableInputComponent', () => {
     expect(text).not.toContain('Arabic name already exists');
   });
 
+  it('labels each input by id and describes it by its error only while the error is shown', () => {
+    const component = fixture.componentInstance;
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    const label = fixture.nativeElement.querySelector(
+      `label[for="${input.id}"]`,
+    ) as HTMLLabelElement | null;
+
+    expect(input.id).toBe(component.fieldId('en', 'name'));
+    expect(label).not.toBeNull();
+    expect(query(`[id="${component.errorId('en', 'name')}"]`)).toBeNull();
+    expect(input.getAttribute('aria-describedby') ?? '').not.toContain(
+      component.errorId('en', 'name'),
+    );
+    expect(input.getAttribute('aria-invalid')).not.toBe('true');
+
+    // A 422 on a filled-in field: MatInput deliberately leaves aria-invalid
+    // null on an *empty required* input, so a value is needed to see it flip.
+    form.get('en.name')?.setValue('Taken');
+    form.get('en.name')?.setErrors({ api: 'English name already exists' });
+    form.get('en.name')?.markAsTouched();
+    fixture.detectChanges();
+
+    const error = query(`[id="${component.errorId('en', 'name')}"]`);
+    expect(error).not.toBeNull();
+    expect(error?.textContent).toContain('English name already exists');
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error?.id);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('gives two instances on one page distinct field ids', () => {
+    const second = TestBed.createComponent(TranslatableInputHostComponent);
+    second.detectChanges();
+
+    expect(second.componentInstance.form).not.toBe(form);
+    const firstId = fixture.componentInstance.fieldId('en', 'name');
+    const secondInput = second.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    expect(secondInput.id).not.toBe(firstId);
+    expect(secondInput.id).toContain('-en-name');
+  });
+
   it('renders a required error when a nested control is touched from outside the component', () => {
     const hostFixture = TestBed.createComponent(TranslatableInputHostComponent);
     hostFixture.detectChanges();
@@ -84,6 +124,10 @@ describe('TranslatableInputComponent', () => {
 
     expect(hostFixture.nativeElement.textContent).toContain('validation.required');
   });
+
+  function query(selector: string): Element | null {
+    return (fixture.nativeElement as HTMLElement).querySelector(selector);
+  }
 });
 
 function createTranslatableForm(): FormGroup {

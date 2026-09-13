@@ -1,7 +1,21 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
-import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ControlValueAccessor, FormsModule, NgControl } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { QuillEditorComponent } from 'ngx-quill';
 
+import { fieldError } from '@shared/forms/form-errors';
 import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.config';
 
 /**
@@ -20,17 +34,15 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
   selector: 'app-rich-text-input',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, QuillEditorComponent],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RichTextInputComponent),
-      multi: true,
-    },
-  ],
+  imports: [FormsModule, QuillEditorComponent, TranslatePipe],
   template: `
     <div class="tagus-form-group without-icon">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+      <!--
+        Not a <label for>: the thing a reader edits is Quill's contenteditable
+        div, which a label cannot target. The editor root points back here
+        with aria-labelledby instead (see syncEditorAria).
+      -->
+      <label class="d-block mb-12 fw-semibold gray-color" [id]="labelId">
         {{ label() }}
         @if (required()) {
           <span>*</span>
@@ -50,16 +62,34 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
         [sanitize]="true"
         [trackChanges]="'user'"
         [defaultEmptyValue]="''"
+        (onEditorCreated)="onEditorCreated($event)"
         (onContentChanged)="onEditorChange($event.html)"
         (onBlur)="onTouched()"
       />
 
       @if (hint()) {
-        <p class="muted-color mt-8 mb-0">{{ hint() }}</p>
+        <p class="muted-color mt-8 mb-0" [id]="hintId">{{ hint() }}</p>
+      }
+
+      <!--
+        Owned here for the same reason as app-date-field: there is no
+        mat-form-field around Quill, so nothing else would ever render the
+        control's error.
+      -->
+      @if (errorMessage(); as message) {
+        <p class="rich-text-input__error mat-mdc-form-field-error" role="alert" [id]="errorId">
+          {{ message | translate }}
+        </p>
       }
     </div>
   `,
   styles: `
+    .rich-text-input__error {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--dangerColor);
+    }
+
     .rich-text-input__editor ::ng-deep .ql-container {
       min-height: 180px;
       border-end-start-radius: 5px;
@@ -97,8 +127,12 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
     }
   `,
 })
-export class RichTextInputComponent implements ControlValueAccessor {
+export class RichTextInputComponent implements ControlValueAccessor, OnInit {
   private static nextId = 0;
+
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ngControl = inject(NgControl, { optional: true, self: true });
 
   readonly label = input.required<string>();
   readonly placeholder = input('');
@@ -106,14 +140,84 @@ export class RichTextInputComponent implements ControlValueAccessor {
   readonly required = input(false);
 
   readonly inputId = `app-rich-text-${RichTextInputComponent.nextId++}`;
+  readonly labelId = `${this.inputId}-label`;
+  readonly hintId = `${this.inputId}-hint`;
+  readonly errorId = `${this.inputId}-error`;
   readonly modules = RICH_TEXT_MODULES;
   readonly formats = [...RICH_TEXT_FORMATS];
 
   readonly value = signal('');
   readonly disabled = signal(false);
 
+  /**
+   * Bumped on every control event. `fieldError` reads plain control state,
+   * which is not reactive, so this is what makes `errorMessage` recompute.
+   */
+  private readonly controlRevision = signal(0);
+  private readonly editorRoot = signal<HTMLElement | null>(null);
+
+  readonly errorMessage = computed(() => {
+    this.controlRevision();
+    const control = this.ngControl?.control;
+    return control ? fieldError(control) : null;
+  });
+
   private onChange: (value: string) => void = () => undefined;
   onTouched: () => void = () => undefined;
+
+  constructor() {
+    // Registered here rather than through NG_VALUE_ACCESSOR so the control can
+    // be injected and its error rendered, as app-entity-select does.
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
+    effect(() => this.syncEditorAria());
+  }
+
+  ngOnInit(): void {
+    this.ngControl?.control?.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.controlRevision.update((value) => value + 1);
+      this.changeDetector.markForCheck();
+    });
+  }
+
+  /** Quill's editable root does not exist until the editor is built. */
+  onEditorCreated(editor: { root: HTMLElement }): void {
+    this.editorRoot.set(editor.root);
+  }
+
+  /**
+   * Quill's root is a contenteditable div, so the usual label `for` / input
+   * `aria-*` attributes must be set on it by hand. Re-run whenever the root,
+   * hint, or error changes so a stale error id never dangles.
+   */
+  private syncEditorAria(): void {
+    const root = this.editorRoot();
+    if (!root) {
+      return;
+    }
+
+    const message = this.errorMessage();
+    const describedBy = [this.hint() ? this.hintId : null, message ? this.errorId : null]
+      .filter(Boolean)
+      .join(' ');
+
+    root.setAttribute('role', 'textbox');
+    root.setAttribute('aria-multiline', 'true');
+    root.setAttribute('aria-labelledby', this.labelId);
+    this.setOrRemove(root, 'aria-describedby', describedBy || null);
+    this.setOrRemove(root, 'aria-invalid', message ? 'true' : null);
+    this.setOrRemove(root, 'aria-required', this.required() ? 'true' : null);
+  }
+
+  private setOrRemove(element: HTMLElement, name: string, value: string | null): void {
+    if (value === null) {
+      element.removeAttribute(name);
+    } else {
+      element.setAttribute(name, value);
+    }
+  }
 
   writeValue(value: string | null): void {
     this.value.set(value ?? '');

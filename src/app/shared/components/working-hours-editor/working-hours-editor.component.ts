@@ -78,6 +78,10 @@ interface SlotRange {
               </span>
               <mat-slide-toggle
                 [checked]="dayView.isOpen"
+                [aria-label]="
+                  'workingHoursEditor.toggleFor'
+                    | translate: { day: 'workingHoursEditor.days.' + day | translate }
+                "
                 [attr.data-testid]="'working-day-' + day + '-toggle'"
                 (click)="$event.stopPropagation()"
                 (change)="setDayOpen(day, $event.checked)"
@@ -103,18 +107,36 @@ interface SlotRange {
                     <app-time-field
                       [formControl]="slot.controls.from"
                       [label]="'workingHoursEditor.start' | translate"
+                      [ariaLabel]="
+                        'workingHoursEditor.startFor'
+                          | translate
+                            : {
+                                day: 'workingHoursEditor.days.' + day | translate,
+                                index: index + 1,
+                              }
+                      "
                       [inputId]="slotFieldId(day, index, 'from')"
                       [testId]="'working-day-' + day + '-from-' + index"
                       [error]="dayError ? 'workingHoursEditor.' + dayError : null"
+                      [describedBy]="dayError ? dayErrorId(day) : null"
                     />
                   </div>
                   <div class="col-md-5">
                     <app-time-field
                       [formControl]="slot.controls.to"
                       [label]="'workingHoursEditor.end' | translate"
+                      [ariaLabel]="
+                        'workingHoursEditor.endFor'
+                          | translate
+                            : {
+                                day: 'workingHoursEditor.days.' + day | translate,
+                                index: index + 1,
+                              }
+                      "
                       [inputId]="slotFieldId(day, index, 'to')"
                       [testId]="'working-day-' + day + '-to-' + index"
                       [error]="dayError ? 'workingHoursEditor.' + dayError : null"
+                      [describedBy]="dayError ? dayErrorId(day) : null"
                     />
                   </div>
                   <div class="col-md-2 d-flex align-items-end mb-25">

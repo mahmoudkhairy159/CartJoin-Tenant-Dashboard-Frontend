@@ -123,10 +123,28 @@ describe('WorkingHoursEditorComponent', () => {
     const fieldError = query('.time-field__error');
     expect(fieldError).not.toBeNull();
     expect(fieldError?.getAttribute('role')).toBe('alert');
-    expect(from.getAttribute('aria-describedby')).toBe(fieldError?.id);
+    // Both the day-scoped live region and the field's own message describe
+    // the input, day first; the day region is only referenced while it exists.
+    const dayErrorId = component.dayErrorId(WeekDay.Tuesday);
+    expect(query(`[id="${dayErrorId}"]`)).not.toBeNull();
+    expect(from.getAttribute('aria-describedby')?.split(' ')).toEqual([dayErrorId, fieldError?.id]);
 
-    // The day-scoped live region is still present and still linked by id.
-    expect(query(`[id="${component.dayErrorId(WeekDay.Tuesday)}"]`)).not.toBeNull();
+    typeSlot(WeekDay.Tuesday, 0, '09:00', '17:00');
+    expect(query(`[id="${dayErrorId}"]`)).toBeNull();
+    expect(from.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('names each time input and the day toggle after the day, not just "Opens"/"Closes"', () => {
+    openDay(WeekDay.Monday);
+
+    const [from, to] = slotInputs(WeekDay.Monday);
+    expect(from?.getAttribute('aria-label')).toBe('workingHoursEditor.startFor');
+    expect(to?.getAttribute('aria-label')).toBe('workingHoursEditor.endFor');
+
+    const toggleInput = query(
+      `[data-testid="working-day-${WeekDay.Monday}-toggle"] button, [data-testid="working-day-${WeekDay.Monday}-toggle"] input`,
+    );
+    expect(toggleInput?.getAttribute('aria-label')).toBe('workingHoursEditor.toggleFor');
   });
 
   // --- helpers: drive the DOM the way an operator does, so the rendered

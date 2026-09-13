@@ -18,6 +18,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { fieldError } from '@shared/forms/form-errors';
 
+let nextTranslatableInputId = 0;
+
 export interface TranslatableLocale {
   code: string;
   label: string;
@@ -89,6 +91,7 @@ export interface TranslatableInputField {
                         [required]="field.required ?? false"
                         [rows]="field.rows ?? 4"
                         [attr.dir]="locale.dir ?? 'auto'"
+                        [aria-describedby]="describedBy(locale.code, field.controlName)"
                       ></textarea>
                     } @else {
                       <input
@@ -98,11 +101,19 @@ export interface TranslatableInputField {
                         [formControlName]="field.controlName"
                         [required]="field.required ?? false"
                         [attr.dir]="locale.dir ?? 'auto'"
+                        [aria-describedby]="describedBy(locale.code, field.controlName)"
                       />
                     }
 
+                    <!--
+                      MatInput owns the aria-invalid / aria-describedby host
+                      bindings, so the ids go in through its aria-describedby
+                      *input* and it merges them with the ones it manages.
+                    -->
                     @if (errorMessage(locale.code, field.controlName); as message) {
-                      <mat-error>{{ message | translate }}</mat-error>
+                      <mat-error [id]="errorId(locale.code, field.controlName)">
+                        {{ message | translate }}
+                      </mat-error>
                     }
                   </mat-form-field>
                 </div>
@@ -211,6 +222,9 @@ export class TranslatableInputComponent implements OnInit, DoCheck {
    */
   readonly selectedIndex = signal(0);
 
+  /** Unique per instance so two groups on one page cannot share an id. */
+  private readonly instanceId = nextTranslatableInputId++;
+
   ngOnInit(): void {
     this.watchControlState();
   }
@@ -244,7 +258,16 @@ export class TranslatableInputComponent implements OnInit, DoCheck {
   }
 
   fieldId(locale: string, controlName: string): string {
-    return `translatable-${locale}-${controlName}`;
+    return `translatable-${this.instanceId}-${locale}-${controlName}`;
+  }
+
+  errorId(locale: string, controlName: string): string {
+    return `${this.fieldId(locale, controlName)}-error`;
+  }
+
+  /** The error id only while the error is on screen — a dangling reference is worse than none. */
+  describedBy(locale: string, controlName: string): string {
+    return this.errorMessage(locale, controlName) ? this.errorId(locale, controlName) : '';
   }
 
   errorMessage(locale: string, controlName: string): string | null {

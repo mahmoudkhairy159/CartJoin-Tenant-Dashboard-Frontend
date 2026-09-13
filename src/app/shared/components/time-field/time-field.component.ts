@@ -91,8 +91,9 @@ interface ClockParts {
           [value]="displayValue()"
           [disabled]="disabled()"
           [required]="required()"
+          [attr.aria-label]="ariaLabel() || null"
           [attr.aria-invalid]="error() ? 'true' : null"
-          [attr.aria-describedby]="error() ? errorId : null"
+          [attr.aria-describedby]="describedByIds()"
           [attr.aria-expanded]="panelOpen()"
           aria-haspopup="dialog"
           readonly
@@ -391,6 +392,18 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
   readonly appearance = input<'fill' | 'outline'>('fill');
   readonly inputId = input(`app-time-field-${nextTimeFieldId++}`);
   readonly testId = input('');
+  /**
+   * Overrides the visible label as the accessible name. A host that repeats
+   * this field per row (the working-hours editor's "Opens" / "Closes" pairs)
+   * uses it to say which row the input belongs to.
+   */
+  readonly ariaLabel = input<string | null>(null);
+  /**
+   * Extra `aria-describedby` id(s) from the host — a row-scoped error that
+   * belongs to a pair of inputs rather than to this one alone. Joined with
+   * the field's own error id when that is shown.
+   */
+  readonly describedBy = input<string | null>(null);
 
   /**
    * Own counter, not `nextTimeFieldId`: that one only advances when `inputId`
@@ -399,6 +412,11 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
    * error id and collide in the DOM.
    */
   readonly errorId = `app-time-field-error-${nextTimeFieldErrorId++}`;
+
+  readonly describedByIds = computed(() => {
+    const ids = [this.describedBy(), this.error() ? this.errorId : null].filter(Boolean);
+    return ids.length > 0 ? ids.join(' ') : null;
+  });
 
   readonly hours = HOURS_12;
   readonly minutes = MINUTES;
