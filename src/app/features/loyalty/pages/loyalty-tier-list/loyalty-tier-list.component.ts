@@ -93,6 +93,12 @@ export class LoyaltyTierListComponent implements OnInit {
   readonly metricLabelMap = translatedComputed(() => metricLabels(this.i18n));
   readonly statusVariant = tierStatusVariant;
 
+  /**
+   * "No tiers yet" is only honest on page 1. Past it, the page is merely
+   * empty — the URL is pointing beyond the data — so the way out is page 1.
+   */
+  readonly isPastFirstPage = computed(() => (this.page()?.pagination.current_page ?? 1) > 1);
+
   readonly emptyActionLabel = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.tiersManage)
       ? this.i18n.instant('loyalty.tiers.actions.create')
@@ -108,6 +114,10 @@ export class LoyaltyTierListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  goToFirstPage(): void {
+    this.list.applyPage({ page: 1, per_page: this.page()?.pagination.per_page ?? 10 });
   }
 
   retry(): void {

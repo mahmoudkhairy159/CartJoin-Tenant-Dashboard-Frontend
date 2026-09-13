@@ -39,5 +39,15 @@ export const BANNER_FILTER_SPEC: FilterSpec<BannerFilters> = {
 
 export type BannerListQuery = ListQuery<BannerFilters>;
 
-/** Default allowlist — only `id`/`created_at`/`updated_at` are sortable. */
-export const BANNER_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `banners` (`sort_order`, `is_active`).
+ * `title` lives on `banner_translations` and is not sortable.
+ */
+export const BANNER_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'sort_order',
+  'is_active',
+] as const;

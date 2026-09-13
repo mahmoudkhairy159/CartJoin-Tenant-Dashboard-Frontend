@@ -7,6 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -58,6 +59,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

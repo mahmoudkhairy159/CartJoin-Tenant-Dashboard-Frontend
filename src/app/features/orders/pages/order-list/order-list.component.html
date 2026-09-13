@@ -80,7 +80,7 @@
 
           <!-- A decimal string, rendered exactly as the API sent it. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="order-list__numeric">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="order-list__numeric">{{ row.grand_total | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

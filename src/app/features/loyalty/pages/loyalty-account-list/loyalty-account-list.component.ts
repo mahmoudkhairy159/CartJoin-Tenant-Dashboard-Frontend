@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { LoyaltyAccount } from '@domain/models/loyalty.model';
@@ -21,6 +22,10 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import {
+  ExportButtonApi,
+  ExportButtonComponent,
+} from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
@@ -34,6 +39,7 @@ import {
   LOYALTY_ACCOUNT_FILTER_SPEC,
   LoyaltyAccountFilters,
 } from '../../models/loyalty-filters.model';
+import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import {
   accountColumns,
@@ -54,6 +60,11 @@ import {
  * from the tier list rather than from a dropdown endpoint (there is none).
  * A failure to load them leaves the status filter working on its own rather
  * than blocking the page.
+ *
+ * **Export** is the module's `POST /loyalty/exports` with `report_type: 2`,
+ * driven by the shared button through the adapters on `LoyaltyApiService`.
+ * The backend job ignores the filters it is sent, so the hint beside the
+ * button says the file holds every account.
  */
 @Component({
   selector: 'app-loyalty-account-list',
@@ -63,11 +74,13 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    HasPermissionDirective,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
     ErrorStateComponent,
+    ExportButtonComponent,
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
@@ -103,6 +116,15 @@ export class LoyaltyAccountListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+
+  readonly exportPermission = LOYALTY_PERMISSIONS.export;
+
+  /** Filters are read at click time so the request records the current view. */
+  readonly exportApi: ExportButtonApi = {
+    start: () => this.api.startAccountsExport(this.list.query()),
+    status: (publicId) => this.api.exportStatus(publicId),
+    download: (publicId) => this.api.downloadExport(publicId),
+  };
 
   readonly columns = translatedComputed(() => accountColumns(this.i18n, this.locale));
   readonly statusLabels = translatedComputed(() => accountStatusLabels(this.i18n));

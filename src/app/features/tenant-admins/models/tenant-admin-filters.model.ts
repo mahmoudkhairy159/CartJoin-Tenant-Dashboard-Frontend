@@ -1,10 +1,10 @@
 import {
   FilterSpec,
   ListQuery,
+  ListQuerySort,
   positiveIntegerQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
-import { TenantRoleSort } from '@features/tenant-roles/models/tenant-role-filters.model';
 
 /**
  * `TenantAdminFilter` implements `search`, `tenantId`, `roleId`, `blocked`,
@@ -30,10 +30,25 @@ export const TENANT_ADMIN_FILTER_SPEC: FilterSpec<TenantAdminFilters> = {
   deletedByUser: zeroOrOneQueryValue,
 };
 
-export type TenantAdminSort = TenantRoleSort;
+export type TenantAdminSortField = 'id' | 'created_at' | 'updated_at' | 'email' | 'is_active';
+
+export interface TenantAdminSort extends Omit<ListQuerySort, 'field'> {
+  field: TenantAdminSortField;
+}
 
 export type TenantAdminListQuery = Omit<ListQuery<TenantAdminFilters>, 'sort'> & {
   sort?: TenantAdminSort;
 };
 
-export const TENANT_ADMIN_SORTABLE_COLUMNS: readonly string[] = ['id', 'created_at', 'updated_at'];
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus `email` and
+ * `is_active`, which physically exist on `tenant_admins`. `blocked` is not in
+ * the allowlist.
+ */
+export const TENANT_ADMIN_SORTABLE_COLUMNS: readonly string[] = [
+  'id',
+  'created_at',
+  'updated_at',
+  'email',
+  'is_active',
+];

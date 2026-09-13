@@ -189,6 +189,72 @@ describe('LoyaltyApiService', () => {
     expect(download.request.responseType).toBe('blob');
   });
 
+  describe('accounts list export adapter', () => {
+    it('queues report_type 2 with the list filters and maps public_id to job_id', () => {
+      let dispatched: unknown;
+      service
+        .startAccountsExport({ status: LoyaltyAccountStatus.ACTIVE, tier_id: 3, page: 4 })
+        .subscribe((d) => (dispatched = d));
+
+      const start = expectOne('/loyalty/exports', 'POST');
+      expect(start.request.body).toEqual({
+        report_type: 2,
+        filters: { status: LoyaltyAccountStatus.ACTIVE, tier_id: 3 },
+      });
+      start.flush(envelope({ public_id: UUID, status: 'queued' }));
+
+      expect(dispatched).toEqual({ job_id: UUID, status: 'QUEUED', estimated_count: 0 });
+    });
+
+    it('sends no filters key when the list is unfiltered', () => {
+      service.startAccountsExport({}).subscribe();
+      const start = expectOne('/loyalty/exports', 'POST');
+      expect(start.request.body).toEqual({ report_type: 2 });
+      start.flush(envelope({ public_id: UUID, status: 'queued' }));
+    });
+
+    it('maps the show route onto the shared status shape', () => {
+      let status: unknown;
+      service.exportStatus(UUID).subscribe((s) => (status = s));
+      expectOne(`/loyalty/exports/${UUID}`, 'GET').flush(
+        envelope({
+          public_id: UUID,
+          status: 'completed',
+          download_available: true,
+          row_count: 12,
+          expires_at: '2026-09-21T00:00:00+00:00',
+        }),
+      );
+
+      expect(status).toEqual({
+        job_id: UUID,
+        status: 'COMPLETED',
+        requested_at: '',
+        completed_at: null,
+        expires_at: '2026-09-21T00:00:00+00:00',
+        row_count: 12,
+      });
+    });
+
+    it('reports a completed export that can no longer be downloaded as EXPIRED', () => {
+      let status: { status?: string } | undefined;
+      service.exportStatus(UUID).subscribe((s) => (status = s));
+      expectOne(`/loyalty/exports/${UUID}`, 'GET').flush(
+        envelope({ public_id: UUID, status: 'completed', download_available: false }),
+      );
+
+      expect(status?.status).toBe('EXPIRED');
+    });
+
+    it('resolves the module’s {} not-found answer to undefined', () => {
+      let status: unknown = 'unset';
+      service.exportStatus(UUID).subscribe((s) => (status = s));
+      expectOne(`/loyalty/exports/${UUID}`, 'GET').flush(envelope({}));
+
+      expect(status).toBeUndefined();
+    });
+  });
+
   function expectOne(path: string, method: string) {
     return http.expectOne((r) => r.url === apiUrl(path) && r.method === method);
   }

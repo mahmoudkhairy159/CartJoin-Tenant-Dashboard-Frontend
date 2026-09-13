@@ -44,3 +44,16 @@ export const FAQ_CATEGORY_FILTER_SPEC: FilterSpec<FaqCategoryFilters> = {
 };
 
 export type FaqCategoryListQuery = ListQuery<FaqCategoryFilters>;
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `faq_categories`.
+ * `name` and `slug` live on `faq_category_translations` and are not sortable.
+ */
+export const FAQ_CATEGORY_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'sort_order',
+  'is_active',
+] as const;

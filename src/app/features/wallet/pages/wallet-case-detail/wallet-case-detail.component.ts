@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -66,6 +68,7 @@ const RESOLUTION_NOTE_MAX_LENGTH = 2000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -90,6 +93,7 @@ export class WalletCaseDetailComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly resolveSubmit = createAsyncFormSubmit();
 
@@ -128,15 +132,15 @@ export class WalletCaseDetailComponent {
     return [
       {
         label: this.i18n.instant('wallet.cases.fields.expected'),
-        value: record.expected_amount ?? this.dash(),
+        value: formatMoney(record.expected_amount, this.locale, null, this.dash()),
       },
       {
         label: this.i18n.instant('wallet.cases.fields.actual'),
-        value: record.actual_amount ?? this.dash(),
+        value: formatMoney(record.actual_amount, this.locale, null, this.dash()),
       },
       {
         label: this.i18n.instant('wallet.cases.columns.difference'),
-        value: record.difference_amount ?? this.dash(),
+        value: formatMoney(record.difference_amount, this.locale, null, this.dash()),
       },
     ];
   });

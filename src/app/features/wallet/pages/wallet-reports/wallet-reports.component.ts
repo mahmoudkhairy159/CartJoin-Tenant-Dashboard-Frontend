@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,11 +24,13 @@ import {
   WalletExport,
   WalletExportType,
   WalletLiability,
+  WalletLiabilityRow,
   enumValue,
   exportStatusFromName,
   isTerminalExportStatus,
 } from '@domain/models/wallet.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { formatMoney } from '@shared/pipes/money.pipe';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -61,6 +65,7 @@ const EXPORT_POLL_INTERVAL_MS = 3000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LocalDateTimePipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -81,6 +86,7 @@ export class WalletReportsComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(WalletApiService);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -106,16 +112,22 @@ export class WalletReportsComponent {
       key: 'posted_liability',
       header: this.i18n.instant('wallet.reports.liability.posted'),
       align: 'end' as const,
+      cell: (row: WalletLiabilityRow) =>
+        formatMoney(row.posted_liability, this.locale, row.currency_code),
     },
     {
       key: 'held_amount',
       header: this.i18n.instant('wallet.reports.liability.held'),
       align: 'end' as const,
+      cell: (row: WalletLiabilityRow) =>
+        formatMoney(row.held_amount, this.locale, row.currency_code),
     },
     {
       key: 'available_liability',
       header: this.i18n.instant('wallet.reports.liability.available'),
       align: 'end' as const,
+      cell: (row: WalletLiabilityRow) =>
+        formatMoney(row.available_liability, this.locale, row.currency_code),
     },
     {
       key: 'active_accounts',

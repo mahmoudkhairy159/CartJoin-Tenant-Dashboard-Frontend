@@ -21,9 +21,12 @@ import {
  * controls there would be offering controls that do nothing, so neither has a
  * filter spec.
  *
- * `listAccounts` reads exactly `status` and `tier_id`; `LoyaltyAdjustmentService::list`
- * reads exactly `status`. Nothing in the module reads `search`, and nothing is
- * sortable — every list applies its own fixed order.
+ * `listAccounts` reads `status` and `tier_id`, and — because the controller
+ * hands `$request->all()` to `LoyaltyAccountFilter` — `search`, which matches
+ * the account's public id, the customer's name/email/phone, and the program's
+ * and tier's code/name. `LoyaltyAdjustmentService::list` reads exactly
+ * `status` and no `search`. Nothing is sortable — every list applies its own
+ * fixed order.
  */
 export interface LoyaltyAccountFilters {
   status: LoyaltyAccountStatus;

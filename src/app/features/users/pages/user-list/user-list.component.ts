@@ -165,6 +165,9 @@ export class UserListComponent {
       { value: 'id', label: this.i18n.instant('users.list.sort.id') },
       { value: 'created_at', label: this.i18n.instant('users.list.sort.createdAt') },
       { value: 'updated_at', label: this.i18n.instant('users.list.sort.updatedAt') },
+      { value: 'email', label: this.i18n.instant('users.list.columns.email') },
+      { value: 'phone', label: this.i18n.instant('users.list.columns.phone') },
+      { value: 'is_active', label: this.i18n.instant('users.list.columns.active') },
     ],
   }));
   readonly columns = translatedComputed(() =>

@@ -173,13 +173,13 @@
             {{ 'commissions.columns.commission' | translate }}
           </dt>
           <dd>
-            <bdi dir="ltr">{{ preview.commission_amount ?? dash() }}</bdi>
+            <bdi dir="ltr">{{ preview.commission_amount | money }}</bdi>
           </dd>
         </div>
         <div>
           <dt class="fw-semibold gray-color">{{ 'commissions.fields.base' | translate }}</dt>
           <dd>
-            <bdi dir="ltr">{{ preview.commission_base_amount ?? dash() }}</bdi>
+            <bdi dir="ltr">{{ preview.commission_base_amount | money }}</bdi>
           </dd>
         </div>
         <div>

@@ -44,7 +44,10 @@
           [columns]="columns()"
           [data]="blockPage"
           [tableLabel]="'contentBlocks.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <!-- The key is what a storefront template asks for. -->
           <ng-template appDataTableCell="key" let-row>

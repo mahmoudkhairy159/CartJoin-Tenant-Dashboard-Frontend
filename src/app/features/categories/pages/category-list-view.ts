@@ -88,12 +88,12 @@ export function categorySortDefinition(i18n: I18nService): FilterBarSortDefiniti
     noneLabel: i18n.instant('filters.sort.none'),
     ascendingLabel: i18n.instant('filters.sort.ascending'),
     descendingLabel: i18n.instant('filters.sort.descending'),
-    // Only the default allowlist — `sort_order`/`name` degrade silently
-    // server-side, so offering them would lie.
+    // Only columns `BaseController` will sort by — `name` is translated.
     options: [
       { label: i18n.instant('table.columns.id'), value: 'id' },
       { label: i18n.instant('categories.columns.createdAt'), value: 'created_at' },
       { label: i18n.instant('categories.columns.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('categories.columns.status'), value: 'is_active' },
     ],
   };
 }

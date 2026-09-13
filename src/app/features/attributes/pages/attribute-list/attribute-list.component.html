@@ -39,7 +39,10 @@
           [columns]="columns()"
           [data]="current"
           [tableLabel]="'attributes.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
             <bdi dir="auto">{{ row.name ?? '#' + row.id }}</bdi>

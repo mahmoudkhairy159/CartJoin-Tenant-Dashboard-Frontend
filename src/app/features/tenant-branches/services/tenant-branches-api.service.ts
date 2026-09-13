@@ -9,7 +9,11 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
-import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
+import { sortQueryParams } from '@shared/utils/list-query';
+import {
+  TENANT_BRANCH_SORTABLE_COLUMNS,
+  TenantBranchListQuery,
+} from '../models/tenant-branch-filters.model';
 import {
   TenantBranchCreatePayload,
   TenantBranchUpdatePayload,
@@ -133,13 +137,14 @@ export class TenantBranchesApiService extends CrudApiService<
  * store. `createdBetween`, `createdBy` and `updatedBy` are absent because the
  * controller accepts them but `TenantBranchFilter` implements no matching
  * method, so they would silently return the unfiltered collection.
- * `sortBy`/`sortDirection` are absent because the branch index reads no sort
- * parameter at all.
+ * `sortBy`/`sortDirection` go through `handleIndex`, so they are forwarded
+ * when the field is one `BaseController` accepts.
  */
 function toBranchQueryRecord(query: TenantBranchListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page,
     per_page: query.per_page,
     search: query.search,
+    ...sortQueryParams(query.sort, TENANT_BRANCH_SORTABLE_COLUMNS),
   };
 }

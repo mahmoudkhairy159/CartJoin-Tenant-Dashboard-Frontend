@@ -51,11 +51,19 @@ export const PRODUCT_FILTER_SPEC: FilterSpec<ProductFilters> = {
 export type ProductListQuery = ListQuery<ProductFilters>;
 
 /**
- * Mirrors the default `indexSortableColumns()` allowlist — only `id`,
- * `created_at`, `updated_at` are sortable; anything else silently degrades to
- * `created_at` server-side (Constraint 8).
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `products` (`sku`, `type`, `status`).
+ * `name` lives on `product_translations` and is not sortable; `brand` is a
+ * relation.
  */
-export const PRODUCT_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+export const PRODUCT_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'sku',
+  'type',
+  'status',
+] as const;
 
 /** What `GET product/products/list-dropdown` reads. */
 export interface ProductDropdownQuery {

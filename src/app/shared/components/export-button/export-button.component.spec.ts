@@ -105,6 +105,19 @@ describe('ExportButtonComponent', () => {
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:export');
   });
 
+  it('saves with the csv extension when the host says the export streams CSV', () => {
+    fixture.componentRef.setInput('fileExtension', 'csv');
+    api.status = vi.fn(() => of(statusResponse('COMPLETED')));
+    component.start();
+    vi.advanceTimersByTime(0);
+    fixture.detectChanges();
+
+    (querySelector('[data-testid="export-download"]') as HTMLButtonElement).click();
+
+    const anchor = anchorClick.mock.instances[0] as HTMLAnchorElement;
+    expect(anchor.download).toBe('admins_export_job-1.csv');
+  });
+
   it('renders the empty-export 400 message and starts no polling', () => {
     api.start = vi.fn(() =>
       throwError(() => ({

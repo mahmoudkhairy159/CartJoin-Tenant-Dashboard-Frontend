@@ -23,6 +23,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { UserGroup } from '@domain/models/price-list.model';
 import {
   USER_GROUP_FILTER_SPEC,
+  USER_GROUP_SORTABLE_COLUMNS,
   UserGroupFilters,
 } from '@features/price-lists/models/price-list-filters.model';
 import { USER_GROUP_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
@@ -35,7 +36,10 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -109,6 +113,11 @@ export class UserGroupListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+
+  readonly sortableColumns = USER_GROUP_SORTABLE_COLUMNS;
 
   readonly columns = translatedComputed(() => userGroupColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => userGroupFilters(this.i18n));
@@ -136,6 +145,10 @@ export class UserGroupListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

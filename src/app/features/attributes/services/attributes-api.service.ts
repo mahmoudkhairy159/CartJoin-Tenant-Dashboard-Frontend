@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { ListQuerySort, sortQueryParams } from '@shared/utils/list-query';
 import { AttributeType } from '@domain/enums/attribute-type';
 import {
   Attribute,
@@ -27,7 +28,15 @@ export interface AttributeListQuery {
   attributeGroupId?: number;
   isFilterable?: 0 | 1;
   isRequired?: 0 | 1;
+  sort?: ListQuerySort;
 }
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `attributes`.
+ * `name` lives on `attribute_translations` and is not sortable.
+ */
+export const ATTRIBUTE_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at', 'type'] as const;
 
 export interface AttributeGroupListQuery {
   page?: number;
@@ -117,6 +126,7 @@ export class AttributesApiService {
         attributeGroupId: query.attributeGroupId,
         isFilterable: query.isFilterable,
         isRequired: query.isRequired,
+        ...sortQueryParams(query.sort, ATTRIBUTE_SORTABLE_COLUMNS),
       }),
     });
   }

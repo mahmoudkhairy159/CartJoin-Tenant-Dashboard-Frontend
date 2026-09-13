@@ -28,3 +28,18 @@ export const PROMOTION_FILTER_SPEC: FilterSpec<PromotionFilters> = {
 };
 
 export type PromotionPageQuery = ListQuery<PromotionFilters>;
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `promotions`.
+ */
+export const PROMOTION_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'name',
+  'type',
+  'status',
+  'priority',
+  'starts_at',
+] as const;

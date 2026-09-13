@@ -43,7 +43,10 @@
           [columns]="columns()"
           [data]="categoryPage"
           [tableLabel]="'faqCategories.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
             <a [routerLink]="editLink(row)" class="fw-semibold">{{

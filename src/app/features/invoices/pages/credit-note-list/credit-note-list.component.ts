@@ -7,6 +7,7 @@ import {
   Signal,
   inject,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -44,6 +45,7 @@ import { creditNoteColumns, pdfLabels } from '../invoice-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     TranslatePipe,
     MatButtonModule,
     DataTableCellDirective,

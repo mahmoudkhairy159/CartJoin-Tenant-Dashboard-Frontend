@@ -91,12 +91,13 @@ export function brandSortDefinition(i18n: I18nService): FilterBarSortDefinition 
     noneLabel: i18n.instant('filters.sort.none'),
     ascendingLabel: i18n.instant('filters.sort.ascending'),
     descendingLabel: i18n.instant('filters.sort.descending'),
-    // Only the default allowlist — `sort_order`/`name` degrade silently
-    // server-side, so offering them would lie.
+    // Only columns `BaseController` will sort by — `name` is translated.
     options: [
       { label: i18n.instant('table.columns.id'), value: 'id' },
       { label: i18n.instant('brands.columns.createdAt'), value: 'created_at' },
       { label: i18n.instant('brands.columns.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('brands.columns.order'), value: 'sort_order' },
+      { label: i18n.instant('brands.columns.status'), value: 'is_active' },
     ],
   };
 }

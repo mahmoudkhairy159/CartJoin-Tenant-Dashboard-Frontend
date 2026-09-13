@@ -45,7 +45,10 @@
           [columns]="columns()"
           [data]="pagePage"
           [tableLabel]="'cmsPages.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="title" let-row>
             <a [routerLink]="editLink(row)" class="fw-semibold">{{ row.title || dash() }}</a>

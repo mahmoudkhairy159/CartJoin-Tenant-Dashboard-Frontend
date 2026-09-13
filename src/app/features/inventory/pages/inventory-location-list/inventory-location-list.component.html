@@ -44,7 +44,10 @@
           [columns]="columns()"
           [data]="locationPage"
           [tableLabel]="'inventory.locations.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="code" let-row>
             <bdi dir="ltr" class="inventory-list__code">{{ row.code }}</bdi>

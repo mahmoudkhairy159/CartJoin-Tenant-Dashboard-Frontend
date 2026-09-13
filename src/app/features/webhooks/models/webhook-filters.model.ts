@@ -25,6 +25,9 @@ import {
  * filter is offered as blocked-only / not-blocked rather than as a toggle that
  * silently narrows.
  *
+ * **Nothing is sortable.** Both `listForTenant` calls paginate the filtered
+ * query and never read `sortBy` or `sortDirection`.
+ *
  * `event` matches with `whereJsonContains`, so it takes one catalogue event
  * rather than free text.
  */

@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -93,6 +94,7 @@ type LifecycleAction = 'freeze' | 'unfreeze' | 'begin-closing' | 'close';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -198,13 +200,16 @@ export class WalletAccountDetailComponent {
     return [
       {
         label: this.i18n.instant('wallet.accounts.columns.posted'),
-        value: account.posted_balance,
+        value: formatMoney(account.posted_balance, this.locale, account.currency?.code),
       },
-      { label: this.i18n.instant('wallet.accounts.columns.held'), value: account.held_balance },
+      {
+        label: this.i18n.instant('wallet.accounts.columns.held'),
+        value: formatMoney(account.held_balance, this.locale, account.currency?.code),
+      },
       {
         // Server-computed; never re-derived from the other two.
         label: this.i18n.instant('wallet.accounts.columns.available'),
-        value: account.available_balance,
+        value: formatMoney(account.available_balance, this.locale, account.currency?.code),
       },
       {
         label: this.i18n.instant('wallet.accounts.columns.currency'),

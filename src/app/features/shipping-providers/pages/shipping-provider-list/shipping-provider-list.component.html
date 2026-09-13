@@ -149,6 +149,8 @@
           icon="ri-plug-line"
           [title]="'shippingProviders.list.empty.title' | translate"
           [description]="'shippingProviders.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="connect()"
         />
       }
     </div>

@@ -25,6 +25,9 @@ export function taxSortDefinition(i18n: I18nService): FilterBarSortDefinition {
       { label: i18n.instant('taxes.sort.options.id'), value: 'id' },
       { label: i18n.instant('taxes.sort.options.createdAt'), value: 'created_at' },
       { label: i18n.instant('taxes.sort.options.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('taxes.columns.code'), value: 'code' },
+      { label: i18n.instant('taxes.columns.rate'), value: 'rate' },
+      { label: i18n.instant('taxes.columns.status'), value: 'is_active' },
     ],
   };
 }

@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -81,6 +83,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -106,6 +109,7 @@ export class PayoutDetailComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
@@ -149,7 +153,10 @@ export class PayoutDetailComponent {
     }
 
     return [
-      { label: this.i18n.instant('settlements.payouts.columns.amount'), value: record.amount },
+      {
+        label: this.i18n.instant('settlements.payouts.columns.amount'),
+        value: formatMoney(record.amount, this.locale),
+      },
       {
         label: this.i18n.instant('settlements.columns.currency'),
         value: this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`,

@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="account.user?.name || ('wallet.accounts.detail.title' | translate)"
-      [subtitle]="account.available_balance"
+      [subtitle]="account.available_balance | money: account.currency?.code"
       icon="ri-wallet-3-line"
     >
       <ng-container detailHeaderChips>
@@ -364,12 +364,12 @@
                     [class.wallet-list__positive]="row.direction === 'credit'"
                     [class.wallet-list__negative]="row.direction === 'debit'"
                   >
-                    {{ row.direction === 'debit' ? '−' : '+' }}{{ row.amount }}
+                    {{ row.direction === 'debit' ? '−' : '+' }}{{ row.amount | money }}
                   </bdi>
                 </ng-template>
 
                 <ng-template appDataTableCell="balance_after" let-row>
-                  <bdi dir="ltr" class="wallet-list__numeric">{{ row.balance_after }}</bdi>
+                  <bdi dir="ltr" class="wallet-list__numeric">{{ row.balance_after | money }}</bdi>
                 </ng-template>
               </app-data-table>
             } @else {

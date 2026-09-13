@@ -8,6 +8,10 @@ import {
 /**
  * `TenantShippingProviderController::index` whitelists
  * `search, isActive, dateRange`, and `TenantShippingProviderFilter` implements
+ * **Nothing is sortable** on either list here. Both controllers call their
+ * service's `listForTenant`/`listTenantProviders` directly and never read
+ * `sortBy` or `sortDirection` — neither goes through `handleIndex`.
+ *
  * all three. `search` matches the **platform provider's** code and name, not
  * anything on the binding.
  */

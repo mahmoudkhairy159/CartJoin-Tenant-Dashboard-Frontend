@@ -13,14 +13,23 @@
       (queryChange)="applyFilters($event)"
       (sortChange)="applySort($event)"
     />
-    <app-action-button
-      *appHasPermission="createPermission"
-      variant="primary"
-      icon="ri-add-fill"
-      testId="create-tenant-admin"
-      (clicked)="goToCreate()"
-      >{{ 'tenantAdmins.actions.create' | translate }}</app-action-button
-    >
+    <div class="tenant-admin-list__actions-group d-flex align-items-center">
+      <app-export-button
+        *appHasPermission="exportPermission"
+        [api]="exportApi"
+        filenamePrefix="tenant_admins_export"
+        resourceKey="tenant-admins"
+      />
+
+      <app-action-button
+        *appHasPermission="createPermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-tenant-admin"
+        (clicked)="goToCreate()"
+        >{{ 'tenantAdmins.actions.create' | translate }}</app-action-button
+      >
+    </div>
   </div>
 
   @if (status() === 'loading' && !page()) {

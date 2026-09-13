@@ -55,7 +55,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{
+              row.amount | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency_id" let-row>

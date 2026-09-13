@@ -120,6 +120,8 @@ export function bannerSortDefinition(i18n: I18nService): FilterBarSortDefinition
       { label: i18n.instant('table.columns.id'), value: 'id' },
       { label: i18n.instant('banners.columns.createdAt'), value: 'created_at' },
       { label: i18n.instant('banners.columns.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('banners.columns.order'), value: 'sort_order' },
+      { label: i18n.instant('banners.columns.status'), value: 'is_active' },
     ],
   };
 }

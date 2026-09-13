@@ -126,6 +126,24 @@ export function toListQueryParams(
   return params;
 }
 
+/**
+ * The `sortBy`/`sortDirection` pair for a list whose endpoint goes through
+ * `BaseController::handleIndex`, sent **only when the field is one the
+ * controller accepts**. The backend does not reject an unknown `sortBy` — it
+ * silently falls back to `created_at DESC` — so forwarding it would leave the
+ * URL and the table header claiming a sort the server never applied.
+ */
+export function sortQueryParams(
+  sort: ListQuerySort | undefined,
+  sortable: readonly string[],
+): Record<string, QueryParamValue> {
+  if (!sort || !sortable.includes(sort.field)) {
+    return {};
+  }
+
+  return { sortBy: sort.field, sortDirection: sort.direction };
+}
+
 export function emptyPaginated<T>(query: Pick<BaseListQuery, 'page' | 'per_page'>): Paginated<T> {
   return {
     items: [],

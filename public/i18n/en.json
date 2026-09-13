@@ -269,8 +269,12 @@
     "noJumpResults": "No pages match",
     "apps": "Web Apps",
     "notifications": "Notifications",
+    "notificationsWithCount": "Notifications, {{count}} unread",
     "noNotifications": "No notifications yet",
     "viewAll": "View All",
+    "searchAllPages": "Find a page",
+    "breadcrumb": "Breadcrumb",
+    "languageWithCurrent": "Language: {{language}}",
     "primary": "Primary navigation",
     "toggleSidebar": "Toggle sidebar",
     "sections": {
@@ -815,7 +819,10 @@
     },
     "rangeOverlap": "Time ranges on the same day cannot overlap.",
     "applyToOtherDays": "Apply these hours to other open days",
-    "removeSlotFor": "Remove slot {{index}} for {{day}}"
+    "removeSlotFor": "Remove slot {{index}} for {{day}}",
+    "startFor": "{{day}}, range {{index}}: opens at",
+    "endFor": "{{day}}, range {{index}}: closes at",
+    "toggleFor": "Open on {{day}}"
   },
   "tenantRoles": {
     "title": "Roles",
@@ -5222,6 +5229,11 @@
         "title": "No tiers yet",
         "description": "Tiers reward customers who earn or spend more with a higher points multiplier."
       },
+      "pageEmpty": {
+        "title": "Nothing on this page",
+        "description": "This page is past the last tier. Go back to the first page to see them.",
+        "action": "Go to first page"
+      },
       "created": "Tier created.",
       "updated": "Tier updated.",
       "notFound": {
@@ -5351,6 +5363,9 @@
         "prompt": "The customer can earn and redeem points again.",
         "confirm": "Resume",
         "success": "Account resumed."
+      },
+      "export": {
+        "hint": "The file contains every loyalty account in the store; the filters above are not applied."
       }
     },
     "adjustments": {

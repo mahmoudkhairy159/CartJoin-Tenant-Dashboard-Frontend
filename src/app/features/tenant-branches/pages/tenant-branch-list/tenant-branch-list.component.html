@@ -45,8 +45,10 @@
           [columns]="columns()"
           [data]="branchesPage"
           [tableLabel]="'tenantBranches.list.title' | translate"
-          [sortableColumns]="[]"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="identity" let-branch>
             <app-user-info [name]="branch.name" />

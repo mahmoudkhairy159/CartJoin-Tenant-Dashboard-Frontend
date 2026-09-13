@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -60,6 +61,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -206,7 +208,8 @@ export class GiftCardDetailComponent {
 
     const raw = this.adjustForm.getRawValue();
     // `not_in:0,0.00` server-side; saying so here avoids the round trip.
-    if (Number(raw.amount) === 0) {
+    const amount = raw.amount.trim();
+    if (amount === '' || Number(amount) === 0) {
       this.adjustError.set('giftCards.adjust.errors.zero');
       return;
     }
@@ -218,7 +221,7 @@ export class GiftCardDetailComponent {
       .adjust(
         publicId,
         {
-          amount: raw.amount.trim(),
+          amount,
           reason: raw.reason.trim(),
           idempotency_key: this.adjustmentKey,
         },

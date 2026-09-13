@@ -228,15 +228,19 @@
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric">{{ row.gross_amount }}</bdi>
+            <bdi dir="ltr" class="settlements-list__numeric">{{ row.gross_amount | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric">{{ row.commission_amount }}</bdi>
+            <bdi dir="ltr" class="settlements-list__numeric">{{
+              row.commission_amount | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="net_amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{ row.net_amount }}</bdi>
+            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{
+              row.net_amount | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency_id" let-row>
@@ -267,6 +271,8 @@
           icon="ri-file-list-3-line"
           [title]="'settlements.list.empty.title' | translate"
           [description]="'settlements.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="toggleGenerate()"
         />
       }
     </div>

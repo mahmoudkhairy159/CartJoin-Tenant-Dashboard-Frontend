@@ -56,7 +56,10 @@
           [columns]="columns()"
           [data]="couponPage"
           [tableLabel]="'coupons.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="code" let-row>
             <a [routerLink]="detailLink(row)" class="fw-semibold">

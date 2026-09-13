@@ -55,7 +55,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="minimum_payout_amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric">{{ row.minimum_payout_amount }}</bdi>
+            <bdi dir="ltr" class="settlements-list__numeric">{{
+              row.minimum_payout_amount | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency_id" let-row>
@@ -95,6 +97,8 @@
           icon="ri-calendar-schedule-line"
           [title]="'settlements.settings.empty.title' | translate"
           [description]="'settlements.settings.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
         />
       }
     </div>

@@ -33,8 +33,8 @@ export interface CategoryDropdownQuery {
 }
 
 /**
- * Mirrors the default `indexSortableColumns()` allowlist — `CategoryController`
- * does not override it, so only `id`, `created_at`, `updated_at` are sortable;
- * anything else degrades silently to `created_at` server-side.
+ * `BaseController::indexSortableColumns()` — the base three plus `is_active`,
+ * which physically exists on `categories`. `name` and `slug` live on
+ * `category_translations` and are not sortable.
  */
-export const CATEGORY_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+export const CATEGORY_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at', 'is_active'] as const;

@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -240,6 +241,7 @@ function metricIcon(metric: keyof DashboardSummaryMetrics): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    MoneyPipe,
     RouterLink,
     MatButtonToggleModule,
     MatProgressBarModule,

@@ -144,6 +144,9 @@ export function productSortDefinition(i18n: I18nService): FilterBarSortDefinitio
       { label: i18n.instant('table.columns.id'), value: 'id' },
       { label: i18n.instant('products.columns.createdAt'), value: 'created_at' },
       { label: i18n.instant('products.columns.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('products.columns.sku'), value: 'sku' },
+      { label: i18n.instant('products.columns.type'), value: 'type' },
+      { label: i18n.instant('products.columns.status'), value: 'status' },
     ],
   };
 }

@@ -15,6 +15,9 @@ import {
  * single "no results" option rather than a two-way toggle that would imply a
  * "had results" view the API cannot serve.
  *
+ * **Nothing is sortable.** The controller paginates the filtered query and
+ * never reads `sortBy` or `sortDirection`.
+ *
  * `tenantId` is deliberately absent: the controller answers **404** when a
  * supplied one differs from the JWT's, so sending it can only break the page.
  */

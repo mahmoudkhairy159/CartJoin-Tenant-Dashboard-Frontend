@@ -5,15 +5,19 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
   inject,
   signal,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Settlement } from '@domain/models/settlement.model';
@@ -70,6 +74,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -99,10 +104,19 @@ export class SettlementListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly locale = inject(LOCALE_ID);
   private readonly confirm = createConfirmAction();
 
   readonly permissions = SETTLEMENT_PERMISSIONS;
+
+  /** The toolbar's create control, mirrored into the empty state only when it is granted. */
+  readonly emptyActionLabel = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)
+      ? this.i18n.instant('settlements.generate.action')
+      : null,
+  );
 
   private list!: ListPageController<Settlement, SettlementFilters>;
 

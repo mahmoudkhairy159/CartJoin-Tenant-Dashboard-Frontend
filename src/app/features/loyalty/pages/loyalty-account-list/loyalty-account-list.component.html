@@ -3,15 +3,31 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center loyalty-list__toolbar">
-    <!-- No search box: nothing in this module reads a `search` filter. -->
     <app-filter-bar
       class="loyalty-list__filters"
-      [searchable]="false"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"
       (queryChange)="applyFilters($event)"
     />
+
+    <div
+      *appHasPermission="exportPermission"
+      class="loyalty-list__export d-flex align-items-center"
+      data-testid="loyalty-accounts-export"
+    >
+      <app-export-button
+        [api]="exportApi"
+        filenamePrefix="loyalty_accounts_export"
+        fileExtension="csv"
+        resourceKey="loyaltyAccounts"
+      />
+      <!-- GenerateLoyaltyExportJob reads no filters: the file is always the whole store. -->
+      <span class="loyalty-list__export-hint">
+        {{ 'loyalty.accounts.export.hint' | translate }}
+      </span>
+    </div>
   </div>
 
   @if (status() === 'loading' && !page()) {

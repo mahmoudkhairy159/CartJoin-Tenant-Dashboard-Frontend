@@ -61,7 +61,7 @@ describe('SupportTicketsApiService', () => {
     expect(accepted.request.params.get('sortDirection')).toBe('asc');
     accepted.flush(page());
 
-    service.listRecords({ sort: { field: 'priority', direction: 'desc' } }).subscribe();
+    service.listRecords({ sort: { field: 'subject', direction: 'desc' } }).subscribe();
     const dropped = http.expectOne((r) => r.url === apiUrl('support-tickets'));
     expect(dropped.request.params.has('sortBy')).toBe(false);
     expect(dropped.request.params.has('sortDirection')).toBe(false);

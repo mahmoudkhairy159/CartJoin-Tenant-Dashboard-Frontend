@@ -44,7 +44,10 @@
           [columns]="columns()"
           [data]="salePage"
           [tableLabel]="'flashSales.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
             <a [routerLink]="detailLink(row)" class="fw-semibold">

@@ -48,11 +48,15 @@
 
           <!-- Decimal strings, rendered exactly as received. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="payment-list__numeric">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="payment-list__numeric">{{
+              row.amount | money: row.currency?.code
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
-            <bdi dir="ltr" class="payment-list__numeric">{{ row.refunded_amount }}</bdi>
+            <bdi dir="ltr" class="payment-list__numeric">{{
+              row.refunded_amount | money: row.currency?.code
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

@@ -128,13 +128,13 @@
                   <bdi dir="ltr" class="invoice-detail__numeric">{{ item.quantity }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.unit_price }}</bdi>
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.unit_price | money }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.tax_amount }}</bdi>
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.tax_amount | money }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.line_total }}</bdi>
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.line_total | money }}</bdi>
                 </td>
               </tr>
             }
@@ -148,7 +148,7 @@
           <div [class.invoice-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value }}</bdi>
+              <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value | money }}</bdi>
             </dd>
           </div>
         }
@@ -191,7 +191,9 @@
                   <bdi dir="auto">{{ order.status_label ?? dash() }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ order.grand_total }}</bdi>
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{
+                    order.grand_total | money
+                  }}</bdi>
                 </td>
               </tr>
             }

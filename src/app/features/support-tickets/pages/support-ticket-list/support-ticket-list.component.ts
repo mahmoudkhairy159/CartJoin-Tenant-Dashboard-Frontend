@@ -58,10 +58,10 @@ import {
  * **No export.** Unlike the platform admin queue, this guard has neither an
  * export route nor an export permission key.
  *
- * `status` and `priority` filter but do not sort — `indexSortableColumns()`
- * accepts only `id`, `created_at` and `updated_at`, and an unsupported
- * `sortBy` is silently ignored rather than rejected — so only those three
- * columns are marked sortable.
+ * `id`, `status`, `priority` and `created_at` sort server-side — the columns
+ * `indexSortableColumns()` accepts that physically exist on `support_tickets`.
+ * An unsupported `sortBy` is silently ignored rather than rejected, so nothing
+ * else is marked sortable.
  */
 @Component({
   selector: 'app-support-ticket-list',
@@ -125,9 +125,14 @@ export class SupportTicketListComponent implements OnInit {
     const dash = this.i18n.instant('supportTickets.emptyValue');
 
     return [
-      { key: 'id', header: this.i18n.instant('supportTickets.columns.reference'), align: 'end' },
+      {
+        key: 'id',
+        header: this.i18n.instant('supportTickets.columns.reference'),
+        align: 'end',
+        // Tickets carry no public number; the id is the reference the operator quotes.
+        cell: (row) => `#${row.id}`,
+      },
       { key: 'subject', header: this.i18n.instant('supportTickets.columns.subject') },
-      // Filterable, deliberately not sortable: the backend would ignore it.
       { key: 'status', header: this.i18n.instant('supportTickets.columns.status') },
       { key: 'priority', header: this.i18n.instant('supportTickets.columns.priority') },
       {

@@ -5,9 +5,11 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
   inject,
   signal,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +18,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -84,6 +88,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -114,11 +119,20 @@ export class CommissionAdjustmentListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissions = COMMISSION_PERMISSIONS;
+
+  /** The toolbar's create control, mirrored into the empty state only when it is granted. */
+  readonly emptyActionLabel = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.adjust)
+      ? this.i18n.instant('commissions.adjustments.actions.create')
+      : null,
+  );
   readonly writableTypes = MANUAL_COMMISSION_ADJUSTMENT_TYPES;
   readonly reasonMaxLength = COMMISSION_REASON_MAX_LENGTH;
 

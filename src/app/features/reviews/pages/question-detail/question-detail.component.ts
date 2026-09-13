@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,6 +58,7 @@ import { questionStatusLabels, questionStatusVariant } from '../review-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LocalDateTimePipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

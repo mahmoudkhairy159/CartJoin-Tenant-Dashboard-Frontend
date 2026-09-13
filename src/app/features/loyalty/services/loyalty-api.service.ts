@@ -6,6 +6,12 @@ import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import {
+  ExportJobDispatch,
+  ExportJobStatus,
+  ExportJobStatusResponse,
+} from '@domain/models/export-job.model';
+import {
+  LOYALTY_EXPORT_REPORT_TYPES,
   LoyaltyAccount,
   LoyaltyAccountDetail,
   LoyaltyAccountSuspendPayload,
@@ -351,6 +357,50 @@ export class LoyaltyApiService {
     return this.api.getBlob(`loyalty/exports/${publicId}/download`);
   }
 
+  // ------------------------------------------------------------------
+  // Accounts list export — the shared export button's three-call contract
+  // ------------------------------------------------------------------
+
+  /**
+   * `POST /loyalty/exports` with `report_type: 2` (accounts), adapted to the
+   * shared button's {@link ExportJobDispatch}: `public_id` becomes `job_id`,
+   * the lowercase key string becomes the enum NAME, and `estimated_count` is
+   * `0` because this module never estimates.
+   *
+   * The list's `status` and `tier_id` are sent as `filters` — the request
+   * accepts them and the row records them — but `GenerateLoyaltyExportJob`
+   * reads none of them: the file is always every account in the store. The
+   * screen says so next to the button.
+   */
+  startAccountsExport(
+    query: LoyaltyAccountPageQuery = {},
+  ): Observable<ExportJobDispatch | undefined> {
+    const filters: Record<string, unknown> = {};
+    if (query.status !== undefined) {
+      filters['status'] = query.status;
+    }
+    if (query.tier_id !== undefined) {
+      filters['tier_id'] = query.tier_id;
+    }
+
+    return this.startExport({
+      report_type: LOYALTY_EXPORT_REPORT_TYPES.ACCOUNTS,
+      ...(Object.keys(filters).length > 0 ? { filters } : {}),
+    }).pipe(map(toExportJobDispatch));
+  }
+
+  /**
+   * `GET /loyalty/exports/{export}` adapted to {@link ExportJobStatusResponse}.
+   *
+   * `{}` (the module's "not found") resolves to `undefined` so the poll ends in
+   * the failed state rather than dereferencing a missing id. A completed export
+   * whose `download_available` is `false` has expired, so it is reported as
+   * `EXPIRED` and the button never offers a dead download link.
+   */
+  exportStatus(publicId: string): Observable<ExportJobStatusResponse | undefined> {
+    return this.showExport(publicId).pipe(map(toExportJobStatusResponse));
+  }
+
   /**
    * Every list in this module shares one shape and one omission, so the
    * page-size restoration lives here rather than in nine call sites.
@@ -366,4 +416,48 @@ export class LoyaltyApiService {
       .get<Paginated<T>>(path, { params: toQueryParams(params) })
       .pipe(map((page) => withRequestedPageSize(page, perPage)));
   }
+}
+
+function toExportJobDispatch(
+  dispatch: LoyaltyExportDispatch | undefined,
+): ExportJobDispatch | undefined {
+  if (!dispatch?.public_id) {
+    return undefined;
+  }
+  return {
+    job_id: dispatch.public_id,
+    status: toExportJobStatus(dispatch.status) ?? 'QUEUED',
+    estimated_count: 0,
+  };
+}
+
+function toExportJobStatusResponse(
+  response: LoyaltyExportStatusResponse | undefined,
+): ExportJobStatusResponse | undefined {
+  if (!response?.public_id) {
+    return undefined;
+  }
+  const status = toExportJobStatus(response.status) ?? 'QUEUED';
+  const expired = status === 'COMPLETED' && response.download_available === false;
+
+  return {
+    job_id: response.public_id,
+    status: expired ? 'EXPIRED' : status,
+    requested_at: '',
+    completed_at: null,
+    expires_at: response.expires_at ?? undefined,
+    row_count: response.row_count ?? undefined,
+  };
+}
+
+/** `queued` -> `QUEUED`; anything the shared model does not know is `null`. */
+function toExportJobStatus(key: string | undefined): ExportJobStatus | null {
+  const name = key?.toUpperCase();
+  return name === 'QUEUED' ||
+    name === 'PROCESSING' ||
+    name === 'COMPLETED' ||
+    name === 'FAILED' ||
+    name === 'EXPIRED'
+    ? name
+    : null;
 }

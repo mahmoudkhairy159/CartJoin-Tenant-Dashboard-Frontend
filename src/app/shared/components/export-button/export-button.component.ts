@@ -276,8 +276,13 @@ export class ExportButtonComponent {
    * every already-wired list keeps its behaviour unchanged.
    */
   readonly mode = input<'async' | 'sync'>('async');
-  /** Download filename prefix; the job id and `.xlsx` extension are appended. */
+  /** Download filename prefix; the job id and the {@link fileExtension} are appended. */
   readonly filenamePrefix = input('export');
+  /**
+   * Extension of the saved file. The platform export jobs write workbooks, so
+   * `xlsx` is the default; Loyalty streams CSV and says so here.
+   */
+  readonly fileExtension = input<'xlsx' | 'csv'>('xlsx');
   /**
    * Job Center label id (it would key `jobs.resources.*`, but no Job Center
    * screen exists here — see `JobRegistryService`). Optional and additive:
@@ -353,7 +358,7 @@ export class ExportButtonComponent {
       .subscribe({
         next: (blob) => {
           this.downloading.set(false);
-          this.saveBlob(blob, `${this.filenamePrefix()}_${jobId}.xlsx`);
+          this.saveBlob(blob, `${this.filenamePrefix()}_${jobId}.${this.fileExtension()}`);
         },
         error: (error: ApiError) => {
           this.downloading.set(false);
@@ -439,7 +444,7 @@ export class ExportButtonComponent {
       .subscribe((outcome) => {
         if (outcome.kind === 'file') {
           this.syncPhase.set('idle');
-          this.saveBlob(outcome.blob, `${this.filenamePrefix()}.xlsx`);
+          this.saveBlob(outcome.blob, `${this.filenamePrefix()}.${this.fileExtension()}`);
           return;
         }
 

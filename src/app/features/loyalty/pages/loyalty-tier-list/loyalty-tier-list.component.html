@@ -88,6 +88,14 @@
             }
           </ng-template>
         </app-data-table>
+      } @else if (isPastFirstPage()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'loyalty.tiers.pageEmpty.title' | translate"
+          [description]="'loyalty.tiers.pageEmpty.description' | translate"
+          [actionLabel]="'loyalty.tiers.pageEmpty.action' | translate"
+          (action)="goToFirstPage()"
+        />
       } @else {
         <app-empty-state
           icon="ri-medal-line"

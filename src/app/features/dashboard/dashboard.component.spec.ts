@@ -193,7 +193,7 @@ describe('DashboardComponent', () => {
     const table = find('dashboard-recent-orders');
     expect(table?.textContent).toContain('SEED-001');
     expect(table?.textContent).toContain('Karim Nabil');
-    expect(table?.textContent).toContain('259603.00');
+    expect(table?.textContent).toContain('259,603.00');
     // Both vocabularies come from the orders feature, not a second one here.
     expect(table?.textContent).toContain('orders.statuses.delivered');
     expect(table?.textContent).toContain('orders.paymentStatuses.paid');

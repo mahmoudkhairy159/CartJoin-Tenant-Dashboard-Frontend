@@ -4,7 +4,19 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { UserStatusLabels } from '../../user-status-labels';
 
-export const USER_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus `email`,
+ * `phone` and `is_active`, which physically exist on `users`. `blocked` is not
+ * in the allowlist.
+ */
+export const USER_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'email',
+  'phone',
+  'is_active',
+] as const;
 
 /**
  * List and detail rows are field-identical, so the table could show everything,

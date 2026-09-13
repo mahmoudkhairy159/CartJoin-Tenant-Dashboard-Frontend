@@ -62,7 +62,7 @@
 
           <!-- A decimal string. Rendered as received; never parsed to sum. -->
           <ng-template appDataTableCell="price" let-row>
-            <bdi dir="ltr" class="price-list__numeric">{{ row.price }}</bdi>
+            <bdi dir="ltr" class="price-list__numeric">{{ row.price | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="min_quantity" let-row>

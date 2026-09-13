@@ -24,6 +24,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTableSort,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -37,7 +38,11 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
-import { CMS_PAGE_FILTER_SPEC, CmsPageFilters } from '../../models/cms-filters.model';
+import {
+  CMS_PAGE_FILTER_SPEC,
+  CMS_PAGE_SORTABLE_COLUMNS,
+  CmsPageFilters,
+} from '../../models/cms-filters.model';
 import { CMS_PAGE_PERMISSIONS } from '../../cms.permissions';
 import { CmsPagesApiService } from '../../services/cms-api.service';
 import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-views';
@@ -113,6 +118,11 @@ export class CmsPageListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+
+  readonly sortableColumns = CMS_PAGE_SORTABLE_COLUMNS;
 
   readonly statusLabels = translatedComputed(() => cmsPageStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('cmsPages.emptyValue'));
@@ -181,6 +191,10 @@ export class CmsPageListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

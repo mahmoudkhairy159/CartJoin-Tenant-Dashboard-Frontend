@@ -30,7 +30,7 @@
   <mat-card class="mb-25 tagus-card">
     <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
       <h5 class="mb-0">
-        <bdi dir="ltr">{{ record.amount }}</bdi>
+        <bdi dir="ltr">{{ record.amount | money }}</bdi>
       </h5>
       <app-status-chip
         [value]="record.status ?? 0"
@@ -122,10 +122,12 @@
                     </bdi>
                   </td>
                   <td class="text-end">
-                    <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount }}</bdi>
+                    <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
                   </td>
                   <td class="text-end">
-                    <bdi dir="ltr" class="refund-detail__numeric">{{ item.tax_amount }}</bdi>
+                    <bdi dir="ltr" class="refund-detail__numeric">{{
+                      item.tax_amount | money
+                    }}</bdi>
                   </td>
                 </tr>
               }

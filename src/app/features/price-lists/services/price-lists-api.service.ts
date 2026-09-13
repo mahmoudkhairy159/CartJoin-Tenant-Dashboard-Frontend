@@ -6,6 +6,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { ListQuerySort, sortQueryParams } from '@shared/utils/list-query';
 import {
   PriceList,
   PriceListItem,
@@ -15,6 +16,10 @@ import {
   UserGroupMember,
   UserGroupPayload,
 } from '@domain/models/price-list.model';
+import {
+  PRICE_LIST_SORTABLE_COLUMNS,
+  USER_GROUP_SORTABLE_COLUMNS,
+} from '../models/price-list-filters.model';
 
 export interface PriceListWriteOptions {
   context?: HttpContext;
@@ -27,6 +32,7 @@ export interface PriceListListQuery {
   userGroupId?: number;
   currencyId?: number;
   isActive?: 0 | 1;
+  sort?: ListQuerySort;
 }
 
 export interface UserGroupListQuery {
@@ -34,6 +40,7 @@ export interface UserGroupListQuery {
   per_page?: number;
   search?: string;
   isDefault?: 0 | 1;
+  sort?: ListQuerySort;
 }
 
 /** One page is plenty for a picker; search narrows it server-side. */
@@ -147,6 +154,7 @@ export class PriceListsApiService {
         per_page: query.per_page,
         search: query.search,
         isDefault: query.isDefault,
+        ...sortQueryParams(query.sort, USER_GROUP_SORTABLE_COLUMNS),
       }),
     });
   }
@@ -236,5 +244,6 @@ export function priceListListParams(query: PriceListListQuery): Record<string, Q
     userGroupId: query.userGroupId,
     currencyId: query.currencyId,
     isActive: query.isActive,
+    ...sortQueryParams(query.sort, PRICE_LIST_SORTABLE_COLUMNS),
   };
 }

@@ -37,8 +37,14 @@ export const PRODUCT_PRICE_FILTER_SPEC: FilterSpec<ProductPriceFilters> = {
 export type ProductPriceListQuery = ListQuery<ProductPriceFilters>;
 
 /**
- * The base controller's default allowlist; `ProductPriceController` does not
- * override `indexSortableColumns()`, so a sort on `price` or `min_quantity`
- * degrades silently to `created_at` server-side and is not offered.
+ * `BaseController::indexSortableColumns()` — the base three plus `type` and
+ * `price`, which physically exist on `product_prices`. `min_quantity` is not in
+ * the allowlist and `is_active` is derived from the window, not a column.
  */
-export const PRODUCT_PRICE_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+export const PRODUCT_PRICE_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'type',
+  'price',
+] as const;

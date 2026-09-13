@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="current.masked_code ?? dash()"
-      [subtitle]="current.current_balance"
+      [subtitle]="current.current_balance | money"
       icon="ri-gift-line"
     >
       <ng-container detailHeaderChips>
@@ -74,7 +74,7 @@
                     <dt class="fw-semibold">{{ 'giftCards.columns.balance' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr" class="gift-card-list__numeric">{{
-                        current.current_balance
+                        current.current_balance | money
                       }}</bdi>
                     </dd>
                   </div>
@@ -82,7 +82,7 @@
                     <dt class="fw-semibold">{{ 'giftCards.columns.issued' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr" class="gift-card-list__numeric">{{
-                        current.initial_balance
+                        current.initial_balance | money
                       }}</bdi>
                     </dd>
                   </div>

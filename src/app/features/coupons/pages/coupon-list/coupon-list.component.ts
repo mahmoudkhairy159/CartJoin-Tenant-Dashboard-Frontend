@@ -39,7 +39,11 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import { ListQuerySort } from '@shared/utils/list-query';
-import { COUPON_FILTER_SPEC, CouponFilters } from '../../models/coupon-filters.model';
+import {
+  COUPON_FILTER_SPEC,
+  COUPON_SORTABLE_COLUMNS,
+  CouponFilters,
+} from '../../models/coupon-filters.model';
 import { CouponsApiService } from '../../services/coupons-api.service';
 import { COUPON_PERMISSIONS } from '../../coupons.permissions';
 import {
@@ -123,6 +127,8 @@ export class CouponListComponent implements OnInit {
   get sortState() {
     return this.list.sortState;
   }
+
+  readonly sortableColumns = COUPON_SORTABLE_COLUMNS;
 
   readonly columns = translatedComputed(() => couponColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => couponFilters(this.i18n));

@@ -58,7 +58,7 @@
           <!-- The amount is unsigned; `direction` is what makes it a debit. -->
           <ng-template appDataTableCell="amount" let-row>
             <bdi dir="ltr" class="wallet-list__numeric" [class]="directionClass(row)">
-              {{ isDebit(row) ? '−' : '+' }}{{ row.amount }}
+              {{ isDebit(row) ? '−' : '+' }}{{ row.amount | money }}
             </bdi>
           </ng-template>
 
@@ -115,7 +115,7 @@
   }
 
   @if (decision(); as pending) {
-    <section class="mt-25" data-testid="wallet-decision-form">
+    <section #decisionFormHost class="mt-25" data-testid="wallet-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
         {{

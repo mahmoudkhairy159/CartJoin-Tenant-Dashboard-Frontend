@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -77,6 +79,7 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -104,6 +107,7 @@ export class SettlementDetailComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
@@ -188,16 +192,22 @@ export class SettlementDetailComponent {
     }
 
     return [
-      { label: this.i18n.instant('settlements.columns.gross'), value: record.gross_amount },
+      {
+        label: this.i18n.instant('settlements.columns.gross'),
+        value: formatMoney(record.gross_amount, this.locale),
+      },
       {
         label: this.i18n.instant('settlements.columns.commission'),
-        value: record.commission_amount,
+        value: formatMoney(record.commission_amount, this.locale),
       },
-      { label: this.i18n.instant('settlements.columns.net'), value: record.net_amount },
+      {
+        label: this.i18n.instant('settlements.columns.net'),
+        value: formatMoney(record.net_amount, this.locale),
+      },
       {
         // What could not be paid this period and rolls into the next one.
         label: this.i18n.instant('settlements.fields.carryForward'),
-        value: record.carry_forward_amount,
+        value: formatMoney(record.carry_forward_amount, this.locale),
       },
       {
         label: this.i18n.instant('settlements.columns.currency'),

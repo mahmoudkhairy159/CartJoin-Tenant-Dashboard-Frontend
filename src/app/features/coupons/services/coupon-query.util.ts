@@ -1,5 +1,10 @@
 import { QueryParamValue } from '@core/api/query-params.util';
-import { CouponPageQuery, CouponRedemptionPageQuery } from '../models/coupon-filters.model';
+import { sortQueryParams } from '@shared/utils/list-query';
+import {
+  COUPON_SORTABLE_COLUMNS,
+  CouponPageQuery,
+  CouponRedemptionPageQuery,
+} from '../models/coupon-filters.model';
 
 /** `BaseController::handleIndex` reads `per_page` and defaults to 10. */
 export const COUPON_PAGE_SIZE = 10;
@@ -16,7 +21,7 @@ export function couponListParams(query: CouponPageQuery): Record<string, QueryPa
     isActive: query.isActive,
     active: query.active,
     firstOrderOnly: query.firstOrderOnly,
-    ...(query.sort ? { sortBy: query.sort.field, sortDirection: query.sort.direction } : {}),
+    ...sortQueryParams(query.sort, COUPON_SORTABLE_COLUMNS),
   };
 }
 

@@ -4,6 +4,7 @@ import {
   DestroyRef,
   OnInit,
   Signal,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -14,6 +15,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
@@ -87,10 +90,19 @@ export class ShippingProviderListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = SHIPPING_PROVIDER_PERMISSIONS;
+
+  /** The toolbar's create control, mirrored into the empty state only when it is granted. */
+  readonly emptyActionLabel = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissionsMap.enable)
+      ? this.i18n.instant('shippingProviders.actions.connect')
+      : null,
+  );
 
   /** The provider whose activate/deactivate call is in flight. */
   readonly togglingId = signal<number | null>(null);

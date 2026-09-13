@@ -4,13 +4,17 @@ import {
   DestroyRef,
   OnInit,
   Signal,
+  computed,
   inject,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { SettlementSetting } from '@domain/models/settlement.model';
@@ -50,6 +54,7 @@ import { cadenceLabels, settingColumns, settingFilters } from '../settlement-vie
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -74,8 +79,17 @@ export class SettlementSettingListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
 
   readonly permissions = SETTLEMENT_SETTING_PERMISSIONS;
+
+  /** The toolbar's create control, mirrored into the empty state only when it is granted. */
+  readonly emptyActionLabel = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.update)
+      ? this.i18n.instant('settlements.settings.actions.create')
+      : null,
+  );
 
   private list!: ListPageController<SettlementSetting, SettlementSettingFilters>;
 

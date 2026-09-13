@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="typeLabels()[chip(record.case_type)] ?? dash()"
-      [subtitle]="record.difference_amount ?? dash()"
+      [subtitle]="record.difference_amount | money"
       icon="ri-shield-check-line"
     >
       <ng-container detailHeaderChips>

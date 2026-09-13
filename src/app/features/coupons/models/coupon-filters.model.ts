@@ -26,8 +26,8 @@ import {
  * flag; `active` also requires the window (`starts_at`/`ends_at`) to contain
  * now. A coupon can be `is_active = 1` and not yet live.
  *
- * Sorting goes through `BaseController::indexSortableColumns`, which allows
- * **only `id`, `created_at` and `updated_at`** — not `code` or `value`.
+ * Sorting goes through `BaseController::indexSortableColumns`; see
+ * {@link COUPON_SORTABLE_COLUMNS}.
  */
 export interface CouponFilters {
   type: CouponType;
@@ -47,8 +47,20 @@ export const COUPON_FILTER_SPEC: FilterSpec<CouponFilters> = {
 
 export type CouponPageQuery = ListQuery<CouponFilters>;
 
-/** The three columns `BaseController` will actually sort by. */
-export const COUPON_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `coupons`.
+ * `name` lives on `coupon_translations` and is not sortable.
+ */
+export const COUPON_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'code',
+  'type',
+  'value',
+  'is_active',
+] as const;
 
 /**
  * `CouponController::redemptions` whitelists

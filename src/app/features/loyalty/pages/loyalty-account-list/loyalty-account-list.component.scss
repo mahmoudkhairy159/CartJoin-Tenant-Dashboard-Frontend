@@ -1,3 +1,13 @@
 @use '../shared-list' as list;
 
 @include list.loyalty-list;
+
+.loyalty-list__export {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.loyalty-list__export-hint {
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+}

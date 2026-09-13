@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="record.settlement_number ?? '#' + record.id"
-      [subtitle]="record.net_amount"
+      [subtitle]="record.net_amount | money"
       icon="ri-file-list-3-line"
     >
       <ng-container detailHeaderChips>

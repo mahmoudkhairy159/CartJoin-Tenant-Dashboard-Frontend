@@ -30,5 +30,15 @@ export interface TaxDropdownQuery {
   countryId?: number;
 }
 
-/** Real columns only — `name` lives on `tax_translations` and is not sortable. */
-export const TAX_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+/**
+ * Real columns only — `code`, `rate` and `is_active` physically exist on
+ * `taxes`; `name` lives on `tax_translations` and is not sortable.
+ */
+export const TAX_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'code',
+  'rate',
+  'is_active',
+] as const;

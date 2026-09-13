@@ -48,7 +48,9 @@
         >
           <!-- A decimal string, printed as it arrived. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="provider-list__numeric">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="provider-list__numeric">{{
+              row.amount | money: row.currency_code
+            }}</bdi>
           </ng-template>
 
           <!-- `is_expired` is computed server-side; no expiry means it never expires. -->

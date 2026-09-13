@@ -31,8 +31,14 @@ export interface BrandDropdownQuery {
 }
 
 /**
- * Mirrors the default `indexSortableColumns()` allowlist — `BrandController`
- * does not override it, so only `id`, `created_at`, `updated_at` are sortable;
- * `sort_order` and `name` degrade silently to `created_at` server-side.
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `brands` (`sort_order`, `is_active`).
+ * `name` and `slug` live on `brand_translations` and are not sortable.
  */
-export const BRAND_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+export const BRAND_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'sort_order',
+  'is_active',
+] as const;

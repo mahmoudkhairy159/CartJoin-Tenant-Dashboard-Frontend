@@ -8,6 +8,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -57,6 +58,7 @@ import { expiryLabels, rateQuoteColumns, rateQuoteFilters } from '../shipping-pr
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     TranslatePipe,
     MatButtonModule,
     MatDividerModule,

@@ -19,6 +19,9 @@ import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-
  * as free text because the subject can be any audited model, and nothing on
  * this guard enumerates them.
  *
+ * **Nothing is sortable.** `listForTenant` paginates the filtered query and
+ * never reads `sortBy` or `sortDirection`.
+ *
  * `dateRange` is implemented but not exposed: the shared URL-query pipeline
  * carries scalar filters and there is no shared date-pair control.
  */

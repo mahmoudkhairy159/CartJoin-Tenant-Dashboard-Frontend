@@ -90,15 +90,59 @@ describe('TenantAdminsApiService', () => {
     request.flush(envelope(staff()));
   });
 
+  it('uses the three async export routes: dispatch, status, download', () => {
+    service.startExport().subscribe();
+    expectOne('/tenant-admins/export', 'POST').flush(envelope(dispatch()));
+
+    service.exportStatus('job-1').subscribe();
+    expectOne('/tenant-admins/export/job-1/status', 'GET').flush(
+      envelope({ ...dispatch(), requested_at: '2026-09-14T10:00:00+00:00', completed_at: null }),
+    );
+
+    service.downloadExport('job-1').subscribe();
+    expectOne('/tenant-admins/export/job-1/download', 'GET').flush(new Blob(['xlsx']));
+  });
+
+  it('exports with the list filters, without paging, and with no tenant scope', () => {
+    service
+      .startExport({
+        search: 'sara',
+        roleId: 3,
+        isActive: 1,
+        blocked: 0,
+        deletedByUser: 0,
+        page: 3,
+        per_page: 50,
+        sort: { field: 'email', direction: 'asc' },
+      })
+      .subscribe();
+
+    const request = expectOne('/tenant-admins/export', 'POST');
+    const params = request.request.params;
+    expect(params.get('search')).toBe('sara');
+    expect(params.get('roleId')).toBe('3');
+    expect(params.get('isActive')).toBe('1');
+    expect(params.get('blocked')).toBe('0');
+    expect(params.get('deletedByUser')).toBe('0');
+    expect(params.has('page')).toBe(false);
+    expect(params.has('per_page')).toBe(false);
+    expect(params.has('sortBy')).toBe(false);
+    expect(params.has('tenantId')).toBe(false);
+    expect(params.has('tenant_id')).toBe(false);
+    expect(request.request.body).toBeFalsy();
+    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    request.flush(envelope(dispatch()));
+  });
+
   /**
-   * The three bulk routes exist but the guard exposes no status or download
-   * route, so nothing could ever collect the result.
+   * The two import routes exist but the guard exposes no validation-status
+   * route, so nothing could ever collect the preview. No sync export either.
    */
-  it('exposes no export or import helper', () => {
-    expect(service.startExport).toBeUndefined();
-    expect(service.exportStatus).toBeUndefined();
-    expect(service.downloadExport).toBeUndefined();
+  it('exposes no import helper and no synchronous export', () => {
     expect(service.startImport).toBeUndefined();
+    expect(service.startImportValidation).toBeUndefined();
+    expect(service.importValidationStatus).toBeUndefined();
+    expect(service.downloadSyncExport).toBeUndefined();
   });
 
   function expectOne(path: string, method: string) {
@@ -115,6 +159,10 @@ function page() {
     data: [],
     pagination: { current_page: 1, per_page: 15, total: 0, last_page: 1, from: null, to: null },
   });
+}
+
+function dispatch() {
+  return { job_id: 'job-1', status: 'QUEUED', estimated_count: 12 };
 }
 
 function staff() {

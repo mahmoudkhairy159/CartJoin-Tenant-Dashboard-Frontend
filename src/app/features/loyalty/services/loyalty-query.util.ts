@@ -23,6 +23,7 @@ export function loyaltyAccountListParams(
   return {
     page: query.page,
     per_page: query.per_page ?? LOYALTY_PAGE_SIZE,
+    search: query.search,
     status: query.status,
     tierId: query.tier_id,
   };

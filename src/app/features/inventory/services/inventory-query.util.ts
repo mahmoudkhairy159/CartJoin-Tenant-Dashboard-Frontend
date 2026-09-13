@@ -1,5 +1,7 @@
 import { QueryParamValue } from '@core/api/query-params.util';
+import { sortQueryParams } from '@shared/utils/list-query';
 import {
+  INVENTORY_LOCATION_SORTABLE_COLUMNS,
   InventoryAdjustmentListQuery,
   InventoryBalanceListQuery,
   InventoryLocationListQuery,
@@ -39,6 +41,7 @@ export function inventoryLocationListParams(
     search: query.search,
     type: query.type,
     isActive: query.isActive,
+    ...sortQueryParams(query.sort, INVENTORY_LOCATION_SORTABLE_COLUMNS),
   };
 }
 

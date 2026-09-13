@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="'commissions.detail.title' | translate"
-      [subtitle]="record.commission_amount"
+      [subtitle]="record.commission_amount | money"
       icon="ri-percent-line"
     >
       <ng-container detailHeaderChips>

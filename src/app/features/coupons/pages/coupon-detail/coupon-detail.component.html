@@ -82,7 +82,7 @@
                       {{ 'coupons.form.fields.minOrderAmount' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.min_order_amount ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ current.min_order_amount | money }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -90,7 +90,7 @@
                       {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.max_discount_amount ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ current.max_discount_amount | money }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -215,7 +215,7 @@
               >
                 <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="discount_amount" let-row>
-                  <bdi dir="ltr">{{ row.discount_amount }}</bdi>
+                  <bdi dir="ltr">{{ row.discount_amount | money }}</bdi>
                 </ng-template>
 
                 <ng-template appDataTableCell="status" let-row>

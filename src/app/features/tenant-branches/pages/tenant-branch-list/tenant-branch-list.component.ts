@@ -26,6 +26,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableComponent,
   DataTableColumn,
+  DataTableSort,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -47,6 +48,7 @@ import { validateTenantBranchImportFile } from '@shared/validators/tenant.valida
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import {
   TENANT_BRANCH_FILTER_SPEC,
+  TENANT_BRANCH_SORTABLE_COLUMNS,
   TenantBranchFilters,
 } from '../../models/tenant-branch-filters.model';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
@@ -110,6 +112,10 @@ export class TenantBranchListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+  readonly sortableColumns = TENANT_BRANCH_SORTABLE_COLUMNS;
   /** Search is the only narrowing control the branch index honours. */
   readonly isFiltered = computed(() => Boolean(this.query().search));
   readonly emptyActionLabel = computed(() =>
@@ -137,6 +143,10 @@ export class TenantBranchListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

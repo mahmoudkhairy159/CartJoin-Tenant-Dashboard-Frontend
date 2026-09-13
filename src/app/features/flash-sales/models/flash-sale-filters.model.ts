@@ -23,6 +23,20 @@ export const FLASH_SALE_FILTER_SPEC: FilterSpec<FlashSaleFilters> = {
 export type FlashSalePageQuery = ListQuery<FlashSaleFilters>;
 
 /**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `flash_sales`.
+ * `name` lives on `flash_sale_translations` and is not sortable.
+ */
+export const FLASH_SALE_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'status',
+  'starts_at',
+  'ends_at',
+] as const;
+
+/**
  * `FlashSaleProductController::index` whitelists `search, variantId, isActive`.
  * The list is already scoped to one sale by the route, so there is no sale
  * filter — the path segment is the scope.

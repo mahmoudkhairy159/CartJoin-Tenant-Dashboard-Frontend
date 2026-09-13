@@ -31,6 +31,7 @@ import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { User } from '@domain/models/user.model';
 import { validateUserImportFile } from '@shared/validators/user.validators';
 import { UserListQuery } from '../models/user-filters.model';
+import { USER_SORTABLE_COLUMNS } from '../pages/user-list/user-list-view';
 import { UserCreatePayload, UserUpdatePayload } from '../models/user-payload.model';
 
 export interface UserWriteOptions {
@@ -110,8 +111,6 @@ export class UsersApiService extends CrudApiService<User, number> {
   }
 }
 
-const USER_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'];
-
 function toUserQueryRecord(query: UserListQuery): Record<string, QueryParamValue> {
   const sort = allowedSort(query.sort);
   return {
@@ -136,7 +135,9 @@ function toUserExportRecord(query: UserListQuery): Record<string, QueryParamValu
 }
 
 function allowedSort(sort: UserListQuery['sort']): UserListQuery['sort'] | undefined {
-  return sort && USER_SORTABLE_COLUMNS.includes(sort.field) ? sort : undefined;
+  return sort && (USER_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)
+    ? sort
+    : undefined;
 }
 
 /**

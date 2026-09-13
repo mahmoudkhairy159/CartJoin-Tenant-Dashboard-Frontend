@@ -92,10 +92,7 @@ export function couponFilters(i18n: I18nService): readonly FilterDefinition[] {
   ];
 }
 
-/**
- * `BaseController::indexSortableColumns` allows only these three — a `code` or
- * `value` option would be silently dropped and the list would not reorder.
- */
+/** Only columns `BaseController` will sort by — see `COUPON_SORTABLE_COLUMNS`. */
 export function couponSort(i18n: I18nService): FilterBarSortDefinition {
   return {
     fieldLabel: i18n.instant('filters.sort.field'),
@@ -107,6 +104,10 @@ export function couponSort(i18n: I18nService): FilterBarSortDefinition {
       { label: i18n.instant('table.columns.id'), value: 'id' },
       { label: i18n.instant('coupons.columns.createdAt'), value: 'created_at' },
       { label: i18n.instant('coupons.columns.updatedAt'), value: 'updated_at' },
+      { label: i18n.instant('coupons.columns.code'), value: 'code' },
+      { label: i18n.instant('coupons.columns.type'), value: 'type' },
+      { label: i18n.instant('coupons.columns.value'), value: 'value' },
+      { label: i18n.instant('coupons.columns.status'), value: 'is_active' },
     ],
   };
 }

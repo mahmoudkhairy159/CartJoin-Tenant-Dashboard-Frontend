@@ -104,7 +104,7 @@
         @if (job.expires_at) {
           <span class="muted-color">
             {{ 'wallet.reports.export.expiresAt' | translate }}
-            <bdi dir="ltr">{{ job.expires_at }}</bdi>
+            <bdi dir="ltr">{{ job.expires_at | localDateTime }}</bdi>
           </span>
         }
       }

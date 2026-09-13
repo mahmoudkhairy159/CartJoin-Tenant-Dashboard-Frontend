@@ -180,7 +180,7 @@
               >
                 <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="sale_price" let-row>
-                  <bdi dir="ltr" class="flash-sale-list__numeric">{{ row.sale_price }}</bdi>
+                  <bdi dir="ltr" class="flash-sale-list__numeric">{{ row.sale_price | money }}</bdi>
                 </ng-template>
 
                 <!-- A null limit means unlimited, which is not the same as zero. -->

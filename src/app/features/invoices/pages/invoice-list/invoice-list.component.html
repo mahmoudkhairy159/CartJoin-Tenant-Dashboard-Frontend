@@ -65,7 +65,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="invoice-list__numeric">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="invoice-list__numeric">{{ row.grand_total | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="pdf_ready" let-row>

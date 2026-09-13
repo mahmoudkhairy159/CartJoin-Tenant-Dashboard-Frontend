@@ -60,7 +60,7 @@ describe('ProductPricesApiService', () => {
 
   /** Only `id`, `created_at` and `updated_at` are honoured server-side. */
   it('drops a sort the backend would ignore', () => {
-    service.listRecords({ sort: { field: 'price', direction: 'desc' } }).subscribe();
+    service.listRecords({ sort: { field: 'variant_name', direction: 'desc' } }).subscribe();
     const dropped = expectOne('/product-prices', 'GET');
     expect(dropped.request.params.has('sortBy')).toBe(false);
     dropped.flush(page());

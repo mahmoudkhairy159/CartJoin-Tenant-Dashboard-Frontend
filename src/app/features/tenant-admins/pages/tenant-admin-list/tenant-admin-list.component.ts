@@ -40,6 +40,10 @@ import {
 } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
+  ExportButtonApi,
+  ExportButtonComponent,
+} from '@shared/components/export-button/export-button.component';
+import {
   FilterBarComponent,
   FilterBarQuery,
   FilterBarSortDefinition,
@@ -48,6 +52,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { exportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   TenantAdminFilters,
@@ -81,6 +86,7 @@ import {
     EmptyStateComponent,
     EntityCardComponent,
     ErrorStateComponent,
+    ExportButtonComponent,
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
@@ -106,6 +112,9 @@ export class TenantAdminListComponent implements OnInit {
   readonly createPermission = TENANT_ADMIN_PERMISSIONS.create;
   readonly updatePermission = TENANT_ADMIN_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ADMIN_PERMISSIONS.destroy;
+  readonly exportPermission = TENANT_ADMIN_PERMISSIONS.export;
+  /** Export carries the current filters so the file matches the screen. */
+  readonly exportApi: ExportButtonApi = exportButtonApi(this.adminsApi, () => this.query());
   readonly sortableColumns = TENANT_ADMIN_SORTABLE_COLUMNS;
   get query() {
     return this.list.query;
@@ -183,6 +192,8 @@ export class TenantAdminListComponent implements OnInit {
       { value: 'id', label: this.i18n.instant('tenantAdmins.list.sort.id') },
       { value: 'created_at', label: this.i18n.instant('tenantAdmins.list.sort.createdAt') },
       { value: 'updated_at', label: this.i18n.instant('tenantAdmins.list.sort.updatedAt') },
+      { value: 'email', label: this.i18n.instant('tenantAdmins.list.columns.email') },
+      { value: 'is_active', label: this.i18n.instant('tenantAdmins.list.columns.active') },
     ],
   }));
   readonly columns = translatedComputed(() =>

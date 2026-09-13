@@ -28,11 +28,11 @@ import {
  * values through the URL and has no date-pair control, the same call already
  * made for categories, brands and taxes.
  *
- * **Nothing in this feature is sortable.** None of the four controllers reads
- * `sortBy`/`sortDirection`: three paginate a filtered query directly and the
- * fourth (locations) goes through the base controller, whose default allowlist
- * the module does not override. Movements are ordered newest-first
- * server-side; the rest come back in insertion order.
+ * **Only locations sort.** Balances, adjustments and movements paginate a
+ * filtered query directly and never read `sortBy`/`sortDirection`; movements
+ * are ordered newest-first server-side, the rest come back in insertion order.
+ * Locations go through `BaseController::handleIndex`, so they sort by
+ * {@link INVENTORY_LOCATION_SORTABLE_COLUMNS}.
  */
 
 /**
@@ -71,6 +71,20 @@ export const INVENTORY_LOCATION_FILTER_SPEC: FilterSpec<InventoryLocationFilters
 };
 
 export type InventoryLocationListQuery = ListQuery<InventoryLocationFilters>;
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `inventory_locations`.
+ * `name` lives on `inventory_location_translations` and is not sortable.
+ */
+export const INVENTORY_LOCATION_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'code',
+  'type',
+  'is_active',
+] as const;
 
 // ---------------------------------------------------------------------------
 // Balances — `InventoryBalanceController::index()`

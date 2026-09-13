@@ -50,12 +50,14 @@ export const SUPPORT_TICKET_FILTER_SPEC: FilterSpec<SupportTicketFilters> = {
 export type SupportTicketListQuery = ListQuery<SupportTicketFilters>;
 
 /**
- * **Narrower than the filters.** `indexSortableColumns()` is not overridden, so
- * `BaseController` accepts only these three; anything else silently falls back
- * to `created_at DESC`.
- *
- * `status` and `priority` are filterable but **not** sortable — the sort a
- * ticket queue most wants is the one the backend refuses. Neither column
- * renders a sort affordance.
+ * `BaseController::indexSortableColumns()` — the base three plus `status` and
+ * `priority`, which physically exist on `support_tickets`. Anything else
+ * silently falls back to `created_at DESC`, so nothing else is offered.
  */
-export const SUPPORT_TICKET_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+export const SUPPORT_TICKET_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'status',
+  'priority',
+] as const;

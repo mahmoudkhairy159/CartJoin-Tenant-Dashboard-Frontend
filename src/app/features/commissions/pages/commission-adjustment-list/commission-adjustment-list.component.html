@@ -62,7 +62,7 @@
               [class.commissions-list__negative]="isNegative(row)"
               [class.commissions-list__positive]="!isNegative(row)"
             >
-              {{ row.amount }}
+              {{ row.amount | money }}
             </bdi>
           </ng-template>
 
@@ -83,6 +83,8 @@
           icon="ri-scales-3-line"
           [title]="'commissions.adjustments.empty.title' | translate"
           [description]="'commissions.adjustments.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="openForm()"
         />
       }
     </div>

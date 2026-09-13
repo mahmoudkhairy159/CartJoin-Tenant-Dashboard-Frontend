@@ -2,12 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   LOCALE_ID,
   OnInit,
   Signal,
+  afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -107,6 +111,8 @@ export class LoyaltyAdjustmentListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly injector = inject(Injector);
+  private readonly decisionFormHost = viewChild<ElementRef<HTMLElement>>('decisionFormHost');
   private readonly locale = inject(LOCALE_ID);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
@@ -206,7 +212,23 @@ export class LoyaltyAdjustmentListComponent implements OnInit {
 
   startDecision(row: LoyaltyAdjustment, verdict: 'approve' | 'reject'): void {
     this.decision.set({ row, verdict });
+    afterNextRender(() => this.revealDecisionForm(), { injector: this.injector });
     this.resetDecisionForm();
+  }
+
+  /**
+   * The decision form renders below the table, often off-screen. Once it is in
+   * the DOM, bring it into view and put the caret in its first field.
+   */
+  private revealDecisionForm(): void {
+    const host = this.decisionFormHost()?.nativeElement;
+    if (!host) {
+      return;
+    }
+    if (typeof host.scrollIntoView === 'function') {
+      host.scrollIntoView({ block: 'center' });
+    }
+    host.querySelector<HTMLElement>('input, textarea, select')?.focus();
   }
 
   cancelDecision(): void {

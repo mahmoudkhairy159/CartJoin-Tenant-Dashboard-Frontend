@@ -46,11 +46,15 @@
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="posted_balance" let-row>
-            <bdi dir="ltr" class="wallet-list__numeric">{{ row.posted_balance }}</bdi>
+            <bdi dir="ltr" class="wallet-list__numeric">{{
+              row.posted_balance | money: row.currency?.code
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="held_balance" let-row>
-            <bdi dir="ltr" class="wallet-list__numeric">{{ row.held_balance }}</bdi>
+            <bdi dir="ltr" class="wallet-list__numeric">{{
+              row.held_balance | money: row.currency?.code
+            }}</bdi>
           </ng-template>
 
           <!-- Computed server-side as posted minus held; never re-derived here. -->

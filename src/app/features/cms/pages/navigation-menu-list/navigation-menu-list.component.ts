@@ -22,6 +22,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTableSort,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -35,7 +36,11 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
-import { NAVIGATION_MENU_FILTER_SPEC, NavigationMenuFilters } from '../../models/cms-filters.model';
+import {
+  NAVIGATION_MENU_FILTER_SPEC,
+  NAVIGATION_MENU_SORTABLE_COLUMNS,
+  NavigationMenuFilters,
+} from '../../models/cms-filters.model';
 import { NAVIGATION_MENU_PERMISSIONS } from '../../cms.permissions';
 import { NavigationMenusApiService } from '../../services/cms-api.service';
 import { activeLabels } from '../cms-views';
@@ -106,6 +111,11 @@ export class NavigationMenuListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+
+  readonly sortableColumns = NAVIGATION_MENU_SORTABLE_COLUMNS;
 
   readonly statusLabels = translatedComputed(() => activeLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('cmsPages.emptyValue'));
@@ -172,6 +182,10 @@ export class NavigationMenuListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

@@ -158,13 +158,13 @@
                   <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price }}</bdi>
+                  <bdi dir="ltr" class="order-detail__numeric">{{ item.unit_price | money }}</bdi>
                 </td>
                 <td class="text-end">
                   <bdi dir="ltr" class="order-detail__numeric">{{ item.quantity }}</bdi>
                 </td>
                 <td class="text-end">
-                  <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total }}</bdi>
+                  <bdi dir="ltr" class="order-detail__numeric">{{ item.line_total | money }}</bdi>
                 </td>
               </tr>
             }
@@ -181,7 +181,7 @@
           <div [class.order-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="order-detail__numeric">{{ row.value }}</bdi>
+              <bdi dir="ltr" class="order-detail__numeric">{{ row.value | money }}</bdi>
             </dd>
           </div>
         }

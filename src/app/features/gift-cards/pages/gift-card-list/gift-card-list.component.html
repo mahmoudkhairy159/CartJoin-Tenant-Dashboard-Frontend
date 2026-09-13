@@ -81,11 +81,11 @@
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="current_balance" let-row>
-            <bdi dir="ltr" class="gift-card-list__numeric">{{ row.current_balance }}</bdi>
+            <bdi dir="ltr" class="gift-card-list__numeric">{{ row.current_balance | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="initial_balance" let-row>
-            <bdi dir="ltr" class="gift-card-list__numeric">{{ row.initial_balance }}</bdi>
+            <bdi dir="ltr" class="gift-card-list__numeric">{{ row.initial_balance | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency_id" let-row>

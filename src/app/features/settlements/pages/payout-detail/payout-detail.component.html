@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="record.payout_number ?? '#' + record.id"
-      [subtitle]="record.amount"
+      [subtitle]="record.amount | money"
       icon="ri-bank-card-line"
     >
       <ng-container detailHeaderChips>

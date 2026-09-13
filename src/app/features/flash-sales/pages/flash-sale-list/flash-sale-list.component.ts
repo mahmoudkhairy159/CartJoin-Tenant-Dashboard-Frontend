@@ -29,7 +29,10 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -40,7 +43,11 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { FLASH_SALE_FILTER_SPEC, FlashSaleFilters } from '../../models/flash-sale-filters.model';
+import {
+  FLASH_SALE_FILTER_SPEC,
+  FLASH_SALE_SORTABLE_COLUMNS,
+  FlashSaleFilters,
+} from '../../models/flash-sale-filters.model';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import {
@@ -115,6 +122,11 @@ export class FlashSaleListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+
+  readonly sortableColumns = FLASH_SALE_SORTABLE_COLUMNS;
 
   readonly columns = translatedComputed(() => flashSaleColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => flashSaleFilters(this.i18n));
@@ -143,6 +155,10 @@ export class FlashSaleListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

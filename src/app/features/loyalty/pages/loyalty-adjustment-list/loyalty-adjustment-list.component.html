@@ -108,7 +108,7 @@
   }
 
   @if (decision(); as pending) {
-    <section class="mt-25" data-testid="loyalty-decision-form">
+    <section #decisionFormHost class="mt-25" data-testid="loyalty-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
         {{

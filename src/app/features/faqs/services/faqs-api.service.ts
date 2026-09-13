@@ -13,7 +13,12 @@ import {
   FaqPayload,
   FaqReorderPayload,
 } from '@domain/models/faq.model';
-import { FaqCategoryListQuery, FaqListQuery } from '../models/faq-filters.model';
+import { sortQueryParams } from '@shared/utils/list-query';
+import {
+  FAQ_CATEGORY_SORTABLE_COLUMNS,
+  FaqCategoryListQuery,
+  FaqListQuery,
+} from '../models/faq-filters.model';
 
 /** One page is plenty for a picker; the search narrows it server-side. */
 const CATEGORY_OPTIONS_PAGE_SIZE = 100;
@@ -89,6 +94,7 @@ export class FaqCategoriesApiService extends CrudApiService<FaqCategory, number,
       per_page: query.per_page,
       search: query.search,
       isActive: query.isActive,
+      ...sortQueryParams(query.sort, FAQ_CATEGORY_SORTABLE_COLUMNS),
     });
   }
 

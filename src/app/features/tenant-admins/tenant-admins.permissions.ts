@@ -1,14 +1,16 @@
 import { PermissionKey } from '@core/authorization/permission-keys';
 
 /**
- * Platform-admin grants used to manage tenant administrators.
+ * `Modules/TenantAdmin/config/tenant_acl.php` — the store's staff-account grants.
  *
- * Export/import are deliberately absent: the backend exposes dispatch routes
- * but no status, preview, or download routes, so D-004 defers bulk tooling.
+ * `export` gates all three export routes (dispatch, status, download).
+ * `import` is deliberately absent: the two import routes exist but the guard
+ * exposes no validation-status route, so nothing could collect a preview.
  */
 export const TENANT_ADMIN_PERMISSIONS = {
   show: 'tenant-admins.show',
   create: 'tenant-admins.create',
   update: 'tenant-admins.update',
   destroy: 'tenant-admins.destroy',
+  export: 'tenant-admins.export',
 } as const satisfies Record<string, PermissionKey>;

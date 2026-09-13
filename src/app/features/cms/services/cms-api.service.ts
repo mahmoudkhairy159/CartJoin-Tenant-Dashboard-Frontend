@@ -15,9 +15,13 @@ import {
   NavigationMenu,
   NavigationMenuPayload,
 } from '@domain/models/cms.model';
+import { sortQueryParams } from '@shared/utils/list-query';
 import {
+  CMS_PAGE_SORTABLE_COLUMNS,
+  CONTENT_BLOCK_SORTABLE_COLUMNS,
   CmsPageListQuery,
   ContentBlockListQuery,
+  NAVIGATION_MENU_SORTABLE_COLUMNS,
   NavigationMenuListQuery,
 } from '../models/cms-filters.model';
 
@@ -53,6 +57,7 @@ export class CmsPagesApiService extends CrudApiService<CmsPage, number, CmsPage>
       per_page: query.per_page,
       search: query.search,
       status: query.status,
+      ...sortQueryParams(query.sort, CMS_PAGE_SORTABLE_COLUMNS),
     });
   }
 
@@ -139,6 +144,7 @@ export class ContentBlocksApiService extends CrudApiService<ContentBlock, number
       search: query.search,
       type: query.type,
       isActive: query.isActive,
+      ...sortQueryParams(query.sort, CONTENT_BLOCK_SORTABLE_COLUMNS),
     });
   }
 
@@ -184,6 +190,7 @@ export class NavigationMenusApiService extends CrudApiService<
       search: query.search,
       location: query.location,
       isActive: query.isActive,
+      ...sortQueryParams(query.sort, NAVIGATION_MENU_SORTABLE_COLUMNS),
     });
   }
 

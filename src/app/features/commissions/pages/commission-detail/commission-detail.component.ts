@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
+  LOCALE_ID,
   signal,
 } from '@angular/core';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -52,6 +54,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MoneyPipe,
     TranslatePipe,
     MatButtonModule,
     DetailHeaderComponent,
@@ -71,6 +74,7 @@ export class CommissionDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -95,14 +99,17 @@ export class CommissionDetailComponent {
     }
 
     return [
-      { label: this.i18n.instant('commissions.columns.gross'), value: record.gross_amount },
+      {
+        label: this.i18n.instant('commissions.columns.gross'),
+        value: formatMoney(record.gross_amount, this.locale),
+      },
       {
         label: this.i18n.instant('commissions.fields.base'),
-        value: record.commission_base_amount,
+        value: formatMoney(record.commission_base_amount, this.locale),
       },
       {
         label: this.i18n.instant('commissions.columns.commission'),
-        value: record.commission_amount,
+        value: formatMoney(record.commission_amount, this.locale),
       },
       {
         label: this.i18n.instant('commissions.columns.percentage'),

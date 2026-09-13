@@ -22,6 +22,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTableSort,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -35,7 +36,11 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createFaqActions } from '../../faq-actions';
-import { FAQ_CATEGORY_FILTER_SPEC, FaqCategoryFilters } from '../../models/faq-filters.model';
+import {
+  FAQ_CATEGORY_FILTER_SPEC,
+  FAQ_CATEGORY_SORTABLE_COLUMNS,
+  FaqCategoryFilters,
+} from '../../models/faq-filters.model';
 import { FaqCategoriesApiService } from '../../services/faqs-api.service';
 import { FAQ_CATEGORY_PERMISSIONS } from '../../faqs.permissions';
 
@@ -104,6 +109,11 @@ export class FaqCategoryListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
+
+  readonly sortableColumns = FAQ_CATEGORY_SORTABLE_COLUMNS;
 
   readonly columns = translatedComputed<readonly DataTableColumn<FaqCategory>[]>(() => {
     const dash = this.i18n.instant('faqs.emptyValue');
@@ -171,6 +181,10 @@ export class FaqCategoryListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

@@ -34,6 +34,21 @@ export const CMS_PAGE_FILTER_SPEC: FilterSpec<CmsPageFilters> = {
 
 export type CmsPageListQuery = ListQuery<CmsPageFilters>;
 
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `cms_pages`.
+ * `title` lives on `cms_page_translations` and is not sortable.
+ */
+export const CMS_PAGE_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'slug',
+  'status',
+  'published_at',
+  'sort_order',
+] as const;
+
 export interface ContentBlockFilters {
   search: string;
   type: ContentBlockType;
@@ -47,6 +62,19 @@ export const CONTENT_BLOCK_FILTER_SPEC: FilterSpec<ContentBlockFilters> = {
 };
 
 export type ContentBlockListQuery = ListQuery<ContentBlockFilters>;
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `content_blocks`.
+ * `key` is not in the allowlist.
+ */
+export const CONTENT_BLOCK_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'type',
+  'is_active',
+] as const;
 
 /**
  * `location` filters on an exact machine key rather than a fuzzy match, so it
@@ -66,3 +94,16 @@ export const NAVIGATION_MENU_FILTER_SPEC: FilterSpec<NavigationMenuFilters> = {
 };
 
 export type NavigationMenuListQuery = ListQuery<NavigationMenuFilters>;
+
+/**
+ * `BaseController::indexSortableColumns()` — the base three plus the domain
+ * columns that physically exist on `navigation_menus`.
+ * `name` lives on `navigation_menu_translations` and `location` is not in the
+ * allowlist.
+ */
+export const NAVIGATION_MENU_SORTABLE_COLUMNS = [
+  'id',
+  'created_at',
+  'updated_at',
+  'is_active',
+] as const;
