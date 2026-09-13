@@ -42,22 +42,32 @@
             <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
 
             <div class="row">
+              <!--
+                The same field shape the branch form uses for the same two
+                values: a Material field with its leading icon, so the store's
+                contact details do not read as a pair of bare boxes bolted
+                under the styled name field above them.
+              -->
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group">
                   <label class="d-block mb-12 fw-semibold gray-color" for="my-store-email">
                     {{ 'myStore.form.fields.email' | translate }}
                   </label>
-                  <input
-                    id="my-store-email"
-                    class="input-control"
-                    type="email"
-                    formControlName="email"
-                    autocomplete="email"
-                    data-testid="my-store-email"
-                  />
-                  @if (error('email'); as message) {
-                    <p class="tagus-form-error" role="alert">{{ message | translate }}</p>
-                  }
+                  <mat-form-field appearance="fill">
+                    <i class="ri-mail-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'myStore.form.fields.email' | translate }}</mat-label>
+                    <input
+                      id="my-store-email"
+                      matInput
+                      type="email"
+                      formControlName="email"
+                      autocomplete="email"
+                      data-testid="my-store-email"
+                    />
+                    @if (error('email'); as message) {
+                      <mat-error>{{ message | translate }}</mat-error>
+                    }
+                  </mat-form-field>
                 </div>
               </div>
               <div class="col-lg-6 col-md-6">
@@ -65,18 +75,23 @@
                   <label class="d-block mb-12 fw-semibold gray-color" for="my-store-phone">
                     {{ 'myStore.form.fields.phone' | translate }}
                   </label>
-                  <input
-                    id="my-store-phone"
-                    class="input-control"
-                    type="tel"
-                    dir="ltr"
-                    formControlName="phone"
-                    autocomplete="tel"
-                    data-testid="my-store-phone"
-                  />
-                  @if (error('phone'); as message) {
-                    <p class="tagus-form-error" role="alert">{{ message | translate }}</p>
-                  }
+                  <mat-form-field appearance="fill">
+                    <i class="ri-phone-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'myStore.form.fields.phone' | translate }}</mat-label>
+                    <!-- A phone number reads left-to-right in Arabic too. -->
+                    <input
+                      id="my-store-phone"
+                      matInput
+                      type="tel"
+                      dir="ltr"
+                      formControlName="phone"
+                      autocomplete="tel"
+                      data-testid="my-store-phone"
+                    />
+                    @if (error('phone'); as message) {
+                      <mat-error>{{ message | translate }}</mat-error>
+                    }
+                  </mat-form-field>
                 </div>
               </div>
             </div>

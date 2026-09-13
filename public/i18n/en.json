@@ -792,7 +792,8 @@
     "min": "Value is below the allowed minimum.",
     "max": "Value is above the allowed maximum.",
     "latLngRange": "Coordinates are outside the valid range.",
-    "timezone": "Enter a valid IANA timezone."
+    "timezone": "Enter a valid IANA timezone.",
+    "summary": "Some required details are missing or invalid. The fields to fix are highlighted below — check every language tab."
   },
   "workingHoursEditor": {
     "open": "Open",

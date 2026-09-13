@@ -27,6 +27,61 @@ describe('focusFirstInvalidControl', () => {
     expect(document.activeElement).toBe(host.querySelector('#field-password'));
   });
 
+  /**
+   * The defect this was rewritten for. Every translatable form keeps its
+   * required fields in per-locale groups, and the branch form keeps its
+   * coordinates in `address.location`; reading only the top-level control
+   * names resolved the *group*, matched no element, and returned silently. A
+   * failed submit then moved nothing and looked like a dead button.
+   */
+  it('reaches a control nested inside form groups', () => {
+    const { host, form } = setup();
+    const arabicName = form.get('ar.name');
+    arabicName?.setErrors({ required: true });
+    arabicName?.markAsTouched();
+
+    focusFirstInvalidControl(form, host);
+
+    expect(document.activeElement).toBe(host.querySelector('#field-ar-name'));
+  });
+
+  /** Two locales render the same control name; the group disambiguates them. */
+  it('picks the right locale when both render the same control name', () => {
+    const { host, form } = setup();
+    const englishName = form.get('en.name');
+    englishName?.setErrors({ required: true });
+    englishName?.markAsTouched();
+
+    focusFirstInvalidControl(form, host);
+
+    expect(document.activeElement).toBe(host.querySelector('#field-en-name'));
+  });
+
+  it('reaches a control two groups deep', () => {
+    const { host, form } = setup();
+    const nested = form.get('address.ar.address');
+    nested?.setErrors({ required: true });
+    nested?.markAsTouched();
+
+    focusFirstInvalidControl(form, host);
+
+    expect(document.activeElement).toBe(host.querySelector('#field-address-ar'));
+  });
+
+  /**
+   * A control whose tab has never been opened has no element at all — Material
+   * builds a tab body on selection. Moving to it is the tab owner's job; this
+   * must not throw on the way past.
+   */
+  it('survives an invalid control that is not rendered', () => {
+    const { host, form } = setup();
+    const missing = form.get('hidden.name');
+    missing?.setErrors({ required: true });
+    missing?.markAsTouched();
+
+    expect(() => focusFirstInvalidControl(form, host)).not.toThrow();
+  });
+
   it('does nothing when no control is invalid', () => {
     const { host, form } = setup();
     form.markAllAsTouched();
@@ -45,6 +100,13 @@ describe('focusFirstInvalidControl', () => {
     const form = new FormGroup({
       email: new FormControl(''),
       password: new FormControl(''),
+      en: new FormGroup({ name: new FormControl('') }),
+      ar: new FormGroup({ name: new FormControl('') }),
+      address: new FormGroup({
+        ar: new FormGroup({ address: new FormControl('') }),
+      }),
+      // Stands in for a locale whose Material tab has never been selected.
+      hidden: new FormGroup({ name: new FormControl('') }),
     });
 
     @Component({
@@ -56,6 +118,17 @@ describe('focusFirstInvalidControl', () => {
           <span formcontrolname="password">
             <input id="field-password" type="text" />
           </span>
+          <div formgroupname="en">
+            <input id="field-en-name" type="text" formcontrolname="name" />
+          </div>
+          <div formgroupname="ar">
+            <input id="field-ar-name" type="text" formcontrolname="name" />
+          </div>
+          <div formgroupname="address">
+            <div formgroupname="ar">
+              <input id="field-address-ar" type="text" formcontrolname="address" />
+            </div>
+          </div>
         </div>
       `,
     })

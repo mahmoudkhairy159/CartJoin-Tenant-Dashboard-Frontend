@@ -64,6 +64,13 @@ export function createAsyncFormSubmit(cooldown: Cooldown = createCooldown()): As
 
       if (form?.invalid || !canStart()) {
         form?.markAllAsTouched();
+        if (form?.invalid) {
+          // Say *something* at the top of the form. Without this a submit that
+          // fails client-side produced no summary at all, and the only sign
+          // was an error beside a field that could be below the fold or inside
+          // an unselected tab — the reader saw a button that did nothing.
+          formError.set('validation.summary');
+        }
         return false;
       }
 

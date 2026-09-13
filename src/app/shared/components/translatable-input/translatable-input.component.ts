@@ -3,9 +3,11 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  DoCheck,
   OnInit,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -42,6 +44,8 @@ export interface TranslatableInputField {
         mat-stretch-tabs="false"
         mat-align-tabs="start"
         animationDuration="0ms"
+        [selectedIndex]="selectedIndex()"
+        (selectedIndexChange)="selectedIndex.set($event)"
       >
         @for (locale of locales(); track locale.code) {
           <mat-tab>
@@ -193,7 +197,7 @@ export interface TranslatableInputField {
     }
   `,
 })
-export class TranslatableInputComponent implements OnInit {
+export class TranslatableInputComponent implements OnInit, DoCheck {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -201,8 +205,42 @@ export class TranslatableInputComponent implements OnInit {
   readonly locales = input.required<readonly TranslatableLocale[]>();
   readonly fields = input.required<readonly TranslatableInputField[]>();
 
+  /**
+   * Which locale is on screen. Owned here rather than left to the tab group so
+   * an invalid locale can bring itself forward.
+   */
+  readonly selectedIndex = signal(0);
+
   ngOnInit(): void {
     this.watchControlState();
+  }
+
+  /**
+   * Bring the first locale that needs attention forward.
+   *
+   * A Material tab body does not exist until its tab is selected, so a
+   * required Arabic field left empty is not merely off screen — it has no
+   * element, cannot be focused, and cannot show its error. The reader saw a
+   * form that refused to submit with every visible field filled in.
+   *
+   * Only a locale that is invalid *and touched* counts, which in practice
+   * means a failed submit (`markAllAsTouched`) or a field the reader has
+   * already visited. The switch is skipped while the locale on screen has its
+   * own problem, so a reader fixing English is never pulled away mid-edit.
+   */
+  ngDoCheck(): void {
+    const locales = this.locales();
+    const current = locales[this.selectedIndex()];
+
+    if (current !== undefined && this.localeInvalid(current.code)) {
+      return;
+    }
+
+    const firstInvalid = locales.findIndex((locale) => this.localeInvalid(locale.code));
+
+    if (firstInvalid !== -1 && firstInvalid !== this.selectedIndex()) {
+      this.selectedIndex.set(firstInvalid);
+    }
   }
 
   fieldId(locale: string, controlName: string): string {
