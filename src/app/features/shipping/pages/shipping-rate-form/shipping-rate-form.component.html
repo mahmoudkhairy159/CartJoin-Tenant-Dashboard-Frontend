@@ -180,7 +180,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-shipping-rate"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'shippingRates.form.save' | translate }}
           </app-action-button>

@@ -380,7 +380,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-navigation-menu"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'actions.save' | translate }}
           </app-action-button>

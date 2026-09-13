@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -36,6 +37,7 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -79,6 +81,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly sortOrderMin = FAQ_SORT_ORDER_MIN;
@@ -169,6 +172,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

@@ -155,7 +155,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-shipping-zone"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'shippingZones.form.save' | translate }}
           </app-action-button>

@@ -384,7 +384,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-coupon"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'coupons.form.save' | translate }}
           </app-action-button>

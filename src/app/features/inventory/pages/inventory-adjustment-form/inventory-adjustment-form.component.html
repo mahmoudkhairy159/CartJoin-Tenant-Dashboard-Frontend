@@ -118,6 +118,7 @@
           icon="ri-save-line"
           testId="save-inventory-adjustment"
           [disabled]="!canSubmit()"
+          [loading]="busy()"
         >
           {{ 'inventory.adjustments.actions.save' | translate }}
         </app-action-button>

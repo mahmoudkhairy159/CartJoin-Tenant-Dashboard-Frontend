@@ -28,6 +28,7 @@ import { ProductType } from '@domain/enums/product-type';
 import { WeightUnit } from '@domain/enums/weight-unit';
 import { Product } from '@domain/models/product.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntityMultiPickerComponent } from '@shared/components/entity-multi-picker/entity-multi-picker.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -60,6 +61,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,

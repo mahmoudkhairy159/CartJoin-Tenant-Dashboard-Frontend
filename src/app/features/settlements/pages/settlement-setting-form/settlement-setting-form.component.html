@@ -157,7 +157,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-settlement-setting"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'actions.save' | translate }}
           </app-action-button>

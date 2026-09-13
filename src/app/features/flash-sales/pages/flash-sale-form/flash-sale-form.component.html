@@ -228,7 +228,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-flash-sale"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'flashSales.form.save' | translate }}
           </app-action-button>

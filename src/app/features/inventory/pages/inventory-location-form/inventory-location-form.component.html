@@ -129,7 +129,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-inventory-location"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'inventory.locations.actions.save' | translate }}
           </app-action-button>

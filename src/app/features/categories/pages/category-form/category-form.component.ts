@@ -24,6 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Category, CategoryTreeNode } from '@domain/models/category.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -77,6 +78,7 @@ export function deriveSlug(name: string): string {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,

@@ -32,6 +32,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -117,6 +118,7 @@ function latLngRangeValidator(): ValidatorFn {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,

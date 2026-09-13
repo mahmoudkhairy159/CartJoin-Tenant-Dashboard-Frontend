@@ -274,7 +274,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-cms-page"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'actions.save' | translate }}
           </app-action-button>

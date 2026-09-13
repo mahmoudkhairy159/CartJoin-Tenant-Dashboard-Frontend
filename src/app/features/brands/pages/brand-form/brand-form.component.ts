@@ -23,6 +23,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Brand } from '@domain/models/brand.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -52,6 +53,7 @@ const WEBSITE_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,

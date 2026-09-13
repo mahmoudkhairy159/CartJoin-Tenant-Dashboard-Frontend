@@ -22,7 +22,7 @@
   gap: 10px;
 
   button {
-    border-radius: 20px;
+    border-radius: var(--appRadiusButton);
   }
 }
 

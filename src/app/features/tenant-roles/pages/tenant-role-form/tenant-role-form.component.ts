@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -28,6 +29,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { TenantRolePermissionType } from '@domain/enums/tenant-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { TenantRole } from '@domain/models/tenant-role.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -38,6 +40,7 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
@@ -51,6 +54,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -75,6 +79,7 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly rolePermissionType = TenantRolePermissionType;
@@ -181,6 +186,7 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
   submit(): void {
     this.applyPermissionRequirement();
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

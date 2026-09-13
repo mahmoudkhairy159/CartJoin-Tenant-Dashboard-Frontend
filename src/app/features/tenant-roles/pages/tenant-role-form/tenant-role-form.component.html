@@ -68,9 +68,9 @@
         }
 
         <div class="d-flex flex-wrap tenant-role-form__actions tenant-role-form__actions--sticky">
-          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
             {{ (busy() ? 'tenantRoles.form.submitting' : submitLabelKey()) | translate }}
-          </button>
+          </app-action-button>
           <button
             mat-flat-button
             class="gray"

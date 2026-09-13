@@ -168,15 +168,9 @@
         </div>
 
         <div class="d-flex flex-wrap branch-form__actions">
-          <button
-            mat-flat-button
-            class="tagus"
-            type="submit"
-            [disabled]="busy()"
-            [attr.aria-busy]="busy()"
-          >
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
             {{ (busy() ? 'tenantBranches.form.submitting' : submitLabelKey()) | translate }}
-          </button>
+          </app-action-button>
           <button
             mat-flat-button
             class="gray"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +16,7 @@ import {
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
@@ -59,6 +60,7 @@ export class RateQuoteFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissionsMap = SHIPPING_RATE_QUOTE_PERMISSIONS;
@@ -90,6 +92,7 @@ export class RateQuoteFormComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

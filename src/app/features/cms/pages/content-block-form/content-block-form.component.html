@@ -99,7 +99,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-content-block"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'actions.save' | translate }}
           </app-action-button>

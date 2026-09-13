@@ -191,7 +191,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-shipping-method"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'shippingMethods.form.save' | translate }}
           </app-action-button>

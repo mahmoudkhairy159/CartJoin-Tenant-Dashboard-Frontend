@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -29,6 +30,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { INVENTORY_PERMISSIONS } from '../../inventory.permissions';
 import { InventoryApiService } from '../../services/inventory-api.service';
@@ -75,6 +77,7 @@ export class InventoryAdjustmentFormComponent implements CanLeaveWithUnsavedChan
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissionsMap = INVENTORY_PERMISSIONS.adjustments;
@@ -125,6 +128,7 @@ export class InventoryAdjustmentFormComponent implements CanLeaveWithUnsavedChan
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

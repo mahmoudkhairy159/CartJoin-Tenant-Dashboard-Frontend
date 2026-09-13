@@ -78,6 +78,17 @@ describe('ActionButtonComponent', () => {
     expect(anchor.getAttribute('tabindex')).toBe('-1');
   });
 
+  it('shows a spinner, disables the button and sets aria-busy while loading', () => {
+    fixture.componentRef.setInput('loading', true);
+    fixture.detectChanges();
+
+    const button = query('button[data-testid="action-btn"]') as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(query('mat-spinner')).not.toBeNull();
+    expect(query('i.ri-upload-2-line')).toBeNull();
+  });
+
   function query(selector: string): HTMLElement | null {
     return (fixture.nativeElement as HTMLElement).querySelector(selector);
   }

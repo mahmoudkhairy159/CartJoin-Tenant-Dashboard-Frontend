@@ -102,7 +102,7 @@
           variant="primary"
           icon="ri-save-line"
           testId="save-rate-quote"
-          [disabled]="busy()"
+          [loading]="busy()"
         >
           {{ 'shippingRateQuotes.form.save' | translate }}
         </app-action-button>

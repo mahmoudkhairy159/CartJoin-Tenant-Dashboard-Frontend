@@ -35,6 +35,7 @@ import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type'
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
@@ -75,6 +76,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     RouterLink,

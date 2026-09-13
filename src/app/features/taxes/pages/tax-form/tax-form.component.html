@@ -99,7 +99,7 @@
         }
 
         <div class="tax-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
             {{
               (busy()
                 ? 'taxes.form.submitting'
@@ -108,7 +108,7 @@
                   : 'taxes.actions.update'
               ) | translate
             }}
-          </button>
+          </app-action-button>
           <button mat-stroked-button type="button" (click)="backToList()">
             {{ 'actions.cancel' | translate }}
           </button>

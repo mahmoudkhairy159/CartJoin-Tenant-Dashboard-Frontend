@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -36,6 +37,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { RichTextInputComponent } from '@shared/components/rich-text-input/rich-text-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -85,6 +87,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly questionMaxLength = FAQ_QUESTION_MAX_LENGTH;
@@ -173,6 +176,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

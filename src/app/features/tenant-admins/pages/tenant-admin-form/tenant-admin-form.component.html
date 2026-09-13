@@ -297,9 +297,9 @@
         </fieldset>
 
         <div class="tenant-admin-form__actions">
-          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
             {{ (busy() ? 'tenantAdmins.form.submitting' : submitLabelKey()) | translate }}
-          </button>
+          </app-action-button>
           <button
             mat-flat-button
             class="gray"

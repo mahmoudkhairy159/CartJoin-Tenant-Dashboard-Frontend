@@ -30,6 +30,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TaxDetail } from '@domain/models/tax.model';
 import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -67,6 +68,7 @@ function rateValidator(control: AbstractControl): ValidationErrors | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,

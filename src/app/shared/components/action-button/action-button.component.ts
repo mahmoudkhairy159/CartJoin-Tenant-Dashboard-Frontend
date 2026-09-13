@@ -1,6 +1,7 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 
 /** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete and other destructive actions. */
@@ -17,7 +18,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
   selector: 'app-action-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, NgClass, NgTemplateOutlet, RouterLink],
+  imports: [MatButtonModule, MatProgressSpinnerModule, NgClass, NgTemplateOutlet, RouterLink],
   host: {
     class: 'action-button-host',
   },
@@ -29,7 +30,9 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
       that both branches stamp out.
     -->
     <ng-template #label>
-      @if (icon(); as iconClass) {
+      @if (loading()) {
+        <mat-spinner class="action-button__spinner" diameter="16" aria-hidden="true" />
+      } @else if (icon(); as iconClass) {
         <i [class]="iconClass" aria-hidden="true"></i>
       }
       <ng-content />
@@ -54,9 +57,10 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
         mat-flat-button
         [ngClass]="buttonClass()"
         [type]="type()"
-        [disabled]="disabled()"
+        [disabled]="disabled() || loading()"
         [attr.data-testid]="testId() || null"
         [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-busy]="loading() || null"
         (click)="clicked.emit($event)"
       >
         <ng-container [ngTemplateOutlet]="label" />
@@ -67,6 +71,13 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
     :host {
       display: inline-flex;
       vertical-align: middle;
+    }
+
+    :host .action-button__spinner {
+      display: inline-block;
+      margin-inline-end: 8px;
+      vertical-align: middle;
+      --mdc-circular-progress-active-indicator-color: currentColor;
     }
 
     :host a.action-button.is-disabled,
@@ -82,6 +93,12 @@ export class ActionButtonComponent {
   readonly icon = input<string | null>(null);
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly disabled = input(false);
+  /**
+   * A request is in flight. Swaps the icon for a spinner, disables the button
+   * and sets `aria-busy`, so a submit that takes a second reads as working
+   * rather than as a button that did nothing.
+   */
+  readonly loading = input(false);
   readonly testId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
   /** When set, renders an `<a mat-flat-button>` with `routerLink` instead of a button. */

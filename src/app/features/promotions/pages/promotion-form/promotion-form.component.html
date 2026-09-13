@@ -327,7 +327,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-promotion"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'promotions.form.save' | translate }}
           </app-action-button>

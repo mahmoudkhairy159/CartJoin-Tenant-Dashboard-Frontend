@@ -209,7 +209,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-payment-gateway"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'paymentGateways.actions.save' | translate }}
           </app-action-button>

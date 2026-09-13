@@ -86,7 +86,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-user-group"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'userGroups.actions.save' | translate }}
           </app-action-button>

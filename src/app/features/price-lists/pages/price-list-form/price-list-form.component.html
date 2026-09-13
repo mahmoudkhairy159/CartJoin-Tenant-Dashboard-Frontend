@@ -121,7 +121,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-price-list"
-            [disabled]="busy()"
+            [loading]="busy()"
           >
             {{ 'priceLists.actions.save' | translate }}
           </app-action-button>
