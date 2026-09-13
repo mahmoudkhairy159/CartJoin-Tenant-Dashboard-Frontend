@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,8 +25,12 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TranslatePipe, MatButtonModule, MatDividerModule],
+  host: {
+    '(document:keydown.escape)': 'close()',
+  },
   template: `
     <div
+      id="app-customizer-panel"
       class="settings-sidebar bg-white box-shadow"
       [class.active]="open()"
       [attr.aria-label]="'nav.appearance' | translate"
@@ -26,7 +38,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
     >
       <div class="settings-header bg-gray p-20">
         <div class="d-flex align-items-center justify-content-space-between">
-          <h5 class="m-0">{{ 'nav.appearance' | translate }}</h5>
+          <h5 #heading class="m-0" tabindex="-1">{{ 'nav.appearance' | translate }}</h5>
           <i class="ri-palette-line" aria-hidden="true"></i>
         </div>
       </div>
@@ -50,6 +62,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
     </div>
 
     <button
+      #trigger
       type="button"
       mat-fab
       class="tagus settings-btn"
@@ -196,6 +209,31 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
 export class CustomizerComponent {
   readonly theme = inject(ThemeService);
   readonly open = signal(false);
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  // The fab carries MatButton, so without `read` the query would yield the directive.
+  private readonly trigger = viewChild.required('trigger', { read: ElementRef<HTMLElement> });
+  private wasOpen = false;
+
+  constructor() {
+    // Runs after the template has applied `inert`, so the heading is
+    // focusable by the time we reach for it. Skips the initial render.
+    afterRenderEffect(() => {
+      const open = this.open();
+      if (open === this.wasOpen) {
+        return;
+      }
+      this.wasOpen = open;
+      (open ? this.heading() : this.trigger()).nativeElement.focus();
+    });
+  }
+
+  /** Escape closes the drawer and hands focus back to the gear button. */
+  close(): void {
+    if (this.open()) {
+      this.open.set(false);
+    }
+  }
 
   readonly options: readonly {
     key: Exclude<keyof ThemePreferences, 'appearance'>;

@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { NavItem } from '@core/models/nav-item.model';
+import { SidebarCollapseService } from './sidebar-collapse.service';
 import { SidebarComponent } from './sidebar.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import {
@@ -74,11 +75,15 @@ describe('SidebarComponent', () => {
     }).compileComponents();
   });
 
-  function render(items: readonly NavItem[]): string {
+  function mount(items: readonly NavItem[]): ComponentFixture<SidebarComponent> {
     const fixture = TestBed.createComponent(SidebarComponent);
     fixture.componentRef.setInput('items', items);
     fixture.detectChanges();
-    return fixture.nativeElement.textContent as string;
+    return fixture;
+  }
+
+  function render(items: readonly NavItem[]): string {
+    return mount(items).nativeElement.textContent as string;
   }
 
   it('filters items by role and hides a group whose children are all denied', () => {
@@ -132,5 +137,112 @@ describe('SidebarComponent', () => {
     signInAsOwner();
 
     expect(render(NAV_ITEMS)).toContain('nav.dashboard');
+  });
+
+  describe('collapsed rail', () => {
+    it('names every link and group header for assistive technology', () => {
+      signInAsOwner();
+
+      const host: HTMLElement = mount(items).nativeElement;
+      const leaf = host.querySelector('a.sidebar-menu-link');
+      const header = host.querySelector('mat-expansion-panel-header');
+
+      expect(leaf?.getAttribute('aria-label')).toBe('Dashboard');
+      expect(header?.getAttribute('aria-label')).toBe('My Store');
+    });
+  });
+
+  describe('mobile drawer', () => {
+    let listeners: ((event: { matches: boolean }) => void)[];
+
+    function stubMatchMedia(matches: boolean): void {
+      listeners = [];
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: (query: string) => ({
+          matches: query === '(max-width: 1199px)' ? matches : false,
+          media: query,
+          addEventListener: (_type: string, listener: (event: { matches: boolean }) => void) =>
+            listeners.push(listener),
+          removeEventListener: () => undefined,
+          // The CDK BreakpointObserver behind matTooltip still uses the legacy pair.
+          addListener: () => undefined,
+          removeListener: () => undefined,
+        }),
+      });
+    }
+
+    afterEach(() => {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('closes after navigating below 1200px', async () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      mount(items);
+      expect(collapse.collapsed()).toBe(true);
+
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('stays collapsed after navigating on desktop', async () => {
+      stubMatchMedia(false);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      mount(items);
+
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      expect(collapse.collapsed()).toBe(true);
+    });
+
+    it('is inert while off-canvas and shows a scrim while open', () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      const fixture = mount(items);
+      const host: HTMLElement = fixture.nativeElement;
+
+      expect(host.hasAttribute('inert')).toBe(true);
+      expect(host.querySelector('.sidebar-scrim')).toBeNull();
+
+      collapse.toggle();
+      fixture.detectChanges();
+
+      expect(host.hasAttribute('inert')).toBe(false);
+      expect(host.querySelector('.sidebar-scrim')).not.toBeNull();
+
+      (host.querySelector('.sidebar-scrim') as HTMLElement).click();
+      fixture.detectChanges();
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('closes on Escape', () => {
+      stubMatchMedia(true);
+      signInAsOwner();
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      const fixture = mount(items);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(collapse.collapsed()).toBe(false);
+    });
+
+    it('never marks the desktop rail inert', () => {
+      stubMatchMedia(false);
+      signInAsOwner();
+      const host: HTMLElement = mount(items).nativeElement;
+
+      expect(host.hasAttribute('inert')).toBe(false);
+    });
   });
 });

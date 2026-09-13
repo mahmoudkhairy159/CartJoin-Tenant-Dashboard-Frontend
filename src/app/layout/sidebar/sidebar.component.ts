@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -38,7 +40,13 @@ interface NavSection {
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule, MatTooltipModule],
+  host: {
+    // Off-canvas on a phone means off-limits to the tab order and the
+    // accessibility tree too; on desktop the rail stays reachable.
+    '[attr.inert]': "offCanvas() ? '' : null",
+    '(document:keydown.escape)': 'closeDrawer()',
+  },
   template: `
     <aside
       class="sidebar-area bg-white box-shadow"
@@ -87,6 +95,10 @@ interface NavSection {
                       [routerLinkActiveOptions]="{ exact: true }"
                       #leafActive="routerLinkActive"
                       [attr.aria-current]="leafActive.isActive ? 'page' : null"
+                      [attr.aria-label]="item.label | translate"
+                      [matTooltip]="item.label | translate"
+                      [matTooltipDisabled]="!collapse.collapsed()"
+                      matTooltipPosition="after"
                     >
                       <i [class]="item.icon" aria-hidden="true"></i>
                       <span class="title">{{ item.label | translate }}</span>
@@ -97,7 +109,12 @@ interface NavSection {
                       (opened)="setOpen(item, true)"
                       (closed)="setOpen(item, false)"
                     >
-                      <mat-expansion-panel-header>
+                      <mat-expansion-panel-header
+                        [attr.aria-label]="item.label | translate"
+                        [matTooltip]="item.label | translate"
+                        [matTooltipDisabled]="!collapse.collapsed()"
+                        matTooltipPosition="after"
+                      >
                         <mat-panel-title>
                           <i [class]="item.icon" aria-hidden="true"></i>
                           <span class="title">{{ item.label | translate }}</span>
@@ -128,6 +145,9 @@ interface NavSection {
         </div>
       </div>
     </aside>
+    @if (drawerOpen()) {
+      <div class="sidebar-scrim" aria-hidden="true" (click)="collapse.close()"></div>
+    }
   `,
   styles: `
     /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
@@ -195,6 +215,35 @@ interface NavSection {
       border: none;
       cursor: pointer;
     }
+
+    /*
+     * Mobile drawer backdrop: sits just under the sidebar (z-index 222 in
+     * _sidebar.scss) and above the content column. Only rendered while the
+     * drawer is open below 1200px, so no desktop rule is needed. The global
+     * reduced-motion rule in _motion.scss zeroes the fade.
+     */
+    @keyframes app-scrim-fade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .sidebar-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 221;
+      background-color: var(--appScrimColor);
+      animation: app-scrim-fade var(--app-motion-duration) var(--app-motion-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar-scrim {
+        animation: none;
+      }
+    }
   `,
 })
 export class SidebarComponent {
@@ -206,8 +255,23 @@ export class SidebarComponent {
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   private readonly expandedSignal = signal<ReadonlySet<string>>(new Set());
+
+  /**
+   * Tagus takes the sidebar off-canvas below 1200px (`_sidebar.scss`), where
+   * `.sidebar-area.active` becomes the open drawer. Feature-detected because
+   * jsdom ships no `matchMedia`.
+   */
+  private readonly mobileQuery = this.matchMobile();
+  private readonly isMobile = signal(this.mobileQuery?.matches ?? false);
+
+  /** The drawer is open on a phone: show the scrim, close on Escape and on navigation. */
+  readonly drawerOpen = computed(() => this.isMobile() && this.collapse.collapsed());
+
+  /** The drawer is tucked away on a phone: inert. Always `false` on desktop. */
+  readonly offCanvas = computed(() => this.isMobile() && !this.collapse.collapsed());
 
   readonly visibleItems = computed(() => this.items().flatMap((item) => this.filterItem(item)));
 
@@ -235,8 +299,26 @@ export class SidebarComponent {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.expandActiveGroup();
+        // A tap on a drawer link should reveal the page it navigated to.
+        if (this.mobileQuery?.matches) {
+          this.collapse.close();
+        }
       }
     });
+
+    if (this.mobileQuery) {
+      const query = this.mobileQuery;
+      const onChange = (event: MediaQueryListEvent) => this.isMobile.set(event.matches);
+      query.addEventListener('change', onChange);
+      this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
+    }
+  }
+
+  /** Escape closes the mobile drawer; on desktop the key is left alone. */
+  closeDrawer(): void {
+    if (this.drawerOpen()) {
+      this.collapse.close();
+    }
   }
 
   isOpen(item: NavItem): boolean {
@@ -270,6 +352,11 @@ export class SidebarComponent {
     }
 
     this.expandedSignal.set(expanded);
+  }
+
+  private matchMobile(): MediaQueryList | null {
+    const view = this.document.defaultView;
+    return typeof view?.matchMedia === 'function' ? view.matchMedia('(max-width: 1199px)') : null;
   }
 
   private filterItem(item: NavItem): readonly NavItem[] {

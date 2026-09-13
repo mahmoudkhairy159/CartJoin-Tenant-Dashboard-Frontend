@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
@@ -50,6 +51,43 @@ describe('NavSearchComponent', () => {
 
     expect(navigate).toHaveBeenCalledWith(route);
     expect(fixture.componentInstance.query()).toBe('');
+  });
+
+  it('leaves Enter to the autocomplete while its panel has a highlighted option', () => {
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentInstance.query.set('dashboard');
+    const trigger = fixture.debugElement
+      .query(By.directive(MatAutocompleteTrigger))
+      .injector.get(MatAutocompleteTrigger);
+    vi.spyOn(trigger, 'panelOpen', 'get').mockReturnValue(true);
+    vi.spyOn(trigger, 'activeOption', 'get').mockReturnValue({} as never);
+
+    fixture.debugElement
+      .query(By.css('form'))
+      .triggerEventHandler('submit', { preventDefault: () => undefined });
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.query()).toBe('dashboard');
+  });
+
+  it('clears the query and leaves the field on Escape', () => {
+    const input = fixture.debugElement.query(By.css('input')).nativeElement as HTMLInputElement;
+    const blur = vi.spyOn(input, 'blur');
+    fixture.componentInstance.query.set('dashboard');
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(fixture.componentInstance.query()).toBe('');
+    expect(blur).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes focus() so the header can hand focus over', () => {
+    const input = fixture.debugElement.query(By.css('input')).nativeElement as HTMLInputElement;
+    const focus = vi.spyOn(input, 'focus');
+
+    fixture.componentInstance.focus();
+
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('focuses the input on "/" unless a field already has focus', () => {

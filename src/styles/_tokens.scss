@@ -108,6 +108,10 @@
   --appCardShadow: 0 4px 20px rgba(47, 143, 232, 0.07);
   --appHoverShadow: 0 10px 30px rgba(47, 143, 232, 0.08);
   --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.55);
+  /* Backdrop behind off-canvas drawers (mobile sidebar). */
+  --appScrimColor: rgba(20, 23, 28, 0.45);
+  /* Backdrop behind off-canvas drawers (mobile sidebar). */
+  --appScrimColor: rgba(20, 23, 28, 0.45);
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.16), transparent 34%),
     linear-gradient(135deg, rgba(117, 127, 239, 0.14), var(--whiteColor) 55%);
@@ -174,6 +178,8 @@ body.dark-theme {
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
   --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.4);
+  --appScrimColor: rgba(0, 0, 0, 0.6);
+  --appScrimColor: rgba(0, 0, 0, 0.6);
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.12), transparent 34%),
     linear-gradient(135deg, rgba(117, 127, 239, 0.16), #14171c 55%);

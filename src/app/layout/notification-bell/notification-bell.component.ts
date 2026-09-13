@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { MyNotification } from '@features/notifications/models/notification.model';
 import { PollingNotificationTransport } from '@features/notifications/services/notification-transport';
+import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
@@ -33,14 +34,25 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   selector: 'app-notification-bell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatMenuModule, RouterLink, TranslatePipe, LocalDateTimePipe],
+  imports: [
+    MatButtonModule,
+    MatMenuModule,
+    RouterLink,
+    TranslatePipe,
+    LocalDateTimePipe,
+    SkeletonComponent,
+  ],
   template: `
     <button
       type="button"
       mat-icon-button
       class="btn p-0 border-none rounded-circle position-relative"
       [matMenuTriggerFor]="notificationMenu"
-      [attr.aria-label]="'nav.notifications' | translate"
+      [attr.aria-label]="
+        unreadCount() > 0
+          ? ('nav.notificationsWithCount' | translate: { count: unreadCount() })
+          : ('nav.notifications' | translate)
+      "
       data-testid="notification-bell"
       (menuOpened)="transport.refresh()"
     >
@@ -68,33 +80,42 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       </div>
 
       <ul class="menu-body">
-        @for (row of rows(); track row.id) {
-          <li class="position-relative">
-            <button
-              type="button"
-              class="notification-bell__row"
-              [class.is-unread]="!row.is_read"
-              (click)="markAsRead(row, $event)"
-            >
-              <span class="title">
-                <h6>
-                  <bdi dir="auto">{{ row.title }}</bdi>
-                </h6>
-                <span class="notification-bell__message" dir="auto">{{ row.message }}</span>
-                @if (row.created_at) {
-                  <span class="notification-bell__time">
-                    <bdi dir="ltr">{{ row.created_at | localDateTime }}</bdi>
-                  </span>
-                }
-              </span>
-            </button>
+        @if (loadingFirstPage()) {
+          <li
+            class="position-relative notification-bell__loading"
+            data-testid="notification-bell-loading"
+          >
+            <app-skeleton [repeat]="3" />
           </li>
-        } @empty {
-          <li class="position-relative">
-            <div class="title">
-              <h6>{{ 'nav.noNotifications' | translate }}</h6>
-            </div>
-          </li>
+        } @else {
+          @for (row of rows(); track row.id) {
+            <li class="position-relative">
+              <button
+                type="button"
+                class="notification-bell__row"
+                [class.is-unread]="!row.is_read"
+                (click)="markAsRead(row, $event)"
+              >
+                <span class="title">
+                  <h6>
+                    <bdi dir="auto">{{ row.title }}</bdi>
+                  </h6>
+                  <span class="notification-bell__message" dir="auto">{{ row.message }}</span>
+                  @if (row.created_at) {
+                    <span class="notification-bell__time">
+                      <bdi dir="ltr">{{ row.created_at | localDateTime }}</bdi>
+                    </span>
+                  }
+                </span>
+              </button>
+            </li>
+          } @empty {
+            <li class="position-relative">
+              <div class="title">
+                <h6>{{ 'nav.noNotifications' | translate }}</h6>
+              </div>
+            </li>
+          }
         }
       </ul>
 
@@ -125,6 +146,10 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       font-weight: 600;
       line-height: 16px;
       text-align: center;
+    }
+
+    .notification-bell__loading {
+      padding-block: 4px;
     }
 
     .notification-bell__row {
@@ -187,6 +212,14 @@ export class NotificationBellComponent implements OnInit {
 
   /** Caps the badge so a long backlog cannot widen the header icon. */
   readonly badgeText = computed(() => (this.unreadCount() > 9 ? '9+' : String(this.unreadCount())));
+
+  /**
+   * True until the first page has answered. Showing the empty state meanwhile
+   * told the operator they had no notifications before anyone had checked.
+   */
+  readonly loadingFirstPage = computed(
+    () => this.transport.status() === 'loading' && this.rows().length === 0,
+  );
 
   ngOnInit(): void {
     this.transport.start();

@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import {
   MatAutocompleteModule,
   MatAutocompleteSelectedEvent,
+  MatAutocompleteTrigger,
 } from '@angular/material/autocomplete';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -57,6 +58,7 @@ const MAX_HITS = 8;
         [ngModelOptions]="{ standalone: true }"
         [matAutocomplete]="pages"
         (ngModelChange)="query.set($event)"
+        (keydown.escape)="onEscape()"
       />
       <button type="submit" [attr.aria-label]="'nav.search' | translate">
         <i class="ri-search-line" aria-hidden="true"></i>
@@ -99,6 +101,7 @@ export class NavSearchComponent {
   private readonly session = inject(SessionStore);
   private readonly permissions = inject(PermissionService);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly autocompleteTrigger = viewChild.required(MatAutocompleteTrigger);
 
   readonly query = signal('');
 
@@ -141,13 +144,34 @@ export class NavSearchComponent {
     void this.router.navigateByUrl(route);
   }
 
+  /**
+   * Enter belongs to the autocomplete while its panel is open with a
+   * highlighted option: the trigger selects that option itself, and jumping to
+   * the first hit here would race it (and could land on a different page from
+   * the one the operator arrowed down to).
+   */
   onSubmit(event: Event): void {
     event.preventDefault();
+    const trigger = this.autocompleteTrigger();
+    if (trigger.panelOpen && trigger.activeOption) {
+      return;
+    }
     const first = this.hits()[0];
     if (first) {
       this.query.set('');
       void this.router.navigateByUrl(first.route);
     }
+  }
+
+  /** Escape abandons the search: the query is dropped and focus leaves the field. */
+  onEscape(): void {
+    this.query.set('');
+    this.searchInput().nativeElement.blur();
+  }
+
+  /** Lets the header hand focus here, e.g. from the apps launcher's footer. */
+  focus(): void {
+    this.searchInput().nativeElement.focus();
   }
 
   onSlash(event: Event): void {
@@ -156,6 +180,6 @@ export class NavSearchComponent {
       return;
     }
     event.preventDefault();
-    this.searchInput().nativeElement.focus();
+    this.focus();
   }
 }

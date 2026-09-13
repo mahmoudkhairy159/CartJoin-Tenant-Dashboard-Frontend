@@ -436,7 +436,8 @@
             opacity: 0;
             visibility: hidden;
         }
-        &:hover {
+        &:hover,
+        &:focus-within {
             width: 260px;
 
             .logo {
@@ -596,7 +597,8 @@
             opacity: 0;
             visibility: hidden;
         }
-        &:hover {
+        &:hover,
+        &:focus-within {
             width: 260px;
 
             .logo {
@@ -1080,7 +1082,8 @@
                     }
                 }
             }
-            &:hover {
+            &:hover,
+            &:focus-within {
                 .mat-accordion {
                     .mat-expansion-panel {
                         margin: {
@@ -1140,7 +1143,8 @@
                     }
                 }
             }
-            &:hover {
+            &:hover,
+            &:focus-within {
                 .mat-accordion {
                     .mat-expansion-panel {
                         margin: {
@@ -1958,7 +1962,8 @@
         &.active {
             width: 60px;
             
-            &:hover {
+            &:hover,
+            &:focus-within {
                 width: 240px;
             }
         }
@@ -1966,7 +1971,8 @@
             &.active {
                 width: 60px;
                 
-                &:hover {
+                &:hover,
+                &:focus-within {
                     width: 240px;
                 }
             }
@@ -2064,7 +2070,8 @@
         &.active {
             width: 60px;
     
-            &:hover {
+            &:hover,
+            &:focus-within {
                 width: 300px;
     
                 .logo {
@@ -2108,7 +2115,8 @@
         &.hide-sidebar {
             width: 60px;
     
-            &:hover {
+            &:hover,
+            &:focus-within {
                 width: 300px;
     
                 .logo {

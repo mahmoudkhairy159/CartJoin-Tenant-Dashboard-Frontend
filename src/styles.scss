@@ -323,10 +323,16 @@ button {
                     top: 15px;
                     bottom: 16px;
                 };
-                a {
+                a,
+                .menu-footer__search {
                     font-size: 14px;
                     padding-right: 18px;
                     color: var(--heraBlueColor);
+                    // Also a plain `<button>` in the apps launcher.
+                    border: 0;
+                    background: transparent;
+                    cursor: pointer;
+                    font-family: inherit;
 
                     i {
                         top: 50%;
@@ -3461,7 +3467,8 @@ quill-editor {
                     }
                 }
                 .menu-footer {
-                    a {
+                    a,
+                    .menu-footer__search {
                         padding: {
                             right: 0;
                             left: 18px;
@@ -3706,7 +3713,8 @@ quill-editor {
                         top: 11px;
                         bottom: 12px;
                     };
-                    a {
+                    a,
+                    .menu-footer__search {
                         font-size: 13px;
                         padding-right: 15px;
                     }
@@ -4491,7 +4499,8 @@ quill-editor {
                         }
                     }
                     .menu-footer {
-                        a {
+                        a,
+                        .menu-footer__search {
                             padding: {
                                 right: 0;
                                 left: 15px;

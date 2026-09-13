@@ -115,4 +115,31 @@ describe('PageHeaderComponent breadcrumbs', () => {
     expect(crumbs.map((crumb) => crumb.active)).toEqual([false, true]);
     expect(fixture.componentInstance.title()).toBe('orders.form.createTitle');
   });
+
+  describe('landmarks', () => {
+    it('renders the title as the page h1 on the h5 type scale', async () => {
+      const fixture = await renderAt('/orders/new');
+      const host = fixture.nativeElement as HTMLElement;
+      const heading = host.querySelector('h1');
+
+      expect(heading).not.toBeNull();
+      expect(heading?.classList.contains('h5')).toBe(true);
+      expect(heading?.textContent?.trim()).toBe('orders.form.createTitle');
+      expect(host.querySelector('h5')).toBeNull();
+    });
+
+    it('wraps the trail in a labelled nav and marks the current page', async () => {
+      const fixture = await renderAt('/orders/new');
+      const host = fixture.nativeElement as HTMLElement;
+      const nav = host.querySelector('nav');
+
+      expect(nav?.getAttribute('aria-label')).toBe('nav.breadcrumb');
+      expect(nav?.querySelector('ol.breadcrumb')).not.toBeNull();
+
+      const current = Array.from(host.querySelectorAll('li.breadcrumb-item')).map((item) =>
+        item.getAttribute('aria-current'),
+      );
+      expect(current).toEqual([null, null, 'page']);
+    });
+  });
 });

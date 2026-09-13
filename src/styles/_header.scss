@@ -162,18 +162,18 @@
                         top: 12px;
                         z-index: 1;
                         width: 7px;
-                        right: 14px;
+                        inset-inline-end: 14px;
                         height: 7px;
                         content: '';
                         border-radius: 50%;
                         position: absolute;
-                        background: #ff5e6f;
+                        background: var(--appNegativeColor);
                     }
                     &::after {
                         top: 12px;
                         z-index: 1;
                         width: 7px;
-                        right: 14px;
+                        inset-inline-end: 14px;
                         height: 7px;
                         content: '';
                         border-radius: 50%;
@@ -258,6 +258,35 @@
                         display: none;
                     }
                 }
+                // Text button (`mat-button`) carrying the same look: the MDC
+                // sizing, letter-spacing and ripple are reset so the avatar,
+                // role and name stack exactly as before.
+                &.header-profile-trigger {
+                    min-width: 0;
+                    height: auto;
+                    line-height: normal;
+                    letter-spacing: normal;
+                    border-radius: var(--appRadiusButton);
+
+                    .mdc-button__label {
+                        display: block;
+                        text-align: inherit;
+                    }
+                    .mat-mdc-button-persistent-ripple, .mat-mdc-button-touch-target, .mat-ripple {
+                        display: none;
+                    }
+                    &:focus-visible {
+                        outline: 2px solid var(--heraBlueColor);
+                        outline-offset: 2px;
+                    }
+                }
+            }
+            // The date chip keeps Tagus's bordered look but is a label, not a
+            // control: no pointer, no hover, and it is not selectable text.
+            .header-date {
+                display: inline-block;
+                cursor: default;
+                user-select: none;
             }
             &:last-child {
                 margin-right: 0;

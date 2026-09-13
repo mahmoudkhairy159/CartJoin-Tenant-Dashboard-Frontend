@@ -31,7 +31,10 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
         mat-icon-button
         class="btn p-0 border-none rounded-circle position-relative"
         [matMenuTriggerFor]="languageMenu"
-        [attr.aria-label]="'nav.language' | translate"
+        [attr.aria-label]="
+          'nav.languageWithCurrent' | translate: { language: (label(i18n.language()) | translate) }
+        "
+        data-testid="language-trigger"
       >
         <i class="ri-global-line" aria-hidden="true"></i>
       </button>

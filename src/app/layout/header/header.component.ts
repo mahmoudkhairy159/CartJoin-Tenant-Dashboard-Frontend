@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -68,6 +68,7 @@ import { personInitials } from '@shared/utils/person-initials';
             type="button"
             mat-icon-button
             class="menu-btn rounded-circle p-0 border-none position-relative"
+            #appsTrigger="matMenuTrigger"
             [matMenuTriggerFor]="appsMenu"
             [attr.aria-label]="'nav.apps' | translate"
           >
@@ -88,10 +89,17 @@ import { personInitials } from '@shared/utils/person-initials';
               </div>
             </div>
             <div class="menu-footer">
-              <a routerLink="/dashboard" class="fw-medium position-relative">
-                {{ 'nav.viewAll' | translate }}
+              <!-- The launcher shows only the first few pages; the rest are one
+                   search away, so the footer hands focus to the search box. -->
+              <button
+                type="button"
+                class="menu-footer__search fw-medium position-relative"
+                data-testid="apps-menu-search"
+                (click)="focusSearch()"
+              >
+                {{ 'nav.searchAllPages' | translate }}
                 <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-              </a>
+              </button>
             </div>
           </mat-menu>
 
@@ -132,19 +140,27 @@ import { personInitials } from '@shared/utils/person-initials';
           </li>
 
           <li class="d-none d-lg-block">
-            <div class="date-btn main-color fw-semibold position-relative">
+            <!-- Tagus draws this as a button; it is a label. -->
+            <time
+              class="date-btn header-date main-color fw-semibold position-relative"
+              [attr.datetime]="isoDate"
+              [attr.aria-label]="fullDate()"
+              data-testid="header-date"
+            >
               <i class="ri-calendar-line" aria-hidden="true"></i>
               {{ formattedDate() }}
-            </div>
+            </time>
           </li>
 
           <li>
+            <!-- A text button, not an icon button: the visible role and name
+                 are the accessible name, so no aria-label overrides them. -->
             <button
               type="button"
-              mat-icon-button
-              class="profile-btn main-color border-none bg-transparent position-relative"
+              mat-button
+              class="profile-btn header-profile-trigger main-color border-none bg-transparent position-relative"
+              data-testid="profile-trigger"
               [matMenuTriggerFor]="profileMenu"
-              [attr.aria-label]="'nav.account' | translate"
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
                 @if (imageUrl(); as url) {
@@ -193,6 +209,11 @@ export class HeaderComponent {
 
   private readonly permissions = inject(PermissionService);
   private readonly today = new Date();
+  private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
+  private readonly navSearch = viewChild.required(NavSearchComponent);
+
+  /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
+  readonly isoDate = toIsoDate(this.today);
 
   /**
    * `Intl` rather than `DatePipe`: Angular ships only `en` locale data, so the
@@ -207,18 +228,41 @@ export class HeaderComponent {
     }).format(this.today),
   );
 
+  /** The weekday form, read out in full where the chip shows the short one. */
+  readonly fullDate = computed(() =>
+    new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'full' }).format(this.today),
+  );
+
   readonly displayName = computed(() => this.session.tenantAdmin()?.name ?? '');
   readonly imageUrl = computed(() => this.session.tenantAdmin()?.image_url ?? null);
   readonly roleName = computed(() => this.session.tenantAdmin()?.role?.name ?? '');
 
+  /**
+   * The first few permitted pages, in navigation order. Every permitted leaf
+   * (some eighty) used to land here, which made the launcher a second, longer
+   * sidebar; the rest are reachable through the search the footer focuses.
+   */
   readonly appShortcuts = computed(() => {
     const role = this.session.tenantAdmin()?.role ?? null;
-    return flattenNav(NAV_ITEMS).filter(
-      (item) => item.route !== undefined && this.permissions.hasAny(role, item.permission),
-    );
+    return flattenNav(NAV_ITEMS)
+      .filter((item) => item.route !== undefined && this.permissions.hasAny(role, item.permission))
+      .slice(0, APP_SHORTCUT_LIMIT);
   });
 
   readonly initials = computed(() => personInitials(this.displayName()));
+
+  focusSearch(): void {
+    this.appsTrigger().closeMenu();
+    this.navSearch().focus();
+  }
+}
+
+export const APP_SHORTCUT_LIMIT = 8;
+
+function toIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 function flattenNav(items: readonly NavItem[]): readonly NavItem[] {

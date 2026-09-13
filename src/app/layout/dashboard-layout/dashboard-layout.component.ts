@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { RouteFocusService } from '@core/a11y/route-focus.service';
 import { ThemeService } from '@core/preferences/theme.service';
 import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
@@ -47,6 +48,9 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
         <app-footer />
       </div>
       <app-customizer />
+    </div>
+    <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">
+      {{ routeFocus.announcement() }}
     </div>
   `,
   styles: `
@@ -231,4 +235,9 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
 export class DashboardLayoutComponent {
   readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
+  readonly routeFocus = inject(RouteFocusService);
+
+  constructor() {
+    this.routeFocus.start();
+  }
 }

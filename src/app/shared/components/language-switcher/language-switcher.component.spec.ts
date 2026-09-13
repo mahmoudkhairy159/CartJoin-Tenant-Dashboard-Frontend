@@ -72,6 +72,14 @@ describe('LanguageSwitcherComponent', () => {
 
       expect(TestBed.inject(I18nService).language()).toBe('en');
     });
+
+    /**
+     * The stub echoes keys, so this pins the key and that it is the
+     * parameterised one; the catalogue reads "Language: العربية".
+     */
+    it('names the active language in the trigger label', () => {
+      expect(trigger().getAttribute('aria-label')).toBe('nav.languageWithCurrent');
+    });
   });
 
   function buttons(): HTMLButtonElement[] {
