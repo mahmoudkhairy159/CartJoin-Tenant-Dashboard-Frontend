@@ -242,6 +242,22 @@ body.dark-theme {
   [mat-dialog-content] {
     max-height: min(70vh, 640px);
   }
+
+  /*
+   * Destructive confirms swap hera blue for the same Tagus pink the danger
+   * action button that opened the dialog uses, so the two reds never sit
+   * side by side. Specificity outranks the global `.tagus.mat-unthemed`
+   * token mapping. Shared by confirm-dialog and type-to-confirm-dialog.
+   */
+  .mat-mdc-unelevated-button.app-dialog__destructive {
+    --mdc-filled-button-container-color: var(--appNegativeColor);
+    --mat-button-filled-container-color: var(--appNegativeColor);
+
+    &:hover {
+      --mdc-filled-button-container-color: var(--appNegativeColor);
+      --mat-button-filled-container-color: var(--appNegativeColor);
+    }
+  }
 }
 
 .app-dialog__lede {

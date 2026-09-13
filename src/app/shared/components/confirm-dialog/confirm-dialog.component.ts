@@ -49,7 +49,7 @@ export interface ConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close(false)">
+        <button mat-flat-button class="gray" type="button" cdkFocusInitial (click)="close(false)">
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
@@ -67,20 +67,6 @@ export interface ConfirmDialogData {
   styles: `
     .app-dialog [mat-dialog-content] {
       color: var(--paragraphColor);
-    }
-
-    /* Destructive confirms swap hera blue for the same Tagus pink the danger
-       action button that opened the dialog uses, so the two reds never sit
-       side by side. Specificity outranks the global .tagus.mat-unthemed
-       token mapping. */
-    .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appNegativeColor);
-      --mat-button-filled-container-color: var(--appNegativeColor);
-
-      &:hover {
-        --mdc-filled-button-container-color: var(--appNegativeColor);
-        --mat-button-filled-container-color: var(--appNegativeColor);
-      }
     }
   `,
 })
