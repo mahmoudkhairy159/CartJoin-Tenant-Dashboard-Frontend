@@ -13,8 +13,10 @@ import { apiUrl } from '../../../../testing/api-url';
  * **silently**:
  *
  * - there is no `list-dropdown` route, so a picker that called one got a 404;
- * - the index reads the parent filters as `country_id` / `state_id`, so a
- *   camelCase key was dropped and the "filtered" list came back whole.
+ * - the index whitelisted only `search`, so the parent filter never reached
+ *   `CityFilter`/`StateFilter` and the "filtered" list came back whole. The
+ *   whitelist now forwards `countryId` and `stateId`, camelCase like every
+ *   other filter on this guard.
  */
 describe('geo API services', () => {
   let http: HttpTestingController;
@@ -37,12 +39,12 @@ describe('geo API services', () => {
     request.flush(page([{ id: 1, name: 'Egypt' }]));
   });
 
-  it('narrows a state feed with the snake_case parent key the API reads', () => {
+  it('narrows a state feed with the camelCase parent key the API reads', () => {
     TestBed.inject(StatesApiService).dropdown({ countryId: 12 }).subscribe();
 
     const request = http.expectOne((r) => r.url === apiUrl('area/states'));
-    expect(request.request.params.get('country_id')).toBe('12');
-    expect(request.request.params.has('countryId')).toBe(false);
+    expect(request.request.params.get('countryId')).toBe('12');
+    expect(request.request.params.has('country_id')).toBe(false);
     request.flush(page([{ id: 5, name: 'Cairo' }]));
   });
 
@@ -55,7 +57,7 @@ describe('geo API services', () => {
       });
 
     const request = http.expectOne((r) => r.url === apiUrl('area/cities'));
-    expect(request.request.params.get('state_id')).toBe('5');
+    expect(request.request.params.get('stateId')).toBe('5');
     request.flush(page([{ id: 9, name: 'Nasr City', country_id: 1, state_id: 5 }]));
 
     expect(options).toEqual([{ id: 9, name: 'Nasr City' }]);
@@ -67,7 +69,7 @@ describe('geo API services', () => {
 
     const request = http.expectOne((r) => r.url === apiUrl('area/states'));
     expect(request.request.params.has('isActive')).toBe(false);
-    expect(request.request.params.get('country_id')).toBe('12');
+    expect(request.request.params.get('countryId')).toBe('12');
     request.flush(page([]));
   });
 

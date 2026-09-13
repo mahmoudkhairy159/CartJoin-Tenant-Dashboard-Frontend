@@ -59,13 +59,13 @@ describe('LoyaltyApiService', () => {
     expect(result?.pagination.per_page).toBe(50);
   });
 
-  /** `listAccounts` reads `$filters['tier_id']` literally — snake case. */
+  /** camelCase on the wire, like every other filter on this surface. */
   it('sends the two account filters the query actually reads', () => {
     service.listAccounts({ status: LoyaltyAccountStatus.SUSPENDED, tier_id: 4 }).subscribe();
 
     const request = expectOne('/loyalty/accounts', 'GET');
     expect(request.request.params.get('status')).toBe(String(LoyaltyAccountStatus.SUSPENDED));
-    expect(request.request.params.get('tier_id')).toBe('4');
+    expect(request.request.params.get('tierId')).toBe('4');
     expect(request.request.params.has('tenantId')).toBe(false);
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     request.flush(page());

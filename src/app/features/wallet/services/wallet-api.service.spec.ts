@@ -65,7 +65,7 @@ describe('WalletApiService', () => {
     const request = expectOne('/wallet/accounts', 'GET');
     expect(request.request.params.get('search')).toBe('dana');
     expect(request.request.params.get('status')).toBe(String(WalletAccountStatus.FROZEN));
-    expect(request.request.params.get('currency_id')).toBe('3');
+    expect(request.request.params.get('currencyId')).toBe('3');
     expect(request.request.params.has('sortBy')).toBe(false);
     expect(request.request.params.has('tenantId')).toBe(false);
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
@@ -77,8 +77,8 @@ describe('WalletApiService', () => {
     service.listLedger(UUID, { date_from: '2026-01-01', date_to: '2026-02-01' }).subscribe();
 
     const request = expectOne(`/wallet/accounts/${UUID}/ledger`, 'GET');
-    expect(request.request.params.get('date_from')).toBe('2026-01-01');
-    expect(request.request.params.get('date_to')).toBe('2026-02-01');
+    expect(request.request.params.get('dateFrom')).toBe('2026-01-01');
+    expect(request.request.params.get('dateTo')).toBe('2026-02-01');
     request.flush(page());
   });
 

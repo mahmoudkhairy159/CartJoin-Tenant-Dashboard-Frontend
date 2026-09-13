@@ -30,8 +30,9 @@ export interface GeoDropdownQuery {
  * admin one this was ported from:**
  *
  * 1. **The parent filters are snake_case.** `StateController::listFilters`
- *    reads `country_id` and `CityController::listFilters` reads `country_id`
- *    and `state_id`. A camelCase `countryId` is not rejected — it is silently
+ *    reads `countryId` and `CityController::listFilters` reads `countryId`
+ *    and `stateId`, camelCase like every other filter here. A key the
+ *    whitelist does not name is not rejected — it is silently
  *    dropped, and the list comes back unfiltered, which is how a state picker
  *    ends up offering every state in the world.
  * 2. **`isActive` is pinned server-side.** `GeoReadController::listFilters`
@@ -105,9 +106,8 @@ export abstract class GeoApiService<
         params: toQueryParams({
           search: query.search,
           per_page: query.per_page ?? GEO_DROPDOWN_PAGE_SIZE,
-          // snake_case: the tenant controllers read these keys and only these.
-          country_id: query.countryId,
-          state_id: query.stateId,
+          countryId: query.countryId,
+          stateId: query.stateId,
         }),
       })
       .pipe(

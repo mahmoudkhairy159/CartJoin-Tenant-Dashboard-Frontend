@@ -24,9 +24,7 @@ export function loyaltyAccountListParams(
     page: query.page,
     per_page: query.per_page ?? LOYALTY_PAGE_SIZE,
     status: query.status,
-    // Snake case, unlike the camelCase filters the rest of the surface uses —
-    // `listAccounts` reads `$filters['tier_id']` literally.
-    tier_id: query.tier_id,
+    tierId: query.tier_id,
   };
 }
 

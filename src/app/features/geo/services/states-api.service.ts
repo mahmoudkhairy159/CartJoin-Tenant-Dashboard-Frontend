@@ -10,10 +10,8 @@ import { GeoApiService } from './geo-api.service';
 /**
  * `/area/states` — index, show and the by-country lookup, all read-only.
  *
- * ⚠️ The parent filter on the index is **`country_id`**, not `countryId`:
- * `Tenant\StateController::listFilters` reads the snake_case key, and a
- * camelCase one is silently dropped — leaving the list unfiltered. `isActive`
- * is pinned server-side and is never sent.
+ * The parent filter on the index is `countryId`, camelCase like every other
+ * filter on this guard. `isActive` is pinned server-side and is never sent.
  * Both index and show eager-load `country`, so `country_name` rides along on
  * every row and the owning-country column costs no extra request.
  */
@@ -24,7 +22,7 @@ export class StatesApiService extends GeoApiService<State, StateListItem, StateL
   }
 
   protected override filterParams(query: StateListQuery): Record<string, QueryParamValue> {
-    return { country_id: query.countryId };
+    return { countryId: query.countryId };
   }
 
   protected override toOption(row: StateListItem): DropdownOption {

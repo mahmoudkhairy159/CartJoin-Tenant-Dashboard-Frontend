@@ -12,9 +12,9 @@ import { GeoApiService } from './geo-api.service';
  *
  * Filters: `search` (translated name only — unlike countries and states the
  * city filter matches no code, because cities have none) plus the two parent
- * ids, which the tenant controller reads as **`country_id`** and **`state_id`**.
- * A camelCase key is silently dropped. `isActive` is pinned server-side. Both index and show eager-load `country` and `state`,
- * so both parent names ride along on every row.
+ * ids, `countryId` and `stateId` — camelCase, like every other filter on this
+ * guard. `isActive` is pinned server-side. Both index and show eager-load
+ * `country` and `state`, so both parent names ride along on every row.
  */
 @Injectable({ providedIn: 'root' })
 export class CitiesApiService extends GeoApiService<City, CityListItem, CityListQuery> {
@@ -23,7 +23,7 @@ export class CitiesApiService extends GeoApiService<City, CityListItem, CityList
   }
 
   protected override filterParams(query: CityListQuery): Record<string, QueryParamValue> {
-    return { country_id: query.countryId, state_id: query.stateId };
+    return { countryId: query.countryId, stateId: query.stateId };
   }
 
   protected override toOption(row: CityListItem): DropdownOption {

@@ -23,7 +23,7 @@ export function walletAccountListParams(
     per_page: query.per_page ?? WALLET_PAGE_SIZE,
     search: query.search,
     status: query.status,
-    currency_id: query.currency_id,
+    currencyId: query.currency_id,
   };
 }
 
@@ -33,9 +33,9 @@ export function walletLedgerListParams(
   return {
     page: query.page,
     per_page: query.per_page ?? WALLET_PAGE_SIZE,
-    entry_type: query.entry_type,
-    date_from: query.date_from,
-    date_to: query.date_to,
+    entryType: query.entry_type,
+    dateFrom: query.date_from,
+    dateTo: query.date_to,
   };
 }
 
@@ -58,6 +58,6 @@ export function walletCaseListParams(query: WalletCasePageQuery): Record<string,
     search: query.search,
     status: query.status,
     severity: query.severity,
-    case_type: query.case_type,
+    caseType: query.case_type,
   };
 }
