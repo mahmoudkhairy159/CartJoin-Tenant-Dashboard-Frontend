@@ -12,6 +12,12 @@ export interface AsyncFormSubmit {
   begin(form?: FormGroup): boolean;
   beginRequest(): boolean;
   finish(): void;
+  /**
+   * Start the retry countdown without a 429. A successful resend of a one-time
+   * code should wait out the same window the server would impose, so the
+   * button shows the countdown instead of inviting an immediate second send.
+   */
+  startCooldown(seconds: number): void;
   setFormError(message: string | null): void;
   fail(error: ApiError, options?: AsyncFormFailureOptions): AsyncFormFailureResult;
 }
@@ -79,6 +85,7 @@ export function createAsyncFormSubmit(cooldown: Cooldown = createCooldown()): As
     },
     beginRequest,
     finish: () => busy.set(false),
+    startCooldown: (seconds) => cooldown.start(seconds),
     setFormError: (message) => formError.set(message),
     fail: (error, options = {}) => {
       busy.set(false);

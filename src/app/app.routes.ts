@@ -843,18 +843,36 @@ export const routes: Routes = [
           ),
         data: { title: 'Style guide' },
       },
+      // Both error pages render inside the shell, so a denied or mistyped URL
+      // keeps the sidebar and header: the reader can go somewhere else without
+      // first finding the one "back to dashboard" button. `permissionGuard`
+      // redirects to `/forbidden`, which resolves here through the shell's
+      // empty-path prefix.
+      {
+        path: 'forbidden',
+        loadComponent: () =>
+          import('@features/forbidden/forbidden.component').then(
+            (module) => module.ForbiddenComponent,
+          ),
+        data: { title: 'errors.forbidden.title', breadcrumb: 'errors.forbidden.title' },
+      },
+      {
+        path: '**',
+        loadComponent: () =>
+          import('@features/not-found/not-found.component').then(
+            (module) => module.NotFoundComponent,
+          ),
+        data: { title: 'errors.notFound.title', breadcrumb: 'errors.notFound.title' },
+      },
     ],
   },
-  {
-    path: 'forbidden',
-    loadComponent: () =>
-      import('@features/forbidden/forbidden.component').then((module) => module.ForbiddenComponent),
-    data: { title: 'errors.forbidden.title' },
-  },
+  // Reached only when the shell did not match, which `authGuard` turns into a
+  // login redirect; it remains as the last line for any URL the shell declines.
+  // With no chrome around it the page owns the viewport.
   {
     path: '**',
     loadComponent: () =>
       import('@features/not-found/not-found.component').then((module) => module.NotFoundComponent),
-    data: { title: 'errors.notFound.title' },
+    data: { title: 'errors.notFound.title', fullscreen: true },
   },
 ];

@@ -19,6 +19,9 @@ import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators';
 
+/** Seconds the resend button waits after a successful resend. */
+const RESEND_COOLDOWN_SECONDS = 60;
+
 @Component({
   selector: 'app-verify-code',
   standalone: true,
@@ -95,6 +98,10 @@ export class VerifyCodeComponent {
       next: () => {
         this.submitState.finish();
         this.submitState.setFormError('auth.recovery.verify.resent');
+        // Hold the button for the same window a 429 would impose, so the
+        // countdown appears after a *successful* resend too rather than
+        // inviting a second request the server is about to throttle.
+        this.submitState.startCooldown(RESEND_COOLDOWN_SECONDS);
       },
       error: (failure: ApiError) => this.present(failure, 'errors.generic'),
     });

@@ -3,9 +3,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
 /**
- * Full-page 404/403 chrome ported from Tagus `common/not-found` hosted in
+ * 404/403 chrome ported from Tagus `common/not-found` hosted in
  * `common/internal-error`'s `d-table` centering. Remix icons stand in for
  * the licensed demo gif.
+ *
+ * Inside the dashboard shell the page sits between the header and footer, so
+ * it takes only the height its content needs. Only when it is the whole
+ * document (`fullscreen`) does it claim the viewport and centre vertically.
  */
 @Component({
   selector: 'app-error-page',
@@ -13,7 +17,7 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButtonModule, RouterLink],
   template: `
-    <main class="d-table w-100 h-100vh pt-50 pb-50">
+    <main class="d-table w-100 pt-50 pb-50" [class.h-100vh]="fullscreen()">
       <div class="d-table-cell">
         <div class="not-found text-center">
           <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
@@ -56,4 +60,6 @@ export class ErrorPageComponent {
   readonly message = input.required<string>();
   readonly actionLabel = input.required<string>();
   readonly actionLink = input('/dashboard');
+  /** Claim the full viewport; false when hosted inside the dashboard shell. */
+  readonly fullscreen = input(false);
 }

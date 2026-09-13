@@ -1,15 +1,26 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, UrlSegment, UrlTree } from '@angular/router';
+import { Router, UrlSegment, UrlTree, provideRouter } from '@angular/router';
 
 import { authGuard } from './auth.guard';
 import { guestGuard } from './guest.guard';
 import { SessionStore } from '@core/auth/session.store';
 import { TokenStorage } from '@core/auth/token.storage';
 
+@Component({ standalone: true, template: '' })
+class BlankComponent {}
+
 describe('auth and guest guards', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'auth/login', component: BlankComponent },
+          { path: '**', canMatch: [authGuard], component: BlankComponent },
+        ]),
+      ],
+    });
   });
 
   it('redirects anonymous users with returnUrl', () => {
@@ -19,6 +30,30 @@ describe('auth and guest guards', () => {
 
     expect(result.toString()).toContain('/auth/login');
     expect(result.toString()).toContain('returnUrl=%2Fdashboard');
+  });
+
+  // A shared link to a filtered list used to lose its filter at the login
+  // gate: only the path segments were kept, never the query string.
+  it('keeps the query string in returnUrl', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/orders?status=pending&page=3');
+
+    const returnUrl = router.parseUrl(router.url).queryParamMap.get('returnUrl');
+    expect(router.url.startsWith('/auth/login')).toBe(true);
+    expect(returnUrl).toBe('/orders?status=pending&page=3');
+  });
+
+  it('falls back to the dashboard for the root and for a protocol-relative path', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    expect(router.parseUrl(router.url).queryParamMap.get('returnUrl')).toBe('/dashboard');
+
+    const tree = TestBed.runInInjectionContext(() =>
+      authGuard({}, [new UrlSegment('', {}), new UrlSegment('evil.example', {})], {} as never),
+    ) as UrlTree;
+    expect(tree.queryParamMap.get('returnUrl')).toBe('/dashboard');
   });
 
   it('allows authenticated users and redirects guests away from auth pages', () => {

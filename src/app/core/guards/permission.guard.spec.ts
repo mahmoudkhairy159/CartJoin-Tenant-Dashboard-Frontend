@@ -18,11 +18,13 @@ describe('permissionGuard', () => {
         permissionGuard({ data: { permission: 'dashboard.show' } }, [], {} as never),
       ),
     ).toBe(true);
-    expect(
-      TestBed.runInInjectionContext(() =>
-        permissionGuard({ data: { permission: 'settings.manage' } }, [], {} as never),
-      ) instanceof UrlTree,
-    ).toBe(true);
+    const denied = TestBed.runInInjectionContext(() =>
+      permissionGuard({ data: { permission: 'settings.manage' } }, [], {} as never),
+    );
+    expect(denied instanceof UrlTree).toBe(true);
+    // `/forbidden` is a child of the authenticated shell, so the denial keeps
+    // the sidebar and header around it.
+    expect((denied as UrlTree).toString()).toBe('/forbidden');
   });
 
   it('admits a route requiring any one of several keys', () => {

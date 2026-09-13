@@ -85,6 +85,20 @@ describe('createAsyncFormSubmit', () => {
     state.fail({ statusCode: 503, message: 'Down.' });
     expect(state.formError()).toBe('errors.server');
   });
+
+  it('starts the cooldown on demand and blocks the next request until it ends', () => {
+    const cooldown = fakeCooldown();
+    const state = createAsyncFormSubmit(cooldown);
+
+    state.startCooldown(60);
+
+    expect(cooldown.start).toHaveBeenCalledWith(60);
+    expect(state.cooldownRemaining()).toBe(60);
+    expect(state.beginRequest()).toBe(false);
+
+    cooldown.stop();
+    expect(state.beginRequest()).toBe(true);
+  });
 });
 
 function fakeCooldown(): Cooldown {

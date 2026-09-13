@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -13,6 +13,7 @@ import { SettingsTabsComponent } from '@features/profile/components/settings-tab
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError, setControlApiError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import {
   adminPasswordConfirmationValidators,
   adminPasswordValidators,
@@ -65,6 +66,7 @@ import {
                 [label]="'profile.changePassword.current' | translate"
                 [hint]="'profile.changePassword.placeholders.current' | translate"
                 [error]="oldPasswordError()"
+                [required]="true"
                 autocomplete="current-password"
                 appearance="fill"
               />
@@ -78,6 +80,7 @@ import {
                 [confirmation]="form.controls.password_confirmation.value"
                 [error]="fieldError('password')"
                 [showPolicy]="true"
+                [required]="true"
                 autocomplete="new-password"
                 appearance="fill"
               />
@@ -120,6 +123,7 @@ import {
 export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly profileApi = inject(ProfileApiService);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly message = this.submitState.formError;
@@ -139,6 +143,9 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
   submit(): void {
     this.form.controls.password.updateValueAndValidity();
     if (!this.submitState.begin(this.form)) {
+      if (this.form.invalid) {
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+      }
       return;
     }
 
