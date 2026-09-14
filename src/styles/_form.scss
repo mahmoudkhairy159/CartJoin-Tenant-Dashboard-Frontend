@@ -18,11 +18,165 @@
             }
         }
     }
-    .mat-mdc-text-field-wrapper {
-        border: 1px solid #B1B5C3;
+    /* Plain-HTML fields (input/textarea/select with class="input-control") on
+       regular pages. The .create-dialog-box .form-group .input-control rule in
+       styles.scss only reaches dialogs; without this, every non-dialog form
+       rendered raw browser controls — no border, height or radius. Values
+       mirror that dialog rule; states use theme tokens so dark mode follows. */
+    .input-control {
+        outline: 0;
+        width: 100%;
+        min-height: 48px;
+        display: block;
+        box-shadow: unset;
         border-radius: 10px;
-        padding: 0 15px 0 60px;
+        /* Semantic tokens: --appControlSurfaceColor is white in light and
+           #1e2227 in dark; --appHeadingColor flips the same way. The literal
+           --blackColor/--whiteColor pair never flips and would paint a white
+           box on the dark card. */
+        color: var(--appHeadingColor);
+        font-size: var(--fontSize);
+        background-color: var(--appControlSurfaceColor);
+        border: 1px solid var(--appControlBorderColor);
+        transition: var(--transition);
+        padding: 10px 15px;
+
+        &[type="color"] {
+            min-height: 42px;
+            padding: 4px;
+        }
+
+        &::placeholder {
+            color: var(--appMutedTextColor);
+            transition: var(--transition);
+        }
+
+        &:focus {
+            border-color: var(--heraBlueColor);
+
+            &::placeholder {
+                color: transparent;
+            }
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            background-color: var(--appMutedSurfaceColor);
+        }
+
+        &[readonly] {
+            background-color: var(--appMutedSurfaceColor);
+        }
     }
+
+    textarea.input-control {
+        min-height: 88px;
+        height: auto;
+        resize: vertical;
+        line-height: 1.6;
+    }
+}
+
+/* Plain-HTML fields OUTSIDE .tagus-form-group — repeater rows (attribute
+   values, gateway credentials, inspection quantities) put bare inputs in
+   grid columns, and the filter bar uses them too. The class is the opt-in,
+   so this rule intentionally mirrors the nested one above. Keep both in
+   sync when changing field chrome. */
+.input-control {
+    outline: 0;
+    width: 100%;
+    min-height: 48px;
+    display: block;
+    box-shadow: unset;
+    border-radius: 10px;
+    color: var(--appHeadingColor);
+    font-size: var(--fontSize);
+    background-color: var(--appControlSurfaceColor);
+    border: 1px solid var(--appControlBorderColor);
+    transition: var(--transition);
+    padding: 10px 15px;
+
+    &[type="color"] {
+        min-height: 42px;
+        padding: 4px;
+    }
+
+    &[type="file"] {
+        padding-block: 11px;
+        cursor: pointer;
+    }
+
+    &::placeholder {
+        color: var(--appMutedTextColor);
+        transition: var(--transition);
+    }
+
+    &:focus {
+        border-color: var(--heraBlueColor);
+
+        &::placeholder {
+            color: transparent;
+        }
+    }
+
+    &:focus-visible {
+        outline: 0;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        background-color: var(--appMutedSurfaceColor);
+    }
+
+    &[readonly] {
+        background-color: var(--appMutedSurfaceColor);
+    }
+}
+
+textarea.input-control {
+    min-height: 88px;
+    height: auto;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Material's select component carries .input-control directly (bare, without
+   a mat-form-field wrapper on these pages). Its own .mat-mdc-select sets
+   display:inline-block and no chrome; the shared field look comes from the
+   rule above, and these two restore its internal alignment. */
+mat-select.input-control {
+    display: flex;
+    align-items: center;
+
+    .mat-mdc-select-trigger {
+        min-height: 46px;
+        padding-inline: 13px;
+    }
+
+    .mat-mdc-select-arrow-wrapper {
+        margin-inline-start: auto;
+    }
+
+    &.mat-mdc-select-disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        background-color: var(--appMutedSurfaceColor);
+    }
+}
+
+.mat-mdc-text-field-wrapper {
+    border: 1px solid #B1B5C3;
+    border-radius: 10px;
+    padding: 0 15px 0 60px;
+}
+.tagus-form-group .mat-mdc-text-field-wrapper {
+    border: 1px solid #B1B5C3;
+    border-radius: 10px;
+    padding: 0 15px 0 60px;
+}
+.tagus-form-group {
     .date-input {
         .mat-mdc-text-field-wrapper {
             padding: 0 15px 0 20px;
