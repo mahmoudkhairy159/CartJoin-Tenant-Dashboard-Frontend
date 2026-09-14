@@ -1,433 +1,419 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'returns.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'returns.detail.notFound.title' | translate"
-        [message]="'returns.detail.notFound.description' | translate"
-        [retryLabel]="'returns.detail.backToList' | translate"
-        (retry)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'returns.detail.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (orderReturn(); as record) {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
-      <h5 class="mb-0">
-        <bdi dir="ltr">{{ record.return_number }}</bdi>
-      </h5>
-      <app-status-chip
-        [value]="record.status ?? 0"
-        [labelMap]="statusLabels()"
-        [variant]="statusVariant(record.status)"
-      />
-    </mat-card-header>
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'returns.detail.loading' | translate"
+  [notFoundTitle]="'returns.detail.notFound.title' | translate"
+  [notFoundDescription]="'returns.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'returns.detail.backToList' | translate"
+  [errorTitle]="'returns.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (orderReturn(); as record) {
+    <app-detail-header detailPageHeader [title]="record.return_number">
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+    </app-detail-header>
 
-    <mat-card-content>
-      <dl class="return-detail__summary">
-        <div>
-          <dt>{{ 'returns.detail.fields.order' | translate }}</dt>
-          <dd>
-            <app-entity-link type="order" [id]="record.order_id">
-              <bdi dir="ltr">#{{ record.order_id }}</bdi>
-            </app-entity-link>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'returns.detail.fields.customer' | translate }}</dt>
-          <dd>
-            @if (record.user_id) {
-              <app-entity-link type="user" [id]="record.user_id">
-                <bdi dir="ltr">#{{ record.user_id }}</bdi>
-              </app-entity-link>
-            } @else {
-              <bdi>{{ dash() }}</bdi>
-            }
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'returns.detail.fields.reason' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">{{ record.reason ?? dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'returns.detail.fields.refundMethod' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'returns.detail.fields.requestedAt' | translate }}</dt>
-          <dd>{{ formatDate(record.created_at) }}</dd>
-        </div>
-        @if (record.rejection_reason) {
-          <div>
-            <dt>{{ 'returns.detail.fields.rejectionReason' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ record.rejection_reason }}</bdi>
-            </dd>
-          </div>
-        }
-      </dl>
-    </mat-card-content>
-  </mat-card>
-
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ 'returns.detail.items' | translate }}</h5>
-    </mat-card-header>
-    <mat-card-content>
-      @if (items().length === 0) {
-        <p class="muted-color mb-0" data-testid="return-items-empty">
-          {{ 'returns.detail.noItems' | translate }}
-        </p>
-      } @else {
-        <table class="return-detail__table">
-          <caption class="visually-hidden">
-            {{
-              'returns.detail.items' | translate
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'returns.items.item' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'returns.items.received' | translate }}</th>
-              <th scope="col">{{ 'returns.items.condition' | translate }}</th>
-              <th scope="col">{{ 'returns.items.vendorAdvice' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of items(); track item.id) {
-              <tr [attr.data-testid]="'return-item-' + item.id">
-                <td>
-                  <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="return-detail__numeric">{{ item.quantity_requested }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="return-detail__numeric">
-                    {{ item.quantity_received ?? dash() }}
-                  </bdi>
-                </td>
-                <td>
-                  <bdi dir="auto">{{ item.condition_label ?? dash() }}</bdi>
-                </td>
-                <td>
-                  <!-- Advisory only: the vendor suggests, the store decides. -->
-                  <bdi dir="auto">{{ item.vendor_recommendation_label ?? dash() }}</bdi>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-
-      @if (shipments().length > 0) {
-        <section class="return-detail__shipments">
-          <h6>{{ 'returns.detail.shipments' | translate }}</h6>
-          <ul>
-            @for (shipment of shipments(); track shipment.id) {
-              <li [attr.data-testid]="'return-shipment-' + shipment.id">
-                <bdi dir="auto">{{ shipment.carrier ?? dash() }}</bdi>
-                @if (shipment.tracking_url) {
-                  <a
-                    [href]="shipment.tracking_url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    dir="ltr"
-                  >
-                    {{ shipment.tracking_number ?? shipment.tracking_url }}
-                  </a>
-                } @else if (shipment.tracking_number) {
-                  <bdi dir="ltr">{{ shipment.tracking_number }}</bdi>
-                }
-                <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </mat-card-content>
-  </mat-card>
-
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ 'returns.detail.handling' | translate }}</h5>
-    </mat-card-header>
-    <mat-card-content>
-      @if (actionError(); as message) {
-        <app-alert tone="danger" data-testid="return-action-error">
-          {{ message | translate }}
-        </app-alert>
-      }
-
-      <!--
-        Each step is its own route and its own key. What shows here is the
-        intersection of what the status machine allows next and what the role
-        holds — an empty section means there is nothing this operator can do
-        from this status, not that something failed.
-      -->
-      @if (isTerminal()) {
-        <app-alert tone="info" data-testid="return-terminal-notice">
-          {{
-            'returns.transitions.terminal'
-              | translate: { status: statusLabels()[record.status ?? 0] }
-          }}
-        </app-alert>
-      } @else if (!hasAnyAction()) {
-        <p class="muted-color" data-testid="return-no-actions">
-          {{ 'returns.transitions.none' | translate }}
-        </p>
-      }
-
-      @if (canApprove()) {
-        <div class="mb-15">
-          <app-action-button
-            variant="primary"
-            icon="ri-check-line"
-            testId="return-approve"
-            [disabled]="busy()"
-            (clicked)="approve()"
-          >
-            {{ 'returns.actions.approve' | translate }}
-          </app-action-button>
-        </div>
-      }
-
-      @if (canReject()) {
-        <form class="return-detail__step" [formGroup]="rejectForm" (ngSubmit)="reject()">
-          <h6>{{ 'returns.reject.title' | translate }}</h6>
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="return-reject-reason">
-              {{ 'returns.reject.reason' | translate }}
-            </label>
-            <!-- Required, unlike the optional comment on approve. -->
-            <textarea
-              id="return-reject-reason"
-              class="input-control"
-              rows="2"
-              dir="auto"
-              maxlength="1000"
-              formControlName="reason"
-              data-testid="return-reject-reason"
-            ></textarea>
-          </div>
-          <app-action-button
-            type="submit"
-            variant="danger"
-            icon="ri-close-circle-line"
-            testId="return-reject"
-            [disabled]="busy()"
-          >
-            {{ 'returns.actions.reject' | translate }}
-          </app-action-button>
-        </form>
-      }
-
-      @if (canMarkReceived()) {
-        <form class="return-detail__step" [formGroup]="inspectionForm" (ngSubmit)="markReceived()">
-          <h6>{{ 'returns.inspection.title' | translate }}</h6>
-          <p class="muted-color">{{ 'returns.inspection.hint' | translate }}</p>
-
-          <ul class="return-detail__inspection" formArrayName="items">
-            @for (row of inspectionItems.controls; track row; let index = $index) {
-              <li [formGroupName]="index" [attr.data-testid]="'return-inspection-' + index">
-                <div class="row align-items-end">
-                  <div class="col-lg-3">
-                    <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color">
-                        {{ 'returns.items.received' | translate }}
-                      </label>
-                      <input
-                        class="input-control"
-                        type="number"
-                        min="0"
-                        step="1"
-                        dir="ltr"
-                        formControlName="quantity_received"
-                        [attr.data-testid]="'return-inspection-quantity-' + index"
-                      />
-                    </div>
-                  </div>
-                  <div class="col-lg-4">
-                    <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color">
-                        {{ 'returns.items.condition' | translate }}
-                      </label>
-                      <mat-select
-                        class="input-control"
-                        formControlName="condition"
-                        [attr.data-testid]="'return-inspection-condition-' + index"
-                      >
-                        @for (condition of conditions; track condition) {
-                          <mat-option [value]="condition">
-                            {{ conditionLabels()[condition] }}
-                          </mat-option>
-                        }
-                      </mat-select>
-                    </div>
-                  </div>
-                  <div class="col-lg-5 d-flex align-items-center">
-                    <mat-checkbox
-                      formControlName="restock"
-                      [attr.data-testid]="'return-inspection-restock-' + index"
-                    >
-                      {{ 'returns.inspection.restockLine' | translate }}
-                    </mat-checkbox>
-                  </div>
-                </div>
-              </li>
-            }
-          </ul>
-
-          <app-action-button
-            type="submit"
-            variant="primary"
-            icon="ri-inbox-archive-line"
-            testId="return-mark-received"
-            [disabled]="busy()"
-          >
-            {{ 'returns.actions.markReceived' | translate }}
-          </app-action-button>
-        </form>
-      }
-
-      @if (canRestock()) {
-        <div class="return-detail__step">
-          <h6>{{ 'returns.restock.title' | translate }}</h6>
-          <p class="muted-color">{{ 'returns.restock.hint' | translate }}</p>
-          <app-action-button
-            variant="primary"
-            icon="ri-stack-line"
-            testId="return-restock"
-            [disabled]="busy()"
-            (clicked)="restock()"
-          >
-            {{ 'returns.actions.restock' | translate }}
-          </app-action-button>
-        </div>
-      }
-
-      @if (canRefund()) {
-        <form class="return-detail__step" [formGroup]="refundForm" (ngSubmit)="refund()">
-          <h6>{{ 'returns.refund.title' | translate }}</h6>
-          <!-- The amount is computed server-side; only the method is chosen. -->
-          <p class="muted-color">{{ 'returns.refund.hint' | translate }}</p>
-          <div class="row align-items-end">
-            <div class="col-lg-5">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="return-refund-method">
-                  {{ 'returns.refund.method' | translate }}
-                </label>
-                <mat-select
-                  id="return-refund-method"
-                  class="input-control"
-                  formControlName="method"
-                  data-testid="return-refund-method"
-                >
-                  @for (method of refundMethods; track method) {
-                    <mat-option [value]="method">{{ refundMethodLabels()[method] }}</mat-option>
-                  }
-                </mat-select>
-              </div>
+    <app-detail-tabs [tabs]="detailTabs">
+      <ng-template appDetailTabContent="summary">
+        <div class="app-detail-tabs__panel">
+          <dl class="return-detail__summary">
+            <div>
+              <dt>{{ 'returns.detail.fields.order' | translate }}</dt>
+              <dd>
+                <app-entity-link type="order" [id]="record.order_id">
+                  <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                </app-entity-link>
+              </dd>
             </div>
-            <div class="col-lg-4">
+            <div>
+              <dt>{{ 'returns.detail.fields.customer' | translate }}</dt>
+              <dd>
+                @if (record.user_id) {
+                  <app-entity-link type="user" [id]="record.user_id">
+                    <bdi dir="ltr">#{{ record.user_id }}</bdi>
+                  </app-entity-link>
+                } @else {
+                  <bdi>{{ dash() }}</bdi>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'returns.detail.fields.reason' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">{{ record.reason ?? dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'returns.detail.fields.refundMethod' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'returns.detail.fields.requestedAt' | translate }}</dt>
+              <dd>{{ formatDate(record.created_at) }}</dd>
+            </div>
+            @if (record.rejection_reason) {
+              <div>
+                <dt>{{ 'returns.detail.fields.rejectionReason' | translate }}</dt>
+                <dd>
+                  <bdi dir="auto">{{ record.rejection_reason }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="items">
+        <div class="app-detail-tabs__panel">
+          @if (items().length === 0) {
+            <p class="muted-color mb-0" data-testid="return-items-empty">
+              {{ 'returns.detail.noItems' | translate }}
+            </p>
+          } @else {
+            <table class="return-detail__table">
+              <caption class="visually-hidden">
+                {{
+                  'returns.detail.items' | translate
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'returns.items.item' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'returns.items.received' | translate }}</th>
+                  <th scope="col">{{ 'returns.items.condition' | translate }}</th>
+                  <th scope="col">{{ 'returns.items.vendorAdvice' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items(); track item.id) {
+                  <tr [attr.data-testid]="'return-item-' + item.id">
+                    <td>
+                      <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                    </td>
+                    <td class="text-end">
+                      <bdi dir="ltr" class="return-detail__numeric">{{
+                        item.quantity_requested
+                      }}</bdi>
+                    </td>
+                    <td class="text-end">
+                      <bdi dir="ltr" class="return-detail__numeric">
+                        {{ item.quantity_received ?? dash() }}
+                      </bdi>
+                    </td>
+                    <td>
+                      <bdi dir="auto">{{ item.condition_label ?? dash() }}</bdi>
+                    </td>
+                    <td>
+                      <!-- Advisory only: the vendor suggests, the store decides. -->
+                      <bdi dir="auto">{{ item.vendor_recommendation_label ?? dash() }}</bdi>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @if (shipments().length > 0) {
+            <section class="return-detail__shipments">
+              <h6>{{ 'returns.detail.shipments' | translate }}</h6>
+              <ul>
+                @for (shipment of shipments(); track shipment.id) {
+                  <li [attr.data-testid]="'return-shipment-' + shipment.id">
+                    <bdi dir="auto">{{ shipment.carrier ?? dash() }}</bdi>
+                    @if (shipment.tracking_url) {
+                      <a
+                        [href]="shipment.tracking_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                      >
+                        {{ shipment.tracking_number ?? shipment.tracking_url }}
+                      </a>
+                    } @else if (shipment.tracking_number) {
+                      <bdi dir="ltr">{{ shipment.tracking_number }}</bdi>
+                    }
+                    <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="handling">
+        <div class="app-detail-tabs__panel">
+          @if (actionError(); as message) {
+            <app-alert tone="danger" data-testid="return-action-error">
+              {{ message | translate }}
+            </app-alert>
+          }
+
+          <!--
+            Each step is its own route and its own key. What shows here is the
+            intersection of what the status machine allows next and what the role
+            holds — an empty section means there is nothing this operator can do
+            from this status, not that something failed.
+          -->
+          @if (isTerminal()) {
+            <app-alert tone="info" data-testid="return-terminal-notice">
+              {{
+                'returns.transitions.terminal'
+                  | translate: { status: statusLabels()[record.status ?? 0] }
+              }}
+            </app-alert>
+          } @else if (!hasAnyAction()) {
+            <p class="muted-color" data-testid="return-no-actions">
+              {{ 'returns.transitions.none' | translate }}
+            </p>
+          }
+
+          @if (canApprove()) {
+            <div class="mb-15">
+              <app-action-button
+                variant="primary"
+                icon="ri-check-line"
+                testId="return-approve"
+                [disabled]="busy()"
+                (clicked)="approve()"
+              >
+                {{ 'returns.actions.approve' | translate }}
+              </app-action-button>
+            </div>
+          }
+
+          @if (canReject()) {
+            <form class="return-detail__step" [formGroup]="rejectForm" (ngSubmit)="reject()">
+              <h6>{{ 'returns.reject.title' | translate }}</h6>
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="return-reject-reason">
+                  {{ 'returns.reject.reason' | translate }}
+                </label>
+                <!-- Required, unlike the optional comment on approve. -->
+                <textarea
+                  id="return-reject-reason"
+                  class="input-control"
+                  rows="2"
+                  dir="auto"
+                  maxlength="1000"
+                  formControlName="reason"
+                  data-testid="return-reject-reason"
+                ></textarea>
+              </div>
+              <app-action-button
+                type="submit"
+                variant="danger"
+                icon="ri-close-circle-line"
+                testId="return-reject"
+                [disabled]="busy()"
+              >
+                {{ 'returns.actions.reject' | translate }}
+              </app-action-button>
+            </form>
+          }
+
+          @if (canMarkReceived()) {
+            <form
+              class="return-detail__step"
+              [formGroup]="inspectionForm"
+              (ngSubmit)="markReceived()"
+            >
+              <h6>{{ 'returns.inspection.title' | translate }}</h6>
+              <p class="muted-color">{{ 'returns.inspection.hint' | translate }}</p>
+
+              <ul class="return-detail__inspection" formArrayName="items">
+                @for (row of inspectionItems.controls; track row; let index = $index) {
+                  <li [formGroupName]="index" [attr.data-testid]="'return-inspection-' + index">
+                    <div class="row align-items-end">
+                      <div class="col-lg-3">
+                        <div class="tagus-form-group">
+                          <label class="d-block mb-12 fw-semibold gray-color">
+                            {{ 'returns.items.received' | translate }}
+                          </label>
+                          <input
+                            class="input-control"
+                            type="number"
+                            min="0"
+                            step="1"
+                            dir="ltr"
+                            formControlName="quantity_received"
+                            [attr.data-testid]="'return-inspection-quantity-' + index"
+                          />
+                        </div>
+                      </div>
+                      <div class="col-lg-4">
+                        <div class="tagus-form-group">
+                          <label class="d-block mb-12 fw-semibold gray-color">
+                            {{ 'returns.items.condition' | translate }}
+                          </label>
+                          <mat-select
+                            class="input-control"
+                            formControlName="condition"
+                            [attr.data-testid]="'return-inspection-condition-' + index"
+                          >
+                            @for (condition of conditions; track condition) {
+                              <mat-option [value]="condition">
+                                {{ conditionLabels()[condition] }}
+                              </mat-option>
+                            }
+                          </mat-select>
+                        </div>
+                      </div>
+                      <div class="col-lg-5 d-flex align-items-center">
+                        <mat-checkbox
+                          formControlName="restock"
+                          [attr.data-testid]="'return-inspection-restock-' + index"
+                        >
+                          {{ 'returns.inspection.restockLine' | translate }}
+                        </mat-checkbox>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+
               <app-action-button
                 type="submit"
                 variant="primary"
-                icon="ri-refund-2-line"
-                testId="return-refund"
+                icon="ri-inbox-archive-line"
+                testId="return-mark-received"
                 [disabled]="busy()"
               >
-                {{ 'returns.actions.refund' | translate }}
+                {{ 'returns.actions.markReceived' | translate }}
+              </app-action-button>
+            </form>
+          }
+
+          @if (canRestock()) {
+            <div class="return-detail__step">
+              <h6>{{ 'returns.restock.title' | translate }}</h6>
+              <p class="muted-color">{{ 'returns.restock.hint' | translate }}</p>
+              <app-action-button
+                variant="primary"
+                icon="ri-stack-line"
+                testId="return-restock"
+                [disabled]="busy()"
+                (clicked)="restock()"
+              >
+                {{ 'returns.actions.restock' | translate }}
               </app-action-button>
             </div>
-          </div>
-        </form>
-      }
+          }
 
-      <form
-        *appHasPermission="permissionsMap.update"
-        class="return-detail__step"
-        [formGroup]="notesForm"
-        (ngSubmit)="saveNotes()"
-      >
-        <h6>{{ 'returns.notes.title' | translate }}</h6>
-        <div class="tagus-form-group">
-          <textarea
-            class="input-control"
-            rows="3"
-            dir="auto"
-            maxlength="2000"
-            formControlName="notes"
-            [attr.aria-label]="'returns.notes.title' | translate"
-            data-testid="return-notes"
-          ></textarea>
-        </div>
-        <app-action-button
-          type="submit"
-          variant="secondary"
-          icon="ri-save-line"
-          testId="return-save-notes"
-          [disabled]="busy()"
-        >
-          {{ 'returns.notes.save' | translate }}
-        </app-action-button>
-      </form>
-
-      <section class="return-detail__step">
-        <h6>{{ 'returns.detail.history' | translate }}</h6>
-        @if (history().length === 0) {
-          <p class="muted-color mb-0" data-testid="return-history-empty">
-            {{ 'returns.detail.noHistory' | translate }}
-          </p>
-        } @else {
-          <ul class="return-detail__timeline">
-            @for (entry of history(); track entry.id) {
-              <li [attr.data-testid]="'return-history-' + entry.id">
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  @if (entry.from_status_label) {
-                    <bdi dir="auto" class="muted-color">{{ entry.from_status_label }}</bdi>
-                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                  }
-                  <bdi dir="auto" class="fw-semibold">{{ entry.to_status_label }}</bdi>
-                  <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+          @if (canRefund()) {
+            <form class="return-detail__step" [formGroup]="refundForm" (ngSubmit)="refund()">
+              <h6>{{ 'returns.refund.title' | translate }}</h6>
+              <!-- The amount is computed server-side; only the method is chosen. -->
+              <p class="muted-color">{{ 'returns.refund.hint' | translate }}</p>
+              <div class="row align-items-end">
+                <div class="col-lg-5">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="return-refund-method">
+                      {{ 'returns.refund.method' | translate }}
+                    </label>
+                    <mat-select
+                      id="return-refund-method"
+                      class="input-control"
+                      formControlName="method"
+                      data-testid="return-refund-method"
+                    >
+                      @for (method of refundMethods; track method) {
+                        <mat-option [value]="method">{{ refundMethodLabels()[method] }}</mat-option>
+                      }
+                    </mat-select>
+                  </div>
                 </div>
-                @if (entry.comment) {
-                  <p class="muted-color mb-0">
-                    <bdi dir="auto">{{ entry.comment }}</bdi>
-                  </p>
-                }
-              </li>
-            }
-          </ul>
-        }
-      </section>
+                <div class="col-lg-4">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-refund-2-line"
+                    testId="return-refund"
+                    [disabled]="busy()"
+                  >
+                    {{ 'returns.actions.refund' | translate }}
+                  </app-action-button>
+                </div>
+              </div>
+            </form>
+          }
 
-      <div class="mt-25">
-        <button mat-button type="button" (click)="backToList()">
-          {{ 'returns.detail.backToList' | translate }}
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
-}
+          <form
+            *appHasPermission="permissionsMap.update"
+            class="return-detail__step"
+            [formGroup]="notesForm"
+            (ngSubmit)="saveNotes()"
+          >
+            <h6>{{ 'returns.notes.title' | translate }}</h6>
+            <div class="tagus-form-group">
+              <textarea
+                class="input-control"
+                rows="3"
+                dir="auto"
+                maxlength="2000"
+                formControlName="notes"
+                [attr.aria-label]="'returns.notes.title' | translate"
+                data-testid="return-notes"
+              ></textarea>
+            </div>
+            <app-action-button
+              type="submit"
+              variant="secondary"
+              icon="ri-save-line"
+              testId="return-save-notes"
+              [disabled]="busy()"
+            >
+              {{ 'returns.notes.save' | translate }}
+            </app-action-button>
+          </form>
+
+          <section class="return-detail__step">
+            <h6>{{ 'returns.detail.history' | translate }}</h6>
+            @if (history().length === 0) {
+              <p class="muted-color mb-0" data-testid="return-history-empty">
+                {{ 'returns.detail.noHistory' | translate }}
+              </p>
+            } @else {
+              <ul class="return-detail__timeline">
+                @for (entry of history(); track entry.id) {
+                  <li [attr.data-testid]="'return-history-' + entry.id">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      @if (entry.from_status_label) {
+                        <bdi dir="auto" class="muted-color">{{ entry.from_status_label }}</bdi>
+                        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                      }
+                      <bdi dir="auto" class="fw-semibold">{{ entry.to_status_label }}</bdi>
+                      <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+                    </div>
+                    @if (entry.comment) {
+                      <p class="muted-color mb-0">
+                        <bdi dir="auto">{{ entry.comment }}</bdi>
+                      </p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <div class="mt-25">
+            <button mat-button type="button" (click)="backToList()">
+              {{ 'returns.detail.backToList' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

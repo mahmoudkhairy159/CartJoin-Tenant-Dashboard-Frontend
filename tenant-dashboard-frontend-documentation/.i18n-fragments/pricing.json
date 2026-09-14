@@ -164,6 +164,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to price lists",
+        "summary": "Summary",
         "title": "Price list"
       },
       "items": {
@@ -264,6 +265,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to customer groups",
+        "summary": "Summary",
         "noDescription": "No description."
       },
       "members": {
@@ -463,6 +465,7 @@
           "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى قوائم الأسعار",
+        "summary": "الملخص",
         "title": "قائمة الأسعار"
       },
       "items": {
@@ -563,6 +566,7 @@
           "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى مجموعات العملاء",
+        "summary": "الملخص",
         "noDescription": "لا يوجد وصف."
       },
       "members": {

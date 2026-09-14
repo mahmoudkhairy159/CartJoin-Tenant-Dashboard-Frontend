@@ -186,6 +186,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to refunds",
+        "summary": "Summary",
         "items": "What is being refunded",
         "settlement": "Settlement",
         "history": "History",
@@ -417,6 +418,7 @@
           "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى المبالغ المستردة",
+        "summary": "الملخص",
         "items": "ما يجري استرداده",
         "settlement": "التسوية",
         "history": "السجل",

@@ -1,285 +1,271 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'refunds.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'refunds.detail.notFound.title' | translate"
-        [message]="'refunds.detail.notFound.description' | translate"
-        [retryLabel]="'refunds.detail.backToList' | translate"
-        (retry)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'refunds.detail.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (refund(); as record) {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
-      <h5 class="mb-0">
-        <bdi dir="ltr">{{ record.amount | money }}</bdi>
-      </h5>
-      <app-status-chip
-        [value]="record.status ?? 0"
-        [labelMap]="statusLabels()"
-        [variant]="statusVariant(record.status)"
-      />
-    </mat-card-header>
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'refunds.detail.loading' | translate"
+  [notFoundTitle]="'refunds.detail.notFound.title' | translate"
+  [notFoundDescription]="'refunds.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'refunds.detail.backToList' | translate"
+  [errorTitle]="'refunds.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (refund(); as record) {
+    <app-detail-header detailPageHeader [title]="record.amount | money">
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+    </app-detail-header>
 
-    <mat-card-content>
-      <dl class="refund-detail__summary">
-        <div>
-          <dt>{{ 'refunds.detail.fields.order' | translate }}</dt>
-          <dd>
-            <app-entity-link type="order" [id]="record.order_id">
-              <bdi dir="ltr">#{{ record.order_id }}</bdi>
-            </app-entity-link>
-          </dd>
+    <app-detail-tabs [tabs]="detailTabs()">
+      <ng-template appDetailTabContent="summary">
+        <div class="app-detail-tabs__panel">
+          <dl class="refund-detail__summary">
+            <div>
+              <dt>{{ 'refunds.detail.fields.order' | translate }}</dt>
+              <dd>
+                <app-entity-link type="order" [id]="record.order_id">
+                  <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                </app-entity-link>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'refunds.detail.fields.destination' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">{{ record.destination_label ?? dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'refunds.detail.fields.payment' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ record.payment_id ? '#' + record.payment_id : dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'refunds.detail.fields.providerRef' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ record.provider_refund_id ?? dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'refunds.detail.fields.reason' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">{{ record.reason ?? dash() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'refunds.detail.fields.settledAt' | translate }}</dt>
+              <dd>{{ formatDate(record.settled_at) }}</dd>
+            </div>
+            @if (record.failure_reason) {
+              <div>
+                <dt>{{ 'refunds.detail.fields.failureReason' | translate }}</dt>
+                <dd>
+                  <bdi dir="auto">{{ record.failure_reason }}</bdi>
+                </dd>
+              </div>
+            }
+            @if (record.withdrawn_at) {
+              <div>
+                <dt>{{ 'refunds.detail.fields.withdrawnAt' | translate }}</dt>
+                <dd>{{ formatDate(record.withdrawn_at) }}</dd>
+              </div>
+            }
+          </dl>
         </div>
-        <div>
-          <dt>{{ 'refunds.detail.fields.destination' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">{{ record.destination_label ?? dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'refunds.detail.fields.payment' | translate }}</dt>
-          <dd>
-            <bdi dir="ltr">{{ record.payment_id ? '#' + record.payment_id : dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'refunds.detail.fields.providerRef' | translate }}</dt>
-          <dd>
-            <bdi dir="ltr">{{ record.provider_refund_id ?? dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'refunds.detail.fields.reason' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">{{ record.reason ?? dash() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'refunds.detail.fields.settledAt' | translate }}</dt>
-          <dd>{{ formatDate(record.settled_at) }}</dd>
-        </div>
-        @if (record.failure_reason) {
-          <div>
-            <dt>{{ 'refunds.detail.fields.failureReason' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ record.failure_reason }}</bdi>
-            </dd>
-          </div>
-        }
-        @if (record.withdrawn_at) {
-          <div>
-            <dt>{{ 'refunds.detail.fields.withdrawnAt' | translate }}</dt>
-            <dd>{{ formatDate(record.withdrawn_at) }}</dd>
-          </div>
-        }
-      </dl>
+      </ng-template>
 
       @if (items().length > 0) {
-        <section class="refund-detail__section">
-          <h6>{{ 'refunds.detail.items' | translate }}</h6>
-          <table class="refund-detail__table">
-            <caption class="visually-hidden">
-              {{
-                'refunds.detail.items' | translate
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ 'refunds.items.orderItem' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.quantity' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.amount' | translate }}</th>
-                <th scope="col" class="text-end">{{ 'refunds.items.tax' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.order_item_id) {
-                <tr [attr.data-testid]="'refund-item-' + item.order_item_id">
-                  <td>
-                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="refund-detail__numeric">
-                      {{ item.quantity ?? dash() }}
-                    </bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="refund-detail__numeric">{{
-                      item.tax_amount | money
-                    }}</bdi>
-                  </td>
+        <ng-template appDetailTabContent="items">
+          <div class="app-detail-tabs__panel">
+            <table class="refund-detail__table">
+              <caption class="visually-hidden">
+                {{
+                  'refunds.detail.items' | translate
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'refunds.items.orderItem' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'refunds.items.quantity' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'refunds.items.amount' | translate }}</th>
+                  <th scope="col" class="text-end">{{ 'refunds.items.tax' | translate }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </section>
-      }
-    </mat-card-content>
-  </mat-card>
-
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ 'refunds.detail.settlement' | translate }}</h5>
-    </mat-card-header>
-    <mat-card-content>
-      @if (actionError(); as message) {
-        <app-alert tone="danger" data-testid="refund-action-error">
-          {{ message | translate }}
-        </app-alert>
-      }
-
-      <!--
-        Both actions need the leg to be `manual_pending`: money that has to be
-        moved by hand and then confirmed. Anything else is either already
-        settled or the gateway's to finish.
-      -->
-      @if (!canSettle() && !canWithdraw()) {
-        <p class="muted-color mb-0" data-testid="refund-no-actions">
-          {{ 'refunds.settlement.none' | translate }}
-        </p>
-      } @else if (openAction() === null) {
-        <p class="muted-color">{{ 'refunds.settlement.hint' | translate }}</p>
-        <div class="d-flex flex-wrap gap-2">
-          @if (canSettle()) {
-            <app-action-button
-              variant="primary"
-              icon="ri-check-line"
-              testId="refund-settle-open"
-              (clicked)="open('settle')"
-            >
-              {{ 'refunds.actions.settle' | translate }}
-            </app-action-button>
-          }
-          @if (canWithdraw()) {
-            <app-action-button
-              variant="danger"
-              icon="ri-close-circle-line"
-              testId="refund-withdraw-open"
-              (clicked)="open('withdraw')"
-            >
-              {{ 'refunds.actions.withdraw' | translate }}
-            </app-action-button>
-          }
-        </div>
-      } @else if (openAction() === 'settle') {
-        <form [formGroup]="settleForm" (ngSubmit)="settle()">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="refund-settle-comment">
-              {{ 'refunds.settle.comment' | translate }}
-            </label>
-            <textarea
-              id="refund-settle-comment"
-              class="input-control"
-              rows="2"
-              dir="auto"
-              maxlength="1000"
-              formControlName="comment"
-              data-testid="refund-settle-comment"
-            ></textarea>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <app-action-button
-              type="submit"
-              variant="primary"
-              icon="ri-check-line"
-              testId="refund-settle"
-              [disabled]="busy()"
-            >
-              {{ 'refunds.actions.settle' | translate }}
-            </app-action-button>
-            <button type="button" mat-button (click)="cancel()">
-              {{ 'actions.cancel' | translate }}
-            </button>
-          </div>
-        </form>
-      } @else {
-        <form [formGroup]="withdrawForm" (ngSubmit)="withdraw()">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="refund-withdraw-reason">
-              {{ 'refunds.withdraw.reason' | translate }}
-            </label>
-            <textarea
-              id="refund-withdraw-reason"
-              class="input-control"
-              rows="2"
-              dir="auto"
-              maxlength="1000"
-              formControlName="reason"
-              data-testid="refund-withdraw-reason"
-            ></textarea>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <app-action-button
-              type="submit"
-              variant="danger"
-              icon="ri-close-circle-line"
-              testId="refund-withdraw"
-              [disabled]="busy()"
-            >
-              {{ 'refunds.actions.withdraw' | translate }}
-            </app-action-button>
-            <button type="button" mat-button (click)="cancel()">
-              {{ 'actions.cancel' | translate }}
-            </button>
-          </div>
-        </form>
-      }
-
-      <section class="refund-detail__section">
-        <h6>{{ 'refunds.detail.history' | translate }}</h6>
-        @if (history().length === 0) {
-          <p class="muted-color mb-0" data-testid="refund-history-empty">
-            {{ 'refunds.detail.noHistory' | translate }}
-          </p>
-        } @else {
-          <ul class="refund-detail__timeline">
-            @for (entry of history(); track entry.created_at) {
-              <li>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  @if (entry.from_status !== null) {
-                    <bdi dir="auto" class="muted-color">{{ statusText(entry.from_status) }}</bdi>
-                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                  }
-                  <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
-                  <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
-                </div>
-                @if (entry.comment) {
-                  <p class="muted-color mb-0">
-                    <bdi dir="auto">{{ entry.comment }}</bdi>
-                  </p>
+              </thead>
+              <tbody>
+                @for (item of items(); track item.order_item_id) {
+                  <tr [attr.data-testid]="'refund-item-' + item.order_item_id">
+                    <td>
+                      <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                    </td>
+                    <td class="text-end">
+                      <bdi dir="ltr" class="refund-detail__numeric">
+                        {{ item.quantity ?? dash() }}
+                      </bdi>
+                    </td>
+                    <td class="text-end">
+                      <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
+                    </td>
+                    <td class="text-end">
+                      <bdi dir="ltr" class="refund-detail__numeric">{{
+                        item.tax_amount | money
+                      }}</bdi>
+                    </td>
+                  </tr>
                 }
-              </li>
-            }
-          </ul>
-        }
-      </section>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      }
 
-      <div class="mt-25">
-        <button mat-button type="button" (click)="backToList()">
-          {{ 'refunds.detail.backToList' | translate }}
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
-}
+      <ng-template appDetailTabContent="settlement">
+        <div class="app-detail-tabs__panel">
+          @if (actionError(); as message) {
+            <app-alert tone="danger" data-testid="refund-action-error">
+              {{ message | translate }}
+            </app-alert>
+          }
+
+          <!--
+            Both actions need the leg to be `manual_pending`: money that has to be
+            moved by hand and then confirmed. Anything else is either already
+            settled or the gateway's to finish.
+          -->
+          @if (!canSettle() && !canWithdraw()) {
+            <p class="muted-color mb-0" data-testid="refund-no-actions">
+              {{ 'refunds.settlement.none' | translate }}
+            </p>
+          } @else if (openAction() === null) {
+            <p class="muted-color">{{ 'refunds.settlement.hint' | translate }}</p>
+            <div class="d-flex flex-wrap gap-2">
+              @if (canSettle()) {
+                <app-action-button
+                  variant="primary"
+                  icon="ri-check-line"
+                  testId="refund-settle-open"
+                  (clicked)="open('settle')"
+                >
+                  {{ 'refunds.actions.settle' | translate }}
+                </app-action-button>
+              }
+              @if (canWithdraw()) {
+                <app-action-button
+                  variant="danger"
+                  icon="ri-close-circle-line"
+                  testId="refund-withdraw-open"
+                  (clicked)="open('withdraw')"
+                >
+                  {{ 'refunds.actions.withdraw' | translate }}
+                </app-action-button>
+              }
+            </div>
+          } @else if (openAction() === 'settle') {
+            <form [formGroup]="settleForm" (ngSubmit)="settle()">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="refund-settle-comment">
+                  {{ 'refunds.settle.comment' | translate }}
+                </label>
+                <textarea
+                  id="refund-settle-comment"
+                  class="input-control"
+                  rows="2"
+                  dir="auto"
+                  maxlength="1000"
+                  formControlName="comment"
+                  data-testid="refund-settle-comment"
+                ></textarea>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-check-line"
+                  testId="refund-settle"
+                  [disabled]="busy()"
+                >
+                  {{ 'refunds.actions.settle' | translate }}
+                </app-action-button>
+                <button type="button" mat-button (click)="cancel()">
+                  {{ 'actions.cancel' | translate }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <form [formGroup]="withdrawForm" (ngSubmit)="withdraw()">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="refund-withdraw-reason">
+                  {{ 'refunds.withdraw.reason' | translate }}
+                </label>
+                <textarea
+                  id="refund-withdraw-reason"
+                  class="input-control"
+                  rows="2"
+                  dir="auto"
+                  maxlength="1000"
+                  formControlName="reason"
+                  data-testid="refund-withdraw-reason"
+                ></textarea>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <app-action-button
+                  type="submit"
+                  variant="danger"
+                  icon="ri-close-circle-line"
+                  testId="refund-withdraw"
+                  [disabled]="busy()"
+                >
+                  {{ 'refunds.actions.withdraw' | translate }}
+                </app-action-button>
+                <button type="button" mat-button (click)="cancel()">
+                  {{ 'actions.cancel' | translate }}
+                </button>
+              </div>
+            </form>
+          }
+
+          <section class="refund-detail__section">
+            <h6>{{ 'refunds.detail.history' | translate }}</h6>
+            @if (history().length === 0) {
+              <p class="muted-color mb-0" data-testid="refund-history-empty">
+                {{ 'refunds.detail.noHistory' | translate }}
+              </p>
+            } @else {
+              <ul class="refund-detail__timeline">
+                @for (entry of history(); track entry.created_at) {
+                  <li>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      @if (entry.from_status !== null) {
+                        <bdi dir="auto" class="muted-color">{{
+                          statusText(entry.from_status)
+                        }}</bdi>
+                        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                      }
+                      <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                      <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+                    </div>
+                    @if (entry.comment) {
+                      <p class="muted-color mb-0">
+                        <bdi dir="auto">{{ entry.comment }}</bdi>
+                      </p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <div class="mt-25">
+            <button mat-button type="button" (click)="backToList()">
+              {{ 'refunds.detail.backToList' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

@@ -9,7 +9,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -26,6 +25,13 @@ import { defaultGroupLabels } from '@features/price-lists/pages/price-list-views
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  DetailTabDescriptor,
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -57,8 +63,11 @@ const MEMBERS_PAGE_SIZE = 25;
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
@@ -80,6 +89,16 @@ export class UserGroupDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = USER_GROUP_PERMISSIONS;
+
+  readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
+    { id: 'summary', labelKey: 'userGroups.detail.summary', icon: 'ri-information-line' },
+    {
+      id: 'members',
+      labelKey: 'userGroups.columns.members',
+      icon: 'ri-group-line',
+      count: this.membersTotal(),
+    },
+  ]);
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');

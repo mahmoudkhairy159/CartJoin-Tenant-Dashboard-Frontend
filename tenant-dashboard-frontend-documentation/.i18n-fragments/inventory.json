@@ -188,6 +188,7 @@
             "description": "It may have been removed, or it belongs to another store."
           },
           "backToList": "Back to adjustments",
+          "summary": "Summary",
           "lines": {
             "title": "Lines",
             "empty": "This adjustment has no lines.",
@@ -425,6 +426,7 @@
             "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
           },
           "backToList": "العودة إلى التسويات",
+          "summary": "الملخص",
           "lines": {
             "title": "البنود",
             "empty": "لا توجد بنود في هذه التسوية.",

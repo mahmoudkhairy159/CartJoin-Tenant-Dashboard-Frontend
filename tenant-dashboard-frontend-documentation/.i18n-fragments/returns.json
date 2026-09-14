@@ -62,6 +62,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to returns",
+        "summary": "Summary",
         "items": "Items",
         "noItems": "This return has no items.",
         "shipments": "How it came back",
@@ -203,6 +204,7 @@
           "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى المرتجعات",
+        "summary": "الملخص",
         "items": "المنتجات",
         "noItems": "لا توجد منتجات في هذا المرتجع.",
         "shipments": "طريقة الإرجاع",

@@ -2328,6 +2328,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to adjustments",
+        "summary": "Summary",
         "lines": {
           "title": "Lines",
           "empty": "This adjustment has no lines.",
@@ -2537,6 +2538,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to price lists",
+      "summary": "Summary",
       "title": "Price list"
     },
     "items": {
@@ -2648,6 +2650,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to customer groups",
+      "summary": "Summary",
       "noDescription": "No description."
     },
     "members": {
@@ -3065,6 +3068,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to orders",
+      "summary": "Summary",
       "items": "Items",
       "noItems": "This order has no items.",
       "addresses": "Addresses",
@@ -3198,6 +3202,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to returns",
+      "summary": "Summary",
       "items": "Items",
       "noItems": "This return has no items.",
       "shipments": "How it came back",
@@ -3474,6 +3479,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to refunds",
+      "summary": "Summary",
       "items": "What is being refunded",
       "settlement": "Settlement",
       "history": "History",
@@ -3583,6 +3589,7 @@
         "description": "It may have been removed, or it belongs to another store."
       },
       "backToList": "Back to invoices",
+      "summary": "Summary",
       "items": "Lines",
       "noItems": "This invoice has no lines.",
       "orders": "Orders covered",

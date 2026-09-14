@@ -16,7 +16,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -30,6 +29,13 @@ import { PriceList } from '@domain/models/price-list.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  DetailTabDescriptor,
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -73,9 +79,12 @@ type ItemGroup = FormGroup<{
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     ActionButtonComponent,
     AlertComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
@@ -97,6 +106,11 @@ export class PriceListDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = PRICE_LIST_PERMISSIONS;
+
+  readonly detailTabs: readonly DetailTabDescriptor[] = [
+    { id: 'summary', labelKey: 'priceLists.detail.summary', icon: 'ri-information-line' },
+    { id: 'items', labelKey: 'priceLists.items.title', icon: 'ri-price-tag-3-line' },
+  ];
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');

@@ -70,6 +70,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to orders",
+        "summary": "Summary",
         "items": "Items",
         "noItems": "This order has no items.",
         "addresses": "Addresses",
@@ -206,6 +207,7 @@
           "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى الطلبات",
+        "summary": "الملخص",
         "items": "المنتجات",
         "noItems": "لا توجد منتجات في هذا الطلب.",
         "addresses": "العناوين",

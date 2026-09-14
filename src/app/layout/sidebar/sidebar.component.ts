@@ -54,6 +54,7 @@ interface NavSection {
       [class.dark-sidebar]="theme.state().sidebarDark"
       [class.right-sidebar]="theme.state().sidebarRight"
       [class.hide-sidebar]="theme.state().sidebarHidden"
+      role="navigation"
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">

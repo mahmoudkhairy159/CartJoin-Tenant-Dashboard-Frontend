@@ -471,7 +471,7 @@ export class DashboardComponent {
       theme: { mode: dark ? 'dark' : 'light' },
       colors: [
         this.token('--appAccentFillColor', '#0f766e'),
-        this.token('--appPositiveColor', '#0a6b5c'),
+        this.token('--appPositiveColor', '#0f7b4b'),
       ],
       stroke: { curve: 'smooth', width: [3, 0] },
       fill: {
@@ -670,9 +670,9 @@ export class DashboardComponent {
       case OrderStatus.DELIVERED:
         return this.token('--appPositiveColor', '#0a6b5c');
       case OrderStatus.CANCELLED:
-        return this.token('--appNegativeColor', '#c2185b');
+        return this.token('--appNegativeColor', '#9d174d');
       case OrderStatus.PENDING:
-        return this.token('--appWarningColor', '#8a5a00');
+        return this.token('--appWarningColor', '#92400e');
       case OrderStatus.REFUNDED:
         return this.token('--appMutedColor', '#5b5b98');
       default:

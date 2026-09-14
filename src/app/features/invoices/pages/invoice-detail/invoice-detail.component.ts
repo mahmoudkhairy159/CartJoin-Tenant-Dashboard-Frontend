@@ -11,7 +11,6 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -25,9 +24,14 @@ import { ToastService } from '@core/notifications/toast.service';
 import { Invoice, canCancelInvoice } from '@domain/models/invoice.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -57,12 +61,13 @@ import { invoiceStatusLabels, invoiceStatusVariant, invoiceTotalRows } from '../
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     ActionButtonComponent,
     AlertComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
     EntityLinkComponent,
-    ErrorStateComponent,
-    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './invoice-detail.component.html',
@@ -103,6 +108,15 @@ export class InvoiceDetailComponent {
     const current = this.invoice();
     return current ? invoiceTotalRows(current) : [];
   });
+
+  readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
+    { id: 'summary', labelKey: 'invoices.detail.summary', icon: 'ri-file-list-3-line' },
+    { id: 'items', labelKey: 'invoices.detail.items', icon: 'ri-shopping-bag-3-line' },
+    ...(this.orders().length > 0
+      ? [{ id: 'orders', labelKey: 'invoices.detail.orders', icon: 'ri-shopping-cart-2-line' }]
+      : []),
+    { id: 'actions', labelKey: 'invoices.detail.actions', icon: 'ri-tools-line' },
+  ]);
 
   /** Cancellable status **and** the key; either alone is not enough. */
   readonly canCancel = computed(

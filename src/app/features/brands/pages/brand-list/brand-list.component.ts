@@ -29,15 +29,13 @@ import {
   DataTableComponent,
   DataTableSort,
 } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
   FilterBarSort,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createBrandActions } from '../../brand-actions';
@@ -69,12 +67,10 @@ import {
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
+    ListPageComponent,
     StatusChipComponent,
   ],
   templateUrl: './brand-list.component.html',

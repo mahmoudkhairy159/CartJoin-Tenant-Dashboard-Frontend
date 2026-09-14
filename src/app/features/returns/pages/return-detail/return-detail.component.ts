@@ -16,7 +16,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -44,9 +43,14 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -91,15 +95,16 @@ type InspectionGroup = FormGroup<{
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     MatCheckboxModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
     EntityLinkComponent,
-    ErrorStateComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './return-detail.component.html',
@@ -195,6 +200,12 @@ export class ReturnDetailComponent {
       this.canRestock() ||
       this.canRefund(),
   );
+
+  readonly detailTabs: readonly DetailTabDescriptor[] = [
+    { id: 'summary', labelKey: 'returns.detail.summary', icon: 'ri-file-list-3-line' },
+    { id: 'items', labelKey: 'returns.detail.items', icon: 'ri-shopping-bag-3-line' },
+    { id: 'handling', labelKey: 'returns.detail.handling', icon: 'ri-tools-line' },
+  ];
 
   /** Notes are the one field `PUT /returns/{id}` accepts. */
   readonly notesForm = this.fb.group({

@@ -63,6 +63,7 @@
           "description": "It may have been removed, or it belongs to another store."
         },
         "backToList": "Back to invoices",
+        "summary": "Summary",
         "items": "Lines",
         "noItems": "This invoice has no lines.",
         "orders": "Orders covered",
@@ -233,6 +234,7 @@
           "description": "ربما حُذفت، أو أنها تخصّ متجرًا آخر."
         },
         "backToList": "العودة إلى الفواتير",
+        "summary": "الملخص",
         "items": "البنود",
         "noItems": "لا توجد بنود في هذه الفاتورة.",
         "orders": "الطلبات المشمولة",

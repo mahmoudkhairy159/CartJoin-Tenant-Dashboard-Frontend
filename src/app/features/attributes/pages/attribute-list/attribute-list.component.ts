@@ -27,15 +27,13 @@ import {
   DataTableComponent,
   DataTableSort,
 } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   FilterSpec,
@@ -84,11 +82,9 @@ const ATTRIBUTE_FILTER_SPEC: FilterSpec<AttributeFilters> = {
     ActionButtonComponent,
     DataTableComponent,
     DataTableCellDirective,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
-    LoadingBlockComponent,
+    ListPageComponent,
   ],
   templateUrl: './attribute-list.component.html',
   styleUrl: './attribute-list.component.scss',

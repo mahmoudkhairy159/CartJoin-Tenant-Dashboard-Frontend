@@ -1,222 +1,209 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'priceLists.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'priceLists.detail.notFound.title' | translate"
-        [message]="'priceLists.detail.notFound.description' | translate"
-        [retryLabel]="'priceLists.detail.backToList' | translate"
-        (retry)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'priceLists.detail.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (priceList(); as list) {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
-      <h5 class="mb-0">
-        <bdi dir="auto">{{ list.name }}</bdi>
-      </h5>
-      <div class="d-flex align-items-center gap-3">
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'priceLists.detail.loading' | translate"
+  [notFoundTitle]="'priceLists.detail.notFound.title' | translate"
+  [notFoundDescription]="'priceLists.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'priceLists.detail.backToList' | translate"
+  [errorTitle]="'priceLists.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (priceList(); as list) {
+    <app-detail-header detailPageHeader [title]="list.name">
+      <ng-container detailHeaderChips>
         <app-status-chip
           [value]="list.is_active ? 'true' : 'false'"
           [labelMap]="statusLabels()"
           [variant]="list.is_active ? 'success' : 'muted'"
         />
-        <a
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
           *appHasPermission="permissionsMap.update"
-          mat-button
-          data-testid="edit-price-list"
+          variant="secondary"
+          icon="ri-pencil-line"
+          testId="edit-price-list"
           [routerLink]="editLink()"
         >
-          <i class="ri-pencil-line" aria-hidden="true"></i>
-          <span>{{ 'priceLists.actions.edit' | translate }}</span>
-        </a>
-      </div>
-    </mat-card-header>
+          {{ 'priceLists.actions.edit' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
 
-    <mat-card-content>
-      <dl class="price-list-detail__summary">
-        <div>
-          <dt>{{ 'priceLists.columns.currency' | translate }}</dt>
-          <dd>
-            <bdi dir="ltr">{{ list.currency_code ?? '#' + list.currency_id }}</bdi>
-          </dd>
+    <app-detail-tabs [tabs]="detailTabs">
+      <ng-template appDetailTabContent="summary">
+        <div class="app-detail-tabs__panel">
+          <dl class="price-list-detail__summary">
+            <div>
+              <dt>{{ 'priceLists.columns.currency' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ list.currency_code ?? '#' + list.currency_id }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'priceLists.columns.audience' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">
+                  {{
+                    list.user_group_id === null
+                      ? ('priceLists.audience.everyone' | translate)
+                      : '#' + list.user_group_id
+                  }}
+                </bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'priceLists.columns.window' | translate }}</dt>
+              <dd>
+                <bdi dir="auto">{{ window() }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
+              <dd>{{ createdAt() }}</dd>
+            </div>
+          </dl>
         </div>
-        <div>
-          <dt>{{ 'priceLists.columns.audience' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">
-              {{
-                list.user_group_id === null
-                  ? ('priceLists.audience.everyone' | translate)
-                  : '#' + list.user_group_id
-              }}
-            </bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'priceLists.columns.window' | translate }}</dt>
-          <dd>
-            <bdi dir="auto">{{ window() }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
-          <dd>{{ createdAt() }}</dd>
-        </div>
-      </dl>
-    </mat-card-content>
-  </mat-card>
+      </ng-template>
 
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom">
-      <h5 class="mb-0">{{ 'priceLists.items.title' | translate }}</h5>
-    </mat-card-header>
-    <mat-card-content>
-      @if (itemsStatus() === 'loading') {
-        <app-loading-block [label]="'priceLists.items.loading' | translate" />
-      } @else if (itemsStatus() === 'error') {
-        <app-error-state
-          [title]="'priceLists.items.error.title' | translate"
-          [message]="'errors.generic' | translate"
-          [retryLabel]="'actions.retry' | translate"
-          (retry)="reload()"
-        />
-      } @else {
-        @if (itemsError(); as message) {
-          <app-alert tone="danger" data-testid="price-list-items__error">
-            {{ message | translate }}
-          </app-alert>
-        }
-
-        <!--
-          Saving replaces the whole set, so a row removed here and then saved is
-          a price deleted. Said plainly rather than discovered afterwards.
-        -->
-        <div
-          *appHasPermission="permissionsMap.manageItems"
-          class="alert alert-warning"
-          role="status"
-          data-testid="price-list-items__sync-notice"
-        >
-          {{ 'priceLists.items.syncNotice' | translate }}
-        </div>
-
-        <form [formGroup]="itemsForm" (ngSubmit)="saveItems()">
-          @if (items.length === 0) {
-            <p class="muted-color" data-testid="price-list-items__empty">
-              {{ 'priceLists.items.empty' | translate }}
-            </p>
+      <ng-template appDetailTabContent="items">
+        <div class="app-detail-tabs__panel">
+          @if (itemsStatus() === 'loading') {
+            <app-loading-block [label]="'priceLists.items.loading' | translate" />
+          } @else if (itemsStatus() === 'error') {
+            <app-error-state
+              [title]="'priceLists.items.error.title' | translate"
+              [message]="'errors.generic' | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="reload()"
+            />
           } @else {
-            <ul class="price-list-detail__rows" formArrayName="items">
-              @for (row of items.controls; track row; let index = $index) {
-                <li [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
-                  <app-variant-picker
-                    formControlName="variant_id"
-                    [testId]="'price-list-item-variant-' + index"
-                    [productLabel]="'priceLists.items.fields.product' | translate"
-                    [variantLabel]="'priceLists.items.fields.variant' | translate"
-                  />
+            @if (itemsError(); as message) {
+              <app-alert tone="danger" data-testid="price-list-items__error">
+                {{ message | translate }}
+              </app-alert>
+            }
 
-                  <div class="row">
-                    <div class="col-lg-4">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color">
-                          {{ 'priceLists.items.fields.price' | translate }}
-                        </label>
-                        <input
-                          class="input-control"
-                          type="text"
-                          inputmode="decimal"
-                          dir="ltr"
-                          formControlName="price"
-                          [attr.data-testid]="'price-list-item-price-' + index"
-                        />
+            <!--
+              Saving replaces the whole set, so a row removed here and then saved is
+              a price deleted. Said plainly rather than discovered afterwards.
+            -->
+            <div
+              *appHasPermission="permissionsMap.manageItems"
+              class="alert alert-warning"
+              role="status"
+              data-testid="price-list-items__sync-notice"
+            >
+              {{ 'priceLists.items.syncNotice' | translate }}
+            </div>
+
+            <form [formGroup]="itemsForm" (ngSubmit)="saveItems()">
+              @if (items.length === 0) {
+                <p class="muted-color" data-testid="price-list-items__empty">
+                  {{ 'priceLists.items.empty' | translate }}
+                </p>
+              } @else {
+                <ul class="price-list-detail__rows" formArrayName="items">
+                  @for (row of items.controls; track row; let index = $index) {
+                    <li [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
+                      <app-variant-picker
+                        formControlName="variant_id"
+                        [testId]="'price-list-item-variant-' + index"
+                        [productLabel]="'priceLists.items.fields.product' | translate"
+                        [variantLabel]="'priceLists.items.fields.variant' | translate"
+                      />
+
+                      <div class="row">
+                        <div class="col-lg-4">
+                          <div class="tagus-form-group">
+                            <label class="d-block mb-12 fw-semibold gray-color">
+                              {{ 'priceLists.items.fields.price' | translate }}
+                            </label>
+                            <input
+                              class="input-control"
+                              type="text"
+                              inputmode="decimal"
+                              dir="ltr"
+                              formControlName="price"
+                              [attr.data-testid]="'price-list-item-price-' + index"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                          <div class="tagus-form-group">
+                            <label class="d-block mb-12 fw-semibold gray-color">
+                              {{ 'priceLists.items.fields.minQuantity' | translate }}
+                            </label>
+                            <input
+                              class="input-control"
+                              type="number"
+                              min="1"
+                              step="1"
+                              dir="ltr"
+                              formControlName="min_quantity"
+                              [attr.data-testid]="'price-list-item-min-quantity-' + index"
+                            />
+                          </div>
+                        </div>
+
+                        <div
+                          *appHasPermission="permissionsMap.manageItems"
+                          class="col-lg-4 d-flex align-items-center gap-2"
+                        >
+                          <button
+                            type="button"
+                            mat-button
+                            [attr.data-testid]="'remove-price-list-item-' + index"
+                            (click)="removeItem(index)"
+                          >
+                            {{ 'priceLists.items.actions.removeFromEditor' | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            mat-button
+                            class="menu-item--danger"
+                            [attr.data-testid]="'delete-price-list-item-' + index"
+                            (click)="confirmDeleteItem(row)"
+                          >
+                            {{ 'priceLists.items.actions.delete' | translate }}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-
-                    <div class="col-lg-4">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color">
-                          {{ 'priceLists.items.fields.minQuantity' | translate }}
-                        </label>
-                        <input
-                          class="input-control"
-                          type="number"
-                          min="1"
-                          step="1"
-                          dir="ltr"
-                          formControlName="min_quantity"
-                          [attr.data-testid]="'price-list-item-min-quantity-' + index"
-                        />
-                      </div>
-                    </div>
-
-                    <div
-                      *appHasPermission="permissionsMap.manageItems"
-                      class="col-lg-4 d-flex align-items-center gap-2"
-                    >
-                      <button
-                        type="button"
-                        mat-button
-                        [attr.data-testid]="'remove-price-list-item-' + index"
-                        (click)="removeItem(index)"
-                      >
-                        {{ 'priceLists.items.actions.removeFromEditor' | translate }}
-                      </button>
-                      <button
-                        type="button"
-                        mat-button
-                        class="menu-item--danger"
-                        [attr.data-testid]="'delete-price-list-item-' + index"
-                        (click)="confirmDeleteItem(row)"
-                      >
-                        {{ 'priceLists.items.actions.delete' | translate }}
-                      </button>
-                    </div>
-                  </div>
-                </li>
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
-          }
 
-          <div *appHasPermission="permissionsMap.manageItems" class="d-flex flex-wrap gap-2 mt-25">
-            <app-action-button
-              variant="secondary"
-              icon="ri-add-fill"
-              testId="add-price-list-item"
-              (clicked)="addItem()"
-            >
-              {{ 'priceLists.items.actions.add' | translate }}
-            </app-action-button>
-            <app-action-button
-              type="submit"
-              variant="primary"
-              icon="ri-save-line"
-              testId="save-price-list-items"
-              [disabled]="saving()"
-            >
-              {{ 'priceLists.items.actions.save' | translate }}
-            </app-action-button>
-          </div>
-        </form>
-      }
-    </mat-card-content>
-  </mat-card>
-}
+              <div
+                *appHasPermission="permissionsMap.manageItems"
+                class="d-flex flex-wrap gap-2 mt-25"
+              >
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-add-fill"
+                  testId="add-price-list-item"
+                  (clicked)="addItem()"
+                >
+                  {{ 'priceLists.items.actions.add' | translate }}
+                </app-action-button>
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  icon="ri-save-line"
+                  testId="save-price-list-items"
+                  [disabled]="saving()"
+                >
+                  {{ 'priceLists.items.actions.save' | translate }}
+                </app-action-button>
+              </div>
+            </form>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

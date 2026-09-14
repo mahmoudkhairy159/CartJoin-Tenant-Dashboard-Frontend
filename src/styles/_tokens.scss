@@ -112,12 +112,34 @@
   --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
-  /* Backdrop behind off-canvas drawers (mobile sidebar). */
-  --appScrimColor: rgba(20, 23, 28, 0.45);
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
     linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
+
+  /* ---- Breakpoints (values already in production use across _tables.scss,
+            _header.scss, _sidebar.scss, data-table.component.ts and ~15
+            feature files — named here so a future change is a one-line edit
+            instead of a repo-wide grep). CSS custom properties can't drive
+            @media directly; the SCSS-side mirror below is what components
+            actually consume. --------------------------------------------- */
+  --app-bp-xs: 480px;
+  --app-bp-sm: 575px;
+  --app-bp-md: 767px;
+  --app-bp-lg: 991px;
+  --app-bp-xl: 1199px;
+  --app-bp-xxl: 1399px;
+  --app-bp-wide: 1600px;
 }
+
+// SCSS-side mirror of the breakpoints above, for @media (which cannot read
+// custom properties). Values only — nothing here changes existing behavior.
+$app-bp-xs: 480px;
+$app-bp-sm: 575px;
+$app-bp-md: 767px;
+$app-bp-lg: 991px;
+$app-bp-xl: 1199px;
+$app-bp-xxl: 1399px;
+$app-bp-wide: 1600px;
 
 body.dark-theme {
   --appPositiveColor: var(--aareRiverColor);

@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -18,8 +17,13 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { InventoryAdjustment } from '@domain/models/inventory.model';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import {
+  DetailTabDescriptor,
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -44,9 +48,10 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
   imports: [
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
-    ErrorStateComponent,
-    LoadingBlockComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     StatusChipComponent,
   ],
   templateUrl: './inventory-adjustment-detail.component.html',
@@ -62,6 +67,11 @@ export class InventoryAdjustmentDetailComponent {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = INVENTORY_PERMISSIONS.adjustments;
+
+  readonly detailTabs: readonly DetailTabDescriptor[] = [
+    { id: 'summary', labelKey: 'inventory.adjustments.detail.summary', icon: 'ri-information-line' },
+    { id: 'lines', labelKey: 'inventory.adjustments.detail.lines.title', icon: 'ri-file-list-3-line' },
+  ];
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');

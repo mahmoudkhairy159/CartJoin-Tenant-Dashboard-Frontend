@@ -10,7 +10,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
@@ -28,8 +27,13 @@ import { TenantVendor, canTransitionTo } from '@domain/models/tenant-vendor.mode
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import {
+  DetailTabDescriptor,
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -112,12 +116,13 @@ const STATUS_ACTIONS: readonly StatusAction[] = [
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     ActionButtonComponent,
     AlertComponent,
-    ErrorStateComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     HasPermissionDirective,
-    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './tenant-vendor-detail.component.html',
@@ -137,6 +142,10 @@ export class TenantVendorDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = TENANT_VENDOR_PERMISSIONS;
+
+  readonly detailTabs: readonly DetailTabDescriptor[] = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-store-2-line' },
+  ];
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');

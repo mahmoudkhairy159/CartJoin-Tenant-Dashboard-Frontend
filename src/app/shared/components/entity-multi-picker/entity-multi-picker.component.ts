@@ -140,7 +140,7 @@ let nextEntityMultiPickerId = 0;
       &:hover:not(:disabled),
       &:focus-visible:not(:disabled) {
         color: var(--dangerColor);
-        background-color: rgba(220, 53, 69, 0.1);
+        background-color: color-mix(in srgb, var(--dangerColor) 10%, transparent);
       }
 
       &:disabled {
