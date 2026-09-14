@@ -101,27 +101,29 @@
                   [formGroup]="rejectForm"
                   (ngSubmit)="confirmReject()"
                 >
-                  <input
+                  <textarea
                     class="input-control"
-                    type="text"
+                    rows="2"
                     dir="auto"
                     maxlength="1000"
                     formControlName="reason"
                     [attr.data-testid]="'payment-reject-reason-' + row.id"
                     [attr.placeholder]="'payments.reject.reason' | translate"
-                  />
-                  <button
-                    type="submit"
-                    mat-button
-                    class="menu-item--danger"
-                    [attr.data-testid]="'payment-reject-confirm-' + row.id"
-                    [disabled]="busyId() !== null"
-                  >
-                    {{ 'payments.actions.reject' | translate }}
-                  </button>
-                  <button type="button" mat-button (click)="cancelReject()">
-                    {{ 'actions.cancel' | translate }}
-                  </button>
+                  ></textarea>
+                  <div class="payment-list__reject-actions">
+                    <button
+                      type="submit"
+                      mat-button
+                      class="menu-item--danger"
+                      [attr.data-testid]="'payment-reject-confirm-' + row.id"
+                      [disabled]="busyId() !== null"
+                    >
+                      {{ 'payments.actions.reject' | translate }}
+                    </button>
+                    <button type="button" mat-button (click)="cancelReject()">
+                      {{ 'actions.cancel' | translate }}
+                    </button>
+                  </div>
                 </form>
               } @else {
                 <span class="d-inline-flex align-items-center gap-1">

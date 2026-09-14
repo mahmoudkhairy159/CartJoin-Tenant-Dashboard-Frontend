@@ -139,7 +139,7 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
-          <li class="d-none d-lg-block">
+          <li class="header-date-item">
             <!-- Tagus draws this as a button; it is a label. -->
             <time
               class="date-btn header-date main-color fw-semibold position-relative"
@@ -169,8 +169,10 @@ import { personInitials } from '@shared/utils/person-initials';
                   {{ initials() }}
                 }
               </span>
-              {{ roleName() }}
-              <span class="fw-semibold">{{ displayName() }}</span>
+              <span class="profile-copy">
+                <span class="profile-role">{{ roleName() }}</span>
+                <span class="fw-semibold profile-name">{{ displayName() }}</span>
+              </span>
             </button>
 
             <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">

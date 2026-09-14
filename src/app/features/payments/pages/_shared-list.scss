@@ -22,13 +22,31 @@
   }
 
   .payment-list__reject {
-    display: inline-flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) auto;
+    align-items: start;
     gap: 8px;
-    flex-wrap: wrap;
+    min-width: min(100%, 420px);
+    max-width: 100%;
 
     .input-control {
-      min-width: 180px;
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      line-height: 1.45;
+    }
+  }
+
+  .payment-list__reject-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media only screen and (max-width: 767px) {
+    .payment-list__reject {
+      grid-template-columns: 1fr;
+      width: min(100%, 340px);
     }
   }
 }

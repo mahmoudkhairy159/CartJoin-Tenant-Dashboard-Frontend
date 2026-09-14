@@ -1358,3 +1358,151 @@
     }
 
 }
+
+/*
+ * Tenant-dashboard header polish: keep the right-side controls from crowding,
+ * clip long role/name/date labels, and use logical flow so RTL mirrors without
+ * overlapping the avatar or chevron.
+ */
+.header-area {
+    .header-right-side {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px 15px;
+        min-width: 0;
+
+        li {
+            margin-right: 0;
+
+            &.header-date-item {
+                display: block;
+            }
+
+            .header-date {
+                display: inline-flex;
+                align-items: center;
+                min-height: 45px;
+                max-width: 210px;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .profile-btn.header-profile-trigger {
+                max-width: 300px;
+                min-height: 45px;
+                padding: 2px 28px 2px 0 !important;
+
+                .mdc-button__label {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 12px;
+                    min-width: 0;
+                    width: 100%;
+                    padding-inline-end: 20px;
+                }
+
+                .profile-avatar {
+                    position: relative;
+                    left: auto;
+                    top: auto;
+                    flex: 0 0 auto;
+                    transform: none;
+                }
+
+                .profile-copy {
+                    display: block;
+                    min-width: 0;
+                    overflow: hidden;
+                    line-height: 1.15;
+                }
+
+                .profile-role,
+                .profile-name {
+                    display: block;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .profile-role {
+                    color: var(--appMutedTextColor);
+                }
+
+                // The chevron rides beside the stacked role/name, vertically
+                // centered — Tagus parked it under the clipped name row.
+                &::before {
+                    bottom: auto;
+                    top: 50%;
+                    transform: translateY(-50%);
+                }
+            }
+        }
+    }
+
+    &.rtl-enabled {
+        .header-right-side {
+            li {
+                margin-left: 0;
+
+                .profile-btn.header-profile-trigger {
+                    padding: 2px 0 2px 28px !important;
+
+                    .mdc-button__label {
+                        flex-direction: row-reverse;
+                        padding-inline-end: 0;
+                        padding-inline-start: 20px;
+                    }
+
+                    &::before {
+                        right: auto;
+                        left: 0;
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: 1399px) {
+    .header-area {
+        .header-right-side {
+            li.header-date-item {
+                display: none;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .header-area {
+        .header-right-side {
+            justify-content: center;
+            gap: 8px;
+
+            li {
+                .profile-btn.header-profile-trigger {
+                    max-width: 180px;
+                    min-height: 35px;
+                    padding: 0 !important;
+
+                    &::before {
+                        display: none;
+                    }
+                }
+            }
+        }
+
+        &.rtl-enabled {
+            .header-right-side {
+                li {
+                    .profile-btn.header-profile-trigger {
+                        padding: 0 !important;
+                    }
+                }
+            }
+        }
+    }
+}
+
