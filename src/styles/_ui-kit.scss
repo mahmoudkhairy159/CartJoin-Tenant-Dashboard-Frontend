@@ -1714,6 +1714,10 @@ blockquote {
          select in the system (border, radius, surface) and gives it a real
          hover/focus state. */
       .mat-mdc-paginator-page-size-select {
+        /* Two digits never need a wide control — Material's default min-width
+           made the pill sprawl wider than the "Items per page" label. */
+        width: 64px;
+        min-width: 0;
         border: 1px solid var(--appControlBorderColor);
         border-radius: var(--appRadiusControl);
         background-color: var(--appControlSurfaceColor);
