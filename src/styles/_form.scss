@@ -11,6 +11,12 @@
             display: none;
         }
     }
+    .mat-mdc-form-field-infix {
+        min-height: auto;
+        padding-block: 10px;
+        display: flex;
+        align-items: center;
+    }
     .mdc-text-field--filled {
         &:not(.mdc-text-field--disabled) {
             background-color: transparent;
@@ -151,13 +157,39 @@ textarea.input-control {
    a mat-form-field wrapper on these pages). Its own .mat-mdc-select sets
    display:inline-block and no chrome; the shared field look comes from the
    rule above, and these two restore its internal alignment. */
+/* Native <select class="input-control">: strip the browser chrome arrow
+   (it hugs the edge and looks broken next to the Material selects) and draw
+   the same thin chevron the Material selects show, positioned logically so
+   RTL mirrors it. */
+select.input-control {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-inline-end: 38px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b5b98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    cursor: pointer;
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.rtl-enabled select.input-control,
+[dir='rtl'] select.input-control {
+    background-position: left 14px center;
+    padding-inline-end: 15px;
+    padding-inline-start: 38px;
+}
+
 mat-select.input-control {
     display: flex;
     align-items: center;
-    /* Match the Material fill fields (entity-select) beside which these bare
-       selects sit: 58px total, not MDC's default ~68px stretch. */
+    /* One height for every field on a form row: inputs are 48px, so bare
+       selects match them instead of MDC's default ~68px stretch. */
     min-height: 48px;
-    height: 58px;
+    height: 48px;
     box-sizing: border-box;
 
     .mat-mdc-select-trigger {
@@ -185,7 +217,17 @@ mat-select.input-control {
 .tagus-form-group .mat-mdc-text-field-wrapper {
     border: 1px solid #B1B5C3;
     border-radius: 10px;
+    /* One field height for every control on a form row (inputs, native and
+       Material selects): 48px. entity-select beside a date input must match. */
+    height: 48px;
+    box-sizing: border-box;
     padding: 0 15px 0 60px;
+
+    /* Fields without a leading glyph (entity-select et al) must not inherit
+       the 60px icon reserve — text otherwise starts with a dead gap. */
+    .without-icon & {
+        padding-inline-start: 15px;
+    }
 }
 .tagus-form-group {
     .date-input {
