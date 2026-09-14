@@ -50,7 +50,11 @@ html {
 body {
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    /* `clip` over `hidden`: hidden turns the body into a scroll container,
+       which breaks position:sticky table headers; clip blocks the stray
+       horizontal scrollbar without creating one. Tables keep their own
+       in-card horizontal scroll. */
+    overflow-x: clip;
     color: var(--blackColor);
     background-color: #f5f5f5;
     font: {

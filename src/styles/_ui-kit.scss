@@ -1713,7 +1713,13 @@ blockquote {
          alone the currently selected count. A themed pill matches every other
          select in the system (border, radius, surface) and gives it a real
          hover/focus state. */
+      .mat-mdc-paginator-page-select,
       .mat-mdc-paginator-page-size-select {
+        /* Fit the value exactly: two digits + arrow, nothing more. */
+        width: 46px;
+        min-width: 0;
+        height: 32px;
+        min-height: 0;
         border: 1px solid var(--appControlBorderColor);
         border-radius: var(--appRadiusControl);
         background-color: var(--appControlSurfaceColor);
@@ -1742,10 +1748,26 @@ blockquote {
         }
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-text-field-wrapper {
-        padding-inline: 8px;
+        padding-inline: 6px;
+        /* Center the value + arrow in the pill, both axes. */
+        display: flex;
+        align-items: center;
+      }
+      .mat-mdc-paginator-page-size-select .mat-mdc-select-trigger {
+        display: inline-flex;
+        align-items: center;
+        min-height: 0;
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
         margin-inline-start: 0;
+        display: inline-flex;
+        align-items: center;
+        height: auto;
+      }
+      .mat-mdc-paginator-page-size-select .mat-mdc-select-value,
+      .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
+        display: inline-flex;
+        align-items: center;
       }
       .mat-mdc-paginator-page-size-select.mat-focused {
         border-color: var(--heraBlueColor);

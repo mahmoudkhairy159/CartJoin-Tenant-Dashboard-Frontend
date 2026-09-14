@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit ddd04e02. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/BaseModule/App/Enums/LocaleEnum.php  (backed by string)
