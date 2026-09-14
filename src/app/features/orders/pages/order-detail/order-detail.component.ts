@@ -26,12 +26,17 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { OrderStatus } from '@domain/enums/order-status';
 import { Order, canTransitionOrder, isTerminalOrderStatus } from '@domain/models/order.model';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -78,10 +83,12 @@ import {
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
     EntityLinkComponent,
-    ErrorStateComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './order-detail.component.html',
@@ -101,6 +108,10 @@ export class OrderDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
+  readonly relatedTabs = computed(() => relatedDetailTabs('order', this.orderId()));
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');

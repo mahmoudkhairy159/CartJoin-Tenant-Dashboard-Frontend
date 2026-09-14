@@ -1,38 +1,24 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'orders.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'orders.detail.notFound.title' | translate"
-        [message]="'orders.detail.notFound.description' | translate"
-        [retryLabel]="'orders.detail.backToList' | translate"
-        (retry)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'orders.detail.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (order(); as record) {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-header class="border-bottom d-flex align-items-center justify-content-space-between">
-      <h5 class="mb-0">
-        <bdi dir="ltr">{{ record.order_number }}</bdi>
-      </h5>
-      <div class="d-flex align-items-center gap-2 flex-wrap">
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'orders.detail.loading' | translate"
+  [notFoundTitle]="'orders.detail.notFound.title' | translate"
+  [notFoundDescription]="'orders.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'orders.detail.backToList' | translate"
+  [errorTitle]="'orders.detail.error.title' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (order(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.order_number"
+      [subtitle]="record.user?.name ?? record.user?.email ?? null"
+      [subtitleReference]="record.user?.id ? { type: 'user', id: record.user.id } : null"
+      icon="ri-file-list-3-line"
+    >
+      <ng-container detailHeaderChips>
         <app-status-chip
           [value]="record.status"
           [labelMap]="statusLabels()"
@@ -52,11 +38,25 @@
             [variant]="shippingVariant(record.shipping_status)"
           />
         }
-      </div>
-    </mat-card-header>
+      </ng-container>
 
-    <mat-card-content>
-      <dl class="order-detail__summary">
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'orders.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <mat-card class="mb-25 tagus-card">
+            <mat-card-content>
+              <dl class="order-detail__summary">
         <div>
           <dt>{{ 'orders.detail.fields.customer' | translate }}</dt>
           <dd>
@@ -373,12 +373,10 @@
           </app-action-button>
         </div>
       </form>
-
-      <div class="mt-25">
-        <button mat-button type="button" (click)="backToList()">
-          {{ 'orders.detail.backToList' | translate }}
-        </button>
-      </div>
     </mat-card-content>
   </mat-card>
-}
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
