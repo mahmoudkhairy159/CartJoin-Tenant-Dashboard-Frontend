@@ -163,7 +163,7 @@
             <h6 class="mb-8">{{ 'shipments.tracking.title' | translate }}</h6>
             <p class="muted-color mb-15">{{ 'shipments.tracking.description' | translate }}</p>
 
-            <form [formGroup]="trackingForm" (ngSubmit)="saveTracking()">
+            <form class="shipment-detail__tracking-form" [formGroup]="trackingForm" (ngSubmit)="saveTracking()">
               @if (trackingError(); as message) {
                 <p class="shipment-detail__error" data-testid="shipment-tracking-error">
                   {{ message | translate }}
@@ -275,7 +275,7 @@
             -->
             <p class="muted-color mb-15">{{ 'shipments.events.description' | translate }}</p>
 
-            <form [formGroup]="eventForm" (ngSubmit)="addEvent()">
+            <form class="shipment-detail__event-form" [formGroup]="eventForm" (ngSubmit)="addEvent()">
               @if (eventError(); as message) {
                 <p class="shipment-detail__error" data-testid="shipment-event-error">
                   {{ message | translate }}

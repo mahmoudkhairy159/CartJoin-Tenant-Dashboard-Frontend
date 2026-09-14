@@ -353,10 +353,12 @@ button {
         }
     }
 }
+// Tenant-dashboard polish: the profile panel is wide enough that no label
+// ("Change password") ever wraps to a second line.
 .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
-            width: 150px;
+            width: 200px;
             min-width: unset;
             max-width: unset;
             min-height: auto;

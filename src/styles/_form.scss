@@ -1,4 +1,9 @@
 .tagus-form-group {
+    /* Breathing room between stacked/adjacent field groups and whatever
+       follows (a submit button, the next row). Inputs then never touch the
+       action button below them — seen on shipment tracking/event forms. */
+    margin-bottom: 18px;
+
     .mat-mdc-form-field {
         display: block;
 
@@ -149,9 +154,15 @@ textarea.input-control {
 mat-select.input-control {
     display: flex;
     align-items: center;
+    /* Match the Material fill fields (entity-select) beside which these bare
+       selects sit: 58px total, not MDC's default ~68px stretch. */
+    min-height: 48px;
+    height: 58px;
+    box-sizing: border-box;
 
     .mat-mdc-select-trigger {
-        min-height: 46px;
+        min-height: 0;
+        height: 100%;
         padding-inline: 13px;
     }
 

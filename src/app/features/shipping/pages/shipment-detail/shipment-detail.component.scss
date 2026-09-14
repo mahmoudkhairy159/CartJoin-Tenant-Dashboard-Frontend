@@ -22,6 +22,31 @@
   list-style: none;
 }
 
+/* Events read as a vertical timeline: a rail dot per entry, connected by the
+   existing hairline, instead of a plain stacked list. */
+.shipment-detail__event {
+  position: relative;
+  padding-inline-start: 26px;
+}
+
+.shipment-detail__event::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--heraBlueColor);
+  box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
+}
+
+@media only screen and (max-width: 767px) {
+  .shipment-detail__event::before {
+    top: 20px;
+  }
+}
+
 .shipment-detail__event {
   display: flex;
   flex-wrap: wrap;
@@ -58,4 +83,34 @@
   padding: 12px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
+}
+
+/* "Record tracking" / "Record an event" forms: the fields sit in a soft,
+   bordered panel so the submit action reads as part of one unit instead of
+   floating under the grid, and the button keeps a comfortable gap from the
+   last field row (the global .tagus-form-group margin covers the rest). */
+.shipment-detail__tracking-form,
+.shipment-detail__event-form {
+  padding: 18px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appControlSurfaceColor);
+
+  > .row {
+    margin-inline: -10px;
+
+    > [class*='col-'] {
+      padding-inline: 10px;
+    }
+  }
+
+  app-action-button {
+    margin-top: 4px;
+  }
+}
+
+/* The datetime-local picker icon inherits the control border-radius box;
+   give it room so the native indicator never touches the field edge. */
+.shipment-detail__event-form input[type='datetime-local'] {
+  padding-inline-end: 12px;
 }
