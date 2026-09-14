@@ -17,8 +17,12 @@ export const environment = {
    * question and no header is sent. Set it to the numeric tenant id when the
    * dashboard is served from a shared hostname, or sign-in cannot resolve a
    * store at all.
+   *
+   * This deployment serves TEN006 from the shared `tenant-cart-join.*`
+   * hostname: its subdomain cannot match any tenant code, so the header
+   * is required or every pre-token auth request 500s (TenantNotResolvable).
    */
-  tenantId: null as number | null,
+  tenantId: 6 as number | null,
   devTools: false as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.
