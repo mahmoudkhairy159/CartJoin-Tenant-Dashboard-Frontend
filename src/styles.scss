@@ -10,25 +10,32 @@
 html {
     @include mat.theme((
         color: (
-            primary: mat.$azure-palette,
-            tertiary: mat.$blue-palette,
+            primary: mat.$cyan-palette,
+            tertiary: mat.$green-palette,
         ),
         typography: Open Sans,
         density: 0,
     ));
+
+    /* A stray pixel of layout overflow (a wide table, a long unbroken
+       string) forced a page-level horizontal scrollbar even though every
+       genuinely scrollable region — `.tagus-mat-table` chief among them —
+       already scrolls itself. Clip at the document level; components that
+       need horizontal scroll keep their own `overflow-x: auto`. */
+    overflow-x: hidden;
 }
 
 /* You can add global styles to this file, and also import other style files */
 :root {
     --fontFamily: 'Open Sans', sans-serif;
     --headingFontFamily: 'Raleway', sans-serif;
-    /* Darkened from the Tagus literal #757fef (3.48:1 against white, both as
-       text and under white text) to reach AA: #5761d6 measures 5.08:1 on the
-       white card and 4.66:1 on the grey page behind it. `body.dark-theme` in
-       `styles/_tokens.scss` restores the original for the dark surface, and
-       `--appAccentFillColor` carries the fill role in both themes. */
-    --heraBlueColor: #5761d6;
-    --aareRiverColor: #00b69b;
+    /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
+       to #0f766e to clear AA both as text and under white text (5.47:1 on
+       white, verified). `body.dark-theme` in `styles/_tokens.scss` carries a
+       lighter teal for the dark surface, and `--appAccentFillColor` carries
+       the fill role in both themes. */
+    --heraBlueColor: #0f766e;
+    --aareRiverColor: #14b8a6;
     --blackColor: #260944;
     --paragraphColor: #5b5b98;
     --whiteColor: #ffffff;
@@ -43,6 +50,7 @@ html {
 body {
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
     color: var(--blackColor);
     background-color: #f5f5f5;
     font: {
@@ -496,7 +504,7 @@ button {
                     }
 
                     &:hover {
-                        background-color: rgba(117, 127, 239, 0.06);
+                        background-color: rgba(20, 184, 166, 0.06);
 
                         .mdc-list-item__primary-text {
                             color: var(--heraBlueColor);
@@ -817,11 +825,11 @@ button {
                                     border-radius: 4px;
                                     padding: 4px 13px 5px;
                                     color: var(--heraBlueColor);
-                                    background: rgba(117, 127, 239, 0.1);
+                                    background: rgba(20, 184, 166, 0.1);
 
                                     &.delivered {
                                         background: rgba(0, 182, 155, 0.1);
-                                        color: #00b69b;
+                                        color: #14b8a6;
                                     }
                                     &.outOfStock {
                                         color: #ee368c;
@@ -1021,7 +1029,7 @@ button {
                                     }
                                     .badge {
                                         background: rgba(0, 182, 155, 0.1);
-                                        color: #00b69b;
+                                        color: #14b8a6;
         
                                         &.inactive {
                                             color: #ee368c;
@@ -1056,7 +1064,7 @@ button {
                                     height: 30px;
                                 }
                                 .badge {
-                                    color: #00B69B;
+                                    color: #14B8A6;
                                     background: rgba(0, 182, 155, 0.1);
 
                                     &.pending {
@@ -1064,8 +1072,8 @@ button {
                                         background: rgba(238, 54, 140, 0.1);
                                     }
                                     &.completed {
-                                        color: #757FEF;
-                                        background: rgba(117, 127, 239, 0.1);
+                                        color: #14B8A6;
+                                        background: rgba(20, 184, 166, 0.1);
                                     }
                                 }
                                 .name-info {
@@ -1108,7 +1116,7 @@ button {
                                     }
                                     .badge {
                                         background: rgba(0, 182, 155, 0.1);
-                                        color: #00b69b;
+                                        color: #14b8a6;
         
                                         &.pending {
                                             color: #ee368c;
@@ -1461,14 +1469,14 @@ button {
                                                     border-radius: 4px;
                                                     padding: 4px 20px 5px;
                                                     color: var(--heraBlueColor);
-                                                    background: rgba(117, 127, 239, 0.1);
+                                                    background: rgba(20, 184, 166, 0.1);
                     
                                                     &.failed {
                                                         color: #ee368c;
                                                         background: rgba(238, 54, 140, 0.1);
                                                     }
                                                     &.passed {
-                                                        color: #00B69B;
+                                                        color: #14B8A6;
                                                         background: rgba(0, 182, 155, 0.1);
                                                     }
                                                 }
@@ -2744,7 +2752,7 @@ quill-editor {
                         }
 
                         &:hover {
-                            background-color: rgba(117, 127, 239, 0.12);
+                            background-color: rgba(20, 184, 166, 0.12);
 
                             .mdc-list-item__primary-text {
                                 color: var(--heraBlueColor);

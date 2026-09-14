@@ -186,7 +186,7 @@ const IN_FLIGHT_SLICE_COLORS: Record<
   Extract<OrderStatus, 'confirmed' | 'processing' | 'shipped' | 'refund_requested'>,
   string
 > = {
-  confirmed: '#5761d6',
+  confirmed: '#0f766e',
   processing: '#2d9cdb',
   shipped: '#00a3a3',
   refund_requested: '#b45309',
@@ -470,7 +470,7 @@ export class DashboardComponent {
       },
       theme: { mode: dark ? 'dark' : 'light' },
       colors: [
-        this.token('--appAccentFillColor', '#5761d6'),
+        this.token('--appAccentFillColor', '#0f766e'),
         this.token('--appPositiveColor', '#0a6b5c'),
       ],
       stroke: { curve: 'smooth', width: [3, 0] },
@@ -661,7 +661,7 @@ export class DashboardComponent {
   /** Donut slice colour, from the chip variant, so both agree on meaning. */
   private statusColor(status: string): string {
     if (!isOrderStatus(status)) {
-      return this.token('--appAccentFillColor', '#5761d6');
+      return this.token('--appAccentFillColor', '#0f766e');
     }
 
     // The four statuses that mean something get the semantic token, so a

@@ -191,7 +191,7 @@ body.dark-theme {
     &[aria-current='true'] {
       color: var(--heraBlueColor);
       font-weight: 600;
-      background-color: rgba(117, 127, 239, 0.08);
+      background-color: rgba(20, 184, 166, 0.08);
 
       i {
         opacity: 1;
@@ -331,7 +331,7 @@ body.dark-theme {
   min-height: 148px;
   padding: 24px 28px;
   text-align: center;
-  background: rgba(117, 127, 239, 0.04);
+  background: rgba(20, 184, 166, 0.04);
   border: 1px dashed #b1b5c3;
   border-radius: 10px;
   transition:
@@ -358,7 +358,7 @@ body.dark-theme {
   height: 52px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: rgba(117, 127, 239, 0.12);
+  background: rgba(20, 184, 166, 0.12);
   color: var(--heraBlueColor);
   font-size: 1.75rem;
   line-height: 1;
@@ -398,8 +398,8 @@ body.dark-theme {
 .app-dialog__drop:has(.app-dialog__file-input:focus-visible),
 .app-dialog__drop.is-dragging {
   border-color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.08);
-  box-shadow: 0 0 0 3px rgba(117, 127, 239, 0.12);
+  background: rgba(20, 184, 166, 0.08);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
 }
 
 .app-dialog__drop.is-invalid {
@@ -471,11 +471,11 @@ body.dark-theme {
 body.dark-theme {
   .app-dialog__drop {
     border-color: #3c4452;
-    background: rgba(117, 127, 239, 0.08);
+    background: rgba(20, 184, 166, 0.08);
   }
 
   .app-dialog__drop-icon {
-    background: rgba(117, 127, 239, 0.18);
+    background: rgba(20, 184, 166, 0.18);
   }
 
   .app-dialog__prompt,

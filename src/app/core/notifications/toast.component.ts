@@ -32,9 +32,9 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card {
-        --toast-accent: var(--heraBlueColor, #757fef);
-        --toast-accent-soft: rgba(117, 127, 239, 0.11);
-        --toast-border: rgba(117, 127, 239, 0.2);
+        --toast-accent: var(--heraBlueColor, #0f766e);
+        --toast-accent-soft: rgba(20, 184, 166, 0.11);
+        --toast-border: rgba(20, 184, 166, 0.2);
 
         position: relative;
         display: grid;
@@ -52,7 +52,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         border-inline-start: 4px solid var(--toast-accent);
         border-radius: 10px;
         box-shadow:
-          0 14px 34px rgba(117, 127, 239, 0.18),
+          0 14px 34px rgba(20, 184, 166, 0.18),
           0 6px 18px rgba(38, 9, 68, 0.08);
       }
 
@@ -69,9 +69,9 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card--info {
-        --toast-accent: var(--heraBlueColor, #757fef);
-        --toast-accent-soft: rgba(117, 127, 239, 0.11);
-        --toast-border: rgba(117, 127, 239, 0.22);
+        --toast-accent: var(--heraBlueColor, #0f766e);
+        --toast-accent-soft: rgba(20, 184, 166, 0.11);
+        --toast-border: rgba(20, 184, 166, 0.22);
       }
 
       .app-toast-card::after {

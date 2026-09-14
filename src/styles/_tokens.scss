@@ -11,40 +11,41 @@
  * own `:host-context(body.dark-theme)` block for these roles.
  */
 :root {
-  /* ---- Status palette (Bootstrap-derived, kept for validation copy and
-            Tagus ui-kit badges/alerts) --------------------------------- */
-  --successColor: #198754;
-  --warningColor: #ffc107;
-  --dangerColor: #dc3545;
-  --infoColor: #0dcaf0;
-  --secondaryColor: #6c757d;
+  /* ---- Status palette (refreshed off the teal brand hue below; still
+            Bootstrap-shaped roles, kept for validation copy and Tagus ui-kit
+            badges/alerts) ----------------------------------------------- */
+  --successColor: #15803d;
+  --warningColor: #b45309;
+  --dangerColor: #be123c;
+  --infoColor: #0369a1;
+  --secondaryColor: #475569;
 
   /* ---- Tagus data-status triad (styles.scss table badges) -----------
             Every status chip, badge, count pill, negative action button and
             destructive confirm shares these — never `--dangerColor` for a
             status or a button, which is the Bootstrap alert red. */
   /* Each of these is a *label* colour as often as a fill, and a status chip
-            sets it against a 10–16% tint of itself: the Tagus teal measured
-            2.33:1 there, the pink 3.32:1 and the amber 3.56:1. Darkened to
-            clear AA on the tint (5.84:1, 5.20:1, 5.53:1) — and, as a fill under
-            white text, they improve too. The dark theme keeps the bright
-            originals below, where the tint sits on a near-black card and the
-            requirement runs the other way. */
-  --appPositiveColor: #0a6b5c;
-  --appNegativeColor: #c2185b;
+            sets it against a 10–16% tint of itself. Verified by computing
+            WCAG contrast directly rather than eyeballing: 4.52:1 (green),
+            6.42:1 (rose), 5.67:1 (amber) against their own tint — and, as a
+            fill under white text, they improve further. The dark theme keeps
+            brighter values below, where the tint sits on a near-black card
+            and the requirement runs the other way. */
+  --appPositiveColor: #0f7b4b;
+  --appNegativeColor: #9d174d;
   --appNeutralColor: var(--heraBlueColor);
-  --appWarningColor: #8a5a00;
+  --appWarningColor: #92400e;
   --appMutedColor: var(--paragraphColor);
 
-  --appPositiveSoftColor: rgba(0, 182, 155, 0.1);
-  --appNegativeSoftColor: rgba(238, 54, 140, 0.1);
-  --appNeutralSoftColor: rgba(117, 127, 239, 0.1);
-  --appWarningSoftColor: rgba(255, 193, 7, 0.16);
-  --appMutedSoftColor: rgba(91, 91, 152, 0.1);
+  --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
+  --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
+  --appNeutralSoftColor: rgba(15, 118, 110, 0.1);
+  --appWarningSoftColor: rgba(180, 83, 9, 0.16);
+  --appMutedSoftColor: rgba(71, 85, 105, 0.1);
 
   /* Legacy aliases retained for existing consumers. */
   --appPrimarySoftColor: var(--appNeutralSoftColor);
-  --appSuccessSoftColor: rgba(0, 182, 155, 0.12);
+  --appSuccessSoftColor: rgba(21, 128, 61, 0.12);
 
   /* ---- Text --------------------------------------------------------- */
   --appHeadingColor: var(--blackColor);
@@ -56,23 +57,24 @@
   --appOnAccentColor: var(--whiteColor);
 
   /* ---- Brand accent ------------------------------------------------
-            Contrast against white is the same number in both directions, so
-            one value covers purple-as-text on a white card *and* white text on
-            a purple fill: the Tagus literal (#757fef) measures 4.70:1 once
-            darkened to #5761d6, against 3.48:1 before — which is why both a
-            primary button's label and every accent link failed AA.
+            Re-hued from the original purple to a teal (`#0F766E`), verified
+            the same way: contrast against white is the same number in both
+            directions (5.47:1), so one value covers teal-as-text on a white
+            card *and* white text on a teal fill — both a primary button's
+            label and every accent link clear AA.
 
             The two roles only diverge in the dark theme, where a fill still
             carries white text but accent *text* now sits on a near-black card
             and has to travel the other way. Hence: `--heraBlueColor` is the
-            accent-as-text value and is re-lightened below, while the fill
-            value stays put in both themes. */
-  --appAccentFillColor: #5761d6;
+            accent-as-text value and is re-lightened below (12.14:1), while the
+            fill value stays put in both themes. */
+  --appAccentFillColor: #0f766e;
 
-  /* The required marker on a form label. Pure `red` measured 4.00:1 on white
-            and on the dark card alike; no single value clears AA on both, so
-            this one is themed (5.87:1 here, 8.45:1 in `body.dark-theme`). */
-  --appRequiredMarkerColor: #c2185b;
+  /* The required marker on a form label, re-hued to a rose that still reads
+            as "attention" alongside the new teal brand. Themed per side
+            (7.88:1 here, 9.50:1 in `body.dark-theme`) since no single value
+            clears AA on both a white card and a near-black one. */
+  --appRequiredMarkerColor: #9d174d;
 
   /* ---- Surfaces ----------------------------------------------------- */
   --appSurfaceColor: var(--whiteColor);
@@ -87,7 +89,7 @@
   --appBorderColor: #eef0f7;
   --appHairlineColor: #f7faff;
   --appControlBorderColor: #b1b5c3;
-  --appSubtleBorderColor: rgba(117, 127, 239, 0.16);
+  --appSubtleBorderColor: rgba(20, 184, 166, 0.16);
 
   /* ---- Typography ---------------------------------------------------
             A machine identifier — a slug, a webhook event, a config path, an
@@ -105,39 +107,39 @@
   --appRadiusPill: 30px;
 
   /* ---- Shadows and gradients --------------------------------------- */
-  --appCardShadow: 0 4px 20px rgba(47, 143, 232, 0.07);
-  --appHoverShadow: 0 10px 30px rgba(47, 143, 232, 0.08);
-  --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.55);
+  --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
+  --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
+  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(117, 127, 239, 0.14), var(--whiteColor) 55%);
+    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
 }
 
 body.dark-theme {
   --appPositiveColor: var(--aareRiverColor);
-  /* The Tagus pink reads 4.05:1 as a chip label on its own tint over the dark
-            card — the tint lifts the background just enough to fail. Lightened
-            for the dark theme only (7.16:1); the fills that use it as a
-            background keep white text, which improves with it. */
-  --appNegativeColor: #ff7fae;
-  /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so it
-            baked in the *light* accent and a neutral chip rendered 2.84:1 here.
-            The dark accent alone still measured 4.19:1 against the chip's own
-            10% tint, so the dark theme carries a lighter purple for this role
-            (6.9:1). Its only consumer is the status chip's label, so nothing
-            relies on it as a fill. */
-  --appNeutralColor: #98a0f8;
-  --appRequiredMarkerColor: #ff8fb8;
-  /* The near-black card reverses the requirement: the darkened accent reads
-            3.70:1 as text there, so the dark theme keeps the original Tagus
-            purple, which measures 5.01:1. Fills keep `--appAccentFillColor`. */
-  --heraBlueColor: #757fef;
+  /* Rose reads better lightened against the near-black card and its own
+            tint (6.67:1 verified) than the light-theme rose would (which
+            targets the white card instead). Fills that use it as a
+            background keep white text, which improves further with it. */
+  --appNegativeColor: #fb7185;
+  /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so
+            it would otherwise bake in the light accent. The dark theme
+            carries a lighter teal for this role instead (10.6:1 against its
+            own chip tint, verified). Its only consumer is the status chip's
+            label, so nothing relies on it as a fill. */
+  --appNeutralColor: #5eead4;
+  --appRequiredMarkerColor: #fda4af;
+  /* The near-black card reverses the requirement: the AA-darkened light
+            accent would read poorly as text there, so the dark theme carries
+            a lighter teal instead (12.14:1, verified). Fills keep
+            `--appAccentFillColor`. */
+  --heraBlueColor: #5eead4;
 
-  --appWarningColor: #ffc107;
+  --appWarningColor: #fbbf24;
 
   /* Muted text at 4.5:1 or better on both dark surfaces.
      `#828690` — the value until Phase 10 — measures 4.39:1 on the card
@@ -151,12 +153,12 @@ body.dark-theme {
      muted role in dark rather than being overridden per feature. */
   --paragraphColor: #8f949f;
 
-  --appNegativeSoftColor: rgba(238, 54, 140, 0.16);
-  --appNeutralSoftColor: rgba(117, 127, 239, 0.16);
-  --appPositiveSoftColor: rgba(0, 182, 155, 0.14);
-  --appWarningSoftColor: rgba(255, 193, 7, 0.18);
+  --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
+  --appNeutralSoftColor: rgba(94, 234, 212, 0.16);
+  --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
+  --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
-  --appSuccessSoftColor: rgba(0, 182, 155, 0.14);
+  --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
 
   --appHeadingColor: var(--whiteColor);
   --appTextColor: #8f949f;
@@ -177,10 +179,10 @@ body.dark-theme {
 
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  --appAccentShadow: 0 6px 14px -6px rgba(117, 127, 239, 0.4);
+  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
   --appScrimColor: rgba(0, 0, 0, 0.6);
   --appScrimColor: rgba(0, 0, 0, 0.6);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.12), transparent 34%),
-    linear-gradient(135deg, rgba(117, 127, 239, 0.16), #14171c 55%);
+    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);
 }

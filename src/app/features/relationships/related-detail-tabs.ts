@@ -8,6 +8,26 @@ import {
   SHIPPING_METHOD_PERMISSIONS,
   SHIPPING_RATE_PERMISSIONS,
 } from '@features/shipping/shipping.permissions';
+import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import {
+  PAYMENT_FILTER_SPEC,
+  REFUND_FILTER_SPEC,
+} from '@features/payments/models/payment-filters.model';
+import { PAYMENT_PERMISSIONS, REFUND_PERMISSIONS } from '@features/payments/payments.permissions';
+import { RETURN_FILTER_SPEC } from '@features/returns/models/return-filters.model';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import {
+  QUESTION_FILTER_SPEC,
+  REVIEW_FILTER_SPEC,
+} from '@features/reviews/models/review-filters.model';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { PRODUCT_FILTER_SPEC } from '@features/products/models/product-filters.model';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { CATEGORY_FILTER_SPEC } from '@features/categories/models/category-filters.model';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
+import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 
 const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
 
@@ -75,6 +95,207 @@ export function relatedDetailTabs(
           load: () =>
             import('@features/shipping/pages/shipping-rate-list/shipping-rate-list.component').then(
               (module) => module.ShippingRateListComponent,
+            ),
+        },
+      ];
+
+    // `userId` is a documented relationship-scope key on `OrderFilters`,
+    // `ReturnFilters`, `ReviewFilters` and `QuestionFilters` — verified
+    // against `OrderFilter`, `ReturnRequestFilter` and the review/question
+    // `ModelFilter`s. `payments`/`refunds` carry no `userId` on this guard
+    // (`PaymentFilters`/`RefundFilters` expose only `orderId`), so a
+    // customer's payment history is reachable one hop down, through Orders.
+    case 'user':
+      return [
+        {
+          id: 'orders',
+          labelKey: 'orders.title',
+          icon: 'ri-list-check',
+          permission: ORDER_PERMISSIONS.show,
+          scope: { userId: id },
+          filters: ORDER_FILTER_SPEC,
+          load: () =>
+            import('@features/orders/pages/order-list/order-list.component').then(
+              (module) => module.OrderListComponent,
+            ),
+        },
+        {
+          id: 'returns',
+          labelKey: 'returns.title',
+          icon: 'ri-arrow-go-back-line',
+          permission: RETURN_PERMISSIONS.show,
+          scope: { userId: id },
+          filters: RETURN_FILTER_SPEC,
+          load: () =>
+            import('@features/returns/pages/return-list/return-list.component').then(
+              (module) => module.ReturnListComponent,
+            ),
+        },
+        {
+          id: 'reviews',
+          labelKey: 'reviews.title',
+          icon: 'ri-chat-quote-line',
+          permission: REVIEW_PERMISSIONS.show,
+          scope: { userId: id },
+          filters: REVIEW_FILTER_SPEC,
+          load: () =>
+            import('@features/reviews/pages/review-list/review-list.component').then(
+              (module) => module.ReviewListComponent,
+            ),
+        },
+        {
+          id: 'questions',
+          labelKey: 'reviews.questions.title',
+          icon: 'ri-question-answer-line',
+          permission: REVIEW_PERMISSIONS.show,
+          scope: { userId: id },
+          filters: QUESTION_FILTER_SPEC,
+          load: () =>
+            import('@features/reviews/pages/question-list/question-list.component').then(
+              (module) => module.QuestionListComponent,
+            ),
+        },
+      ];
+
+    // `orderId` is a relationship-scope key on `PaymentFilters`,
+    // `RefundFilters` and `ReturnFilters` — verified against
+    // `PaymentFilter`/`RefundFilter`/`ReturnRequestFilter`.
+    case 'order':
+      return [
+        {
+          id: 'payments',
+          labelKey: 'payments.title',
+          icon: 'ri-bank-card-line',
+          permission: PAYMENT_PERMISSIONS.show,
+          scope: { orderId: id },
+          filters: PAYMENT_FILTER_SPEC,
+          load: () =>
+            import('@features/payments/pages/payment-list/payment-list.component').then(
+              (module) => module.PaymentListComponent,
+            ),
+        },
+        {
+          id: 'refunds',
+          labelKey: 'refunds.title',
+          icon: 'ri-refund-2-line',
+          permission: REFUND_PERMISSIONS.show,
+          scope: { orderId: id },
+          filters: REFUND_FILTER_SPEC,
+          load: () =>
+            import('@features/payments/pages/refund-list/refund-list.component').then(
+              (module) => module.RefundListComponent,
+            ),
+        },
+        {
+          id: 'returns',
+          labelKey: 'returns.title',
+          icon: 'ri-arrow-go-back-line',
+          permission: RETURN_PERMISSIONS.show,
+          scope: { orderId: id },
+          filters: RETURN_FILTER_SPEC,
+          load: () =>
+            import('@features/returns/pages/return-list/return-list.component').then(
+              (module) => module.ReturnListComponent,
+            ),
+        },
+      ];
+
+    // `productId` is a relationship-scope key on `ReviewFilters` and
+    // `QuestionFilters` — verified against the review/question `ModelFilter`s.
+    // No Orders tab: `OrderFilter` implements no `productId()` on this guard.
+    // No inventory tab either: `InventoryBalanceFilters` exposes only
+    // `variantId`, not a product-level id, so a per-product balances list
+    // would need to fan out across variants rather than filter directly.
+    case 'product':
+      return [
+        {
+          id: 'reviews',
+          labelKey: 'reviews.title',
+          icon: 'ri-chat-quote-line',
+          permission: REVIEW_PERMISSIONS.show,
+          scope: { productId: id },
+          filters: REVIEW_FILTER_SPEC,
+          load: () =>
+            import('@features/reviews/pages/review-list/review-list.component').then(
+              (module) => module.ReviewListComponent,
+            ),
+        },
+        {
+          id: 'questions',
+          labelKey: 'reviews.questions.title',
+          icon: 'ri-question-answer-line',
+          permission: REVIEW_PERMISSIONS.show,
+          scope: { productId: id },
+          filters: QUESTION_FILTER_SPEC,
+          load: () =>
+            import('@features/reviews/pages/question-list/question-list.component').then(
+              (module) => module.QuestionListComponent,
+            ),
+        },
+      ];
+
+    // `brandId` is whitelisted by `ProductController::indexFilters()` and
+    // implemented by `ProductFilter`.
+    case 'brand':
+      return [
+        {
+          id: 'products',
+          labelKey: 'products.title',
+          icon: 'ri-shopping-bag-3-line',
+          permission: PRODUCT_PERMISSIONS.show,
+          scope: { brandId: id },
+          filters: PRODUCT_FILTER_SPEC,
+          load: () =>
+            import('@features/products/pages/product-list/product-list.component').then(
+              (module) => module.ProductListComponent,
+            ),
+        },
+      ];
+
+    // `categoryId` on `ProductFilter`, `parentId` on `CategoryFilter` — both
+    // whitelisted by their controllers' `indexFilters()`.
+    case 'category':
+      return [
+        {
+          id: 'children',
+          labelKey: 'relationships.children',
+          icon: 'ri-node-tree',
+          permission: CATEGORY_PERMISSIONS.show,
+          scope: { parentId: id },
+          filters: CATEGORY_FILTER_SPEC,
+          load: () =>
+            import('@features/categories/pages/category-list/category-list.component').then(
+              (module) => module.CategoryListComponent,
+            ),
+        },
+        {
+          id: 'products',
+          labelKey: 'products.title',
+          icon: 'ri-shopping-bag-3-line',
+          permission: PRODUCT_PERMISSIONS.show,
+          scope: { categoryId: id },
+          filters: PRODUCT_FILTER_SPEC,
+          load: () =>
+            import('@features/products/pages/product-list/product-list.component').then(
+              (module) => module.ProductListComponent,
+            ),
+        },
+      ];
+
+    // `roleId` is whitelisted by `TenantAdminController::indexFilters()` and
+    // implemented by `TenantAdminFilter`.
+    case 'tenant-role':
+      return [
+        {
+          id: 'tenant-admins',
+          labelKey: 'tenantAdmins.title',
+          icon: 'ri-user-star-line',
+          permission: TENANT_ADMIN_PERMISSIONS.show,
+          scope: { roleId: id },
+          filters: TENANT_ADMIN_FILTER_SPEC,
+          load: () =>
+            import('@features/tenant-admins/pages/tenant-admin-list/tenant-admin-list.component').then(
+              (module) => module.TenantAdminListComponent,
             ),
         },
       ];

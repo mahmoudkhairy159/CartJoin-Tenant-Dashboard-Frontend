@@ -417,7 +417,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     .app-dialog__drop:has(.app-dialog__file-input:focus-visible) {
       border-color: var(--heraBlueColor);
-      background: rgba(117, 127, 239, 0.06);
+      background: rgba(20, 184, 166, 0.06);
     }
 
     .app-dialog__drop.is-invalid {
@@ -542,10 +542,10 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       margin: 0;
       padding: 12px 15px;
-      border: 1px solid rgba(117, 127, 239, 0.45);
+      border: 1px solid rgba(20, 184, 166, 0.45);
       border-radius: 10px;
       color: var(--heraBlueColor);
-      background: rgba(117, 127, 239, 0.09);
+      background: rgba(20, 184, 166, 0.09);
       font-size: 0.875rem;
     }
 

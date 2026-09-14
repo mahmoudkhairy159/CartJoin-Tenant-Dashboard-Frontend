@@ -1,5 +1,5 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { EntityReference } from '@shared/utils/entity-destinations';
+import { EntityReference, ENTITY_DESTINATIONS, entityCommands } from '@shared/utils/entity-destinations';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -8,16 +8,24 @@ import {
   TemplateRef,
   computed,
   contentChildren,
+  inject,
   input,
   output,
 } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
+
+/** Elements a row click must not hijack — they already do their own thing. */
+const INTERACTIVE_SELECTOR =
+  'a, button, input, textarea, select, label, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], .mat-mdc-menu-trigger, mat-checkbox, mat-slide-toggle';
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
@@ -153,14 +161,31 @@ export class DataTableActionsDirective {}
           }
 
           <tr mat-header-row *matHeaderRowDef="columnKeys()"></tr>
-          <tr mat-row *matRowDef="let row; columns: columnKeys()" [class]="rowClassFor(row)"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columnKeys()"
+            [class]="rowClassFor(row)"
+            [class.app-datatable__row--clickable]="!!rowCommands(row)"
+            [attr.tabindex]="rowCommands(row) ? 0 : null"
+            [attr.role]="rowCommands(row) ? 'link' : null"
+            (click)="onRowActivate($event, row)"
+            (keydown.enter)="onRowActivate($event, row)"
+          ></tr>
         </table>
 
         <!-- Below Tagus's mobile breakpoint the rows collapse into stacked
              cards (global .tagus-table-cards styles in styles/_tables.scss). -->
         <div class="tagus-table-cards">
           @for (row of items(); track trackRow($index, row)) {
-            <article class="tagus-table-card" [class]="'tagus-table-card ' + rowClassFor(row)">
+            <article
+              class="tagus-table-card"
+              [class]="'tagus-table-card ' + rowClassFor(row)"
+              [class.app-datatable__row--clickable]="!!rowCommands(row)"
+              [attr.tabindex]="rowCommands(row) ? 0 : null"
+              [attr.role]="rowCommands(row) ? 'link' : null"
+              (click)="onRowActivate($event, row)"
+              (keydown.enter)="onRowActivate($event, row)"
+            >
               @for (column of columns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
@@ -237,6 +262,25 @@ export class DataTableActionsDirective {}
       display: none;
     }
 
+    /* Only a row that resolves to somewhere (its own self-referencing
+       column, permission-checked the same way app-entity-link checks it)
+       gets the pointer/hover treatment — a row with no detail destination
+       stays inert, same as before. */
+    tr[mat-row].app-datatable__row--clickable {
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    tr[mat-row].app-datatable__row--clickable:hover {
+      background-color: var(--appMutedSurfaceColor);
+    }
+    .tagus-table-card.app-datatable__row--clickable {
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tagus-table-card.app-datatable__row--clickable:hover {
+      background-color: var(--appMutedSurfaceColor);
+    }
+
     @media (max-width: 767px) {
       table[mat-table] {
         display: none;
@@ -250,6 +294,10 @@ export class DataTableActionsDirective {}
   `,
 })
 export class DataTableComponent<T extends object> {
+  private readonly router = inject(Router);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+
   readonly showPaginator = input(true);
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
   readonly data = input<Paginated<T> | null>(null);
@@ -301,6 +349,58 @@ export class DataTableComponent<T extends object> {
   readonly hasHeader = computed(
     () => this.titleSlots().length > 0 || this.actionSlots().length > 0,
   );
+
+  /**
+   * Whole-row navigation, derived rather than configured: a row is clickable
+   * exactly when one of its own columns already declares a *self*-reference
+   * (`reference(row).id === row.id`) — the same convention the identity
+   * column uses to drive `app-entity-link` (see tenant-admin/tax/product/
+   * category/brand/tenant-branch/tenant-role/user list columns). A foreign
+   * reference (e.g. a product row's brand column) is never picked, and a row
+   * with no self-reference at all resolves to `null` and stays inert — no
+   * per-page wiring, no guessed routes for tables that have no detail page.
+   * Permission-gated through the identical check `app-entity-link` uses, so
+   * a row a reader cannot open never invites a click in the first place.
+   */
+  rowCommands(row: T): (string | number)[] | null {
+    const ownId = readProperty(row, 'id');
+    if (typeof ownId !== 'number') {
+      return null;
+    }
+
+    for (const column of this.columns()) {
+      const reference = column.reference?.(row);
+      if (!reference || reference.id !== ownId) {
+        continue;
+      }
+
+      const destination = ENTITY_DESTINATIONS[reference.type];
+      if (!this.permissions.has(this.session.tenantAdmin()?.role, destination.permission)) {
+        continue;
+      }
+
+      const commands = entityCommands(reference.type, reference.id);
+      if (commands) {
+        return commands;
+      }
+    }
+
+    return null;
+  }
+
+  onRowActivate(event: Event, row: T): void {
+    if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) {
+      return;
+    }
+
+    const commands = this.rowCommands(row);
+    if (!commands) {
+      return;
+    }
+
+    event.preventDefault();
+    void this.router.navigate(commands);
+  }
 
   onSort(sort: Sort): void {
     if (!sort.direction) {

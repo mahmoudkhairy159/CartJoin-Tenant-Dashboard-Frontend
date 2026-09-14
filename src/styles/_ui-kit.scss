@@ -496,7 +496,7 @@ a {
   --danger-text: #b02a37;
   --light-text: #6c757d;
   --dark-text: #495057;
-  --tagus-bg-subtle: rgba(117, 127, 239, 0.1);
+  --tagus-bg-subtle: rgba(20, 184, 166, 0.1);
   --primary-bg-subtle: #cfe2ff;
   --secondary-bg-subtle: #f8f9fa;
   --success-bg-subtle: #d1e7dd;
@@ -505,7 +505,7 @@ a {
   --danger-bg-subtle: #f8d7da;
   --light-bg-subtle: #fcfcfd;
   --dark-bg-subtle: #ced4da;
-  --tagus-border-subtle: rgba(117, 127, 239, 0.2);
+  --tagus-border-subtle: rgba(20, 184, 166, 0.2);
   --primary-border-subtle: #9ec5fe;
   --secondary-border-subtle: #e9ecef;
   --success-border-subtle: #a3cfbb;
@@ -851,7 +851,7 @@ a {
 }
 .text-soft-tagus {
   color: var(--heraBlueColor) !important;
-  background-color: rgba(117, 127, 239, 0.1) !important;
+  background-color: rgba(20, 184, 166, 0.1) !important;
 }
 .text-soft-primary {
   color: RGBA(13, 110, 253, var(--bg-opacity, 1)) !important;
@@ -1153,10 +1153,10 @@ a {
     --mdc-switch-selected-focus-handle-color: var(--heraBlueColor);
     --mdc-switch-selected-hover-handle-color: var(--heraBlueColor);
     --mdc-switch-selected-pressed-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-focus-track-color: rgba(117, 127, 239, 0.1);
-    --mdc-switch-selected-hover-track-color: rgba(117, 127, 239, 0.1);
-    --mdc-switch-selected-pressed-track-color: rgba(117, 127, 239, 0.1);
-    --mdc-switch-selected-track-color: rgba(117, 127, 239, 0.1);
+    --mdc-switch-selected-focus-track-color: rgba(20, 184, 166, 0.1);
+    --mdc-switch-selected-hover-track-color: rgba(20, 184, 166, 0.1);
+    --mdc-switch-selected-pressed-track-color: rgba(20, 184, 166, 0.1);
+    --mdc-switch-selected-track-color: rgba(20, 184, 166, 0.1);
     --mdc-switch-selected-icon-color: var(--whiteColor);
     --mat-switch-track-outline-color: #e0e0e0;
     --mdc-switch-unselected-track-color: #f1f1f1;
@@ -1477,7 +1477,7 @@ blockquote {
     }
     .accordion-item-body {
       margin: 0 -22px -20px;
-      border-bottom: 5px solid #757fef;
+      border-bottom: 5px solid #14b8a6;
       padding: {
         top: 15px;
         left: 22px;
@@ -1650,7 +1650,7 @@ blockquote {
     }
     .mat-expansion-panel-body {
       margin: 0 -22px -20px;
-      border-bottom: 5px solid #757fef;
+      border-bottom: 5px solid #14b8a6;
       padding: {
         top: 15px;
         left: 22px;
@@ -1699,7 +1699,7 @@ blockquote {
       justify-content: space-between;
 
       .mat-mdc-paginator-page-size-label {
-        margin: 0 5px 0 0;
+        margin-inline-end: 8px;
         color: var(--paragraphColor);
       }
       .mdc-text-field {
@@ -1708,9 +1708,25 @@ blockquote {
           right: 0 !important;
         }
       }
+      /* The page-size control used to be bare text with an invisible hit
+         area — nothing on screen told a reader it was a control at all, let
+         alone the currently selected count. A themed pill matches every other
+         select in the system (border, radius, surface) and gives it a real
+         hover/focus state. */
+      .mat-mdc-paginator-page-size-select {
+        border: 1px solid var(--appControlBorderColor);
+        border-radius: var(--appRadiusControl);
+        background-color: var(--appControlSurfaceColor);
+        transition: var(--transition);
+
+        &:hover {
+          border-color: var(--heraBlueColor);
+        }
+      }
       .mat-mdc-select-value {
         width: auto;
-        margin-right: 5px;
+        min-width: 0;
+        margin-inline-end: 2px;
       }
       .mat-mdc-select-min-line {
         color: var(--blackColor);
@@ -1724,6 +1740,16 @@ blockquote {
           top: 0;
           bottom: 0;
         }
+      }
+      .mat-mdc-paginator-page-size-select .mat-mdc-text-field-wrapper {
+        padding-inline: 8px;
+      }
+      .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
+        margin-inline-start: 0;
+      }
+      .mat-mdc-paginator-page-size-select.mat-focused {
+        border-color: var(--heraBlueColor);
+        box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
       }
       .mat-mdc-select-arrow {
         color: var(--paragraphColor);
