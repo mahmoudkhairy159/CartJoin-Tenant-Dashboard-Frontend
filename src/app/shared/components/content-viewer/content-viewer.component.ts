@@ -226,7 +226,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       overflow-wrap: anywhere;
       font-size: 13px;
       line-height: 1.7;
-      color: var(--blackColor);
+      color: var(--appHeadingColor);
       background: transparent;
     }
 
