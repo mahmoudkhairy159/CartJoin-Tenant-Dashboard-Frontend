@@ -539,3 +539,20 @@ body.dark-theme {
     margin: 12px;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Paginator page-size dropdown (`app-paginator` → `mat-paginator` select)
+// ---------------------------------------------------------------------------
+
+// Material sizes a select panel to its trigger's width. The paginator's
+// Tagus-style trigger is compressed to bare inline text (see `_ui-kit.scss`),
+// so the panel inherits that near-zero width and its options clip. Give the
+// panel a real min-width — options are 2–3 digit numbers, 64px suffices and
+// keeps the dropdown visually attached to the trigger.
+.paginator-page-size-panel {
+  min-width: 64px;
+
+  .mat-mdc-option {
+    min-height: 36px;
+  }
+}

@@ -8,6 +8,9 @@ export interface PaginatorPageEvent {
   per_page: number;
 }
 
+/** panelClass for the page-size dropdown panel — styled in `_overlays.scss`. */
+const PAGINATOR_SELECT_CONFIG = { panelClass: 'paginator-page-size-panel' };
+
 /**
  * The server-side pager every list screen shares, extracted from
  * `DataTableComponent` so non-table layouts (the colours swatch grid, and any
@@ -30,6 +33,7 @@ export interface PaginatorPageEvent {
         [pageIndex]="page.pagination.current_page - 1"
         [pageSize]="page.pagination.per_page"
         [pageSizeOptions]="pageSizeOptions()"
+        [selectConfig]="paginatorSelectConfig"
         showFirstLastButtons
         (page)="onPage($event)"
       />
@@ -45,6 +49,9 @@ export class PaginatorComponent<T> {
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
   readonly pageChange = output<PaginatorPageEvent>();
+
+  /** Stable config object — template binds it so AOT sees a class member. */
+  readonly paginatorSelectConfig = PAGINATOR_SELECT_CONFIG;
 
   onPage(event: PageEvent): void {
     this.pageChange.emit({ page: event.pageIndex + 1, per_page: event.pageSize });
