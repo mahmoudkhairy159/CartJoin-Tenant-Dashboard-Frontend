@@ -199,40 +199,26 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tier-effective-from">
-                {{ 'loyalty.tiers.form.fields.effectiveFrom' | translate }}
-              </label>
-              <input
-                id="tier-effective-from"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="effective_from"
-                data-testid="tier-effective-from"
-              />
-            </div>
+            <app-date-field
+              formControlName="effective_from"
+              inputId="tier-effective-from"
+              testId="tier-effective-from"
+              [label]="'loyalty.tiers.form.fields.effectiveFrom' | translate"
+            />
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tier-effective-to">
-                {{ 'loyalty.tiers.form.fields.effectiveTo' | translate }}
-              </label>
-              <input
-                id="tier-effective-to"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="effective_to"
-                data-testid="tier-effective-to"
-              />
-              @if (form.errors?.['dateRange']) {
-                <p class="loyalty-list__error mt-8 mb-0">
-                  {{ 'loyalty.tiers.form.errors.dateRange' | translate }}
-                </p>
-              }
-            </div>
+            <app-date-field
+              formControlName="effective_to"
+              inputId="tier-effective-to"
+              testId="tier-effective-to"
+              [label]="'loyalty.tiers.form.fields.effectiveTo' | translate"
+            />
+            @if (form.errors?.['dateRange']) {
+              <p class="loyalty-list__error mt-8 mb-0">
+                {{ 'loyalty.tiers.form.errors.dateRange' | translate }}
+              </p>
+            }
           </div>
 
           <div class="col-lg-12">

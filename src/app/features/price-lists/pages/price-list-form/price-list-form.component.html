@@ -69,35 +69,21 @@
           </div>
 
           <div class="col-lg-3">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-list-valid-from">
-                {{ 'priceLists.form.fields.validFrom' | translate }}
-              </label>
-              <input
-                id="price-list-valid-from"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="valid_from"
-                data-testid="price-list-valid-from"
-              />
-            </div>
+            <app-date-field
+              formControlName="valid_from"
+              inputId="price-list-valid-from"
+              testId="price-list-valid-from"
+              [label]="'priceLists.form.fields.validFrom' | translate"
+            />
           </div>
 
           <div class="col-lg-3">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-list-valid-to">
-                {{ 'priceLists.form.fields.validTo' | translate }}
-              </label>
-              <input
-                id="price-list-valid-to"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="valid_to"
-                data-testid="price-list-valid-to"
-              />
-            </div>
+            <app-date-field
+              formControlName="valid_to"
+              inputId="price-list-valid-to"
+              testId="price-list-valid-to"
+              [label]="'priceLists.form.fields.validTo' | translate"
+            />
           </div>
 
           <div class="col-lg-12 d-flex align-items-center">

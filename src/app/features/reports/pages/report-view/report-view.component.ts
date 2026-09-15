@@ -34,6 +34,7 @@ import {
 } from '@domain/models/report.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
@@ -81,6 +82,7 @@ const POLL_TIMEOUT_MS = 120000;
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DateFieldComponent,
     EmptyStateComponent,
     ErrorStateComponent,
     HasPermissionDirective,

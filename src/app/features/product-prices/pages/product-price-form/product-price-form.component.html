@@ -100,35 +100,21 @@
           </div>
 
           <div class="col-lg-3">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-start-at">
-                {{ 'productPrices.form.fields.startAt' | translate }}
-              </label>
-              <input
-                id="price-start-at"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="start_at"
-                data-testid="product-price-start-at"
-              />
-            </div>
+            <app-date-field
+              formControlName="start_at"
+              inputId="price-start-at"
+              testId="product-price-start-at"
+              [label]="'productPrices.form.fields.startAt' | translate"
+            />
           </div>
 
           <div class="col-lg-3">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-end-at">
-                {{ 'productPrices.form.fields.endAt' | translate }}
-              </label>
-              <input
-                id="price-end-at"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="end_at"
-                data-testid="product-price-end-at"
-              />
-            </div>
+            <app-date-field
+              formControlName="end_at"
+              inputId="price-end-at"
+              testId="product-price-end-at"
+              [label]="'productPrices.form.fields.endAt' | translate"
+            />
           </div>
         </div>
 

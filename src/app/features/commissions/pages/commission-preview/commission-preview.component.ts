@@ -13,6 +13,7 @@ import { COMMISSION_MONEY_PATTERN, CommissionPreviewResult } from '@domain/model
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
   EntitySelectComponent,
@@ -56,6 +57,7 @@ import { resolutionSourceLabels } from '../commission-views';
     MatButtonModule,
     ActionButtonComponent,
     AlertComponent,
+    DateFieldComponent,
     EntityCardComponent,
     EntitySelectComponent,
     HasPermissionDirective,

@@ -32,6 +32,7 @@ import {
 } from '@domain/models/loyalty.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -75,6 +76,7 @@ import { metricLabels } from '../loyalty-views';
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DateFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
