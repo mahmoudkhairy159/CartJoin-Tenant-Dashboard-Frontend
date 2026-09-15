@@ -1,14 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
+import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
+import { MyStoreApiService } from '@features/my-store/services/my-store-api.service';
+import { MyStoreStore } from '@features/my-store/services/my-store.store';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
@@ -139,6 +151,20 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
+          @if (myStore.name(); as storeName) {
+            <li class="header-store-item">
+              <!--
+                The acting store, so the operator can tell which tenant they're
+                in at a glance — the session payload carries only the admin's
+                own identity, never the store's.
+              -->
+              <span class="store-chip fw-semibold" data-testid="header-store-name">
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                {{ storeName }}
+              </span>
+            </li>
+          }
+
           <li class="header-date-item">
             <!-- Tagus draws this as a button; it is a label. -->
             <time
@@ -202,17 +228,52 @@ import { personInitials } from '@shared/utils/person-initials';
       </div>
     </header>
   `,
+  styles: `
+    .store-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusPill);
+      color: var(--appHeadingColor);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .store-chip i {
+      color: var(--appPositiveColor);
+      font-size: 15px;
+    }
+  `,
 })
 export class HeaderComponent {
   readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
   readonly i18n = inject(I18nService);
   readonly session = inject(SessionStore);
+  readonly myStore = inject(MyStoreStore);
 
   private readonly permissions = inject(PermissionService);
+  private readonly myStoreApi = inject(MyStoreApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly today = new Date();
   private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
   private readonly navSearch = viewChild.required(NavSearchComponent);
+
+  constructor() {
+    // Gated on `my-tenant-management.show`, same as the suspension banner:
+    // asking without it would spend a request to earn a 403 on every load.
+    if (this.permissions.has(this.session.tenantAdmin()?.role, MY_STORE_PERMISSIONS.show)) {
+      this.myStoreApi
+        .show()
+        .pipe(
+          catchError(() => of(undefined)),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe();
+    }
+  }
 
   /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
   readonly isoDate = toIsoDate(this.today);
