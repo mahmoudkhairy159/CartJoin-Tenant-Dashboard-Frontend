@@ -9,10 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { ApiError } from '@core/models/api-error.model';
 import { ProductVariant } from '@domain/models/product-variant.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -21,8 +24,12 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { PRODUCT_PERMISSIONS } from '../../../../products.permissions';
+import { ATTRIBUTE_PERMISSIONS, PRODUCT_PERMISSIONS } from '../../../../products.permissions';
 import { ProductsApiService } from '../../../../services/products-api.service';
+import {
+  GenerateVariantsDialogComponent,
+  GenerateVariantsDialogData,
+} from './generate-variants-dialog.component';
 
 /**
  * A product's variants.
@@ -71,8 +78,25 @@ import { ProductsApiService } from '../../../../services/products-api.service';
         icon="ri-shapes-line"
         [title]="'products.variants.empty.title' | translate"
         [description]="'products.variants.empty.description' | translate"
+        [actionLabel]="
+          canGenerate() ? ('products.variants.generate.action' | translate) : null
+        "
+        (action)="openGenerateDialog()"
       />
     } @else {
+      @if (canGenerate()) {
+        <div class="product-variants-tab__toolbar">
+          <app-action-button
+            variant="secondary"
+            icon="ri-shapes-line"
+            testId="generate-product-variants"
+            (clicked)="openGenerateDialog()"
+          >
+            {{ 'products.variants.generate.action' | translate }}
+          </app-action-button>
+        </div>
+      }
+
       <div class="table-responsive">
         <table class="table tagus-mat-table" data-testid="product-variants-table">
           <caption class="visually-hidden">
@@ -132,21 +156,46 @@ import { ProductsApiService } from '../../../../services/products-api.service';
       </div>
     }
   `,
+  styles: `
+    .product-variants-tab__toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 15px;
+    }
+  `,
 })
 export class ProductVariantsTabComponent {
   private readonly api = inject(ProductsApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly confirm = createConfirmAction();
 
   readonly productId = input.required<number>();
   readonly statusLabels = input.required<Readonly<Record<number, string>>>();
 
   readonly permissions = PRODUCT_PERMISSIONS;
+  readonly attributePermissions = ATTRIBUTE_PERMISSIONS;
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly variants = signal<readonly ProductVariant[]>([]);
 
   readonly count = computed(() => this.variants().length);
+
+  /**
+   * Generating needs both `catalog.products.update` (the generate endpoint's
+   * own gate) and `catalog.attributes.manage` (to read the attribute catalog
+   * the picker is built from) — an operator missing either could open a dialog
+   * that can only 403.
+   */
+  readonly canGenerate = computed(() => {
+    const role = this.session.tenantAdmin()?.role;
+    return (
+      this.permissionService.has(role, this.permissions.update) &&
+      this.permissionService.has(role, this.attributePermissions.manage)
+    );
+  });
 
   constructor() {
     // The tab is lazy, but the parent id can still change underneath it when the
@@ -161,6 +210,21 @@ export class ProductVariantsTabComponent {
 
   reload(): void {
     this.load(this.productId());
+  }
+
+  openGenerateDialog(): void {
+    this.dialog
+      .open<GenerateVariantsDialogComponent, GenerateVariantsDialogData, ProductVariant[]>(
+        GenerateVariantsDialogComponent,
+        { data: { productId: this.productId() } },
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((generated) => {
+        if (generated && generated.length > 0) {
+          this.reload();
+        }
+      });
   }
 
   /** "Colour: Red / Size: M" — the combination this variant stands for. */

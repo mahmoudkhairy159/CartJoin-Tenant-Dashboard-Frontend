@@ -2022,6 +2022,22 @@
         "title": "Delete this variant?",
         "prompt": "Variant {{sku}} will be removed from this product.",
         "success": "Variant deleted."
+      },
+      "generate": {
+        "action": "Generate variants",
+        "title": "Generate variants",
+        "loading": "Loading attributes…",
+        "error": {
+          "title": "Attributes could not be loaded"
+        },
+        "noAttributes": {
+          "title": "No attributes yet",
+          "description": "Create an attribute with some values first, then come back here to generate variants from it."
+        },
+        "hint": "Pick the values each variant should vary by. Every combination of the values you select becomes one variant.",
+        "noValues": "This attribute has no values yet.",
+        "preview": "This will create {{count}} variant(s).",
+        "previewEmpty": "Select at least one value to generate variants."
       }
     },
     "images": {
