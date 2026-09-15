@@ -235,29 +235,21 @@ mat-select.input-control {
 }
 
 .mat-mdc-text-field-wrapper {
-    border: 1px solid #B1B5C3;
+    border: 1px solid var(--appControlBorderColor);
     border-radius: 10px;
     padding: 0 15px 0 60px;
     transition: var(--transition);
 }
-/* The global `:focus-visible` ring (styles.scss — DoD a11y requirement) paints
-   around whichever element actually receives focus. For a Material field
-   that is the bare <input>/<textarea> itself, which carries no border-radius
-   of its own (only the wrapper around it does) — so the ring rendered with
-   hard square corners sitting inside this 10px-rounded border, clashing with
-   it. A browser rounds an outline to match the *focused element's own*
-   border-radius, so give the input that same radius; it has no visible
-   border of its own, so this changes nothing but how its focus ring is
-   drawn. */
-.mat-mdc-form-field-input-control.mat-mdc-input-element,
-.mat-mdc-form-field-input-control.mdc-text-field__input {
-    border-radius: 10px;
-}
 .mdc-text-field--focused:not(.mdc-text-field--disabled) .mat-mdc-text-field-wrapper {
     border-color: var(--heraBlueColor);
+    /* The bare input/select-trigger opts out of the global :focus-visible ring
+       (styles.scss) because it doesn't fill this wrapper's height; draw the
+       same ring here instead so the whole 10px-rounded field frames itself. */
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
 }
 .tagus-form-group .mat-mdc-text-field-wrapper {
-    border: 1px solid #B1B5C3;
+    border: 1px solid var(--appControlBorderColor);
     border-radius: 10px;
     /* One field height for every control on a form row (inputs, native and
        Material selects): 48px. entity-select beside a date input must match.
@@ -657,9 +649,6 @@ mat-select.input-control {
 // Dark Mode
 .dark-theme {
     .tagus-form-group {
-        .mat-mdc-text-field-wrapper {
-            border-color: rgba(255, 255, 255, .10);
-        }
         .mdc-text-field {
             &:not(.mdc-text-field--disabled) {
                 .mdc-floating-label {

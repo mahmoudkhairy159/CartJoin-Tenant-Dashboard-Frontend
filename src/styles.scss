@@ -5357,6 +5357,19 @@ body.dark-theme {
     outline-offset: 2px;
 }
 
+// Material form fields opt out of the ring above on their own bare
+// <input>/<textarea>/select-trigger: that element sits inset near the bottom
+// of a taller bordered wrapper (.mat-mdc-form-field-infix in _form.scss uses
+// align-items: flex-end to make room for the floating label), so the generic
+// ring painted a misaligned oval floating inside the field's own border
+// instead of framing it. _form.scss puts the ring on the wrapper instead, so
+// the whole rounded field lights up as one shape.
+.mat-mdc-form-field-input-control.mat-mdc-input-element:focus-visible,
+.mat-mdc-form-field-input-control.mdc-text-field__input:focus-visible,
+.mat-mdc-select-trigger:focus-visible {
+    outline: none !important;
+}
+
 // App table additions: server-side pagination toolbar + mobile stacked-card fallback
 @include meta.load-css("./styles/tables");
 
