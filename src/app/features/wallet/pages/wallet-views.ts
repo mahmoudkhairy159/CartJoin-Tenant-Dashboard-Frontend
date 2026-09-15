@@ -30,6 +30,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and labels for the wallet screens.
@@ -81,61 +82,43 @@ export const exportStatusLabels = (i18n: I18nService) =>
 // ---------------------------------------------------------------------------
 
 export function accountStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case WalletAccountStatus.ACTIVE:
-      return 'success';
-    case WalletAccountStatus.FROZEN:
-      return 'warning';
-    case WalletAccountStatus.CLOSING:
-      return 'neutral';
-    case WalletAccountStatus.CLOSED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [WalletAccountStatus.ACTIVE],
+    pending: [WalletAccountStatus.FROZEN],
+    inactive: [WalletAccountStatus.CLOSED],
+    neutral: [WalletAccountStatus.CLOSING],
+  });
 }
 
 /** `PENDING` is the one waiting on a human, so it is the one that prompts. */
 export function adjustmentStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case WalletAdjustmentStatus.POSTED:
-    case WalletAdjustmentStatus.APPROVED:
-      return 'success';
-    case WalletAdjustmentStatus.REJECTED:
-    case WalletAdjustmentStatus.FAILED:
-      return 'danger';
-    case WalletAdjustmentStatus.PENDING:
-      return 'warning';
-    default:
-      return 'muted';
-  }
+  return statusTone(status, {
+    positive: [WalletAdjustmentStatus.POSTED, WalletAdjustmentStatus.APPROVED],
+    pending: [WalletAdjustmentStatus.PENDING],
+    negative: [WalletAdjustmentStatus.REJECTED, WalletAdjustmentStatus.FAILED],
+    // EXPIRED fell to the switch's `default: return 'muted'` — listed explicitly here
+    // since statusTone's implicit fallback is 'neutral', not 'muted'.
+    inactive: [WalletAdjustmentStatus.EXPIRED],
+  });
 }
 
 export function caseStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case WalletReconciliationStatus.RESOLVED:
-      return 'success';
-    case WalletReconciliationStatus.OPEN:
-      return 'danger';
-    case WalletReconciliationStatus.INVESTIGATING:
-      return 'warning';
-    default:
-      return 'muted';
-  }
+  return statusTone(status, {
+    positive: [WalletReconciliationStatus.RESOLVED],
+    pending: [WalletReconciliationStatus.INVESTIGATING],
+    negative: [WalletReconciliationStatus.OPEN],
+    // DISMISSED fell to the switch's `default: return 'muted'` — listed explicitly here
+    // since statusTone's implicit fallback is 'neutral', not 'muted'.
+    inactive: [WalletReconciliationStatus.DISMISSED],
+  });
 }
 
 export function severityVariant(severity: number | null): StatusChipVariant {
-  switch (severity) {
-    case WalletReconciliationSeverity.CRITICAL:
-    case WalletReconciliationSeverity.HIGH:
-      return 'danger';
-    case WalletReconciliationSeverity.MEDIUM:
-      return 'warning';
-    case WalletReconciliationSeverity.LOW:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(severity, {
+    negative: [WalletReconciliationSeverity.CRITICAL, WalletReconciliationSeverity.HIGH],
+    pending: [WalletReconciliationSeverity.MEDIUM],
+    inactive: [WalletReconciliationSeverity.LOW],
+  });
 }
 
 // ---------------------------------------------------------------------------

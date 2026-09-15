@@ -20,6 +20,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and labels for the commission screens.
@@ -64,18 +65,12 @@ export const scopeKindLabels = (i18n: I18nService) =>
 // ---------------------------------------------------------------------------
 
 export function commissionStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case CommissionStatus.SETTLED:
-      return 'success';
-    case CommissionStatus.AVAILABLE:
-      return 'neutral';
-    case CommissionStatus.PENDING:
-      return 'warning';
-    case CommissionStatus.REVERSED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [CommissionStatus.SETTLED],
+    neutral: [CommissionStatus.AVAILABLE],
+    pending: [CommissionStatus.PENDING],
+    inactive: [CommissionStatus.REVERSED],
+  });
 }
 
 export function ruleStatusVariant(status: string | null): StatusChipVariant {
@@ -84,16 +79,12 @@ export function ruleStatusVariant(status: string | null): StatusChipVariant {
 
 /** Goodwill gives money away; a correction claws it back. Neither is an error. */
 export function adjustmentTypeVariant(type: number | null): StatusChipVariant {
-  switch (type) {
-    case CommissionAdjustmentType.GOODWILL:
-      return 'warning';
-    case CommissionAdjustmentType.CORRECTION:
-    case CommissionAdjustmentType.MANUAL:
-      return 'neutral';
-    default:
-      // Refund and return are written by the refund pipeline, not here.
-      return 'muted';
-  }
+  return statusTone(type, {
+    pending: [CommissionAdjustmentType.GOODWILL],
+    neutral: [CommissionAdjustmentType.CORRECTION, CommissionAdjustmentType.MANUAL],
+    // Refund and return are written by the refund pipeline, not here.
+    inactive: [CommissionAdjustmentType.REFUND, CommissionAdjustmentType.RETURN],
+  });
 }
 
 // ---------------------------------------------------------------------------

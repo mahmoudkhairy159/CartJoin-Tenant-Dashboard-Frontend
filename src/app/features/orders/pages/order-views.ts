@@ -7,6 +7,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Order>[] {
   const dash = i18n.instant('orders.emptyValue');
@@ -75,50 +76,33 @@ export function orderFilters(i18n: I18nService): readonly FilterDefinition[] {
  * selling this" rather than failures.
  */
 export function orderStatusVariant(status: OrderStatus): StatusChipVariant {
-  switch (status) {
-    case OrderStatus.DELIVERED:
-      return 'success';
-    case OrderStatus.PENDING:
-    case OrderStatus.REFUND_REQUESTED:
-      return 'warning';
-    case OrderStatus.CANCELLED:
-      return 'danger';
-    case OrderStatus.REFUNDED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [OrderStatus.DELIVERED],
+    pending: [OrderStatus.PENDING, OrderStatus.REFUND_REQUESTED],
+    negative: [OrderStatus.CANCELLED],
+    inactive: [OrderStatus.REFUNDED],
+  });
 }
 
+/**
+ * `pending_approval` is the one that needs a human, so it is the only one that
+ * prompts louder than the other waiting states — mirrors payments' paymentStatusVariant.
+ */
 export function paymentStatusVariant(status: OrderPaymentStatus | null): StatusChipVariant {
-  switch (status) {
-    case OrderPaymentStatus.PAID:
-      return 'success';
-    case OrderPaymentStatus.FAILED:
-      return 'danger';
-    case OrderPaymentStatus.PENDING:
-    case OrderPaymentStatus.AWAITING_CONFIRMATION:
-    case OrderPaymentStatus.PENDING_APPROVAL:
-      return 'warning';
-    case OrderPaymentStatus.REFUNDED:
-    case OrderPaymentStatus.PARTIAL_REFUND:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [OrderPaymentStatus.PAID],
+    negative: [OrderPaymentStatus.FAILED],
+    pending: [OrderPaymentStatus.PENDING_APPROVAL],
+    inactive: [OrderPaymentStatus.REFUNDED, OrderPaymentStatus.PARTIAL_REFUND],
+  });
 }
 
 export function shippingStatusVariant(status: ShippingStatus | null): StatusChipVariant {
-  switch (status) {
-    case ShippingStatus.DELIVERED:
-      return 'success';
-    case ShippingStatus.RETURNED:
-      return 'danger';
-    case ShippingStatus.PENDING:
-      return 'warning';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [ShippingStatus.DELIVERED],
+    negative: [ShippingStatus.RETURNED],
+    pending: [ShippingStatus.PENDING],
+  });
 }
 
 export function orderStatusLabels(i18n: I18nService): Record<string, string> {

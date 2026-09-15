@@ -6,6 +6,7 @@ import {
   NavigationMenuItemLinkTypeValues,
 } from '@domain/enums/navigation-menu-item-link-type';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Label maps and chip variants shared by the CMS screens.
@@ -21,16 +22,15 @@ export function cmsPageStatusLabels(i18n: I18nService): Record<number, string> {
 }
 
 export function cmsPageStatusVariant(status: CmsPageStatus | null | undefined): StatusChipVariant {
-  switch (status) {
-    case CmsPageStatus.PUBLISHED:
-      return 'success';
-    case CmsPageStatus.ARCHIVED:
-      return 'muted';
-    case CmsPageStatus.DRAFT:
-      return 'warning';
-    default:
-      return 'muted';
-  }
+  return statusTone(
+    status,
+    {
+      positive: [CmsPageStatus.PUBLISHED],
+      pending: [CmsPageStatus.DRAFT],
+      inactive: [CmsPageStatus.ARCHIVED],
+    },
+    'inactive',
+  );
 }
 
 export function contentBlockTypeLabels(i18n: I18nService): Record<number, string> {

@@ -5,6 +5,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function promotionColumns(
   i18n: I18nService,
@@ -84,16 +85,10 @@ export function promotionStatusLabels(i18n: I18nService): Record<string | number
 
 /** A draft is waiting for someone to act; a cancelled one went wrong. */
 export function promotionStatusVariant(status: PromotionStatus | null): StatusChipVariant {
-  switch (status) {
-    case PromotionStatus.ACTIVE:
-      return 'success';
-    case PromotionStatus.CANCELLED:
-      return 'danger';
-    case PromotionStatus.DRAFT:
-      return 'warning';
-    case PromotionStatus.ENDED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [PromotionStatus.ACTIVE],
+    pending: [PromotionStatus.DRAFT],
+    negative: [PromotionStatus.CANCELLED],
+    inactive: [PromotionStatus.ENDED],
+  });
 }

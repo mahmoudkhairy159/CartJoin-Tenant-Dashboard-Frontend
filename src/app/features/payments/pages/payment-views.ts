@@ -13,6 +13,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 // ---------------------------------------------------------------------------
 // Payments
@@ -84,22 +85,13 @@ export function paymentFilters(i18n: I18nService): readonly FilterDefinition[] {
  * the other waiting states.
  */
 export function paymentStatusVariant(status: string | null): StatusChipVariant {
-  switch (status) {
-    case PaymentPaymentStatus.PAID:
-      return 'success';
-    case PaymentPaymentStatus.FAILED:
-      return 'danger';
-    case PaymentPaymentStatus.PENDING_APPROVAL:
-      return 'warning';
-    case PaymentPaymentStatus.PENDING:
-    case PaymentPaymentStatus.AWAITING_CONFIRMATION:
-      return 'neutral';
-    case PaymentPaymentStatus.REFUNDED:
-    case PaymentPaymentStatus.PARTIAL_REFUND:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [PaymentPaymentStatus.PAID],
+    negative: [PaymentPaymentStatus.FAILED],
+    pending: [PaymentPaymentStatus.PENDING_APPROVAL],
+    neutral: [PaymentPaymentStatus.PENDING, PaymentPaymentStatus.AWAITING_CONFIRMATION],
+    inactive: [PaymentPaymentStatus.REFUNDED, PaymentPaymentStatus.PARTIAL_REFUND],
+  });
 }
 
 export function paymentStatusLabels(i18n: I18nService): Record<string, string> {
@@ -263,18 +255,12 @@ export function refundFilters(i18n: I18nService): readonly FilterDefinition[] {
  * that prompts.
  */
 export function refundStatusVariant(status: RefundStatus | null): StatusChipVariant {
-  switch (status) {
-    case RefundStatus.SUCCEEDED:
-      return 'success';
-    case RefundStatus.FAILED:
-      return 'danger';
-    case RefundStatus.MANUAL_PENDING:
-      return 'warning';
-    case RefundStatus.PENDING:
-      return 'neutral';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [RefundStatus.SUCCEEDED],
+    negative: [RefundStatus.FAILED],
+    pending: [RefundStatus.MANUAL_PENDING],
+    neutral: [RefundStatus.PENDING],
+  });
 }
 
 export function refundStatusLabels(i18n: I18nService): Record<string | number, string> {

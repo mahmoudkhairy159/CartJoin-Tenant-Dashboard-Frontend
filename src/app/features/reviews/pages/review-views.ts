@@ -9,6 +9,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /** Columns and labels for the review and Q&A screens. */
 
@@ -28,31 +29,20 @@ export const questionStatusLabels = (i18n: I18nService) =>
 
 /** `PENDING` is the one waiting on a human, so it is the one that prompts. */
 export function reviewStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case ReviewStatus.APPROVED:
-      return 'success';
-    case ReviewStatus.PENDING:
-      return 'warning';
-    case ReviewStatus.REJECTED:
-      return 'danger';
-    case ReviewStatus.HIDDEN:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [ReviewStatus.APPROVED],
+    pending: [ReviewStatus.PENDING],
+    negative: [ReviewStatus.REJECTED],
+    inactive: [ReviewStatus.HIDDEN],
+  });
 }
 
 export function questionStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case ProductQuestionStatus.PUBLISHED:
-      return 'success';
-    case ProductQuestionStatus.PENDING:
-      return 'warning';
-    case ProductQuestionStatus.HIDDEN:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [ProductQuestionStatus.PUBLISHED],
+    pending: [ProductQuestionStatus.PENDING],
+    inactive: [ProductQuestionStatus.HIDDEN],
+  });
 }
 
 /** `★★★★☆` — a rating reads faster as stars than as a number out of five. */

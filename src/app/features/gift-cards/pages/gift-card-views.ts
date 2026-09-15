@@ -7,6 +7,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function giftCardColumns(
   i18n: I18nService,
@@ -99,19 +100,12 @@ export function giftCardTypeLabels(i18n: I18nService): Record<string | number, s
  * written off. The two pending states are simply waiting on the customer.
  */
 export function giftCardStatusVariant(status: GiftCardStatus | null): StatusChipVariant {
-  switch (status) {
-    case GiftCardStatus.ACTIVE:
-      return 'success';
-    case GiftCardStatus.CANCELLED:
-      return 'danger';
-    case GiftCardStatus.SUSPENDED:
-      return 'warning';
-    case GiftCardStatus.DEPLETED:
-    case GiftCardStatus.EXPIRED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [GiftCardStatus.ACTIVE],
+    negative: [GiftCardStatus.CANCELLED],
+    pending: [GiftCardStatus.SUSPENDED],
+    inactive: [GiftCardStatus.DEPLETED, GiftCardStatus.EXPIRED],
+  });
 }
 
 // ---------------------------------------------------------------------------

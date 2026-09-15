@@ -5,6 +5,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function flashSaleColumns(
   i18n: I18nService,
@@ -66,18 +67,12 @@ export function flashSaleStatusLabels(i18n: I18nService): Record<string | number
 
 /** A draft is waiting for someone; a cancelled sale never ran. */
 export function flashSaleStatusVariant(status: FlashSaleStatus | null): StatusChipVariant {
-  switch (status) {
-    case FlashSaleStatus.ACTIVE:
-      return 'success';
-    case FlashSaleStatus.CANCELLED:
-      return 'danger';
-    case FlashSaleStatus.DRAFT:
-      return 'warning';
-    case FlashSaleStatus.ENDED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [FlashSaleStatus.ACTIVE],
+    negative: [FlashSaleStatus.CANCELLED],
+    pending: [FlashSaleStatus.DRAFT],
+    inactive: [FlashSaleStatus.ENDED],
+  });
 }
 
 // ---------------------------------------------------------------------------

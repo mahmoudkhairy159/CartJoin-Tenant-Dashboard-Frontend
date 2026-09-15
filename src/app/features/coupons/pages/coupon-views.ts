@@ -13,6 +13,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and filters for the coupon list and its redemptions tab.
@@ -243,14 +244,9 @@ export function redemptionStatusLabels(i18n: I18nService): Record<string, string
  * used — so it reads as neutral rather than as a success or a failure.
  */
 export function redemptionStatusVariant(status: CouponRedemptionStatus | null): StatusChipVariant {
-  switch (status) {
-    case CouponRedemptionStatus.CONFIRMED:
-      return 'success';
-    case CouponRedemptionStatus.PENDING:
-      return 'warning';
-    case CouponRedemptionStatus.RELEASED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [CouponRedemptionStatus.CONFIRMED],
+    pending: [CouponRedemptionStatus.PENDING],
+    inactive: [CouponRedemptionStatus.RELEASED],
+  });
 }

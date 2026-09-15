@@ -6,6 +6,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function invoiceColumns(
   i18n: I18nService,
@@ -64,22 +65,13 @@ export function invoiceFilters(i18n: I18nService): readonly FilterDefinition[] {
  * rather than problems, and partially-paid is the one that still wants chasing.
  */
 export function invoiceStatusVariant(status: InvoiceStatus | null): StatusChipVariant {
-  switch (status) {
-    case InvoiceStatus.PAID:
-      return 'success';
-    case InvoiceStatus.PARTIALLY_PAID:
-      return 'warning';
-    case InvoiceStatus.CANCELLED:
-      return 'danger';
-    case InvoiceStatus.CREDITED:
-    case InvoiceStatus.PARTIALLY_CREDITED:
-      return 'muted';
-    case InvoiceStatus.DRAFT:
-    case InvoiceStatus.ISSUED:
-      return 'neutral';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [InvoiceStatus.PAID],
+    pending: [InvoiceStatus.PARTIALLY_PAID],
+    negative: [InvoiceStatus.CANCELLED],
+    inactive: [InvoiceStatus.CREDITED, InvoiceStatus.PARTIALLY_CREDITED],
+    neutral: [InvoiceStatus.DRAFT, InvoiceStatus.ISSUED],
+  });
 }
 
 export function invoiceStatusLabels(i18n: I18nService): Record<string | number, string> {

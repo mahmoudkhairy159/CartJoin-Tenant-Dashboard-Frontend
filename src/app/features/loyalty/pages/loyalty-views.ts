@@ -26,6 +26,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and labels for the loyalty screens.
@@ -86,44 +87,33 @@ export function exportStatusLabels(i18n: I18nService): Record<string | number, s
 // ---------------------------------------------------------------------------
 
 export function accountStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case LoyaltyAccountStatus.ACTIVE:
-      return 'success';
-    case LoyaltyAccountStatus.SUSPENDED:
-      return 'warning';
-    case LoyaltyAccountStatus.CLOSED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [LoyaltyAccountStatus.ACTIVE],
+    pending: [LoyaltyAccountStatus.SUSPENDED],
+    inactive: [LoyaltyAccountStatus.CLOSED],
+  });
 }
 
 /** `pending` is the one waiting on a human, so it is the one that prompts. */
 export function adjustmentStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case LoyaltyAdjustmentStatus.POSTED:
-    case LoyaltyAdjustmentStatus.APPROVED:
-      return 'success';
-    case LoyaltyAdjustmentStatus.REJECTED:
-      return 'danger';
-    case LoyaltyAdjustmentStatus.PENDING:
-      return 'warning';
-    default:
-      return 'muted';
-  }
+  return statusTone(
+    status,
+    {
+      positive: [LoyaltyAdjustmentStatus.POSTED, LoyaltyAdjustmentStatus.APPROVED],
+      negative: [LoyaltyAdjustmentStatus.REJECTED],
+      pending: [LoyaltyAdjustmentStatus.PENDING],
+      inactive: [LoyaltyAdjustmentStatus.CANCELLED],
+    },
+    'inactive',
+  );
 }
 
 export function versionStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case LoyaltyProgramVersionStatus.ACTIVE:
-      return 'success';
-    case LoyaltyProgramVersionStatus.DRAFT:
-      return 'warning';
-    case LoyaltyProgramVersionStatus.RETIRED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [LoyaltyProgramVersionStatus.ACTIVE],
+    pending: [LoyaltyProgramVersionStatus.DRAFT],
+    inactive: [LoyaltyProgramVersionStatus.RETIRED],
+  });
 }
 
 export function tierStatusVariant(status: number | null): StatusChipVariant {

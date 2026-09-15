@@ -1,6 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { Webhook, WebhookDeliveryStatusName } from '@domain/models/webhook.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Labels and variants for the webhook screens.
@@ -22,17 +23,11 @@ export function deliveryStatusLabels(i18n: I18nService): Record<string, string> 
 export function deliveryStatusVariant(
   status: WebhookDeliveryStatusName | string | null | undefined,
 ): StatusChipVariant {
-  switch (status) {
-    case 'DELIVERED':
-      return 'success';
-    case 'FAILED':
-    case 'EXHAUSTED':
-      return 'danger';
-    case 'CANCELLED':
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: ['DELIVERED'],
+    negative: ['FAILED', 'EXHAUSTED'],
+    inactive: ['CANCELLED'],
+  });
 }
 
 export function attemptTriggerLabels(i18n: I18nService): Record<string, string> {
@@ -72,16 +67,12 @@ export function webhookHealthLabels(i18n: I18nService): Record<string, string> {
 }
 
 export function webhookHealthVariant(health: WebhookHealth): StatusChipVariant {
-  switch (health) {
-    case 'blocked':
-      return 'danger';
-    case 'failing':
-      return 'warning';
-    case 'inactive':
-      return 'muted';
-    default:
-      return 'success';
-  }
+  return statusTone(health, {
+    positive: ['healthy'],
+    pending: ['failing'],
+    negative: ['blocked'],
+    inactive: ['inactive'],
+  });
 }
 
 /** An HTTP status reads better with its class: 2xx good, 4xx/5xx not. */

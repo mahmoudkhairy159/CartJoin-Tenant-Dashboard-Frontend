@@ -11,6 +11,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 // ---------------------------------------------------------------------------
 // Vendors
@@ -69,22 +70,16 @@ export function tenantVendorFilters(i18n: I18nService): readonly FilterDefinitio
 
 /**
  * Approved is the only healthy state. Pending is waiting on the store, so it
- * reads as a prompt rather than a problem; suspended and rejected are both
- * "not trading", but only one of them is reversible.
+ * reads as a prompt rather than a problem. Suspended and rejected are both
+ * negative outcomes — kept in the same tone as REJECTED everywhere else in the
+ * app (returns, reviews, support tickets, wallet/loyalty adjustments).
  */
 export function tenantVendorStatusVariant(status: TenantVendorStatus): StatusChipVariant {
-  switch (status) {
-    case TenantVendorStatus.APPROVED:
-      return 'success';
-    case TenantVendorStatus.PENDING:
-      return 'warning';
-    case TenantVendorStatus.SUSPENDED:
-      return 'danger';
-    case TenantVendorStatus.REJECTED:
-      return 'muted';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [TenantVendorStatus.APPROVED],
+    pending: [TenantVendorStatus.PENDING],
+    negative: [TenantVendorStatus.SUSPENDED, TenantVendorStatus.REJECTED],
+  });
 }
 
 export function tenantVendorStatusLabels(i18n: I18nService): Record<string | number, string> {

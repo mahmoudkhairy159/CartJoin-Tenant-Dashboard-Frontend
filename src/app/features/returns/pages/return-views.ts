@@ -6,6 +6,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 export function returnColumns(
   i18n: I18nService,
@@ -75,21 +76,12 @@ export function returnFilters(i18n: I18nService): readonly FilterDefinition[] {
  * work in progress.
  */
 export function returnStatusVariant(status: ReturnStatus | null): StatusChipVariant {
-  switch (status) {
-    case ReturnStatus.REFUNDED:
-    case ReturnStatus.EXCHANGED:
-      return 'success';
-    case ReturnStatus.PENDING:
-      return 'warning';
-    case ReturnStatus.REJECTED:
-      return 'danger';
-    case ReturnStatus.RESTOCKED:
-    case ReturnStatus.RECEIVED:
-    case ReturnStatus.APPROVED:
-      return 'neutral';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
+    pending: [ReturnStatus.PENDING],
+    negative: [ReturnStatus.REJECTED],
+    neutral: [ReturnStatus.RESTOCKED, ReturnStatus.RECEIVED, ReturnStatus.APPROVED],
+  });
 }
 
 export function returnStatusLabels(i18n: I18nService): Record<string | number, string> {

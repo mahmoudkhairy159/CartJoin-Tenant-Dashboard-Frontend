@@ -5,6 +5,7 @@ import { SupportTicketCreator } from '@domain/models/support-ticket.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { morphActorKind } from '@shared/utils/morph-actor';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Labels and chip variants for the ticket queue.
@@ -36,14 +37,10 @@ export function supportTicketPriorityLabels(i18n: I18nService): Record<number, s
 export function supportTicketStatusVariant(
   status: SupportTicketStatus | null | undefined,
 ): StatusChipVariant {
-  switch (status) {
-    case SupportTicketStatus.RESOLVED:
-      return 'success';
-    case SupportTicketStatus.REJECTED:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [SupportTicketStatus.RESOLVED],
+    negative: [SupportTicketStatus.REJECTED],
+  });
 }
 
 /** Urgent reads as an alarm; the rest stay neutral so the queue is not all red. */

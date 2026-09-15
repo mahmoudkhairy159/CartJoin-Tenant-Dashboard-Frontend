@@ -7,6 +7,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and labels for the settlement, payout and settings screens.
@@ -42,37 +43,24 @@ export const cadenceLabels = (i18n: I18nService) =>
 // ---------------------------------------------------------------------------
 
 export function settlementStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case SettlementStatus.PAID:
-      return 'success';
-    case SettlementStatus.APPROVED:
-    case SettlementStatus.PAYOUT_PENDING:
-      return 'neutral';
-    case SettlementStatus.CLOSED:
-    case SettlementStatus.GENERATING:
-      return 'warning';
-    case SettlementStatus.DISPUTED:
-    case SettlementStatus.FAILED:
-      return 'danger';
-    default:
-      return 'muted';
-  }
+  return statusTone(status, {
+    positive: [SettlementStatus.PAID],
+    pending: [SettlementStatus.CLOSED, SettlementStatus.GENERATING],
+    negative: [SettlementStatus.DISPUTED, SettlementStatus.FAILED],
+    neutral: [SettlementStatus.APPROVED, SettlementStatus.PAYOUT_PENDING],
+  });
 }
 
 export function payoutStatusVariant(status: number | null): StatusChipVariant {
-  switch (status) {
-    case PayoutStatus.PAID:
-      return 'success';
-    case PayoutStatus.PROCESSING:
-      return 'neutral';
-    case PayoutStatus.PENDING:
-    case PayoutStatus.HELD:
-      return 'warning';
-    case PayoutStatus.FAILED:
-      return 'danger';
-    default:
-      return 'muted';
-  }
+  return statusTone(status, {
+    positive: [PayoutStatus.PAID],
+    pending: [PayoutStatus.PENDING, PayoutStatus.HELD],
+    negative: [PayoutStatus.FAILED],
+    neutral: [PayoutStatus.PROCESSING],
+    // CANCELLED fell to the switch's `default: return 'muted'` — listed explicitly
+    // here since statusTone's implicit fallback is 'neutral', not 'muted'.
+    inactive: [PayoutStatus.CANCELLED],
+  });
 }
 
 // ---------------------------------------------------------------------------

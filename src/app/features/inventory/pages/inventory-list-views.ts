@@ -16,6 +16,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and filters for the four inventory screens.
@@ -344,19 +345,19 @@ export function inventoryMovementFilters(
  * signed, but the type is the clearer signal and is what the chip colours on.
  */
 export function inventoryMovementVariant(type: InventoryMovementType): StatusChipVariant {
-  switch (type) {
-    case InventoryMovementType.OUT:
-    case InventoryMovementType.TRANSFER_OUT:
-    case InventoryMovementType.ADJUSTMENT_OUT:
-      return 'danger';
-    case InventoryMovementType.IN:
-    case InventoryMovementType.TRANSFER_IN:
-    case InventoryMovementType.ADJUSTMENT_IN:
-    case InventoryMovementType.RETURN:
-      return 'success';
-    default:
-      return 'neutral';
-  }
+  return statusTone(type, {
+    positive: [
+      InventoryMovementType.IN,
+      InventoryMovementType.TRANSFER_IN,
+      InventoryMovementType.ADJUSTMENT_IN,
+      InventoryMovementType.RETURN,
+    ],
+    negative: [
+      InventoryMovementType.OUT,
+      InventoryMovementType.TRANSFER_OUT,
+      InventoryMovementType.ADJUSTMENT_OUT,
+    ],
+  });
 }
 
 /**

@@ -12,6 +12,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition, FilterOption } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { statusTone } from '@shared/utils/status-tone';
 
 /**
  * Columns and filters for the four shipping screens.
@@ -326,15 +327,9 @@ export function shipmentStatusLabels(i18n: I18nService): Record<string | number,
  * is the happy end. Everything in between is simply in motion.
  */
 export function shipmentStatusVariant(status: ShipmentStatus | null): StatusChipVariant {
-  switch (status) {
-    case ShipmentStatus.DELIVERED:
-      return 'success';
-    case ShipmentStatus.RETURNED:
-      return 'danger';
-    case ShipmentStatus.IN_TRANSIT:
-    case ShipmentStatus.DISPATCHED:
-      return 'warning';
-    default:
-      return 'neutral';
-  }
+  return statusTone(status, {
+    positive: [ShipmentStatus.DELIVERED],
+    pending: [ShipmentStatus.IN_TRANSIT, ShipmentStatus.DISPATCHED],
+    negative: [ShipmentStatus.RETURNED],
+  });
 }
