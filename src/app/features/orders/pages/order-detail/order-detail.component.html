@@ -323,27 +323,32 @@
                       {{ 'orders.detail.noHistory' | translate }}
                     </p>
                   } @else {
-                    <ul class="order-detail__timeline">
+                    <ol class="order-detail__timeline">
                       @for (entry of history(); track entry.id) {
-                        <li [attr.data-testid]="'order-history-' + entry.id">
-                          <div class="d-flex align-items-center gap-2 flex-wrap">
-                            @if (entry.from_status) {
-                              <bdi dir="auto" class="muted-color">{{
-                                statusText(entry.from_status)
-                              }}</bdi>
-                              <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                            }
-                            <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
-                            <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+                        <li class="order-detail__timeline-entry" [attr.data-testid]="'order-history-' + entry.id">
+                          <span class="order-detail__timeline-dot" aria-hidden="true"></span>
+                          <div class="order-detail__timeline-head">
+                            <span class="d-flex align-items-center gap-2 flex-wrap">
+                              @if (entry.from_status) {
+                                <bdi dir="auto" class="muted-color">{{
+                                  statusText(entry.from_status)
+                                }}</bdi>
+                                <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                              }
+                              <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                            </span>
+                            <bdi dir="ltr" class="order-detail__timeline-time">{{
+                              formatDate(entry.created_at)
+                            }}</bdi>
                           </div>
                           @if (entry.comment) {
-                            <p class="muted-color mb-0">
+                            <p class="order-detail__timeline-comment mb-0">
                               <bdi dir="auto">{{ entry.comment }}</bdi>
                             </p>
                           }
                         </li>
                       }
-                    </ul>
+                    </ol>
                   }
                 </section>
               </mat-card-content>

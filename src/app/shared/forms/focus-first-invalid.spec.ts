@@ -82,6 +82,24 @@ describe('focusFirstInvalidControl', () => {
     expect(() => focusFirstInvalidControl(form, host)).not.toThrow();
   });
 
+  /**
+   * app-location-picker-field's trigger is a `<button>`, which is natively
+   * focusable but carries no `tabindex` attribute of its own. The selector
+   * must include `button` explicitly or this resolves no focusable element
+   * and only the scroll happens — a failed submit then looks like nothing
+   * happened at all.
+   */
+  it('focuses a button-based custom control (e.g. the location picker)', () => {
+    const { host, form } = setup();
+    const location = form.get('address.location');
+    location?.setErrors({ required: true });
+    location?.markAsTouched();
+
+    focusFirstInvalidControl(form, host);
+
+    expect(document.activeElement).toBe(host.querySelector('#field-address-location'));
+  });
+
   it('does nothing when no control is invalid', () => {
     const { host, form } = setup();
     form.markAllAsTouched();
@@ -104,6 +122,7 @@ describe('focusFirstInvalidControl', () => {
       ar: new FormGroup({ name: new FormControl('') }),
       address: new FormGroup({
         ar: new FormGroup({ address: new FormControl('') }),
+        location: new FormControl<{ latitude: number; longitude: number } | null>(null),
       }),
       // Stands in for a locale whose Material tab has never been selected.
       hidden: new FormGroup({ name: new FormControl('') }),
@@ -127,6 +146,9 @@ describe('focusFirstInvalidControl', () => {
           <div formgroupname="address">
             <div formgroupname="ar">
               <input id="field-address-ar" type="text" formcontrolname="address" />
+            </div>
+            <div formcontrolname="location">
+              <button id="field-address-location" type="button">Pick a location</button>
             </div>
           </div>
         </div>

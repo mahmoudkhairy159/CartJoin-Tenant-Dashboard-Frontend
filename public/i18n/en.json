@@ -2024,6 +2024,9 @@
     "images": {
       "title": "Images",
       "uploaded": "Image uploaded.",
+      "count": "{{count}} photos",
+      "hint": "JPG, PNG, WEBP, GIF or SVG, up to 5 MB.",
+      "cover": "Cover",
       "empty": {
         "title": "No images yet",
         "description": "Upload a photograph to show this product in your storefront."

@@ -236,7 +236,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
-        this.form.markAsPristine();
+        this.rememberCleanForm();
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         void this.router.navigate(['/products']);
       },

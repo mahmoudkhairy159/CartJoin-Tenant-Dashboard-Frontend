@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { EntityType } from '@shared/utils/entity-destinations';
 import {
   DataTableComponent,
@@ -26,20 +28,29 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
   `,
 })
 export class RelatedIdsTableComponent {
+  private readonly i18n = inject(I18nService);
+
   readonly records = input<readonly { id: number; name?: string | null }[]>([]);
   readonly ids = input<readonly number[]>([]);
   readonly type = input.required<EntityType>();
   readonly label = input.required<string>();
-  readonly columns = computed<readonly DataTableColumn<{ id: number; name?: string | null }>[]>(
-    () => [
-      {
-        key: 'id',
-        header: this.label(),
-        cell: (row) => row.name ?? '#' + row.id,
-        reference: (row) => ({ type: this.type(), id: row.id }),
-      },
-    ],
-  );
+  readonly columns = translatedComputed<
+    readonly DataTableColumn<{ id: number; name?: string | null }>[]
+  >(() => [
+    {
+      key: 'id',
+      header: this.i18n.instant('table.columns.id'),
+      align: 'end',
+      cell: (row) => row.id,
+      reference: (row) => ({ type: this.type(), id: row.id }),
+    },
+    {
+      key: 'name',
+      header: this.label(),
+      cell: (row) => row.name ?? '#' + row.id,
+      reference: (row) => ({ type: this.type(), id: row.id }),
+    },
+  ]);
   readonly data = computed(() => {
     const items = [
       ...new Map(

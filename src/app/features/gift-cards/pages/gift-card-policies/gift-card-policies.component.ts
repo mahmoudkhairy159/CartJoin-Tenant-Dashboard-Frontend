@@ -235,6 +235,9 @@ export class GiftCardPoliciesComponent implements CanLeaveWithUnsavedChanges {
           this.toast.success('giftCardPolicies.saved');
           if (policy) {
             this.patch(policy);
+          } else {
+            this.denominationsTouched.set(false);
+            this.form.markAsPristine();
           }
           this.unconfigured.set(false);
         },

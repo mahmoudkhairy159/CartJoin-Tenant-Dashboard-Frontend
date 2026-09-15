@@ -35,10 +35,17 @@ export function focusFirstInvalidControl(form: FormGroup, root: HTMLElement): vo
     return;
   }
 
+  // `button` matters as much as the native form controls: custom
+  // ControlValueAccessors such as app-location-picker-field render a
+  // `<button>` trigger with no `tabindex` of its own (buttons are natively
+  // focusable), so omitting it here left the page scrolling to the field
+  // without ever moving focus into it — a failed submit looked like nothing
+  // had happened at all.
+  const focusableSelector = 'input, select, textarea, button, [tabindex]';
   const focusable = (
-    host instanceof HTMLElement && host.matches('input, select, textarea')
+    host instanceof HTMLElement && host.matches(focusableSelector)
       ? host
-      : host.querySelector('input, select, textarea, [tabindex]')
+      : host.querySelector(focusableSelector)
   ) as HTMLElement | null;
 
   // Scroll the *field* rather than the input, so its label and error message

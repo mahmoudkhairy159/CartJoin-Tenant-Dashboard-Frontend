@@ -228,7 +228,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
-        this.form.markAsPristine();
+        this.imageFile.set(null);
+        this.rememberCleanForm();
         this.toast.success(id === null ? 'brands.form.created' : 'brands.form.updated');
         void this.router.navigate(['/brands']);
       },

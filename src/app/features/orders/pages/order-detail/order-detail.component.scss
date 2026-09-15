@@ -134,7 +134,6 @@
   }
 }
 
-.order-detail__timeline,
 .order-detail__notes {
   list-style: none;
   margin: 0;
@@ -145,6 +144,78 @@
     padding-top: 12px;
     border-top: 1px dashed var(--appBorderColor);
   }
+}
+
+/*
+ * A connector-line timeline (dot per entry, a joining line between them)
+ * instead of a flat list separated by dashes — status history is
+ * chronological and reads better as a real timeline than as stacked rows.
+ */
+.order-detail__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.order-detail__timeline-entry {
+  position: relative;
+  padding-inline-start: 24px;
+  padding-block-end: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 14px;
+    bottom: 0;
+    width: 2px;
+    background: var(--appBorderColor);
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.order-detail__timeline-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--appControlSurfaceColor);
+  border: 2px solid var(--appBorderColor);
+}
+
+.order-detail__timeline-entry:first-child .order-detail__timeline-dot {
+  border-color: var(--heraBlueColor);
+  background: var(--heraBlueColor);
+}
+
+.order-detail__timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.order-detail__timeline-time {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.order-detail__timeline-comment {
+  margin-top: 6px;
+  color: var(--paragraphColor);
+  font-size: 13px;
 }
 
 .order-detail__note-tag {

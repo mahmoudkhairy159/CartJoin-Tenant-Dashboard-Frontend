@@ -246,6 +246,8 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
+        this.imageFile.set(null);
+        this.mobileImageFile.set(null);
         this.form.markAsPristine();
         this.toast.success(id === null ? 'banners.form.created' : 'banners.form.updated');
         void this.router.navigate(['/banners']);
