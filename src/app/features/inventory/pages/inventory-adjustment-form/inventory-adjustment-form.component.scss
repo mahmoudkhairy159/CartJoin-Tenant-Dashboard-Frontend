@@ -20,8 +20,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  /* 44px hit area (WCAG 2.1 AA touch target); the icon keeps its visual size. */
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
   background: transparent;
