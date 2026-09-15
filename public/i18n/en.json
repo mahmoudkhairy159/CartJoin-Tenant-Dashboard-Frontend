@@ -3571,7 +3571,9 @@
       "total": "Total",
       "issuedAt": "Issued",
       "dueAt": "Due",
-      "pdf": "PDF"
+      "pdf": "PDF",
+      "createdAt": "Created",
+      "updatedAt": "Last updated"
     },
     "filters": {
       "status": "Status",
@@ -3599,8 +3601,19 @@
         "dueAt": "Due",
         "paidAt": "Paid",
         "customer": "Customer",
-        "taxRate": "Tax rate"
-      }
+        "taxRate": "Tax rate",
+        "series": "Series",
+        "createdAt": "Created",
+        "updatedAt": "Last updated"
+      },
+      "snapshots": {
+        "title": "Snapshots",
+        "hint": "Frozen at issuance. Later changes to the store’s billing details never rewrite these.",
+        "billing": "Billing snapshot",
+        "issuer": "Issuer snapshot",
+        "empty": "Nothing was recorded in this snapshot."
+      },
+      "readOnlyNote": "Invoices are system-generated records. They can be read, downloaded and (while still fresh) cancelled — never edited."
     },
     "items": {
       "name": "Description",

@@ -1,19 +1,49 @@
-.invoice-detail__summary {
+// Design ported from the admin dashboard's invoice detail (entity fact tiles +
+// expansion-panel overview + snapshot cards). Everything is a Tagus CSS
+// variable or the shared badge palette — no colour invented here.
+
+.invoice-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Fact tiles inherit the shared entity-detail composition; the invoice adds
+   an auto-fill grid so the ~16 facts wrap at any width. */
+.invoice-detail__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 18px;
-  margin: 0;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
 
-  dt {
-    margin-bottom: 6px;
-    font-size: 13px;
-    color: var(--appMutedColor);
-  }
+.invoice-detail__amount {
+  font-weight: 700;
+}
 
-  dd {
-    margin: 0;
-    font-weight: 600;
+.invoice-detail__hint {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.invoice-detail__pdf-badge {
+  display: inline-block;
+  font-size: 13px;
+  border-radius: 4px;
+  padding: 4px 13px 5px;
+  color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
+
+  &.delivered {
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
   }
+}
+
+.invoice-detail__section-count {
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-weight: 400;
 }
 
 .invoice-detail__table {
@@ -73,5 +103,72 @@
 
   dt {
     color: inherit;
+  }
+}
+
+.invoice-detail__snapshots {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.invoice-detail__snapshot {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintFillColor);
+}
+
+.invoice-detail__snapshot-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.invoice-detail__snapshot-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.invoice-detail__snapshot-fact {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: 4px 12px;
+  min-width: 0;
+
+  dt {
+    color: var(--paragraphColor);
+    font-size: 13px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    // Free-form JSON: a nested object renders as its JSON text, which must
+    // wrap rather than stretch the card.
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .invoice-detail__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-detail__snapshot-fact {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-detail__overview-sections ::ng-deep .mat-expansion-panel,
+  .invoice-detail__overview-sections ::ng-deep .mat-expansion-panel-content {
+    transition: none !important;
+    animation: none !important;
   }
 }

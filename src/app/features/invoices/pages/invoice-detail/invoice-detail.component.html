@@ -11,7 +11,12 @@
   (notFoundAction)="backToList()"
 >
   @if (invoice(); as record) {
-    <app-detail-header detailPageHeader [title]="record.invoice_number">
+    <app-detail-header
+      detailPageHeader
+      [title]="record.invoice_number"
+      [subtitle]="seriesLabel(record)"
+      icon="ri-bill-line"
+    >
       <ng-container detailHeaderChips>
         <app-status-chip
           [value]="record.status ?? 0"
@@ -22,171 +27,424 @@
 
       <ng-container detailHeaderActions>
         @if (record.pdf_ready) {
-          <button
-            type="button"
-            mat-button
-            data-testid="invoice-detail-pdf"
+          <app-action-button
+            variant="secondary"
+            icon="ri-file-pdf-line"
+            testId="invoice-detail-pdf"
             [disabled]="pdfBusyId() !== null"
-            (click)="downloadPdf()"
+            (clicked)="downloadPdf()"
           >
-            <i class="ri-file-pdf-line" aria-hidden="true"></i>
-            <span>{{ 'invoices.actions.pdf' | translate }}</span>
-          </button>
+            {{ 'invoices.actions.pdf' | translate }}
+          </app-action-button>
         }
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'invoices.detail.backToList' | translate }}
+        </app-action-button>
       </ng-container>
     </app-detail-header>
+  }
+
+  @if (invoice(); as record) {
+    <ng-template #itemsContent>
+      @if (items().length > 0) {
+        <table class="invoice-detail__table">
+          <caption class="visually-hidden">
+            {{ 'invoices.detail.items' | translate }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'invoices.items.name' | translate }}</th>
+              <th scope="col">{{ 'invoices.items.sku' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.quantity' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.unitPrice' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.tax' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'invoices.items.lineTotal' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-testid]="'invoice-item-' + item.id">
+                <td>
+                  <bdi dir="auto">{{ item.name ?? dash() }}</bdi>
+                </td>
+                <td>
+                  <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.quantity }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{
+                    item.unit_price | money
+                  }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{
+                    item.tax_amount | money
+                  }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="invoice-detail__numeric">{{
+                    item.line_total | money
+                  }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="muted-color mb-0" data-testid="invoice-items-empty">
+          {{ 'invoices.detail.noItems' | translate }}
+        </p>
+      }
+
+      <!-- Decimal strings throughout; nothing is summed client-side. -->
+      <dl class="invoice-detail__totals">
+        @for (row of totals(); track row.labelKey) {
+          <div [class.invoice-detail__total--emphasis]="row.emphasis">
+            <dt>{{ row.labelKey | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value | money }}</bdi>
+            </dd>
+          </div>
+        }
+      </dl>
+    </ng-template>
+
+    <ng-template #ordersContent>
+      <!--
+        One invoice can cover several orders: a multi-vendor cart is split per
+        vendor but billed once.
+      -->
+      <table class="invoice-detail__table">
+        <caption class="visually-hidden">
+          {{ 'invoices.detail.orders' | translate }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'invoices.orders.number' | translate }}</th>
+            <th scope="col">{{ 'invoices.orders.status' | translate }}</th>
+            <th scope="col" class="text-end">{{ 'invoices.orders.total' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr [attr.data-testid]="'invoice-order-' + order.id">
+              <td>
+                <app-entity-link type="order" [id]="order.id">
+                  <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
+                </app-entity-link>
+              </td>
+              <td>
+                <bdi dir="auto">{{ order.status_label ?? dash() }}</bdi>
+              </td>
+              <td class="text-end">
+                <bdi dir="ltr" class="invoice-detail__numeric">{{
+                  order.grand_total | money
+                }}</bdi>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ng-template>
 
     <app-detail-tabs [tabs]="detailTabs()">
-      <ng-template appDetailTabContent="summary">
+      <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <dl class="invoice-detail__summary">
-            <div>
-              <dt>{{ 'invoices.detail.fields.issuedAt' | translate }}</dt>
-              <dd>{{ formatDate(record.issued_at) }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'invoices.detail.fields.dueAt' | translate }}</dt>
-              <dd>{{ formatDate(record.due_at) }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'invoices.detail.fields.paidAt' | translate }}</dt>
-              <dd>{{ formatDate(record.paid_at) }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'invoices.detail.fields.customer' | translate }}</dt>
-              <dd>
-                @if (record.user_id) {
-                  <app-entity-link type="user" [id]="record.user_id">
-                    <bdi dir="ltr">#{{ record.user_id }}</bdi>
-                  </app-entity-link>
-                } @else {
-                  <bdi>{{ dash() }}</bdi>
+          <div class="invoice-detail__content">
+            <app-entity-card [title]="'invoices.detail.summary' | translate">
+              <dl class="entity-detail__facts invoice-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-bill-line" aria-hidden="true"></i>
+                    {{ 'invoices.columns.number' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-stack-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.series' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ seriesLabel(record) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.customer' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.user_id) {
+                      <app-entity-link type="user" [id]="record.user_id">
+                        <bdi dir="ltr">#{{ record.user_id }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi>{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-flag-line" aria-hidden="true"></i>
+                    {{ 'invoices.columns.status' | translate }}
+                  </dt>
+                  <dd>
+                    <app-status-chip
+                      [value]="record.status ?? 0"
+                      [labelMap]="statusLabels()"
+                      [variant]="statusVariant(record.status)"
+                    />
+                  </dd>
+                </div>
+
+                <!-- Money is DECIMAL end-to-end and arrives as a string; every
+                     figure below is rendered verbatim, never parseFloat'd. -->
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                    {{ 'invoices.totals.subtotal' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.subtotal | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-scissors-cut-line" aria-hidden="true"></i>
+                    {{ 'invoices.totals.discount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.discount_total | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-percent-line" aria-hidden="true"></i>
+                    {{ 'invoices.totals.tax' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.tax_total | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-truck-line" aria-hidden="true"></i>
+                    {{ 'invoices.totals.shipping' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.shipping_total | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'invoices.totals.grandTotal' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr" class="invoice-detail__amount">{{
+                      record.grand_total | money
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calculator-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.taxRate' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.tax_rate }}%</bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-send-plane-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.issuedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ formatDate(record.issued_at) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-timer-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.dueAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ formatDate(record.due_at) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-check-double-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.paidAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ formatDate(record.paid_at) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ formatDate(record.created_at) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'invoices.detail.fields.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ formatDate(record.updated_at) }}</bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-pdf-line" aria-hidden="true"></i>
+                    {{ 'invoices.columns.pdf' | translate }}
+                  </dt>
+                  <dd>
+                    <span
+                      class="badge invoice-detail__pdf-badge"
+                      [class.delivered]="record.pdf_ready"
+                      data-testid="invoice-pdf-badge"
+                    >
+                      {{
+                        (record.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending')
+                          | translate
+                      }}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
+
+            @if (orders().length > 0 || items().length > 0) {
+              <mat-accordion class="invoice-detail__overview-sections" multi>
+                @if (items().length > 0) {
+                  <mat-expansion-panel
+                    expanded
+                    data-testid="invoice-overview-items"
+                  >
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-list-check-2" aria-hidden="true"></i>
+                        {{ 'invoices.detail.items' | translate }}
+                        <span class="invoice-detail__section-count">{{ items().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="itemsContent" />
+                  </mat-expansion-panel>
                 }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'invoices.detail.fields.taxRate' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ record.tax_rate }}</bdi>
-              </dd>
-            </div>
-          </dl>
+
+                @if (orders().length > 0) {
+                  <mat-expansion-panel
+                    expanded
+                    data-testid="invoice-overview-orders"
+                  >
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                        {{ 'invoices.detail.orders' | translate }}
+                        <span class="invoice-detail__section-count">{{ orders().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="ordersContent" />
+                  </mat-expansion-panel>
+                }
+              </mat-accordion>
+            }
+          </div>
         </div>
       </ng-template>
 
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          @if (items().length === 0) {
-            <p class="muted-color mb-0" data-testid="invoice-items-empty">
-              {{ 'invoices.detail.noItems' | translate }}
-            </p>
-          } @else {
-            <table class="invoice-detail__table">
-              <caption class="visually-hidden">
-                {{
-                  'invoices.detail.items' | translate
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'invoices.items.name' | translate }}</th>
-                  <th scope="col">{{ 'invoices.items.sku' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'invoices.items.quantity' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'invoices.items.unitPrice' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'invoices.items.tax' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'invoices.items.lineTotal' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of items(); track item.id) {
-                  <tr [attr.data-testid]="'invoice-item-' + item.id">
-                    <td>
-                      <bdi dir="auto">{{ item.name ?? dash() }}</bdi>
-                    </td>
-                    <td>
-                      <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="invoice-detail__numeric">{{ item.quantity }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="invoice-detail__numeric">{{
-                        item.unit_price | money
-                      }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="invoice-detail__numeric">{{
-                        item.tax_amount | money
-                      }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="invoice-detail__numeric">{{
-                        item.line_total | money
-                      }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-
-          <!-- Decimal strings throughout; nothing is summed client-side. -->
-          <dl class="invoice-detail__totals">
-            @for (row of totals(); track row.labelKey) {
-              <div [class.invoice-detail__total--emphasis]="row.emphasis">
-                <dt>{{ row.labelKey | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value | money }}</bdi>
-                </dd>
-              </div>
-            }
-          </dl>
+          <ng-container [ngTemplateOutlet]="itemsContent" />
         </div>
       </ng-template>
 
       @if (orders().length > 0) {
         <ng-template appDetailTabContent="orders">
           <div class="app-detail-tabs__panel">
-            <!--
-              One invoice can cover several orders: a multi-vendor cart is split per
-              vendor but billed once.
-            -->
-            <table class="invoice-detail__table">
-              <caption class="visually-hidden">
-                {{
-                  'invoices.detail.orders' | translate
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'invoices.orders.number' | translate }}</th>
-                  <th scope="col">{{ 'invoices.orders.status' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'invoices.orders.total' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (order of orders(); track order.id) {
-                  <tr [attr.data-testid]="'invoice-order-' + order.id">
-                    <td>
-                      <app-entity-link type="order" [id]="order.id">
-                        <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
-                      </app-entity-link>
-                    </td>
-                    <td>
-                      <bdi dir="auto">{{ order.status_label ?? dash() }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="invoice-detail__numeric">{{
-                        order.grand_total | money
-                      }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <ng-container [ngTemplateOutlet]="ordersContent" />
           </div>
         </ng-template>
       }
+
+      <ng-template appDetailTabContent="snapshots">
+        <div class="app-detail-tabs__panel">
+          <p class="invoice-detail__hint">{{ 'invoices.detail.snapshots.hint' | translate }}</p>
+
+          <div class="invoice-detail__snapshots">
+            <section class="invoice-detail__snapshot" data-testid="invoice-billing-snapshot">
+              <h6 class="invoice-detail__snapshot-title">
+                {{ 'invoices.detail.snapshots.billing' | translate }}
+              </h6>
+              @if (billingSnapshot().length > 0) {
+                <dl class="invoice-detail__snapshot-facts">
+                  @for (entry of billingSnapshot(); track entry.key) {
+                    <div class="invoice-detail__snapshot-fact">
+                      <dt>
+                        <bdi dir="ltr">{{ entry.key }}</bdi>
+                      </dt>
+                      <dd dir="auto">{{ entry.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="muted-color mb-0">
+                  {{ 'invoices.detail.snapshots.empty' | translate }}
+                </p>
+              }
+            </section>
+
+            <section class="invoice-detail__snapshot" data-testid="invoice-issuer-snapshot">
+              <h6 class="invoice-detail__snapshot-title">
+                {{ 'invoices.detail.snapshots.issuer' | translate }}
+              </h6>
+              @if (issuerSnapshot().length > 0) {
+                <dl class="invoice-detail__snapshot-facts">
+                  @for (entry of issuerSnapshot(); track entry.key) {
+                    <div class="invoice-detail__snapshot-fact">
+                      <dt>
+                        <bdi dir="ltr">{{ entry.key }}</bdi>
+                      </dt>
+                      <dd dir="auto">{{ entry.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              } @else {
+                <p class="muted-color mb-0">
+                  {{ 'invoices.detail.snapshots.empty' | translate }}
+                </p>
+              }
+            </section>
+          </div>
+        </div>
+      </ng-template>
 
       <ng-template appDetailTabContent="actions">
         <div class="app-detail-tabs__panel">

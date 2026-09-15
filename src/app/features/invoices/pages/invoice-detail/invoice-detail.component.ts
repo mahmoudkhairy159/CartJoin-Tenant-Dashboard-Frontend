@@ -11,9 +11,14 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import {
+  MatAccordion,
+  MatExpansionModule,
+} from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
+import { NgTemplateOutlet } from '@angular/common';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -22,6 +27,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Invoice, canCancelInvoice } from '@domain/models/invoice.model';
+import { InvoiceSeries, InvoiceSeriesValues } from '@domain/enums/invoice-series';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
@@ -31,6 +37,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -58,15 +65,19 @@ import { invoiceStatusLabels, invoiceStatusVariant, invoiceTotalRows } from '../
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MoneyPipe,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatAccordion,
+    MatExpansionModule,
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityCardComponent,
     EntityLinkComponent,
     StatusChipComponent,
   ],
@@ -110,13 +121,85 @@ export class InvoiceDetailComponent {
   });
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
-    { id: 'summary', labelKey: 'invoices.detail.summary', icon: 'ri-file-list-3-line' },
-    { id: 'items', labelKey: 'invoices.detail.items', icon: 'ri-shopping-bag-3-line' },
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'items',
+      labelKey: 'invoices.detail.items',
+      icon: 'ri-list-check-2',
+      count: this.items().length,
+    },
     ...(this.orders().length > 0
-      ? [{ id: 'orders', labelKey: 'invoices.detail.orders', icon: 'ri-shopping-cart-2-line' }]
+      ? [
+          {
+            id: 'orders',
+            labelKey: 'invoices.detail.orders',
+            icon: 'ri-shopping-cart-2-line',
+            count: this.orders().length,
+          },
+        ]
       : []),
+    {
+      id: 'snapshots',
+      labelKey: 'invoices.detail.snapshots.title',
+      icon: 'ri-camera-lens-line',
+    },
     { id: 'actions', labelKey: 'invoices.detail.actions', icon: 'ri-tools-line' },
   ]);
+
+  /** `invoices.series.<value>` catalogue labels; raw value as fallback. */
+  readonly seriesLabels = translatedComputed(
+    () =>
+      new Map(
+        InvoiceSeriesValues.map((value) => [
+          value,
+          this.i18n.instant(`invoices.series.${value}`),
+        ]),
+      ),
+  );
+
+  seriesLabel(record: Invoice): string {
+    const key = record.series;
+    if (key === null || key === undefined || key === '') {
+      return this.dash();
+    }
+    return this.seriesLabels().get(key as InvoiceSeries) ?? String(key);
+  }
+
+  /**
+   * `billing_snapshot` / `issuer_snapshot` are free-form JSON frozen at
+   * issuance; the backend never promised a shape, so they are flattened **one
+   * level** into generic key/value rows. Nested objects and arrays render as
+   * their JSON text rather than being invented into a field list.
+   */
+  readonly billingSnapshot = computed(() => this.snapshotEntries(this.invoice()?.billing_snapshot));
+  readonly issuerSnapshot = computed(() => this.snapshotEntries(this.invoice()?.issuer_snapshot));
+
+  private snapshotEntries(snapshot: Record<string, unknown> | null | undefined) {
+    if (!snapshot || typeof snapshot !== 'object') {
+      return [];
+    }
+    return Object.entries(snapshot).map(([key, value]) => ({
+      key,
+      value: this.snapshotValue(value),
+    }));
+  }
+
+  private snapshotValue(value: unknown): string {
+    if (value === null || value === undefined || value === '') {
+      return this.dash();
+    }
+    if (typeof value === 'string') {
+      return value;
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return this.dash();
+    }
+  }
 
   /** Cancellable status **and** the key; either alone is not enough. */
   readonly canCancel = computed(
