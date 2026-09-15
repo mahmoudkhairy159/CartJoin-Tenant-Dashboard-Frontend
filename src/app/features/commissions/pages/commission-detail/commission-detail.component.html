@@ -39,60 +39,121 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <div class="commissions-list__grid">
-            <div class="commissions-list__grid-item">
-              <app-info-card
-                [title]="'commissions.detail.amounts' | translate"
-                [rows]="amountRows()"
-              />
-            </div>
+          <div class="commission-detail__content">
+            <app-entity-card [title]="'commissions.detail.amounts' | translate">
+              <dl class="entity-detail__facts commission-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.gross' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.gross_amount | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-stack-line" aria-hidden="true"></i>
+                    {{ 'commissions.fields.base' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.commission_base_amount | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-percent-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.commission' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.commission_amount | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-percent-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.percentage' | translate }}
+                  </dt>
+                  <dd>
+                    {{
+                      record.commission_percentage !== null
+                        ? record.commission_percentage + '%'
+                        : dash()
+                    }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-coins-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.currency' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ currencyName() }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
 
-            <div class="commissions-list__grid-item">
-              <app-info-card [title]="'commissions.detail.source' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'commissions.columns.order' | translate }}</dt>
-                    <dd class="gray-color">
-                      <!-- Links only when the role may open orders. -->
-                      <app-entity-link type="order" [id]="record.order_id"
-                        >#{{ record.order_id }}</app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'commissions.fields.orderItem' | translate }}</dt>
-                    <dd class="gray-color">#{{ record.order_item_id }}</dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'commissions.columns.vendor' | translate }}</dt>
-                    <!-- The vendor's own id has no detail route on this surface. -->
-                    <dd class="gray-color">#{{ record.vendor_id }}</dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'commissions.fields.resolutionSource' | translate }}
-                    </dt>
-                    <dd class="gray-color">{{ resolutionLabel() }}</dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'commissions.fields.rule' | translate }}</dt>
-                    <dd class="gray-color">
-                      {{
-                        record.commission_rule_id !== null
-                          ? '#' + record.commission_rule_id
-                          : dash()
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'commissions.fields.settledAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.settled_at ?? dash() }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+            <app-entity-card [title]="'commissions.detail.source' | translate">
+              <dl class="entity-detail__facts commission-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.order' | translate }}
+                  </dt>
+                  <dd>
+                    <!-- Links only when the role may open orders. -->
+                    <app-entity-link type="order" [id]="record.order_id"
+                      >#{{ record.order_id }}</app-entity-link
+                    >
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-list-check-2" aria-hidden="true"></i>
+                    {{ 'commissions.fields.orderItem' | translate }}
+                  </dt>
+                  <dd>#{{ record.order_item_id }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'commissions.columns.vendor' | translate }}
+                  </dt>
+                  <!-- The vendor's own id has no detail route on this surface. -->
+                  <dd>#{{ record.vendor_id }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-git-branch-line" aria-hidden="true"></i>
+                    {{ 'commissions.fields.resolutionSource' | translate }}
+                  </dt>
+                  <dd>{{ resolutionLabel() }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'commissions.fields.rule' | translate }}
+                  </dt>
+                  <dd>
+                    {{
+                      record.commission_rule_id !== null
+                        ? '#' + record.commission_rule_id
+                        : dash()
+                    }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-check-double-line" aria-hidden="true"></i>
+                    {{ 'commissions.fields.settledAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.settled_at ?? dash() }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
           </div>
 
           <!--

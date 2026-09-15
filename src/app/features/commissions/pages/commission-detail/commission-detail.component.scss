@@ -1,3 +1,17 @@
-@use '../shared-list' as list;
+.commission-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-@include list.commissions-list;
+.commission-detail__facts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+@media (max-width: 767px) {
+  .commission-detail__facts {
+    grid-template-columns: 1fr;
+  }
+}

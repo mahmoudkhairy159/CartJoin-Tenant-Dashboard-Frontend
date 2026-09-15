@@ -4,10 +4,9 @@ import {
   computed,
   DestroyRef,
   inject,
-  LOCALE_ID,
   signal,
 } from '@angular/core';
-import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,8 +22,8 @@ import {
   DetailTabContentDirective,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
@@ -61,8 +60,8 @@ import {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityCardComponent,
     EntityLinkComponent,
-    InfoCardComponent,
     JsonViewerComponent,
     StatusChipComponent,
   ],
@@ -74,7 +73,6 @@ export class CommissionDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -92,35 +90,12 @@ export class CommissionDetailComponent {
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
   ];
 
-  readonly amountRows = computed(() => {
+  readonly currencyName = computed(() => {
     const record = this.record();
     if (!record) {
-      return [];
+      return this.dash();
     }
-
-    return [
-      {
-        label: this.i18n.instant('commissions.columns.gross'),
-        value: formatMoney(record.gross_amount, this.locale),
-      },
-      {
-        label: this.i18n.instant('commissions.fields.base'),
-        value: formatMoney(record.commission_base_amount, this.locale),
-      },
-      {
-        label: this.i18n.instant('commissions.columns.commission'),
-        value: formatMoney(record.commission_amount, this.locale),
-      },
-      {
-        label: this.i18n.instant('commissions.columns.percentage'),
-        value:
-          record.commission_percentage !== null ? `${record.commission_percentage}%` : this.dash(),
-      },
-      {
-        label: this.i18n.instant('commissions.columns.currency'),
-        value: this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`,
-      },
-    ];
+    return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
   });
 
   /**
