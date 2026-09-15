@@ -7,8 +7,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -24,6 +26,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -46,12 +49,15 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     TranslatePipe,
     MatButtonModule,
+    MatExpansionModule,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    EntityCardComponent,
     StatusChipComponent,
   ],
   templateUrl: './inventory-adjustment-detail.component.html',
@@ -69,7 +75,7 @@ export class InventoryAdjustmentDetailComponent {
   readonly permissionsMap = INVENTORY_PERMISSIONS.adjustments;
 
   readonly detailTabs: readonly DetailTabDescriptor[] = [
-    { id: 'summary', labelKey: 'inventory.adjustments.detail.summary', icon: 'ri-information-line' },
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     { id: 'lines', labelKey: 'inventory.adjustments.detail.lines.title', icon: 'ri-file-list-3-line' },
   ];
 

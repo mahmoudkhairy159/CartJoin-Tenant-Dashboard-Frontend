@@ -5,6 +5,19 @@
   min-width: 0;
 }
 
+/* Admin-style overview composition */
+.vendor-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vendor-detail__facts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
 .vendor-detail__logo {
   width: 34px;
   height: 34px;

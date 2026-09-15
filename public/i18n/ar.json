@@ -2896,7 +2896,8 @@
         "website": "الموقع الإلكتروني",
         "tradingSince": "أول اعتماد",
         "statusChangedAt": "آخر تغيير للحالة"
-      }
+      },
+      "summary": "نظرة عامة على التاجر"
     },
     "transitions": {
       "approvePrompt": "هل تعتمد {{name}} للبيع عبر متجرك؟",

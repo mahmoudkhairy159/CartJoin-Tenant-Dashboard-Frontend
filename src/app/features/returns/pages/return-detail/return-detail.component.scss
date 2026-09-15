@@ -1,19 +1,46 @@
-.return-detail__summary {
+.return-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.return-detail__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 18px;
-  margin: 0;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
 
-  dt {
-    margin-bottom: 6px;
-    font-size: 13px;
-    color: var(--appMutedColor);
+.return-detail__overview-sections {
+  display: grid;
+  gap: 20px;
+
+  .mat-expansion-panel {
+    border: 1px solid var(--appBorderColor);
+    border-radius: 10px !important;
+    box-shadow: none;
   }
 
-  dd {
-    margin: 0;
+  .mat-expansion-panel-header {
+    padding-inline: 20px;
+  }
+
+  .mat-expansion-panel-header-title {
+    align-items: center;
+    gap: 9px;
+    color: var(--blackColor);
     font-weight: 600;
+
+    i {
+      color: var(--heraBlueColor);
+      font-size: 18px;
+    }
   }
+}
+
+.return-detail__section-count {
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-weight: 400;
 }
 
 .return-detail__table {
@@ -43,7 +70,7 @@
   white-space: nowrap;
 }
 
-.return-detail__shipments,
+.return-detail__shipment-list,
 .return-detail__step {
   margin-top: 25px;
   padding-top: 20px;
@@ -66,6 +93,12 @@
       padding: 6px 0;
     }
   }
+}
+
+.return-detail__shipment-list {
+  margin: 0;
+  padding: 0;
+  border-top: none;
 }
 
 .return-detail__inspection {

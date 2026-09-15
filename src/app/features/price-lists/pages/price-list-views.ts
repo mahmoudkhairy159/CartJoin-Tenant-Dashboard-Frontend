@@ -20,6 +20,12 @@ export function priceListColumns(
   const dash = i18n.instant('priceLists.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'price-list' as const, id: row.id }),
+    },
     { key: 'name', header: i18n.instant('priceLists.columns.name') },
     {
       // `currency_code` is loaded on show only, so the list falls back to the id.
@@ -121,6 +127,11 @@ export function userGroupColumns(
   const dash = i18n.instant('userGroups.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     { key: 'name', header: i18n.instant('userGroups.columns.name') },
     {
       key: 'description',

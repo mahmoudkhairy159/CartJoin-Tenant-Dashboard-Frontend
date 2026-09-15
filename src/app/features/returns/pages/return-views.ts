@@ -14,6 +14,12 @@ export function returnColumns(
   const dash = i18n.instant('returns.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'return' as const, id: row.id }),
+    },
     { key: 'return_number', header: i18n.instant('returns.columns.number') },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),

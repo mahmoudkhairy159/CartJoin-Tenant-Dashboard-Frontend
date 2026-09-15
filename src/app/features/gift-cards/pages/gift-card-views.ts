@@ -17,6 +17,11 @@ export function giftCardColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'masked_code',
       header: i18n.instant('giftCards.columns.code'),
       cell: (row) => row.masked_code ?? dash,
@@ -119,6 +124,11 @@ export function liabilityColumns(
 ): readonly DataTableColumn<GiftCardLiabilityRow>[] {
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'currency_id',
       header: i18n.instant('giftCardLiability.columns.currency'),
       cell: (row) => currencyCode(row.currency_id),
@@ -145,6 +155,11 @@ export function agingColumns(
   currencyCode: (id: number) => string,
 ): readonly DataTableColumn<GiftCardLiabilityRow>[] {
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       key: 'currency_id',
       header: i18n.instant('giftCardLiability.columns.currency'),

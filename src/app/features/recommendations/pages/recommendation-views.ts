@@ -13,6 +13,11 @@ export function exclusionColumns(
 ): readonly DataTableColumn<RecommendationExclusion>[] {
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
       key: 'product_id',
       header: i18n.instant('recommendations.exclusions.columns.product'),
@@ -27,6 +32,11 @@ export function metricColumns(
   i18n: I18nService,
 ): readonly DataTableColumn<RecommendationMetricRow>[] {
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     { key: 'day', header: i18n.instant('recommendations.performance.columns.day') },
     { key: 'rail', header: i18n.instant('recommendations.performance.columns.rail') },
     {

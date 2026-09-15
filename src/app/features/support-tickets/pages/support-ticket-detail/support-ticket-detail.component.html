@@ -40,163 +40,200 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <div class="support-list__grid">
-            <div class="support-list__grid-item">
-              <app-info-card
-                [title]="'supportTickets.detail.summary' | translate"
-                [rows]="detailRows()"
-              >
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'supportTickets.columns.raisedBy' | translate }}</dt>
-                    <dd class="gray-color">
-                      <!--
-                        Only a customer has a page here; an admin or vendor
-                        creator renders as plain text, which entity-link
-                        already does for a destination it cannot reach.
-                      -->
-                      @if (creatorLink(); as destination) {
-                        <app-entity-link [type]="destination" [id]="creatorId()">{{
-                          creatorLabel()
-                        }}</app-entity-link>
-                      } @else {
-                        {{ creatorLabel() }}
-                      }
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+          <div class="support-ticket-detail__content">
+            <app-entity-card [title]="'supportTickets.detail.summary' | translate">
+              <dl class="entity-detail__facts support-ticket-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ ticket.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                    {{ 'supportTickets.columns.subject' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ ticket.subject || dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    {{ 'supportTickets.columns.raisedBy' | translate }}
+                  </dt>
+                  <dd>
+                    <!--
+                      Only a customer has a page here; an admin or vendor
+                      creator renders as plain text, which entity-link
+                      already does for a destination it cannot reach.
+                    -->
+                    @if (creatorLink(); as destination) {
+                      <app-entity-link [type]="destination" [id]="creatorId()">
+                        <bdi dir="auto">{{ creatorLabel() }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="auto">{{ creatorLabel() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'supportTickets.columns.raisedAt' | translate }}
+                  </dt>
+                  <dd>{{ formatDate(ticket.created_at) }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-shared-line" aria-hidden="true"></i>
+                    {{ 'supportTickets.fields.reviewedBy' | translate }}
+                  </dt>
+                  <dd>
+                    @if (ticket.reviewed_by?.name; as reviewerName) {
+                      <bdi dir="auto">{{ reviewerName }}</bdi>
+                    } @else {
+                      <bdi>{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                    {{ 'supportTickets.fields.reviewedAt' | translate }}
+                  </dt>
+                  <dd>{{ formatDate(ticket.reviewed_at) }}</dd>
+                </div>
+              </dl>
+            </app-entity-card>
 
-            <div class="support-list__grid-item">
-              <app-info-card [title]="'supportTickets.detail.request' | translate">
-                <p class="mb-0">{{ ticket.description || dash() }}</p>
+            <app-entity-card [title]="'supportTickets.detail.request' | translate">
+              <p class="mb-0">{{ ticket.description || dash() }}</p>
 
-                @if (ticket.image_url; as imageUrl) {
-                  <p class="mt-15 mb-0">
-                    <a [href]="imageUrl" target="_blank" rel="noopener">
-                      {{ 'supportTickets.detail.attachment' | translate }}
-                    </a>
-                  </p>
-                }
-
-                <!-- The thread itself is not serialised on this guard. -->
-                <p class="muted-color mt-15 mb-0">
-                  {{ 'supportTickets.detail.noThread' | translate }}
+              @if (ticket.image_url; as imageUrl) {
+                <p class="mt-15 mb-0">
+                  <a [href]="imageUrl" target="_blank" rel="noopener">
+                    {{ 'supportTickets.detail.attachment' | translate }}
+                  </a>
                 </p>
-              </app-info-card>
-            </div>
-          </div>
+              }
 
-          @if (ticket.response; as response) {
-            <section class="mt-25">
-              <h6 class="mb-8">{{ 'supportTickets.detail.currentResponse' | translate }}</h6>
-              <article class="support-list__grid-item">
+              <!-- The thread itself is not serialised on this guard. -->
+              <p class="muted-color mt-15 mb-0">
+                {{ 'supportTickets.detail.noThread' | translate }}
+              </p>
+            </app-entity-card>
+
+            @if (ticket.response; as response) {
+              <app-entity-card [title]="'supportTickets.detail.currentResponse' | translate">
                 <p class="mb-0">{{ response }}</p>
-              </article>
-            </section>
-          }
-
-          <!-- The whole write, inline: there is no separate editor route. -->
-          <section class="mt-25" *appHasPermission="permissions.update">
-            <h6 class="mb-8">{{ 'supportTickets.moderation.title' | translate }}</h6>
-            <p class="muted-color mb-15">
-              {{ 'supportTickets.moderation.description' | translate }}
-            </p>
-
-            @if (formError(); as summary) {
-              <app-alert tone="danger" data-testid="support-ticket-form__summary">
-                {{ summary | translate }}
-              </app-alert>
+              </app-entity-card>
             }
 
-            <form [formGroup]="form" (ngSubmit)="submit()">
-              <div class="row">
-                <div class="col-lg-6">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="support-ticket-status">
-                      {{ 'supportTickets.columns.status' | translate }}
-                    </label>
-                    <mat-select
-                      id="support-ticket-status"
-                      class="input-control"
-                      formControlName="status"
-                      data-testid="support-ticket-status"
-                    >
-                      @for (value of statuses; track value) {
-                        <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
-                      }
-                    </mat-select>
+            <!-- The whole write, inline: there is no separate editor route. -->
+            <app-entity-card [title]="'supportTickets.moderation.title' | translate">
+              <p class="muted-color mb-15">
+                {{ 'supportTickets.moderation.description' | translate }}
+              </p>
+
+              @if (formError(); as summary) {
+                <app-alert tone="danger" data-testid="support-ticket-form__summary">
+                  {{ summary | translate }}
+                </app-alert>
+              }
+
+              <form [formGroup]="form" (ngSubmit)="submit()">
+                <div class="row">
+                  <div class="col-lg-6">
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12 fw-semibold gray-color" for="support-ticket-status">
+                        {{ 'supportTickets.columns.status' | translate }}
+                      </label>
+                      <mat-select
+                        id="support-ticket-status"
+                        class="input-control"
+                        formControlName="status"
+                        data-testid="support-ticket-status"
+                      >
+                        @for (value of statuses; track value) {
+                          <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="support-ticket-priority"
+                      >
+                        {{ 'supportTickets.columns.priority' | translate }}
+                      </label>
+                      <mat-select
+                        id="support-ticket-priority"
+                        class="input-control"
+                        formControlName="priority"
+                        data-testid="support-ticket-priority"
+                      >
+                        @for (value of priorities; track value) {
+                          <mat-option [value]="value">{{ priorityLabels()[value] }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-12">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="support-ticket-response"
+                      >
+                        {{ 'supportTickets.fields.response' | translate }}
+                      </label>
+                      <textarea
+                        id="support-ticket-response"
+                        class="input-control"
+                        rows="5"
+                        [maxlength]="responseMaxLength"
+                        formControlName="response"
+                        data-testid="support-ticket-response"
+                      ></textarea>
+                      <!-- `sometimes|string`, not `nullable`: it cannot be cleared. -->
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'supportTickets.moderation.responseHint' | translate }}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
-                <div class="col-lg-6">
-                  <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-semibold gray-color"
-                      for="support-ticket-priority"
-                    >
-                      {{ 'supportTickets.columns.priority' | translate }}
-                    </label>
-                    <mat-select
-                      id="support-ticket-priority"
-                      class="input-control"
-                      formControlName="priority"
-                      data-testid="support-ticket-priority"
-                    >
-                      @for (value of priorities; track value) {
-                        <mat-option [value]="value">{{ priorityLabels()[value] }}</mat-option>
-                      }
-                    </mat-select>
-                  </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <app-action-button
+                    type="submit"
+                    variant="primary"
+                    icon="ri-send-plane-line"
+                    testId="save-support-ticket"
+                    [disabled]="busy()"
+                  >
+                    {{ 'supportTickets.moderation.save' | translate }}
+                  </app-action-button>
+                  <app-action-button
+                    type="button"
+                    variant="secondary"
+                    icon="ri-arrow-go-back-line"
+                    testId="back-to-support-tickets"
+                    (clicked)="backToList()"
+                  >
+                    {{ 'supportTickets.actions.backToList' | translate }}
+                  </app-action-button>
                 </div>
-
-                <div class="col-lg-12">
-                  <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-semibold gray-color"
-                      for="support-ticket-response"
-                    >
-                      {{ 'supportTickets.fields.response' | translate }}
-                    </label>
-                    <textarea
-                      id="support-ticket-response"
-                      class="input-control"
-                      rows="5"
-                      [maxlength]="responseMaxLength"
-                      formControlName="response"
-                      data-testid="support-ticket-response"
-                    ></textarea>
-                    <!-- `sometimes|string`, not `nullable`: it cannot be cleared. -->
-                    <p class="muted-color mt-8 mb-0">
-                      {{ 'supportTickets.moderation.responseHint' | translate }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="d-flex flex-wrap gap-2">
-                <app-action-button
-                  type="submit"
-                  variant="primary"
-                  icon="ri-send-plane-line"
-                  testId="save-support-ticket"
-                  [disabled]="busy()"
-                >
-                  {{ 'supportTickets.moderation.save' | translate }}
-                </app-action-button>
-                <app-action-button
-                  type="button"
-                  variant="secondary"
-                  icon="ri-arrow-go-back-line"
-                  testId="back-to-support-tickets"
-                  (clicked)="backToList()"
-                >
-                  {{ 'supportTickets.actions.backToList' | translate }}
-                </app-action-button>
-              </div>
-            </form>
-          </section>
+              </form>
+            </app-entity-card>
+          </div>
         </div>
       </ng-template>
     </app-detail-tabs>

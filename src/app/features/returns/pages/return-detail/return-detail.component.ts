@@ -17,7 +17,9 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -50,6 +52,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -92,10 +95,12 @@ type InspectionGroup = FormGroup<{
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
     MatCheckboxModule,
+    MatExpansionModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -103,6 +108,7 @@ type InspectionGroup = FormGroup<{
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
     StatusChipComponent,
@@ -202,7 +208,7 @@ export class ReturnDetailComponent {
   );
 
   readonly detailTabs: readonly DetailTabDescriptor[] = [
-    { id: 'summary', labelKey: 'returns.detail.summary', icon: 'ri-file-list-3-line' },
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     { id: 'items', labelKey: 'returns.detail.items', icon: 'ri-shopping-bag-3-line' },
     { id: 'handling', labelKey: 'returns.detail.handling', icon: 'ri-tools-line' },
   ];

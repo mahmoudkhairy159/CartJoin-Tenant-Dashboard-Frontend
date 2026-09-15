@@ -16,6 +16,11 @@ export function providerColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'provider',
       header: i18n.instant('shippingProviders.columns.provider'),
       cell: (row) => row.provider?.name ?? `#${row.provider_id}`,
@@ -87,6 +92,11 @@ export function rateQuoteColumns(
   const dash = i18n.instant('shippingProviders.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       key: 'provider',
       header: i18n.instant('shippingRateQuotes.columns.provider'),

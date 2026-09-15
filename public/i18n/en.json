@@ -2896,7 +2896,8 @@
         "website": "Website",
         "tradingSince": "First approved",
         "statusChangedAt": "Status last changed"
-      }
+      },
+      "summary": "Vendor overview"
     },
     "transitions": {
       "approvePrompt": "Approve {{name}} to sell through your store?",

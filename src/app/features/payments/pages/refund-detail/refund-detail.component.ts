@@ -7,10 +7,12 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -31,6 +33,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -58,16 +61,19 @@ import { refundStatusLabels, refundStatusVariant } from '../payment-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatExpansionModule,
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityCardComponent,
     EntityLinkComponent,
     StatusChipComponent,
   ],
@@ -105,7 +111,7 @@ export class RefundDetailComponent {
   readonly history = computed(() => [...(this.refund()?.status_history ?? [])].reverse());
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
-    { id: 'summary', labelKey: 'refunds.detail.summary', icon: 'ri-file-list-3-line' },
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     ...(this.items().length > 0
       ? [{ id: 'items', labelKey: 'refunds.detail.items', icon: 'ri-shopping-bag-3-line' }]
       : []),

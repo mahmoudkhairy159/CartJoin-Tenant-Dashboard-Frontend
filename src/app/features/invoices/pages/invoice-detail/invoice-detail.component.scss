@@ -8,6 +8,19 @@
   gap: 16px;
 }
 
+/* Cancel block at the end of the overview — separated from the read sections
+   above so the destructive intent reads clearly. */
+.invoice-detail__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appMutedSurfaceColor);
+}
+
 /* Fact tiles inherit the shared entity-detail composition; the invoice adds
    an auto-fill grid so the ~16 facts wrap at any width. */
 .invoice-detail__facts {

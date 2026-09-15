@@ -14,6 +14,12 @@ export function flashSaleColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'flash-sale' as const, id: row.id }),
+    },
+    {
       key: 'name',
       header: i18n.instant('flashSales.columns.name'),
       cell: (row) => row.name ?? dash,
@@ -82,6 +88,11 @@ export function flashSaleProductColumns(
   i18n: I18nService,
 ): readonly DataTableColumn<FlashSaleProduct>[] {
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       key: 'variant_id',
       header: i18n.instant('flashSaleProducts.columns.variant'),

@@ -13,6 +13,12 @@ export function promotionColumns(
   const dash = i18n.instant('promotions.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'promotion' as const, id: row.id }),
+    },
     { key: 'name', header: i18n.instant('promotions.columns.name') },
     {
       // A free string, not an enum — the backend ships no catalogue for it.

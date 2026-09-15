@@ -49,7 +49,7 @@
 .ri-10x { font-size: 10em; }
 .ri-fw { text-align: center; width: 1.25em; }
 
-// 174 icon classes in use.
+// 184 icon classes in use.
 .ri-add-fill:before { content: "\ea12"; }
 .ri-add-line:before { content: "\ea13"; }
 .ri-admin-line:before { content: "\ea15"; }
@@ -72,12 +72,17 @@
 .ri-award-line:before { content: "\ea8a"; }
 .ri-bank-card-2-line:before { content: "\ea90"; }
 .ri-bank-card-line:before { content: "\ea92"; }
+.ri-bar-chart-2-line:before { content: "\ea96"; }
 .ri-bar-chart-box-line:before { content: "\ea98"; }
 .ri-barcode-line:before { content: "\eaa2"; }
+.ri-bill-line:before { content: "\eac2"; }
 .ri-book-2-line:before { content: "\ead3"; }
 .ri-cake-2-line:before { content: "\eb19"; }
+.ri-calculator-line:before { content: "\eb1f"; }
 .ri-calendar-line:before { content: "\eb27"; }
+.ri-camera-lens-line:before { content: "\eb30"; }
 .ri-chat-new-line:before { content: "\eb63"; }
+.ri-chat-quote-line:before { content: "\eb6b"; }
 .ri-check-double-line:before { content: "\eb79"; }
 .ri-check-line:before { content: "\eb7b"; }
 .ri-checkbox-circle-line:before { content: "\eb81"; }
@@ -112,6 +117,7 @@
 .ri-file-text-line:before { content: "\ed0f"; }
 .ri-filter-3-line:before { content: "\ed25"; }
 .ri-filter-off-line:before { content: "\ed29"; }
+.ri-flag-line:before { content: "\ed3b"; }
 .ri-flashlight-line:before { content: "\ed3d"; }
 .ri-focus-3-line:before { content: "\ed4c"; }
 .ri-folder-2-line:before { content: "\ed52"; }
@@ -159,6 +165,7 @@
 .ri-pencil-line:before { content: "\efe0"; }
 .ri-percent-line:before { content: "\efe6"; }
 .ri-phone-line:before { content: "\efec"; }
+.ri-pie-chart-2-line:before { content: "\eff6"; }
 .ri-play-circle-line:before { content: "\f009"; }
 .ri-plug-2-line:before { content: "\f017"; }
 .ri-plug-line:before { content: "\f019"; }
@@ -175,6 +182,7 @@
 .ri-save-line:before { content: "\f0b3"; }
 .ri-scales-3-line:before { content: "\f0b7"; }
 .ri-scales-line:before { content: "\f0b9"; }
+.ri-scissors-cut-line:before { content: "\f0c1"; }
 .ri-search-eye-line:before { content: "\f0cf"; }
 .ri-search-line:before { content: "\f0d1"; }
 .ri-secure-payment-line:before { content: "\f0d3"; }
@@ -201,6 +209,7 @@
 .ri-sun-line:before { content: "\f1bf"; }
 .ri-team-line:before { content: "\f1ee"; }
 .ri-time-line:before { content: "\f20f"; }
+.ri-timer-line:before { content: "\f215"; }
 .ri-toggle-line:before { content: "\f219"; }
 .ri-tools-line:before { content: "\f21b"; }
 .ri-translate-2:before { content: "\f226"; }
@@ -210,6 +219,7 @@
 .ri-upload-cloud-2-line:before { content: "\f24c"; }
 .ri-user-3-line:before { content: "\f256"; }
 .ri-user-add-line:before { content: "\f25e"; }
+.ri-user-line:before { content: "\f264"; }
 .ri-user-settings-line:before { content: "\f26e"; }
 .ri-user-star-line:before { content: "\f276"; }
 .ri-user-unfollow-line:before { content: "\f278"; }

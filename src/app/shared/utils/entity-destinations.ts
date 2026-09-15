@@ -28,6 +28,37 @@ export const ENTITY_DESTINATIONS = {
   'shipping-zone': { path: ['/shipping-zones'], permission: 'shipping-zones.show' },
   'shipping-method': { path: ['/shipping-methods'], permission: 'shipping-methods.show' },
   shipment: { path: ['/shipments'], permission: 'shipments.show' },
+  coupon: { path: ['/coupons'], permission: 'coupons.show' },
+  promotion: { path: ['/promotions'], permission: 'promotions.show' },
+  'flash-sale': { path: ['/flash-sales'], permission: 'flash-sales.show' },
+  review: { path: ['/reviews'], permission: 'reviews.show' },
+  question: { path: ['/questions'], permission: 'reviews.show' },
+  settlement: { path: ['/settlements'], permission: 'settlements.show' },
+  payout: { path: ['/payouts'], permission: 'payouts.show' },
+  'settlement-setting': {
+    path: ['/settlement-settings'],
+    permission: 'settlement-settings.show',
+  },
+  commission: { path: ['/commissions'], permission: 'commission.show' },
+  'commission-rule': { path: ['/commission-rules'], permission: 'commission.show' },
+  'commission-adjustment': {
+    path: ['/commission-adjustments'],
+    permission: 'commission.show',
+  },
+  invoice: { path: ['/invoices'], permission: 'invoices.show' },
+  return: { path: ['/returns'], permission: 'returns.show' },
+  refund: { path: ['/refunds'], permission: 'refunds.show' },
+  'loyalty-tier': { path: ['/loyalty/tiers'], permission: 'loyalty.tiers.show' },
+  'wallet-case': {
+    path: ['/wallet/reconciliation-cases'],
+    permission: 'wallet.reconciliation.show',
+  },
+  'inventory-adjustment': {
+    path: ['/inventory/adjustments'],
+    permission: 'inventory.adjustments.show',
+  },
+  'price-list': { path: ['/price-lists'], permission: 'price_lists.show' },
+  'tenant-vendor': { path: ['/tenant-vendors'], permission: 'tenant-vendors.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;

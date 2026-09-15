@@ -24,60 +24,80 @@
     <app-detail-tabs [tabs]="detailTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <dl class="vendor-detail__summary">
-            <div>
-              <dt>{{ 'tenantVendors.detail.fields.email' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ record.vendor?.email ?? dash() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'tenantVendors.detail.fields.phone' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ record.vendor?.phone ?? dash() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'tenantVendors.detail.fields.website' | translate }}</dt>
-              <dd>
-                @if (record.vendor?.website; as website) {
-                  <a [href]="website" target="_blank" rel="noopener noreferrer" dir="ltr">
-                    {{ website }}
-                  </a>
-                } @else {
-                  <bdi>{{ dash() }}</bdi>
-                }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'tenantVendors.columns.commission' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ commission() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'tenantVendors.detail.fields.tradingSince' | translate }}</dt>
-              <dd>{{ firstApprovedAt() }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'tenantVendors.detail.fields.statusChangedAt' | translate }}</dt>
-              <dd>{{ approvedAt() }}</dd>
-            </div>
-          </dl>
+          <div class="vendor-detail__content">
+            <app-entity-card [title]="'tenantVendors.detail.summary' | translate">
+              <dl class="entity-detail__facts vendor-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-mail-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.detail.fields.email' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.vendor?.email ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-phone-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.detail.fields.phone' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.vendor?.phone ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-global-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.detail.fields.website' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.vendor?.website; as website) {
+                      <a [href]="website" target="_blank" rel="noopener noreferrer" dir="ltr">
+                        {{ website }}
+                      </a>
+                    } @else {
+                      <bdi>{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-percent-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.columns.commission' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ commission() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.detail.fields.tradingSince' | translate }}
+                  </dt>
+                  <dd>{{ firstApprovedAt() }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-history-line" aria-hidden="true"></i>
+                    {{ 'tenantVendors.detail.fields.statusChangedAt' | translate }}
+                  </dt>
+                  <dd>{{ approvedAt() }}</dd>
+                </div>
+              </dl>
 
-          @if (record.notes) {
-            <section class="vendor-detail__notes">
-              <h6>{{ 'tenantVendors.detail.notes' | translate }}</h6>
-              <p class="mb-0">
-                <bdi dir="auto">{{ record.notes }}</bdi>
-              </p>
-            </section>
-          }
+              @if (record.notes) {
+                <section class="vendor-detail__notes">
+                  <h6>{{ 'tenantVendors.detail.notes' | translate }}</h6>
+                  <p class="mb-0">
+                    <bdi dir="auto">{{ record.notes }}</bdi>
+                  </p>
+                </section>
+              }
+            </app-entity-card>
 
-          <section class="vendor-detail__notes">
-            <h6>{{ 'tenantVendors.detail.decision' | translate }}</h6>
-
-            <!--
+            <app-entity-card [title]="'tenantVendors.detail.decision' | translate">
+              <section class="vendor-detail__decision">
+             <!--
               Only moves the state machine allows and the role holds are rendered, so
               an empty row here means "nothing this operator can do from this status",
               not "something failed".
@@ -152,7 +172,9 @@
                 </div>
               </form>
             </section>
-          </section>
+              </section>
+            </app-entity-card>
+          </div>
 
           <div class="mt-25">
             <button mat-button type="button" (click)="backToList()">

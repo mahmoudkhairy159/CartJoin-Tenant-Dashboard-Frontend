@@ -190,6 +190,11 @@ export function ledgerColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'created_at',
       header: i18n.instant('wallet.ledger.columns.date'),
       cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
@@ -216,6 +221,11 @@ export function adjustmentColumns(
   const dash = i18n.instant('wallet.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       // Named `account`, not `customer`: it links to the wallet account, while
       // the account list's `customer` column is a reference to the user.
@@ -247,6 +257,12 @@ export function caseColumns(
   const dash = i18n.instant('wallet.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'wallet-case' as const, id: row.id }),
+    },
     { key: 'case_type', header: i18n.instant('wallet.cases.columns.type') },
     { key: 'severity', header: i18n.instant('wallet.cases.columns.severity') },
     { key: 'status', header: i18n.instant('wallet.cases.columns.status') },

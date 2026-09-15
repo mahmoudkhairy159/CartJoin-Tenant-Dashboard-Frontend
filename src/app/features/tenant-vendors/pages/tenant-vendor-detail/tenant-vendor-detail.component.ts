@@ -34,6 +34,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -122,6 +123,7 @@ const STATUS_ACTIONS: readonly StatusAction[] = [
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    EntityCardComponent,
     HasPermissionDirective,
     StatusChipComponent,
   ],

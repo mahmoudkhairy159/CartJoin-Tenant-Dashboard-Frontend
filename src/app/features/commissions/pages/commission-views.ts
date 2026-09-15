@@ -109,6 +109,12 @@ export function commissionColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'commission' as const, id: row.id }),
+    },
+    {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
@@ -154,6 +160,12 @@ export function ruleColumns(i18n: I18nService): readonly DataTableColumn<Commiss
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'commission-rule' as const, id: row.id }),
+    },
+    {
       // Derived: the API has no field that says which scope column is set.
       key: 'scope',
       header: i18n.instant('commissions.rules.columns.scope'),
@@ -180,6 +192,11 @@ export function adjustmentColumns(
   const dash = i18n.instant('commissions.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       // See the commission list: the vendor's own id has no detail route here.
       key: 'vendor_id',

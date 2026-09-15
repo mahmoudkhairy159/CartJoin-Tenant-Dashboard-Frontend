@@ -14,6 +14,12 @@ export function invoiceColumns(
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'invoice' as const, id: row.id }),
+    },
     { key: 'invoice_number', header: i18n.instant('invoices.columns.number') },
     { key: 'status', header: i18n.instant('invoices.columns.status') },
     { key: 'grand_total', header: i18n.instant('invoices.columns.total'), align: 'end' },
@@ -96,6 +102,11 @@ export function creditNoteColumns(
   const dash = i18n.instant('invoices.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     { key: 'credit_note_number', header: i18n.instant('creditNotes.columns.number') },
     {
       key: 'invoice_id',

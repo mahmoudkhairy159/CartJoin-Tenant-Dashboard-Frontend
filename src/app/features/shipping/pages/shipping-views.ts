@@ -40,6 +40,12 @@ export function zoneColumns(i18n: I18nService): readonly DataTableColumn<Shippin
   const dash = i18n.instant('shipping.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'shipping-zone' as const, id: row.id }),
+    },
     { key: 'name', header: i18n.instant('shippingZones.columns.name') },
     {
       key: 'regions',
@@ -92,6 +98,12 @@ export function methodColumns(i18n: I18nService): readonly DataTableColumn<Shipp
   const dash = i18n.instant('shipping.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'shipping-method' as const, id: row.id }),
+    },
     { key: 'name', header: i18n.instant('shippingMethods.columns.name') },
     {
       reference: (row) => ({ type: 'shipping-zone' as const, id: row.shipping_zone_id }),
@@ -166,6 +178,11 @@ export function methodTypeVariant(type: ShippingMethodType | null): StatusChipVa
 
 export function rateColumns(i18n: I18nService): readonly DataTableColumn<ShippingRate>[] {
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       reference: (row) => ({ type: 'shipping-method' as const, id: row.shipping_method_id }),
       key: 'method',
@@ -245,6 +262,12 @@ export function shipmentColumns(
   const dash = i18n.instant('shipping.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'shipment' as const, id: row.id }),
+    },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order',

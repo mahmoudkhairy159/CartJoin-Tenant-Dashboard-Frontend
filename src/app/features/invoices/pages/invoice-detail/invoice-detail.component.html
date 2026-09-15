@@ -153,6 +153,56 @@
       </table>
     </ng-template>
 
+    <ng-template #snapshotsContent>
+      <p class="invoice-detail__hint">{{ 'invoices.detail.snapshots.hint' | translate }}</p>
+
+      <div class="invoice-detail__snapshots">
+        <section class="invoice-detail__snapshot" data-testid="invoice-billing-snapshot">
+          <h6 class="invoice-detail__snapshot-title">
+            {{ 'invoices.detail.snapshots.billing' | translate }}
+          </h6>
+          @if (billingSnapshot().length > 0) {
+            <dl class="invoice-detail__snapshot-facts">
+              @for (entry of billingSnapshot(); track entry.key) {
+                <div class="invoice-detail__snapshot-fact">
+                  <dt>
+                    <bdi dir="ltr">{{ entry.key }}</bdi>
+                  </dt>
+                  <dd dir="auto">{{ entry.value }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="muted-color mb-0">
+              {{ 'invoices.detail.snapshots.empty' | translate }}
+            </p>
+          }
+        </section>
+
+        <section class="invoice-detail__snapshot" data-testid="invoice-issuer-snapshot">
+          <h6 class="invoice-detail__snapshot-title">
+            {{ 'invoices.detail.snapshots.issuer' | translate }}
+          </h6>
+          @if (issuerSnapshot().length > 0) {
+            <dl class="invoice-detail__snapshot-facts">
+              @for (entry of issuerSnapshot(); track entry.key) {
+                <div class="invoice-detail__snapshot-fact">
+                  <dt>
+                    <bdi dir="ltr">{{ entry.key }}</bdi>
+                  </dt>
+                  <dd dir="auto">{{ entry.value }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="muted-color mb-0">
+              {{ 'invoices.detail.snapshots.empty' | translate }}
+            </p>
+          }
+        </section>
+      </div>
+    </ng-template>
+
     <app-detail-tabs [tabs]="detailTabs()">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
@@ -374,8 +424,77 @@
                     <ng-container [ngTemplateOutlet]="ordersContent" />
                   </mat-expansion-panel>
                 }
+
+                <mat-expansion-panel data-testid="invoice-overview-snapshots">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <i class="ri-camera-lens-line" aria-hidden="true"></i>
+                      {{ 'invoices.detail.snapshots.title' | translate }}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ng-container [ngTemplateOutlet]="snapshotsContent" />
+                </mat-expansion-panel>
               </mat-accordion>
             }
+
+            <!--
+              Destructive actions live at the end of the overview, not in a tab:
+              only draft and issued invoices can be cancelled; once paid or
+              credited the invoice is part of the financial record.
+            -->
+            <div class="invoice-detail__actions" data-testid="invoice-overview-actions">
+              @if (actionError(); as message) {
+                <app-alert tone="danger" data-testid="invoice-action-error">
+                  {{ message | translate }}
+                </app-alert>
+              }
+
+              @if (!canCancel()) {
+                <p class="muted-color mb-0" data-testid="invoice-no-actions">
+                  {{ 'invoices.cancel.unavailable' | translate }}
+                </p>
+              } @else if (!cancelling()) {
+                <app-action-button
+                  variant="danger"
+                  icon="ri-close-circle-line"
+                  testId="invoice-cancel-open"
+                  (clicked)="startCancel()"
+                >
+                  {{ 'invoices.actions.cancel' | translate }}
+                </app-action-button>
+              } @else {
+                <form [formGroup]="cancelForm" (ngSubmit)="confirmCancel()">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="invoice-cancel-reason">
+                      {{ 'invoices.cancel.reason' | translate }}
+                    </label>
+                    <textarea
+                      id="invoice-cancel-reason"
+                      class="input-control"
+                      rows="2"
+                      dir="auto"
+                      maxlength="1000"
+                      formControlName="reason"
+                      data-testid="invoice-cancel-reason"
+                    ></textarea>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="danger"
+                      icon="ri-close-circle-line"
+                      testId="invoice-cancel-confirm"
+                      [disabled]="busy()"
+                    >
+                      {{ 'invoices.actions.cancel' | translate }}
+                    </app-action-button>
+                    <button type="button" mat-button (click)="abortCancel()">
+                      {{ 'actions.cancel' | translate }}
+                    </button>
+                  </div>
+                </form>
+              }
+            </div>
           </div>
         </div>
       </ng-template>
@@ -396,119 +515,7 @@
 
       <ng-template appDetailTabContent="snapshots">
         <div class="app-detail-tabs__panel">
-          <p class="invoice-detail__hint">{{ 'invoices.detail.snapshots.hint' | translate }}</p>
-
-          <div class="invoice-detail__snapshots">
-            <section class="invoice-detail__snapshot" data-testid="invoice-billing-snapshot">
-              <h6 class="invoice-detail__snapshot-title">
-                {{ 'invoices.detail.snapshots.billing' | translate }}
-              </h6>
-              @if (billingSnapshot().length > 0) {
-                <dl class="invoice-detail__snapshot-facts">
-                  @for (entry of billingSnapshot(); track entry.key) {
-                    <div class="invoice-detail__snapshot-fact">
-                      <dt>
-                        <bdi dir="ltr">{{ entry.key }}</bdi>
-                      </dt>
-                      <dd dir="auto">{{ entry.value }}</dd>
-                    </div>
-                  }
-                </dl>
-              } @else {
-                <p class="muted-color mb-0">
-                  {{ 'invoices.detail.snapshots.empty' | translate }}
-                </p>
-              }
-            </section>
-
-            <section class="invoice-detail__snapshot" data-testid="invoice-issuer-snapshot">
-              <h6 class="invoice-detail__snapshot-title">
-                {{ 'invoices.detail.snapshots.issuer' | translate }}
-              </h6>
-              @if (issuerSnapshot().length > 0) {
-                <dl class="invoice-detail__snapshot-facts">
-                  @for (entry of issuerSnapshot(); track entry.key) {
-                    <div class="invoice-detail__snapshot-fact">
-                      <dt>
-                        <bdi dir="ltr">{{ entry.key }}</bdi>
-                      </dt>
-                      <dd dir="auto">{{ entry.value }}</dd>
-                    </div>
-                  }
-                </dl>
-              } @else {
-                <p class="muted-color mb-0">
-                  {{ 'invoices.detail.snapshots.empty' | translate }}
-                </p>
-              }
-            </section>
-          </div>
-        </div>
-      </ng-template>
-
-      <ng-template appDetailTabContent="actions">
-        <div class="app-detail-tabs__panel">
-          @if (actionError(); as message) {
-            <app-alert tone="danger" data-testid="invoice-action-error">
-              {{ message | translate }}
-            </app-alert>
-          }
-
-          <!--
-            Only draft and issued invoices can be cancelled; once paid or credited
-            the invoice is part of the financial record.
-          -->
-          @if (!canCancel()) {
-            <p class="muted-color mb-0" data-testid="invoice-no-actions">
-              {{ 'invoices.cancel.unavailable' | translate }}
-            </p>
-          } @else if (!cancelling()) {
-            <app-action-button
-              variant="danger"
-              icon="ri-close-circle-line"
-              testId="invoice-cancel-open"
-              (clicked)="startCancel()"
-            >
-              {{ 'invoices.actions.cancel' | translate }}
-            </app-action-button>
-          } @else {
-            <form [formGroup]="cancelForm" (ngSubmit)="confirmCancel()">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="invoice-cancel-reason">
-                  {{ 'invoices.cancel.reason' | translate }}
-                </label>
-                <textarea
-                  id="invoice-cancel-reason"
-                  class="input-control"
-                  rows="2"
-                  dir="auto"
-                  maxlength="1000"
-                  formControlName="reason"
-                  data-testid="invoice-cancel-reason"
-                ></textarea>
-              </div>
-              <div class="d-flex flex-wrap gap-2">
-                <app-action-button
-                  type="submit"
-                  variant="danger"
-                  icon="ri-close-circle-line"
-                  testId="invoice-cancel-confirm"
-                  [disabled]="busy()"
-                >
-                  {{ 'invoices.actions.cancel' | translate }}
-                </app-action-button>
-                <button type="button" mat-button (click)="abortCancel()">
-                  {{ 'actions.cancel' | translate }}
-                </button>
-              </div>
-            </form>
-          }
-
-          <div class="mt-25">
-            <button mat-button type="button" (click)="backToList()">
-              {{ 'invoices.detail.backToList' | translate }}
-            </button>
-          </div>
+          <ng-container [ngTemplateOutlet]="snapshotsContent" />
         </div>
       </ng-template>
     </app-detail-tabs>

@@ -11,7 +11,12 @@
   (notFoundAction)="backToList()"
 >
   @if (priceList(); as list) {
-    <app-detail-header detailPageHeader [title]="list.name">
+    <app-detail-header
+      detailPageHeader
+      [title]="list.name"
+      [subtitle]="list.currency_code ?? ('#' + list.currency_id)"
+      icon="ri-price-tag-3-line"
+    >
       <ng-container detailHeaderChips>
         <app-status-chip
           [value]="list.is_active ? 'true' : 'false'"
@@ -34,38 +39,72 @@
     </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs">
-      <ng-template appDetailTabContent="summary">
+      <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <dl class="price-list-detail__summary">
-            <div>
-              <dt>{{ 'priceLists.columns.currency' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ list.currency_code ?? '#' + list.currency_id }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'priceLists.columns.audience' | translate }}</dt>
-              <dd>
-                <bdi dir="auto">
-                  {{
-                    list.user_group_id === null
-                      ? ('priceLists.audience.everyone' | translate)
-                      : '#' + list.user_group_id
-                  }}
-                </bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'priceLists.columns.window' | translate }}</dt>
-              <dd>
-                <bdi dir="auto">{{ window() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
-              <dd>{{ createdAt() }}</dd>
-            </div>
-          </dl>
+          <div class="price-list-detail__content">
+            <app-entity-card [title]="'priceLists.detail.summary' | translate">
+              <dl class="entity-detail__facts price-list-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ list.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                    {{ 'priceLists.columns.name' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ list.name }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-global-line" aria-hidden="true"></i>
+                    {{ 'priceLists.columns.currency' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ list.currency_code ?? '#' + list.currency_id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-group-line" aria-hidden="true"></i>
+                    {{ 'priceLists.columns.audience' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">
+                      {{
+                        list.user_group_id === null
+                          ? ('priceLists.audience.everyone' | translate)
+                          : '#' + list.user_group_id
+                      }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                    {{ 'priceLists.columns.window' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ window() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'priceLists.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>{{ createdAt() }}</dd>
+                </div>
+              </dl>
+            </app-entity-card>
+          </div>
         </div>
       </ng-template>
 

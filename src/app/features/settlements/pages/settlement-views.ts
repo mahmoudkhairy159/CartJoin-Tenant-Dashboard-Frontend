@@ -88,6 +88,12 @@ export function settlementColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'settlement' as const, id: row.id }),
+    },
+    {
       key: 'settlement_number',
       header: i18n.instant('settlements.columns.number'),
       cell: (row) => row.settlement_number ?? `#${row.id}`,
@@ -131,6 +137,12 @@ export function payoutColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'payout' as const, id: row.id }),
+    },
+    {
       key: 'payout_number',
       header: i18n.instant('settlements.payouts.columns.number'),
       cell: (row) => row.payout_number ?? `#${row.id}`,
@@ -168,6 +180,12 @@ export function settingColumns(
   const dash = i18n.instant('settlements.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'settlement-setting' as const, id: row.id }),
+    },
     {
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),

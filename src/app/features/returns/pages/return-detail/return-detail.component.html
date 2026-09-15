@@ -11,7 +11,113 @@
   (notFoundAction)="backToList()"
 >
   @if (orderReturn(); as record) {
-    <app-detail-header detailPageHeader [title]="record.return_number">
+    <ng-template #itemsContent>
+      @if (items().length === 0) {
+        <p class="muted-color mb-0" data-testid="return-items-empty">
+          {{ 'returns.detail.noItems' | translate }}
+        </p>
+      } @else {
+        <table class="return-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'returns.detail.items' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'returns.items.item' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
+              <th scope="col" class="text-end">{{ 'returns.items.received' | translate }}</th>
+              <th scope="col">{{ 'returns.items.condition' | translate }}</th>
+              <th scope="col">{{ 'returns.items.vendorAdvice' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr [attr.data-testid]="'return-item-' + item.id">
+                <td>
+                  <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="return-detail__numeric">{{
+                    item.quantity_requested
+                  }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="return-detail__numeric">
+                    {{ item.quantity_received ?? dash() }}
+                  </bdi>
+                </td>
+                <td>
+                  <bdi dir="auto">{{ item.condition_label ?? dash() }}</bdi>
+                </td>
+                <td>
+                  <!-- Advisory only: the vendor suggests, the store decides. -->
+                  <bdi dir="auto">{{ item.vendor_recommendation_label ?? dash() }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ng-template>
+
+    <ng-template #shipmentsContent>
+      @if (shipments().length === 0) {
+        <p class="muted-color mb-0">{{ 'returns.detail.noShipments' | translate }}</p>
+      } @else {
+        <ul class="return-detail__shipment-list">
+          @for (shipment of shipments(); track shipment.id) {
+            <li [attr.data-testid]="'return-shipment-' + shipment.id">
+              <bdi dir="auto">{{ shipment.carrier ?? dash() }}</bdi>
+              @if (shipment.tracking_url) {
+                <a
+                  [href]="shipment.tracking_url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                >
+                  {{ shipment.tracking_number ?? shipment.tracking_url }}
+                </a>
+              } @else if (shipment.tracking_number) {
+                <bdi dir="ltr">{{ shipment.tracking_number }}</bdi>
+              }
+              <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </ng-template>
+
+    <ng-template #historyContent>
+      @if (history().length === 0) {
+        <p class="muted-color mb-0" data-testid="return-history-empty">
+          {{ 'returns.detail.noHistory' | translate }}
+        </p>
+      } @else {
+        <ul class="return-detail__timeline">
+          @for (entry of history(); track entry.id) {
+            <li [attr.data-testid]="'return-history-' + entry.id">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                @if (entry.from_status_label) {
+                  <bdi dir="auto" class="muted-color">{{ entry.from_status_label }}</bdi>
+                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                }
+                <bdi dir="auto" class="fw-semibold">{{ entry.to_status_label }}</bdi>
+                <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
+              </div>
+              @if (entry.comment) {
+                <p class="muted-color mb-0">
+                  <bdi dir="auto">{{ entry.comment }}</bdi>
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </ng-template>
+
+    <app-detail-header detailPageHeader [title]="record.return_number" icon="ri-arrow-go-back-line">
       <ng-container detailHeaderChips>
         <app-status-chip
           [value]="record.status ?? 0"
@@ -22,133 +128,130 @@
     </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs">
-      <ng-template appDetailTabContent="summary">
+      <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <dl class="return-detail__summary">
-            <div>
-              <dt>{{ 'returns.detail.fields.order' | translate }}</dt>
-              <dd>
-                <app-entity-link type="order" [id]="record.order_id">
-                  <bdi dir="ltr">#{{ record.order_id }}</bdi>
-                </app-entity-link>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'returns.detail.fields.customer' | translate }}</dt>
-              <dd>
-                @if (record.user_id) {
-                  <app-entity-link type="user" [id]="record.user_id">
-                    <bdi dir="ltr">#{{ record.user_id }}</bdi>
-                  </app-entity-link>
-                } @else {
-                  <bdi>{{ dash() }}</bdi>
+          <div class="return-detail__content">
+            <app-entity-card [title]="'returns.detail.summary' | translate">
+              <dl class="entity-detail__facts return-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'returns.detail.fields.order' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="order" [id]="record.order_id">
+                      <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    {{ 'returns.detail.fields.customer' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.user_id) {
+                      <app-entity-link type="user" [id]="record.user_id">
+                        <bdi dir="ltr">#{{ record.user_id }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi>{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+                    {{ 'returns.detail.fields.refundMethod' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'returns.detail.fields.requestedAt' | translate }}
+                  </dt>
+                  <dd>{{ formatDate(record.created_at) }}</dd>
+                </div>
+                @if (record.rejection_reason) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-close-circle-line" aria-hidden="true"></i>
+                      {{ 'returns.detail.fields.rejectionReason' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="auto">{{ record.rejection_reason }}</bdi>
+                    </dd>
+                  </div>
                 }
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'returns.detail.fields.reason' | translate }}</dt>
-              <dd>
-                <bdi dir="auto">{{ record.reason ?? dash() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'returns.detail.fields.refundMethod' | translate }}</dt>
-              <dd>
-                <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'returns.detail.fields.requestedAt' | translate }}</dt>
-              <dd>{{ formatDate(record.created_at) }}</dd>
-            </div>
-            @if (record.rejection_reason) {
-              <div>
-                <dt>{{ 'returns.detail.fields.rejectionReason' | translate }}</dt>
-                <dd>
-                  <bdi dir="auto">{{ record.rejection_reason }}</bdi>
-                </dd>
-              </div>
-            }
-          </dl>
+                @if (record.notes) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-sticky-note-line" aria-hidden="true"></i>
+                      {{ 'returns.notes.title' | translate }}
+                    </dt>
+                    <dd dir="auto">{{ record.notes }}</dd>
+                  </div>
+                }
+              </dl>
+            </app-entity-card>
+
+            <mat-accordion class="return-detail__overview-sections" multi>
+              <mat-expansion-panel expanded data-testid="return-overview-items">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'returns.detail.items' | translate }}
+                    <span class="return-detail__section-count">{{ items().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="itemsContent" />
+              </mat-expansion-panel>
+
+              @if (shipments().length > 0) {
+                <mat-expansion-panel expanded data-testid="return-overview-shipments">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <i class="ri-truck-line" aria-hidden="true"></i>
+                      {{ 'returns.detail.shipments' | translate }}
+                      <span class="return-detail__section-count">{{ shipments().length }}</span>
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ng-container [ngTemplateOutlet]="shipmentsContent" />
+                </mat-expansion-panel>
+              }
+
+              @if (history().length > 0) {
+                <mat-expansion-panel expanded data-testid="return-overview-history">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <i class="ri-history-line" aria-hidden="true"></i>
+                      {{ 'returns.detail.history' | translate }}
+                      <span class="return-detail__section-count">{{ history().length }}</span>
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ng-container [ngTemplateOutlet]="historyContent" />
+                </mat-expansion-panel>
+              }
+            </mat-accordion>
+          </div>
         </div>
       </ng-template>
 
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          @if (items().length === 0) {
-            <p class="muted-color mb-0" data-testid="return-items-empty">
-              {{ 'returns.detail.noItems' | translate }}
-            </p>
-          } @else {
-            <table class="return-detail__table">
-              <caption class="visually-hidden">
-                {{
-                  'returns.detail.items' | translate
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'returns.items.item' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'returns.items.requested' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'returns.items.received' | translate }}</th>
-                  <th scope="col">{{ 'returns.items.condition' | translate }}</th>
-                  <th scope="col">{{ 'returns.items.vendorAdvice' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of items(); track item.id) {
-                  <tr [attr.data-testid]="'return-item-' + item.id">
-                    <td>
-                      <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="return-detail__numeric">{{
-                        item.quantity_requested
-                      }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="return-detail__numeric">
-                        {{ item.quantity_received ?? dash() }}
-                      </bdi>
-                    </td>
-                    <td>
-                      <bdi dir="auto">{{ item.condition_label ?? dash() }}</bdi>
-                    </td>
-                    <td>
-                      <!-- Advisory only: the vendor suggests, the store decides. -->
-                      <bdi dir="auto">{{ item.vendor_recommendation_label ?? dash() }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-
-          @if (shipments().length > 0) {
-            <section class="return-detail__shipments">
-              <h6>{{ 'returns.detail.shipments' | translate }}</h6>
-              <ul>
-                @for (shipment of shipments(); track shipment.id) {
-                  <li [attr.data-testid]="'return-shipment-' + shipment.id">
-                    <bdi dir="auto">{{ shipment.carrier ?? dash() }}</bdi>
-                    @if (shipment.tracking_url) {
-                      <a
-                        [href]="shipment.tracking_url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        dir="ltr"
-                      >
-                        {{ shipment.tracking_number ?? shipment.tracking_url }}
-                      </a>
-                    } @else if (shipment.tracking_number) {
-                      <bdi dir="ltr">{{ shipment.tracking_number }}</bdi>
-                    }
-                    <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
+          <ng-container [ngTemplateOutlet]="itemsContent" />
         </div>
       </ng-template>
 
@@ -380,31 +483,7 @@
 
           <section class="return-detail__step">
             <h6>{{ 'returns.detail.history' | translate }}</h6>
-            @if (history().length === 0) {
-              <p class="muted-color mb-0" data-testid="return-history-empty">
-                {{ 'returns.detail.noHistory' | translate }}
-              </p>
-            } @else {
-              <ul class="return-detail__timeline">
-                @for (entry of history(); track entry.id) {
-                  <li [attr.data-testid]="'return-history-' + entry.id">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                      @if (entry.from_status_label) {
-                        <bdi dir="auto" class="muted-color">{{ entry.from_status_label }}</bdi>
-                        <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                      }
-                      <bdi dir="auto" class="fw-semibold">{{ entry.to_status_label }}</bdi>
-                      <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
-                    </div>
-                    @if (entry.comment) {
-                      <p class="muted-color mb-0">
-                        <bdi dir="auto">{{ entry.comment }}</bdi>
-                      </p>
-                    }
-                  </li>
-                }
-              </ul>
-            }
+            <ng-container [ngTemplateOutlet]="historyContent" />
           </section>
 
           <div class="mt-25">

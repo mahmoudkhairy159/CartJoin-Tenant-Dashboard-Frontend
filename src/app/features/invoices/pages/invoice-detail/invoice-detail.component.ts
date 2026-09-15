@@ -143,7 +143,6 @@ export class InvoiceDetailComponent {
       labelKey: 'invoices.detail.snapshots.title',
       icon: 'ri-camera-lens-line',
     },
-    { id: 'actions', labelKey: 'invoices.detail.actions', icon: 'ri-tools-line' },
   ]);
 
   /** `invoices.series.<value>` catalogue labels; raw value as fallback. */

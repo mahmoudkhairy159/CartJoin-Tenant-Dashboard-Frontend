@@ -11,132 +11,166 @@
   (notFoundAction)="backToList()"
 >
   @if (adjustment(); as record) {
-    <app-detail-header detailPageHeader [title]="record.reason">
+    <ng-template #linesContent>
+      <!--
+        The before/after per line is the only place the effect on each variant
+        is visible; the list row can only show the net.
+      -->
+      @if (lines().length === 0) {
+        <p class="muted-color mb-0" data-testid="adjustment-lines-empty">
+          {{ 'inventory.adjustments.detail.lines.empty' | translate }}
+        </p>
+      } @else {
+        <table class="adjustment-detail__table">
+          <caption class="visually-hidden">
+            {{
+              'inventory.adjustments.detail.lines.title' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'inventory.adjustments.detail.lines.variant' | translate }}</th>
+              <th scope="col" class="text-end">
+                {{ 'inventory.adjustments.detail.lines.before' | translate }}
+              </th>
+              <th scope="col" class="text-end">
+                {{ 'inventory.adjustments.detail.lines.change' | translate }}
+              </th>
+              <th scope="col" class="text-end">
+                {{ 'inventory.adjustments.detail.lines.after' | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines(); track line.id) {
+              <tr [attr.data-testid]="'adjustment-detail-line-' + line.id">
+                <td>
+                  <bdi dir="ltr">#{{ line.variant_id }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="adjustment-detail__numeric">{{
+                    line.quantity_before
+                  }}</bdi>
+                </td>
+                <td class="text-end">
+                  <bdi
+                    dir="ltr"
+                    class="adjustment-detail__numeric"
+                    [class.adjustment-detail__negative]="line.quantity_change < 0"
+                    [class.adjustment-detail__positive]="line.quantity_change > 0"
+                  >
+                    {{ line.quantity_change > 0 ? '+' : '' }}{{ line.quantity_change }}
+                  </bdi>
+                </td>
+                <td class="text-end">
+                  <bdi dir="ltr" class="adjustment-detail__numeric">{{
+                    line.quantity_after
+                  }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ng-template>
+
+    <app-detail-header
+      detailPageHeader
+      [title]="record.reason"
+      [subtitle]="locationLabel()"
+      icon="ri-stack-line"
+    >
       <ng-container detailHeaderChips>
         <app-status-chip [value]="record.status.label" [variant]="statusVariant(record.status.value)" />
       </ng-container>
     </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs">
-      <ng-template appDetailTabContent="summary">
+      <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <dl class="adjustment-detail__summary">
-            <div>
-              <dt>{{ 'table.columns.id' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">#{{ record.id }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'inventory.adjustments.columns.location' | translate }}</dt>
-              <dd>
-                <bdi dir="auto">{{ locationLabel() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'inventory.adjustments.columns.createdAt' | translate }}</dt>
-              <dd>{{ createdAt() }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'inventory.adjustments.columns.net' | translate }}</dt>
-              <dd>
-                <bdi
-                  dir="ltr"
-                  class="adjustment-detail__numeric"
-                  [class.adjustment-detail__negative]="netChange() < 0"
-                  [class.adjustment-detail__positive]="netChange() > 0"
-                >
-                  {{ netChange() > 0 ? '+' : '' }}{{ netChange() }}
-                </bdi>
-              </dd>
-            </div>
-          </dl>
+          <div class="adjustment-detail__content">
+            <app-entity-card [title]="'inventory.adjustments.detail.summary' | translate">
+              <dl class="entity-detail__facts adjustment-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ record.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-map-pin-2-line" aria-hidden="true"></i>
+                    {{ 'inventory.adjustments.columns.location' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ locationLabel() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'inventory.adjustments.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>{{ createdAt() }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-swap-line" aria-hidden="true"></i>
+                    {{ 'inventory.adjustments.columns.net' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi
+                      dir="ltr"
+                      class="adjustment-detail__numeric"
+                      [class.adjustment-detail__negative]="netChange() < 0"
+                      [class.adjustment-detail__positive]="netChange() > 0"
+                    >
+                      {{ netChange() > 0 ? '+' : '' }}{{ netChange() }}
+                    </bdi>
+                  </dd>
+                </div>
+                @if (record.notes) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-sticky-note-line" aria-hidden="true"></i>
+                      {{ 'inventory.adjustments.form.fields.notes' | translate }}
+                    </dt>
+                    <dd dir="auto">{{ record.notes }}</dd>
+                  </div>
+                }
+              </dl>
+            </app-entity-card>
 
-          @if (record.notes) {
-            <section class="adjustment-detail__notes">
-              <h6>{{ 'inventory.adjustments.form.fields.notes' | translate }}</h6>
-              <p class="mb-0">
-                <bdi dir="auto">{{ record.notes }}</bdi>
-              </p>
-            </section>
-          }
+            <mat-accordion class="adjustment-detail__overview-sections" multi>
+              <mat-expansion-panel expanded data-testid="adjustment-overview-lines">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'inventory.adjustments.detail.lines.title' | translate }}
+                    <span class="adjustment-detail__section-count">{{ lines().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="linesContent" />
+              </mat-expansion-panel>
+            </mat-accordion>
+
+            <div class="mt-25">
+              <button mat-button type="button" (click)="backToList()">
+                {{ 'inventory.adjustments.detail.backToList' | translate }}
+              </button>
+            </div>
+          </div>
         </div>
       </ng-template>
 
       <ng-template appDetailTabContent="lines">
         <div class="app-detail-tabs__panel">
-          <!--
-            The before/after per line is the only place the effect on each variant
-            is visible; the list row can only show the net.
-          -->
-          @if (lines().length === 0) {
-            <p class="muted-color mb-0" data-testid="adjustment-lines-empty">
-              {{ 'inventory.adjustments.detail.lines.empty' | translate }}
-            </p>
-          } @else {
-            <table class="adjustment-detail__table">
-              <caption class="visually-hidden">
-                {{
-                  'inventory.adjustments.detail.lines.title' | translate
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'inventory.adjustments.detail.lines.variant' | translate }}</th>
-                  <th scope="col" class="text-end">
-                    {{ 'inventory.adjustments.detail.lines.before' | translate }}
-                  </th>
-                  <th scope="col" class="text-end">
-                    {{ 'inventory.adjustments.detail.lines.change' | translate }}
-                  </th>
-                  <th scope="col" class="text-end">
-                    {{ 'inventory.adjustments.detail.lines.after' | translate }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (line of lines(); track line.id) {
-                  <tr [attr.data-testid]="'adjustment-detail-line-' + line.id">
-                    <td>
-                      <bdi dir="ltr">#{{ line.variant_id }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="adjustment-detail__numeric">{{
-                        line.quantity_before
-                      }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi
-                        dir="ltr"
-                        class="adjustment-detail__numeric"
-                        [class.adjustment-detail__negative]="line.quantity_change < 0"
-                        [class.adjustment-detail__positive]="line.quantity_change > 0"
-                      >
-                        {{ line.quantity_change > 0 ? '+' : '' }}{{ line.quantity_change }}
-                      </bdi>
-                    </td>
-                    <td class="text-end">
-                      <bdi dir="ltr" class="adjustment-detail__numeric">{{
-                        line.quantity_after
-                      }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
+          <ng-container [ngTemplateOutlet]="linesContent" />
         </div>
       </ng-template>
     </app-detail-tabs>
-
-    <!--
-      No actions: the resource has no update, no delete and no re-apply. A
-      mistake is corrected by posting the opposite adjustment.
-    -->
-    <div class="mt-25">
-      <button mat-button type="button" (click)="backToList()">
-        {{ 'inventory.adjustments.detail.backToList' | translate }}
-      </button>
-    </div>
   }
 </app-detail-page>

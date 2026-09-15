@@ -36,6 +36,12 @@ export function couponColumns(
   const dash = i18n.instant('coupons.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'coupon' as const, id: row.id }),
+    },
     { key: 'code', header: i18n.instant('coupons.columns.code') },
     {
       key: 'name',
@@ -179,6 +185,11 @@ export function redemptionColumns(
   const dash = i18n.instant('coupons.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',

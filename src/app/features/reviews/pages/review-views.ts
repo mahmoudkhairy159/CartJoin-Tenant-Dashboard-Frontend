@@ -68,6 +68,12 @@ export function reviewColumns(
   const dash = i18n.instant('reviews.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'review' as const, id: row.id }),
+    },
     { key: 'rating', header: i18n.instant('reviews.columns.rating') },
     {
       key: 'title',
@@ -107,6 +113,12 @@ export function questionColumns(
   const dash = i18n.instant('reviews.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'question' as const, id: row.id }),
+    },
     {
       key: 'question',
       header: i18n.instant('reviews.questions.columns.question'),

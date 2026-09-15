@@ -18,6 +18,11 @@ export function productPriceColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'variant',
       header: i18n.instant('productPrices.columns.variant'),
       cell: (row) => row.variant?.sku ?? `#${row.variant_id}`,

@@ -36,6 +36,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -85,6 +86,7 @@ type ItemGroup = FormGroup<{
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    EntityCardComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
@@ -108,7 +110,7 @@ export class PriceListDetailComponent {
   readonly permissionsMap = PRICE_LIST_PERMISSIONS;
 
   readonly detailTabs: readonly DetailTabDescriptor[] = [
-    { id: 'summary', labelKey: 'priceLists.detail.summary', icon: 'ri-information-line' },
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     { id: 'items', labelKey: 'priceLists.items.title', icon: 'ri-price-tag-3-line' },
   ];
 

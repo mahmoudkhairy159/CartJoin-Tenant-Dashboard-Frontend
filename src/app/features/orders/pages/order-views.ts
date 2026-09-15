@@ -12,6 +12,12 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
   const dash = i18n.instant('orders.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'order' as const, id: row.id }),
+    },
     { key: 'order_number', header: i18n.instant('orders.columns.number') },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),

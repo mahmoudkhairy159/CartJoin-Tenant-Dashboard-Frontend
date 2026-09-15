@@ -124,6 +124,11 @@ export function inventoryBalanceColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'variant_id',
       header: i18n.instant('inventory.balances.columns.variant'),
       cell: (row) => idFallback(row.variant_id, dash),
@@ -278,6 +283,11 @@ export function inventoryMovementColumns(
   const location = locationCell(resolveLocation, dash);
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       key: 'created_at',
       header: i18n.instant('inventory.movements.columns.when'),

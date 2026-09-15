@@ -26,6 +26,11 @@ export function paymentColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order',
       header: i18n.instant('payments.columns.order'),
@@ -117,6 +122,11 @@ export function gatewayColumns(i18n: I18nService): readonly DataTableColumn<Paym
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'label',
       header: i18n.instant('paymentGateways.columns.label'),
       cell: (row) => row.label,
@@ -202,6 +212,12 @@ export function refundColumns(
   const dash = i18n.instant('payments.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'refund' as const, id: row.id }),
+    },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',

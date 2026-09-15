@@ -24,6 +24,12 @@ export function tenantVendorColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'tenant-vendor' as const, id: row.id }),
+    },
+    {
       key: 'vendor',
       header: i18n.instant('tenantVendors.columns.vendor'),
       cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
@@ -111,6 +117,11 @@ export function vendorAddressColumns(i18n: I18nService): readonly DataTableColum
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'vendor',
       header: i18n.instant('vendorAddresses.columns.vendor'),
       cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
@@ -178,6 +189,11 @@ export function vendorPayoutAccountColumns(
   const dash = i18n.instant('tenantVendors.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       key: 'vendor',
       header: i18n.instant('vendorPayoutAccounts.columns.vendor'),

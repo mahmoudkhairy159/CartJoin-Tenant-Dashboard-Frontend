@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   computed,
   inject,
   signal,
@@ -19,6 +20,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import {
   SupportTicketPriority,
   SupportTicketPriorityValues,
@@ -41,8 +43,8 @@ import {
   DetailTabContentDirective,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -94,9 +96,9 @@ import {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
-    InfoCardComponent,
     StatusChipComponent,
   ],
   templateUrl: './support-ticket-detail.component.html',
@@ -109,6 +111,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly submitState = createAsyncFormSubmit();
 
@@ -128,6 +131,10 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   readonly statusLabels = translatedComputed(() => supportTicketStatusLabels(this.i18n));
   readonly priorityLabels = translatedComputed(() => supportTicketPriorityLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('supportTickets.emptyValue'));
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value ?? null, this.locale, 'medium', this.dash());
+  }
   readonly statusVariant = supportTicketStatusVariant;
   readonly priorityVariant = supportTicketPriorityVariant;
 

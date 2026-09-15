@@ -142,6 +142,11 @@ export function versionColumns(
 
   return [
     {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
       key: 'version_number',
       header: i18n.instant('loyalty.versions.columns.version'),
       cell: (row) => `v${row.version_number}`,
@@ -177,6 +182,12 @@ export function tierColumns(i18n: I18nService): readonly DataTableColumn<Loyalty
   const dash = i18n.instant('loyalty.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+      reference: (row) => ({ type: 'loyalty-tier' as const, id: row.id }),
+    },
     { key: 'code', header: i18n.instant('loyalty.tiers.columns.code') },
     { key: 'status', header: i18n.instant('loyalty.tiers.columns.status') },
     { key: 'metric', header: i18n.instant('loyalty.tiers.columns.metric') },
@@ -251,6 +262,11 @@ export function adjustmentColumns(
   const dash = i18n.instant('loyalty.emptyValue');
 
   return [
+    {
+      key: 'id',
+      header: i18n.instant('table.columns.id'),
+      align: 'end',
+    },
     {
       // Named `account`, not `customer`: it links to the loyalty account, and
       // the account list's own `customer` column is a `reference` to the user —
