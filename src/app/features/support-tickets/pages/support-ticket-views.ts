@@ -34,12 +34,15 @@ export function supportTicketPriorityLabels(i18n: I18nService): Record<number, s
 }
 
 /** Resolved is settled-good, rejected is a hard stop, the rest are in flight. */
+/** `submitted` still needs triage, so it prompts like any new queue item. */
 export function supportTicketStatusVariant(
   status: SupportTicketStatus | null | undefined,
 ): StatusChipVariant {
   return statusTone(status, {
     positive: [SupportTicketStatus.RESOLVED],
     negative: [SupportTicketStatus.REJECTED],
+    pending: [SupportTicketStatus.SUBMITTED],
+    neutral: [SupportTicketStatus.REVIEWING],
   });
 }
 
