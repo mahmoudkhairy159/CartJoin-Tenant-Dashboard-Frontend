@@ -70,6 +70,18 @@
 .flex-wrap {
   flex-wrap: wrap !important;
 }
+/* Bootstrap's spacer-based gap scale — used across ~90 call sites (button
+   groups, chip rows, dialog option rows) but never actually defined, so every
+   one of them has rendered with a zero gap. */
+.gap-1 {
+  gap: 4px !important;
+}
+.gap-2 {
+  gap: 8px !important;
+}
+.gap-3 {
+  gap: 16px !important;
+}
 .w-100 {
   width: 100% !important;
 }
