@@ -26,10 +26,12 @@
             formControlName="identity"
             autocomplete="username"
             [placeholder]="'auth.login.placeholders.identity' | translate"
+            [attr.aria-invalid]="form.controls.identity.touched && form.controls.identity.invalid"
+            [attr.aria-describedby]="fieldError('identity') ? 'login-identity-error' : null"
           />
         </mat-form-field>
         @if (fieldError('identity'); as error) {
-          <p class="app-field-error">{{ error | translate }}</p>
+          <p class="app-field-error" id="login-identity-error" role="alert">{{ error | translate }}</p>
         }
       </div>
 
