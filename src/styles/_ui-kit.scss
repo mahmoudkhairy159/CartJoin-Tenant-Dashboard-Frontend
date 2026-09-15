@@ -1708,26 +1708,43 @@ blockquote {
           right: 0 !important;
         }
       }
-      /* The page-size control used to be bare text with an invisible hit
-         area — nothing on screen told a reader it was a control at all, let
-         alone the currently selected count. A themed pill matches every other
-         select in the system (border, radius, surface) and gives it a real
-         hover/focus state. */
-      .mat-mdc-paginator-page-select,
+      /* Tagus renders the page-size control as plain inline text —
+         "Items per page:  10 ▾" — no box, no pill. Value bold, small filled
+         arrow, everything on one baseline. Match that exactly. */
       .mat-mdc-paginator-page-size-select {
-        /* Fit "two digits + arrow" with real breathing room: 46px clipped the
-           arrow against the border. */
-        width: 56px;
+        width: auto;
         min-width: 0;
-        height: 32px;
+        height: auto;
         min-height: 0;
-        border: 1px solid var(--appControlBorderColor);
-        border-radius: var(--appRadiusControl);
-        background-color: var(--appControlSurfaceColor);
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
         transition: var(--transition);
 
+        /* Kill MDC's outlined box entirely — Tagus shows no box. */
+        .mat-mdc-text-field-wrapper,
+        .mdc-text-field {
+          padding-inline: 2px;
+          background: transparent;
+          border: none !important;
+        }
+        .mdc-notched-outline,
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border: none !important;
+          opacity: 0 !important;
+        }
+        .mat-mdc-form-field-infix {
+          width: auto !important;
+          min-width: 0 !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+
         &:hover {
-          border-color: var(--heraBlueColor);
+          border: none;
         }
       }
       .mat-mdc-select-value {
@@ -1743,16 +1760,12 @@ blockquote {
         .mat-mdc-text-field-wrapper.mdc-text-field--outlined
         .mat-mdc-form-field-infix {
         min-height: auto;
+        display: flex;
+        align-items: center;
         padding: {
           top: 0;
           bottom: 0;
-        }
-      }
-      .mat-mdc-paginator-page-size-select .mat-mdc-text-field-wrapper {
-        padding-inline: 8px;
-        /* Center the value + arrow in the pill, both axes. */
-        display: flex;
-        align-items: center;
+        };
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-select-trigger {
         display: inline-flex;
@@ -1760,39 +1773,17 @@ blockquote {
         min-height: 0;
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
-        margin-inline-start: 4px;
+        margin-inline-start: 2px;
         display: inline-flex;
         align-items: center;
         height: auto;
       }
-      .mat-mdc-paginator-page-size-select .mat-mdc-select-value,
-      .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
-        display: inline-flex;
-        align-items: center;
-      }
       .mat-mdc-paginator-page-size-select.mat-focused {
-        border-color: var(--heraBlueColor);
-        box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
+        border: none;
+        box-shadow: none;
       }
       .mat-mdc-select-arrow {
         color: var(--paragraphColor);
-      }
-      /* The MDC outlined outline draws its own rectangle behind the themed
-         pill — hide it completely so only one box renders. */
-      .mat-mdc-paginator-page-size-select .mdc-notched-outline,
-      .mat-mdc-paginator-page-size-select .mdc-notched-outline__leading,
-      .mat-mdc-paginator-page-size-select .mdc-notched-outline__notch,
-      .mat-mdc-paginator-page-size-select .mdc-notched-outline__trailing {
-        border: none !important;
-        opacity: 0;
-      }
-      .mat-mdc-paginator-page-size-select .mdc-text-field--outlined {
-        background: transparent;
-      }
-      .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
-      .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
-      .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
-        border: none !important;
       }
       .mat-mdc-paginator-range-label {
         color: var(--paragraphColor);
