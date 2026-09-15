@@ -16,10 +16,17 @@ import { catchError, of, tap } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ProductVariant } from '@domain/models/product-variant.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -56,6 +63,8 @@ import {
     TranslatePipe,
     HasPermissionDirective,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     EmptyStateComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -97,63 +106,42 @@ import {
         </div>
       }
 
-      <div class="table-responsive">
-        <table class="table tagus-mat-table" data-testid="product-variants-table">
-          <caption class="visually-hidden">
-            {{
-              'products.variants.title' | translate
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'products.variants.columns.sku' | translate }}</th>
-              <th scope="col">{{ 'products.variants.columns.attributes' | translate }}</th>
-              <th scope="col" class="text-end">
-                {{ 'products.variants.columns.price' | translate }}
-              </th>
-              <th scope="col">{{ 'products.variants.columns.status' | translate }}</th>
-              <th scope="col" class="text-end">
-                {{ 'products.variants.columns.actions' | translate }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (variant of variants(); track variant.id) {
-              <tr [attr.data-testid]="'product-variant-' + variant.id">
-                <td>
-                  <bdi dir="ltr">{{ variant.sku ?? ('products.emptyValue' | translate) }}</bdi>
-                </td>
-                <td>
-                  <bdi dir="auto">{{ attributeSummary(variant) }}</bdi>
-                </td>
-                <!-- Rendered as received; a float is not re-formatted here. -->
-                <td class="text-end">
-                  <bdi dir="ltr">{{ variant.price }}</bdi>
-                </td>
-                <td>
-                  <app-status-chip
-                    [value]="variant.is_active ? 1 : 0"
-                    [labelMap]="statusLabels()"
-                  />
-                </td>
-                <td class="text-end">
-                  <app-action-button
-                    *appHasPermission="permissions.update"
-                    variant="secondary"
-                    icon="ri-delete-bin-line"
-                    [testId]="'delete-product-variant-' + variant.id"
-                    [ariaLabel]="
-                      'products.variants.actions.deleteOne'
-                        | translate: { sku: variant.sku ?? variant.id }
-                    "
-                    (clicked)="confirmDelete(variant)"
-                  />
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      <app-data-table
+        data-testid="product-variants-table"
+        [columns]="columns()"
+        [rows]="variants()"
+        [tableLabel]="'products.variants.title' | translate"
+      >
+        <ng-template appDataTableCell="sku" let-variant>
+          <bdi dir="ltr">{{ variant.sku ?? ('products.emptyValue' | translate) }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="attributes" let-variant>
+          <bdi dir="auto">{{ attributeSummary(variant) }}</bdi>
+        </ng-template>
+
+        <!-- Rendered as received; a float is not re-formatted here. -->
+        <ng-template appDataTableCell="price" let-variant>
+          <bdi dir="ltr">{{ variant.price }}</bdi>
+        </ng-template>
+
+        <ng-template appDataTableCell="status" let-variant>
+          <app-status-chip [value]="variant.is_active ? 1 : 0" [labelMap]="statusLabels()" />
+        </ng-template>
+
+        <ng-template appDataTableCell="actions" let-variant>
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="secondary"
+            icon="ri-delete-bin-line"
+            [testId]="'delete-product-variant-' + variant.id"
+            [ariaLabel]="
+              'products.variants.actions.deleteOne' | translate: { sku: variant.sku ?? variant.id }
+            "
+            (clicked)="confirmDelete(variant)"
+          />
+        </ng-template>
+      </app-data-table>
     }
   `,
   styles: `
@@ -170,6 +158,7 @@ export class ProductVariantsTabComponent {
   private readonly dialog = inject(MatDialog);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly i18n = inject(I18nService);
   private readonly confirm = createConfirmAction();
 
   readonly productId = input.required<number>();
@@ -182,6 +171,23 @@ export class ProductVariantsTabComponent {
   readonly variants = signal<readonly ProductVariant[]>([]);
 
   readonly count = computed(() => this.variants().length);
+
+  readonly columns = translatedComputed<readonly DataTableColumn<ProductVariant>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'sku', header: this.i18n.instant('products.variants.columns.sku') },
+    { key: 'attributes', header: this.i18n.instant('products.variants.columns.attributes') },
+    {
+      key: 'price',
+      header: this.i18n.instant('products.variants.columns.price'),
+      align: 'end',
+    },
+    { key: 'status', header: this.i18n.instant('products.variants.columns.status') },
+    {
+      key: 'actions',
+      header: this.i18n.instant('products.variants.columns.actions'),
+      align: 'end',
+    },
+  ]);
 
   /**
    * Generating needs both `catalog.products.update` (the generate endpoint's
