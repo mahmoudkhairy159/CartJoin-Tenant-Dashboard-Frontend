@@ -2054,7 +2054,10 @@
         "upload": "رفع صورة",
         "delete": "حذف الصورة",
         "moveEarlier": "تحريك للأمام",
-        "moveLater": "تحريك للخلف"
+        "moveLater": "تحريك للخلف",
+        "preview": "عرض الصورة {{position}} بحجم كبير",
+        "previewPrevious": "عرض الصورة السابقة",
+        "previewNext": "عرض الصورة التالية"
       },
       "errors": {
         "type": "هذا الملف ليس صورة.",

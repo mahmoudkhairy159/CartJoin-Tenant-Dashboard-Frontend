@@ -2054,7 +2054,10 @@
         "upload": "Upload image",
         "delete": "Delete image",
         "moveEarlier": "Move earlier",
-        "moveLater": "Move later"
+        "moveLater": "Move later",
+        "preview": "Show image {{position}} large",
+        "previewPrevious": "Show previous image",
+        "previewNext": "Show next image"
       },
       "errors": {
         "type": "That file is not an image.",
