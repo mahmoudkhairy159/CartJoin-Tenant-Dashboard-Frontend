@@ -61,125 +61,151 @@
     <app-detail-tabs [tabs]="tabs()" testId="coupon-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <div class="coupon-detail__grid">
-            <div class="coupon-detail__grid-item">
-              <app-info-card [title]="'coupons.detail.discount' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.columns.code' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.code }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.columns.value' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.value }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'coupons.form.fields.minOrderAmount' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.min_order_amount | money }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.max_discount_amount | money }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'coupons.form.fields.isStackable' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      {{ (current.is_stackable ? 'coupons.yes' : 'coupons.no') | translate }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'coupons.form.fields.firstOrderOnly' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      {{ (current.first_order_only ? 'coupons.yes' : 'coupons.no') | translate }}
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+          <div class="coupon-detail__content">
+            <app-entity-card [title]="'coupons.detail.discount' | translate">
+              <dl class="entity-detail__facts coupon-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-ticket-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.code' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.code }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.value' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.value }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.minOrderAmount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.min_order_amount | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shield-check-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.max_discount_amount | money }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-stack-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.isStackable' | translate }}
+                  </dt>
+                  <dd>
+                    {{ (current.is_stackable ? 'coupons.yes' : 'coupons.no') | translate }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-star-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.firstOrderOnly' | translate }}
+                  </dt>
+                  <dd>
+                    {{ (current.first_order_only ? 'coupons.yes' : 'coupons.no') | translate }}
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
 
-            <div class="coupon-detail__grid-item">
-              <app-info-card [title]="'coupons.detail.availability' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.columns.usage' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ usageText(current) }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        current.usage_limit_per_user ?? ('coupons.usage.noPerUser' | translate)
-                      }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.columns.window' | translate }}</dt>
-                    <dd class="gray-color">{{ windowText(current) }}</dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.detail.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+            <app-entity-card [title]="'coupons.detail.availability' | translate">
+              <dl class="entity-detail__facts coupon-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-pie-chart-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.usage' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ usageText(current) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-follow-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.usage_limit_per_user ?? ('coupons.usage.noPerUser' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.window' | translate }}
+                  </dt>
+                  <dd>{{ windowText(current) }}</dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
 
-            <div class="coupon-detail__grid-item">
-              <app-info-card [title]="'coupons.detail.restrictions' | translate">
-                <ng-container infoCardRow>
-                  <!--
-                    The resource plucks ids with no names attached, so this
-                    counts them rather than inventing labels.
-                  -->
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.detail.products' | translate }}</dt>
-                    <dd class="gray-color">
-                      {{ restrictionText(current.product_ids, 'coupons.detail.allProducts') }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.detail.categories' | translate }}</dt>
-                    <dd class="gray-color">
-                      {{ restrictionText(current.category_ids, 'coupons.detail.allCategories') }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'coupons.detail.description' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+            <app-entity-card [title]="'coupons.detail.restrictions' | translate">
+              <dl class="entity-detail__facts coupon-detail__facts">
+                <!--
+                  The resource plucks ids with no names attached, so this
+                  counts them rather than inventing labels.
+                -->
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.products' | translate }}
+                  </dt>
+                  <dd>
+                    {{ restrictionText(current.product_ids, 'coupons.detail.allProducts') }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.categories' | translate }}
+                  </dt>
+                  <dd>
+                    {{ restrictionText(current.category_ids, 'coupons.detail.allCategories') }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-text-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.description' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
           </div>
         </div>
       </ng-template>

@@ -1,15 +1,23 @@
-.coupon-detail__grid {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+.coupon-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.coupon-detail__grid-item {
-  min-width: 0;
+.coupon-detail__facts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
 .coupon-detail__redemptions-toolbar {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 15px;
+}
+
+@media (max-width: 767px) {
+  .coupon-detail__facts {
+    grid-template-columns: 1fr;
+  }
 }
