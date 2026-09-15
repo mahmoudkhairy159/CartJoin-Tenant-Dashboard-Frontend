@@ -1715,8 +1715,9 @@ blockquote {
          hover/focus state. */
       .mat-mdc-paginator-page-select,
       .mat-mdc-paginator-page-size-select {
-        /* Fit the value exactly: two digits + arrow, nothing more. */
-        width: 46px;
+        /* Fit "two digits + arrow" with real breathing room: 46px clipped the
+           arrow against the border. */
+        width: 56px;
         min-width: 0;
         height: 32px;
         min-height: 0;
@@ -1748,7 +1749,7 @@ blockquote {
         }
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-text-field-wrapper {
-        padding-inline: 6px;
+        padding-inline: 8px;
         /* Center the value + arrow in the pill, both axes. */
         display: flex;
         align-items: center;
@@ -1759,7 +1760,7 @@ blockquote {
         min-height: 0;
       }
       .mat-mdc-paginator-page-size-select .mat-mdc-select-arrow-wrapper {
-        margin-inline-start: 0;
+        margin-inline-start: 4px;
         display: inline-flex;
         align-items: center;
         height: auto;
@@ -1775,6 +1776,18 @@ blockquote {
       }
       .mat-mdc-select-arrow {
         color: var(--paragraphColor);
+      }
+      /* The MDC outlined outline draws its own rectangle behind the themed
+         pill — hide it completely so only one box renders. */
+      .mat-mdc-paginator-page-size-select .mdc-notched-outline,
+      .mat-mdc-paginator-page-size-select .mdc-notched-outline__leading,
+      .mat-mdc-paginator-page-size-select .mdc-notched-outline__notch,
+      .mat-mdc-paginator-page-size-select .mdc-notched-outline__trailing {
+        border: none !important;
+        opacity: 0;
+      }
+      .mat-mdc-paginator-page-size-select .mdc-text-field--outlined {
+        background: transparent;
       }
       .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
       .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,

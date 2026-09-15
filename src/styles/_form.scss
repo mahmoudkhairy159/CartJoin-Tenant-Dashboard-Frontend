@@ -189,6 +189,25 @@ select.input-control {
     padding-inline-start: 38px;
 }
 
+/* Bare selects: the value sits flush-left while the arrow hugs the far edge;
+   a small gap keeps them from colliding on narrow columns. */
+mat-select.input-control .mat-mdc-select-value {
+    margin-inline-end: 8px;
+}
+
+/* Number inputs: strip the native spinners — they render as tiny stacked
+   arrows in Chrome and fight the design system's controls. */
+.input-control[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
+
 mat-select.input-control {
     display: flex;
     align-items: center;

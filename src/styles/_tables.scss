@@ -664,3 +664,12 @@ body.dark-theme {
     }
   }
 }
+
+/* SEO meta lookup: the Open button stretches to the same 48px as the fields
+   beside it, so the row reads as one control group. */
+.seo-meta__lookup-btn .action-button.mat-mdc-unelevated-button,
+.seo-meta__lookup-btn .action-button.mat-mdc-unelevated-button.action-button--secondary {
+  min-height: 48px !important;
+  height: 48px !important;
+  width: 100%;
+}
