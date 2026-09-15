@@ -51,7 +51,7 @@
             <app-status-chip
               [value]="chip(row.direction)"
               [labelMap]="directionLabelMap()"
-              variant="neutral"
+              [variant]="directionChipVariant(chip(row.direction))"
             />
           </ng-template>
 

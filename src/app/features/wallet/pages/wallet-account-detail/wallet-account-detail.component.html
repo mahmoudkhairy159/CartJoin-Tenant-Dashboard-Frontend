@@ -348,7 +348,7 @@
                   <app-status-chip
                     [value]="chip(row.entry_type)"
                     [labelMap]="entryTypeLabelMap()"
-                    variant="neutral"
+                    [variant]="entryTypeChipVariant(chip(row.entry_type))"
                   />
                 </ng-template>
 

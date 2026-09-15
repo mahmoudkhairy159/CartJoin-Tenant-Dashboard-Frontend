@@ -63,6 +63,7 @@ import {
   adjustmentStatusVariant,
   chipValue,
   directionLabels,
+  directionVariant,
 } from '../wallet-views';
 
 /**
@@ -146,6 +147,7 @@ export class WalletAdjustmentListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => adjustmentStatusLabels(this.i18n));
   readonly directionLabelMap = translatedComputed(() => directionLabels(this.i18n));
   readonly statusVariant = adjustmentStatusVariant;
+  readonly directionChipVariant = directionVariant;
   readonly chip = chipValue;
 
   readonly decision = signal<{ row: WalletAdjustment; verdict: 'approve' | 'reject' } | null>(null);

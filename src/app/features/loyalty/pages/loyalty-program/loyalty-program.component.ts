@@ -65,6 +65,7 @@ import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
 import {
   dispositionLabels,
   programStatusLabels,
+  programStatusVariant,
   versionColumns,
   versionStatusLabels,
   versionStatusVariant,
@@ -151,6 +152,7 @@ export class LoyaltyProgramComponent {
   readonly versionColumnDefs = translatedComputed(() => versionColumns(this.i18n, this.locale));
   readonly dash = translatedComputed(() => this.i18n.instant('loyalty.emptyValue'));
   readonly versionVariant = versionStatusVariant;
+  readonly programVariant = programStatusVariant;
   readonly canActivate = canActivateVersion;
 
   readonly tabs = computed(() => [

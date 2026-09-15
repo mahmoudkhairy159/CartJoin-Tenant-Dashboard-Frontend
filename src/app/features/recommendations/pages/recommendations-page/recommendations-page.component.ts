@@ -57,7 +57,6 @@ import {
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { ProductsApiService } from '../../../products/services/products-api.service';
@@ -106,7 +105,6 @@ import {
     HasPermissionDirective,
     EntityCardComponent,
     LoadingBlockComponent,
-    StatusChipComponent,
   ],
   templateUrl: './recommendations-page.component.html',
   styleUrl: './recommendations-page.component.scss',

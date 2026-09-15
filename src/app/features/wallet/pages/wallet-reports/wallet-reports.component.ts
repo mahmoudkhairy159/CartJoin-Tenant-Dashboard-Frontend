@@ -40,7 +40,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { PageStatus } from '@shared/utils/page-status';
 import { WalletApiService } from '../../services/wallet-api.service';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
-import { exportStatusLabels } from '../wallet-views';
+import { exportStatusLabels, exportStatusVariant } from '../wallet-views';
 
 /** How often the export status is re-read while the job is still running. */
 const EXPORT_POLL_INTERVAL_MS = 3000;
@@ -105,6 +105,7 @@ export class WalletReportsComponent {
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly exportStatusLabelMap = translatedComputed(() => exportStatusLabels(this.i18n));
+  readonly exportVariant = exportStatusVariant;
 
   readonly liabilityColumns = translatedComputed(() => [
     { key: 'currency_code', header: this.i18n.instant('wallet.accounts.columns.currency') },

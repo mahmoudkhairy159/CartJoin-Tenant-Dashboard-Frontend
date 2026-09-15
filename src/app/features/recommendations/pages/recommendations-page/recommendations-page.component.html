@@ -21,11 +21,7 @@
           [tableLabel]="'recommendations.exclusions.title' | translate"
         >
           <ng-template appDataTableCell="scope" let-row>
-            <app-status-chip
-              [value]="row.scope ?? 0"
-              [labelMap]="scopeLabelMap()"
-              variant="neutral"
-            />
+            <span>{{ scopeLabelMap()[row.scope ?? 0] ?? row.scope }}</span>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

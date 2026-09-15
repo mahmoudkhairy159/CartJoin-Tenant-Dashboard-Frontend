@@ -40,7 +40,7 @@ import { downloadBlob } from '@shared/utils/download-blob';
 import { PageStatus } from '@shared/utils/page-status';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
-import { exportStatusLabels, exportTypeLabels } from '../loyalty-views';
+import { exportStatusLabels, exportStatusVariant, exportTypeLabels } from '../loyalty-views';
 
 /** How often the export status is re-read while the job is still running. */
 const EXPORT_POLL_INTERVAL_MS = 3000;
@@ -116,6 +116,7 @@ export class LoyaltyReportsComponent {
 
   readonly exportTypeLabelMap = translatedComputed(() => exportTypeLabels(this.i18n));
   readonly exportStatusLabelMap = translatedComputed(() => exportStatusLabels(this.i18n));
+  readonly exportVariant = exportStatusVariant;
 
   readonly liabilityRows = computed(() => {
     const report = this.liability();

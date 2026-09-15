@@ -7,8 +7,9 @@ import {
   LoyaltyAdjustmentStatus,
   LoyaltyAdjustmentStatusValues,
 } from '@domain/enums/loyalty-adjustment-status';
+import { LoyaltyExportStatus } from '@domain/enums/loyalty-export-status';
 import { LoyaltyOutstandingPointsDispositionValues } from '@domain/enums/loyalty-outstanding-points-disposition';
-import { LoyaltyProgramStatusValues } from '@domain/enums/loyalty-program-status';
+import { LoyaltyProgramStatus, LoyaltyProgramStatusValues } from '@domain/enums/loyalty-program-status';
 import {
   LoyaltyProgramVersionStatus,
   LoyaltyProgramVersionStatusValues,
@@ -113,6 +114,34 @@ export function versionStatusVariant(status: number | null): StatusChipVariant {
     positive: [LoyaltyProgramVersionStatus.ACTIVE],
     pending: [LoyaltyProgramVersionStatus.DRAFT],
     inactive: [LoyaltyProgramVersionStatus.RETIRED],
+  });
+}
+
+/** The async export job's status — `QUEUED`/`PROCESSING` are still in flight. */
+export function exportStatusVariant(status: number | null): StatusChipVariant {
+  return statusTone(status, {
+    positive: [LoyaltyExportStatus.COMPLETED],
+    pending: [LoyaltyExportStatus.QUEUED, LoyaltyExportStatus.PROCESSING],
+    negative: [LoyaltyExportStatus.FAILED],
+    inactive: [LoyaltyExportStatus.EXPIRED],
+  });
+}
+
+/**
+ * `SCHEDULED` reads as pending alongside `DRAFT` — both are "not live yet".
+ * `PAUSED` and `WINDING_DOWN` are temporary departures from active rather
+ * than a terminal state, so they share the muted `inactive` tone with the
+ * fully retired `INACTIVE` case.
+ */
+export function programStatusVariant(status: number | null): StatusChipVariant {
+  return statusTone(status, {
+    positive: [LoyaltyProgramStatus.ACTIVE],
+    pending: [LoyaltyProgramStatus.DRAFT, LoyaltyProgramStatus.SCHEDULED],
+    inactive: [
+      LoyaltyProgramStatus.PAUSED,
+      LoyaltyProgramStatus.WINDING_DOWN,
+      LoyaltyProgramStatus.INACTIVE,
+    ],
   });
 }
 

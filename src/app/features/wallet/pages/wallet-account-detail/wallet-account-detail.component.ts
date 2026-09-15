@@ -65,6 +65,7 @@ import {
   chipValue,
   directionLabels,
   entryTypeLabels,
+  entryTypeVariant,
   ledgerColumns,
 } from '../wallet-views';
 
@@ -152,6 +153,7 @@ export class WalletAccountDetailComponent {
   readonly ledgerColumnDefs = translatedComputed(() => ledgerColumns(this.i18n, this.locale));
   readonly dash = translatedComputed(() => this.i18n.instant('wallet.emptyValue'));
   readonly statusVariant = accountStatusVariant;
+  readonly entryTypeChipVariant = entryTypeVariant;
   readonly chip = chipValue;
 
   readonly lifecycleBusy = this.lifecycleSubmit.busy;

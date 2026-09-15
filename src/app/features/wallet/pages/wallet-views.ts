@@ -3,13 +3,16 @@ import {
   WalletAccountStatus,
   WalletAccountStatusValues,
 } from '@domain/enums/wallet-account-status';
-import { WalletAdjustmentDirectionValues } from '@domain/enums/wallet-adjustment-direction';
+import {
+  WalletAdjustmentDirection,
+  WalletAdjustmentDirectionValues,
+} from '@domain/enums/wallet-adjustment-direction';
 import {
   WalletAdjustmentStatus,
   WalletAdjustmentStatusValues,
 } from '@domain/enums/wallet-adjustment-status';
-import { WalletExportStatusValues } from '@domain/enums/wallet-export-status';
-import { WalletLedgerEntryTypeValues } from '@domain/enums/wallet-ledger-entry-type';
+import { WalletExportStatus, WalletExportStatusValues } from '@domain/enums/wallet-export-status';
+import { WalletLedgerEntryType, WalletLedgerEntryTypeValues } from '@domain/enums/wallet-ledger-entry-type';
 import { WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
 import {
   WalletReconciliationSeverity,
@@ -118,6 +121,56 @@ export function severityVariant(severity: number | null): StatusChipVariant {
     negative: [WalletReconciliationSeverity.CRITICAL, WalletReconciliationSeverity.HIGH],
     pending: [WalletReconciliationSeverity.MEDIUM],
     inactive: [WalletReconciliationSeverity.LOW],
+  });
+}
+
+/** The async export job's status — `QUEUED`/`PROCESSING` are still in flight. */
+export function exportStatusVariant(status: number | null): StatusChipVariant {
+  return statusTone(status, {
+    positive: [WalletExportStatus.COMPLETED],
+    pending: [WalletExportStatus.QUEUED, WalletExportStatus.PROCESSING],
+    negative: [WalletExportStatus.FAILED],
+    inactive: [WalletExportStatus.EXPIRED],
+  });
+}
+
+/** Money moving in vs. out of the wallet: credit is positive, debit negative. */
+export function directionVariant(direction: number | null): StatusChipVariant {
+  return statusTone(direction, {
+    positive: [WalletAdjustmentDirection.CREDIT],
+    negative: [WalletAdjustmentDirection.DEBIT],
+  });
+}
+
+/**
+ * Every ledger entry type is a `*_CREDIT` or `*_DEBIT` case — see
+ * `wallet-ledger-entry-type.ts` — so, unlike `direction`, this is a clean
+ * two-tone split by suffix rather than a hand-picked list: there is no third
+ * bucket to reach for.
+ */
+const CREDIT_ENTRY_TYPES: readonly WalletLedgerEntryType[] = [
+  WalletLedgerEntryType.REFUND_CREDIT,
+  WalletLedgerEntryType.REFUND_RESTORATION_CREDIT,
+  WalletLedgerEntryType.GOODWILL_CREDIT,
+  WalletLedgerEntryType.MANUAL_CREDIT,
+  WalletLedgerEntryType.REVERSAL_CREDIT,
+  WalletLedgerEntryType.CORRECTION_CREDIT,
+  WalletLedgerEntryType.MIGRATION_CREDIT,
+];
+
+const DEBIT_ENTRY_TYPES: readonly WalletLedgerEntryType[] = [
+  WalletLedgerEntryType.MANUAL_DEBIT,
+  WalletLedgerEntryType.CHECKOUT_DEBIT,
+  WalletLedgerEntryType.REVERSAL_DEBIT,
+  WalletLedgerEntryType.CORRECTION_DEBIT,
+  WalletLedgerEntryType.MIGRATION_DEBIT,
+  WalletLedgerEntryType.RECOVERY_OFFSET_DEBIT,
+];
+
+export function entryTypeVariant(entryType: number | null): StatusChipVariant {
+  return statusTone(entryType, {
+    positive: CREDIT_ENTRY_TYPES,
+    negative: DEBIT_ENTRY_TYPES,
   });
 }
 

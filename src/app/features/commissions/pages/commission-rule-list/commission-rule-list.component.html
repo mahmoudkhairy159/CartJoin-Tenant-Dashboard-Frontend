@@ -49,7 +49,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip [value]="row.type ?? ''" [labelMap]="typeLabels()" variant="neutral" />
+            <span>{{ typeLabels()[row.type ?? ''] ?? row.type }}</span>
           </ng-template>
 
           <!-- A percentage rule's value is a rate, a fixed rule's an amount. -->

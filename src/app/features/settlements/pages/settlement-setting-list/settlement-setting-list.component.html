@@ -47,11 +47,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="cadence" let-row>
-            <app-status-chip
-              [value]="row.cadence ?? 0"
-              [labelMap]="cadenceLabelMap()"
-              variant="neutral"
-            />
+            <span>{{ cadenceLabelMap()[row.cadence ?? 0] ?? row.cadence }}</span>
           </ng-template>
 
           <ng-template appDataTableCell="minimum_payout_amount" let-row>

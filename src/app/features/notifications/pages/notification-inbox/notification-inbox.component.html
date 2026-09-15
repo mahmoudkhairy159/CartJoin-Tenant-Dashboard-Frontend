@@ -57,7 +57,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="channel" let-row>
-            <app-status-chip [value]="row.channel" [labelMap]="channelLabels()" variant="neutral" />
+            <span>{{ channelLabels()[row.channel] ?? row.channel }}</span>
           </ng-template>
 
           <!-- The delivery's state, not the message's: an in-app row the

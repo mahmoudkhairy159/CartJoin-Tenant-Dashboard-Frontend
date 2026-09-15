@@ -64,11 +64,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip
-              [value]="row.type_id ?? 0"
-              [labelMap]="typeLabels()"
-              variant="neutral"
-            />
+            <span>{{ typeLabels()[row.type_id ?? 0] ?? row.type_id }}</span>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
