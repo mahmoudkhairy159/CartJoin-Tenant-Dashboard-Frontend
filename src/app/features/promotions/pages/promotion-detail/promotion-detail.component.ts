@@ -18,6 +18,7 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -47,6 +48,7 @@ import { promotionStatusLabels, promotionStatusVariant } from '../promotion-view
     DetailTabsComponent,
     HasPermissionDirective,
     InfoCardComponent,
+    JsonViewerComponent,
     LocalDateTimePipe,
     StatusChipComponent,
   ],
@@ -103,11 +105,6 @@ export class PromotionDetailComponent {
 
   editLink(record: Promotion): (string | number)[] {
     return ['/promotions', record.id, 'edit'];
-  }
-
-  /** Pretty-printed, because a payload has no shape this client can lay out. */
-  payloadText(payload: Record<string, unknown> | null): string {
-    return payload ? JSON.stringify(payload, null, 2) : this.dash();
   }
 
   confirmActivate(record: Promotion): void {

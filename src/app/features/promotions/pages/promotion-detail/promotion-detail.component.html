@@ -136,17 +136,18 @@
           <!--
             Payloads are shown as JSON because that is what they are: the API
             declares `nullable|array` and describes no fields inside it.
+            app-json-viewer gives them syntax highlighting and a collapse
+            toggle instead of a flat <pre> dump.
           -->
           <section class="mt-25">
             <h6 class="mb-15">{{ 'promotions.detail.rules' | translate }}</h6>
             @for (rule of current.rules; track rule.id) {
               <div class="promotion-detail__entry">
-                <p class="fw-semibold mb-8">
-                  <bdi dir="ltr">{{ rule.condition_type }}</bdi>
-                </p>
-                <pre class="promotion-detail__payload" dir="ltr">{{
-                  payloadText(rule.payload_json)
-                }}</pre>
+                <app-json-viewer
+                  [title]="rule.condition_type"
+                  [data]="rule.payload_json"
+                  [initiallyExpanded]="true"
+                />
               </div>
             } @empty {
               <p class="muted-color mb-0">{{ 'promotions.detail.noRules' | translate }}</p>
@@ -157,12 +158,11 @@
             <h6 class="mb-15">{{ 'promotions.detail.rewards' | translate }}</h6>
             @for (reward of current.rewards; track reward.id) {
               <div class="promotion-detail__entry">
-                <p class="fw-semibold mb-8">
-                  <bdi dir="ltr">{{ reward.reward_type }}</bdi>
-                </p>
-                <pre class="promotion-detail__payload" dir="ltr">{{
-                  payloadText(reward.payload_json)
-                }}</pre>
+                <app-json-viewer
+                  [title]="reward.reward_type"
+                  [data]="reward.payload_json"
+                  [initiallyExpanded]="true"
+                />
               </div>
             } @empty {
               <p class="muted-color mb-0">{{ 'promotions.detail.noRewards' | translate }}</p>
