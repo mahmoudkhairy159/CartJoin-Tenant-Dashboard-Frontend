@@ -837,21 +837,27 @@ button {
                                         color: var(--heraBlueColor);
                                     }
                                 }
+                                /*
+                                 * No color/background here on purpose: this
+                                 * selector chain (9 levels deep, plus the old
+                                 * &.delivered/&.outOfStock modifiers) used to
+                                 * force every table-cell badge to hera-blue
+                                 * regardless of its actual tone, and only
+                                 * success/danger escaped it by picking up the
+                                 * .delivered/.outOfStock overrides below. That
+                                 * silently flattened every warning/neutral/
+                                 * muted app-status-chip inside a table back to
+                                 * the same teal, defeating its tone system.
+                                 * app-status-chip owns its own color per
+                                 * variant now (status-chip.component.ts); this
+                                 * rule keeps only the legacy sizing so a
+                                 * non-component badge in a table still looks
+                                 * right.
+                                 */
                                 .badge {
                                     font-size: 14px;
                                     border-radius: 4px;
                                     padding: 4px 13px 5px;
-                                    color: var(--heraBlueColor);
-                                    background: rgba(20, 184, 166, 0.1);
-
-                                    &.delivered {
-                                        background: rgba(0, 182, 155, 0.1);
-                                        color: #14b8a6;
-                                    }
-                                    &.outOfStock {
-                                        color: #ee368c;
-                                        background: rgba(238, 54, 140, 0.1);
-                                    }
                                 }
                                 .mat-mdc-checkbox {
                                     .mdc-checkbox {
