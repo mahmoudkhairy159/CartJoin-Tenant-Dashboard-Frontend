@@ -667,9 +667,27 @@ body.dark-theme {
 
 /* SEO meta lookup: the Open button stretches to the same 48px as the fields
    beside it, so the row reads as one control group. */
-.seo-meta__lookup-btn .action-button.mat-mdc-unelevated-button,
-.seo-meta__lookup-btn .action-button.mat-mdc-unelevated-button.action-button--secondary {
-  min-height: 48px !important;
-  height: 48px !important;
-  width: 100%;
+.seo-meta__lookup {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  flex-wrap: wrap;
+
+  .seo-meta__lookup-field {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  app-action-button.seo-meta__lookup-btn {
+    flex: 0 0 auto;
+    margin-bottom: 1px;
+
+    .action-button.mat-mdc-unelevated-button,
+    .action-button.mat-mdc-unelevated-button.action-button--secondary {
+      min-height: 48px !important;
+      height: 48px !important;
+      width: auto;
+      min-width: 120px;
+    }
+  }
 }
