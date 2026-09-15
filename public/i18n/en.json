@@ -1225,7 +1225,10 @@
       "actionsFor": "Actions for {{name}}",
       "columns": {
         "address": "Address",
-        "identity": "Branch"
+        "identity": "Branch",
+        "city": "City",
+        "phone": "Phone",
+        "type": "Type"
       },
       "empty": {
         "description": "Create the first branch to start locating storefronts.",

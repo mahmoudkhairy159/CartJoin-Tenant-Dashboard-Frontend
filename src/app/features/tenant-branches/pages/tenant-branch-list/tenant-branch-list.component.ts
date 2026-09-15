@@ -126,6 +126,7 @@ export class TenantBranchListComponent implements OnInit {
   readonly columns = translatedComputed<readonly DataTableColumn<TenantBranchListItem>[]>(() =>
     buildTenantBranchColumns(this.i18n),
   );
+  readonly dash = translatedComputed(() => this.i18n.instant('tenantBranches.detail.emptyValue'));
 
   ngOnInit(): void {
     this.list = new ListPageController<TenantBranchListItem, TenantBranchFilters>(

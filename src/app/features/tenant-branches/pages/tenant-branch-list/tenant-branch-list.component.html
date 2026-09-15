@@ -54,6 +54,10 @@
             <app-user-info [name]="branch.name" />
           </ng-template>
 
+          <ng-template appDataTableCell="phone" let-branch>
+            <bdi dir="ltr">{{ branch.address?.phone ?? dash() }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="actions" let-branch>
             <span class="branches-list__actions d-inline-flex align-items-center">
               <button

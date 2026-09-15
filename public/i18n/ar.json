@@ -1225,7 +1225,10 @@
       "actionsFor": "إجراءات {{name}}",
       "columns": {
         "address": "العنوان",
-        "identity": "الفرع"
+        "identity": "الفرع",
+        "city": "المدينة",
+        "phone": "الهاتف",
+        "type": "النوع"
       },
       "empty": {
         "description": "أنشئ الفرع الأول لبدء تحديد مواقع المتاجر.",
