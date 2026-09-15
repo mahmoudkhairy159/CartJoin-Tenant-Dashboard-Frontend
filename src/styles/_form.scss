@@ -946,6 +946,15 @@ body.dark-theme {
             caret-color: var(--whiteColor);
         }
     }
+
+    /* `color-scheme` is the only lever CSS has over a native
+       date/time/color input's own chrome — the calendar-picker icon and the
+       browser's popup calendar are drawn by the OS/engine, not styleable by
+       rule. Without it, a datetime-local's picker icon renders in its
+       light-mode ink (near-black) on this dark field, all but invisible. */
+    .input-control {
+        color-scheme: dark;
+    }
 }
 
 @media (max-width: 767px) {
