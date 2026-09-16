@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   Signal,
   inject,
@@ -34,6 +35,7 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { MORPH_ACTOR_CLASSES, MORPH_ACTOR_KINDS } from '@shared/utils/morph-actor';
@@ -91,6 +93,7 @@ export class AuditLogListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
 
@@ -125,7 +128,7 @@ export class AuditLogListComponent implements OnInit {
       {
         key: 'created_at',
         header: this.i18n.instant('auditLogs.columns.when'),
-        cell: (row) => row.created_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.created_at, this.locale, 'medium', dash),
       },
       {
         key: 'description',
@@ -200,6 +203,10 @@ export class AuditLogListComponent implements OnInit {
 
   retry(): void {
     this.list.retry();
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
   detailLink(row: AuditLog): (string | number)[] {

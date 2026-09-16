@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   computed,
   inject,
   signal,
@@ -24,6 +25,7 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { AuditLogsApiService } from '../../services/audit-logs-api.service';
 import {
@@ -69,6 +71,7 @@ export class AuditLogDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly status = signal<PageStatus>('loading');
@@ -104,7 +107,7 @@ export class AuditLogDetailComponent {
     return [
       {
         label: this.i18n.instant('auditLogs.columns.when'),
-        value: log.created_at ?? this.dash(),
+        value: formatBackendUtcDateTime(log.created_at, this.locale, 'medium', this.dash()),
       },
       {
         label: this.i18n.instant('auditLogs.columns.subject'),

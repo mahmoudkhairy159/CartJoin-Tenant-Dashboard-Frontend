@@ -53,7 +53,7 @@
         >
           <ng-template appDataTableCell="created_at" let-row>
             <a [routerLink]="detailLink(row)" class="fw-semibold">
-              <bdi dir="ltr">{{ row.created_at ?? dash() }}</bdi>
+              <bdi dir="ltr">{{ formatDate(row.created_at) }}</bdi>
             </a>
           </ng-template>
 
