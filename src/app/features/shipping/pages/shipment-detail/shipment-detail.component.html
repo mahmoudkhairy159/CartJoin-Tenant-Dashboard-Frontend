@@ -459,18 +459,49 @@
                   </div>
                 </div>
                 <div class="col-lg-4">
-                  <div class="tagus-form-group">
+                  <div class="tagus-form-group without-icon">
                     <label class="d-block mb-12 fw-semibold gray-color" for="shipment-label-file">
                       {{ 'shipmentLabels.upload.file' | translate }}
                     </label>
-                    <input
-                      id="shipment-label-file"
-                      class="input-control"
-                      type="file"
-                      [accept]="labelAccept"
-                      data-testid="shipment-label-file"
-                      (change)="pickLabelFile($event)"
-                    />
+                    <div
+                      class="app-dialog__drop"
+                      [class.is-dragging]="labelDragging()"
+                      (dragover)="onLabelDragOver($event)"
+                      (dragleave)="onLabelDragLeave($event)"
+                      (drop)="onLabelDrop($event)"
+                    >
+                      <input
+                        id="shipment-label-file"
+                        type="file"
+                        class="app-dialog__file-input"
+                        [accept]="labelAccept"
+                        data-testid="shipment-label-file"
+                        (change)="pickLabelFile($event)"
+                      />
+                      <div class="app-dialog__drop-inner">
+                        <span class="app-dialog__drop-icon" aria-hidden="true">
+                          <i class="ri-upload-cloud-2-line"></i>
+                        </span>
+                        <p class="app-dialog__prompt">
+                          {{ 'shipmentLabels.upload.dropzone.prompt' | translate }}
+                        </p>
+                      </div>
+                    </div>
+
+                    @if (selectedLabelFile(); as file) {
+                      <p class="app-dialog__chosen" data-testid="shipment-label-file-name">
+                        <span class="app-dialog__chosen-name">{{ file.name }}</span>
+                        <span class="app-dialog__chosen-size">{{ readableLabelSize(file.size) }}</span>
+                        <button
+                          type="button"
+                          class="app-dialog__remove"
+                          data-testid="shipment-label-file-remove"
+                          (click)="clearLabelFile()"
+                        >
+                          {{ 'shipmentLabels.upload.dropzone.remove' | translate }}
+                        </button>
+                      </p>
+                    }
                     <p class="muted-color mt-8 mb-0">
                       {{ 'shipmentLabels.upload.hint' | translate }}
                     </p>

@@ -4271,7 +4271,12 @@
       "provider": "Carrier",
       "file": "Label file",
       "hint": "PDF, ZPL, PNG or JPEG, up to 10 MB.",
-      "submit": "Upload label"
+      "submit": "Upload label",
+      "dropzone": {
+        "prompt": "Drop a file here, or click to browse",
+        "remove": "Remove",
+        "selected": "{{name}} ({{size}})"
+      }
     },
     "errors": {
       "tooLarge": "That file is larger than 10 MB.",
@@ -4707,6 +4712,11 @@
       "image": {
         "title": "Banner",
         "locked": "The banner can only be set when the sale is created — the update endpoint cannot receive a file."
+      },
+      "dropzone": {
+        "prompt": "Drop an image here, or click to browse",
+        "remove": "Remove",
+        "selected": "{{name}} ({{size}})"
       }
     },
     "errors": {

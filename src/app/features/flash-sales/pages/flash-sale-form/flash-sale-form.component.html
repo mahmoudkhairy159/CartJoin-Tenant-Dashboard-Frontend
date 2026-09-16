@@ -187,18 +187,49 @@
           <h6 class="mb-15">{{ 'flashSales.form.image.title' | translate }}</h6>
 
           @if (isCreateMode()) {
-            <div class="tagus-form-group">
+            <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-image">
                 {{ 'flashSales.form.fields.image' | translate }}
               </label>
-              <input
-                id="flash-sale-image"
-                class="input-control"
-                type="file"
-                [accept]="imageAccept"
-                data-testid="flash-sale-image"
-                (change)="pickImage($event)"
-              />
+              <div
+                class="app-dialog__drop"
+                [class.is-dragging]="imageDragging()"
+                (dragover)="onImageDragOver($event)"
+                (dragleave)="onImageDragLeave($event)"
+                (drop)="onImageDrop($event)"
+              >
+                <input
+                  id="flash-sale-image"
+                  type="file"
+                  class="app-dialog__file-input"
+                  [accept]="imageAccept"
+                  data-testid="flash-sale-image"
+                  (change)="pickImage($event)"
+                />
+                <div class="app-dialog__drop-inner">
+                  <span class="app-dialog__drop-icon" aria-hidden="true">
+                    <i class="ri-image-add-line"></i>
+                  </span>
+                  <p class="app-dialog__prompt">
+                    {{ 'flashSales.form.dropzone.prompt' | translate }}
+                  </p>
+                </div>
+              </div>
+
+              @if (selectedImage(); as image) {
+                <p class="app-dialog__chosen" data-testid="flash-sale-image-name">
+                  <span class="app-dialog__chosen-name">{{ image.name }}</span>
+                  <span class="app-dialog__chosen-size">{{ readableImageSize(image.size) }}</span>
+                  <button
+                    type="button"
+                    class="app-dialog__remove"
+                    data-testid="flash-sale-image-remove"
+                    (click)="clearImage()"
+                  >
+                    {{ 'flashSales.form.dropzone.remove' | translate }}
+                  </button>
+                </p>
+              }
               <p class="muted-color mt-8 mb-0">{{ 'flashSales.form.hints.image' | translate }}</p>
             </div>
           } @else {

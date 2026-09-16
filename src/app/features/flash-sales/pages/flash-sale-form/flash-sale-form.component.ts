@@ -92,7 +92,8 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
-  private selectedImage: File | null = null;
+  readonly selectedImage = signal<File | null>(null);
+  readonly imageDragging = signal(false);
 
   readonly isCreateMode = computed(() => this.saleId() === null);
   readonly titleKey = computed(() =>
@@ -127,12 +128,39 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.selectedImage !== null;
+    return this.form.dirty || this.selectedImage() !== null;
   }
 
   pickImage(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedImage = input.files?.[0] ?? null;
+    this.selectedImage.set(input.files?.[0] ?? null);
+    // Allow re-picking the same file after clear.
+    input.value = '';
+  }
+
+  onImageDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.imageDragging.set(true);
+  }
+
+  onImageDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.imageDragging.set(false);
+  }
+
+  onImageDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.imageDragging.set(false);
+    this.selectedImage.set(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  clearImage(): void {
+    this.selectedImage.set(null);
+  }
+
+  readableImageSize(bytes: number): string {
+    const kb = bytes / 1024;
+    return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
   }
 
   hasDateRangeError(): boolean {
@@ -161,6 +189,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const id = this.saleId();
+    const image = this.selectedImage();
 
     const payload: FlashSalePayload = {
       name: { en: raw.name_en.trim(), ar: raw.name_ar.trim() },
@@ -172,7 +201,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       starts_at: toBackendDateTime(raw.starts_at),
       ends_at: toBackendDateTime(raw.ends_at),
       // Create only: an image on update cannot reach the server.
-      ...(id === null && this.selectedImage ? { image: this.selectedImage } : {}),
+      ...(id === null && image ? { image } : undefined),
     };
 
     const request: Observable<unknown> =
@@ -184,7 +213,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       next: () => {
         this.submitState.finish();
         this.form.markAsPristine();
-        this.selectedImage = null;
+        this.selectedImage.set(null);
         this.toast.success(id === null ? 'flashSales.form.created' : 'flashSales.form.updated');
         this.backToList();
       },
@@ -239,7 +268,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       ends_at: toDateTimeInputValue(sale.ends_at),
     });
     this.currentImageUrl.set(sale.image_url);
-    this.selectedImage = null;
+    this.selectedImage.set(null);
     this.form.markAsPristine();
   }
 }

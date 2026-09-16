@@ -123,7 +123,8 @@ export class ShipmentDetailComponent {
   readonly labelsLoaded = signal(false);
   readonly labelError = signal<string | null>(null);
   readonly uploadingLabel = signal(false);
-  private selectedLabelFile: File | null = null;
+  readonly selectedLabelFile = signal<File | null>(null);
+  readonly labelDragging = signal(false);
 
   readonly statusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('shipping.emptyValue'));
@@ -352,12 +353,39 @@ export class ShipmentDetailComponent {
 
   pickLabelFile(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedLabelFile = input.files?.[0] ?? null;
+    this.selectedLabelFile.set(input.files?.[0] ?? null);
+    // Allow re-picking the same file after clear.
+    input.value = '';
+  }
+
+  onLabelDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.labelDragging.set(true);
+  }
+
+  onLabelDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.labelDragging.set(false);
+  }
+
+  onLabelDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.labelDragging.set(false);
+    this.selectedLabelFile.set(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  clearLabelFile(): void {
+    this.selectedLabelFile.set(null);
+  }
+
+  readableLabelSize(bytes: number): string {
+    const kb = bytes / 1024;
+    return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
   }
 
   uploadLabel(): void {
     const id = this.shipmentId();
-    const file = this.selectedLabelFile;
+    const file = this.selectedLabelFile();
     if (id === null || this.uploadingLabel()) {
       return;
     }
@@ -390,7 +418,7 @@ export class ShipmentDetailComponent {
       .subscribe({
         next: () => {
           this.uploadingLabel.set(false);
-          this.selectedLabelFile = null;
+          this.selectedLabelFile.set(null);
           this.labelForm.reset({ provider_id: null, tracking_number: '' });
           this.toast.success('shipmentLabels.uploaded');
           this.refreshLabels(id);
