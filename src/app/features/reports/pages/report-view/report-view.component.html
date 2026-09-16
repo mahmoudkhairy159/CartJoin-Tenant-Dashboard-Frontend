@@ -55,37 +55,23 @@
       </div>
 
       <div class="col-lg-3">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-from">
-            {{ 'reports.fields.from' | translate }}
-          </label>
-          <input
-            id="report-from"
-            class="input-control"
-            type="date"
-            dir="ltr"
-            [value]="from()"
-            data-testid="report-from"
-            (change)="setFrom($any($event.target).value)"
-          />
-        </div>
+        <app-date-field
+          [ngModel]="from()"
+          (ngModelChange)="setFrom($event)"
+          inputId="report-from"
+          testId="report-from"
+          [label]="'reports.fields.from' | translate"
+        />
       </div>
 
       <div class="col-lg-3">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-to">
-            {{ 'reports.fields.to' | translate }}
-          </label>
-          <input
-            id="report-to"
-            class="input-control"
-            type="date"
-            dir="ltr"
-            [value]="to()"
-            data-testid="report-to"
-            (change)="setTo($any($event.target).value)"
-          />
-        </div>
+        <app-date-field
+          [ngModel]="to()"
+          (ngModelChange)="setTo($event)"
+          inputId="report-to"
+          testId="report-to"
+          [label]="'reports.fields.to' | translate"
+        />
       </div>
     </div>
 

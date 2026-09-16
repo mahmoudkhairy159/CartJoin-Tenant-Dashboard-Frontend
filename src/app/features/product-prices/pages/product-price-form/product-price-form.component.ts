@@ -25,6 +25,7 @@ import { ProductPriceType, ProductPriceTypeValues } from '@domain/enums/product-
 import { ProductPrice, ProductPricePayload } from '@domain/models/pricing.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
@@ -59,6 +60,7 @@ import { ProductPricesApiService } from '../../services/product-prices-api.servi
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DateFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     VariantPickerComponent,

@@ -25,6 +25,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
@@ -82,6 +83,7 @@ import {
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
+    DateFieldComponent,
     EmptyStateComponent,
     EntityCardComponent,
     EntitySelectComponent,

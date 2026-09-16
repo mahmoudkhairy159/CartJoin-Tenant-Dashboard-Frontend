@@ -67,39 +67,27 @@
             />
           </div>
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="generate-from">
-                {{ 'settlements.fields.from' | translate }}<span>*</span>
-              </label>
-              <input
-                id="generate-from"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="from"
-                data-testid="generate-from"
-              />
-            </div>
+            <app-date-field
+              formControlName="from"
+              inputId="generate-from"
+              testId="generate-from"
+              [label]="'settlements.fields.from' | translate"
+              [required]="true"
+            />
           </div>
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="generate-to">
-                {{ 'settlements.fields.to' | translate }}<span>*</span>
-              </label>
-              <input
-                id="generate-to"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="to"
-                data-testid="generate-to"
-              />
-              @if (generateForm.errors?.['dateRange']) {
-                <p class="settlements-list__error mt-8 mb-0">
-                  {{ 'settlements.errors.dateRange' | translate }}
-                </p>
-              }
-            </div>
+            <app-date-field
+              formControlName="to"
+              inputId="generate-to"
+              testId="generate-to"
+              [label]="'settlements.fields.to' | translate"
+              [required]="true"
+            />
+            @if (generateForm.errors?.['dateRange']) {
+              <p class="settlements-list__error mt-8 mb-0">
+                {{ 'settlements.errors.dateRange' | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -142,39 +130,27 @@
             />
           </div>
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-from">
-                {{ 'settlements.fields.from' | translate }}<span>*</span>
-              </label>
-              <input
-                id="settlement-export-from"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="from"
-                data-testid="settlement-export-from"
-              />
-            </div>
+            <app-date-field
+              formControlName="from"
+              inputId="settlement-export-from"
+              testId="settlement-export-from"
+              [label]="'settlements.fields.from' | translate"
+              [required]="true"
+            />
           </div>
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="settlement-export-to">
-                {{ 'settlements.fields.to' | translate }}<span>*</span>
-              </label>
-              <input
-                id="settlement-export-to"
-                class="input-control"
-                type="date"
-                dir="ltr"
-                formControlName="to"
-                data-testid="settlement-export-to"
-              />
-              @if (exportForm.errors?.['dateRange']) {
-                <p class="settlements-list__error mt-8 mb-0">
-                  {{ 'settlements.errors.dateRange' | translate }}
-                </p>
-              }
-            </div>
+            <app-date-field
+              formControlName="to"
+              inputId="settlement-export-to"
+              testId="settlement-export-to"
+              [label]="'settlements.fields.to' | translate"
+              [required]="true"
+            />
+            @if (exportForm.errors?.['dateRange']) {
+              <p class="settlements-list__error mt-8 mb-0">
+                {{ 'settlements.errors.dateRange' | translate }}
+              </p>
+            }
           </div>
         </div>
 

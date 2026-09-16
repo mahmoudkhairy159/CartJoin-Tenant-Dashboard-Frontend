@@ -23,6 +23,7 @@ import { PriceList, PriceListPayload } from '@domain/models/price-list.model';
 import { ReferenceApiService } from '@features/reference/services/reference-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -58,6 +59,7 @@ import { PriceListsApiService } from '../../services/price-lists-api.service';
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    DateFieldComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,

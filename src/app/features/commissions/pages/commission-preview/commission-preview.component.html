@@ -281,40 +281,28 @@
       </div>
 
       <div class="col-lg-3 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="export-from">
-            {{ 'commissions.fields.from' | translate }}<span>*</span>
-          </label>
-          <input
-            id="export-from"
-            class="input-control"
-            type="date"
-            dir="ltr"
-            formControlName="from"
-            data-testid="export-from"
-          />
-        </div>
+        <app-date-field
+          formControlName="from"
+          inputId="export-from"
+          testId="export-from"
+          [label]="'commissions.fields.from' | translate"
+          [required]="true"
+        />
       </div>
 
       <div class="col-lg-3 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="export-to">
-            {{ 'commissions.fields.to' | translate }}<span>*</span>
-          </label>
-          <input
-            id="export-to"
-            class="input-control"
-            type="date"
-            dir="ltr"
-            formControlName="to"
-            data-testid="export-to"
-          />
-          @if (exportForm.errors?.['dateRange']) {
-            <p class="commissions-list__error mt-8 mb-0">
-              {{ 'commissions.export.errors.dateRange' | translate }}
-            </p>
-          }
-        </div>
+        <app-date-field
+          formControlName="to"
+          inputId="export-to"
+          testId="export-to"
+          [label]="'commissions.fields.to' | translate"
+          [required]="true"
+        />
+        @if (exportForm.errors?.['dateRange']) {
+          <p class="commissions-list__error mt-8 mb-0">
+            {{ 'commissions.export.errors.dateRange' | translate }}
+          </p>
+        }
       </div>
     </div>
 
