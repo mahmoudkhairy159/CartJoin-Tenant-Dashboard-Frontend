@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   Signal,
   inject,
@@ -32,6 +33,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   NOTIFICATION_CHANNELS,
@@ -95,6 +97,7 @@ export class NotificationInboxComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly toast = inject(ToastService);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly statusVariant = notificationStatusVariant;
   readonly markingId = signal<number | null>(null);
@@ -142,7 +145,7 @@ export class NotificationInboxComponent implements OnInit {
       {
         key: 'created_at',
         header: this.i18n.instant('notifications.columns.createdAt'),
-        cell: (row) => row.created_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.created_at, this.locale, 'medium', dash),
       },
       { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
     ];
@@ -210,6 +213,10 @@ export class NotificationInboxComponent implements OnInit {
 
   detailLink(row: MyNotification): (string | number)[] {
     return ['/notifications/inbox', row.id];
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
   markAsRead(row: MyNotification): void {

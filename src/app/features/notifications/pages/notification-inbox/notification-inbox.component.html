@@ -79,7 +79,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="created_at" let-row>
-            <bdi dir="ltr">{{ row.created_at ?? dash() }}</bdi>
+            <bdi dir="ltr">{{ formatDate(row.created_at) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

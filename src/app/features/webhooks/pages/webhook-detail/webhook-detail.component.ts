@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   computed,
   inject,
   signal,
@@ -42,6 +43,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { WEBHOOK_DELIVERY_PERMISSIONS, WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
@@ -110,6 +112,7 @@ export class WebhookDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
+  private readonly locale = inject(LOCALE_ID);
 
   readonly permissions = WEBHOOK_PERMISSIONS;
   readonly deliveryPermissions = WEBHOOK_DELIVERY_PERMISSIONS;
@@ -200,7 +203,7 @@ export class WebhookDetailComponent {
       {
         key: 'occurred_at',
         header: this.i18n.instant('webhooks.deliveryColumns.occurredAt'),
-        cell: (row) => row.occurred_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.occurred_at, this.locale, 'medium', dash),
       },
       { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
     ];
@@ -288,6 +291,10 @@ export class WebhookDetailComponent {
 
   canRetry(row: WebhookDelivery): boolean {
     return canRetryDelivery(row, this.record());
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
   /** Queues a test payload against the live endpoint. Its own permission key. */

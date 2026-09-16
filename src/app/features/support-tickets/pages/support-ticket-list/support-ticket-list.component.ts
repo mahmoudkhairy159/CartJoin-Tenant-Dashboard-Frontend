@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   Signal,
   inject,
@@ -31,6 +32,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { MORPH_ACTOR_CLASSES, MORPH_ACTOR_KINDS } from '@shared/utils/morph-actor';
 import {
@@ -89,6 +91,7 @@ export class SupportTicketListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly permissions = SUPPORT_TICKET_PERMISSIONS;
   readonly statusVariant = supportTicketStatusVariant;
@@ -143,7 +146,7 @@ export class SupportTicketListComponent implements OnInit {
       {
         key: 'created_at',
         header: this.i18n.instant('supportTickets.columns.raisedAt'),
-        cell: (row) => row.created_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.created_at, this.locale, 'medium', dash),
       },
       { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
     ];
@@ -215,5 +218,9 @@ export class SupportTicketListComponent implements OnInit {
 
   detailLink(row: SupportTicket): (string | number)[] {
     return ['/support-tickets', row.id];
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 }

@@ -172,7 +172,7 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="occurred_at" let-row>
-                  <bdi dir="ltr">{{ row.occurred_at ?? dash() }}</bdi>
+                  <bdi dir="ltr">{{ formatDate(row.occurred_at) }}</bdi>
                 </ng-template>
 
                 <ng-template appDataTableCell="actions" let-row>

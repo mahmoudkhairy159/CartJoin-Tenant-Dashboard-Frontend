@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   Signal,
   computed,
@@ -34,6 +35,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { WEBHOOK_FILTER_SPEC, WebhookFilters } from '../../models/webhook-filters.model';
 import { WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
@@ -82,6 +84,7 @@ export class WebhookListComponent implements OnInit {
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly confirm = createConfirmAction();
+  private readonly locale = inject(LOCALE_ID);
 
   readonly permissions = WEBHOOK_PERMISSIONS;
   readonly health = webhookHealth;
@@ -123,7 +126,7 @@ export class WebhookListComponent implements OnInit {
       {
         key: 'last_triggered_at',
         header: this.i18n.instant('webhooks.columns.lastTriggered'),
-        cell: (row) => row.last_triggered_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.last_triggered_at, this.locale, 'medium', dash),
       },
       {
         key: 'last_status_code',
@@ -202,6 +205,10 @@ export class WebhookListComponent implements OnInit {
 
   editLink(row: Webhook): (string | number)[] {
     return ['/webhooks', row.id, 'edit'];
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
   confirmDelete(row: Webhook): void {

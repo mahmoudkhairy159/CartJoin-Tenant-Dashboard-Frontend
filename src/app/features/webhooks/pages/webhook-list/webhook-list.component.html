@@ -66,7 +66,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="last_triggered_at" let-row>
-            <bdi dir="ltr">{{ row.last_triggered_at ?? dash() }}</bdi>
+            <bdi dir="ltr">{{ formatDate(row.last_triggered_at) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="last_status_code" let-row>
