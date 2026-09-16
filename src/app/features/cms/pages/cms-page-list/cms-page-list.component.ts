@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   Signal,
   computed,
@@ -36,6 +37,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
 import {
@@ -90,6 +92,7 @@ export class CmsPageListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly confirm = createConfirmAction();
@@ -141,7 +144,7 @@ export class CmsPageListComponent implements OnInit {
       {
         key: 'published_at',
         header: this.i18n.instant('cmsPages.columns.publishedAt'),
-        cell: (row) => row.published_at ?? dash,
+        cell: (row) => formatBackendUtcDateTime(row.published_at, this.locale, 'medium', dash),
       },
       {
         key: 'sort_order',
@@ -207,6 +210,10 @@ export class CmsPageListComponent implements OnInit {
 
   create(): void {
     void this.router.navigate(['/cms/pages/new']);
+  }
+
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
   editLink(row: CmsPage): (string | number)[] {
