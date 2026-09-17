@@ -212,7 +212,12 @@ export class ChartComponent {
         intersect: false,
         fillSeriesColor: false,
         style: { fontSize: LABEL_FONT_SIZE },
-        y: this.tooltipValue(),
+        // Only set `y` when there is a formatter. ApexCharts deep-merges the
+        // options over its defaults and an explicit `y: undefined` replaces the
+        // default `{ formatter, title }` object, so `setLabelFormatters` then
+        // throws "Cannot read properties of undefined (reading 'formatter')"
+        // and the chart silently renders an empty canvas.
+        ...this.tooltipValue(),
       },
     };
   });
@@ -266,17 +271,20 @@ export class ChartComponent {
     return [primary, { ...axis(secondary, undefined, true), seriesName: second.name }];
   }
 
-  private tooltipValue(): ApexTooltip['y'] {
+  /** `{ y }` when a tooltip formatter is set, otherwise an empty object (see the call site). */
+  private tooltipValue(): { y?: ApexTooltip['y'] } {
     const format = this.tooltipFormatter();
     if (!format) {
-      return undefined;
+      return {};
     }
     return {
-      formatter: (value: number, opts?: { seriesIndex?: number; dataPointIndex?: number }) =>
-        format(value, {
-          seriesIndex: opts?.seriesIndex ?? 0,
-          dataPointIndex: opts?.dataPointIndex ?? 0,
-        }),
+      y: {
+        formatter: (value: number, opts?: { seriesIndex?: number; dataPointIndex?: number }) =>
+          format(value, {
+            seriesIndex: opts?.seriesIndex ?? 0,
+            dataPointIndex: opts?.dataPointIndex ?? 0,
+          }),
+      },
     };
   }
 
