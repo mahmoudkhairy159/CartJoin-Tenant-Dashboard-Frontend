@@ -113,21 +113,17 @@
       (retry)="retry()"
     >
       @if (hasSeries()) {
-        <apx-chart
+        <app-chart
           data-testid="dashboard-revenue-chart"
-          [series]="revenueChart().series"
-          [chart]="revenueChart().chart"
-          [theme]="revenueChart().theme"
-          [colors]="revenueChart().colors"
-          [stroke]="revenueChart().stroke"
-          [fill]="revenueChart().fill"
-          [dataLabels]="revenueChart().dataLabels"
-          [grid]="revenueChart().grid"
-          [markers]="revenueChart().markers"
-          [legend]="revenueChart().legend"
-          [xaxis]="revenueChart().xaxis"
-          [yaxis]="revenueChart().yaxis"
-          [tooltip]="revenueChart().tooltip"
+          type="line"
+          [height]="320"
+          [series]="revenueSeries()"
+          [categories]="revenueCategories()"
+          [colors]="revenueColors"
+          [yAxis]="revenueAxis"
+          [secondaryYAxis]="ordersAxis"
+          [tooltipFormatter]="revenueTooltip()"
+          legend="top"
         />
       } @else {
         <!-- A gap-filled series of zeros is a quiet period, not a broken chart. -->
@@ -152,17 +148,14 @@
       (retry)="retry()"
     >
       @if (statusSlices().length > 0) {
-        <apx-chart
+        <app-chart
           data-testid="dashboard-pipeline-chart"
-          [series]="statusChart().series"
-          [labels]="statusChart().labels"
-          [chart]="statusChart().chart"
-          [theme]="statusChart().theme"
-          [colors]="statusChart().colors"
-          [stroke]="statusChart().stroke"
-          [dataLabels]="statusChart().dataLabels"
-          [legend]="statusChart().legend"
-          [plotOptions]="statusChart().plotOptions"
+          type="donut"
+          [series]="statusSeries()"
+          [labels]="statusLabelsList()"
+          [colors]="statusRoles()"
+          [donutTotalLabel]="'page.dashboard.chart.totalOrders' | translate"
+          legend="bottom"
         />
       } @else {
         <app-empty-state

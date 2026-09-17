@@ -335,17 +335,6 @@
   padding: 0 10px 0 14px;
 }
 
-/*
- * ApexCharts renders to a canvas with its own left-to-right geometry, and
- * mirroring it would put the newest bucket on the left while every axis label
- * stayed where it was. The chart therefore keeps LTR flow in Arabic; its
- * labels are translated and its legend is positioned per direction in the
- * component's options.
- */
-:host-context(body.rtl-enabled) .apexcharts-canvas {
-  direction: ltr;
-}
-
 @media (max-width: 767px) {
   .dashboard-header h2 {
     font-size: 22px;

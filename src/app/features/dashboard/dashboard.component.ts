@@ -9,28 +9,10 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexGrid,
-  ApexLegend,
-  ApexMarkers,
-  ApexNonAxisChartSeries,
-  ApexPlotOptions,
-  ApexStroke,
-  ApexTheme,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-  NgApexchartsModule,
-} from 'ng-apexcharts';
 import { catchError, of, tap } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -38,10 +20,17 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
-import { ThemeService } from '@core/preferences/theme.service';
 import { OrderStatus, isOrderStatus } from '@domain/enums/order-status';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { FlatNavLink, flattenNavLinks } from '@layout/navigation/nav-tree.utils';
+import { ChartColorRole } from '@shared/charts/chart-colors.util';
+import {
+  ChartAxisSeries,
+  ChartAxisSpec,
+  ChartComponent,
+  ChartTooltipFormatter,
+  ChartValueSeries,
+} from '@shared/components/chart/chart.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
@@ -111,41 +100,6 @@ interface MetricCard {
   readonly valueDir: 'ltr' | 'auto';
 }
 
-/**
- * The chart option shapes, spelled out rather than left to inference.
- *
- * `apx-chart` takes one input per option group, so the component hands it a
- * typed bag; an object literal would widen `'area'` to `string` and fail the
- * template's type check.
- */
-interface RevenueChartOptions {
-  readonly series: ApexAxisChartSeries;
-  readonly chart: ApexChart;
-  readonly theme: ApexTheme;
-  readonly colors: string[];
-  readonly stroke: ApexStroke;
-  readonly fill: ApexFill;
-  readonly dataLabels: ApexDataLabels;
-  readonly grid: ApexGrid;
-  readonly markers: ApexMarkers;
-  readonly legend: ApexLegend;
-  readonly xaxis: ApexXAxis;
-  readonly yaxis: ApexYAxis[];
-  readonly tooltip: ApexTooltip;
-}
-
-interface PipelineChartOptions {
-  readonly series: ApexNonAxisChartSeries;
-  readonly labels: string[];
-  readonly chart: ApexChart;
-  readonly theme: ApexTheme;
-  readonly colors: string[];
-  readonly stroke: ApexStroke;
-  readonly dataLabels: ApexDataLabels;
-  readonly legend: ApexLegend;
-  readonly plotOptions: ApexPlotOptions;
-}
-
 const JUMP_LINK_LIMIT = 8;
 
 const INITIAL_STATE: DashboardWidgetState = {
@@ -171,26 +125,6 @@ const METRIC_ICONS: Partial<Record<keyof DashboardSummaryMetrics, string>> = {
 
 /** The fallback keeps a new metric renderable before it has an icon. */
 const FALLBACK_METRIC_ICON = 'ri-bar-chart-2-line';
-
-/**
- * The four in-flight statuses, as a **categorical** scale.
- *
- * Delivered, cancelled, pending and refunded carry meaning and take the
- * semantic tokens, so a slice matches its chip. These four do not: they are
- * stages, and giving them all the one neutral accent made four slices of the
- * donut indistinguishable from each other. Distinct hues are the point here,
- * and they are data colours rather than UI roles — each slice is labelled in
- * the legend, so colour is never the only thing carrying the meaning.
- */
-const IN_FLIGHT_SLICE_COLORS: Record<
-  Extract<OrderStatus, 'confirmed' | 'processing' | 'shipped' | 'refund_requested'>,
-  string
-> = {
-  confirmed: '#0f766e',
-  processing: '#2d9cdb',
-  shipped: '#00a3a3',
-  refund_requested: '#b45309',
-};
 
 /** An icon for a metric, or the neutral chart glyph if it has none yet. */
 function metricIcon(metric: keyof DashboardSummaryMetrics): string {
@@ -245,8 +179,8 @@ function metricIcon(metric: keyof DashboardSummaryMetrics): string {
     RouterLink,
     MatButtonToggleModule,
     MatProgressBarModule,
-    NgApexchartsModule,
     TranslatePipe,
+    ChartComponent,
     DashboardTileComponent,
     EmptyStateComponent,
     EntityLinkComponent,
@@ -261,8 +195,6 @@ export class DashboardComponent {
   private readonly session = inject(SessionStore);
   private readonly api = inject(DashboardWidgetsApiService);
   private readonly i18n = inject(I18nService);
-  private readonly theme = inject(ThemeService);
-  private readonly document = inject(DOCUMENT);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -431,129 +363,52 @@ export class DashboardComponent {
   /**
    * Revenue as an area, order volume as columns on the opposite axis.
    *
-   * Colours are read from the application's own semantic tokens rather than
-   * hard-coded, so the chart follows a theme change and never introduces a
-   * second palette. It depends on `theme.state()` for exactly that reason: the
-   * signal changes after `body.dark-theme` is toggled, which is when the custom
-   * properties resolve to their dark values.
+   * Colours are semantic roles resolved inside `app-chart` from the
+   * application's own tokens, so the chart follows a theme change and never
+   * introduces a second palette.
    *
    * The plotted `y` is `Number(revenue)` — a pixel position needs a float — but
    * the tooltip formats from the original string, so no rounded money is ever
    * shown.
    */
-  protected readonly revenueChart = computed<RevenueChartOptions>(() => {
-    const points = this.series();
-    const dark = this.theme.state().appearance === 'dark';
-    const rtl = this.i18n.direction() === 'rtl';
-    const revenueLabels = points.map((point) => point.revenue);
-
-    return {
-      series: [
-        {
-          name: this.i18n.instant('page.dashboard.chart.revenue'),
-          type: 'area',
-          data: points.map((point) => Number(point.revenue)),
-        },
-        {
-          name: this.i18n.instant('page.dashboard.chart.orders'),
-          type: 'column',
-          data: points.map((point) => point.orders),
-        },
-      ],
-      chart: {
-        height: 320,
-        type: 'line',
-        toolbar: { show: false },
-        background: 'transparent',
-        fontFamily: 'inherit',
-        animations: { enabled: !this.prefersReducedMotion() },
-      },
-      theme: { mode: dark ? 'dark' : 'light' },
-      colors: [
-        this.token('--appAccentFillColor', '#0f766e'),
-        this.token('--appPositiveColor', '#0f7b4b'),
-      ],
-      stroke: { curve: 'smooth', width: [3, 0] },
-      fill: {
-        type: ['gradient', 'solid'],
-        gradient: { opacityFrom: 0.35, opacityTo: 0.02, shadeIntensity: 1, stops: [0, 95] },
-      },
-      dataLabels: { enabled: false },
-      grid: { borderColor: this.token('--appBorderColor', '#eef0f7'), strokeDashArray: 4 },
-      markers: { size: 0, hover: { size: 5 } },
-      legend: {
-        position: 'top',
-        horizontalAlign: rtl ? 'left' : 'right',
-        markers: { shape: 'circle' },
-      },
-      xaxis: {
-        categories: points.map((point) => this.bucketLabel(point.bucket)),
-        tickAmount: Math.min(points.length, 8),
-        axisBorder: { show: false },
-        axisTicks: { show: false },
-        labels: { rotate: 0, hideOverlappingLabels: true },
-      },
-      yaxis: [
-        { seriesName: this.i18n.instant('page.dashboard.chart.revenue'), labels: { show: false } },
-        {
-          seriesName: this.i18n.instant('page.dashboard.chart.orders'),
-          opposite: true,
-          min: 0,
-          labels: { formatter: (value: number) => String(Math.round(value)) },
-        },
-      ],
-      tooltip: {
-        shared: true,
-        intersect: false,
-        y: [
-          {
-            formatter: (_value: number, opts?: { dataPointIndex?: number }) =>
-              revenueLabels[opts?.dataPointIndex ?? 0] ?? '—',
-          },
-          { formatter: (value: number) => String(value) },
-        ],
-      },
-    };
+  protected readonly revenueSeries = computed<ChartAxisSeries>(() => [
+    {
+      name: this.i18n.instant('page.dashboard.chart.revenue'),
+      type: 'area',
+      data: this.series().map((point) => Number(point.revenue)),
+    },
+    {
+      name: this.i18n.instant('page.dashboard.chart.orders'),
+      type: 'column',
+      data: this.series().map((point) => point.orders),
+    },
+  ]);
+  protected readonly revenueCategories = computed(() =>
+    this.series().map((point) => this.bucketLabel(point.bucket)),
+  );
+  protected readonly revenueColors: readonly ChartColorRole[] = ['primary', 'positive'];
+  /** Revenue keeps its axis unlabelled; the tooltip carries the exact figure. */
+  protected readonly revenueAxis: ChartAxisSpec = { showLabels: false };
+  protected readonly ordersAxis: ChartAxisSpec = {
+    formatter: (value) => String(Math.round(value)),
+  };
+  /** Revenue from the unparsed string; orders as the plain count. */
+  protected readonly revenueTooltip = computed<ChartTooltipFormatter>(() => {
+    const revenueLabels = this.series().map((point) => point.revenue);
+    return (value, { seriesIndex, dataPointIndex }) =>
+      seriesIndex === 0 ? (revenueLabels[dataPointIndex] ?? '—') : String(value);
   });
 
   /** The pipeline: one slice per status the period produced, heaviest first. */
-  protected readonly statusChart = computed<PipelineChartOptions>(() => {
-    const slices = this.statusSlices();
-    const dark = this.theme.state().appearance === 'dark';
-
-    return {
-      series: slices.map((slice) => slice.count),
-      labels: slices.map((slice) => this.statusLabel(slice.status)),
-      chart: {
-        type: 'donut',
-        height: 300,
-        background: 'transparent',
-        fontFamily: 'inherit',
-        animations: { enabled: !this.prefersReducedMotion() },
-      },
-      theme: { mode: dark ? 'dark' : 'light' },
-      colors: slices.map((slice) => this.statusColor(slice.status)),
-      stroke: { width: 0 },
-      dataLabels: { enabled: false },
-      legend: { position: 'bottom', itemMargin: { horizontal: 8, vertical: 4 } },
-      plotOptions: {
-        pie: {
-          donut: {
-            size: '68%',
-            labels: {
-              show: true,
-              value: { fontSize: '22px', fontWeight: 600 },
-              total: {
-                show: true,
-                label: this.i18n.instant('page.dashboard.chart.totalOrders'),
-                formatter: () => String(slices.reduce((sum, slice) => sum + slice.count, 0)),
-              },
-            },
-          },
-        },
-      },
-    };
-  });
+  protected readonly statusSeries = computed<ChartValueSeries>(() =>
+    this.statusSlices().map((slice) => slice.count),
+  );
+  protected readonly statusLabelsList = computed(() =>
+    this.statusSlices().map((slice) => this.statusLabel(slice.status)),
+  );
+  protected readonly statusRoles = computed<readonly ChartColorRole[]>(() =>
+    this.statusSlices().map((slice) => this.statusRole(slice.status)),
+  );
 
   constructor() {
     this.load();
@@ -658,55 +513,32 @@ export class DashboardComponent {
     return paymentStatusVariant(status as Parameters<typeof paymentStatusVariant>[0]);
   }
 
-  /** Donut slice colour, from the chip variant, so both agree on meaning. */
-  private statusColor(status: string): string {
+  /**
+   * Donut slice role, from the chip variant, so both agree on meaning.
+   * Adjacent pipeline stages take distinct roles (processing → primary,
+   * shipped → info) so neighbouring slices never share a hue; each slice is
+   * also labelled in the legend, so colour never carries the meaning alone.
+   */
+  private statusRole(status: string): ChartColorRole {
     if (!isOrderStatus(status)) {
-      return this.token('--appAccentFillColor', '#0f766e');
+      return 'primary';
     }
 
-    // The four statuses that mean something get the semantic token, so a
-    // delivered slice is the same green as a delivered chip.
     switch (status) {
       case OrderStatus.DELIVERED:
-        return this.token('--appPositiveColor', '#0a6b5c');
+        return 'positive';
       case OrderStatus.CANCELLED:
-        return this.token('--appNegativeColor', '#9d174d');
+      case OrderStatus.REFUND_REQUESTED:
+        return 'negative';
       case OrderStatus.PENDING:
-        return this.token('--appWarningColor', '#92400e');
+        return 'warning';
       case OrderStatus.REFUNDED:
-        return this.token('--appMutedColor', '#5b5b98');
+        return 'muted';
+      case OrderStatus.SHIPPED:
+        return 'info';
       default:
-        return IN_FLIGHT_SLICE_COLORS[status];
+        return 'primary';
     }
-  }
-
-  /**
-   * A semantic token's resolved value. ApexCharts paints on a canvas and cannot
-   * read a custom property, so the value is resolved here — from the same
-   * `styles/_tokens.scss` every other surface uses, rather than a second
-   * palette living in TypeScript.
-   */
-  private token(name: string, fallback: string): string {
-    const value = this.document.defaultView
-      ?.getComputedStyle(this.document.body)
-      .getPropertyValue(name)
-      .trim();
-
-    return value || fallback;
-  }
-
-  /**
-   * Chart animation is the one piece of motion on this screen that CSS cannot
-   * reach, so the query is asked here. `matchMedia` is feature-detected because
-   * the test environment has no implementation of it, and a missing one means
-   * "no stated preference", not "animate".
-   */
-  private prefersReducedMotion(): boolean {
-    const view = this.document.defaultView;
-
-    return typeof view?.matchMedia === 'function'
-      ? view.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
   }
 
   /** An order's timestamp, in the operator's zone. */

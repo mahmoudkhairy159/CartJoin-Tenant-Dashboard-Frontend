@@ -735,7 +735,6 @@ button {
                     background-color: #f5F7fa;
                     padding: 0 15px 2px 15px;
                     color: var(--blackColor);
-                    outline: 0;
                     border-radius: 5px;
                     height: 41px;
                     width: 100%;
@@ -2000,7 +1999,6 @@ quill-editor {
                 margin-bottom: 10px;
             }
             .input-control {
-                outline: 0;
                 width: 100%;
                 height: 55px;
                 display: block;
@@ -2030,7 +2028,6 @@ quill-editor {
                 }
             }
             .input-folder-name {
-                outline: 0;
                 width: 100%;
                 height: 55px;
                 display: block;
