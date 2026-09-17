@@ -6,6 +6,12 @@
       "runtimeExecutable": "node_modules/.bin/ng.exe",
       "runtimeArgs": ["serve", "--port", "4200"],
       "port": 4200
+    },
+    {
+      "name": "tenant-dashboard-alt",
+      "runtimeExecutable": "node_modules/.bin/ng.exe",
+      "runtimeArgs": ["serve", "--port", "4210"],
+      "port": 4210
     }
   ]
 }
