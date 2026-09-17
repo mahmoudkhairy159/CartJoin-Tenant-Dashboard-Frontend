@@ -11,6 +11,52 @@
   (notFoundAction)="backToList()"
 >
   @if (order(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.order_number"
+      [subtitle]="record.user?.name ?? record.user?.email ?? null"
+      [subtitleReference]="record.user?.id ? { type: 'user', id: record.user.id } : null"
+      icon="ri-shopping-cart-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+        @if (record.payment_status) {
+          <app-status-chip
+            [value]="record.payment_status"
+            [labelMap]="paymentLabels()"
+            [variant]="paymentVariant(record.payment_status)"
+          />
+        }
+        @if (record.shipping_status) {
+          <app-status-chip
+            [value]="record.shipping_status"
+            [labelMap]="shippingLabels()"
+            [variant]="shippingVariant(record.shipping_status)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'orders.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (order(); as record) {
     <ng-template #itemsContent>
       @if (items().length === 0) {
         <p class="muted-color mb-0" data-testid="order-items-empty">
@@ -109,46 +155,6 @@
         </div>
       }
     </ng-template>
-
-    <app-detail-header
-      detailPageHeader
-      [title]="record.order_number"
-      [subtitle]="record.user?.name ?? record.user?.email ?? null"
-      [subtitleReference]="record.user?.id ? { type: 'user', id: record.user.id } : null"
-      icon="ri-shopping-cart-2-line"
-    >
-      <ng-container detailHeaderChips>
-        <app-status-chip
-          [value]="record.status"
-          [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
-        />
-        @if (record.payment_status) {
-          <app-status-chip
-            [value]="record.payment_status"
-            [labelMap]="paymentLabels()"
-            [variant]="paymentVariant(record.payment_status)"
-          />
-        }
-        @if (record.shipping_status) {
-          <app-status-chip
-            [value]="record.shipping_status"
-            [labelMap]="shippingLabels()"
-            [variant]="shippingVariant(record.shipping_status)"
-          />
-        }
-      </ng-container>
-
-      <ng-container detailHeaderActions>
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
-          {{ 'orders.detail.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
-    </app-detail-header>
 
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">

@@ -11,6 +11,22 @@
   (notFoundAction)="backToList()"
 >
   @if (orderReturn(); as record) {
+    <app-detail-header detailPageHeader [title]="record.return_number" icon="ri-arrow-go-back-line">
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (orderReturn(); as record) {
     <ng-template #itemsContent>
       @if (items().length === 0) {
         <p class="muted-color mb-0" data-testid="return-items-empty">
@@ -116,16 +132,6 @@
         </ul>
       }
     </ng-template>
-
-    <app-detail-header detailPageHeader [title]="record.return_number" icon="ri-arrow-go-back-line">
-      <ng-container detailHeaderChips>
-        <app-status-chip
-          [value]="record.status ?? 0"
-          [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
-        />
-      </ng-container>
-    </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs">
       <ng-template appDetailTabContent="overview">

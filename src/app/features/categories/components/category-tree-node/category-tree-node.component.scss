@@ -22,7 +22,7 @@
   padding: 10px 14px;
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background: var(--appTintSurfaceColor);
+  background: var(--appRaisedSurfaceColor);
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover {
@@ -111,18 +111,6 @@
   padding-inline-start: 24px;
   padding-inline-end: 0;
   list-style: none;
-}
-
-/* `.category-tree-node__row` intentionally steps up to the card-elevated
-   surface in dark, a value distinct from `--appTintSurfaceColor` in light
-   too, so it cannot fold into the light-mode rule without changing it.
-   `--appMutedTextColor` resolves to the same value as `--paragraphColor` in
-   dark (see `_tokens.scss`), so the slug/order/leaf-toggle text needs no
-   override. */
-:host-context(body.dark-theme) {
-  .category-tree-node__row {
-    background: var(--appElevatedSurfaceColor);
-  }
 }
 
 @media (max-width: 767px) {

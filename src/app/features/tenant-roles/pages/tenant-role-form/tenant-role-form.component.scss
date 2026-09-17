@@ -26,7 +26,7 @@ mat-radio-group {
   z-index: 2;
   padding-block: 12px;
   background: var(--appElevatedSurfaceColor);
-  border-block-start: 1px solid var(--appBorderColor);
+  border-block-start: 1px solid var(--appActionBarBorderColor);
 }
 
 .tenant-role-form__all-grant {
@@ -41,15 +41,5 @@ mat-radio-group {
   i {
     color: var(--heraBlueColor);
     font-size: 24px;
-  }
-}
-
-/* The sticky action bar's border deliberately steps up to
-   `--appControlBorderColor` in dark for stronger separation; that value
-   differs from `--appBorderColor` in light too, so it cannot fold into the
-   rule above without changing the light-mode hairline. */
-:host-context(body.dark-theme) {
-  .tenant-role-form__actions--sticky {
-    border-block-start-color: var(--appControlBorderColor);
   }
 }

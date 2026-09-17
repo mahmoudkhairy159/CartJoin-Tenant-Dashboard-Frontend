@@ -11,6 +11,23 @@
   (notFoundAction)="backToList()"
 >
   @if (adjustment(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.reason"
+      [subtitle]="locationLabel()"
+      icon="ri-stack-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="record.status.label" [variant]="statusVariant(record.status.value)" />
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (adjustment(); as record) {
     <ng-template #linesContent>
       <!--
         The before/after per line is the only place the effect on each variant
@@ -73,17 +90,6 @@
         </table>
       }
     </ng-template>
-
-    <app-detail-header
-      detailPageHeader
-      [title]="record.reason"
-      [subtitle]="locationLabel()"
-      icon="ri-stack-line"
-    >
-      <ng-container detailHeaderChips>
-        <app-status-chip [value]="record.status.label" [variant]="statusVariant(record.status.value)" />
-      </ng-container>
-    </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs">
       <ng-template appDetailTabContent="overview">

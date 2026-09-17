@@ -16,7 +16,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SessionStore } from '@core/auth/session.store';
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -79,7 +78,6 @@ import {
     EntityCardComponent,
     ErrorStateComponent,
     FilterBarComponent,
-    HasPermissionDirective,
     LoadingBlockComponent,
     StatusChipComponent,
   ],

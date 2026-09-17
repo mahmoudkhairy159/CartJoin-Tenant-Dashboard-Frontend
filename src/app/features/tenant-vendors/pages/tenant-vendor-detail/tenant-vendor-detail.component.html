@@ -20,7 +20,13 @@
         <app-status-chip [value]="statusLabel()" [variant]="statusVariant(record.status)" />
       </ng-container>
     </app-detail-header>
+  }
 
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (vendor(); as record) {
     <app-detail-tabs [tabs]="detailTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">

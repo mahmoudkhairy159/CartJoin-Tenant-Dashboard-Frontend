@@ -41,12 +41,12 @@
 
 .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
 .settings-form__locale-tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
 }
 
 .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline,
 .settings-form__locale-tabs ::ng-deep .mdc-tab-indicator__content--underline {
-  border-color: var(--blackColor);
+  border-color: var(--appHeadingColor);
   border-width: 2px;
 }
 
@@ -125,37 +125,6 @@
   margin-block-start: 5px;
 }
 
-:host-context(body.dark-theme) .settings-form__file,
-:host-context(body.dark-theme) .settings-form__locale-panel {
-  background-color: var(--appElevatedSurfaceColor);
-  border-color: var(--appBorderColor);
-}
-
-:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mat-mdc-tab-header,
-:host-context(body.dark-theme) .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
-  border-color: var(--appBorderColor);
-}
-
-:host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
-:host-context(body.dark-theme)
-  .settings-form__locale-tabs
-  ::ng-deep
-  .mdc-tab--active
-  .mdc-tab__text-label {
-  color: var(--whiteColor);
-}
-
-:host-context(body.dark-theme)
-  .settings-form__tabs
-  ::ng-deep
-  .mdc-tab-indicator__content--underline,
-:host-context(body.dark-theme)
-  .settings-form__locale-tabs
-  ::ng-deep
-  .mdc-tab-indicator__content--underline {
-  border-color: var(--whiteColor);
-}
-
 .settings-form__editor {
   display: block;
   width: 100%;
@@ -173,38 +142,13 @@
 
   ::ng-deep .ql-editor {
     min-height: 220px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     line-height: 1.8;
   }
 
   ::ng-deep .ql-editor.ql-blank::before {
     color: var(--paragraphColor);
     font-style: normal;
-  }
-}
-
-:host-context(body.dark-theme) .settings-form__editor {
-  ::ng-deep .ql-toolbar.ql-snow,
-  ::ng-deep .ql-container.ql-snow {
-    border-color: var(--appBorderColor);
-  }
-
-  ::ng-deep .ql-toolbar.ql-snow {
-    background-color: var(--appMutedSurfaceColor);
-  }
-
-  ::ng-deep .ql-container.ql-snow {
-    background-color: var(--appSurfaceColor);
-  }
-
-  ::ng-deep .ql-editor {
-    color: var(--whiteColor);
-  }
-
-  ::ng-deep .ql-picker,
-  ::ng-deep .ql-stroke {
-    color: var(--paragraphColor);
-    stroke: var(--paragraphColor);
   }
 }
 

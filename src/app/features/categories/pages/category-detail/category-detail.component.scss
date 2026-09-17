@@ -140,7 +140,7 @@
   gap: 13px;
   padding: 16px 18px;
   border-block-end: 1px solid var(--appBorderColor);
-  background-color: var(--appTintSurfaceColor);
+  background-color: var(--appRaisedSurfaceColor);
 
   > div {
     min-width: 0;
@@ -202,19 +202,6 @@
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-}
-
-/* `--appTintSurfaceColor` and `--appTintFillColor` converge to the same value
-   in `body.dark-theme` (see `_tokens.scss`), so `.category-detail__fact` and
-   `.category-detail__locale` need no dark override for their light-mode
-   `--appTintFillColor` background. `.category-detail__locale-header`
-   deliberately steps up to the card-elevated surface in both themes — that
-   value differs from `--appTintSurfaceColor` in light too, so it cannot fold
-   into this rule without changing the light-mode look. */
-:host-context(body.dark-theme) {
-  .category-detail__locale-header {
-    background-color: var(--appElevatedSurfaceColor);
   }
 }
 

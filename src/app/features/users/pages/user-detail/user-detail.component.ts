@@ -2,7 +2,6 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -43,7 +42,6 @@ import { userActiveLabels, userBlockedLabels, userVerifiedLabels } from '../../u
   imports: [
     DetailTabsComponent,
     DetailTabContentDirective,
-    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,

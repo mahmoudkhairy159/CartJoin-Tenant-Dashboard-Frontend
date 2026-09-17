@@ -43,6 +43,12 @@
   --appWarningSoftColor: rgba(180, 83, 9, 0.16);
   --appMutedSoftColor: rgba(71, 85, 105, 0.1);
 
+  /* ---- Washes: quieter than the *Soft fills, for a whole table row, a
+            hover state or an inset note rather than a chip ------------- */
+  --appNeutralTintColor: rgba(15, 118, 110, 0.04);
+  --appNegativeTintColor: rgba(190, 18, 60, 0.04);
+  --appWarningTintColor: rgba(180, 83, 9, 0.1);
+
   /* Legacy aliases retained for existing consumers. */
   --appPrimarySoftColor: var(--appNeutralSoftColor);
   --appSuccessSoftColor: rgba(21, 128, 61, 0.12);
@@ -55,6 +61,10 @@
             well below AA, so every hint in the application failed it. */
   --appMutedTextColor: #6b6b8a;
   --appOnAccentColor: var(--whiteColor);
+  /* An unfilled rating star or other glyph that must stay legible as a
+            placeholder: the control border in light, a stronger white wash
+            in dark where the control border reads as nothing. */
+  --appInactiveIconColor: var(--appControlBorderColor);
 
   /* ---- Brand accent ------------------------------------------------
             Re-hued from the original purple to a teal (`#0F766E`), verified
@@ -84,12 +94,19 @@
   --appMutedFillColor: #f3f6f9;
   --appTintSurfaceColor: #f7faff;
   --appTintFillColor: #fbfcff;
+  /* A row or panel header that steps up from its tint surface: the tint in
+            light, the card-elevated surface in dark (where tint and card
+            converge and the step would otherwise vanish). */
+  --appRaisedSurfaceColor: var(--appTintSurfaceColor);
 
   /* ---- Borders ------------------------------------------------------ */
   --appBorderColor: #eef0f7;
   --appHairlineColor: #f7faff;
   --appControlBorderColor: #b1b5c3;
   --appSubtleBorderColor: rgba(20, 184, 166, 0.16);
+  /* Sticky action bars: the card hairline in light, the stronger control
+            border in dark where a hairline disappears against the card. */
+  --appActionBarBorderColor: var(--appBorderColor);
 
   /* ---- Typography ---------------------------------------------------
             A machine identifier — a slug, a webhook event, a config path, an
@@ -187,10 +204,14 @@ body.dark-theme {
   --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
   --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
+  --appNeutralTintColor: rgba(255, 255, 255, 0.03);
+  --appNegativeTintColor: rgba(251, 113, 133, 0.16);
+  --appWarningTintColor: rgba(251, 191, 36, 0.18);
 
   --appHeadingColor: var(--whiteColor);
   --appTextColor: #8f949f;
   --appMutedTextColor: #8f949f;
+  --appInactiveIconColor: rgba(255, 255, 255, 0.25);
 
   --appSurfaceColor: #14171c;
   --appElevatedSurfaceColor: #1e2227;
@@ -199,11 +220,13 @@ body.dark-theme {
   --appMutedFillColor: #1d2024;
   --appTintSurfaceColor: #181b20;
   --appTintFillColor: #181b20;
+  --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
 
   --appBorderColor: rgba(255, 255, 255, 0.08);
   --appHairlineColor: rgba(255, 255, 255, 0.06);
   --appControlBorderColor: rgba(255, 255, 255, 0.1);
   --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
+  --appActionBarBorderColor: var(--appControlBorderColor);
 
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);

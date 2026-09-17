@@ -32,7 +32,13 @@
         </app-action-button>
       </ng-container>
     </app-detail-header>
+  }
 
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (group(); as record) {
     <app-detail-tabs [tabs]="detailTabs()">
       <ng-template appDetailTabContent="summary">
         <div class="app-detail-tabs__panel">

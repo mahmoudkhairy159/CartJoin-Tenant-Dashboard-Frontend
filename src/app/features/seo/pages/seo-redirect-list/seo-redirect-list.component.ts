@@ -16,7 +16,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -82,7 +81,6 @@ import { SEO_PERMISSIONS } from '../../seo.permissions';
     EntityCardComponent,
     ErrorStateComponent,
     FilterBarComponent,
-    HasPermissionDirective,
     LoadingBlockComponent,
     StatusChipComponent,
   ],

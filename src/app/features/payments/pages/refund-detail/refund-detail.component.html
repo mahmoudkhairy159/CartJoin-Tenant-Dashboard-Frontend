@@ -11,6 +11,26 @@
   (notFoundAction)="backToList()"
 >
   @if (refund(); as record) {
+    <app-detail-header
+      detailPageHeader
+      [title]="record.amount | money"
+      icon="ri-arrow-go-back-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="record.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(record.status)"
+        />
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than one block: `detailPageHeader` only reaches its
+    slot when it is the sole root node of its control-flow block (NG8011).
+  -->
+  @if (refund(); as record) {
     <ng-template #itemsContent>
       <table class="refund-detail__table">
         <caption class="visually-hidden">
@@ -78,20 +98,6 @@
         </ul>
       }
     </ng-template>
-
-    <app-detail-header
-      detailPageHeader
-      [title]="record.amount | money"
-      icon="ri-arrow-go-back-line"
-    >
-      <ng-container detailHeaderChips>
-        <app-status-chip
-          [value]="record.status ?? 0"
-          [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
-        />
-      </ng-container>
-    </app-detail-header>
 
     <app-detail-tabs [tabs]="detailTabs()">
       <ng-template appDetailTabContent="overview">
