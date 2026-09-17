@@ -74,12 +74,12 @@ export interface TypeToConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close(false)">
+        <button mat-flat-button class="gray app-pressable" type="button" (click)="close(false)">
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus app-dialog__destructive"
+          class="tagus app-dialog__destructive app-pressable"
           type="button"
           [disabled]="typed() !== data.expectedValue"
           (click)="close(true)"

@@ -23,7 +23,7 @@ import { RouterLink } from '@angular/router';
           <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
           <h4 class="mb-15">{{ title() }}</h4>
           <p class="ms-auto me-auto">{{ message() }}</p>
-          <a mat-raised-button class="tagus mt-8" [routerLink]="actionLink()">
+          <a mat-raised-button class="tagus mt-8 app-pressable" [routerLink]="actionLink()">
             {{ actionLabel() }}
           </a>
         </div>

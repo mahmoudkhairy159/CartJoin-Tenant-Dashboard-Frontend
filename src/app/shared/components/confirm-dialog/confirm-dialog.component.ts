@@ -49,12 +49,12 @@ export interface ConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" cdkFocusInitial (click)="close(false)">
+        <button mat-flat-button class="gray app-pressable" type="button" cdkFocusInitial (click)="close(false)">
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus"
+          class="tagus app-pressable"
           [class.app-dialog__destructive]="data.destructive"
           type="button"
           (click)="close(true)"

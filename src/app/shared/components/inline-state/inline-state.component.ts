@@ -28,7 +28,7 @@ import { MatButtonModule } from '@angular/material/button';
         <p class="muted-color mb-0">{{ message() }}</p>
       }
       @if (actionLabel()) {
-        <button mat-flat-button [class]="actionClass()" type="button" (click)="action.emit()">
+        <button mat-flat-button class="app-pressable" [class]="actionClass()" type="button" (click)="action.emit()">
           {{ actionLabel() }}
         </button>
       }

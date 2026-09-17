@@ -109,7 +109,9 @@ export class ActionButtonComponent {
   readonly link = computed(() => this.routerLink());
 
   readonly buttonClass = computed(() => {
-    const base = 'action-button';
+    // `app-pressable` (styles/_motion.scss) gives both the <button> and the
+    // <a routerLink> branch the same tactile scale-down on :active.
+    const base = 'action-button app-pressable';
     switch (this.variant()) {
       case 'primary':
         return `${base} action-button--primary default-btn tagus small`;

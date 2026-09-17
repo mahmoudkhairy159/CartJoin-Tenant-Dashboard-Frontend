@@ -73,7 +73,7 @@
 }
 
 <!-- --------------------------------------------------------- Period figures -->
-<div class="row dashboard-kpis">
+<div class="row dashboard-kpis dashboard-stagger">
   @for (card of heroCards(); track card.id) {
     <div class="col-xl-3 col-sm-6">
       <app-dashboard-tile
@@ -101,7 +101,7 @@
 </div>
 
 <!-- ------------------------------------------------- Trend and the pipeline -->
-<div class="row">
+<div class="row dashboard-stagger">
   <div class="col-xxl-8">
     <app-dashboard-tile
       widgetKey="revenue-trend"
@@ -391,7 +391,7 @@
 </div>
 
 <!-- ------------------------------------------------------- Store at a glance -->
-<div class="row dashboard-kpis">
+<div class="row dashboard-kpis dashboard-stagger">
   @for (card of stateCards(); track card.id) {
     <div class="col-xl-3 col-sm-6">
       <app-dashboard-tile

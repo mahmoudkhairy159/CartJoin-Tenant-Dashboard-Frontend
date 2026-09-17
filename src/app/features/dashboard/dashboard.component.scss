@@ -322,6 +322,27 @@
   line-height: 1.1;
 }
 
+/* ---- Staggered reveal on load -----------------------------------------
+   Reuses the route-level `app-fade-rise` keyframe from `styles/_motion.scss`
+   (kept there, not redefined here, so there's one source of truth for the
+   animation curve) and staggers its direct children by `nth-child` instead
+   of a per-item binding, since this grid is a fixed, static template rather
+   than an `@for` loop. Capped at 6 children / 50ms apart so a 4-tile grid
+   settles in ~250ms — orchestrated, not sluggish. The global
+   `prefers-reduced-motion` guard in `_motion.scss` already zeroes
+   `animation-delay`/`animation-duration` on every element via a `*`
+   selector, so it covers this without a local override. */
+.dashboard-stagger > * {
+  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
+}
+
+.dashboard-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.dashboard-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.dashboard-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.dashboard-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.dashboard-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.dashboard-stagger > *:nth-child(n + 6) { animation-delay: 250ms; }
+
 /* ---- RTL, responsive, motion --------------------------------------- */
 :host-context(body.rtl-enabled) .dashboard-arrow {
   transform: scaleX(-1);

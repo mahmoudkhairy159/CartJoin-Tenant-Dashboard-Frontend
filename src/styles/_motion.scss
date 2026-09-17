@@ -92,15 +92,20 @@
     }
 }
 
+/* Drawers slide in from the end edge, so the offset mirrors under RTL. */
 @keyframes app-drawer-in {
     from {
         opacity: 0;
-        transform: translateX(16px);
+        transform: translateX(var(--app-drawer-offset, 16px));
     }
     to {
         opacity: 1;
         transform: none;
     }
+}
+
+[dir='rtl'] .app-drawer-panel {
+    --app-drawer-offset: -16px;
 }
 
 .app-dialog-panel .mat-mdc-dialog-surface {
