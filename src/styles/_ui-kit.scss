@@ -155,7 +155,7 @@ html {
     --mdc-linear-progress-active-indicator-color: #2db6f5;
   }
   &.mat-warn {
-    --mdc-linear-progress-active-indicator-color: #ee368c;
+    --mdc-linear-progress-active-indicator-color: var(--appNegativeColor);
   }
 }
 .mat-mdc-progress-spinner {
@@ -799,7 +799,7 @@ a {
 }
 .text-bg-warning {
   color: #000 !important;
-  background-color: RGBA(255, 193, 7, var(--bg-opacity, 1)) !important;
+  background-color: color-mix(in srgb, var(--warningColor) calc(var(--bg-opacity, 1) * 100%), transparent) !important;
 }
 .text-bg-info {
   color: #000 !important;
@@ -834,8 +834,8 @@ a {
   border: 1px solid RGBA(220, 53, 69, var(--bg-opacity, 1)) !important;
 }
 .text-outline-warning {
-  color: RGBA(255, 193, 7, var(--bg-opacity, 1)) !important;
-  border: 1px solid RGBA(255, 193, 7, var(--bg-opacity, 1)) !important;
+  color: color-mix(in srgb, var(--warningColor) calc(var(--bg-opacity, 1) * 100%), transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--warningColor) calc(var(--bg-opacity, 1) * 100%), transparent) !important;
 }
 .text-outline-info {
   color: RGBA(13, 202, 240, var(--bg-opacity, 1)) !important;
@@ -870,7 +870,7 @@ a {
   background-color: #f8d7da !important;
 }
 .text-soft-warning {
-  color: RGBA(255, 193, 7, var(--bg-opacity, 1)) !important;
+  color: color-mix(in srgb, var(--warningColor) calc(var(--bg-opacity, 1) * 100%), transparent) !important;
   background-color: #fff3cd !important;
 }
 .text-soft-info {

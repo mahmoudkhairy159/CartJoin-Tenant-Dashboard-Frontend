@@ -593,7 +593,7 @@ body.dark-theme {
   }
 
   .action-button.mat-mdc-unelevated-button.action-button--danger {
-    border-color: rgba(238, 54, 140, 0.55);
+    border-color: color-mix(in srgb, var(--appNegativeColor) 55%, transparent);
 
     &:hover:not(:disabled) {
       border-color: var(--appNegativeColor);

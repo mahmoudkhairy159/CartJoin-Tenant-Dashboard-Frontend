@@ -58,14 +58,14 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
 
       .app-toast-card--success {
         --toast-accent: var(--aareRiverColor, var(--appPositiveColor));
-        --toast-accent-soft: rgba(0, 182, 155, 0.11);
-        --toast-border: rgba(0, 182, 155, 0.24);
+        --toast-accent-soft: var(--appPositiveSoftColor);
+        --toast-border: color-mix(in srgb, var(--appPositiveColor) 24%, transparent);
       }
 
       .app-toast-card--error {
         --toast-accent: var(--appNegativeColor);
         --toast-accent-soft: var(--appNegativeSoftColor);
-        --toast-border: rgba(238, 54, 140, 0.22);
+        --toast-border: color-mix(in srgb, var(--appNegativeColor) 22%, transparent);
       }
 
       .app-toast-card--info {

@@ -175,20 +175,20 @@
                     right: 32px;
                     width: 18px;
                     height: 18px;
-                    color: #ee368c;
+                    color: var(--appNegativeColor);
                     line-height: 18px;
                     text-align: center;
                     border-radius: 50%;
                     position: absolute;
                     display: inline-block;
                     transform: translateY(-50%);
-                    background: rgba(238, 54, 140, 0.1);
+                    background: var(--appNegativeSoftColor);
                     font: {
                         size: 12px;
                         weight: 600;
                     };
                     &.two {
-                        background: rgba(0, 182, 155, 0.07);
+                        background: var(--appPositiveSoftColor);
                         color: #14b8a6;
                     }
                     &.three {

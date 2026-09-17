@@ -30,14 +30,14 @@ export interface ChartColors extends Record<ChartColorRole, string> {
 }
 
 const CHART_FALLBACKS: ChartColors = {
-  primary: '#3454d1',
-  positive: '#00b69b',
-  negative: '#ee368c',
-  warning: '#f7931a',
-  info: '#2db6f5',
-  muted: '#a9a9c8',
-  grid: '#edeff5',
-  text: '#5b5b98',
+  primary: '#0f766e',
+  positive: '#0f7b4b',
+  negative: '#9d174d',
+  warning: '#92400e',
+  info: '#0369a1',
+  muted: '#6b6b8a',
+  grid: '#eef0f7',
+  text: '#475569',
   surface: '#ffffff',
 };
 

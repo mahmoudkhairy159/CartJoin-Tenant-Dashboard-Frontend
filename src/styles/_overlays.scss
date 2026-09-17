@@ -311,14 +311,14 @@ body.dark-theme {
   margin-bottom: 20px;
   padding: 10px 14px;
   border-radius: 5px;
-  background: rgba(238, 54, 140, 0.1);
-  color: #ee368c;
+  background: var(--appNegativeSoftColor);
+  color: var(--appNegativeColor);
   font-size: 13.5px;
   font-weight: 500;
 }
 
 .app-dialog__error-text {
-  color: #ee368c;
+  color: var(--appNegativeColor);
   font-size: 12.5px;
 }
 
@@ -404,7 +404,7 @@ body.dark-theme {
 
 .app-dialog__drop.is-invalid {
   border-color: var(--dangerColor);
-  background: rgba(238, 54, 140, 0.04);
+  background: var(--appNegativeTintColor);
   box-shadow: none;
 }
 
