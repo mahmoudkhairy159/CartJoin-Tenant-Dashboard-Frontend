@@ -103,6 +103,10 @@ export class InvoiceDetailComponent {
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
   readonly statusVariant = invoiceStatusVariant;
+  readonly pdfBadgeLabels = translatedComputed(() => ({
+    1: this.i18n.instant('invoices.pdf.ready'),
+    0: this.i18n.instant('invoices.pdf.pending'),
+  }));
 
   readonly items = computed(() => this.invoice()?.items ?? []);
   readonly orders = computed(() => this.invoice()?.orders ?? []);

@@ -8,7 +8,7 @@
   padding: 12px 16px;
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   overflow-wrap: anywhere;
 }
 
@@ -26,7 +26,7 @@
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
   border-radius: 12px;
-  background: var(--whiteColor);
+  background: var(--appElevatedSurfaceColor);
 }
 
 .banner-form__section-header {
@@ -37,7 +37,7 @@
   border-bottom: 1px solid var(--appBorderColor);
 
   h6 {
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 15px;
   }
 
@@ -74,26 +74,6 @@
 
   button {
     border-radius: var(--appRadiusButton);
-  }
-}
-
-:host-context(body.dark-theme) {
-  .banner-form__static-field {
-    border-color: var(--appBorderColor);
-    color: var(--whiteColor);
-  }
-
-  .banner-form__translation-section {
-    border-color: var(--appBorderColor);
-    background: var(--appElevatedSurfaceColor);
-  }
-
-  .banner-form__section-header {
-    border-color: var(--appBorderColor);
-
-    h6 {
-      color: var(--whiteColor);
-    }
   }
 }
 

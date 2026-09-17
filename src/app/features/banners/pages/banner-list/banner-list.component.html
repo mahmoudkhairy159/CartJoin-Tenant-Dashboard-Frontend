@@ -70,7 +70,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>
-            <span class="badge text-bg-light">{{ placementLabel(row) }}</span>
+            <app-status-chip [value]="placementLabel(row)" variant="neutral" />
           </ng-template>
 
           <ng-template appDataTableCell="link_url" let-row>

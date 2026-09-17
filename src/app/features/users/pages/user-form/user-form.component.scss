@@ -17,7 +17,7 @@
 
   legend {
     padding-inline: 8px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 16px;
     font-weight: 600;
   }
@@ -31,21 +31,16 @@
   flex-wrap: wrap;
   gap: 10px;
   padding-block: 12px;
-  background: var(--whiteColor);
+  background: var(--appElevatedSurfaceColor);
   border-block-start: 1px solid var(--appBorderColor);
 }
 
+/* The sticky action bar's border deliberately steps up to
+   `--appControlBorderColor` in dark for stronger separation; that value
+   differs from `--appBorderColor` in light too, so it cannot fold into the
+   rule above without changing the light-mode hairline. */
 :host-context(body.dark-theme) {
-  .user-form__section {
-    border-color: var(--appBorderColor);
-
-    legend {
-      color: var(--whiteColor);
-    }
-  }
-
   .user-form__actions {
-    background: var(--appElevatedSurfaceColor);
     border-block-start-color: var(--appControlBorderColor);
   }
 }

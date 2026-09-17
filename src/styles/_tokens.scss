@@ -110,8 +110,14 @@
   --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
   --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
   --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
+  --appOverlayShadow: 0 24px 60px -12px rgba(22, 26, 46, 0.28);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
+
+  /* ---- Focus ring — the single visible-focus treatment for the app; see
+          `_motion.scss` `:focus-visible` rule. Never removed per-component. */
+  --appFocusRingColor: rgba(15, 118, 110, 0.55);
+  --appFocusRingWidth: 2px;
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
     linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
@@ -202,8 +208,9 @@ body.dark-theme {
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
   --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
+  --appOverlayShadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   --appScrimColor: rgba(0, 0, 0, 0.6);
-  --appScrimColor: rgba(0, 0, 0, 0.6);
+  --appFocusRingColor: rgba(94, 234, 212, 0.65);
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
     linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);

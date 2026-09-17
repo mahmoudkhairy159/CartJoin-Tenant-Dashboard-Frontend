@@ -13,7 +13,7 @@ html {
             primary: mat.$cyan-palette,
             tertiary: mat.$green-palette,
         ),
-        typography: Open Sans,
+        typography: 'Public Sans',
         density: 0,
     ));
 
@@ -27,8 +27,14 @@ html {
 
 /* You can add global styles to this file, and also import other style files */
 :root {
-    --fontFamily: 'Open Sans', sans-serif;
-    --headingFontFamily: 'Raleway', sans-serif;
+    /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
+       `build.options.styles`), shared verbatim with the Admin/Vendor
+       dashboards as part of the unified "refined editorial console" redesign:
+       Public Sans for body/UI, Fraunces for display/headings — see Admin's
+       `styles.scss` for the full rationale. */
+    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --headingFontFamily: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
        to #0f766e to clear AA both as text and under white text (5.47:1 on
        white, verified). `body.dark-theme` in `styles/_tokens.scss` carries a
@@ -36,8 +42,8 @@ html {
        the fill role in both themes. */
     --heraBlueColor: #0f766e;
     --aareRiverColor: #14b8a6;
-    --blackColor: #260944;
-    --paragraphColor: #5b5b98;
+    --blackColor: #161a2e;
+    --paragraphColor: #475569;
     --whiteColor: #ffffff;
     --fontSize: 15px;
     --transition: .5s;
@@ -98,7 +104,7 @@ a {
     transition: var(--transition);
     color: var(--blackColor);
     text-decoration: none;
-    outline: 0 !important;
+    outline: 0;
 
     &:hover {
         text-decoration: none;
@@ -729,7 +735,7 @@ button {
                     background-color: #f5F7fa;
                     padding: 0 15px 2px 15px;
                     color: var(--blackColor);
-                    outline: 0 !important;
+                    outline: 0;
                     border-radius: 5px;
                     height: 41px;
                     width: 100%;

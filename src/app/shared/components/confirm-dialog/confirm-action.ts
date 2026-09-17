@@ -59,7 +59,10 @@ export function createConfirmAction(): ConfirmAction {
   return {
     run: (data, action, options) => {
       dialog
-        .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, { data })
+        .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+          data,
+          panelClass: 'app-dialog-panel',
+        })
         .afterClosed()
         .pipe(
           filter((confirmed) => confirmed === true),

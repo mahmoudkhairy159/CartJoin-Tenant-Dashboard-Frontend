@@ -34,6 +34,7 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   FilterSpec,
@@ -85,6 +86,7 @@ const ATTRIBUTE_FILTER_SPEC: FilterSpec<AttributeFilters> = {
     EntityCardComponent,
     FilterBarComponent,
     ListPageComponent,
+    StatusChipComponent,
   ],
   templateUrl: './attribute-list.component.html',
   styleUrl: './attribute-list.component.scss',

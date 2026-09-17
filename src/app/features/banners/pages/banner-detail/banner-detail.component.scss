@@ -36,9 +36,3 @@
     font-weight: 600;
   }
 }
-
-:host-context(body.dark-theme) {
-  .banner-detail__media--mobile {
-    border-color: var(--appControlBorderColor);
-  }
-}

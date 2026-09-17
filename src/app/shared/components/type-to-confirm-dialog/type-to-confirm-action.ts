@@ -45,7 +45,7 @@ export function createTypeToConfirmAction(): TypeToConfirmAction {
       dialog
         .open<TypeToConfirmDialogComponent, TypeToConfirmDialogData, boolean>(
           TypeToConfirmDialogComponent,
-          { data },
+          { data, panelClass: 'app-dialog-panel' },
         )
         .afterClosed()
         .pipe(

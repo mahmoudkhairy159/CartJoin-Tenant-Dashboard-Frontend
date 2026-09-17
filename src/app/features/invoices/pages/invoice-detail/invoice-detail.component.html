@@ -386,16 +386,12 @@
                     {{ 'invoices.columns.pdf' | translate }}
                   </dt>
                   <dd>
-                    <span
-                      class="badge invoice-detail__pdf-badge"
-                      [class.delivered]="record.pdf_ready"
+                    <app-status-chip
                       data-testid="invoice-pdf-badge"
-                    >
-                      {{
-                        (record.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending')
-                          | translate
-                      }}
-                    </span>
+                      [value]="record.pdf_ready ? 1 : 0"
+                      [variant]="record.pdf_ready ? 'success' : 'neutral'"
+                      [labelMap]="pdfBadgeLabels()"
+                    />
                   </dd>
                 </div>
               </dl>

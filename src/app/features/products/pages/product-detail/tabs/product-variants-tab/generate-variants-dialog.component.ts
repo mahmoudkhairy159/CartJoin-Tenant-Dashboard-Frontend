@@ -183,7 +183,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
 
     .generate-variants__group legend {
       padding: 0 6px;
-      color: var(--blackColor);
+      color: var(--appHeadingColor);
       font-size: 0.875rem;
       font-weight: 600;
     }
@@ -214,17 +214,6 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       color: var(--paragraphColor);
       font-size: 0.875rem;
       font-variant-numeric: tabular-nums;
-    }
-
-    :host-context(body.dark-theme) {
-      .generate-variants__group,
-      .generate-variants__preview {
-        border-color: var(--appBorderColor);
-      }
-
-      .generate-variants__group legend {
-        color: var(--whiteColor);
-      }
     }
   `,
 })

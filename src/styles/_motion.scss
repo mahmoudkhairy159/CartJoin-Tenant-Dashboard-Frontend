@@ -5,6 +5,8 @@
 :root {
     --app-motion-duration: 220ms;
     --app-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+    --app-motion-stagger-step: 35ms;
+    --app-motion-press-scale: 0.98;
 }
 
 @keyframes app-fade-rise {
@@ -22,6 +24,14 @@
 .main-content main > router-outlet + * {
     display: block;
     animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
+}
+
+/* Single visible-focus treatment for the whole app. Never overridden or
+   removed per-component. */
+:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .tagus-mat-table table tbody tr,
@@ -48,6 +58,61 @@
         border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
+/* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a
+   clickable element to get a subtle, tactile scale-down on `:active`. */
+.app-pressable {
+    transition: transform calc(var(--app-motion-duration) / 2) var(--app-motion-ease);
+
+    &:active {
+        transform: scale(var(--app-motion-press-scale));
+    }
+}
+
+/* First-paint stagger for a freshly-populated list. Apply `.app-stagger-in`
+   to the row/card wrapper only when the list has just gone from loading to
+   ready for the first time — never on a refetch/filter, so already-visible
+   data never re-animates (CLAUDE.md: "data rows stay stable"). Each child's
+   `--app-stagger-index` (set inline, `style.--app-stagger-index`) offsets its
+   delay by one step. */
+.app-stagger-in > * {
+    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
+    animation-delay: calc(var(--app-stagger-index, 0) * var(--app-motion-stagger-step));
+}
+
+/* Dialog/drawer choreography — set as the CDK overlay `panelClass` so
+   Material's abrupt default is replaced with a deliberate entrance. */
+@keyframes app-dialog-in {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes app-drawer-in {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.app-dialog-panel .mat-mdc-dialog-surface {
+    animation: app-dialog-in var(--app-motion-duration) var(--app-motion-ease);
+    box-shadow: var(--appOverlayShadow) !important;
+}
+
+.app-drawer-panel .mat-mdc-dialog-surface {
+    animation: app-drawer-in var(--app-motion-duration) var(--app-motion-ease);
+    box-shadow: var(--appOverlayShadow) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -62,5 +127,9 @@
 
     .main-content main > router-outlet + * {
         animation: none;
+    }
+
+    .app-pressable:active {
+        transform: none;
     }
 }

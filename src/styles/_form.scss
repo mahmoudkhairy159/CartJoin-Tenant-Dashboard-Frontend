@@ -1,3 +1,48 @@
+/* Native file-picker button, themed everywhere `<input type="file">`
+   appears — boxed via `.tagus-form-group`/`.input-control` or bare (e.g. the
+   product image field, which carries no box at all). Every context above
+   only ever styled the input's own border/padding; the OS-native button text
+   ("Choose File"/"Browse") stayed unthemed. `::file-selector-button` is the
+   standard cross-browser hook for that button; the remaining input text
+   ("No file chosen") stays native and just inherits `color`/`font-family`. */
+input[type="file"] {
+    color: var(--paragraphColor);
+    font-family: var(--fontFamily);
+    cursor: pointer;
+
+    &::file-selector-button {
+        margin-inline-end: 14px;
+        padding: 10px 20px;
+        color: var(--whiteColor);
+        background-color: var(--heraBlueColor);
+        border: none;
+        border-radius: var(--appRadiusButton);
+        font-family: var(--fontFamily);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color var(--app-motion-duration) var(--app-motion-ease);
+    }
+
+    &:hover::file-selector-button {
+        background-color: var(--aareRiverColor);
+    }
+
+    &:focus-visible::file-selector-button {
+        outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+
+        &::file-selector-button {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    }
+}
+
 .tagus-form-group {
     /* Breathing room between stacked/adjacent field groups and whatever
        follows (a submit button, the next row). Inputs then never touch the

@@ -83,16 +83,15 @@ import { TranslatePipe } from '@ngx-translate/core';
       }
     }
 
+    /* \`--appTextColor\` resolves to \`--paragraphColor\` in both themes (see
+       \`_tokens.scss\`), so only the resting background needs a dark
+       override — \`--appMutedFillColor\` and \`--appElevatedSurfaceColor\`
+       are distinct values in light and cannot fold without changing the
+       light-mode pill. The hover/active fill is identical in both themes
+       already. */
     :host-context(body.dark-theme) {
       a {
-        color: var(--appTextColor);
         background-color: var(--appElevatedSurfaceColor);
-
-        &:hover,
-        &.active {
-          background-color: var(--heraBlueColor);
-          color: var(--whiteColor);
-        }
       }
     }
 

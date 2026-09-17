@@ -73,7 +73,7 @@
 .category-tree-node__label {
   flex: 1 1 auto;
   min-width: 0;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -113,20 +113,15 @@
   list-style: none;
 }
 
+/* `.category-tree-node__row` intentionally steps up to the card-elevated
+   surface in dark, a value distinct from `--appTintSurfaceColor` in light
+   too, so it cannot fold into the light-mode rule without changing it.
+   `--appMutedTextColor` resolves to the same value as `--paragraphColor` in
+   dark (see `_tokens.scss`), so the slug/order/leaf-toggle text needs no
+   override. */
 :host-context(body.dark-theme) {
   .category-tree-node__row {
     background: var(--appElevatedSurfaceColor);
-    border-color: var(--appBorderColor);
-  }
-
-  .category-tree-node__label {
-    color: var(--whiteColor);
-  }
-
-  .category-tree-node__slug,
-  .category-tree-node__order,
-  .category-tree-node__toggle--leaf {
-    color: var(--appMutedTextColor);
   }
 }
 

@@ -17,7 +17,7 @@
   padding: 12px 16px;
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   overflow-wrap: anywhere;
 }
 
@@ -32,12 +32,5 @@
 
   button {
     border-radius: var(--appRadiusButton);
-  }
-}
-
-:host-context(body.dark-theme) {
-  .brand-form__static-field {
-    border-color: var(--appBorderColor);
-    color: var(--whiteColor);
   }
 }
