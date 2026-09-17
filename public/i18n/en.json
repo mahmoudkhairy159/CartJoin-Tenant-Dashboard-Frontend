@@ -3639,7 +3639,10 @@
         "issuer": "Issuer snapshot",
         "empty": "Nothing was recorded in this snapshot."
       },
-      "readOnlyNote": "Invoices are system-generated records. They can be read, downloaded and (while still fresh) cancelled — never edited."
+      "readOnlyNote": "Invoices are system-generated records. They can be read, downloaded and (while still fresh) cancelled — never edited.",
+      "totals": {
+        "title": "Invoice summary"
+      }
     },
     "items": {
       "name": "Description",
@@ -3659,7 +3662,9 @@
       "discount": "Discount",
       "tax": "Tax",
       "shipping": "Shipping",
-      "grandTotal": "Total"
+      "grandTotal": "Total",
+      "dueAmount": "Due Amount",
+      "dueNote": "Included all items"
     },
     "cancel": {
       "reason": "Why are you cancelling it?",

@@ -120,7 +120,11 @@ export function creditNoteColumns(
  * The money rows of an invoice, in the order they build to the total.
  *
  * Every value is the string the API sent; zero rows are dropped so an invoice
- * without a discount does not show an empty discount line.
+ * without a discount does not show an empty discount line. Closes with a
+ * Due Amount row (soft-tinted by the template's `emphasis` styling): the
+ * tenant guard serializes no `amount_paid` and no credit-note totals, so
+ * settled (`paid_at` set / status `paid`) zeroes the due to the same DECIMAL
+ * scale; anything else echoes `grand_total` verbatim — never arithmetic.
  */
 export function invoiceTotalRows(
   invoice: Invoice,
@@ -140,5 +144,22 @@ export function invoiceTotalRows(
   }
 
   rows.push({ labelKey: 'invoices.totals.grandTotal', value: invoice.grand_total, emphasis: true });
+  rows.push({
+    labelKey: 'invoices.totals.dueAmount',
+    value: invoiceTotalDue(invoice),
+    emphasis: true,
+  });
   return rows;
+}
+
+/** `DECIMAL(x,2)` string → zeroed string of the same scale (`0.00`). */
+function zeroedLike(value: string): string {
+  const dot = value.indexOf('.');
+  return dot === -1 ? '0' : `0.${'0'.repeat(value.length - dot - 1)}`;
+}
+
+/** Amount still owed: the full total, or zero once the invoice is settled. */
+function invoiceTotalDue(invoice: Invoice): string {
+  const settled = invoice.paid_at !== null || invoice.status === InvoiceStatus.PAID;
+  return settled ? zeroedLike(invoice.grand_total) : invoice.grand_total;
 }
