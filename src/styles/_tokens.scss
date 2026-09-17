@@ -113,7 +113,7 @@
             import filename — reads as data rather than prose and must not
             re-order under RTL. Declared once here so no feature spells its
             own stack. */
-  --appFontMono: ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+  --appFontMono: var(--fontFamilyMono);
 
   /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
             30px pills) ------------------------------------------------- */
