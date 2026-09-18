@@ -42,20 +42,23 @@ describe('ContentViewerComponent', () => {
       fixture = create({ content: HOSTILE });
     });
 
-    it('defaults to raw source, so a moderator sees the markup rather than its effect', () => {
-      expect(fixture.componentInstance.activeMode()).toBe('source');
-      const source = (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-testid="content-viewer-source-body"]',
+    it('defaults to the rendered preview, with raw source one click away', () => {
+      expect(fixture.componentInstance.activeMode()).toBe('rendered');
+      const frame = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="content-viewer-frame"]',
       );
-      expect(source?.textContent).toBe(HOSTILE);
+      expect(frame).not.toBeNull();
     });
 
     it('escapes the payload instead of interpreting it', () => {
+      fixture.componentInstance.setMode('source');
+      fixture.detectChanges();
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('script')).toBeNull();
       expect(host.querySelector('img')).toBeNull();
       // The text is present; the DOM is not.
-      expect(host.textContent).toContain('<script>alert(1)</script>');
+      const source = host.querySelector('[data-testid="content-viewer-source-body"]');
+      expect(source?.textContent).toBe(HOSTILE);
     });
 
     it('never sets innerHTML anywhere in its template', () => {
@@ -119,6 +122,10 @@ describe('ContentViewerComponent', () => {
     it('follows the displayed translation locale, not the UI language', () => {
       const arabic = create({ content: 'مرحبا', locale: 'ar' });
       expect(arabic.componentInstance.dir()).toBe('rtl');
+      // dir() feeds both the preview frame and the source <pre>; flip to
+      // source to assert the visible element's direction attribute.
+      arabic.componentInstance.setMode('source');
+      arabic.detectChanges();
       expect(
         arabic.nativeElement
           .querySelector('[data-testid="content-viewer-source-body"]')

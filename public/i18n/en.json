@@ -95,7 +95,7 @@
   "contentViewer": {
     "empty": "This version has no content.",
     "notes": {
-      "html": "Markup saved with this record. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
+      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
       "text": "Plain text, shown exactly as stored.",
       "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
     },

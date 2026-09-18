@@ -16,10 +16,10 @@ export type ContentViewerMode = 'source' | 'rendered';
  * possibly hostile, and authored by a **different tenant** than the operator
  * reading it. That drives every decision here:
  *
- * 1. **Raw source is the primary view.** A moderator's question is usually
- *    "what is actually in this markup?", and a `<pre>` with plain interpolation
- *    answers it while Angular escapes every byte. The rendered preview is an
- *    opt-in second look, never the default.
+ * 1. **Rendered preview is the primary view.** A moderator's first question is
+ *    "what does shoppers' page look like?", so the sandboxed frame renders by
+ *    default. The raw `<pre>` source — Angular-escaped byte for byte — stays
+ *    one click away for auditing the actual markup.
  * 2. **`[innerHTML]` is never used, with or without `DomSanitizer`.** §4.3 of
  *    the master plan lists "no `innerHTML` of server content" as one of the
  *    three mitigations for the token-in-`localStorage` exposure
@@ -265,7 +265,9 @@ export class ContentViewerComponent {
   readonly locale = input<string>('en');
   readonly testId = input<string | null>(null);
 
-  private readonly requestedMode = signal<ContentViewerMode>('source');
+  // Preview is the primary view: moderators read rendered content by default
+  // and flip to Source only when they need the raw tenant-authored markup.
+  private readonly requestedMode = signal<ContentViewerMode>('rendered');
 
   readonly mode = this.requestedMode.asReadonly();
 
