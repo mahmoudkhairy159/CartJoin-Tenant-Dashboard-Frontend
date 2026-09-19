@@ -76,12 +76,18 @@
           [tableLabel]="'orders.detail.items' | translate"
         >
           <!--
-            A snapshot taken at checkout. The product may since have been
-            renamed or removed, so this is not linked to a catalog page that
-            might show something different.
+            A snapshot taken at checkout: the name shown is what the buyer saw.
+            The product_id links to the catalog for the product's current
+            state; a removed product falls back to plain text.
           -->
           <ng-template appDataTableCell="product" let-item>
-            <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+            @if (item.product_id) {
+              <app-entity-link type="product" [id]="item.product_id">
+                <bdi dir="auto">{{ item.product_name ?? ('#' + item.product_id) }}</bdi>
+              </app-entity-link>
+            } @else {
+              <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
+            }
             @if (item.variant_name) {
               <span class="order-detail__variant" dir="auto">{{ item.variant_name }}</span>
             }
@@ -234,7 +240,13 @@
                       {{ 'orders.detail.fields.invoice' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                      @if (record.invoice_id) {
+                        <app-entity-link type="invoice" [id]="record.invoice_id">
+                          <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                      }
                     </dd>
                   </div>
                 }
