@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="zonePage"
+          [compact]="true"
           [tableLabel]="'shippingZones.list.title' | translate"
           (pageChange)="applyPage($event)"
         >

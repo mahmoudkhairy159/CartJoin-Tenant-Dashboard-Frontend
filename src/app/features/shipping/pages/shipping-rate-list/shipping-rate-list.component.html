@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="ratePage"
+          [compact]="true"
           [tableLabel]="'shippingRates.list.title' | translate"
           (pageChange)="applyPage($event)"
         >

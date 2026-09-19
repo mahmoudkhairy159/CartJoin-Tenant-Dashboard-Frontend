@@ -33,6 +33,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="shipmentPage"
+          [compact]="true"
           [tableLabel]="'shipments.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
@@ -53,15 +54,22 @@
           </ng-template>
 
           <!-- No create and no delete on this guard, so the only action is to open it. -->
+          <!--
+            A compact icon target, matching the zone, method and rate lists
+            beside it: the row itself is already clickable, so a labelled
+            button here only competed with it for the same destination.
+          -->
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'shipment-view-' + row.id"
-            >
-              {{ 'shipments.actions.view' | translate }}
-            </a>
+            <span class="shipment-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [routerLink]="detailLink(row)"
+                [attr.data-testid]="'shipment-view-' + row.id"
+                [attr.aria-label]="'shipments.list.viewShipment' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

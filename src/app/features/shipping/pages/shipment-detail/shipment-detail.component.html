@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'shipments.detail.loading' | translate"
   [notFoundTitle]="'shipments.detail.notFound.title' | translate"
   [notFoundDescription]="'shipments.detail.notFound.description' | translate"
@@ -54,6 +55,14 @@
             }
           </mat-menu>
         </span>
+
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'shipments.actions.backToList' | translate }}
+        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
@@ -392,25 +401,25 @@
                   <span class="d-inline-flex align-items-center gap-2">
                     @if (label.label_url) {
                       <a
+                        class="dot-btn"
                         [href]="label.label_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        mat-button
-                        class="gray"
                         [attr.data-testid]="'shipment-label-open-' + label.id"
+                        [attr.aria-label]="'shipmentLabels.actions.open' | translate"
                       >
-                        {{ 'shipmentLabels.actions.open' | translate }}
+                        <i class="ri-external-link-line" aria-hidden="true"></i>
                       </a>
                     }
                     <button
                       *appHasPermission="labelPermissions.destroy"
                       type="button"
-                      mat-button
-                      class="gray"
+                      class="dot-btn dot-btn--danger"
                       [attr.data-testid]="'shipment-label-delete-' + label.id"
+                      [attr.aria-label]="'shipmentLabels.actions.delete' | translate"
                       (click)="confirmDeleteLabel(label)"
                     >
-                      {{ 'shipmentLabels.actions.delete' | translate }}
+                      <i class="ri-delete-bin-line" aria-hidden="true"></i>
                     </button>
                   </span>
                 </li>

@@ -74,6 +74,21 @@
   list-style: none;
 }
 
+/*
+ * Deleting a label is destructive, so its icon target carries the semantic
+ * negative role. Scoped here rather than added to the global `.dot-btn`,
+ * which no other screen needs a danger variant of yet.
+ */
+.shipment-detail__label .dot-btn--danger {
+  color: var(--appNegativeColor);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--whiteColor);
+    background-color: var(--appNegativeColor);
+  }
+}
+
 .shipment-detail__label {
   display: flex;
   flex-wrap: wrap;

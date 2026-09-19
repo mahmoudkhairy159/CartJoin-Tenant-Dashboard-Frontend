@@ -4100,7 +4100,8 @@
       "filteredEmpty": {
         "title": "No shipments match these filters",
         "description": "Try a different status, or clear the filters."
-      }
+      },
+      "viewShipment": "View shipment #{{id}}"
     },
     "columns": {
       "order": "Order",

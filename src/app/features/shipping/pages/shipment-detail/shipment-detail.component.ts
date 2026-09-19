@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -112,6 +113,12 @@ export class ShipmentDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly shipment = signal<Shipment | null>(null);
+  /**
+   * A refetch of a shipment already on screen — after a status change or a
+   * tracking edit. Kept apart from `status`, which would swap the whole page
+   * for a loading block and throw the operator back to the top.
+   */
+  readonly refreshing = signal(false);
   readonly shipmentId = signal<number | null>(null);
 
   readonly savingTracking = signal(false);
@@ -469,11 +476,20 @@ export class ShipmentDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.shipment() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .showShipment(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (shipment) => {
           if (!shipment) {

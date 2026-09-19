@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="quotePage"
+          [compact]="true"
           [tableLabel]="'shippingRateQuotes.list.title' | translate"
           (pageChange)="applyPage($event)"
         >

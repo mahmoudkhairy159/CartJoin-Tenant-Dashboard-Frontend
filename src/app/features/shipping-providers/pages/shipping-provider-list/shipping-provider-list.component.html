@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="providerPage"
+          [compact]="true"
           [tableLabel]="'shippingProviders.list.title' | translate"
           (pageChange)="applyPage($event)"
         >

@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="methodPage"
+          [compact]="true"
           [tableLabel]="'shippingMethods.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
