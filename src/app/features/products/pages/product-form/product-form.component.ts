@@ -104,6 +104,20 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   private initialFormSnapshot = '';
 
+  /** Cover image preview (object URL) + raw file, mirrored like the vendor form. */
+  readonly selectedImagePreview = signal<string | null>(null);
+  private selectedImageFile: File | null = null;
+
+  /** Gallery additions queued for this save: `file -> preview URL`. */
+  readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
+
+  /** House upload limits — mirrored from the backend's `images.*` rules. */
+  protected readonly maxImages = 10;
+  private readonly maxImageBytes = 5_000 * 1024; // `max:5000` = 5 MB (kilobytes)
+  private readonly acceptedMimes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+
+  galleryFull = computed(() => this.galleryPreviews().length >= this.maxImages);
+
   /** Categories belong to the acting store, so the feed needs no owner. */
   readonly categorySource = (query: { search?: string }) =>
     this.categoriesApi.dropdownSource({ search: query.search });
@@ -217,6 +231,63 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
+  onImageSelected(input: HTMLInputElement): void {
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    if (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes) {
+      this.toast.error('products.form.errors.imageInvalid');
+      return;
+    }
+    this.clearCoverPreview();
+    this.selectedImageFile = file;
+    this.selectedImagePreview.set(URL.createObjectURL(file));
+  }
+
+  clearSelectedImage(): void {
+    this.clearCoverPreview();
+    this.selectedImageFile = null;
+  }
+
+  onGallerySelected(input: HTMLInputElement): void {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    for (const file of files) {
+      if (this.galleryPreviews().length >= this.maxImages) {
+        this.toast.error('products.form.errors.tooManyImages');
+        break;
+      }
+      if (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes) {
+        this.toast.error('products.form.errors.imageInvalid');
+        continue;
+      }
+      this.galleryPreviews.update((entries) => [...entries, { file, url: URL.createObjectURL(file) }]);
+    }
+  }
+
+  removeGalleryImage(index: number): void {
+    this.galleryPreviews.update((entries) => {
+      const [removed] = entries.splice(index, 1);
+      if (removed) {
+        URL.revokeObjectURL(removed.url);
+      }
+      return [...entries];
+    });
+  }
+
+  private hasPendingFiles(): boolean {
+    return this.selectedImageFile !== null || this.galleryPreviews().length > 0;
+  }
+
+  private clearCoverPreview(): void {
+    if (this.selectedImagePreview()) {
+      URL.revokeObjectURL(this.selectedImagePreview() as string);
+      this.selectedImagePreview.set(null);
+    }
+  }
+
   submit(): void {
     this.submitState.setFormError(null);
 
@@ -226,16 +297,19 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const value = this.form.getRawValue() as ProductFormValue;
+    const files = { image: this.selectedImageFile ?? undefined, images: this.galleryPreviews().map((e) => e.file) };
     const id = this.recordId();
     const writeOptions = formWriteOptions();
     const request =
       id === null
-        ? this.api.createRecord(toProductCreatePayload(value), writeOptions)
-        : this.api.updateRecord(id, toProductUpdatePayload(value), writeOptions);
+        ? this.api.createRecord(toProductCreatePayload(value, files), writeOptions)
+        : this.api.updateRecord(id, toProductUpdatePayload(value, files), writeOptions);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
+        this.galleryPreviews.set([]);
+        this.clearSelectedImage();
         this.rememberCleanForm();
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         void this.router.navigate(['/products']);

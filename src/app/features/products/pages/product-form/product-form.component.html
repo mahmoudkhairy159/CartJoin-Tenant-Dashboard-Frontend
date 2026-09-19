@@ -136,6 +136,87 @@
           [fields]="translatableFields()"
         />
 
+
+        <div class="row">
+          <div class="col-lg-6">
+            <section class="product-form__media" data-testid="product-cover">
+              <h6 class="mb-15">{{ 'products.form.image.title' | translate }}</h6>
+              <div class="product-form__image-box">
+                @if (selectedImagePreview(); as preview) {
+                  <img [src]="preview" alt="" class="product-form__image-preview" />
+                }
+                <input
+                  #imageInput
+                  type="file"
+                  accept="image/jpeg,image/png,image/jpg,image/webp"
+                  class="product-form__image-input"
+                  id="product-image"
+                  data-testid="product-image"
+                  (change)="onImageSelected(imageInput)"
+                />
+                <label for="product-image" class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'products.form.fields.image' | translate }}
+                </label>
+                @if (selectedImagePreview()) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="product-form__image-clear"
+                    data-testid="product-image-clear"
+                    (click)="clearSelectedImage()"
+                  >
+                    {{ 'products.form.image.remove' | translate }}
+                  </button>
+                }
+                <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.image' | translate }}</p>
+              </div>
+            </section>
+          </div>
+
+          <div class="col-lg-6">
+            <section class="product-form__media" data-testid="product-gallery">
+              <h6 class="mb-15">{{ 'products.form.gallery.title' | translate }}</h6>
+              @if (galleryPreviews().length > 0) {
+                <div class="product-form__gallery">
+                  @for (entry of galleryPreviews(); track entry.url; let i = $index) {
+                    <figure class="product-form__gallery-item">
+                      <img [src]="entry.url" alt="" />
+                      <button
+                        type="button"
+                        class="product-form__gallery-remove"
+                        [attr.aria-label]="'products.form.gallery.remove' | translate"
+                        (click)="removeGalleryImage(i)"
+                      >
+                        <i class="ri-close-line" aria-hidden="true"></i>
+                      </button>
+                    </figure>
+                  }
+                </div>
+              }
+              <input
+                #galleryInput
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/jpg,image/webp"
+                class="product-form__image-input"
+                id="product-gallery"
+                data-testid="product-gallery-input"
+                [disabled]="galleryFull()"
+                (change)="onGallerySelected(galleryInput)"
+              />
+              <label
+                for="product-gallery"
+                class="product-form__gallery-dropzone"
+                [class.product-form__gallery-dropzone--full]="galleryFull()"
+              >
+                <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+                {{ 'products.form.gallery.add' | translate }}
+              </label>
+              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.gallery' | translate }}</p>
+            </section>
+          </div>
+        </div>
+
         <div class="product-form__actions d-flex flex-wrap">
           <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
             {{

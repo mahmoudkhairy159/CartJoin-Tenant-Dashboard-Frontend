@@ -11,12 +11,14 @@ export function toRequestBody<TPayload extends object>(payload: TPayload): TPayl
   if (!hasFile(payload)) {
     const {
       image: _image,
+      images: _images,
       logo: _logo,
       icon: _icon,
       mobile_image: _mobileImage,
       ...jsonPayload
     } = payload as TPayload & {
       image?: File;
+      images?: File[];
       logo?: File;
       icon?: File;
       mobile_image?: File;
@@ -57,6 +59,17 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
     return;
   }
 
+  // Laravel array inputs: `images[]` appends one entry per file so the
+  // request validates as `images` (array) + `images.*` (image).
+  if (Array.isArray(value)) {
+    value.forEach((entry) => {
+      if (entry instanceof File) {
+        formData.append(`${key}[]`, entry);
+      }
+    });
+    return;
+  }
+
   if (typeof value === 'object' && !Array.isArray(value)) {
     Object.entries(value as Record<string, unknown>).forEach(([childKey, childValue]) => {
       appendFormValue(formData, `${key}[${childKey}]`, childValue);
@@ -70,18 +83,21 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
 /** Only direct upload fields are multipart here; presigned uploads send s3 keys. */
 function hasFile(payload: object): payload is {
   image?: File;
+  images?: File[];
   logo?: File;
   icon?: File;
   mobile_image?: File;
 } {
   const candidate = payload as {
     image?: unknown;
+    images?: unknown;
     logo?: unknown;
     icon?: unknown;
     mobile_image?: unknown;
   };
   return (
     candidate.image instanceof File ||
+    (Array.isArray(candidate.images) && candidate.images.some((f) => f instanceof File)) ||
     candidate.logo instanceof File ||
     candidate.icon instanceof File ||
     candidate.mobile_image instanceof File

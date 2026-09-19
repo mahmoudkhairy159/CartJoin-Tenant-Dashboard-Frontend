@@ -127,6 +127,13 @@ export interface ProductCreatePayload {
    * leaves the pivot alone; an empty array clears it.
    */
   categories?: number[];
+  /**
+   * Direct multipart uploads, not presigned-S3 keys: `image` replaces the
+   * cover column, `images[]` appends gallery rows — both handled server-side
+   * by ProductService/ProductMediaInputHandler on store and update.
+   */
+  image?: File;
+  images?: File[];
   weight?: number | null;
   weight_unit?: WeightUnit;
   width?: number | null;
