@@ -18,6 +18,7 @@
         <app-data-table
           [columns]="exclusionColumnDefs()"
           [rows]="exclusions()"
+          [compact]="true"
           [tableLabel]="'recommendations.exclusions.title' | translate"
         >
           <ng-template appDataTableCell="scope" let-row>
@@ -28,12 +29,12 @@
             <button
               *appHasPermission="permissions.manage"
               type="button"
-              mat-button
-              class="gray"
+              class="dot-btn recommendations__remove"
               [attr.data-testid]="'exclusion-remove-' + row.id"
+              [attr.aria-label]="'recommendations.exclusions.actions.remove' | translate"
               (click)="confirmRemoveExclusion(row)"
             >
-              {{ 'recommendations.exclusions.actions.remove' | translate }}
+              <i class="ri-delete-bin-line" aria-hidden="true"></i>
             </button>
           </ng-template>
         </app-data-table>

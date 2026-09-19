@@ -22,3 +22,17 @@
   margin-bottom: 15px;
   color: var(--appNegativeColor);
 }
+
+/*
+ * Removing a row is destructive, so its icon target carries the semantic
+ * negative role — the same treatment the shipment label delete uses.
+ */
+.flash-sale-detail__remove {
+  color: var(--appNegativeColor);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--whiteColor);
+    background-color: var(--appNegativeColor);
+  }
+}

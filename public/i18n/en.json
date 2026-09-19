@@ -4966,7 +4966,8 @@
       "filteredEmpty": {
         "title": "No gift cards match these filters",
         "description": "Try a different status or type, or clear the filters."
-      }
+      },
+      "viewCard": "View gift card {{code}}"
     },
     "columns": {
       "code": "Code",

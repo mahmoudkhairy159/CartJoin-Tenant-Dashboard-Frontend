@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'flashSales.detail.loading' | translate"
   [notFoundTitle]="'flashSales.detail.notFound.title' | translate"
   [notFoundDescription]="'flashSales.detail.notFound.description' | translate"
@@ -175,6 +176,7 @@
               <app-data-table
                 [columns]="productColumns()"
                 [data]="page"
+                [compact]="true"
                 [tableLabel]="'flashSaleProducts.title' | translate"
                 (pageChange)="applyProductPage($event)"
               >
@@ -200,12 +202,12 @@
                   <button
                     *appHasPermission="permissions.update"
                     type="button"
-                    mat-button
-                    class="gray"
+                    class="dot-btn flash-sale-detail__remove"
                     [attr.data-testid]="'flash-sale-product-remove-' + row.variant_id"
+                    [attr.aria-label]="'flashSaleProducts.actions.remove' | translate"
                     (click)="confirmRemoveProduct(row)"
                   >
-                    {{ 'flashSaleProducts.actions.remove' | translate }}
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
                   </button>
                 </ng-template>
               </app-data-table>

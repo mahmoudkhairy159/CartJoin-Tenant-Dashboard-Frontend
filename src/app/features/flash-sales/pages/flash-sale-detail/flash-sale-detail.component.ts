@@ -9,13 +9,13 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import {
   FormControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -84,7 +84,6 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     MatCheckboxModule,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -123,6 +122,12 @@ export class FlashSaleDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<FlashSale | null>(null);
+  /**
+   * A refetch of a flash sale already on screen. Kept apart from `status`, which
+   * would swap the whole page for a loading block and throw the operator back
+   * to the top after every action.
+   */
+  readonly refreshing = signal(false);
   readonly saleId = signal<number | null>(null);
 
   readonly productStatus = signal<PageStatus>('loading');
@@ -371,11 +376,20 @@ export class FlashSaleDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.record() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .showRecord(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (sale) => {
           if (!sale) {

@@ -1,3 +1,9 @@
 @use '../shared-list' as list;
 
 @include list.gift-card-list;
+
+/* Icon targets sit on one line and never wrap mid-row. */
+.gift-card-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -74,6 +75,12 @@ export class PromotionDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Promotion | null>(null);
+  /**
+   * A refetch of a promotion already on screen. Kept apart from `status`, which
+   * would swap the whole page for a loading block and throw the operator back
+   * to the top after every action.
+   */
+  readonly refreshing = signal(false);
   readonly promotionId = signal<number | null>(null);
 
   readonly statusLabels = translatedComputed(() => promotionStatusLabels(this.i18n));
@@ -154,11 +161,20 @@ export class PromotionDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.record() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .showRecord(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (promotion) => {
           if (!promotion) {

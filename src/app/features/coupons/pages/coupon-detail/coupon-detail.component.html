@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'coupons.detail.loading' | translate"
   [notFoundTitle]="'coupons.detail.notFound.title' | translate"
   [notFoundDescription]="'coupons.detail.notFound.description' | translate"
@@ -236,6 +237,7 @@
               <app-data-table
                 [columns]="redemptionColumnDefs()"
                 [data]="page"
+                [compact]="true"
                 [tableLabel]="'couponRedemptions.title' | translate"
                 (pageChange)="applyRedemptionPage($event)"
               >
