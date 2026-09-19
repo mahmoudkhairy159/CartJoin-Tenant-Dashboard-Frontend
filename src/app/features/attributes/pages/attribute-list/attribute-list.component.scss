@@ -50,3 +50,9 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+
+/* Icon targets sit on one line and never wrap mid-row. */
+.attribute-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
