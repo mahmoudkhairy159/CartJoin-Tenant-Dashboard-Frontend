@@ -3150,7 +3150,8 @@
         "vendor": "Vendor",
         "coupon": "Coupon",
         "invoice": "Invoice"
-      }
+      },
+      "noAddresses": "No addresses on this order."
     },
     "items": {
       "product": "Product",
@@ -3281,7 +3282,8 @@
         "refundMethod": "Refund method",
         "requestedAt": "Requested",
         "rejectionReason": "Why it was rejected"
-      }
+      },
+      "noShipments": "No shipments recorded for this return."
     },
     "items": {
       "item": "Order line",

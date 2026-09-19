@@ -118,12 +118,17 @@ describe('translation catalogues', () => {
     const untranslated = leafKeys(ar).filter((key) => {
       const arabic = lookup(ar, key);
       const english = lookup(en, key);
+      // An interpolation placeholder is part of the message *format*, not its
+      // prose: `"{{name}} ({{size}})"` is correctly identical in both
+      // catalogues, and its placeholder names are not English to translate.
+      // Only what is left once they are removed counts as copy.
+      const prose = typeof arabic === 'string' ? arabic.replace(/{{\s*[^}]*}}/g, '') : '';
       // Language names are deliberately identical across both catalogues.
       return (
         typeof arabic === 'string' &&
         arabic === english &&
         !key.startsWith('appearance.language') &&
-        /[A-Za-z]{4,}/.test(arabic)
+        /[A-Za-z]{4,}/.test(prose)
       );
     });
 

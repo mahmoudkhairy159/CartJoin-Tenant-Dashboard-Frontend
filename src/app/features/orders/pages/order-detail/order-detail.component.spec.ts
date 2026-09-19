@@ -2,8 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
@@ -11,6 +10,7 @@ import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { Order } from '@domain/models/order.model';
 import { OrderDetailComponent } from './order-detail.component';
+import { provideActivatedRouteStub } from '../../../../../testing/activated-route.stub';
 import { apiUrl } from '../../../../../testing/api-url';
 import { signInAsOwner, signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -28,7 +28,7 @@ describe('OrderDetailComponent', () => {
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
         provideTranslateStub(),
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '4' })) } },
+        provideActivatedRouteStub({ id: '4' }),
       ],
     });
     http = TestBed.inject(HttpTestingController);

@@ -334,21 +334,72 @@ describe('data-table cell templates', () => {
     return index >= 0 ? (parts[index + 1] ?? path) : parts.slice(0, -1).join('/');
   }
 
-  it('never nests an anchor inside a cell the table already wraps in one', () => {
+  /**
+   * The object literal enclosing `index`, brace-balanced.
+   *
+   * A `reference:` must be paired with the `key:` of *its own* column, and a
+   * fixed character window cannot do that: a column that declares `reference:`
+   * last reads the next column's `key:` instead, which is how this guard came
+   * to report fifteen cells that were never referenced at all.
+   */
+  function enclosingObject(source: string, index: number): string | null {
+    let depth = 0;
+    let start = -1;
+    for (let i = index; i >= 0; i--) {
+      const char = source[i];
+      if (char === '}') depth++;
+      else if (char === '{') {
+        if (depth === 0) {
+          start = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (start < 0) return null;
+
+    depth = 0;
+    for (let i = start; i < source.length; i++) {
+      const char = source[i];
+      if (char === '{') depth++;
+      else if (char === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    return null;
+  }
+
+  /** Every `reference:` column in the repo, as `feature` → column keys. */
+  function referencedColumns(): Map<string, Set<string>> {
     const referenced = new Map<string, Set<string>>();
     for (const [path, source] of Object.entries(sources)) {
       if (!path.endsWith('.ts') || path.endsWith('.spec.ts')) continue;
       for (const match of source.matchAll(/reference:\s*\(row\)\s*=>/g)) {
-        const index = match.index ?? 0;
-        // The sibling `key:` sits in the same object literal, either side of it.
-        const key =
-          source.slice(index, index + 400).match(KEY_PATTERN) ??
-          source.slice(Math.max(0, index - 400), index).match(KEY_PATTERN);
+        const key = enclosingObject(source, match.index ?? 0)?.match(KEY_PATTERN);
         if (!key) continue;
         const feature = featureOf(path);
         referenced.set(feature, (referenced.get(feature) ?? new Set()).add(key[1]!));
       }
     }
+    return referenced;
+  }
+
+  /**
+   * The guard above passes vacuously if key resolution ever silently yields
+   * nothing, so pin a column whose `reference:` is declared *after* its `key:`
+   * — the shape the old fixed-window scan mis-read as the next column.
+   */
+  it('pairs a reference with its own column key', () => {
+    const referenced = referencedColumns();
+
+    expect(referenced.size).toBeGreaterThan(20);
+    // `coupon-views.ts` declares `reference:` as the last member of the `id`
+    // column, immediately above `{ key: 'code' … }`.
+    expect([...(referenced.get('coupons') ?? [])].sort()).toEqual(['id', 'order_id', 'user_id']);
+    expect(referenced.get('coupons')).not.toContain('code');
+    expect(referenced.get('orders')).toContain('customer');
+  });
+
+  it('never nests an anchor inside a cell the table already wraps in one', () => {
+    const referenced = referencedColumns();
 
     const nested: string[] = [];
     for (const [path, source] of Object.entries(sources)) {

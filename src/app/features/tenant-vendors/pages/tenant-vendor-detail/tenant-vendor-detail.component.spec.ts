@@ -2,13 +2,13 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorDetailComponent } from './tenant-vendor-detail.component';
+import { provideActivatedRouteStub } from '../../../../../testing/activated-route.stub';
 import { apiUrl } from '../../../../../testing/api-url';
 import { signInAsOwner, signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -26,7 +26,7 @@ describe('TenantVendorDetailComponent', () => {
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
         provideTranslateStub(),
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '3' })) } },
+        provideActivatedRouteStub({ id: '3' }),
       ],
     });
     http = TestBed.inject(HttpTestingController);
