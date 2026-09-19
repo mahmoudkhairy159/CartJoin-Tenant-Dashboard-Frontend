@@ -6880,7 +6880,8 @@
       "filteredEmpty": {
         "title": "No matching reviews",
         "description": "No review matches the current filters."
-      }
+      },
+      "viewReview": "View review #{{id}}"
     },
     "detail": {
       "title": "Review",
@@ -6979,7 +6980,8 @@
         "description": "Your answer appears under the question on the product page.",
         "confirm": "Post answer",
         "success": "Answer posted."
-      }
+      },
+      "viewQuestion": "View question #{{id}}"
     }
   },
   "cmsPages": {

@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'reviews.detail.loading' | translate"
   [notFoundTitle]="'reviews.notFound.title' | translate"
   [notFoundDescription]="'reviews.notFound.description' | translate"
@@ -58,6 +59,15 @@
             {{ 'reviews.respond.action' | translate }}
           </app-action-button>
         }
+
+        <!-- In the header like every other detail page. -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'reviews.actions.backToList' | translate }}
+        </app-action-button>
       </ng-container>
     </app-detail-header>
   }

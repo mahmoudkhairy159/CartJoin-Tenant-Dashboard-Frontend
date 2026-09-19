@@ -7,7 +7,6 @@ import {
   Signal,
   inject,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -50,7 +49,6 @@ import {
   imports: [
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

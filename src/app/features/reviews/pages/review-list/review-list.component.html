@@ -37,6 +37,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="reviewPage"
+          [compact]="true"
           [tableLabel]="'reviews.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
@@ -67,15 +68,22 @@
             />
           </ng-template>
 
+          <!--
+            A compact icon target, as everywhere else: the row itself is
+            already clickable, so a labelled button here only competed with
+            it for the same destination.
+          -->
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'review-view-' + row.id"
-            >
-              {{ 'reviews.actions.view' | translate }}
-            </a>
+            <span class="review-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [routerLink]="detailLink(row)"
+                [attr.data-testid]="'review-view-' + row.id"
+                [attr.aria-label]="'reviews.list.viewReview' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

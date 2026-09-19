@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -101,6 +102,13 @@ export class ReviewDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Review | null>(null);
+  /**
+   * A refetch of a review already on screen — after approving, rejecting or
+   * replying. Kept apart from `status`, which would swap the whole page for a
+   * loading block and throw the moderator back to the top after every
+   * decision.
+   */
+  readonly refreshing = signal(false);
   private readonly recordId = signal<number | null>(null);
 
   readonly statusLabels = translatedComputed(() => reviewStatusLabels(this.i18n));
@@ -170,10 +178,20 @@ export class ReviewDetailComponent {
       return;
     }
 
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.record() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
+
     this.api
       .showReview(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (review) => {
           if (!review) {
