@@ -11,11 +11,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -31,6 +30,7 @@ import {
   DetailTabDescriptor,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -42,7 +42,11 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { REFUND_PERMISSIONS } from '../../payments.permissions';
 import { PaymentsApiService } from '../../services/payments-api.service';
-import { refundStatusLabels, refundStatusVariant } from '../payment-views';
+import {
+  refundItemColumns,
+  refundStatusLabels,
+  refundStatusVariant,
+} from '../payment-views';
 
 /**
  * One refund leg.
@@ -65,9 +69,9 @@ import { refundStatusLabels, refundStatusVariant } from '../payment-views';
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
     MatExpansionModule,
     ActionButtonComponent,
+    DataTableComponent,
     AlertComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -99,11 +103,18 @@ export class RefundDetailComponent {
   readonly refund = signal<Refund | null>(null);
   readonly refundId = signal<number | null>(null);
   readonly busy = signal(false);
+  /**
+   * A refetch of a refund already on screen — after settling or withdrawing.
+   * Kept apart from `status`, which would swap the whole page for a loading
+   * block and throw the operator back to the top.
+   */
+  readonly refreshing = signal(false);
   readonly actionError = signal<string | null>(null);
   /** Which of the two forms is open, if either. */
   readonly openAction = signal<'settle' | 'withdraw' | null>(null);
 
   readonly statusLabels = translatedComputed(() => refundStatusLabels(this.i18n));
+  readonly itemColumns = translatedComputed(() => refundItemColumns(this.i18n, this.locale));
   readonly dash = translatedComputed(() => this.i18n.instant('payments.emptyValue'));
   readonly statusVariant = refundStatusVariant;
 
@@ -255,7 +266,13 @@ export class RefundDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.refund() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .showRefund(id)
@@ -277,6 +294,7 @@ export class RefundDetailComponent {
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();

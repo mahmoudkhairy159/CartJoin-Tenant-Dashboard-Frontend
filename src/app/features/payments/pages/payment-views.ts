@@ -8,10 +8,11 @@ import {
   PaymentPaymentStatusValues,
 } from '@domain/enums/payment-payment-status';
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
-import { Payment, PaymentGateway, Refund } from '@domain/models/payment.model';
+import { Payment, PaymentGateway, Refund, RefundItem } from '@domain/models/payment.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { formatMoney } from '@shared/pipes/money.pipe';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
@@ -234,6 +235,45 @@ export function refundColumns(
       cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * The lines of one refund, for `app-data-table`.
+ *
+ * Money stays the decimal string the API sent; `formatMoney` only groups
+ * digits for display.
+ */
+export function refundItemColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<RefundItem>[] {
+  const dash = i18n.instant('payments.emptyValue');
+
+  return [
+    {
+      key: 'order_item_id',
+      header: i18n.instant('refunds.items.orderItem'),
+      cell: (row) => `#${row.order_item_id}`,
+    },
+    {
+      key: 'quantity',
+      header: i18n.instant('refunds.items.quantity'),
+      align: 'end',
+      cell: (row) => row.quantity ?? dash,
+    },
+    {
+      key: 'amount',
+      header: i18n.instant('refunds.items.amount'),
+      align: 'end',
+      cell: (row) => formatMoney(row.amount, locale, null, dash),
+    },
+    {
+      key: 'tax_amount',
+      header: i18n.instant('refunds.items.tax'),
+      align: 'end',
+      cell: (row) => formatMoney(row.tax_amount, locale, null, dash),
+    },
   ];
 }
 

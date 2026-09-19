@@ -13,3 +13,16 @@
 .return-list__body {
   position: relative;
 }
+
+/* The document number is the row's identity — weighted so it reads first. */
+.return-list__number {
+  font-family: var(--fontFamily);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Icon targets sit on one line and never wrap mid-row. */
+.return-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}

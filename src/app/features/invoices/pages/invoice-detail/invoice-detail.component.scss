@@ -45,28 +45,6 @@
   font-weight: 400;
 }
 
-.invoice-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-  }
-
-  th {
-    font-size: 13px;
-    color: var(--appMutedColor);
-    font-weight: 600;
-  }
-
-  .text-end {
-    text-align: end;
-  }
-}
-
 .invoice-detail__numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

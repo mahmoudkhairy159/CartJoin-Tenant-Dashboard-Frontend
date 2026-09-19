@@ -11,7 +11,6 @@ import {
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -69,7 +68,6 @@ import {
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,

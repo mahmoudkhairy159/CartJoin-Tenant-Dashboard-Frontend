@@ -39,6 +39,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="paymentPage"
+          [compact]="true"
           [tableLabel]="'payments.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
@@ -77,13 +78,13 @@
               @if (canConfirmCapture()) {
                 <button
                   type="button"
-                  mat-button
+                  class="dot-btn"
                   [attr.data-testid]="'payment-proof-' + row.id"
                   [disabled]="busyId() !== null"
+                  [attr.aria-label]="'payments.actions.viewProof' | translate"
                   (click)="openProof(row)"
                 >
                   <i class="ri-file-text-line" aria-hidden="true"></i>
-                  <span>{{ 'payments.actions.viewProof' | translate }}</span>
                 </button>
               } @else {
                 <bdi>{{ 'payments.proof.attached' | translate }}</bdi>
@@ -111,22 +112,21 @@
                     [attr.placeholder]="'payments.reject.reason' | translate"
                   ></textarea>
                   <div class="payment-list__reject-actions">
-                    <button
+                    <app-action-button
                       type="submit"
-                      mat-button
-                      class="menu-item--danger"
-                      [attr.data-testid]="'payment-reject-confirm-' + row.id"
+                      variant="danger"
+                      [testId]="'payment-reject-confirm-' + row.id"
                       [disabled]="busyId() !== null"
                     >
                       {{ 'payments.actions.reject' | translate }}
-                    </button>
-                    <button type="button" mat-button (click)="cancelReject()">
+                    </app-action-button>
+                    <app-action-button variant="secondary" (clicked)="cancelReject()">
                       {{ 'actions.cancel' | translate }}
-                    </button>
+                    </app-action-button>
                   </div>
                 </form>
               } @else {
-                <span class="d-inline-flex align-items-center gap-1">
+                <span class="payment-list__actions d-inline-flex align-items-center">
                   <app-action-button
                     variant="primary"
                     icon="ri-check-line"
@@ -136,15 +136,14 @@
                   >
                     {{ 'payments.actions.approve' | translate }}
                   </app-action-button>
-                  <button
-                    type="button"
-                    mat-button
-                    class="menu-item--danger"
-                    [attr.data-testid]="'payment-reject-' + row.id"
-                    (click)="startReject(row)"
+                  <app-action-button
+                    variant="danger"
+                    icon="ri-close-circle-line"
+                    [testId]="'payment-reject-' + row.id"
+                    (clicked)="startReject(row)"
                   >
                     {{ 'payments.actions.reject' | translate }}
-                  </button>
+                  </app-action-button>
                 </span>
               }
             } @else {

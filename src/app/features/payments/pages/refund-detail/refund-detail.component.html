@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'refunds.detail.loading' | translate"
   [notFoundTitle]="'refunds.detail.notFound.title' | translate"
   [notFoundDescription]="'refunds.detail.notFound.description' | translate"
@@ -23,6 +24,21 @@
           [variant]="statusVariant(record.status)"
         />
       </ng-container>
+
+      <!--
+        In the header like every other detail page, rather than only at the
+        bottom of the tab where it was unreachable without scrolling past the
+        settle and withdraw forms.
+      -->
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'refunds.detail.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
     </app-detail-header>
   }
 
@@ -32,43 +48,17 @@
   -->
   @if (refund(); as record) {
     <ng-template #itemsContent>
-      <table class="refund-detail__table">
-        <caption class="visually-hidden">
-          {{
-            'refunds.detail.items' | translate
-          }}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ 'refunds.items.orderItem' | translate }}</th>
-            <th scope="col" class="text-end">{{ 'refunds.items.quantity' | translate }}</th>
-            <th scope="col" class="text-end">{{ 'refunds.items.amount' | translate }}</th>
-            <th scope="col" class="text-end">{{ 'refunds.items.tax' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of items(); track item.order_item_id) {
-            <tr [attr.data-testid]="'refund-item-' + item.order_item_id">
-              <td>
-                <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-              </td>
-              <td class="text-end">
-                <bdi dir="ltr" class="refund-detail__numeric">
-                  {{ item.quantity ?? dash() }}
-                </bdi>
-              </td>
-              <td class="text-end">
-                <bdi dir="ltr" class="refund-detail__numeric">{{ item.amount | money }}</bdi>
-              </td>
-              <td class="text-end">
-                <bdi dir="ltr" class="refund-detail__numeric">{{
-                  item.tax_amount | money
-                }}</bdi>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <!--
+        The same table component every other list uses, so the lines stack
+        into readable cards on a phone instead of scrolling sideways as the
+        hand-written table did.
+      -->
+      <app-data-table
+        [rows]="items()"
+        [columns]="itemColumns()"
+        [compact]="true"
+        [tableLabel]="'refunds.detail.items' | translate"
+      />
     </ng-template>
 
     <ng-template #historyContent>
@@ -294,9 +284,9 @@
                 >
                   {{ 'refunds.actions.settle' | translate }}
                 </app-action-button>
-                <button type="button" mat-button (click)="cancel()">
+                <app-action-button variant="secondary" (clicked)="cancel()">
                   {{ 'actions.cancel' | translate }}
-                </button>
+                </app-action-button>
               </div>
             </form>
           } @else {
@@ -325,9 +315,9 @@
                 >
                   {{ 'refunds.actions.withdraw' | translate }}
                 </app-action-button>
-                <button type="button" mat-button (click)="cancel()">
+                <app-action-button variant="secondary" (clicked)="cancel()">
                   {{ 'actions.cancel' | translate }}
-                </button>
+                </app-action-button>
               </div>
             </form>
           }
@@ -336,12 +326,6 @@
             <h6>{{ 'refunds.detail.history' | translate }}</h6>
             <ng-container [ngTemplateOutlet]="historyContent" />
           </section>
-
-          <div class="mt-25">
-            <button mat-button type="button" (click)="backToList()">
-              {{ 'refunds.detail.backToList' | translate }}
-            </button>
-          </div>
         </div>
       </ng-template>
     </app-detail-tabs>

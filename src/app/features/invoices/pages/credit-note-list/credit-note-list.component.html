@@ -33,6 +33,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="notePage"
+          [compact]="true"
           [tableLabel]="'creditNotes.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
@@ -58,15 +59,18 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             @if (row.pdf_ready) {
+              <!-- A compact icon target, as on the admin surface. -->
               <button
                 type="button"
-                mat-button
+                class="dot-btn"
                 [attr.data-testid]="'credit-note-pdf-' + row.id"
                 [disabled]="pdfBusyId() !== null"
+                [attr.aria-label]="
+                  'creditNotes.list.downloadPdf' | translate: { number: row.credit_note_number }
+                "
                 (click)="downloadPdf(row)"
               >
                 <i class="ri-file-pdf-line" aria-hidden="true"></i>
-                <span>{{ 'creditNotes.actions.pdf' | translate }}</span>
               </button>
             } @else {
               <bdi>{{ dash() }}</bdi>

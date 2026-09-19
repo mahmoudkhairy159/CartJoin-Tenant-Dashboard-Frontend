@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'invoices.detail.loading' | translate"
   [notFoundTitle]="'invoices.detail.notFound.title' | translate"
   [notFoundDescription]="'invoices.detail.notFound.description' | translate"
@@ -61,51 +62,17 @@
   @if (invoice(); as record) {
     <ng-template #itemsContent>
       @if (items().length > 0) {
-        <table class="invoice-detail__table">
-          <caption class="visually-hidden">
-            {{ 'invoices.detail.items' | translate }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'invoices.items.name' | translate }}</th>
-              <th scope="col">{{ 'invoices.items.sku' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'invoices.items.quantity' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'invoices.items.unitPrice' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'invoices.items.tax' | translate }}</th>
-              <th scope="col" class="text-end">{{ 'invoices.items.lineTotal' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of items(); track item.id) {
-              <tr [attr.data-testid]="'invoice-item-' + item.id">
-                <td>
-                  <bdi dir="auto">{{ item.name ?? dash() }}</bdi>
-                </td>
-                <td>
-                  <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{ item.quantity }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{
-                    item.unit_price | money
-                  }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{
-                    item.tax_amount | money
-                  }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="invoice-detail__numeric">{{
-                    item.line_total | money
-                  }}</bdi>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <!--
+          The same table component every other list uses, so the lines stack
+          into readable cards on a phone instead of scrolling sideways as the
+          hand-written table did.
+        -->
+        <app-data-table
+          [rows]="items()"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.detail.items' | translate"
+        />
       } @else {
         <p class="muted-color mb-0" data-testid="invoice-items-empty">
           {{ 'invoices.detail.noItems' | translate }}
@@ -130,37 +97,12 @@
         One invoice can cover several orders: a multi-vendor cart is split per
         vendor but billed once.
       -->
-      <table class="invoice-detail__table">
-        <caption class="visually-hidden">
-          {{ 'invoices.detail.orders' | translate }}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ 'invoices.orders.number' | translate }}</th>
-            <th scope="col">{{ 'invoices.orders.status' | translate }}</th>
-            <th scope="col" class="text-end">{{ 'invoices.orders.total' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (order of orders(); track order.id) {
-            <tr [attr.data-testid]="'invoice-order-' + order.id">
-              <td>
-                <app-entity-link type="order" [id]="order.id">
-                  <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
-                </app-entity-link>
-              </td>
-              <td>
-                <bdi dir="auto">{{ order.status_label ?? dash() }}</bdi>
-              </td>
-              <td class="text-end">
-                <bdi dir="ltr" class="invoice-detail__numeric">{{
-                  order.grand_total | money
-                }}</bdi>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-data-table
+        [rows]="orders()"
+        [columns]="orderColumns()"
+        [compact]="true"
+        [tableLabel]="'invoices.detail.orders' | translate"
+      />
     </ng-template>
 
     <ng-template #snapshotsContent>

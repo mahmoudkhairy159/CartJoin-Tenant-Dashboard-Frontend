@@ -43,6 +43,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="gatewayPage"
+          [compact]="true"
           [tableLabel]="'paymentGateways.list.title' | translate"
           (pageChange)="applyPage($event)"
         >

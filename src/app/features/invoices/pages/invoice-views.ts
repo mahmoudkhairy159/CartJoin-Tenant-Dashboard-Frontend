@@ -1,11 +1,17 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { InvoiceSeriesValues } from '@domain/enums/invoice-series';
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
-import { CreditNote, Invoice } from '@domain/models/invoice.model';
+import {
+  CreditNote,
+  Invoice,
+  InvoiceItem,
+  InvoiceOrderSummary,
+} from '@domain/models/invoice.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatMoney } from '@shared/pipes/money.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
 export function invoiceColumns(
@@ -21,7 +27,15 @@ export function invoiceColumns(
       align: 'end',
       reference: (row) => ({ type: 'invoice' as const, id: row.id }),
     },
-    { key: 'invoice_number', header: i18n.instant('invoices.columns.number') },
+    {
+      // Self-referencing, as on the admin surface: the table wraps the cell in
+      // exactly one `app-entity-link`, so the number is the click target
+      // without the template hand-rolling a second anchor next to the
+      // already-clickable row.
+      reference: (row) => ({ type: 'invoice' as const, id: row.id }),
+      key: 'invoice_number',
+      header: i18n.instant('invoices.columns.number'),
+    },
     { key: 'status', header: i18n.instant('invoices.columns.status') },
     { key: 'grand_total', header: i18n.instant('invoices.columns.total'), align: 'end' },
     {
@@ -36,6 +50,79 @@ export function invoiceColumns(
     },
     { key: 'pdf_ready', header: i18n.instant('invoices.columns.pdf') },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * The lines of one invoice, for `app-data-table`.
+ *
+ * Money stays the decimal string the API sent — `formatMoney` only groups
+ * digits for display and nothing here is summed client-side.
+ */
+export function invoiceItemColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<InvoiceItem>[] {
+  const dash = i18n.instant('invoices.emptyValue');
+  const money = (value: string | null | undefined) => formatMoney(value, locale, null, dash);
+
+  return [
+    {
+      key: 'name',
+      header: i18n.instant('invoices.items.name'),
+      cell: (row) => row.name ?? dash,
+    },
+    { key: 'sku', header: i18n.instant('invoices.items.sku'), cell: (row) => row.sku ?? dash },
+    { key: 'quantity', header: i18n.instant('invoices.items.quantity'), align: 'end' },
+    {
+      key: 'unit_price',
+      header: i18n.instant('invoices.items.unitPrice'),
+      align: 'end',
+      cell: (row) => money(row.unit_price),
+    },
+    {
+      key: 'tax_amount',
+      header: i18n.instant('invoices.items.tax'),
+      align: 'end',
+      cell: (row) => money(row.tax_amount),
+    },
+    {
+      key: 'line_total',
+      header: i18n.instant('invoices.items.lineTotal'),
+      align: 'end',
+      cell: (row) => money(row.line_total),
+    },
+  ];
+}
+
+/**
+ * The orders one invoice covers. A multi-vendor cart is split per vendor but
+ * billed once, so this is a list rather than a single reference.
+ */
+export function invoiceOrderColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<InvoiceOrderSummary>[] {
+  const dash = i18n.instant('invoices.emptyValue');
+
+  return [
+    {
+      reference: (row) => ({ type: 'order' as const, id: row.id }),
+      key: 'order_number',
+      header: i18n.instant('invoices.orders.number'),
+      cell: (row) => row.order_number ?? `#${row.id}`,
+    },
+    {
+      key: 'status',
+      header: i18n.instant('invoices.orders.status'),
+      cell: (row) => row.status_label ?? dash,
+    },
+    {
+      key: 'grand_total',
+      header: i18n.instant('invoices.orders.total'),
+      align: 'end',
+      cell: (row) => formatMoney(row.grand_total, locale, null, dash),
+    },
   ];
 }
 

@@ -1,3 +1,9 @@
 @use '../shared-list' as list;
 
 @include list.payment-list;
+
+/* Icon targets sit on one line and never wrap mid-row. */
+.refund-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}

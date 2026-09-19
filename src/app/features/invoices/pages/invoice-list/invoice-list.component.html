@@ -47,13 +47,17 @@
         <app-data-table
           [columns]="columns()"
           [data]="invoicePage"
+          [compact]="true"
           [tableLabel]="'invoices.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            No anchor here: the column's `reference` already wraps this cell in
+            `app-entity-link`, and nesting a second one is invalid markup
+            (CLAUDE.md forbids nested anchors). Same destination either way.
+          -->
           <ng-template appDataTableCell="invoice_number" let-row>
-            <a class="fw-semibold" [routerLink]="detailLink(row)">
-              <bdi dir="ltr">{{ row.invoice_number }}</bdi>
-            </a>
+            <bdi dir="ltr" class="invoice-list__number">{{ row.invoice_number }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -76,26 +80,35 @@
             />
           </ng-template>
 
+          <!--
+            Compact icon targets, as on the admin surface: two labelled
+            buttons per row pushed the money columns off a laptop screen, and
+            the row itself already opens the invoice.
+          -->
           <ng-template appDataTableCell="actions" let-row>
-            <span class="d-inline-flex align-items-center gap-1">
+            <span class="invoice-list__actions d-inline-flex align-items-center gap-1">
               <a
-                mat-button
+                class="dot-btn"
                 [attr.data-testid]="'view-invoice-' + row.id"
                 [routerLink]="detailLink(row)"
+                [attr.aria-label]="
+                  'invoices.list.viewInvoice' | translate: { number: row.invoice_number }
+                "
               >
                 <i class="ri-eye-line" aria-hidden="true"></i>
-                <span>{{ 'invoices.actions.view' | translate }}</span>
               </a>
               @if (row.pdf_ready) {
                 <button
                   type="button"
-                  mat-button
+                  class="dot-btn"
                   [attr.data-testid]="'invoice-pdf-' + row.id"
                   [disabled]="pdfBusyId() !== null"
+                  [attr.aria-label]="
+                    'invoices.list.downloadPdf' | translate: { number: row.invoice_number }
+                  "
                   (click)="downloadPdf(row)"
                 >
                   <i class="ri-file-pdf-line" aria-hidden="true"></i>
-                  <span>{{ 'invoices.actions.pdf' | translate }}</span>
                 </button>
               }
             </span>

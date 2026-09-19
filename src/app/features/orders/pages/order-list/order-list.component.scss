@@ -18,3 +18,16 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* The document number is the row's identity — weighted so it reads first. */
+.order-list__number {
+  font-family: var(--fontFamily);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Icon targets sit on one line and never wrap mid-row. */
+.order-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}

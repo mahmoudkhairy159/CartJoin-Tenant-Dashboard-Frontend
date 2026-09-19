@@ -34,6 +34,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="refundPage"
+          [compact]="true"
           [tableLabel]="'refunds.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
@@ -49,15 +50,22 @@
             />
           </ng-template>
 
+          <!--
+            A compact icon target, as on the admin surface: the row itself is
+            already clickable, so a full-width labelled button here only
+            competed with it for the same destination.
+          -->
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-refund-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'refunds.actions.view' | translate }}</span>
-            </a>
+            <span class="refund-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [attr.data-testid]="'view-refund-' + row.id"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'refunds.list.viewRefund' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

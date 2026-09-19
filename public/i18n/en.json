@@ -3528,7 +3528,8 @@
       "filteredEmpty": {
         "title": "No refunds match these filters",
         "description": "Try a different status, or clear the filters."
-      }
+      },
+      "viewRefund": "View refund #{{id}}"
     },
     "columns": {
       "order": "Order",
@@ -3637,7 +3638,9 @@
       "filteredEmpty": {
         "title": "No invoices match these filters",
         "description": "Try a different status, or clear the filters to see everything."
-      }
+      },
+      "viewInvoice": "View invoice {{number}}",
+      "downloadPdf": "Download invoice {{number}} as PDF"
     },
     "columns": {
       "number": "Invoice",
@@ -3751,7 +3754,8 @@
       "filteredEmpty": {
         "title": "No credit notes match these filters",
         "description": "Clear the filters to see them all."
-      }
+      },
+      "downloadPdf": "Download credit note {{number}} as PDF"
     },
     "columns": {
       "number": "Credit note",

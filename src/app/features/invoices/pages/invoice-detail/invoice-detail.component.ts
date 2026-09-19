@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import {
   MatAccordion,
@@ -17,7 +16,7 @@ import {
 } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -33,6 +32,7 @@ import {
   DetailTabDescriptor,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -44,7 +44,13 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { createPdfDownloader } from '../../services/pdf-download';
-import { invoiceStatusLabels, invoiceStatusVariant, invoiceTotalRows } from '../invoice-views';
+import {
+  invoiceItemColumns,
+  invoiceOrderColumns,
+  invoiceStatusLabels,
+  invoiceStatusVariant,
+  invoiceTotalRows,
+} from '../invoice-views';
 import { CancelInvoiceDialogComponent, CancelInvoiceDialogData } from './cancel-invoice-dialog.component';
 
 /**
@@ -65,10 +71,10 @@ import { CancelInvoiceDialogComponent, CancelInvoiceDialogData } from './cancel-
     MoneyPipe,
     NgTemplateOutlet,
     TranslatePipe,
-    MatButtonModule,
     MatAccordion,
     MatExpansionModule,
     ActionButtonComponent,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
@@ -99,6 +105,12 @@ export class InvoiceDetailComponent {
   readonly loadError = signal('errors.generic');
   readonly invoice = signal<Invoice | null>(null);
   readonly invoiceId = signal<number | null>(null);
+  /**
+   * A refetch of an invoice already on screen — after a cancellation. Kept
+   * apart from `status`, which would swap the whole page for a loading block
+   * and throw the operator back to the top.
+   */
+  readonly refreshing = signal(false);
 
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
@@ -110,6 +122,9 @@ export class InvoiceDetailComponent {
 
   readonly items = computed(() => this.invoice()?.items ?? []);
   readonly orders = computed(() => this.invoice()?.orders ?? []);
+
+  readonly itemColumns = translatedComputed(() => invoiceItemColumns(this.i18n, this.locale));
+  readonly orderColumns = translatedComputed(() => invoiceOrderColumns(this.i18n, this.locale));
 
   readonly totals = computed(() => {
     const current = this.invoice();
@@ -259,7 +274,13 @@ export class InvoiceDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    if (this.invoice() !== null) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .showInvoice(id)
@@ -281,6 +302,7 @@ export class InvoiceDetailComponent {
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
