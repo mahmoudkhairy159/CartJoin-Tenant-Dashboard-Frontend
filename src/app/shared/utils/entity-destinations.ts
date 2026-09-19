@@ -41,10 +41,8 @@ export const ENTITY_DESTINATIONS = {
   },
   commission: { path: ['/commissions'], permission: 'commission.show' },
   'commission-rule': { path: ['/commission-rules'], permission: 'commission.show' },
-  'commission-adjustment': {
-    path: ['/commission-adjustments'],
-    permission: 'commission.show',
-  },
+  // No `commission-adjustment` entry: `/commission-adjustments` is a list-only
+  // route with no `:id` child, so a link would land on the list, not the record.
   invoice: { path: ['/invoices'], permission: 'invoices.show' },
   return: { path: ['/returns'], permission: 'returns.show' },
   refund: { path: ['/refunds'], permission: 'refunds.show' },
@@ -63,18 +61,34 @@ export const ENTITY_DESTINATIONS = {
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
 
+/**
+ * A route key is not always a numeric primary key. Loyalty tiers and wallet
+ * reconciliation cases are addressed by an opaque `public_id` (the route
+ * constrains it with `whereUuid`), and a settlement setting is addressed by its
+ * vendor id — so a destination id is whatever that resource's own route takes,
+ * not necessarily `row.id`.
+ */
+export type EntityId = number | string;
+
 export interface EntityReference {
   type: EntityType;
-  id: number | null | undefined;
+  id: EntityId | null | undefined;
 }
 
+/**
+ * Builds the router commands for a destination, or `null` when the id cannot
+ * address a record — a missing id must degrade to readable text, never to a
+ * link that 404s.
+ */
 export function entityCommands(
   type: EntityType,
-  id: number | null | undefined,
+  id: EntityId | null | undefined,
 ): (string | number)[] | null {
-  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0
-    ? [...ENTITY_DESTINATIONS[type].path, id]
-    : null;
+  if (typeof id === 'number') {
+    return Number.isSafeInteger(id) && id > 0 ? [...ENTITY_DESTINATIONS[type].path, id] : null;
+  }
+  const key = typeof id === 'string' ? id.trim() : '';
+  return key ? [...ENTITY_DESTINATIONS[type].path, key] : null;
 }
 
 /**

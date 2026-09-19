@@ -1,16 +1,31 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /**
- * Visual treatment of the chip — the Tagus table-badge triad plus two tones
- * Tagus's ui-kit badges add (`text-bg-warning`, `text-bg-secondary`):
+ * Visual treatment of the chip — the Tagus table-badge triad, the two tones
+ * Tagus's ui-kit badges add (`text-bg-warning`, `text-bg-secondary`), and
+ * three lifecycle tones so a workflow enum can give every stage its own hue:
  *
- * - `success`  green  (Tagus `.delivered` / `.completed`)     — active, paid, done
- * - `danger`   pink   (Tagus `.outOfStock` / `.pending`)      — inactive, failed, blocked
- * - `neutral`  hera   (Tagus default badge)                   — informational enums
- * - `warning`  amber                                          — pending, processing, queued
- * - `muted`    gray                                           — archived, expired, draft
+ * - `success`  green   (Tagus `.delivered` / `.completed`)  — delivered, paid, approved, active
+ * - `danger`   rose    (Tagus `.outOfStock` / `.pending`)   — cancelled, failed, rejected, blocked
+ * - `neutral`  teal    (Tagus default badge)                — confirmed / closed / informational enums
+ * - `warning`  amber                                        — pending, awaiting, queued
+ * - `muted`    gray                                         — draft, archived, expired, dismissed
+ * - `info`     sky                                          — shipped, dispatched, issued, available
+ * - `progress` violet                                       — processing, picked, investigating
+ * - `caution`  orange                                       — refund requested, returned, held, disputed
+ *
+ * Tokens: `--app{Positive,Negative,Neutral,Warning,Muted,Info,Progress,Caution}Color`
+ * with a matching `…SoftColor` tint, themed for light and dark in `_tokens.scss`.
  */
-export type StatusChipVariant = 'success' | 'danger' | 'neutral' | 'warning' | 'muted';
+export type StatusChipVariant =
+  | 'success'
+  | 'danger'
+  | 'neutral'
+  | 'warning'
+  | 'muted'
+  | 'info'
+  | 'progress'
+  | 'caution';
 
 /**
  * Renders a list/detail status as a Tagus `.badge`. The variant defaults to a
@@ -92,6 +107,21 @@ export type StatusChipVariant = 'success' | 'danger' | 'neutral' | 'warning' | '
     :host(.app-status-chip--muted) .badge {
       background: var(--appMutedSoftColor);
       color: var(--appMutedColor);
+    }
+
+    :host(.app-status-chip--info) .badge {
+      background: var(--appInfoSoftColor);
+      color: var(--appInfoColor);
+    }
+
+    :host(.app-status-chip--progress) .badge {
+      background: var(--appProgressSoftColor);
+      color: var(--appProgressColor);
+    }
+
+    :host(.app-status-chip--caution) .badge {
+      background: var(--appCautionSoftColor);
+      color: var(--appCautionColor);
     }
 
     :host(.app-status-chip--outline) .badge {

@@ -31,9 +31,22 @@ html {
        `build.options.styles`), shared verbatim with the Admin/Vendor
        dashboards as part of the unified "refined editorial console" redesign:
        Public Sans for body/UI, Fraunces for display/headings — see Admin's
-       `styles.scss` for the full rationale. */
-    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --headingFontFamily: 'Fraunces', Georgia, 'Times New Roman', serif;
+       `styles.scss` for the full rationale.
+
+       Arabic (body, UI *and* headings): IBM Plex Sans Arabic. Fraunces has no
+       Arabic glyphs at all, so under RTL the display face is switched off
+       entirely rather than letting every heading fall back to whatever serif
+       the OS happens to pick.
+
+       `--appFontSans` / `--appFontDisplay` / `--appFontArabic` are the raw
+       stacks; `--fontFamily` / `--headingFontFamily` are the *active* pair
+       that every Tagus rule, Material token (`_ui-kit.scss`) and chart
+       (`fontFamily: 'inherit'`) reads. RTL re-points only the active pair. */
+    --appFontSans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --appFontDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --appFontArabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+    --fontFamily: var(--appFontSans);
+    --headingFontFamily: var(--appFontDisplay);
     --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
        to #0f766e to clear AA both as text and under white text (5.47:1 on
@@ -133,6 +146,42 @@ p {
     };
     &:last-child {
         margin-bottom: 0;
+    }
+}
+/* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
+   `body.rtl-enabled` hook, so either alone selects the Arabic stack.
+
+   The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
+   declares every Material `--mat-*-font` token on `html` as
+   `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
+   body-level override would restyle Tagus markup but leave form fields,
+   selects, chips, dialogs and tooltips on Public Sans. */
+html[lang='ar'],
+html:has(body.rtl-enabled) {
+    --fontFamily: var(--appFontArabic);
+    --headingFontFamily: var(--appFontArabic);
+}
+/* Metrics that belong on the text itself rather than the stack:
+   - Headings drop the Fraunces serif: Arabic headings are the same face as
+     body at 600/700, which is how Plex Sans Arabic is meant to be paired.
+   - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
+     need the extra leading that Latin 1.5 does not.
+   - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
+     tracking (even the +0.02em on small uppercase labels) breaks the joins,
+     and negative tracking is never acceptable. `!important` is deliberate:
+     component styles carry the `_ngcontent` attribute and would otherwise win.
+   - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
+     is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
+body.rtl-enabled,
+html[lang='ar'] body {
+    line-height: 1.7;
+
+    &, * {
+        letter-spacing: 0 !important;
+    }
+
+    .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+        line-height: 1.45;
     }
 }
 input {
@@ -5406,3 +5455,211 @@ body.dark-theme {
 @include meta.load-css("./styles/overlays");
 
 @include meta.load-css("./styles/entity-detail");
+
+/*
+ * PRINT — the invoice detail page as a single A4 paper document.
+ *
+ * Lives in the GLOBAL stylesheet (not the component's view-encapsulated
+ * styles) because it must reach the layout chrome — sidebar, header, footer —
+ * which the component's scoped rules cannot. Gated on `app-invoice-detail`
+ * being present, so no other page is ever affected by printing.
+ *
+ * The sheet is the DOCUMENT: the masthead (invoice number + status, from
+ * `app-detail-header`), the issuer/billing snapshots, the line items and the
+ * totals block. Dashboard-only surfaces (tab strip, orders panel, PDF
+ * readiness badge, machine metadata like the internal id and raw currency id)
+ * do not print.
+ *
+ * Note this surface has no `.invoice-parties` masthead component — the admin
+ * dashboard's equivalent block styles one, and the snapshots sections are the
+ * parties block here, so they are kept and promoted instead.
+ */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        overflow: visible !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    /* ---- Dashboard chrome, hidden whenever the invoice page is up. ---- */
+    body:has(app-invoice-detail) {
+        app-sidebar,
+        app-header,
+        app-footer,
+        app-page-header,
+        app-customizer,
+        app-suspension-banner,
+        .skip-link,
+        .toast-container,
+        .cdk-overlay-container {
+            display: none !important;
+        }
+
+        .main-content,
+        .main-content main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-inline-start: 0 !important;
+        }
+
+        /* ---- Inside the page, keep only the document parts. ---- */
+        .mat-mdc-tab-header,
+        app-action-button,
+        .invoice-detail__hint,
+        .invoice-detail__empty,
+        [data-testid='invoice-overview-orders'] {
+            display: none !important;
+        }
+
+        /* The summary fact grid carries machine metadata (internal id, raw
+           currency id, PDF badge, created/updated stamps) — not part of a
+           paper invoice. */
+        app-entity-card:has(.invoice-detail__facts) {
+            display: none !important;
+        }
+
+        /* The detail header is the masthead: invoice number and status, with a
+           rule under it instead of card chrome. */
+        app-detail-header {
+            display: block !important;
+            border-block-end: 2px solid #111 !important;
+            padding: 0 0 10px !important;
+            margin: 0 0 14px !important;
+            background: #fff !important;
+            color: #111 !important;
+        }
+
+        /* Expansion panels: in a dark dashboard their surface paints
+           near-black and every figure inside prints dark-on-dark. Force the
+           whole panel to paper, and drop the panel titles — the sheet's own
+           headings already say what each section is. */
+        .invoice-detail__overview-sections .mat-expansion-panel,
+        .invoice-detail__overview-sections .mat-expansion-panel-content,
+        .invoice-detail__overview-sections .mat-expansion-panel-body {
+            background: #fff !important;
+            color: #111 !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+        }
+
+        .invoice-detail__overview-sections .mat-expansion-panel-header {
+            display: none !important;
+        }
+
+        /* ---- Flat paper treatment for what remains. ---- */
+        .card,
+        .mat-mdc-card,
+        .tagus-card,
+        .app-detail-tabs__panel {
+            border: none !important;
+            box-shadow: none !important;
+            background: #fff !important;
+            color: #111 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* Billing / issuer snapshots are this document's parties block. */
+        .invoice-detail__snapshots {
+            gap: 14px;
+            margin: 0 0 14px;
+            break-inside: avoid;
+        }
+
+        .invoice-detail__snapshot {
+            border: none !important;
+            border-radius: 0 !important;
+            background: #fff !important;
+            padding: 0 0 10px !important;
+        }
+
+        .invoice-detail__snapshot-title {
+            color: #666 !important;
+            font-size: 11px !important;
+        }
+
+        .invoice-detail__snapshot-fact dt {
+            color: #555 !important;
+            font-size: 9.5px !important;
+        }
+
+        .invoice-detail__snapshot-fact dd {
+            color: #111 !important;
+            font-size: 11.5px !important;
+        }
+
+        .tagus-mat-table,
+        .table-responsive,
+        .mat-mdc-table,
+        .table-wrapper {
+            display: block !important;
+            overflow: visible !important;
+            max-height: none !important;
+            width: 100% !important;
+        }
+
+        /* The stacked mobile cards duplicate every row in the DOM; paper wants
+           the table, never both. */
+        .tagus-table-cards {
+            display: none !important;
+        }
+
+        table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 10.5px !important;
+            color: #111 !important;
+            border-collapse: collapse !important;
+        }
+
+        th,
+        td {
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+            white-space: normal !important;
+        }
+
+        thead th {
+            border-block-end: 1.5px solid #111 !important;
+            color: #111 !important;
+            background: #fff !important;
+            padding: 5px 6px !important;
+            white-space: nowrap !important;
+        }
+
+        tbody td {
+            border-block-end: 1px solid #e2e2e2 !important;
+            padding: 5px 6px !important;
+            background: #fff !important;
+            color: #111 !important;
+        }
+
+        tbody tr {
+            break-inside: avoid;
+            background: #fff !important;
+        }
+
+        .invoice-detail__totals {
+            break-inside: avoid;
+            color: #111 !important;
+        }
+    }
+}

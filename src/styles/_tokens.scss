@@ -37,11 +37,32 @@
   --appWarningColor: #92400e;
   --appMutedColor: var(--paragraphColor);
 
+  /* ---- Lifecycle tones (status chips, chart legends) ----------------
+            Three more hues so a workflow enum with up to eight cases can
+            give every stage its own colour instead of one teal pill:
+            Info (sky) for confirmed / dispatched / issued, Progress (violet)
+            for actively-being-worked states, Caution (orange) for reversals
+            and holds — refund requested, returned, disputed, held — which
+            need an operator's eye but are not the rose "failed". Verified
+            against their own tint on both light surfaces: 6.35:1 (sky),
+            7.49:1 (violet), 4.89:1 (orange). Hue-independent, so these are
+            identical across the Admin, Tenant and Vendor dashboards. */
+  --appInfoColor: #075985;
+  --appProgressColor: #5b21b6;
+  --appCautionColor: #b3400a;
+
   --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
   --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
   --appNeutralSoftColor: rgba(15, 118, 110, 0.1);
-  --appWarningSoftColor: rgba(180, 83, 9, 0.16);
+  /* Resting hover tint for table rows and other non-primary surfaces. */
+  --appHoverSurfaceColor: rgba(15, 118, 110, 0.05);
+  /* Amber (not the older burnt-orange) so the warning chip reads as yellow
+            beside the orange Caution tint. 6.10:1 for the label on it. */
+  --appWarningSoftColor: rgba(245, 158, 11, 0.2);
   --appMutedSoftColor: rgba(71, 85, 105, 0.1);
+  --appInfoSoftColor: rgba(3, 105, 161, 0.12);
+  --appProgressSoftColor: rgba(124, 58, 237, 0.12);
+  --appCautionSoftColor: rgba(249, 115, 22, 0.16);
 
   /* ---- Washes: quieter than the *Soft fills, for a whole table row, a
             hover state or an inset note rather than a chip ------------- */
@@ -186,6 +207,18 @@ body.dark-theme {
 
   --appWarningColor: #fbbf24;
 
+  /* Lifecycle tones lightened for the near-black card: 8.01:1 (sky),
+     8.08:1 (violet), 6.11:1 (orange) against their own tint on the card,
+     and no lower than 5.40:1 on the elevated surface. Orange sits at
+     `#fb923c` rather than the paler orange-300 so it stays visibly distinct
+     from the amber warning next to it. */
+  --appInfoColor: #7dd3fc;
+  --appProgressColor: #d8b4fe;
+  --appCautionColor: #fb923c;
+  /* The Bootstrap-shaped info role had no dark value, so anything reading
+     it painted the light-theme sky on a dark canvas. */
+  --infoColor: #7dd3fc;
+
   /* Muted text at 4.5:1 or better on both dark surfaces.
      `#828690` — the value until Phase 10 — measures 4.39:1 on the card
      surface, so every hint and secondary label on a card failed WCAG AA by a
@@ -200,9 +233,13 @@ body.dark-theme {
 
   --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
   --appNeutralSoftColor: rgba(94, 234, 212, 0.16);
+  --appHoverSurfaceColor: rgba(255, 255, 255, 0.04);
   --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
   --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
+  --appInfoSoftColor: rgba(56, 189, 248, 0.16);
+  --appProgressSoftColor: rgba(168, 85, 247, 0.2);
+  --appCautionSoftColor: rgba(249, 115, 22, 0.18);
   --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
   --appNeutralTintColor: rgba(255, 255, 255, 0.03);
   --appNegativeTintColor: rgba(251, 113, 133, 0.16);

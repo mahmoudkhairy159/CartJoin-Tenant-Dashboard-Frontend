@@ -205,7 +205,9 @@ export function tierColumns(i18n: I18nService): readonly DataTableColumn<Loyalty
       key: 'id',
       header: i18n.instant('table.columns.id'),
       align: 'end',
-      reference: (row) => ({ type: 'loyalty-tier' as const, id: row.id }),
+      // Keyed on `public_id`: `/loyalty/tiers/:publicId` is `whereUuid`-constrained,
+      // so the numeric id would 404. Matches `LoyaltyTierListComponent.editLink`.
+      reference: (row) => ({ type: 'loyalty-tier' as const, id: row.public_id }),
     },
     { key: 'code', header: i18n.instant('loyalty.tiers.columns.code') },
     { key: 'status', header: i18n.instant('loyalty.tiers.columns.status') },

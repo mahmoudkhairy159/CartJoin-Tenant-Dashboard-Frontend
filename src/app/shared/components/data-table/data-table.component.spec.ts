@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Sort } from '@angular/material/sort';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
@@ -21,6 +21,17 @@ interface Row {
   id: number;
   name: string;
   email: string;
+}
+
+/**
+ * A click whose `target` is `element`. Built by hand rather than dispatched,
+ * so the row handler can be exercised without a real `RouterLink` navigating
+ * out from under the fixture.
+ */
+function clickOn(element: Element): MouseEvent {
+  const event = new MouseEvent('click', { bubbles: true });
+  Object.defineProperty(event, 'target', { value: element });
+  return event;
 }
 
 describe('DataTableComponent', () => {
@@ -304,6 +315,44 @@ describe('DataTableComponent', () => {
       expect(cell!.querySelector('a')).toBeNull();
       // The content survives — a missing target must not blank the cell.
       expect(cell!.textContent).toContain('Platform Admin');
+    });
+
+    /**
+     * A row whose own reference column resolves becomes clickable. Two ways
+     * that used to misfire: clicking an inline `app-entity-link` navigated
+     * twice (once from the anchor, once from the row), and selecting text in
+     * a cell to copy an id navigated away mid-selection.
+     */
+    it('yields the row click to an inline entity link and to a text selection', () => {
+      const hostFixture = TestBed.createComponent(ReferencedCellHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.nativeElement as HTMLElement;
+      const table = hostFixture.debugElement.query(By.directive(DataTableComponent))
+        .componentInstance as DataTableComponent<{ id: number; name: string }>;
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const row = { id: 1, name: 'Platform Admin' };
+
+      expect((host.querySelector('tr[mat-row]') as HTMLElement).classList).toContain(
+        'app-datatable__row--clickable',
+      );
+
+      // A plain cell navigates.
+      const plainCell = host.querySelector('td.mat-column-id') as HTMLElement;
+      table.onRowActivate(clickOn(plainCell), row);
+      expect(navigate).toHaveBeenCalledTimes(1);
+
+      // The entity link owns its own navigation — the row must not add a second.
+      const link = host.querySelector('app-entity-link') as HTMLElement;
+      table.onRowActivate(clickOn(link), row);
+      expect(navigate).toHaveBeenCalledTimes(1);
+
+      // A live (non-collapsed) selection means the operator is copying an id,
+      // not asking to leave the list.
+      vi.spyOn(document, 'getSelection').mockReturnValue({
+        isCollapsed: false,
+      } as unknown as Selection);
+      table.onRowActivate(clickOn(plainCell), row);
+      expect(navigate).toHaveBeenCalledTimes(1);
     });
   });
 });

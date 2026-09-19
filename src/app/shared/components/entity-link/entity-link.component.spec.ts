@@ -42,7 +42,7 @@ describe('EntityLinkComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Acme');
   });
   it('never creates broken links for absent or invalid identifiers', () => {
-    for (const id of [null, undefined, 0, -1, NaN, 1.5, Infinity])
+    for (const id of [null, undefined, 0, -1, NaN, 1.5, Infinity, '', '   '])
       expect(entityCommands('tenant-admin', id)).toBeNull();
     expect(entityCommands('tenant-role', 3)).toEqual(['/tenant-roles', 3]);
     expect(auditEntityType('tenant_admin')).toBe('tenant-admin');
@@ -52,5 +52,16 @@ describe('EntityLinkComponent', () => {
     // render, just without a link.
     expect(auditEntityType('admin')).toBeNull();
     expect(auditEntityType('user')).toBeNull();
+  });
+  it('addresses a record by an opaque route key, not only a numeric id', () => {
+    // Loyalty tiers and wallet cases are `whereUuid`-constrained, and a
+    // settlement setting is addressed by its vendor id — linking on `row.id`
+    // would 404 on all three.
+    expect(entityCommands('loyalty-tier', '9f1c-uuid')).toEqual(['/loyalty/tiers', '9f1c-uuid']);
+    expect(entityCommands('wallet-case', ' 7ab2-uuid ')).toEqual([
+      '/wallet/reconciliation-cases',
+      '7ab2-uuid',
+    ]);
+    expect(entityCommands('settlement-setting', 12)).toEqual(['/settlement-settings', 12]);
   });
 });

@@ -222,7 +222,10 @@ const MAX_BYTES = 5 * 1024 * 1024;
       border: 1px dashed var(--appControlBorderColor);
       border-radius: var(--appRadiusCard);
       background-color: var(--appTintSurfaceColor);
-      transition: var(--transition);
+      transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .product-images__dropzone.is-dragging {
@@ -343,7 +346,10 @@ const MAX_BYTES = 5 * 1024 * 1024;
       box-shadow: var(--appCardShadow);
       cursor: pointer;
       transform: translateY(-50%);
-      transition: var(--transition);
+      transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .product-images__hero-nav:hover {
@@ -382,7 +388,10 @@ const MAX_BYTES = 5 * 1024 * 1024;
       border: 1px solid var(--appBorderColor);
       border-radius: var(--appRadiusCard);
       background-color: var(--appTintSurfaceColor);
-      transition: var(--transition);
+      transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .product-images__thumb.is-cover .product-images__thumb-frame {
@@ -451,7 +460,10 @@ const MAX_BYTES = 5 * 1024 * 1024;
       background: linear-gradient(to top, var(--appScrimColor), transparent);
       opacity: 0;
       transform: translateY(4px);
-      transition: var(--transition);
+      transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .product-images__thumb-frame:hover .product-images__thumb-actions,

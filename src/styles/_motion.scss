@@ -49,6 +49,16 @@
     background-color: var(--appPrimarySoftColor);
 }
 
+/* Every data row answers hover with a soft tint, so the row under the pointer
+   is always identifiable while scanning a dense table. Rows that actually open
+   a detail page go further — see `.app-datatable__row--clickable` in
+   `data-table.component.ts`, which overrides this with a stronger tint and a
+   rule along the reading edge. */
+.tagus-mat-table table tbody tr:hover,
+.tagus-table-card:hover {
+    background-color: var(--appHoverSurfaceColor);
+}
+
 .dot-btn,
 .action-button,
 .default-btn {

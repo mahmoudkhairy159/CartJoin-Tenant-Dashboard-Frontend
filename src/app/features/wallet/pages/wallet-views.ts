@@ -297,7 +297,9 @@ export function caseColumns(
       key: 'id',
       header: i18n.instant('table.columns.id'),
       align: 'end',
-      reference: (row) => ({ type: 'wallet-case' as const, id: row.id }),
+      // Keyed on `public_id`: `/wallet/reconciliation-cases/:publicId` is
+      // `whereUuid`-constrained. Matches `WalletCaseListComponent.detailLink`.
+      reference: (row) => ({ type: 'wallet-case' as const, id: row.public_id }),
     },
     { key: 'case_type', header: i18n.instant('wallet.cases.columns.type') },
     { key: 'severity', header: i18n.instant('wallet.cases.columns.severity') },

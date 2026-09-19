@@ -27,9 +27,14 @@ import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
 
-/** Elements a row click must not hijack — they already do their own thing. */
+/**
+ * Elements a row click must not hijack — they already do their own thing.
+ * `app-entity-link` is listed as well as `a`: the link may be projected, so
+ * the anchor is a descendant and a click landing on the host element (its
+ * padding) would otherwise fall through to the row and double-navigate.
+ */
 const INTERACTIVE_SELECTOR =
-  'a, button, input, textarea, select, label, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], .mat-mdc-menu-trigger, mat-checkbox, mat-slide-toggle';
+  'a, button, input, textarea, select, label, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], .mat-mdc-menu-trigger, [mat-menu-trigger], .mat-mdc-select, app-entity-link, mat-checkbox, mat-slide-toggle';
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
@@ -304,20 +309,36 @@ export class DataTableActionsDirective {}
     /* Only a row that resolves to somewhere (its own self-referencing
        column, permission-checked the same way app-entity-link checks it)
        gets the pointer/hover treatment — a row with no detail destination
-       stays inert, same as before. */
-    tr[mat-row].app-datatable__row--clickable {
-      cursor: pointer;
-      transition: var(--transition);
-    }
-    tr[mat-row].app-datatable__row--clickable:hover {
-      background-color: var(--appMutedSurfaceColor);
-    }
+       stays inert, same as before.
+
+       The resting hover tint for *every* row lives in _motion.scss; here a
+       linked row goes further with a stronger tint and a primary rule along
+       the reading edge, so "this row is a link" is legible without hovering
+       every row to find out. Keyboard focus gets exactly the same treatment
+       as the mouse. */
+    tr[mat-row].app-datatable__row--clickable,
     .tagus-table-card.app-datatable__row--clickable {
       cursor: pointer;
-      transition: var(--transition);
+      box-shadow: inset 3px 0 0 transparent;
+      transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-duration) var(--app-motion-ease);
     }
-    .tagus-table-card.app-datatable__row--clickable:hover {
-      background-color: var(--appMutedSurfaceColor);
+    tr[mat-row].app-datatable__row--clickable:hover,
+    tr[mat-row].app-datatable__row--clickable:focus-visible,
+    .tagus-table-card.app-datatable__row--clickable:hover,
+    .tagus-table-card.app-datatable__row--clickable:focus-visible {
+      background-color: var(--appNeutralSoftColor);
+      box-shadow: inset 3px 0 0 var(--heraBlueColor);
+      outline: none;
+    }
+
+    /* The rule sits on the reading edge, so it mirrors under RTL. */
+    :host-context(body.rtl-enabled) tr[mat-row].app-datatable__row--clickable:hover,
+    :host-context(body.rtl-enabled) tr[mat-row].app-datatable__row--clickable:focus-visible,
+    :host-context(body.rtl-enabled) .tagus-table-card.app-datatable__row--clickable:hover,
+    :host-context(body.rtl-enabled) .tagus-table-card.app-datatable__row--clickable:focus-visible {
+      box-shadow: inset -3px 0 0 var(--heraBlueColor);
     }
 
     @media (max-width: 767px) {
@@ -477,8 +498,22 @@ export class DataTableComponent<T extends object> {
       return;
     }
 
+    // Selecting text inside a cell to copy an id or an email must not also
+    // navigate away from the list.
+    if (!document.getSelection()?.isCollapsed) {
+      return;
+    }
+
     const commands = this.rowCommands(row);
     if (!commands) {
+      return;
+    }
+
+    // Ctrl/Cmd-click opens the record in a new tab, as on any other link.
+    if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey)) {
+      const url = this.router.serializeUrl(this.router.createUrlTree(commands));
+      window.open(url, '_blank', 'noopener');
+      event.preventDefault();
       return;
     }
 

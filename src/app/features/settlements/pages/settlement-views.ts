@@ -172,7 +172,9 @@ export function settingColumns(
       key: 'id',
       header: i18n.instant('table.columns.id'),
       align: 'end',
-      reference: (row) => ({ type: 'settlement-setting' as const, id: row.id }),
+      // Keyed by **vendor** id — `/settlement-settings/:vendorId`; the row's own
+      // id is never a path segment. Matches `SettlementSettingListComponent.editLink`.
+      reference: (row) => ({ type: 'settlement-setting' as const, id: row.vendor_id }),
     },
     {
       key: 'vendor_id',

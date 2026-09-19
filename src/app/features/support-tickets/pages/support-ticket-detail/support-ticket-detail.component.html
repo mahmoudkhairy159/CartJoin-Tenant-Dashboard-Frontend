@@ -134,8 +134,16 @@
               </app-entity-card>
             }
 
-            <!-- The whole write, inline: there is no separate editor route. -->
-            <app-entity-card [title]="'supportTickets.moderation.title' | translate">
+            <!--
+              The whole write, inline: there is no separate editor route. The
+              backend gates every field here on `support-tickets.update`
+              (`SupportTicketController`), so a `show`-only role must not be
+              shown an editor that 403s on submit.
+            -->
+            <app-entity-card
+              *appHasPermission="permissions.update"
+              [title]="'supportTickets.moderation.title' | translate"
+            >
               <p class="muted-color mb-15">
                 {{ 'supportTickets.moderation.description' | translate }}
               </p>
@@ -217,22 +225,27 @@
                     variant="primary"
                     icon="ri-send-plane-line"
                     testId="save-support-ticket"
+                    [loading]="busy()"
                     [disabled]="busy()"
                   >
                     {{ 'supportTickets.moderation.save' | translate }}
                   </app-action-button>
-                  <app-action-button
-                    type="button"
-                    variant="secondary"
-                    icon="ri-arrow-go-back-line"
-                    testId="back-to-support-tickets"
-                    (clicked)="backToList()"
-                  >
-                    {{ 'supportTickets.actions.backToList' | translate }}
-                  </app-action-button>
                 </div>
               </form>
             </app-entity-card>
+
+            <!-- Outside the gate: a read-only role still needs a way back. -->
+            <div class="d-flex flex-wrap gap-2">
+              <app-action-button
+                type="button"
+                variant="secondary"
+                icon="ri-arrow-go-back-line"
+                testId="back-to-support-tickets"
+                (clicked)="backToList()"
+              >
+                {{ 'supportTickets.actions.backToList' | translate }}
+              </app-action-button>
+            </div>
           </div>
         </div>
       </ng-template>

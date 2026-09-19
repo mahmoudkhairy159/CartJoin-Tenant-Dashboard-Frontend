@@ -14,6 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -97,6 +98,7 @@ import {
     DetailTabsComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    HasPermissionDirective,
     StatusChipComponent,
   ],
   templateUrl: './support-ticket-detail.component.html',
