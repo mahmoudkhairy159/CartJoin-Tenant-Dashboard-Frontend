@@ -16,6 +16,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { EntityType } from '@shared/utils/entity-destinations';
 import { statusTone } from '@shared/utils/status-tone';
 
 /**
@@ -312,8 +313,40 @@ export function inventoryMovementColumns(
       header: i18n.instant('inventory.movements.columns.reason'),
       cell: (row) => row.reason ?? dash,
     },
-    { key: 'reference', header: i18n.instant('inventory.movements.columns.reference') },
+    {
+      // Polymorphic: only the adjustment morph has a detail page here, so
+      // every other reference keeps its label and no link (`id: null`).
+      reference: (row) => {
+        const type = movementReferenceEntityType(row.reference_type);
+        return { type: type ?? 'inventory-adjustment', id: type ? row.reference_id : null };
+      },
+      key: 'reference',
+      header: i18n.instant('inventory.movements.columns.reference'),
+    },
   ];
+}
+
+/**
+ * Maps a movement's `reference_type` morph to a destination.
+ *
+ * The column stores a PHP class name — an FQCN, or a morph alias when the
+ * model defines one — never a route, so nothing is inferred from its shape
+ * beyond the basename the label already shows. On this surface only the
+ * adjustment resolves: a reservation, an order or a return is a real reference
+ * with no tenant-side detail page, so it stays readable text.
+ */
+export function movementReferenceEntityType(
+  referenceType: string | null | undefined,
+): EntityType | null {
+  if (!referenceType) {
+    return null;
+  }
+  switch (referenceType.split('\\').pop()) {
+    case 'InventoryAdjustment':
+      return 'inventory-adjustment';
+    default:
+      return null;
+  }
 }
 
 export function inventoryMovementFilters(

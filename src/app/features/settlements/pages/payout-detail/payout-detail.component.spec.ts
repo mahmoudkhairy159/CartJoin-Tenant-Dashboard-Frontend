@@ -96,6 +96,37 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.componentInstance.canCancel()).toBe(false);
   });
 
+  /** The statement this transfer pays is reachable from the summary card. */
+  it('links the settlement it pays', () => {
+    setUp();
+    render(PayoutStatus.PENDING);
+
+    const link = fixture.nativeElement.querySelector(
+      'a[href="/settlements/5"]',
+    ) as HTMLAnchorElement | null;
+
+    expect(link).not.toBeNull();
+    expect(link?.textContent?.trim()).toBe('#5');
+  });
+
+  /** A manual payout has no statement: the row stays readable text. */
+  it('renders the settlement as text when the payout has none', () => {
+    setUp();
+    fixture = TestBed.createComponent(PayoutDetailComponent);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url === apiUrl('/payouts/7') && r.method === 'GET')
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: { ...payout(PayoutStatus.PENDING), settlement_id: null },
+      });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a[href^="/settlements/"]')).toBeNull();
+  });
+
   /** Recording a payment carries the evidence that the transfer happened. */
   it('sends the transfer evidence and keeps the fresh payout', () => {
     setUp();

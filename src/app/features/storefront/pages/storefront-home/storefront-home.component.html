@@ -160,6 +160,19 @@
                     [attr.data-testid]="'section-category-' + $index"
                     (input)="setCategoryId($index, $any($event.target).value)"
                   />
+                  <!-- Only once a category is actually named: an empty field
+                       has nothing to open. -->
+                  @if (section.category_id) {
+                    <p class="muted-color mt-8 mb-0">
+                      <app-entity-link
+                        type="category"
+                        [id]="section.category_id"
+                        [attr.data-testid]="'section-category-link-' + $index"
+                      >
+                        {{ 'storefront.home.hints.viewCategory' | translate }}
+                      </app-entity-link>
+                    </p>
+                  }
                 </div>
               </div>
             }

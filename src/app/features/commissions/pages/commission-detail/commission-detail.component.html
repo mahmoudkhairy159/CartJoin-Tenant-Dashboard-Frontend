@@ -136,11 +136,17 @@
                     {{ 'commissions.fields.rule' | translate }}
                   </dt>
                   <dd>
-                    {{
+                    <!--
+                      `/commission-rules/{id}` is the rule's only own route —
+                      it opens the edit form rather than a detail page, which
+                      is the same destination the rule list's id column uses.
+                      Null when the cascade fell through to a default rate.
+                    -->
+                    <app-entity-link type="commission-rule" [id]="record.commission_rule_id">{{
                       record.commission_rule_id !== null
                         ? '#' + record.commission_rule_id
                         : dash()
-                    }}
+                    }}</app-entity-link>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

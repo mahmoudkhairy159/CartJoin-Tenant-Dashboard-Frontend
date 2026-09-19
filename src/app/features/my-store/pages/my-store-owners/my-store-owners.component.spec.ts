@@ -163,6 +163,47 @@ describe('MyStoreOwnersComponent', () => {
     expect(find('owners-search')).toBeNull();
   });
 
+  /**
+   * The chip's name is a link to the staff record. Clicking it must not also
+   * trip the chip's remove handler — `app-entity-link` stops the click.
+   */
+  it('links an owner chip to the staff record without removing the chip', () => {
+    setUp();
+    signInAsOwner();
+    render();
+    flushStore([{ id: 1, name: 'Sara', email: 'sara@example.com' }]);
+    flushStaff([{ id: 1, name: 'Sara', email: 'sara@example.com' }]);
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector(
+      'mat-chip app-entity-link a[href="/tenant-admins/1"]',
+    );
+    expect(link?.textContent?.trim()).toBe('Sara');
+
+    // Ctrl-click, with the default suppressed: the event still reaches the
+    // chip's own handlers, but neither RouterLink nor jsdom navigates, so the
+    // spec cannot tear down mid-navigation.
+    link?.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    link?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }),
+    );
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.selected().map((owner) => owner.id)).toEqual([1]);
+  });
+
+  /** Without `tenant-admins.show` the owner name stays readable text. */
+  it('renders an owner chip as plain text when the staff record is denied', () => {
+    setUp();
+    signInWith(['my-tenant-management.show', 'my-tenant-management.update-owners']);
+    render();
+    flushStore([{ id: 1, name: 'Sara', email: 'sara@example.com' }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-chip app-entity-link a')).toBeNull();
+    expect(find('owners-selected-chips')?.textContent).toContain('Sara');
+  });
+
   it('says so plainly when the store has no owners yet', () => {
     setUp();
     signInAsOwner();

@@ -13,6 +13,13 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * the tenant guard exposes no such route: `admin`, `role`, `tenant` (the acting
  * tenant is `/my-store`, a singleton with no id), `vendor`, `vendor-admin`,
  * `vendor-role`.
+ *
+ * Deliberately absent until a detail screen exists: `cms-page`, `content-block`,
+ * `navigation-menu`, `faq`, `faq-category`. `createCrudRoutes` only emits a
+ * `:id` route when the feature supplies a `detail` loader, and none of those
+ * five do — their only `:id` route is `:id/edit`, a form gated on `update`.
+ * An edit form is not a detail destination; link them once the detail screens
+ * land (the backend already serves `GET /{id}` for all five).
  */
 export const ENTITY_DESTINATIONS = {
   'tenant-admin': { path: ['/tenant-admins'], permission: 'tenant-admins.show' },
@@ -35,18 +42,32 @@ export const ENTITY_DESTINATIONS = {
   question: { path: ['/questions'], permission: 'reviews.show' },
   settlement: { path: ['/settlements'], permission: 'settlements.show' },
   payout: { path: ['/payouts'], permission: 'payouts.show' },
+  /**
+   * `settlement-settings.update`: the per-vendor route is the editor, guarded
+   * by `update`, so a `show`-only role would be refused at the door.
+   */
   'settlement-setting': {
     path: ['/settlement-settings'],
-    permission: 'settlement-settings.show',
+    permission: 'settlement-settings.update',
   },
   commission: { path: ['/commissions'], permission: 'commission.show' },
-  'commission-rule': { path: ['/commission-rules'], permission: 'commission.show' },
+  /**
+   * `commission.manage`, not `commission.show`: `CommissionRuleController`
+   * applies `manage` to every action including reads, and `/commission-rules`
+   * is guarded by it in `app.routes.ts`. A `show`-only role that saw a link
+   * here would be refused by the route guard — a dead link.
+   */
+  'commission-rule': { path: ['/commission-rules'], permission: 'commission.manage' },
   // No `commission-adjustment` entry: `/commission-adjustments` is a list-only
   // route with no `:id` child, so a link would land on the list, not the record.
   invoice: { path: ['/invoices'], permission: 'invoices.show' },
   return: { path: ['/returns'], permission: 'returns.show' },
   refund: { path: ['/refunds'], permission: 'refunds.show' },
-  'loyalty-tier': { path: ['/loyalty/tiers'], permission: 'loyalty.tiers.show' },
+  /**
+   * `loyalty.tiers.manage`: the tier record route is the editor, guarded by
+   * `manage`, so a `show`-only role would be refused at the door.
+   */
+  'loyalty-tier': { path: ['/loyalty/tiers'], permission: 'loyalty.tiers.manage' },
   'wallet-case': {
     path: ['/wallet/reconciliation-cases'],
     permission: 'wallet.reconciliation.show',
@@ -56,6 +77,7 @@ export const ENTITY_DESTINATIONS = {
     permission: 'inventory.adjustments.show',
   },
   'price-list': { path: ['/price-lists'], permission: 'price_lists.show' },
+  'user-group': { path: ['/user-groups'], permission: 'user_groups.show' },
   'tenant-vendor': { path: ['/tenant-vendors'], permission: 'tenant-vendors.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 

@@ -138,8 +138,84 @@ the most UI:
 
 ## Execution log
 
-_Filled in as each backlog tier lands._
+### Tier 0 + Tier 1 (2026-09-20)
+
+| Item | What landed |
+|---|---|
+| T0-1 / T0-2 | `entityCommands()` takes an `EntityId` (`number \| string`) and still refuses an empty or blank key. The three `reference` columns now key on `public_id` (loyalty tier, wallet case) and `vendor_id` (settlement setting), matching each component's own `editLink()`. |
+| T0-3 | `commission-adjustment` removed from the registry, with a comment recording why. |
+| T0-4 | Support-ticket moderation card gated on `support-tickets.update`; the Back action moved outside the gate so a read-only role keeps it. |
+| T1-1 | `@fontsource/ibm-plex-sans-arabic` added and wired in `angular.json`; the `--appFontSans`/`--appFontDisplay`/`--appFontArabic` layer, the `html[lang='ar']` re-point and the Arabic text metrics ported from the admin dashboard. |
+| T1-2 / T1-3 | Lifecycle tones (`info`/`progress`/`caution` + tints, light and dark), `--appHoverSurfaceColor`, the missing dark `--infoColor`, and the three matching `app-status-chip` variants. |
+| T1-4 | Global resting `tbody tr:hover` tint; the clickable-row treatment gains a stronger tint, an inset primary rule on the reading edge, `:focus-visible` parity and an RTL mirror. |
+| T1-5 | Row clicks yield to `app-entity-link`, `.mat-mdc-select` and `[mat-menu-trigger]`, and to a live text selection; Ctrl/Cmd-click opens in a new tab. |
+| T1-6 | `@media print` block so the invoice detail prints as an A4 document. Adapted rather than copied: this surface has no `.invoice-parties` masthead, so `app-detail-header` becomes the masthead and the billing/issuer snapshots are the parties block. |
+| A8 (missed by the original sweep) | Six Tagus 500 ms `var(--transition)` rules were hiding in inline component `styles:` blocks, which a `*.scss` grep does not reach. All six moved onto the motion tokens. |
+
+### Phase 2b — relationship links (2026-09-20)
+
+24 link sites wired across 14 features, all through `app-entity-link` or
+`DataTableColumn.reference`. Details per site in [relationship-links.md](relationship-links.md).
+
+**Three further dead links found while doing it**, all the same class — a destination whose
+declared permission was weaker than the guard on its own route, so a role holding only the
+declared key was shown a link the router then refused:
+
+| Destination | Declared | Route actually guarded by |
+|---|---|---|
+| `commission-rule` | `commission.show` | `commission.manage` |
+| `loyalty-tier` | `loyalty.tiers.show` | `loyalty.tiers.manage` |
+| `settlement-setting` | `settlement-settings.show` | `settlement-settings.update` |
+
+The first was found by reading; the other two were found by the new regression guard
+`shared/utils/entity-destinations.spec.ts`, which walks the real (partly lazy) route tree and
+asserts, for every destination, that the path has an `:id` child and that the declared
+permission is the one that route is guarded by. Neither property is enforced by the type
+system — `satisfies` only proves the key exists somewhere in the generated union.
+
+Not linked, deliberately:
+
+- **CMS pages, content blocks, navigation menus, FAQs, FAQ categories** — `createCrudRoutes`
+  only emits a `:id` route when a feature supplies a `detail` loader, and none of these five
+  do. Their only `:id` route is `:id/edit`, a form gated on `update`; an edit form is not a
+  detail destination. Blocked on T3-12, which builds the detail screens (the backend already
+  serves `GET /{id}` for all five).
+- **Invoice lines** — the migration denormalizes `sku`, prices and name onto the row and
+  declares `product_id` `nullOnDelete`; its own comment says "denormalized at issue time". A
+  line must read as issued, so the same snapshot rule as order lines applies, and the
+  explanation from `order-views.ts` was copied into `invoiceItemColumns`.
+- **Every vendor cell in settlements and commissions** — the resources emit a `vendors.id`
+  while `/tenant-vendors/:id` takes a `tenant_vendors.id`. Backend gap BG-1.
+- **Wallet account header** — the customer name is the page *title* there, and
+  `app-detail-header` has `subtitleReference` but no `titleReference`. The info-card
+  occurrence is linked; adding a title input is a shared-component change, deferred.
+
+### Known shared-layer hazard (not introduced here, not yet fixed)
+
+`DataTableComponent.rowCommands` makes a whole row clickable when *any* column's
+`reference(row).id` equals `row.id`. A row whose own id coincidentally equals a foreign key it
+references will therefore navigate to that foreign record. Pre-existing and repo-wide (payments,
+recommendations and coupons have the same exposure); flagged by two independent reviewers during
+this pass. The fix is to mark the self-reference column explicitly rather than inferring it by
+value equality.
 
 ## Verification record
 
-_Filled in as each backlog tier lands._
+Executed, at the end of the Phase 2b sweep:
+
+- `bunx tsc -p tsconfig.app.json --noEmit` — clean.
+- `bunx sass --load-path=node_modules src/styles.scss` — compiles after the token, motion,
+  Arabic-typography and print changes.
+- `bunx ng test --watch=false` — **182 spec files, 1248 tests passing**, no unhandled errors.
+  Baseline at the start of this pass was 171 files / 1139 tests.
+- New specs: `entity-destinations.spec.ts` (the route/permission guard above),
+  `status-chip.component.spec.ts` (the lifecycle tones), plus per-feature link specs added by
+  each feature pass. Extended: `entity-link.component.spec.ts` (string route keys),
+  `data-table.component.spec.ts` (row click yields to links and to a text selection).
+
+**Not performed — no running application in this session:** light/dark, LTR/RTL, mobile/desktop
+and keyboard walkthroughs, `prefers-reduced-motion` emulation, and any visual confirmation of
+the Arabic font, the new chip tones, the row-hover treatment or the print layout. SCSS
+compilation and DOM unit tests cannot establish rendered contrast, clipping or animation
+appearance. In particular the print stylesheet and the Arabic typography have **only** been
+reviewed statically and should be confirmed with `ng serve` before they are relied on.

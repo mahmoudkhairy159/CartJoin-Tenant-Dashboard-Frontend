@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,8 +17,13 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { SeoEntityType, SeoEntityTypeValues } from '@domain/enums/seo-entity-type';
 import {
+  SeoEntityType,
+  SeoEntityTypeLabels,
+  SeoEntityTypeValues,
+} from '@domain/enums/seo-entity-type';
+import {
+  SEO_ENTITY_SLUGS,
   SEO_META_DESCRIPTION_MAX_LENGTH,
   SEO_META_KEYWORDS_MAX_LENGTH,
   SEO_META_TITLE_MAX_LENGTH,
@@ -22,11 +34,32 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { EntityType } from '@shared/utils/entity-destinations';
 import { SeoApiService } from '../../services/seo-api.service';
+
+/**
+ * The detail destination each SEO entity type has on this surface.
+ *
+ * `PAGE` is a CMS page, which has no detail route here — only an edit form —
+ * so it resolves to `null` and the subject stays readable text.
+ */
+export function seoEntityDestination(type: SeoEntityType): EntityType | null {
+  switch (type) {
+    case SeoEntityType.PRODUCT:
+      return 'product';
+    case SeoEntityType.CATEGORY:
+      return 'category';
+    case SeoEntityType.BRAND:
+      return 'brand';
+    default:
+      return null;
+  }
+}
 
 /**
  * Per-entity meta overrides.
@@ -57,6 +90,7 @@ import { SeoApiService } from '../../services/seo-api.service';
     ActionButtonComponent,
     AlertComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     JsonViewerComponent,
     LoadingBlockComponent,
   ],
@@ -102,6 +136,37 @@ export class SeoMetaComponent {
     og_image: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
     canonical_url: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
     noindex: this.fb.control(false),
+  });
+
+  /**
+   * The record the loaded block belongs to, for the reference link.
+   *
+   * `entity_type` comes back as the slug the request used, so it is matched
+   * against the generated enum's slug map rather than a literal. A type the
+   * map does not know resolves to nothing at all.
+   */
+  readonly metaSubject = computed<{
+    label: string;
+    id: number | null;
+    destination: EntityType | null;
+  } | null>(() => {
+    const meta = this.meta();
+    if (!meta) {
+      return null;
+    }
+    const entityType = SeoEntityTypeValues.find(
+      (value) => SEO_ENTITY_SLUGS[value] === meta.entity_type,
+    );
+    if (entityType === undefined) {
+      return null;
+    }
+    // The generated label is the fallback when the catalogue has no entry.
+    const name = this.entityTypeLabels()[entityType] ?? SeoEntityTypeLabels[entityType];
+    return {
+      label: meta.entity_id === null ? name : `${name} #${meta.entity_id}`,
+      id: meta.entity_id,
+      destination: seoEntityDestination(entityType),
+    };
   });
 
   /** True once a block has been loaded and the editor is worth showing. */

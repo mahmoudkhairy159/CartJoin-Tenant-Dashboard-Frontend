@@ -118,3 +118,58 @@ export function morphActorClassQueryValue(raw: unknown): MorphActorClass | undef
 export function morphActorEntityType(kind: MorphActorKind | null): EntityType | null {
   return kind === 'tenant-admin' ? 'tenant-admin' : null;
 }
+
+/**
+ * An audited **subject** class basename → its detail destination.
+ *
+ * Distinct from `MORPH_ACTOR_CLASSES`, which covers the four actor kinds. An
+ * audit row's subject is any audited model, and `subject_type` is stored as a
+ * raw class string with no `enforceMorphMap` behind it — so the set of values
+ * is not knowable statically and this cannot be derived. It is therefore a
+ * closed allow-list: every basename here was verified to exist as a backend
+ * model AND to have a destination in `ENTITY_DESTINATIONS`.
+ *
+ * Anything absent — an unaudited model, a model with no tenant-side route, a
+ * class that only exists on another guard, or a future model — resolves to
+ * `null` and must keep rendering as readable text. Adding a key here without
+ * a matching destination is a compile error, which is the point.
+ */
+const AUDIT_SUBJECT_ENTITY_TYPES = {
+  Product: 'product',
+  Category: 'category',
+  Brand: 'brand',
+  Order: 'order',
+  User: 'user',
+  TenantAdmin: 'tenant-admin',
+  TenantRole: 'tenant-role',
+  TenantBranch: 'tenant-branch',
+  Tax: 'tax',
+  Banner: 'banner',
+  Coupon: 'coupon',
+  Promotion: 'promotion',
+  FlashSale: 'flash-sale',
+  Review: 'review',
+  Invoice: 'invoice',
+  Shipment: 'shipment',
+  ShippingZone: 'shipping-zone',
+  ShippingMethod: 'shipping-method',
+  PriceList: 'price-list',
+  UserGroup: 'user-group',
+  Settlement: 'settlement',
+  Payout: 'payout',
+} as const satisfies Record<string, EntityType>;
+
+/**
+ * The destination for an audited subject, or `null` when this surface has
+ * none. Accepts either an FQCN or a bare basename, since the Resource returns
+ * the raw stored string.
+ */
+export function auditSubjectEntityType(type: string | null | undefined): EntityType | null {
+  const basename = type?.split('\\').pop()?.trim();
+  if (!basename) {
+    return null;
+  }
+  return (
+    (AUDIT_SUBJECT_ENTITY_TYPES as Record<string, EntityType | undefined>)[basename] ?? null
+  );
+}

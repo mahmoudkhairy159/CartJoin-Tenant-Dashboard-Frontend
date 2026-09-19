@@ -228,6 +228,26 @@ describe('WalletAccountDetailComponent', () => {
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual(['overview']);
     http.expectNone((r) => r.url === apiUrl(`/wallet/accounts/${UUID}/ledger`));
   });
+
+  it('links the customer on the overview to their user record', () => {
+    setUp();
+    render();
+    flushLedger();
+
+    const link = fixture.nativeElement.querySelector(
+      'app-entity-link a[href="/users/7"]',
+    ) as HTMLAnchorElement | null;
+    expect(link?.textContent?.trim()).toBe('Dana');
+  });
+
+  /** A denied `users.show` must leave readable text, not a dead link. */
+  it('renders the customer as plain text without `users.show`', () => {
+    setUp([WALLET_PERMISSIONS.accountsShow]);
+    render();
+
+    expect(fixture.nativeElement.querySelector('app-entity-link a')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Dana');
+  });
 });
 
 function activeAccount(): Record<string, unknown> {

@@ -58,7 +58,9 @@
                   {{ 'shippingRates.form.fields.method' | translate }}
                 </span>
                 <p class="mb-0" data-testid="shipping-rate-method-locked">
-                  <bdi dir="auto">{{ lockedMethodName() }}</bdi>
+                  <app-entity-link type="shipping-method" [id]="lockedMethodId()"
+                    ><bdi dir="auto">{{ lockedMethodName() }}</bdi></app-entity-link
+                  >
                 </p>
                 <p class="muted-color mt-8 mb-0">
                   {{ 'shippingRates.form.hints.methodLocked' | translate }}

@@ -26,6 +26,7 @@ import { ShippingMethodType, ShippingMethodTypeValues } from '@domain/enums/ship
 import { ShippingMethod, ShippingMethodPayload } from '@domain/models/shipping.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -65,6 +66,7 @@ import { methodTypeLabels } from '../shipping-views';
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -90,6 +92,8 @@ export class ShippingMethodFormComponent implements CanLeaveWithUnsavedChanges {
   readonly methodId = signal<number | null>(null);
   /** Shown instead of the picker once the method exists. */
   readonly lockedZoneName = signal<string | null>(null);
+  /** The same zone as a destination, so the locked name stays navigable. */
+  readonly lockedZoneId = signal<number | null>(null);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
@@ -241,6 +245,7 @@ export class ShippingMethodFormComponent implements CanLeaveWithUnsavedChanges {
     // the operator can still see which zone this method belongs to.
     this.form.controls.shipping_zone_id.disable({ emitEvent: false });
     this.lockedZoneName.set(method.shipping_zone?.name ?? `#${method.shipping_zone_id}`);
+    this.lockedZoneId.set(method.shipping_zone_id ?? null);
     this.form.markAsPristine();
   }
 }

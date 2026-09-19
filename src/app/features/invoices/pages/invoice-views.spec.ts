@@ -1,0 +1,66 @@
+import { I18nService } from '@core/i18n/i18n.service';
+import { CreditNote, InvoiceItem } from '@domain/models/invoice.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { entityCommands } from '@shared/utils/entity-destinations';
+import { creditNoteColumns, invoiceItemColumns } from './invoice-views';
+
+const i18n = { instant: (key: string) => key } as unknown as I18nService;
+
+function creditNoteColumn(key: string): DataTableColumn<CreditNote> {
+  const found = creditNoteColumns(i18n, 'en').find((candidate) => candidate.key === key);
+  if (!found) {
+    throw new Error(`no ${key} column`);
+  }
+  return found;
+}
+
+function creditNote(invoiceId: number | null): CreditNote {
+  return {
+    id: 12,
+    tenant_id: 1,
+    credit_note_number: 'CN-0001',
+    invoice_id: invoiceId,
+    refund_id: null,
+    subtotal: '10.00',
+    tax_total: '0.00',
+    grand_total: '10.00',
+    issued_at: null,
+    pdf_ready: false,
+    created_at: null,
+  };
+}
+
+describe('creditNoteColumns', () => {
+  it('links the invoice a credit note reverses', () => {
+    const reference = creditNoteColumn('invoice_id').reference?.(creditNote(45));
+
+    expect(reference).toEqual({ type: 'invoice', id: 45 });
+    expect(entityCommands('invoice', reference?.id)).toEqual(['/invoices', 45]);
+  });
+
+  /** A credit note with no invoice id keeps the dash, never a dead link. */
+  it('resolves to no link when the invoice id is missing', () => {
+    const column = creditNoteColumn('invoice_id');
+
+    expect(entityCommands('invoice', column.reference?.(creditNote(null)).id)).toBeNull();
+    expect(column.cell?.(creditNote(null))).toBe('invoices.emptyValue');
+  });
+
+  /** There is no credit-note detail route, so its own id must stay text. */
+  it('leaves the credit note own id unreferenced', () => {
+    expect(creditNoteColumn('id').reference).toBeUndefined();
+  });
+});
+
+describe('invoiceItemColumns', () => {
+  /**
+   * An invoice line is a snapshot frozen at issue time — `invoice_items` keeps
+   * its own name, sku and prices and its `product_id` is `nullOnDelete`. It
+   * must not link to the live catalog, the same rule order lines follow.
+   */
+  it('references nothing: every line is a frozen snapshot', () => {
+    const columns = invoiceItemColumns(i18n, 'en') as readonly DataTableColumn<InvoiceItem>[];
+
+    expect(columns.every((column) => column.reference === undefined)).toBe(true);
+  });
+});

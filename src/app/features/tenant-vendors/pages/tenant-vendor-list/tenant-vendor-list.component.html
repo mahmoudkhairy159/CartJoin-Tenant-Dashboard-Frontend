@@ -36,13 +36,18 @@
           [tableLabel]="'tenantVendors.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            No anchor here: the column declares a `reference`, so the table
+            already wraps this cell in `app-entity-link` — permission-checked,
+            and degrading to plain text when it cannot resolve.
+          -->
           <ng-template appDataTableCell="vendor" let-row>
-            <a class="vendor-list__name" [routerLink]="detailLink(row)">
+            <span class="vendor-list__name">
               @if (row.vendor?.logo_url; as logo) {
                 <img [src]="logo" alt="" class="vendor-list__logo" loading="lazy" />
               }
               <bdi dir="auto">{{ row.vendor?.name ?? '#' + row.vendor_id }}</bdi>
-            </a>
+            </span>
           </ng-template>
 
           <ng-template appDataTableCell="contact" let-row>

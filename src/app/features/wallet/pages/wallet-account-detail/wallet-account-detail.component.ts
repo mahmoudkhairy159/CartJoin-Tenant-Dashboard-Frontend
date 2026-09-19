@@ -50,6 +50,7 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -109,6 +110,7 @@ type LifecycleAction = 'freeze' | 'unfreeze' | 'begin-closing' | 'close';
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     InfoCardComponent,

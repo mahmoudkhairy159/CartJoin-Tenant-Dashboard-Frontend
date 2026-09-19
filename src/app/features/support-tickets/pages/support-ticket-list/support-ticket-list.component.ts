@@ -44,6 +44,7 @@ import { SUPPORT_TICKET_PERMISSIONS } from '../../support-tickets.permissions';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
 import {
   supportTicketCreatorLabel,
+  supportTicketCreatorLink,
   supportTicketPriorityLabels,
   supportTicketPriorityVariant,
   supportTicketStatusLabels,
@@ -142,6 +143,13 @@ export class SupportTicketListComponent implements OnInit {
         key: 'creator',
         header: this.i18n.instant('supportTickets.columns.raisedBy'),
         cell: (row) => supportTicketCreatorLabel(row.creator, this.i18n),
+        // A customer is the only creator kind with a page on this surface;
+        // `supportTicketCreatorLink` returns null for every other actor, and a
+        // null id keeps the label rendering as plain text.
+        reference: (row) => {
+          const type = supportTicketCreatorLink(row.creator);
+          return { type: type ?? 'user', id: type ? row.creator?.id : null };
+        },
       },
       {
         key: 'created_at',

@@ -29,6 +29,7 @@ import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PageStatus } from '@shared/utils/page-status';
@@ -69,6 +70,7 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
     MatInputModule,
     ActionButtonComponent,
     EmptyStateComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
   ],
@@ -119,8 +121,16 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
               [attr.aria-label]="'myStore.owners.selectedLabel' | translate"
             >
               @for (owner of selected(); track owner.id) {
+                <!--
+                  The name links to the staff record; the chip's own remove
+                  button is a separate control, and app-entity-link stops the
+                  click from travelling any further.
+                -->
                 <mat-chip (removed)="removeOwner(owner.id)">
-                  <bdi dir="auto">{{ owner.name }}</bdi> — {{ owner.email }}
+                  <app-entity-link type="tenant-admin" [id]="owner.id"
+                    ><bdi dir="auto">{{ owner.name }}</bdi></app-entity-link
+                  >
+                  — {{ owner.email }}
                   <button
                     matChipRemove
                     type="button"

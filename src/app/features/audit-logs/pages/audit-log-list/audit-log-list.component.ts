@@ -38,7 +38,13 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { downloadBlob } from '@shared/utils/download-blob';
-import { MORPH_ACTOR_CLASSES, MORPH_ACTOR_KINDS } from '@shared/utils/morph-actor';
+import {
+  MORPH_ACTOR_CLASSES,
+  MORPH_ACTOR_KINDS,
+  auditSubjectEntityType,
+  morphActorEntityType,
+  morphActorKind,
+} from '@shared/utils/morph-actor';
 import { toCsvBlob } from '@shared/utils/to-csv';
 import {
   AUDIT_LOG_COMMON_EVENTS,
@@ -140,11 +146,23 @@ export class AuditLogListComponent implements OnInit {
         key: 'subject_type',
         header: this.i18n.instant('auditLogs.columns.subject'),
         cell: (row) => auditSubjectLabel(row, this.i18n),
+        // The audited record itself, when it is a model this surface can open.
+        // An unaudited or route-less class resolves to null and stays text.
+        reference: (row) => {
+          const type = auditSubjectEntityType(row.subject_type);
+          return { type: type ?? 'order', id: type ? row.subject_id : null };
+        },
       },
       {
         key: 'causer_type',
         header: this.i18n.instant('auditLogs.columns.causer'),
         cell: (row) => auditActorLabel(row.causer_type, row.causer_id, this.i18n),
+        // Only a tenant admin has a page here; a platform admin, vendor admin
+        // or customer is a real causer with no tenant-side destination.
+        reference: (row) => {
+          const type = morphActorEntityType(morphActorKind(row.causer_type));
+          return { type: type ?? 'tenant-admin', id: type ? row.causer_id : null };
+        },
       },
       { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
     ];

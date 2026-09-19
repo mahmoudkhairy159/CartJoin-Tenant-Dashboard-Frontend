@@ -39,16 +39,55 @@
     A second @if rather than one block: `detailPageHeader` only reaches its
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
-  @if (record()) {
+  @if (record(); as log) {
     <app-detail-tabs [tabs]="tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="audit__grid">
             <div class="audit__grid-item">
-              <app-info-card
-                [title]="'auditLogs.detail.summary' | translate"
-                [rows]="detailRows()"
-              />
+              <app-info-card [title]="'auditLogs.detail.summary' | translate">
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'auditLogs.columns.when' | translate }}</dt>
+                  <dd class="gray-color">{{ whenText() }}</dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'auditLogs.columns.subject' | translate }}</dt>
+                  <dd class="gray-color">
+                    <!-- The audited record itself. A class with no tenant-side
+                         route keeps its label and simply does not link. -->
+                    @if (subjectEntity(); as subjectType) {
+                      <app-entity-link [type]="subjectType" [id]="log.subject_id">
+                        <bdi dir="auto">{{ subjectText() }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="auto">{{ subjectText() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'auditLogs.columns.causer' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (causerEntity(); as causerType) {
+                      <app-entity-link [type]="causerType" [id]="log.causer_id">
+                        <bdi dir="auto">{{ causerText() }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="auto">{{ causerText() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'auditLogs.fields.logName' | translate }}</dt>
+                  <dd class="gray-color">{{ log.log_name ?? dash() }}</dd>
+                </div>
+                <div infoCardRow>
+                  <!-- Groups every row written by the same transaction. -->
+                  <dt class="fw-semibold">{{ 'auditLogs.fields.batch' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ log.batch_uuid ?? dash() }}</bdi>
+                  </dd>
+                </div>
+              </app-info-card>
             </div>
           </div>
 

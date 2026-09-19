@@ -263,9 +263,14 @@ export function accountColumns(
       align: 'end',
     },
     {
+      // Keyed on the tier's `public_id`, not `row.tier_id`:
+      // `/loyalty/tiers/:publicId` is uuid-constrained, so the numeric id would
+      // not address the record. A row whose embedded tier arrives without one
+      // degrades to the code as plain text.
       key: 'tier',
       header: i18n.instant('loyalty.accounts.columns.tier'),
       cell: (row) => row.tier?.code ?? dash,
+      reference: (row) => ({ type: 'loyalty-tier' as const, id: row.tier?.public_id }),
     },
     {
       key: 'last_activity_at',

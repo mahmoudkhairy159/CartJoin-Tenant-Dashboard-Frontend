@@ -37,6 +37,7 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -87,6 +88,7 @@ type ItemGroup = FormGroup<{
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityCardComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,

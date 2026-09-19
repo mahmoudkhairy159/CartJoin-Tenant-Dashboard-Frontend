@@ -10,7 +10,6 @@ import {
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -37,6 +36,7 @@ import {
   DetailTabContentDirective,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -67,8 +67,8 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
  * rather than leaving an empty table that looks broken.
  *
  * **Approving creates a payout**, and the response is that payout rather than
- * the statement — so the page re-reads the statement afterwards and offers a
- * link to the payout list.
+ * the statement — so the page re-reads the statement afterwards and links
+ * straight to the payout it just created.
  *
  * ⚠️ **Adjusting does not touch this statement.** The adjustment is vendor- and
  * currency-scoped and lands in a *future* period (BR-SP-005); the id in the
@@ -82,13 +82,13 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
     HasPermissionDirective,
     InfoCardComponent,
@@ -225,13 +225,6 @@ export class SettlementDetailComponent {
 
   backToList(): void {
     void this.router.navigate(['/settlements']);
-  }
-
-  openPayouts(): void {
-    const settlementId = this.recordId();
-    void this.router.navigate(['/payouts'], {
-      queryParams: settlementId === null ? {} : { settlementId },
-    });
   }
 
   reload(): void {

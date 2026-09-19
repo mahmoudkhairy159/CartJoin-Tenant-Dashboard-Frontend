@@ -125,7 +125,26 @@
               <app-info-card
                 [title]="'settlements.payouts.detail.summary' | translate"
                 [rows]="summaryRows()"
-              />
+              >
+                <!--
+                  `InfoCardRow` carries plain text only, so the one row that
+                  links is projected. `settlement_id` is nullable — a manual
+                  payout has no statement behind it — and a null id renders
+                  the dash as text.
+                -->
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'settlements.payouts.fields.settlement' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="settlement" [id]="record.settlement_id">{{
+                        record.settlement_id !== null ? '#' + record.settlement_id : dash()
+                      }}</app-entity-link>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
             </div>
 
             <div class="settlements-list__grid-item">

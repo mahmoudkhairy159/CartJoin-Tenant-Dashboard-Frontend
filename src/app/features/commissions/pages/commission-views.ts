@@ -20,6 +20,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { statusTone } from '@shared/utils/status-tone';
 
 /**
@@ -145,6 +146,22 @@ export function commissionColumns(
   ];
 }
 
+/**
+ * The scope cell points at the record the rule is scoped to.
+ *
+ * A rule carries **at most one** of `vendor_id`, `product_id`, `category_id`;
+ * all three null is the tenant-wide default. Only product and category have a
+ * detail route on this surface — `/tenant-vendors/{id}` takes the association
+ * id, not the vendor's own — so a vendor- or tenant-scoped rule falls through
+ * to `category` with a null id, and `app-entity-link` renders the kind label
+ * as plain text rather than a dead link.
+ */
+export function ruleScopeReference(rule: CommissionRule): EntityReference {
+  return rule.product_id !== null
+    ? { type: 'product', id: rule.product_id }
+    : { type: 'category', id: rule.category_id };
+}
+
 export function ruleColumns(i18n: I18nService): readonly DataTableColumn<CommissionRule>[] {
   const dash = i18n.instant('commissions.emptyValue');
   const scopes = scopeKindLabels(i18n);
@@ -161,6 +178,7 @@ export function ruleColumns(i18n: I18nService): readonly DataTableColumn<Commiss
       key: 'scope',
       header: i18n.instant('commissions.rules.columns.scope'),
       cell: (row) => scopes[ruleScopeKind(row)] ?? dash,
+      reference: ruleScopeReference,
     },
     { key: 'type', header: i18n.instant('commissions.rules.columns.type') },
     { key: 'value', header: i18n.instant('commissions.rules.columns.value'), align: 'end' },
@@ -210,6 +228,9 @@ export function adjustmentColumns(
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
       cell: (row) => (row.order_id !== null ? `#${row.order_id}` : dash),
+      // Nullable: a manual or goodwill adjustment has no order behind it, and
+      // a null id degrades to the dash rather than to a link.
+      reference: (row) => ({ type: 'order' as const, id: row.order_id }),
     },
     {
       key: 'created_at',

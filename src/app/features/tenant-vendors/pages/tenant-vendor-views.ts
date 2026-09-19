@@ -28,12 +28,17 @@ export function tenantVendorColumns(
       key: 'id',
       header: i18n.instant('table.columns.id'),
       align: 'end',
-      reference: (row) => ({ type: 'tenant-vendor' as const, id: row.id }),
     },
     {
+      // `row.id` is the `tenant_vendors` association id — exactly what
+      // `/tenant-vendors/:id` takes — not `row.vendor_id`, which addresses the
+      // platform-side vendor and has no page on this surface. The link sits on
+      // the name rather than the bare id column: it is the headline cell, and a
+      // self-reference here still drives whole-row navigation.
       key: 'vendor',
       header: i18n.instant('tenantVendors.columns.vendor'),
       cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
+      reference: (row) => ({ type: 'tenant-vendor' as const, id: row.id }),
     },
     {
       key: 'contact',

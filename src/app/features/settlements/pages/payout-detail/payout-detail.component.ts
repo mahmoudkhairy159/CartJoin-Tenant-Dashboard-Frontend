@@ -38,6 +38,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   DetailTabContentDirective,
   DetailTabsComponent,
@@ -93,6 +94,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityLinkComponent,
     HasPermissionDirective,
     InfoCardComponent,
     JsonViewerComponent,
@@ -165,10 +167,8 @@ export class PayoutDetailComponent {
         label: this.i18n.instant('settlements.columns.vendor'),
         value: `#${record.vendor_id}`,
       },
-      {
-        label: this.i18n.instant('settlements.payouts.fields.settlement'),
-        value: record.settlement_id !== null ? `#${record.settlement_id}` : this.dash(),
-      },
+      // The settlement is not a plain row: it links to the statement this
+      // transfer pays, so it is projected into the card's template instead.
       {
         label: this.i18n.instant('settlements.payouts.fields.provider'),
         value: record.provider ?? this.dash(),

@@ -160,9 +160,14 @@
           @if (createdPayoutId(); as payoutId) {
             <p class="mt-25 mb-0" data-testid="settlement-payout-created">
               {{ 'settlements.approve.payoutCreated' | translate: { id: payoutId } }}
-              <button type="button" mat-button class="gray" (click)="openPayouts()">
-                {{ 'settlements.approve.viewPayouts' | translate }}
-              </button>
+              <!--
+                Approving answers the created payout, so the pointer is that
+                record rather than the statement-filtered list. A role without
+                `payouts.show` keeps the label as plain text.
+              -->
+              <app-entity-link type="payout" [id]="payoutId">{{
+                'settlements.approve.viewPayouts' | translate
+              }}</app-entity-link>
             </p>
           }
 

@@ -53,7 +53,10 @@
 
           <!--
             A PHP class name with an id. Nothing resolves it to a title, so the
-            tail of the namespace is the most honest label available.
+            tail of the namespace is the most honest label available. The
+            column declares the reference, so the table itself wraps this cell
+            in the link when the morph has a destination — never an anchor
+            here.
           -->
           <ng-template appDataTableCell="reference" let-row>
             <bdi dir="ltr">{{ reference(row) }}</bdi>

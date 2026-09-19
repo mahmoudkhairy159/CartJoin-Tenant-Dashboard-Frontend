@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -11,6 +18,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -49,6 +57,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
     MatCardModule,
     ActionButtonComponent,
     AlertComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
   ],
   templateUrl: './rate-quote-form.component.html',
@@ -80,6 +89,23 @@ export class RateQuoteFormComponent implements CanLeaveWithUnsavedChanges {
     amount: ['', [Validators.required, Validators.pattern(DECIMAL_PATTERN)]],
     shipment_id: this.fb.control<number | null>(null),
     expires_at: this.fb.control<string>(''),
+  });
+
+  private readonly shipmentIdValue = toSignal(this.form.controls.shipment_id.valueChanges, {
+    initialValue: null,
+  });
+
+  /**
+   * The shipment the operator typed, once it can address a record.
+   *
+   * The control stays a plain id input — the backend takes an id and there is
+   * no readable shipment picker on this route — but a value that resolves to a
+   * real key gets a link beside it. Empty, zero, or a fractional entry yields
+   * `null`, so nothing is offered rather than a link that 404s.
+   */
+  readonly shipmentLinkId = computed(() => {
+    const value = this.shipmentIdValue();
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null;
   });
 
   hasUnsavedChanges(): boolean {

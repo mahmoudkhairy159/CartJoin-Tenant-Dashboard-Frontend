@@ -110,7 +110,15 @@
                     <dt class="fw-semibold">
                       {{ 'wallet.accounts.columns.customer' | translate }}
                     </dt>
-                    <dd class="gray-color">{{ account.user?.name ?? dash() }}</dd>
+                    <dd class="gray-color">
+                      @if (account.user; as customer) {
+                        <app-entity-link type="user" [id]="customer.id">
+                          <bdi dir="auto">{{ customer.name || dash() }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi>{{ dash() }}</bdi>
+                      }
+                    </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'wallet.accounts.fields.email' | translate }}</dt>

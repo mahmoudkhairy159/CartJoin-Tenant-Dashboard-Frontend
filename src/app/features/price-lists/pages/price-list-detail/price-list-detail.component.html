@@ -83,13 +83,13 @@
                     {{ 'priceLists.columns.audience' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="auto">
-                      {{
-                        list.user_group_id === null
-                          ? ('priceLists.audience.everyone' | translate)
-                          : '#' + list.user_group_id
-                      }}
-                    </bdi>
+                    @if (list.user_group_id === null) {
+                      <bdi dir="auto">{{ 'priceLists.audience.everyone' | translate }}</bdi>
+                    } @else {
+                      <app-entity-link type="user-group" [id]="list.user_group_id"
+                        ><bdi dir="auto">#{{ list.user_group_id }}</bdi></app-entity-link
+                      >
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

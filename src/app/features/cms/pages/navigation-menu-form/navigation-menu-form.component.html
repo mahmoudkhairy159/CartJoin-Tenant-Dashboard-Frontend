@@ -278,6 +278,23 @@
                         [placeholder]="'filters.selectPlaceholder' | translate"
                         [source]="categorySource"
                       />
+                      <!-- A CMS page has no detail screen here, so only the
+                           category variant offers a link, and only once one is
+                           chosen. -->
+                      @if (
+                        item.controls.entity_type.value === categoryType &&
+                        item.controls.entity_id.value
+                      ) {
+                        <p class="muted-color mt-8 mb-0">
+                          <app-entity-link
+                            type="category"
+                            [id]="item.controls.entity_id.value"
+                            [attr.data-testid]="'navigation-item-category-link-' + $index"
+                          >
+                            {{ 'navigationMenus.form.items.viewCategory' | translate }}
+                          </app-entity-link>
+                        </p>
+                      }
                     }
                   </div>
                 }

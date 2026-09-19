@@ -32,6 +32,7 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -66,6 +67,7 @@ import { StorefrontApiService } from '../../services/storefront-api.service';
     ActionButtonComponent,
     AlertComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
   ],

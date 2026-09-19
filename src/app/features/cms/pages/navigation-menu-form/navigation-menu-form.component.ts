@@ -42,6 +42,7 @@ import {
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -97,6 +98,7 @@ export interface ParentOption {
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -126,6 +128,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   readonly entityTypes = NAVIGATION_MENU_ITEM_ENTITY_TYPES;
   readonly linkKinds: readonly NavigationMenuItemLinkKind[] = ['entity', 'external', 'none'];
   readonly cmsPageType = NavigationMenuItemLinkType.CMS_PAGE;
+  readonly categoryType = NavigationMenuItemLinkType.CATEGORY;
 
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;

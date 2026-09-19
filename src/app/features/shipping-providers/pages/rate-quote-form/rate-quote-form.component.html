@@ -73,6 +73,13 @@
             <p class="muted-color mt-8 mb-0">
               {{ 'shippingRateQuotes.form.hints.shipment' | translate }}
             </p>
+            @if (shipmentLinkId(); as shipmentId) {
+              <p class="mt-8 mb-0" data-testid="rate-quote-shipment-link">
+                <app-entity-link type="shipment" [id]="shipmentId">{{
+                  'shippingRateQuotes.form.hints.shipmentLink' | translate: { id: shipmentId }
+                }}</app-entity-link>
+              </p>
+            }
           </div>
         </div>
 

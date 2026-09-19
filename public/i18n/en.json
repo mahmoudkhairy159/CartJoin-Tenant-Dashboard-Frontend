@@ -4306,6 +4306,7 @@
       "hints": {
         "provider": "Only carriers your store has connected.",
         "shipment": "Optional. Leave empty for a general quote.",
+        "shipmentLink": "Open shipment #{{id}}",
         "expiresAt": "Must be in the future. Leave empty for a quote that never expires."
       }
     }
@@ -6289,7 +6290,7 @@
       "confirm": "Approve",
       "success": "Statement approved.",
       "payoutCreated": "Payout #{{id}} created.",
-      "viewPayouts": "View payouts",
+      "viewPayouts": "View payout",
       "hints": {
         "account": "The vendor's payout account id, shown on the payout accounts screen."
       }
@@ -6700,6 +6701,7 @@
       "load": "Open",
       "loading": "Loading the meta block…",
       "editor": "Meta for this entity",
+      "subject": "Entity:",
       "saved": "Meta saved.",
       "overridden": "This entity has its own meta. Clearing a field falls back to the computed default.",
       "usingDefaults": "Nothing is overridden yet — these are the computed defaults. Saving creates an override.",
@@ -6819,7 +6821,8 @@
       },
       "hints": {
         "placement": "The banner placement key this slot renders.",
-        "limit": "Between 1 and 48."
+        "limit": "Between 1 and 48.",
+        "viewCategory": "Open this category"
       },
       "errors": {
         "incompleteSection": "One section is missing a field its type needs."
@@ -7251,6 +7254,7 @@
         "category": "Category",
         "url": "Address",
         "urlHint": "A full address, including https://.",
+        "viewCategory": "Open this category",
         "parent": "Nested under",
         "noParent": "Top level",
         "parentHint": "Only items already saved can be a parent. Save a new item first, then nest others under it.",

@@ -34,6 +34,9 @@ export function priceListColumns(
       cell: (row) => row.currency_code ?? `#${row.currency_id}`,
     },
     {
+      // A list scoped to everyone has no `user_group_id`, so the reference
+      // resolves to nothing and the cell stays the plain "Everyone" text.
+      reference: (row) => ({ type: 'user-group' as const, id: row.user_group_id }),
       key: 'user_group_id',
       header: i18n.instant('priceLists.columns.audience'),
       cell: (row) =>

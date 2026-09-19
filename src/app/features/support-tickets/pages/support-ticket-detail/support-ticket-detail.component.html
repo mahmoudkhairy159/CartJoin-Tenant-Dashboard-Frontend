@@ -94,8 +94,12 @@
                     {{ 'supportTickets.fields.reviewedBy' | translate }}
                   </dt>
                   <dd>
-                    @if (ticket.reviewed_by?.name; as reviewerName) {
-                      <bdi dir="auto">{{ reviewerName }}</bdi>
+                    @if (ticket.reviewed_by; as reviewer) {
+                      <!-- The FK targets `tenant_admins`, so the reviewer always
+                           has a page on this surface when the id is present. -->
+                      <app-entity-link type="tenant-admin" [id]="reviewer.id">
+                        <bdi dir="auto">{{ reviewer.name ?? dash() }}</bdi>
+                      </app-entity-link>
                     } @else {
                       <bdi>{{ dash() }}</bdi>
                     }

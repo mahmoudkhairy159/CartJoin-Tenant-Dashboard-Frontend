@@ -62,7 +62,9 @@
                   {{ 'shippingMethods.form.fields.zone' | translate }}
                 </span>
                 <p class="mb-0" data-testid="shipping-method-zone-locked">
-                  <bdi dir="auto">{{ lockedZoneName() }}</bdi>
+                  <app-entity-link type="shipping-zone" [id]="lockedZoneId()"
+                    ><bdi dir="auto">{{ lockedZoneName() }}</bdi></app-entity-link
+                  >
                 </p>
                 <p class="muted-color mt-8 mb-0">
                   {{ 'shippingMethods.form.hints.zoneLocked' | translate }}

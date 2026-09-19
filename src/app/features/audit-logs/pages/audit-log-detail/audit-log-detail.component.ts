@@ -22,7 +22,13 @@ import {
   DetailTabContentDirective,
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import {
+  auditSubjectEntityType,
+  morphActorEntityType,
+  morphActorKind,
+} from '@shared/utils/morph-actor';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -59,6 +65,7 @@ import {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    EntityLinkComponent,
     InfoCardComponent,
     JsonViewerComponent,
     StatusChipComponent,
@@ -98,36 +105,33 @@ export class AuditLogDetailComponent {
     return log ? auditLogExtraProperties(log) : null;
   });
 
-  readonly detailRows = computed(() => {
-    const log = this.record();
-    if (!log) {
-      return [];
-    }
+  /**
+   * Every row is projected rather than data-driven, because two of them link:
+   * `app-info-card` renders its `[rows]` before any projected content, so a
+   * mixed approach would push the subject and the causer below the batch id
+   * and lose the reading order.
+   */
+  readonly whenText = computed(() =>
+    formatBackendUtcDateTime(this.record()?.created_at, this.locale, 'medium', this.dash()),
+  );
 
-    return [
-      {
-        label: this.i18n.instant('auditLogs.columns.when'),
-        value: formatBackendUtcDateTime(log.created_at, this.locale, 'medium', this.dash()),
-      },
-      {
-        label: this.i18n.instant('auditLogs.columns.subject'),
-        value: auditSubjectLabel(log, this.i18n),
-      },
-      {
-        label: this.i18n.instant('auditLogs.columns.causer'),
-        value: auditActorLabel(log.causer_type, log.causer_id, this.i18n),
-      },
-      {
-        label: this.i18n.instant('auditLogs.fields.logName'),
-        value: log.log_name ?? this.dash(),
-      },
-      {
-        // Groups every row written by the same transaction.
-        label: this.i18n.instant('auditLogs.fields.batch'),
-        value: log.batch_uuid ?? this.dash(),
-      },
-    ];
+  readonly subjectText = computed(() => {
+    const log = this.record();
+    return log ? auditSubjectLabel(log, this.i18n) : this.dash();
   });
+
+  /** The audited record's destination, or null when this surface has none. */
+  readonly subjectEntity = computed(() => auditSubjectEntityType(this.record()?.subject_type));
+
+  readonly causerText = computed(() => {
+    const log = this.record();
+    return log ? auditActorLabel(log.causer_type, log.causer_id, this.i18n) : this.dash();
+  });
+
+  /** Only a tenant admin resolves; every other actor kind stays text. */
+  readonly causerEntity = computed(() =>
+    morphActorEntityType(morphActorKind(this.record()?.causer_type)),
+  );
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

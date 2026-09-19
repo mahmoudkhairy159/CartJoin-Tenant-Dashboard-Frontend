@@ -58,6 +58,14 @@ export function invoiceColumns(
  *
  * Money stays the decimal string the API sent — `formatMoney` only groups
  * digits for display and nothing here is summed client-side.
+ *
+ * Nothing here links to the catalog, for the same reason an order line does
+ * not: the row is a **snapshot taken at issue time** — `invoice_items` carries
+ * its own `name`, `sku` and prices, denormalized from the product, and its
+ * `product_id` is `nullOnDelete`. The product may since have been renamed,
+ * repriced or removed, so a link could show something other than what was
+ * billed. An invoice is a financial record; the line must read as it was
+ * issued.
  */
 export function invoiceItemColumns(
   i18n: I18nService,
@@ -188,6 +196,9 @@ export function creditNoteColumns(
     },
     { key: 'credit_note_number', header: i18n.instant('creditNotes.columns.number') },
     {
+      // The credit note's own id stays text: no credit-note detail route
+      // exists. The invoice it reverses does, so that one is the link.
+      reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id }),
       key: 'invoice_id',
       header: i18n.instant('creditNotes.columns.invoice'),
       cell: (row) => (row.invoice_id ? `#${row.invoice_id}` : dash),

@@ -71,6 +71,20 @@
 } @else if (hasMeta()) {
   <app-entity-card [title]="'seo.meta.editor' | translate">
     <!--
+      The record this block belongs to. A page has no detail screen on this
+      surface, so it reads as text rather than a link that goes nowhere.
+    -->
+    @if (metaSubject(); as subject) {
+      <p class="muted-color mb-15" data-testid="seo-meta-subject">
+        {{ 'seo.meta.subject' | translate }}
+        @if (subject.destination; as destination) {
+          <app-entity-link [type]="destination" [id]="subject.id">{{ subject.label }}</app-entity-link>
+        } @else {
+          {{ subject.label }}
+        }
+      </p>
+    }
+    <!--
       ⚠️ Every field arrives filled in with the *effective* value, so a
       populated form does not mean anything is overridden yet.
     -->

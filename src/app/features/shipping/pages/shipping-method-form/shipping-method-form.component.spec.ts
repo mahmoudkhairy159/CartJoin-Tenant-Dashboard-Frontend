@@ -101,6 +101,12 @@ describe('ShippingMethodFormComponent', () => {
 
     expect(fixture.componentInstance.form.controls.shipping_zone_id.disabled).toBe(true);
     expect(fixture.componentInstance.lockedZoneName()).toBe('Gulf');
+    // Locked, but still navigable: the name links back to the parent zone.
+    expect(fixture.componentInstance.lockedZoneId()).toBe(4);
+    const link = fixture.nativeElement.querySelector(
+      '[data-testid="shipping-method-zone-locked"] a',
+    ) as HTMLAnchorElement | null;
+    expect(link?.getAttribute('href')).toBe('/shipping-zones/4');
 
     fixture.componentInstance.form.patchValue({ name: 'Express' });
     fixture.componentInstance.submit();

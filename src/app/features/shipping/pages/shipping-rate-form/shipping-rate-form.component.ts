@@ -22,6 +22,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { ShippingRate, ShippingRatePayload } from '@domain/models/shipping.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -68,6 +69,7 @@ const WEIGHT_PATTERN = /^\d+(\.\d{1,3})?$/;
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -90,6 +92,8 @@ export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
   readonly loadError = signal('errors.generic');
   readonly rateId = signal<number | null>(null);
   readonly lockedMethodName = signal<string | null>(null);
+  /** The same method as a destination, so the locked name stays navigable. */
+  readonly lockedMethodId = signal<number | null>(null);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
@@ -231,6 +235,7 @@ export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
     });
     this.form.controls.shipping_method_id.disable({ emitEvent: false });
     this.lockedMethodName.set(rate.shipping_method?.name ?? `#${rate.shipping_method_id}`);
+    this.lockedMethodId.set(rate.shipping_method_id ?? null);
     this.form.markAsPristine();
   }
 }
