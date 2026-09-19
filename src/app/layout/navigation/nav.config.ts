@@ -86,15 +86,36 @@ import {
  * field, so an invented or admin-surface key fails to compile. Keys come from
  * each feature's own `*.permissions.ts`, never as literals.
  *
- * **This list grows one group per phase.** An entry is only added once its route
- * actually resolves, so the sidebar never offers a link that dead-ends. The
- * complete planned information architecture lives in
- * `tenant-dashboard-frontend-documentation/frontend-implementation-plan.md`.
+ * ## Shape
  *
- * Groups still to come: Inventory, Customers & Vendors, Commerce, Marketing,
- * Finance, Content, Operations.
+ * Two Tagus `.sub-title` sections, twelve top-level entries, and **at most
+ * three levels of nav item** (group › sub-group › page) — the depth Tagus's
+ * own "Multi Level Menu" demo renders, and the depth `SidebarComponent`'s
+ * recursive template supports. Collapsed, the whole store fits on one screen
+ * without scrolling; expanded, no single panel exceeds six rows.
+ *
+ * The grouping follows how a store is *run*, not how the backend is
+ * partitioned into modules:
+ *
+ * - **Catalog / Sales / Shipping / Customers / Marketing / Marketplace /
+ *   Content / Insights** — the daily operating surface, ordered along the
+ *   lifecycle of a sale: what you sell, what was bought, how it ships, who
+ *   bought it, how you attract them, who else sells on the store, what the
+ *   storefront says, and how it all performed.
+ * - **Store** (second section) — configuration an operator visits rarely:
+ *   the store record itself, the people with access, and system plumbing.
+ *
+ * Sub-groups exist where a resource family carries several sibling
+ * resources with **separate permission keys** (Payments/Refunds/Gateways,
+ * Zones/Methods/Rates, Loyalty, Wallet…). Because `SidebarComponent` drops a
+ * group whose every descendant is denied, a role holding one key sees one
+ * row, not an empty accordion.
+ *
+ * An entry is only added once its route actually resolves, so the sidebar
+ * never offers a link that dead-ends.
  */
 const MAIN_SECTION = 'nav.sections.main';
+const STORE_SECTION = 'nav.sections.store';
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {
@@ -104,10 +125,626 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: 'dashboard.show',
     section: MAIN_SECTION,
   },
+
+  // ── What the store sells ────────────────────────────────────────────────
+  {
+    label: 'nav.catalog',
+    icon: 'ri-shopping-bag-3-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.products',
+        icon: 'ri-shopping-bag-3-line',
+        children: [
+          {
+            label: 'nav.allProducts',
+            icon: 'ri-shopping-bag-3-line',
+            route: '/products',
+            permission: PRODUCT_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.categories',
+            icon: 'ri-price-tag-3-line',
+            route: '/categories',
+            permission: CATEGORY_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.brands',
+            icon: 'ri-copyright-line',
+            route: '/brands',
+            permission: BRAND_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.attributes',
+            icon: 'ri-list-settings-line',
+            route: '/attributes',
+            permission: ATTRIBUTE_PERMISSIONS.manage,
+          },
+        ],
+      },
+      {
+        // Pricing sits apart from the product record: a price rule is about
+        // what a variant costs, not about what it is, and each resource here
+        // carries its own permission key.
+        label: 'nav.pricing',
+        icon: 'ri-price-tag-2-line',
+        children: [
+          {
+            label: 'nav.productPrices',
+            icon: 'ri-price-tag-2-line',
+            route: '/product-prices',
+            permission: PRODUCT_PRICE_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.priceLists',
+            icon: 'ri-list-check-2',
+            route: '/price-lists',
+            permission: PRICE_LIST_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.taxes',
+            icon: 'ri-percent-line',
+            route: '/taxes',
+            permission: TAX_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.inventory',
+        icon: 'ri-stack-line',
+        children: [
+          {
+            label: 'nav.inventoryBalances',
+            icon: 'ri-stack-line',
+            route: '/inventory/balances',
+            permission: INVENTORY_PERMISSIONS.balances.show,
+          },
+          {
+            label: 'nav.inventoryLocations',
+            icon: 'ri-map-pin-line',
+            route: '/inventory/locations',
+            permission: INVENTORY_PERMISSIONS.locations.show,
+          },
+          {
+            label: 'nav.inventoryAdjustments',
+            icon: 'ri-edit-2-line',
+            route: '/inventory/adjustments',
+            permission: INVENTORY_PERMISSIONS.adjustments.show,
+          },
+          {
+            label: 'nav.inventoryMovements',
+            icon: 'ri-arrow-left-right-line',
+            route: '/inventory/movements',
+            permission: INVENTORY_PERMISSIONS.movements.show,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── What was bought ─────────────────────────────────────────────────────
+  {
+    label: 'nav.sales',
+    icon: 'ri-shopping-cart-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.orders',
+        icon: 'ri-shopping-cart-2-line',
+        route: '/orders',
+        permission: ORDER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.returns',
+        icon: 'ri-arrow-go-back-line',
+        route: '/returns',
+        permission: RETURN_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.payments',
+        icon: 'ri-bank-card-2-line',
+        children: [
+          {
+            label: 'nav.paymentsReceived',
+            icon: 'ri-bank-card-2-line',
+            route: '/payments',
+            permission: PAYMENT_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.refunds',
+            icon: 'ri-refund-2-line',
+            route: '/refunds',
+            permission: REFUND_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.paymentGateways',
+            icon: 'ri-secure-payment-line',
+            route: '/payment-gateways',
+            permission: PAYMENT_GATEWAY_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.invoicing',
+        icon: 'ri-file-list-3-line',
+        children: [
+          {
+            label: 'nav.invoices',
+            icon: 'ri-file-list-3-line',
+            route: '/invoices',
+            permission: INVOICE_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.creditNotes',
+            icon: 'ri-file-reduce-line',
+            route: '/invoices/credit-notes',
+            permission: CREDIT_NOTE_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.invoiceSettings',
+            icon: 'ri-settings-3-line',
+            route: '/invoices/settings',
+            permission: INVOICE_SETTINGS_PERMISSIONS.manage,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── How it reaches the customer ─────────────────────────────────────────
+  {
+    label: 'nav.shipping',
+    icon: 'ri-truck-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.shipments',
+        icon: 'ri-truck-line',
+        route: '/shipments',
+        permission: SHIPMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.zonesAndRates',
+        icon: 'ri-map-2-line',
+        children: [
+          {
+            label: 'nav.shippingZones',
+            icon: 'ri-map-2-line',
+            route: '/shipping-zones',
+            permission: SHIPPING_ZONE_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.shippingMethods',
+            icon: 'ri-route-line',
+            route: '/shipping-methods',
+            permission: SHIPPING_METHOD_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.shippingRates',
+            icon: 'ri-price-tag-3-line',
+            route: '/shipping-rates',
+            permission: SHIPPING_RATE_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.carriers',
+        icon: 'ri-plug-line',
+        children: [
+          {
+            label: 'nav.shippingProviders',
+            icon: 'ri-plug-line',
+            route: '/shipping-providers',
+            permission: SHIPPING_PROVIDER_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.shippingRateQuotes',
+            icon: 'ri-money-dollar-circle-line',
+            route: '/shipping-rate-quotes',
+            permission: SHIPPING_RATE_QUOTE_PERMISSIONS.show,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── Who buys, and what they are owed ────────────────────────────────────
+  {
+    label: 'nav.customers',
+    icon: 'ri-user-3-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.allCustomers',
+        icon: 'ri-user-3-line',
+        route: '/users',
+        permission: USERS_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.userGroups',
+        icon: 'ri-group-line',
+        route: '/user-groups',
+        permission: USER_GROUP_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.supportTickets',
+        icon: 'ri-customer-service-2-line',
+        route: '/support-tickets',
+        permission: SUPPORT_TICKET_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.reviewsAndQuestions',
+        icon: 'ri-star-line',
+        children: [
+          {
+            label: 'nav.reviews',
+            icon: 'ri-star-line',
+            route: '/reviews',
+            permission: REVIEW_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.questions',
+            icon: 'ri-questionnaire-line',
+            route: '/questions',
+            permission: REVIEW_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.reviewSettings',
+            icon: 'ri-settings-3-line',
+            route: '/review-settings',
+            permission: REVIEW_PERMISSIONS.settings,
+          },
+        ],
+      },
+      {
+        label: 'nav.loyalty',
+        icon: 'ri-award-line',
+        children: [
+          {
+            label: 'nav.loyaltyProgram',
+            icon: 'ri-award-line',
+            route: '/loyalty/program',
+            permission: LOYALTY_PERMISSIONS.programShow,
+          },
+          {
+            label: 'nav.loyaltyTiers',
+            icon: 'ri-medal-line',
+            route: '/loyalty/tiers',
+            permission: LOYALTY_PERMISSIONS.tiersShow,
+          },
+          {
+            label: 'nav.loyaltyAccounts',
+            icon: 'ri-user-star-line',
+            route: '/loyalty/accounts',
+            permission: LOYALTY_PERMISSIONS.accountsView,
+          },
+          {
+            // Reading the queue is the same grant as proposing an adjustment.
+            label: 'nav.loyaltyAdjustments',
+            icon: 'ri-scales-3-line',
+            route: '/loyalty/adjustments',
+            permission: LOYALTY_PERMISSIONS.accountsAdjust,
+          },
+          {
+            label: 'nav.loyaltyReports',
+            icon: 'ri-line-chart-line',
+            route: '/loyalty/reports',
+            permission: LOYALTY_PERMISSIONS.liabilityView,
+          },
+        ],
+      },
+      {
+        label: 'nav.wallet',
+        icon: 'ri-wallet-3-line',
+        children: [
+          {
+            label: 'nav.walletAccounts',
+            icon: 'ri-wallet-3-line',
+            route: '/wallet/accounts',
+            permission: WALLET_PERMISSIONS.accountsShow,
+          },
+          {
+            // Reading the queue is the *approve* grant, not the request one.
+            label: 'nav.walletAdjustments',
+            icon: 'ri-scales-3-line',
+            route: '/wallet/adjustments',
+            permission: WALLET_PERMISSIONS.adjustmentsApprove,
+          },
+          {
+            label: 'nav.walletCases',
+            icon: 'ri-shield-check-line',
+            route: '/wallet/reconciliation-cases',
+            permission: WALLET_PERMISSIONS.reconciliationShow,
+          },
+          {
+            label: 'nav.walletReports',
+            icon: 'ri-funds-line',
+            route: '/wallet/reports',
+            permission: WALLET_PERMISSIONS.liabilityShow,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── How they are attracted ──────────────────────────────────────────────
+  {
+    label: 'nav.marketing',
+    icon: 'ri-megaphone-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.promotions',
+        icon: 'ri-price-tag-2-line',
+        children: [
+          {
+            label: 'nav.coupons',
+            icon: 'ri-coupon-3-line',
+            route: '/coupons',
+            permission: COUPON_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.promotionRules',
+            icon: 'ri-price-tag-2-line',
+            route: '/promotions',
+            permission: PROMOTION_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.flashSales',
+            icon: 'ri-flashlight-line',
+            route: '/flash-sales',
+            permission: FLASH_SALE_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.giftCards',
+        icon: 'ri-gift-line',
+        children: [
+          {
+            label: 'nav.giftCardsIssued',
+            icon: 'ri-gift-line',
+            route: '/gift-cards',
+            permission: GIFT_CARD_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.giftCardLiability',
+            icon: 'ri-scales-3-line',
+            route: '/gift-cards/liability',
+            permission: GIFT_CARD_PERMISSIONS.liability,
+          },
+          {
+            label: 'nav.giftCardPolicies',
+            icon: 'ri-settings-3-line',
+            route: '/gift-card-policies',
+            permission: GIFT_CARD_POLICY_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.banners',
+        icon: 'ri-image-line',
+        route: '/banners',
+        permission: BANNER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.recommendations',
+        icon: 'ri-sparkling-line',
+        route: '/recommendations',
+        permission: RECOMMENDATION_PERMISSIONS.show,
+      },
+    ],
+  },
+
+  // ── Who else sells on the store, and what they are paid ─────────────────
+  {
+    label: 'nav.marketplace',
+    icon: 'ri-store-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.vendors',
+        icon: 'ri-store-2-line',
+        children: [
+          {
+            label: 'nav.allVendors',
+            icon: 'ri-store-2-line',
+            route: '/tenant-vendors',
+            permission: TENANT_VENDOR_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.vendorAddresses',
+            icon: 'ri-map-pin-2-line',
+            route: '/tenant-vendors/addresses',
+            permission: VENDOR_ADDRESS_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.vendorPayoutAccounts',
+            icon: 'ri-bank-card-line',
+            route: '/tenant-vendors/payout-accounts',
+            permission: VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.commissions',
+        icon: 'ri-percent-line',
+        children: [
+          {
+            label: 'nav.commissionsEarned',
+            icon: 'ri-percent-line',
+            route: '/commissions',
+            permission: COMMISSION_PERMISSIONS.show,
+          },
+          {
+            // A different grant from the commissions themselves:
+            // `commission.manage` gates the whole rule resource, reads
+            // included.
+            label: 'nav.commissionRules',
+            icon: 'ri-git-merge-line',
+            route: '/commission-rules',
+            permission: COMMISSION_PERMISSIONS.manage,
+          },
+          {
+            label: 'nav.commissionAdjustments',
+            icon: 'ri-scales-3-line',
+            route: '/commission-adjustments',
+            permission: COMMISSION_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.settlements',
+        icon: 'ri-file-list-3-line',
+        children: [
+          {
+            label: 'nav.settlementRuns',
+            icon: 'ri-file-list-3-line',
+            route: '/settlements',
+            permission: SETTLEMENT_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.payouts',
+            icon: 'ri-bank-card-line',
+            route: '/payouts',
+            permission: PAYOUT_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.settlementSettings',
+            icon: 'ri-calendar-schedule-line',
+            route: '/settlement-settings',
+            permission: SETTLEMENT_SETTING_PERMISSIONS.show,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── What the storefront says ────────────────────────────────────────────
+  {
+    label: 'nav.content',
+    icon: 'ri-article-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.storefront',
+        icon: 'ri-store-3-line',
+        children: [
+          {
+            label: 'nav.storefrontSettings',
+            icon: 'ri-store-3-line',
+            route: '/storefront/settings',
+            permission: STOREFRONT_PERMISSIONS.settings,
+          },
+          {
+            label: 'nav.storefrontHome',
+            icon: 'ri-layout-masonry-line',
+            route: '/storefront/home',
+            permission: STOREFRONT_PERMISSIONS.home,
+          },
+        ],
+      },
+      {
+        label: 'nav.pagesAndBlocks',
+        icon: 'ri-file-text-line',
+        children: [
+          {
+            label: 'nav.cmsPages',
+            icon: 'ri-file-text-line',
+            route: '/cms/pages',
+            permission: CMS_PAGE_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.contentBlocks',
+            icon: 'ri-layout-masonry-line',
+            route: '/cms/content-blocks',
+            permission: CONTENT_BLOCK_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.navigationMenus',
+            icon: 'ri-menu-line',
+            route: '/cms/navigation-menus',
+            permission: NAVIGATION_MENU_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.helpCenter',
+        icon: 'ri-question-answer-line',
+        children: [
+          {
+            label: 'nav.faqs',
+            icon: 'ri-question-answer-line',
+            route: '/faqs',
+            permission: FAQ_PERMISSIONS.show,
+          },
+          {
+            label: 'nav.faqCategories',
+            icon: 'ri-folder-2-line',
+            route: '/faq-categories',
+            permission: FAQ_CATEGORY_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.seo',
+        icon: 'ri-search-eye-line',
+        children: [
+          {
+            label: 'nav.seoRedirects',
+            icon: 'ri-links-line',
+            route: '/seo/redirects',
+            permission: SEO_PERMISSIONS.redirects,
+          },
+          {
+            label: 'nav.seoMeta',
+            icon: 'ri-price-tag-3-line',
+            route: '/seo/meta',
+            permission: SEO_PERMISSIONS.meta,
+          },
+          {
+            label: 'nav.seoSettings',
+            icon: 'ri-search-eye-line',
+            route: '/seo/settings',
+            permission: SEO_PERMISSIONS.settings,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── How it all performed ────────────────────────────────────────────────
+  {
+    label: 'nav.insights',
+    icon: 'ri-bar-chart-box-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.reports',
+        icon: 'ri-bar-chart-box-line',
+        route: '/reports',
+        permission: REPORT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.searchQueryLog',
+        icon: 'ri-search-eye-line',
+        route: '/search-query-log',
+        permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.auditLogs',
+        icon: 'ri-history-line',
+        route: '/audit-logs',
+        permission: AUDIT_LOG_PERMISSIONS.show,
+      },
+    ],
+  },
+
+  // ── Configuration: rarely visited, kept out of the operating surface ────
   {
     label: 'nav.myStore',
     icon: 'ri-store-2-line',
-    section: MAIN_SECTION,
+    section: STORE_SECTION,
     children: [
       {
         label: 'nav.storeProfile',
@@ -138,501 +775,49 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     label: 'nav.team',
     icon: 'ri-team-line',
-    section: MAIN_SECTION,
+    section: STORE_SECTION,
     children: [
-      {
-        label: 'nav.tenantRoles',
-        icon: 'ri-user-settings-line',
-        route: '/tenant-roles',
-        permission: TENANT_ROLE_PERMISSIONS.show,
-      },
       {
         label: 'nav.tenantAdmins',
         icon: 'ri-admin-line',
         route: '/tenant-admins',
         permission: TENANT_ADMIN_PERMISSIONS.show,
       },
-    ],
-  },
-  {
-    label: 'nav.catalog',
-    icon: 'ri-shopping-bag-3-line',
-    section: MAIN_SECTION,
-    children: [
       {
-        label: 'nav.products',
-        icon: 'ri-shopping-bag-3-line',
-        route: '/products',
-        permission: PRODUCT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.attributes',
-        icon: 'ri-list-settings-line',
-        route: '/attributes',
-        permission: ATTRIBUTE_PERMISSIONS.manage,
-      },
-      {
-        label: 'nav.categories',
-        icon: 'ri-price-tag-3-line',
-        route: '/categories',
-        permission: CATEGORY_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.brands',
-        icon: 'ri-copyright-line',
-        route: '/brands',
-        permission: BRAND_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.taxes',
-        icon: 'ri-percent-line',
-        route: '/taxes',
-        permission: TAX_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.banners',
-        icon: 'ri-image-line',
-        route: '/banners',
-        permission: BANNER_PERMISSIONS.show,
+        label: 'nav.tenantRoles',
+        icon: 'ri-user-settings-line',
+        route: '/tenant-roles',
+        permission: TENANT_ROLE_PERMISSIONS.show,
       },
     ],
   },
   {
-    label: 'nav.commerce',
-    icon: 'ri-shopping-cart-2-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.orders',
-        icon: 'ri-shopping-cart-2-line',
-        route: '/orders',
-        permission: ORDER_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.returns',
-        icon: 'ri-arrow-go-back-line',
-        route: '/returns',
-        permission: RETURN_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.payments',
-        icon: 'ri-bank-card-2-line',
-        route: '/payments',
-        permission: PAYMENT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.refunds',
-        icon: 'ri-refund-2-line',
-        route: '/refunds',
-        permission: REFUND_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.paymentGateways',
-        icon: 'ri-secure-payment-line',
-        route: '/payment-gateways',
-        permission: PAYMENT_GATEWAY_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.invoices',
-        icon: 'ri-file-list-3-line',
-        route: '/invoices',
-        permission: INVOICE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.creditNotes',
-        icon: 'ri-file-reduce-line',
-        route: '/invoices/credit-notes',
-        permission: CREDIT_NOTE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.invoiceSettings',
-        icon: 'ri-settings-3-line',
-        route: '/invoices/settings',
-        permission: INVOICE_SETTINGS_PERMISSIONS.manage,
-      },
-    ],
-  },
-  {
-    label: 'nav.shipping',
-    icon: 'ri-truck-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.shipments',
-        icon: 'ri-truck-line',
-        route: '/shipments',
-        permission: SHIPMENT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.shippingZones',
-        icon: 'ri-map-2-line',
-        route: '/shipping-zones',
-        permission: SHIPPING_ZONE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.shippingMethods',
-        icon: 'ri-route-line',
-        route: '/shipping-methods',
-        permission: SHIPPING_METHOD_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.shippingRates',
-        icon: 'ri-price-tag-3-line',
-        route: '/shipping-rates',
-        permission: SHIPPING_RATE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.shippingProviders',
-        icon: 'ri-plug-line',
-        route: '/shipping-providers',
-        permission: SHIPPING_PROVIDER_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.shippingRateQuotes',
-        icon: 'ri-money-dollar-circle-line',
-        route: '/shipping-rate-quotes',
-        permission: SHIPPING_RATE_QUOTE_PERMISSIONS.show,
-      },
-    ],
-  },
-  {
-    label: 'nav.marketing',
-    icon: 'ri-megaphone-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.coupons',
-        icon: 'ri-coupon-3-line',
-        route: '/coupons',
-        permission: COUPON_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.promotions',
-        icon: 'ri-price-tag-2-line',
-        route: '/promotions',
-        permission: PROMOTION_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.flashSales',
-        icon: 'ri-flashlight-line',
-        route: '/flash-sales',
-        permission: FLASH_SALE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.giftCards',
-        icon: 'ri-gift-line',
-        route: '/gift-cards',
-        permission: GIFT_CARD_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.giftCardLiability',
-        icon: 'ri-scales-3-line',
-        route: '/gift-cards/liability',
-        permission: GIFT_CARD_PERMISSIONS.liability,
-      },
-      {
-        label: 'nav.giftCardPolicies',
-        icon: 'ri-settings-3-line',
-        route: '/gift-card-policies',
-        permission: GIFT_CARD_POLICY_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.loyaltyProgram',
-        icon: 'ri-award-line',
-        route: '/loyalty/program',
-        permission: LOYALTY_PERMISSIONS.programShow,
-      },
-      {
-        label: 'nav.loyaltyTiers',
-        icon: 'ri-medal-line',
-        route: '/loyalty/tiers',
-        permission: LOYALTY_PERMISSIONS.tiersShow,
-      },
-      {
-        label: 'nav.loyaltyAccounts',
-        icon: 'ri-user-star-line',
-        route: '/loyalty/accounts',
-        permission: LOYALTY_PERMISSIONS.accountsView,
-      },
-      {
-        // Reading the queue is the same grant as proposing an adjustment.
-        label: 'nav.loyaltyAdjustments',
-        icon: 'ri-scales-3-line',
-        route: '/loyalty/adjustments',
-        permission: LOYALTY_PERMISSIONS.accountsAdjust,
-      },
-      {
-        label: 'nav.loyaltyReports',
-        icon: 'ri-line-chart-line',
-        route: '/loyalty/reports',
-        permission: LOYALTY_PERMISSIONS.liabilityView,
-      },
-      {
-        label: 'nav.walletAccounts',
-        icon: 'ri-wallet-3-line',
-        route: '/wallet/accounts',
-        permission: WALLET_PERMISSIONS.accountsShow,
-      },
-      {
-        // Reading the queue is the *approve* grant, not the request one.
-        label: 'nav.walletAdjustments',
-        icon: 'ri-scales-3-line',
-        route: '/wallet/adjustments',
-        permission: WALLET_PERMISSIONS.adjustmentsApprove,
-      },
-      {
-        label: 'nav.walletCases',
-        icon: 'ri-shield-check-line',
-        route: '/wallet/reconciliation-cases',
-        permission: WALLET_PERMISSIONS.reconciliationShow,
-      },
-      {
-        label: 'nav.walletReports',
-        icon: 'ri-funds-line',
-        route: '/wallet/reports',
-        permission: WALLET_PERMISSIONS.liabilityShow,
-      },
-      {
-        label: 'nav.recommendations',
-        icon: 'ri-sparkling-line',
-        route: '/recommendations',
-        permission: RECOMMENDATION_PERMISSIONS.show,
-      },
-    ],
-  },
-  {
-    label: 'nav.content',
-    icon: 'ri-article-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.storefrontSettings',
-        icon: 'ri-store-3-line',
-        route: '/storefront/settings',
-        permission: STOREFRONT_PERMISSIONS.settings,
-      },
-      {
-        label: 'nav.storefrontHome',
-        icon: 'ri-layout-masonry-line',
-        route: '/storefront/home',
-        permission: STOREFRONT_PERMISSIONS.home,
-      },
-      {
-        label: 'nav.cmsPages',
-        icon: 'ri-file-text-line',
-        route: '/cms/pages',
-        permission: CMS_PAGE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.contentBlocks',
-        icon: 'ri-layout-masonry-line',
-        route: '/cms/content-blocks',
-        permission: CONTENT_BLOCK_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.navigationMenus',
-        icon: 'ri-menu-line',
-        route: '/cms/navigation-menus',
-        permission: NAVIGATION_MENU_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.faqs',
-        icon: 'ri-question-answer-line',
-        route: '/faqs',
-        permission: FAQ_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.faqCategories',
-        icon: 'ri-folder-2-line',
-        route: '/faq-categories',
-        permission: FAQ_CATEGORY_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.reviews',
-        icon: 'ri-star-line',
-        route: '/reviews',
-        permission: REVIEW_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.questions',
-        icon: 'ri-questionnaire-line',
-        route: '/questions',
-        permission: REVIEW_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.reviewSettings',
-        icon: 'ri-settings-3-line',
-        route: '/review-settings',
-        permission: REVIEW_PERMISSIONS.settings,
-      },
-      {
-        label: 'nav.seoRedirects',
-        icon: 'ri-links-line',
-        route: '/seo/redirects',
-        permission: SEO_PERMISSIONS.redirects,
-      },
-      {
-        label: 'nav.seoMeta',
-        icon: 'ri-price-tag-3-line',
-        route: '/seo/meta',
-        permission: SEO_PERMISSIONS.meta,
-      },
-      {
-        label: 'nav.seoSettings',
-        icon: 'ri-search-eye-line',
-        route: '/seo/settings',
-        permission: SEO_PERMISSIONS.settings,
-      },
-    ],
-  },
-  {
-    label: 'nav.finance',
-    icon: 'ri-money-dollar-circle-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.commissions',
-        icon: 'ri-percent-line',
-        route: '/commissions',
-        permission: COMMISSION_PERMISSIONS.show,
-      },
-      {
-        // A different grant from the commissions themselves: `commission.manage`
-        // gates the whole rule resource, reads included.
-        label: 'nav.commissionRules',
-        icon: 'ri-git-merge-line',
-        route: '/commission-rules',
-        permission: COMMISSION_PERMISSIONS.manage,
-      },
-      {
-        label: 'nav.commissionAdjustments',
-        icon: 'ri-scales-3-line',
-        route: '/commission-adjustments',
-        permission: COMMISSION_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.settlements',
-        icon: 'ri-file-list-3-line',
-        route: '/settlements',
-        permission: SETTLEMENT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.payouts',
-        icon: 'ri-bank-card-line',
-        route: '/payouts',
-        permission: PAYOUT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.settlementSettings',
-        icon: 'ri-calendar-schedule-line',
-        route: '/settlement-settings',
-        permission: SETTLEMENT_SETTING_PERMISSIONS.show,
-      },
-    ],
-  },
-  {
-    label: 'nav.marketplace',
-    icon: 'ri-store-2-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.vendors',
-        icon: 'ri-store-2-line',
-        route: '/tenant-vendors',
-        permission: TENANT_VENDOR_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.vendorAddresses',
-        icon: 'ri-map-pin-2-line',
-        route: '/tenant-vendors/addresses',
-        permission: VENDOR_ADDRESS_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.vendorPayoutAccounts',
-        icon: 'ri-bank-card-line',
-        route: '/tenant-vendors/payout-accounts',
-        permission: VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
-      },
-    ],
-  },
-  {
-    label: 'nav.customers',
-    icon: 'ri-user-3-line',
-    section: MAIN_SECTION,
-    route: '/users',
-    permission: USERS_PERMISSIONS.show,
-  },
-  {
-    // Pricing sits apart from the catalog: a price rule is about what a
-    // variant costs, not about what it is, and the three resources carry
-    // three unrelated permission keys.
-    label: 'nav.pricing',
-    icon: 'ri-price-tag-2-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.productPrices',
-        icon: 'ri-price-tag-2-line',
-        route: '/product-prices',
-        permission: PRODUCT_PRICE_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.priceLists',
-        icon: 'ri-list-check-2',
-        route: '/price-lists',
-        permission: PRICE_LIST_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.userGroups',
-        icon: 'ri-group-line',
-        route: '/user-groups',
-        permission: USER_GROUP_PERMISSIONS.show,
-      },
-    ],
-  },
-  {
-    // Its own group rather than four more entries under Catalog: these are four
-    // separate permission keys, and a role may hold any one of them alone.
-    label: 'nav.inventory',
-    icon: 'ri-stack-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.inventoryBalances',
-        icon: 'ri-stack-line',
-        route: '/inventory/balances',
-        permission: INVENTORY_PERMISSIONS.balances.show,
-      },
-      {
-        label: 'nav.inventoryLocations',
-        icon: 'ri-map-pin-line',
-        route: '/inventory/locations',
-        permission: INVENTORY_PERMISSIONS.locations.show,
-      },
-      {
-        label: 'nav.inventoryAdjustments',
-        icon: 'ri-edit-2-line',
-        route: '/inventory/adjustments',
-        permission: INVENTORY_PERMISSIONS.adjustments.show,
-      },
-      {
-        label: 'nav.inventoryMovements',
-        icon: 'ri-arrow-left-right-line',
-        route: '/inventory/movements',
-        permission: INVENTORY_PERMISSIONS.movements.show,
-      },
-    ],
-  },
-  {
-    label: 'nav.operations',
+    label: 'nav.system',
     icon: 'ri-tools-line',
-    section: MAIN_SECTION,
+    section: STORE_SECTION,
     children: [
       {
-        label: 'nav.supportTickets',
-        icon: 'ri-customer-service-2-line',
-        route: '/support-tickets',
-        permission: SUPPORT_TICKET_PERMISSIONS.show,
+        label: 'nav.storeSettings',
+        icon: 'ri-settings-3-line',
+        route: '/settings',
+        permission: STORE_SETTINGS_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.notifications',
+        icon: 'ri-notification-3-line',
+        children: [
+          {
+            // Not gated: the module has no permission keys at all.
+            label: 'nav.notificationsInbox',
+            icon: 'ri-notification-3-line',
+            route: '/notifications/inbox',
+          },
+          {
+            label: 'nav.notificationPreferences',
+            icon: 'ri-settings-4-line',
+            route: '/notifications/preferences',
+          },
+        ],
       },
       {
         label: 'nav.webhooks',
@@ -641,46 +826,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: WEBHOOK_PERMISSIONS.show,
       },
       {
-        label: 'nav.reports',
-        icon: 'ri-bar-chart-box-line',
-        route: '/reports',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.storeSettings',
-        icon: 'ri-settings-3-line',
-        route: '/settings',
-        permission: STORE_SETTINGS_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.auditLogs',
-        icon: 'ri-history-line',
-        route: '/audit-logs',
-        permission: AUDIT_LOG_PERMISSIONS.show,
-      },
-      {
-        // Not gated: the module has no permission keys at all.
-        label: 'nav.notificationsInbox',
-        icon: 'ri-notification-3-line',
-        route: '/notifications/inbox',
-      },
-      {
-        label: 'nav.notificationPreferences',
-        icon: 'ri-settings-4-line',
-        route: '/notifications/preferences',
-      },
-      {
         // Any of the four Core keys is enough to have something to read.
         label: 'nav.referenceData',
         icon: 'ri-book-2-line',
         route: '/reference-data',
         permission: REFERENCE_DATA_ROUTE_PERMISSIONS,
-      },
-      {
-        label: 'nav.searchQueryLog',
-        icon: 'ri-search-eye-line',
-        route: '/search-query-log',
-        permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
       },
     ],
   },

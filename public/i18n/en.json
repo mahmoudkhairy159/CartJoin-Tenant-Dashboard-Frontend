@@ -278,7 +278,8 @@
     "primary": "Primary navigation",
     "toggleSidebar": "Toggle sidebar",
     "sections": {
-      "main": "Main"
+      "main": "Main",
+      "store": "Store"
     },
     "support": "Support",
     "faqs": "FAQs",
@@ -371,7 +372,27 @@
     "notificationsInbox": "My notifications",
     "notificationPreferences": "Notification preferences",
     "storeSettings": "Store settings",
-    "referenceData": "Reference data"
+    "referenceData": "Reference data",
+    "sales": "Sales",
+    "insights": "Insights",
+    "system": "System",
+    "allProducts": "All products",
+    "allCustomers": "All customers",
+    "allVendors": "All vendors",
+    "paymentsReceived": "Payments received",
+    "invoicing": "Invoicing",
+    "zonesAndRates": "Zones & rates",
+    "carriers": "Carriers",
+    "reviewsAndQuestions": "Reviews & Q&A",
+    "loyalty": "Loyalty",
+    "wallet": "Wallet",
+    "promotionRules": "Promotion rules",
+    "giftCardsIssued": "Issued cards",
+    "commissionsEarned": "Earned commissions",
+    "settlementRuns": "Settlement runs",
+    "storefront": "Storefront",
+    "pagesAndBlocks": "Pages & blocks",
+    "helpCenter": "Help centre"
   },
   "notifications": {
     "title": "Notifications",

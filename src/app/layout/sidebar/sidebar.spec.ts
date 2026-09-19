@@ -139,6 +139,81 @@ describe('SidebarComponent', () => {
     expect(render(NAV_ITEMS)).toContain('nav.dashboard');
   });
 
+  describe('multi-level menu', () => {
+    const deepItems: readonly NavItem[] = [
+      {
+        label: 'Sales',
+        icon: 'ri-shopping-cart-2-line',
+        children: [
+          {
+            label: 'Payments',
+            icon: 'ri-bank-card-2-line',
+            children: [
+              {
+                label: 'Orders',
+                icon: 'ri-shopping-bag-line',
+                route: '/orders',
+                permission: ORDERS_SHOW,
+              },
+              {
+                label: 'Store settings',
+                icon: 'ri-tools-line',
+                route: '/settings',
+                permission: SETTINGS_MANAGE,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    it('renders a third level as a nested panel inside the sub-menu', () => {
+      signInAsOwner();
+
+      const host: HTMLElement = mount(deepItems).nativeElement;
+      const nested = host.querySelector('.sidebar-sub-menu .sidemenu-item mat-expansion-panel');
+
+      expect(nested).not.toBeNull();
+      expect(nested?.querySelector('.sidebar-sub-menu .sidemenu-link')?.textContent?.trim()).toBe(
+        'Orders',
+      );
+    });
+
+    it('drops a sub-group whose every descendant is denied, keeping its siblings', () => {
+      TestBed.inject(SessionStore).setTenantAdmin(tenantAdminWithPermissions([ORDERS_SHOW]));
+
+      const text = render(deepItems);
+
+      expect(text).toContain('Sales');
+      expect(text).toContain('Payments');
+      expect(text).toContain('Orders');
+      expect(text).not.toContain('Store settings');
+    });
+
+    it('drops the whole branch when no descendant at any depth is permitted', () => {
+      TestBed.inject(SessionStore).setTenantAdmin(tenantAdminWithPermissions([DASHBOARD_SHOW]));
+
+      expect(render(deepItems)).not.toContain('Sales');
+    });
+
+    /**
+     * Opening only the immediate parent would leave the active page hidden
+     * inside a collapsed grandparent — the whole ancestor chain must open.
+     */
+    it('expands every ancestor of the active route', async () => {
+      signInAsOwner();
+      await TestBed.inject(Router).navigateByUrl('/orders');
+
+      const fixture = mount(deepItems);
+      const panels = fixture.nativeElement.querySelectorAll('mat-expansion-panel');
+
+      expect(panels.length).toBe(2);
+      for (const panel of panels) {
+        expect((panel as HTMLElement).classList).toContain('mat-expanded');
+      }
+    });
+  });
+
   describe('collapsed rail', () => {
     it('names every link and group header for assistive technology', () => {
       signInAsOwner();

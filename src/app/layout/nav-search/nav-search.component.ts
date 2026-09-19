@@ -115,7 +115,12 @@ export class NavSearchComponent {
       .map((link) => ({
         ...link,
         text: this.translate.instant(link.label) as string,
-        sectionText: this.translate.instant(link.section) as string,
+        // The ancestor trail locates a page far better than the section does
+        // now that the tree is three levels deep — "Sales › Payments" rather
+        // than "Main". Falls back to the section for a top-level link.
+        sectionText: link.trail.length
+          ? link.trail.map((label) => this.translate.instant(label) as string).join(' › ')
+          : (this.translate.instant(link.section) as string),
       }));
   });
 

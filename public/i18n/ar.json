@@ -278,7 +278,8 @@
     "primary": "التنقل الرئيسي",
     "toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
     "sections": {
-      "main": "الرئيسية"
+      "main": "الرئيسية",
+      "store": "المتجر"
     },
     "support": "الدعم",
     "faqs": "الأسئلة الشائعة",
@@ -371,7 +372,27 @@
     "notificationsInbox": "إشعاراتي",
     "notificationPreferences": "تفضيلات الإشعارات",
     "storeSettings": "إعدادات المتجر",
-    "referenceData": "البيانات المرجعية"
+    "referenceData": "البيانات المرجعية",
+    "sales": "المبيعات",
+    "insights": "التحليلات",
+    "system": "النظام",
+    "allProducts": "كل المنتجات",
+    "allCustomers": "كل العملاء",
+    "allVendors": "كل البائعين",
+    "paymentsReceived": "المدفوعات المحصلة",
+    "invoicing": "الفوترة",
+    "zonesAndRates": "المناطق والأسعار",
+    "carriers": "شركات الشحن",
+    "reviewsAndQuestions": "التقييمات والأسئلة",
+    "loyalty": "الولاء",
+    "wallet": "المحفظة",
+    "promotionRules": "قواعد العروض",
+    "giftCardsIssued": "البطاقات المصدرة",
+    "commissionsEarned": "العمولات المحققة",
+    "settlementRuns": "دورات التسوية",
+    "storefront": "واجهة المتجر",
+    "pagesAndBlocks": "الصفحات والكتل",
+    "helpCenter": "مركز المساعدة"
   },
   "notifications": {
     "title": "الإشعارات",

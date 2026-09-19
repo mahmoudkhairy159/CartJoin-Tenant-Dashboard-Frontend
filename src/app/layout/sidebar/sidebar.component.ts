@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,9 +21,23 @@ import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
+/**
+ * A permission-filtered `NavItem` carrying the two things the template cannot
+ * derive from the item alone: a `key` unique across the whole tree (labels
+ * repeat — "Settings" appears under four different parents) so expansion state
+ * survives a re-render, and every route beneath it so the group containing the
+ * active page can open itself.
+ */
+interface NavNode {
+  readonly key: string;
+  readonly item: NavItem;
+  readonly children: readonly NavNode[];
+  readonly routes: readonly string[];
+}
+
 interface NavSection {
   readonly section: string;
-  readonly items: readonly NavItem[];
+  readonly nodes: readonly NavNode[];
 }
 
 /**
@@ -35,12 +49,24 @@ interface NavSection {
  * expansion panels for parents, `sidebar-menu-link` for leaf routes — so the
  * ported `_sidebar.scss` styles it as-is. Icons are Remix Icon classes; Tagus
  * mixes `flaticon-*` and `ri-*`, and the plan ships Remix Icon only.
+ *
+ * Sub-menus render through a **recursive** `ng-template`, so the tree nests as
+ * deep as `NAV_ITEMS` does — Tagus's "Multi Level Menu" markup (a nested
+ * `mat-accordion` inside `li.sidemenu-item`), which `_sidebar.scss` already
+ * indents and dots one step further in at every level.
  */
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule, MatTooltipModule],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    MatExpansionModule,
+    MatTooltipModule,
+  ],
   host: {
     // Off-canvas on a phone means off-limits to the tab order and the
     // accessibility tree too; on desktop the rail stays reachable.
@@ -87,61 +113,94 @@ interface NavSection {
             <mat-accordion [displayMode]="'flat'">
               @for (group of navSections(); track group.section) {
                 <span class="sub-title gray-color">{{ group.section | translate }}</span>
-                @for (item of group.items; track item.label) {
-                  @if (item.route) {
-                    <a
-                      class="sidebar-menu-link"
-                      [routerLink]="item.route"
-                      routerLinkActive="active"
-                      [routerLinkActiveOptions]="{ exact: true }"
-                      #leafActive="routerLinkActive"
-                      [attr.aria-current]="leafActive.isActive ? 'page' : null"
-                      [attr.aria-label]="item.label | translate"
-                      [matTooltip]="item.label | translate"
-                      [matTooltipDisabled]="!collapse.collapsed()"
-                      matTooltipPosition="after"
-                    >
-                      <i [class]="item.icon" aria-hidden="true"></i>
-                      <span class="title">{{ item.label | translate }}</span>
-                    </a>
-                  } @else {
+                @for (node of group.nodes; track node.key) {
+                  @if (node.children.length) {
                     <mat-expansion-panel
-                      [expanded]="isOpen(item)"
-                      (opened)="setOpen(item, true)"
-                      (closed)="setOpen(item, false)"
+                      [expanded]="isOpen(node)"
+                      (opened)="setOpen(node, true)"
+                      (closed)="setOpen(node, false)"
                     >
                       <mat-expansion-panel-header
-                        [attr.aria-label]="item.label | translate"
-                        [matTooltip]="item.label | translate"
+                        [attr.aria-label]="node.item.label | translate"
+                        [matTooltip]="node.item.label | translate"
                         [matTooltipDisabled]="!collapse.collapsed()"
                         matTooltipPosition="after"
                       >
                         <mat-panel-title>
-                          <i [class]="item.icon" aria-hidden="true"></i>
-                          <span class="title">{{ item.label | translate }}</span>
+                          <i [class]="node.item.icon" aria-hidden="true"></i>
+                          <span class="title">{{ node.item.label | translate }}</span>
                         </mat-panel-title>
                       </mat-expansion-panel-header>
-                      <ul class="sidebar-sub-menu">
-                        @for (child of item.children; track child.label) {
-                          <li class="sidemenu-item">
-                            <a
-                              class="sidemenu-link"
-                              [routerLink]="child.route"
-                              routerLinkActive="active"
-                              [routerLinkActiveOptions]="{ exact: true }"
-                              #childActive="routerLinkActive"
-                              [attr.aria-current]="childActive.isActive ? 'page' : null"
-                            >
-                              {{ child.label | translate }}
-                            </a>
-                          </li>
-                        }
-                      </ul>
+                      <ng-container
+                        [ngTemplateOutlet]="subMenu"
+                        [ngTemplateOutletContext]="{ $implicit: node.children }"
+                      />
                     </mat-expansion-panel>
+                  } @else {
+                    <a
+                      class="sidebar-menu-link"
+                      [routerLink]="node.item.route"
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: true }"
+                      #leafActive="routerLinkActive"
+                      [attr.aria-current]="leafActive.isActive ? 'page' : null"
+                      [attr.aria-label]="node.item.label | translate"
+                      [matTooltip]="node.item.label | translate"
+                      [matTooltipDisabled]="!collapse.collapsed()"
+                      matTooltipPosition="after"
+                    >
+                      <i [class]="node.item.icon" aria-hidden="true"></i>
+                      <span class="title">{{ node.item.label | translate }}</span>
+                    </a>
                   }
                 }
               }
             </mat-accordion>
+
+            <!--
+              Tagus's "Multi Level Menu" sub-tree, made recursive: a group
+              nested inside a '.sidebar-sub-menu' is its own 'mat-accordion >
+              mat-expansion-panel' in an '<li class="sidemenu-item">', which
+              the ported '_sidebar.scss' already indents and dots one step
+              further in. Recursion has no depth limit; 'NAV_ITEMS' keeps
+              itself to three levels so the deepest row stays readable.
+            -->
+            <ng-template #subMenu let-nodes>
+              <ul class="sidebar-sub-menu">
+                @for (child of nodes; track child.key) {
+                  <li class="sidemenu-item">
+                    @if (child.children.length) {
+                      <mat-accordion [displayMode]="'flat'">
+                        <mat-expansion-panel
+                          [expanded]="isOpen(child)"
+                          (opened)="setOpen(child, true)"
+                          (closed)="setOpen(child, false)"
+                        >
+                          <mat-expansion-panel-header [attr.aria-label]="child.item.label | translate">
+                            <mat-panel-title>{{ child.item.label | translate }}</mat-panel-title>
+                          </mat-expansion-panel-header>
+                          <ng-container
+                            [ngTemplateOutlet]="subMenu"
+                            [ngTemplateOutletContext]="{ $implicit: child.children }"
+                          />
+                        </mat-expansion-panel>
+                      </mat-accordion>
+                    } @else {
+                      <a
+                        class="sidemenu-link"
+                        [routerLink]="child.item.route"
+                        routerLinkActive="active"
+                        [routerLinkActiveOptions]="{ exact: true }"
+                        #childActive="routerLinkActive"
+                        [attr.aria-current]="childActive.isActive ? 'page' : null"
+                      >
+                        {{ child.item.label | translate }}
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            </ng-template>
           </div>
         </div>
       </div>
@@ -258,7 +317,15 @@ export class SidebarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
 
-  private readonly expandedSignal = signal<ReadonlySet<string>>(new Set());
+  /**
+   * Panels the operator opened or closed by hand since the last navigation.
+   * A manual entry wins over the auto-expanded chain, so closing the group
+   * you are currently inside stays closed — until you navigate, when the
+   * chain to the new page takes over again.
+   */
+  private readonly manualSignal = signal<ReadonlyMap<string, boolean>>(new Map());
+
+  private readonly url = signal(this.router.url);
 
   /**
    * Tagus takes the sidebar off-canvas below 1200px (`_sidebar.scss`), where
@@ -274,32 +341,58 @@ export class SidebarComponent {
   /** The drawer is tucked away on a phone: inert. Always `false` on desktop. */
   readonly offCanvas = computed(() => this.isMobile() && !this.collapse.collapsed());
 
-  readonly visibleItems = computed(() => this.items().flatMap((item) => this.filterItem(item)));
+  /** The permission-filtered tree, keyed by path and carrying descendant routes. */
+  readonly visibleNodes = computed(() => this.items().flatMap((item) => this.toNode(item, '')));
 
   /** Consecutive permission-filtered items grouped under their Tagus `.sub-title`. */
   readonly navSections = computed<readonly NavSection[]>(() => {
     const sections: NavSection[] = [];
 
-    for (const item of this.visibleItems()) {
-      const label = item.section ?? '';
+    for (const node of this.visibleNodes()) {
+      const label = node.item.section ?? '';
       const current = sections[sections.length - 1];
 
       if (current && current.section === label) {
-        sections[sections.length - 1] = { section: label, items: [...current.items, item] };
+        sections[sections.length - 1] = { section: label, nodes: [...current.nodes, node] };
       } else {
-        sections.push({ section: label, items: [item] });
+        sections.push({ section: label, nodes: [node] });
       }
     }
 
     return sections.filter((section) => section.section !== '' || sections.length === 1);
   });
 
-  constructor() {
-    this.expandActiveGroup();
+  /**
+   * Every ancestor of the active route, not just its immediate parent — with
+   * a three-level tree, opening only the parent leaves the active page hidden
+   * inside a collapsed grandparent (Tagus marks the whole chain `.active`).
+   *
+   * Derived rather than snapshotted, so it is correct on first render however
+   * late `items` or the session arrive.
+   */
+  private readonly autoExpanded = computed<ReadonlySet<string>>(() => {
+    const url = this.url();
+    const expanded = new Set<string>();
 
+    const walk = (nodes: readonly NavNode[]): void => {
+      for (const node of nodes) {
+        if (node.children.length && node.routes.some((route) => url.startsWith(route))) {
+          expanded.add(node.key);
+          walk(node.children);
+        }
+      }
+    };
+
+    walk(this.visibleNodes());
+    return expanded;
+  });
+
+  constructor() {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.expandActiveGroup();
+        // A new page owns the open chain again: drop the manual overrides.
+        this.manualSignal.set(new Map());
+        this.url.set(event.urlAfterRedirects);
         // A tap on a drawer link should reveal the page it navigated to.
         if (this.mobileQuery?.matches) {
           this.collapse.close();
@@ -322,37 +415,12 @@ export class SidebarComponent {
     }
   }
 
-  isOpen(item: NavItem): boolean {
-    return this.expandedSignal().has(item.label);
+  isOpen(node: NavNode): boolean {
+    return this.manualSignal().get(node.key) ?? this.autoExpanded().has(node.key);
   }
 
-  setOpen(item: NavItem, open: boolean): void {
-    this.expandedSignal.update((current) => {
-      const next = new Set(current);
-      if (open) {
-        next.add(item.label);
-      } else {
-        next.delete(item.label);
-      }
-      return next;
-    });
-  }
-
-  /** The group containing the active route starts expanded (Tagus marks it `.active`). */
-  private expandActiveGroup(): void {
-    const url = this.router.url;
-    const expanded = new Set<string>();
-
-    for (const item of this.visibleItems()) {
-      const hasActiveChild = item.children?.some(
-        (child) => child.route !== undefined && url.startsWith(child.route),
-      );
-      if (hasActiveChild) {
-        expanded.add(item.label);
-      }
-    }
-
-    this.expandedSignal.set(expanded);
+  setOpen(node: NavNode, open: boolean): void {
+    this.manualSignal.update((current) => new Map(current).set(node.key, open));
   }
 
   private matchMobile(): MediaQueryList | null {
@@ -360,14 +428,27 @@ export class SidebarComponent {
     return typeof view?.matchMedia === 'function' ? view.matchMedia('(max-width: 1199px)') : null;
   }
 
-  private filterItem(item: NavItem): readonly NavItem[] {
-    const role = this.session.tenantAdmin()?.role ?? null;
+  /**
+   * Permission-filters one branch and wraps what survives in a `NavNode`.
+   * A group is dropped entirely when every descendant is denied, so a role
+   * holding one key inside a sub-group never meets an empty accordion.
+   */
+  private toNode(item: NavItem, parentKey: string): readonly NavNode[] {
+    const key = `${parentKey}/${item.label}`;
 
     if (item.children?.length) {
-      const children = item.children.flatMap((child) => this.filterItem(child));
-      return children.length ? [{ ...item, children }] : [];
+      const children = item.children.flatMap((child) => this.toNode(child, key));
+      if (!children.length) {
+        return [];
+      }
+      return [{ key, item, children, routes: children.flatMap((child) => child.routes) }];
     }
 
-    return this.permissions.hasAny(role, item.permission) ? [item] : [];
+    const role = this.session.tenantAdmin()?.role ?? null;
+    if (!this.permissions.hasAny(role, item.permission)) {
+      return [];
+    }
+
+    return [{ key, item, children: [], routes: item.route ? [item.route] : [] }];
   }
 }
