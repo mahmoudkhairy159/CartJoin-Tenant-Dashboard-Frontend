@@ -42,27 +42,11 @@
   font-weight: 400;
 }
 
-.order-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-    vertical-align: top;
-  }
-
-  th {
-    font-size: 13px;
-    color: var(--appMutedColor);
-    font-weight: 600;
-  }
-
-  .text-end {
-    text-align: end;
-  }
+/* The variant name under the product, as on the admin surface. */
+.order-detail__variant {
+  display: block;
+  color: var(--paragraphColor);
+  font-size: 12px;
 }
 
 .order-detail__numeric {
@@ -111,16 +95,34 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
+}
+
+/*
+ * A bordered card per address, like the admin surface: billing and shipping
+ * sat flush against each other and read as one run-on block.
+ */
+.order-detail__address {
+  padding: 15px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appMutedSurfaceColor);
 
   h6 {
     margin-bottom: 8px;
-    text-transform: capitalize;
   }
 
   address {
     font-style: normal;
     line-height: 1.7;
+
+    p {
+      margin-bottom: 2px;
+    }
   }
+}
+
+.order-detail__address-name {
+  font-weight: 600;
 }
 
 .order-detail__history,

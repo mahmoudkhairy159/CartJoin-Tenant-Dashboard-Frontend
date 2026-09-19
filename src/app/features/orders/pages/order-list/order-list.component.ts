@@ -8,7 +8,6 @@ import {
   inject,
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -60,7 +59,6 @@ import {
     MoneyPipe,
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

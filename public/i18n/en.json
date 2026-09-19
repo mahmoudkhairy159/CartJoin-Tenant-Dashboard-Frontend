@@ -3105,7 +3105,8 @@
       "filteredEmpty": {
         "title": "No orders match these filters",
         "description": "Try a different status, or clear the filters to see everything."
-      }
+      },
+      "viewOrder": "View order {{number}}"
     },
     "columns": {
       "number": "Order",
@@ -3151,7 +3152,12 @@
         "coupon": "Coupon",
         "invoice": "Invoice"
       },
-      "noAddresses": "No addresses on this order."
+      "noAddresses": "No addresses on this order.",
+      "totals": "Totals",
+      "addressTypes": {
+        "billing": "Billing address",
+        "shipping": "Shipping address"
+      }
     },
     "items": {
       "product": "Product",
@@ -3242,7 +3248,8 @@
       "filteredEmpty": {
         "title": "No returns match these filters",
         "description": "Try a different status, or clear the filters to see everything."
-      }
+      },
+      "viewReturn": "View return {{number}}"
     },
     "columns": {
       "number": "Return",

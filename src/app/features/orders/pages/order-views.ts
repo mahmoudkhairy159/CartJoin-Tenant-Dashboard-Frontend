@@ -2,11 +2,12 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { OrderPaymentStatus, OrderPaymentStatusValues } from '@domain/enums/order-payment-status';
 import { OrderStatus, OrderStatusValues } from '@domain/enums/order-status';
 import { ShippingStatus, ShippingStatusValues } from '@domain/enums/shipping-status';
-import { Order } from '@domain/models/order.model';
+import { Order, OrderItem } from '@domain/models/order.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatMoney } from '@shared/pipes/money.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
 export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Order>[] {
@@ -19,7 +20,15 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
       align: 'end',
       reference: (row) => ({ type: 'order' as const, id: row.id }),
     },
-    { key: 'order_number', header: i18n.instant('orders.columns.number') },
+    {
+      // Self-referencing, like the admin surface's order list: the table wraps
+      // the cell in exactly one `app-entity-link`, so the number is the click
+      // target without the template hand-rolling a second anchor next to the
+      // already-clickable row.
+      reference: (row) => ({ type: 'order' as const, id: row.id }),
+      key: 'order_number',
+      header: i18n.instant('orders.columns.number'),
+    },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
@@ -37,6 +46,44 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
         formatBackendUtcDateTime(row.placed_at ?? row.created_at, locale, 'medium', dash),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+  ];
+}
+
+/**
+ * The line items of one order, for `app-data-table`.
+ *
+ * Prices are the decimal strings the API sent, formatted for display by
+ * `formatMoney` and never parsed for arithmetic. Nothing here references a
+ * catalog entity: the row is a **snapshot taken at checkout**, so the product
+ * may since have been renamed or removed and a link could show something
+ * other than what was bought.
+ */
+export function orderItemColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<OrderItem>[] {
+  const dash = i18n.instant('orders.emptyValue');
+
+  return [
+    { key: 'product', header: i18n.instant('orders.items.product') },
+    {
+      key: 'sku',
+      header: i18n.instant('orders.items.sku'),
+      cell: (row) => row.sku ?? dash,
+    },
+    {
+      key: 'unit_price',
+      header: i18n.instant('orders.items.unitPrice'),
+      align: 'end',
+      cell: (row) => formatMoney(row.unit_price, locale, null, dash),
+    },
+    { key: 'quantity', header: i18n.instant('orders.items.quantity'), align: 'end' },
+    {
+      key: 'line_total',
+      header: i18n.instant('orders.items.lineTotal'),
+      align: 'end',
+      cell: (row) => formatMoney(row.line_total, locale, null, dash),
+    },
   ];
 }
 

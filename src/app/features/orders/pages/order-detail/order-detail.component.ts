@@ -11,13 +11,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -27,7 +25,12 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { OrderStatus } from '@domain/enums/order-status';
-import { Order, canTransitionOrder, isTerminalOrderStatus } from '@domain/models/order.model';
+import {
+  Order,
+  OrderAddress,
+  canTransitionOrder,
+  isTerminalOrderStatus,
+} from '@domain/models/order.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -36,6 +39,8 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -48,6 +53,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
+  orderItemColumns,
   orderStatusLabels,
   orderStatusVariant,
   orderTotalRows,
@@ -82,12 +88,12 @@ import {
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
-    MatCardModule,
     MatCheckboxModule,
     MatExpansionModule,
     ActionButtonComponent,
     AlertComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
@@ -124,6 +130,13 @@ export class OrderDetailComponent {
   readonly order = signal<Order | null>(null);
   readonly orderId = signal<number | null>(null);
   readonly addingNote = signal(false);
+  /**
+   * A refetch of an order already on screen — after a status change, a
+   * cancellation or a new note. Kept apart from `status`, which would swap the
+   * whole page for a loading block and throw the operator back to the top
+   * every time they advanced an order.
+   */
+  readonly refreshing = signal(false);
   readonly noteError = signal<string | null>(null);
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
@@ -146,6 +159,34 @@ export class OrderDetailComponent {
     const current = this.order();
     return current ? orderTotalRows(current) : [];
   });
+
+  readonly itemColumns = translatedComputed(() => orderItemColumns(this.i18n, this.locale));
+
+  /**
+   * `type` is a raw backend string (`billing` / `shipping`). It was rendered
+   * verbatim, so an Arabic operator read the English word and any other value
+   * would have shown a bare slug; it is now a translated heading, falling back
+   * to the raw value rather than to nothing.
+   */
+  addressLabel(address: OrderAddress): string {
+    const key = `orders.detail.addressTypes.${address.type}`;
+    const label = this.i18n.instant(key);
+    return label === key ? address.type : label;
+  }
+
+  addressName(address: OrderAddress): string {
+    return [address.first_name, address.last_name].filter(Boolean).join(' ') || this.dash();
+  }
+
+  /** Street → city/state/postcode → country, skipping the blank parts. */
+  addressLines(address: OrderAddress): readonly string[] {
+    return [
+      address.address_line_1,
+      address.address_line_2,
+      [address.city, address.state, address.postal_code].filter(Boolean).join(', '),
+      address.country,
+    ].filter((line): line is string => Boolean(line && line.trim()));
+  }
 
   readonly placedAt = computed(() =>
     formatBackendUtcDateTime(
@@ -329,7 +370,14 @@ export class OrderDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    // First paint blanks to the loading block; a refetch of a record already
+    // on screen only dims it, so the page does not jump.
+    const hasRecord = this.order() !== null;
+    if (hasRecord) {
+      this.refreshing.set(true);
+    } else {
+      this.status.set('loading');
+    }
 
     this.api
       .show(id)
@@ -351,6 +399,7 @@ export class OrderDetailComponent {
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();

@@ -43,13 +43,17 @@
         <app-data-table
           [columns]="columns()"
           [data]="returnPage"
+          [compact]="true"
           [tableLabel]="'returns.list.title' | translate"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            No anchor here: the column's `reference` already wraps this cell in
+            `app-entity-link`, and nesting a second one is invalid markup
+            (CLAUDE.md forbids nested anchors). Same destination either way.
+          -->
           <ng-template appDataTableCell="return_number" let-row>
-            <a class="fw-semibold" [routerLink]="detailLink(row)">
-              <bdi dir="ltr">{{ row.return_number }}</bdi>
-            </a>
+            <bdi dir="ltr" class="return-list__number">{{ row.return_number }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -64,15 +68,24 @@
             <bdi dir="auto">{{ row.reason ?? dash() }}</bdi>
           </ng-template>
 
+          <!--
+            A compact icon target, as on the admin surface: the row itself is
+            already clickable, so a full-width labelled button here only
+            competed with it for the same destination.
+          -->
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              [attr.data-testid]="'view-return-' + row.id"
-              [routerLink]="detailLink(row)"
-            >
-              <i class="ri-eye-line" aria-hidden="true"></i>
-              <span>{{ 'returns.actions.view' | translate }}</span>
-            </a>
+            <span class="return-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [attr.data-testid]="'view-return-' + row.id"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="
+                  'returns.list.viewReturn' | translate: { number: row.return_number }
+                "
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

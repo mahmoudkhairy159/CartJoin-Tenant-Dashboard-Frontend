@@ -10,7 +10,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -59,7 +58,6 @@ import {
   imports: [
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     AlertComponent,
     DataTableCellDirective,
     DataTableComponent,

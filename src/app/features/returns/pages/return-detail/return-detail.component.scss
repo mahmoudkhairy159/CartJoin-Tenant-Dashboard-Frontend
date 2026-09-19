@@ -43,33 +43,6 @@
   font-weight: 400;
 }
 
-.return-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-  }
-
-  th {
-    font-size: 13px;
-    color: var(--appMutedColor);
-    font-weight: 600;
-  }
-
-  .text-end {
-    text-align: end;
-  }
-}
-
-.return-detail__numeric {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .return-detail__shipment-list,
 .return-detail__step {
   margin-top: 25px;
@@ -113,14 +86,73 @@
   }
 }
 
+/*
+ * The connector-line timeline the order detail uses (dot per entry, a joining
+ * line between them). A return's steps are chronological, so they read as a
+ * sequence rather than as rows separated by dashes.
+ */
 .return-detail__timeline {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+}
 
-  > li + li {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--appBorderColor);
+.return-detail__timeline-entry {
+  position: relative;
+  padding-inline-start: 24px;
+  padding-block-end: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 14px;
+    bottom: 0;
+    width: 2px;
+    background: var(--appBorderColor);
   }
+
+  &:last-child {
+    padding-block-end: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.return-detail__timeline-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--appControlSurfaceColor);
+  border: 2px solid var(--appBorderColor);
+}
+
+.return-detail__timeline-entry:first-child .return-detail__timeline-dot {
+  border-color: var(--heraBlueColor);
+  background: var(--heraBlueColor);
+}
+
+.return-detail__timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.return-detail__timeline-time {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.return-detail__timeline-comment {
+  margin-top: 4px;
+  color: var(--paragraphColor);
 }
