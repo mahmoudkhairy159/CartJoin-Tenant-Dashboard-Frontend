@@ -23,9 +23,23 @@ class RichTextHostComponent {
   readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 }
 
-// Quill bootstraps a full editor surface per instance; in jsdom that costs far
-// more than the 5s default, so this suite gets its own budget.
-describe('RichTextInputComponent', { timeout: 60_000 }, () => {
+/**
+ * Quill bootstraps a full editor surface per instance; in jsdom that costs
+ * far more than Vitest's 5s default, so this suite gets its own budget.
+ *
+ * The budget has to be granted **twice**. `describe`'s `timeout` option
+ * raises the limit for the `it` bodies only; hooks keep the separate
+ * `hookTimeout`, which defaults to 10s and is not configured in this repo.
+ * All of the expensive work here — compiling the host, building the editor,
+ * waiting for its async init — happens in `beforeEach`, so that 10s was the
+ * limit that actually applied, and under the parallel load of the full suite
+ * Quill's dynamic `import('quill')` could exceed it. Vitest reports a hook
+ * timeout against the suite's first test, which is why this looked like one
+ * flaky assertion rather than a suite-wide budget problem.
+ */
+const QUILL_BUDGET_MS = 60_000;
+
+describe('RichTextInputComponent', { timeout: QUILL_BUDGET_MS }, () => {
   let fixture: ComponentFixture<RichTextHostComponent>;
   let host: RichTextHostComponent;
 
@@ -40,9 +54,12 @@ describe('RichTextInputComponent', { timeout: 60_000 }, () => {
     fixture.detectChanges();
     // ngx-quill builds the editor after a dynamic import('quill'), so the
     // editable root appears a few macrotasks later than the first render.
-    await waitForEditor();
+    await waitForEditorAria();
     fixture.detectChanges();
-  });
+    // Second argument: the hook's own timeout, which `describe`'s does not
+    // cover. Without it this hook is capped at 10s while its body may need
+    // far longer on a loaded machine.
+  }, QUILL_BUDGET_MS);
 
   it('names the editable root by the visible label and describes it by the hint', () => {
     const root = editorRoot();
@@ -84,11 +101,32 @@ describe('RichTextInputComponent', { timeout: 60_000 }, () => {
     return fixture.debugElement.query(By.directive(RichTextInputComponent)).componentInstance;
   }
 
-  async function waitForEditor(): Promise<void> {
+  /**
+   * Waits for the editable root to be **wired**, not merely present.
+   *
+   * These are two different moments: `.ql-editor` is in the DOM as soon as
+   * Quill builds it, but the aria attributes come from an effect gated on
+   * `editorRoot()`, which is only set when ngx-quill emits
+   * `(onEditorCreated)` — and the effect then needs a change-detection pass
+   * of its own. `aria-labelledby` is the precondition the first spec's
+   * assertions actually depend on, so it is what this watches for.
+   *
+   * This closes a real gap, but it is **not** what made the suite flaky —
+   * that was the hook timeout described above. Waiting on the DOM node alone
+   * was a latent race, never an observed one.
+   *
+   * The 30s deadline stays below the hook's budget so a genuine init failure
+   * reports the message below rather than a bare "hook timed out".
+   */
+  async function waitForEditorAria(): Promise<void> {
     const deadline = Date.now() + 30_000;
-    while (!query('.ql-editor')) {
+    while (!query('.ql-editor[aria-labelledby]')) {
       if (Date.now() > deadline) {
-        throw new Error('Quill editor did not initialise');
+        throw new Error(
+          query('.ql-editor')
+            ? 'Quill editor initialised but its aria attributes were never applied'
+            : 'Quill editor did not initialise',
+        );
       }
       await new Promise((resolve) => setTimeout(resolve, 25));
       fixture.detectChanges();
