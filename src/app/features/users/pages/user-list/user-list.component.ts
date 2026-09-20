@@ -154,6 +154,15 @@ export class UserListComponent {
         { label: this.i18n.instant('users.status.unverified'), value: 0 },
       ],
     },
+    {
+      // `whereBetween('created_at', $dates)`; the query record splits the
+      // `from,to` scalar into the indexed pair Laravel needs.
+      kind: 'text',
+      key: 'createdBetween',
+      label: this.i18n.instant('users.filters.createdBetween'),
+      placeholder: this.i18n.instant('users.filters.createdBetweenPlaceholder'),
+      dir: 'ltr',
+    },
   ]);
   readonly sortDefinition = translatedComputed<FilterBarSortDefinition>(() => ({
     fieldLabel: this.i18n.instant('users.list.sort.field'),

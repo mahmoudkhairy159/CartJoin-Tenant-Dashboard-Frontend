@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { InventoryAdjustmentStatus } from '@domain/enums/inventory-adjustment-status';
 import { InventoryLocationType } from '@domain/enums/inventory-location-type';
 import { InventoryMovementType } from '@domain/enums/inventory-movement-type';
 import { InventoryApiService, locationLabel } from './inventory-api.service';
@@ -88,6 +89,59 @@ describe('InventoryApiService', () => {
     expect(params.has('tenantId')).toBe(false);
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     request.flush(page());
+  });
+
+  /**
+   * Every inventory filter class returns the builder untouched for anything
+   * that is not `count($dates) === 2`, so a comma-joined scalar would silently
+   * filter nothing. It must go out as a real two-element query array.
+   */
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    service.listAdjustments({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+    const adjustments = expectOne('/inventory/adjustments', 'GET');
+    expect(adjustments.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(adjustments.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(adjustments.request.params.has('dateRange')).toBe(false);
+    adjustments.flush(page());
+
+    service.listMovements({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+    const movements = expectOne('/inventory/movements', 'GET');
+    expect(movements.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(movements.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(movements.request.params.has('dateRange')).toBe(false);
+    movements.flush(page());
+  });
+
+  it('omits dateRange entirely when it is unset', () => {
+    service.listAdjustments({ status: InventoryAdjustmentStatus.PENDING }).subscribe();
+    const adjustments = expectOne('/inventory/adjustments', 'GET');
+    expect(adjustments.request.params.has('dateRange')).toBe(false);
+    expect(adjustments.request.params.has('dateRange[0]')).toBe(false);
+    expect(adjustments.request.params.has('dateRange[1]')).toBe(false);
+    adjustments.flush(page());
+
+    service.listMovements({}).subscribe();
+    const movements = expectOne('/inventory/movements', 'GET');
+    expect(movements.request.params.has('dateRange')).toBe(false);
+    expect(movements.request.params.has('dateRange[0]')).toBe(false);
+    expect(movements.request.params.has('dateRange[1]')).toBe(false);
+    movements.flush(page());
+  });
+
+  /**
+   * The locations and balances controllers do **not** whitelist `dateRange`,
+   * so neither builder may invent it.
+   */
+  it('never sends dateRange to locations or balances', () => {
+    service.listLocations().subscribe();
+    const locations = expectOne('/inventory/locations', 'GET');
+    expect(locations.request.params.has('dateRange[0]')).toBe(false);
+    locations.flush(page());
+
+    service.listBalances().subscribe();
+    const balances = expectOne('/inventory/balances', 'GET');
+    expect(balances.request.params.has('dateRange[0]')).toBe(false);
+    balances.flush(page());
   });
 
   /** `show` takes a variant id, not a balance id — the route says `{variantId}`. */

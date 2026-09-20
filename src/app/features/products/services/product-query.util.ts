@@ -1,5 +1,5 @@
 import { QueryParamValue } from '@core/api/query-params.util';
-import { ListQuerySort } from '@shared/utils/list-query';
+import { ListQuerySort, rangeQueryParams } from '@shared/utils/list-query';
 import {
   PRODUCT_SORTABLE_COLUMNS,
   ProductDropdownQuery,
@@ -23,6 +23,11 @@ export function productSortParams(
  * store over the request, so a value sent from here would be overwritten.
  * `vendorId` **is** legitimate — a store's catalog can hold vendor-supplied
  * products, and filtering by vendor is a real thing to want.
+ *
+ * `dateRange` must reach Laravel as a real two-element query array
+ * (`dateRange[0]`/`dateRange[1]`): `ProductFilter::dateRange()` returns the
+ * builder untouched for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently filter nothing.
  */
 export function productListParams(query: ProductListQuery): Record<string, QueryParamValue> {
   return {
@@ -35,6 +40,7 @@ export function productListParams(query: ProductListQuery): Record<string, Query
     status: query.status,
     type: query.type,
     isFeatured: query.isFeatured,
+    ...rangeQueryParams('dateRange', query.dateRange),
     ...productSortParams(query.sort),
   };
 }

@@ -2,6 +2,7 @@ import {
   FilterSpec,
   ListQuery,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 import { ProductStatus } from '@domain/enums/product-status';
@@ -10,8 +11,8 @@ import { ProductType } from '@domain/enums/product-type';
 /**
  * The scalar keys `ProductController::indexFilters()` whitelists: `search`
  * (base) plus `status`, `type`, `vendorId`, `brandId`, `categoryId` and
- * `isFeatured`. All are implemented in `ProductFilter`; `dateRange` needs a
- * two-element array and stays unexposed until a shared date-pair control exists.
+ * `isFeatured`, and `dateRange` — a two-element array. All are implemented in
+ * `ProductFilter`.
  *
  * `tenantId` is not here — the controller merges the acting store over the
  * request. `vendorId` is, and is legitimate: a store's catalog can carry
@@ -24,6 +25,8 @@ export interface ProductFilters {
   status: ProductStatus;
   type: ProductType;
   isFeatured: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const enumQueryValue =
@@ -46,6 +49,7 @@ export const PRODUCT_FILTER_SPEC: FilterSpec<ProductFilters> = {
   ] as ProductStatus[]),
   type: enumQueryValue<ProductType>([1, 2] as ProductType[]),
   isFeatured: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type ProductListQuery = ListQuery<ProductFilters>;

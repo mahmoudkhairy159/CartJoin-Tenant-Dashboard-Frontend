@@ -2,6 +2,7 @@ import {
   FilterSpec,
   ListQuery,
   ListQuerySort,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -20,19 +21,27 @@ import {
  *   feature. Filtering customers by group is therefore not possible from this
  *   dashboard; the group's own page lists its members instead.
  *
- * `createdBetween`, `createdBy` and `updatedBy` are reachable but have no
- * shared control, so they are not exposed — the call made throughout.
+ * `createdBetween` is `whereBetween('created_at', $dates)` and is ignored
+ * unless it arrives as exactly two elements, so it rides the wire as the
+ * indexed pair `createdBetween[0]`/`createdBetween[1]` — never a bare scalar.
+ *
+ * `createdBy` and `updatedBy` take an **admin id** (`created_by_id` /
+ * `updated_by_id`). They are reachable but still unexposed: offering them
+ * means a tenant-admin picker rather than a text field, which is a larger
+ * change than a filter definition.
  */
 export interface UserFilters {
   isActive: 0 | 1;
   blocked: 0 | 1;
   verified: 0 | 1;
+  createdBetween: readonly [string, string];
 }
 
 export const USER_FILTER_SPEC: FilterSpec<UserFilters> = {
   isActive: zeroOrOneQueryValue,
   blocked: zeroOrOneQueryValue,
   verified: zeroOrOneQueryValue,
+  createdBetween: twoElementRangeQueryValue,
 };
 
 /** Whitelisted by `BaseController::indexSortableColumns()` for `users`. */

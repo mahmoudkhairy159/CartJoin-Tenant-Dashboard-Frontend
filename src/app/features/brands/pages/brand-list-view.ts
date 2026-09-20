@@ -81,6 +81,16 @@ export function brandListFilters(i18n: I18nService): readonly FilterDefinition[]
       placeholder: i18n.instant('brands.filters.websitePlaceholder'),
       dir: 'ltr',
     },
+    {
+      // `whereBetween('created_at', $dates)`; the URL carries the pair as one
+      // `from,to` scalar and the query util splits it into the
+      // `dateRange[0]`/`dateRange[1]` array the filter class requires.
+      kind: 'text',
+      key: 'dateRange',
+      label: i18n.instant('brands.filters.dateRange'),
+      placeholder: i18n.instant('brands.filters.dateRangePlaceholder'),
+      dir: 'ltr',
+    },
   ];
 }
 

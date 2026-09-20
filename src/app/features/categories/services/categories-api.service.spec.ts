@@ -68,6 +68,31 @@ describe('CategoriesApiService', () => {
     dropdown.flush(page());
   });
 
+  /**
+   * `CategoryFilter::dateRange()` returns the builder untouched for anything
+   * that is not `count($dates) === 2`, so a comma-joined scalar would silently
+   * filter nothing. It must go out as a real query array.
+   */
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    service.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    const request = expectOne('/category/categories', 'GET');
+    expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(request.request.params.has('dateRange')).toBe(false);
+    request.flush(page());
+  });
+
+  it('omits dateRange entirely when it is unset', () => {
+    service.listRecords({ isActive: 1 }).subscribe();
+
+    const request = expectOne('/category/categories', 'GET');
+    expect(request.request.params.has('dateRange')).toBe(false);
+    expect(request.request.params.has('dateRange[0]')).toBe(false);
+    expect(request.request.params.has('dateRange[1]')).toBe(false);
+    request.flush(page());
+  });
+
   it('never sends tenant_id in a write payload', () => {
     service.createRecord(payload()).subscribe();
 

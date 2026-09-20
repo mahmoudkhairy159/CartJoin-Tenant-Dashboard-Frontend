@@ -5,6 +5,7 @@ import {
   ListQuery,
   intEnumQueryValue,
   stringQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -18,18 +19,22 @@ import {
  * All three controllers append `tenantId` themselves, forced to the acting
  * tenant — so it is absent here, as everywhere on this surface.
  *
- * `dateRange` is implemented by every filter class but is not exposed: the
- * shared URL-query pipeline carries scalar filters and there is no shared
- * date-pair control, the same decision the other content features made.
+ * `dateRange` is `whereBetween('created_at', $dates)` on every one of the three
+ * filter classes, and each one returns the builder untouched unless it is given
+ * exactly two elements — so the URL carries the pair as one `from,to` scalar
+ * and the API service splits it into the query array Laravel reads.
  */
 export interface CmsPageFilters {
   search: string;
   status: CmsPageStatus;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const CMS_PAGE_FILTER_SPEC: FilterSpec<CmsPageFilters> = {
   search: stringQueryValue,
   status: intEnumQueryValue(CmsPageStatusValues),
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type CmsPageListQuery = ListQuery<CmsPageFilters>;
@@ -53,12 +58,15 @@ export interface ContentBlockFilters {
   search: string;
   type: ContentBlockType;
   isActive: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const CONTENT_BLOCK_FILTER_SPEC: FilterSpec<ContentBlockFilters> = {
   search: stringQueryValue,
   type: intEnumQueryValue(ContentBlockTypeValues),
   isActive: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type ContentBlockListQuery = ListQuery<ContentBlockFilters>;
@@ -85,12 +93,15 @@ export interface NavigationMenuFilters {
   search: string;
   location: string;
   isActive: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const NAVIGATION_MENU_FILTER_SPEC: FilterSpec<NavigationMenuFilters> = {
   search: stringQueryValue,
   location: stringQueryValue,
   isActive: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type NavigationMenuListQuery = ListQuery<NavigationMenuFilters>;

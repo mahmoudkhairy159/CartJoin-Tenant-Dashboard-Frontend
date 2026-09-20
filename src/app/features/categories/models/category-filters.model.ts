@@ -2,25 +2,28 @@ import {
   FilterSpec,
   ListQuery,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
 /**
- * The four scalar keys `CategoryController::indexFilters()` whitelists that a
- * list screen can carry (`search` comes from the base query; `dateRange` is
- * deliberately not exposed — see the note in `categories-api.service.ts`).
- * All are implemented in `CategoryFilter`. There is no "roots only" filter:
- * `parentId` reaches the filter as `where('parent_id', $id)` and a `null`
- * serialises to the string `"null"`, which matches nothing.
+ * The keys `CategoryController::indexFilters()` whitelists that a list screen
+ * can carry — `search` comes from the base query. All are implemented in
+ * `CategoryFilter`. There is no "roots only" filter: `parentId` reaches the
+ * filter as `where('parent_id', $id)` and a `null` serialises to the string
+ * `"null"`, which matches nothing.
  */
 export interface CategoryFilters {
   parentId: number;
   isActive: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const CATEGORY_FILTER_SPEC: FilterSpec<CategoryFilters> = {
   parentId: positiveIntegerQueryValue,
   isActive: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type CategoryListQuery = ListQuery<CategoryFilters>;

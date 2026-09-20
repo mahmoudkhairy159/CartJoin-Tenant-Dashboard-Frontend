@@ -1393,7 +1393,9 @@
       "searchHint": "يبحث في الأسماء والمعرّفات والمواقع الإلكترونية.",
       "status": "الحالة",
       "website": "الموقع الإلكتروني",
-      "websitePlaceholder": "جزء من الرابط أو النطاق"
+      "websitePlaceholder": "جزء من الرابط أو النطاق",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
     },
     "list": {
       "title": "العلامات التجارية",
@@ -1507,7 +1509,9 @@
     "filters": {
       "searchHint": "يبحث في الأسماء والمعرّفات وأسماء التصنيفات الأب.",
       "parent": "التصنيف الأب",
-      "status": "الحالة"
+      "status": "الحالة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
     },
     "list": {
       "title": "التصنيفات",
@@ -1930,7 +1934,9 @@
       "category": "التصنيف",
       "status": "الحالة",
       "type": "النوع",
-      "featured": "مميز"
+      "featured": "مميز",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
     },
     "list": {
       "title": "المنتجات",
@@ -2361,6 +2367,8 @@
       "filters": {
         "status": "الحالة",
         "location": "الموقع",
+        "dateRange": "أُنشئ بين",
+        "dateRangePlaceholder": "2026-08-01,2026-08-31",
         "searchHint": "يبحث في الأسباب والملاحظات وأكواد المواقع وأسمائها."
       },
       "form": {
@@ -2443,6 +2451,8 @@
       "filters": {
         "type": "النوع",
         "location": "الموقع",
+        "dateRange": "مُسجَّل بين",
+        "dateRangePlaceholder": "2026-08-01,2026-08-31",
         "searchHint": "يبحث في الأسباب وأكواد المواقع وأسمائها."
       }
     }
@@ -2790,7 +2800,9 @@
     "filters": {
       "blocked": "حالة الحظر",
       "verified": "حالة التوثيق",
-      "active": "حالة التفعيل"
+      "active": "حالة التفعيل",
+      "createdBetween": "انضم بين",
+      "createdBetweenPlaceholder": "2026-08-01,2026-08-31"
     },
     "import": {
       "title": "استيراد المستخدمين",
@@ -6516,7 +6528,9 @@
     },
     "filters": {
       "status": "الحالة",
-      "category": "الفئة"
+      "category": "الفئة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
     },
     "actions": {
       "create": "إضافة سؤال",
@@ -6594,7 +6608,9 @@
       "status": "الحالة"
     },
     "filters": {
-      "status": "الحالة"
+      "status": "الحالة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
     },
     "actions": {
       "create": "إضافة فئة",
@@ -7033,6 +7049,8 @@
     },
     "filters": {
       "status": "الحالة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "يبحث في المعرّف والعنوان بكل اللغات."
     },
     "actions": {
@@ -7133,6 +7151,8 @@
     "filters": {
       "type": "النوع",
       "status": "الحالة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "يبحث في المفتاح والمحتوى بكل اللغات."
     },
     "actions": {
@@ -7221,6 +7241,8 @@
       "location": "الموضع",
       "locationPlaceholder": "مثل header",
       "status": "الحالة",
+      "dateRange": "أُنشئ بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "يبحث في الموضع والاسم بكل اللغات."
     },
     "actions": {
@@ -7347,6 +7369,8 @@
       "status": "الحالة",
       "priority": "الأولوية",
       "raisedBy": "مُقدّم الطلب",
+      "dateRange": "قُدِّم بين",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "يبحث في الموضوع."
     },
     "actions": {

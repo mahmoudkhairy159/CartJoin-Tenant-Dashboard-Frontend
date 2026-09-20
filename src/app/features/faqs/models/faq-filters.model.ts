@@ -3,6 +3,7 @@ import {
   ListQuery,
   positiveIntegerQueryValue,
   stringQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -15,20 +16,24 @@ import {
  * acting tenant before filtering — so it is deliberately absent here, like
  * everywhere else on this surface.
  *
- * `dateRange` is implemented by both but is not exposed: the shared URL-query
- * pipeline carries scalar filters and there is no shared date-pair control,
- * the same decision brands and categories made.
+ * `dateRange` is `whereBetween('created_at', $dates)` on both classes, and both
+ * return the builder untouched unless given exactly two elements — so the URL
+ * carries the pair as one `from,to` scalar and the API service splits it into
+ * the query array Laravel reads.
  */
 export interface FaqFilters {
   search: string;
   faqCategoryId: number;
   isActive: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const FAQ_FILTER_SPEC: FilterSpec<FaqFilters> = {
   search: stringQueryValue,
   faqCategoryId: positiveIntegerQueryValue,
   isActive: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type FaqListQuery = ListQuery<FaqFilters>;
@@ -36,11 +41,14 @@ export type FaqListQuery = ListQuery<FaqFilters>;
 export interface FaqCategoryFilters {
   search: string;
   isActive: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const FAQ_CATEGORY_FILTER_SPEC: FilterSpec<FaqCategoryFilters> = {
   search: stringQueryValue,
   isActive: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type FaqCategoryListQuery = ListQuery<FaqCategoryFilters>;

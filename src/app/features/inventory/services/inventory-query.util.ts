@@ -1,5 +1,5 @@
 import { QueryParamValue } from '@core/api/query-params.util';
-import { sortQueryParams } from '@shared/utils/list-query';
+import { rangeQueryParams, sortQueryParams } from '@shared/utils/list-query';
 import {
   INVENTORY_LOCATION_SORTABLE_COLUMNS,
   InventoryAdjustmentListQuery,
@@ -24,6 +24,14 @@ import {
  * The rest of the application keeps tracking the value as `query.per_page`
  * internally, so the pager, URL sync and filter bar are unaffected. Only the
  * wire key differs.
+ */
+
+/**
+ * ⚠️ **`dateRange` must go out as a real two-element query array**
+ * (`dateRange[0]`/`dateRange[1]`). Every inventory filter class returns the
+ * builder untouched unless `count($dates) === 2`, so a comma-joined scalar
+ * would silently filter nothing. Only the adjustments and movements
+ * controllers whitelist the key; locations and balances drop it.
  */
 
 /** The base controller's key and default. */
@@ -67,6 +75,7 @@ export function inventoryAdjustmentListParams(
     search: query.search,
     status: query.status,
     locationId: query.locationId,
+    ...rangeQueryParams('dateRange', query.dateRange),
   };
 }
 
@@ -80,5 +89,6 @@ export function inventoryMovementListParams(
     type: query.type,
     variantId: query.variantId,
     locationId: query.locationId,
+    ...rangeQueryParams('dateRange', query.dateRange),
   };
 }

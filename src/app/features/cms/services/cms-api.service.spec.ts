@@ -198,6 +198,59 @@ describe('NavigationMenusApiService', () => {
   });
 });
 
+/**
+ * `CmsPageFilter`, `ContentBlockFilter` and `NavigationMenuFilter` each return
+ * the builder untouched for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently filter nothing. All three lists must send
+ * the pair as a real query array — and send nothing at all when it is unset.
+ */
+describe('CMS dateRange wire format', () => {
+  let pages: CmsPagesApiService;
+  let blocks: ContentBlocksApiService;
+  let menus: NavigationMenusApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    pages = TestBed.inject(CmsPagesApiService);
+    blocks = TestBed.inject(ContentBlocksApiService);
+    menus = TestBed.inject(NavigationMenusApiService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    pages.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+    blocks.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+    menus.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    for (const path of ['cms/pages', 'cms/content-blocks', 'cms/navigation-menus']) {
+      const request = http.expectOne((r) => r.url === apiUrl(path) && r.method === 'GET');
+      expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+      expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+      expect(request.request.params.has('dateRange')).toBe(false);
+      request.flush(page());
+    }
+  });
+
+  it('omits dateRange entirely when it is unset', () => {
+    pages.listRecords({ search: 'terms' }).subscribe();
+    blocks.listRecords({ search: 'terms' }).subscribe();
+    menus.listRecords({ search: 'terms' }).subscribe();
+
+    for (const path of ['cms/pages', 'cms/content-blocks', 'cms/navigation-menus']) {
+      const request = http.expectOne((r) => r.url === apiUrl(path) && r.method === 'GET');
+      expect(request.request.params.has('dateRange[0]')).toBe(false);
+      expect(request.request.params.has('dateRange[1]')).toBe(false);
+      expect(request.request.params.has('dateRange')).toBe(false);
+      request.flush(page());
+    }
+  });
+});
+
 describe('CMS page lifecycle rules', () => {
   /** Mirrors `CmsPageStatus::allowedTransitions()`. */
   it('offers only the moves the server accepts', () => {

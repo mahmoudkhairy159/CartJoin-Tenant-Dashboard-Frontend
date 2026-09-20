@@ -154,13 +154,22 @@ export class FaqCategoryListComponent implements OnInit {
         { label: this.i18n.instant('status.inactive'), value: 0 },
       ],
     },
+    {
+      // `whereBetween('created_at', $dates)`. The URL carries the pair as one
+      // `from,to` scalar and the API service splits it into the
+      // `dateRange[0]`/`dateRange[1]` array Laravel requires.
+      kind: 'text',
+      key: 'dateRange',
+      label: this.i18n.instant('faqCategories.filters.dateRange'),
+      placeholder: this.i18n.instant('faqCategories.filters.dateRangePlaceholder'),
+      dir: 'ltr',
+    },
   ]);
 
   readonly statusLabels = translatedComputed<Record<string | number, string>>(() => ({
     0: this.i18n.instant('status.inactive'),
     1: this.i18n.instant('status.active'),
   }));
-
 
   /**
    * The name cell links to the **editor** — `createCrudRoutes` gives this

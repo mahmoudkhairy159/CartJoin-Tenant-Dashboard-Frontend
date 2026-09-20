@@ -20,12 +20,6 @@ import { categoryListParams } from './category-query.util';
 /**
  * `Modules/Category/routes/admin-api.php` — every path carries the module
  * prefix `category/categories`, while the permission keys stay `categories.*`.
- *
- * `dateRange` is whitelisted by `indexFilters()` but deliberately not exposed:
- * the shared URL-query list pipeline carries scalar filters, and no Tagus form
- * primitive in this app renders a date pair yet. A `dateRange[from]/[to]`
- * filter can be added when that shared control exists — the endpoint already
- * accepts it.
  */
 @Injectable({ providedIn: 'root' })
 export class CategoriesApiService extends CrudApiService<Category, number, Category> {

@@ -13,7 +13,7 @@ import {
   FaqPayload,
   FaqReorderPayload,
 } from '@domain/models/faq.model';
-import { sortQueryParams } from '@shared/utils/list-query';
+import { rangeQueryParams, sortQueryParams } from '@shared/utils/list-query';
 import {
   FAQ_CATEGORY_SORTABLE_COLUMNS,
   FaqCategoryListQuery,
@@ -50,6 +50,10 @@ export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
       search: query.search,
       faqCategoryId: query.faqCategoryId,
       isActive: query.isActive,
+      // `FaqFilter::dateRange()` returns the builder untouched for anything
+      // that is not `count($dates) === 2`, so the pair goes out as a real
+      // `dateRange[0]`/`dateRange[1]` query array, never a joined scalar.
+      ...rangeQueryParams('dateRange', query.dateRange),
     });
   }
 
@@ -94,6 +98,8 @@ export class FaqCategoriesApiService extends CrudApiService<FaqCategory, number,
       per_page: query.per_page,
       search: query.search,
       isActive: query.isActive,
+      // A real two-element query array; see `listRecords` on the FAQ service.
+      ...rangeQueryParams('dateRange', query.dateRange),
       ...sortQueryParams(query.sort, FAQ_CATEGORY_SORTABLE_COLUMNS),
     });
   }

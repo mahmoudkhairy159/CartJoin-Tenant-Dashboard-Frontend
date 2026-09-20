@@ -11,6 +11,7 @@ import {
   ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-actor';
 
@@ -29,15 +30,18 @@ import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-
  * `class_basename`. That asymmetry is owned entirely by
  * `@shared/utils/morph-actor`; nothing here spells a namespace.
  *
- * `dateRange` is implemented but not exposed: the shared URL-query pipeline
- * carries scalar filters and there is no shared date-pair control, the same
- * decision the rest of this surface made.
+ * `SupportTicketFilter::dateRange()` is `whereBetween('created_at', $dates)`
+ * and returns the builder untouched for anything that is not exactly two
+ * elements, so the pair has to reach Laravel as `dateRange[0]`/`dateRange[1]`.
+ * The URL carries it as a single `from,to` scalar; the API service splits it.
  */
 export interface SupportTicketFilters {
   status: SupportTicketStatus;
   priority: SupportTicketPriority;
   creatorType: MorphActorClass;
   creatorId: number;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const SUPPORT_TICKET_FILTER_SPEC: FilterSpec<SupportTicketFilters> = {
@@ -45,6 +49,7 @@ export const SUPPORT_TICKET_FILTER_SPEC: FilterSpec<SupportTicketFilters> = {
   priority: intEnumQueryValue(SupportTicketPriorityValues),
   creatorType: morphActorClassQueryValue,
   creatorId: positiveIntegerQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type SupportTicketListQuery = ListQuery<SupportTicketFilters>;

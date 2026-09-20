@@ -288,9 +288,49 @@ guarded by `commission.manage` and the controller puts that key on every action 
 so the list is unreachable without it. It was removed and the editor-link guard given a documented
 one-entry exemption instead, rather than keeping a dead gate to satisfy a check.
 
-Still open, same class: several other features (brands, categories, cms, faqs, inventory, products,
-support-tickets) carry the same stale "no shared date-pair control" comment. Each may be hiding a
-usable backend filter.
+### The stale-comment sweep (2026-09-20)
+
+The `dateRange` find turned out to be a **pattern, not a one-off**. Seven other features carried
+the same premise — "no Tagus form primitive in this app renders a date pair yet", "stays
+unexposed until a shared date-pair control exists", "the call made throughout". Every one was
+checked against its **tenant** controller, and every one was wrong:
+
+| Feature | Tenant controller whitelist | Lists |
+|---|---|---|
+| brands | `BrandController:88` | 1 |
+| categories | `CategoryController:73` | 1 |
+| cms | `CmsPageController:84`, `ContentBlockController:75`, `NavigationMenuController:75` | 3 |
+| faqs | `FaqController:90`, `FaqCategoryController:81` | 2 |
+| inventory | `InventoryAdjustmentController:37`, `InventoryMovementController:29` | 2 |
+| products | `ProductController:76` | 1 |
+| support-tickets | `SupportTicketController:85` | 1 |
+| **customers** | `UserController:103` — `createdBetween`, same `whereBetween` shape under a different key | 1 |
+
+**12 list screens had date filtering the backend already supported and the UI simply never
+offered.** All now expose it, and every one is covered by a test asserting the request carries
+the indexed pair `…[0]`/`…[1]` — Laravel's `whereBetween` bails unless `count($dates) === 2`, so
+a bare scalar would have been silently discarded and the filter would have looked broken rather
+than absent.
+
+Corrections made while doing it, each of which the code previously asserted wrongly:
+
+- `inventory-filters.model.ts` claimed `dateRange` was whitelisted on "adjustments, movements,
+  locations and balances". Only the first two are; a test now pins that locations and balances
+  never send it.
+- Products' **export** genuinely cannot take it — `ProductController::exportFilters()` whitelists
+  a narrower set — so the export params are deliberately unchanged, and the reason is recorded in
+  the code. Customers' export *can*, because `UserController::exportFilters()` forwards
+  `$request->all()`.
+- `user-filters.model.ts` also lists `createdBy`/`updatedBy` as reachable. Those take an **admin
+  id**, so offering them means a tenant-admin picker rather than a text control — left unexposed,
+  now with the real reason recorded instead of the false one.
+
+All new Arabic strings in this batch were written by the implementing agents, not a translator,
+and should get a native review: `أُنشئ بين`, `مُسجَّل بين`, `قُدِّم بين`, `انضم بين`.
+
+Still open, same class: `shipping-providers` carries a comment about filters "not exposed on this
+guard at all" — that one reads as a genuine backend absence rather than a stale premise, but it
+has not been verified.
 
 ## Remaining work
 

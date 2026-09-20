@@ -1,5 +1,5 @@
 import { QueryParamValue } from '@core/api/query-params.util';
-import { ListQuerySort } from '@shared/utils/list-query';
+import { ListQuerySort, rangeQueryParams } from '@shared/utils/list-query';
 import { BRAND_SORTABLE_COLUMNS, BrandListQuery } from '../models/brand-filters.model';
 
 export function brandSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
@@ -10,6 +10,12 @@ export function brandSortParams(sort: ListQuerySort | undefined): Record<string,
   return { sortBy: sort.field, sortDirection: sort.direction };
 }
 
+/**
+ * `dateRange` must reach Laravel as a real two-element query array
+ * (`dateRange[0]`/`dateRange[1]`): `BrandFilter::dateRange()` returns the
+ * builder untouched for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently filter nothing.
+ */
 export function brandListParams(query: BrandListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page,
@@ -17,6 +23,7 @@ export function brandListParams(query: BrandListQuery): Record<string, QueryPara
     search: query.search,
     isActive: query.isActive,
     websiteUrl: query.websiteUrl,
+    ...rangeQueryParams('dateRange', query.dateRange),
     ...brandSortParams(query.sort),
   };
 }

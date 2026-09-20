@@ -25,6 +25,7 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
@@ -120,6 +121,8 @@ function toUserQueryRecord(query: UserListQuery): Record<string, QueryParamValue
     isActive: query.isActive,
     blocked: query.blocked,
     verified: query.verified,
+    // `whereBetween` needs the indexed pair; a bare scalar is discarded.
+    ...rangeQueryParams('createdBetween', query.createdBetween),
     sortBy: sort?.field,
     sortDirection: sort?.direction,
   };
@@ -131,6 +134,9 @@ function toUserExportRecord(query: UserListQuery): Record<string, QueryParamValu
     isActive: query.isActive,
     blocked: query.blocked,
     verified: query.verified,
+    // `exportFilters()` forwards `$request->all()`, so the range reaches the
+    // export as well as the list.
+    ...rangeQueryParams('createdBetween', query.createdBetween),
   };
 }
 

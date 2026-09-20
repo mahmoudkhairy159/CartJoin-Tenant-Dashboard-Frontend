@@ -15,6 +15,7 @@ import {
   ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -23,10 +24,12 @@ import {
  * whitelist, so the filter sets differ per resource and are declared
  * separately rather than shared.
  *
- * **`dateRange` is whitelisted on adjustments, movements, locations and
- * balances but is exposed nowhere.** The shared filter bar carries scalar
- * values through the URL and has no date-pair control, the same call already
- * made for categories, brands and taxes.
+ * **`dateRange` is whitelisted on adjustments and movements only** — the
+ * locations and balances controllers do not pass it through, so it is exposed
+ * on those two screens and absent from the other two. Every implementation is
+ * `whereBetween('created_at', $dates)` and ignores anything that is not
+ * exactly two elements, so it has to reach Laravel as `dateRange[0]`/
+ * `dateRange[1]`; `inventory-query.util.ts` owns that.
  *
  * **Only locations sort.** Balances, adjustments and movements paginate a
  * filtered query directly and never read `sortBy`/`sortDirection`; movements
@@ -112,11 +115,14 @@ export type InventoryBalanceListQuery = ListQuery<InventoryBalanceFilters>;
 export interface InventoryAdjustmentFilters {
   status: InventoryAdjustmentStatus;
   locationId: number;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const INVENTORY_ADJUSTMENT_FILTER_SPEC: FilterSpec<InventoryAdjustmentFilters> = {
   status: intEnumQueryValue(InventoryAdjustmentStatusValues),
   locationId: positiveIntegerQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type InventoryAdjustmentListQuery = ListQuery<InventoryAdjustmentFilters>;
@@ -129,12 +135,15 @@ export interface InventoryMovementFilters {
   type: InventoryMovementType;
   variantId: number;
   locationId: number;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const INVENTORY_MOVEMENT_FILTER_SPEC: FilterSpec<InventoryMovementFilters> = {
   type: intEnumQueryValue(InventoryMovementTypeValues),
   variantId: positiveIntegerQueryValue,
   locationId: positiveIntegerQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type InventoryMovementListQuery = ListQuery<InventoryMovementFilters>;

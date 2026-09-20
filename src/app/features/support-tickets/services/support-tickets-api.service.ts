@@ -6,6 +6,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { SupportTicket, SupportTicketUpdatePayload } from '@domain/models/support-ticket.model';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import {
   SUPPORT_TICKET_SORTABLE_COLUMNS,
   SupportTicketListQuery,
@@ -79,13 +80,18 @@ export class SupportTicketsApiService {
 }
 
 /**
- * Paging, the base `search`, the four exposed filters, and a sort **only when
+ * Paging, the base `search`, the five exposed filters, and a sort **only when
  * the field is one the backend accepts**.
  *
  * Dropping an unsupported `sortBy` is deliberate: the backend does not reject
  * it, it silently falls back to `created_at DESC` — so sending `sortBy=status`
  * would leave the URL and the table header claiming a sort the server never
  * applied.
+ *
+ * `dateRange` must go out as a real two-element query array
+ * (`dateRange[0]`/`dateRange[1]`): `SupportTicketFilter::dateRange()` returns
+ * the builder untouched for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently filter nothing.
  */
 function listParams(query: SupportTicketListQuery): Record<string, QueryParamValue> {
   const sortable: readonly string[] = SUPPORT_TICKET_SORTABLE_COLUMNS;
@@ -99,6 +105,7 @@ function listParams(query: SupportTicketListQuery): Record<string, QueryParamVal
     priority: query.priority,
     creatorType: query.creatorType,
     creatorId: query.creatorId,
+    ...rangeQueryParams('dateRange', query.dateRange),
     sortBy: sort?.field,
     sortDirection: sort?.direction,
   };

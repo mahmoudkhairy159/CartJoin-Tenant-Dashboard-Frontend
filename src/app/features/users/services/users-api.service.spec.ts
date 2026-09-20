@@ -53,6 +53,33 @@ describe('UsersApiService', () => {
     request.flush(page());
   });
 
+  /**
+   * `UserFilter::createdBetween` is `whereBetween('created_at', $dates)` and
+   * bails unless `count($dates) === 2`, so a bare `createdBetween=a,b` scalar
+   * is silently ignored — the filter has to ride as the indexed pair.
+   */
+  it('sends createdBetween as the two-element array Laravel requires', () => {
+    service.list({ createdBetween: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    const request = expectOne('/users', 'GET');
+    const params = request.request.params;
+    expect(params.get('createdBetween[0]')).toBe('2026-08-01');
+    expect(params.get('createdBetween[1]')).toBe('2026-08-31');
+    expect(params.has('createdBetween')).toBe(false);
+    request.flush(page());
+  });
+
+  it('omits createdBetween entirely when it is unset', () => {
+    service.list({ search: 'ada' }).subscribe();
+
+    const request = expectOne('/users', 'GET');
+    const params = request.request.params;
+    expect(params.has('createdBetween')).toBe(false);
+    expect(params.has('createdBetween[0]')).toBe(false);
+    expect(params.has('createdBetween[1]')).toBe(false);
+    request.flush(page());
+  });
+
   it('drops a sort the backend would ignore', () => {
     service.list({ sort: { field: 'id', direction: 'asc' } }).subscribe();
     const kept = expectOne('/users', 'GET');

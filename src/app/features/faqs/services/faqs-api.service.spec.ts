@@ -99,6 +99,55 @@ describe('FaqsApiService', () => {
   }
 });
 
+/**
+ * `FaqFilter::dateRange()` and `FaqCategoryFilter::dateRange()` both return the
+ * builder untouched for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently filter nothing. Both lists must send the
+ * pair as a real query array — and send nothing at all when it is unset.
+ */
+describe('FAQ dateRange wire format', () => {
+  let service: FaqsApiService;
+  let categories: FaqCategoriesApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(FaqsApiService);
+    categories = TestBed.inject(FaqCategoriesApiService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    service.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+    categories.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    for (const path of ['/faqs', '/faq-categories']) {
+      const request = http.expectOne((r) => r.url === apiUrl(path) && r.method === 'GET');
+      expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+      expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+      expect(request.request.params.has('dateRange')).toBe(false);
+      request.flush(page());
+    }
+  });
+
+  it('omits dateRange entirely when it is unset', () => {
+    service.listRecords({ search: 'refund' }).subscribe();
+    categories.listRecords({ search: 'refund' }).subscribe();
+
+    for (const path of ['/faqs', '/faq-categories']) {
+      const request = http.expectOne((r) => r.url === apiUrl(path) && r.method === 'GET');
+      expect(request.request.params.has('dateRange[0]')).toBe(false);
+      expect(request.request.params.has('dateRange[1]')).toBe(false);
+      expect(request.request.params.has('dateRange')).toBe(false);
+      request.flush(page());
+    }
+  });
+});
+
 describe('faq domain helpers', () => {
   /** A bundle may be absent entirely, or missing the locale asked for. */
   it('reads a locale from a translation bundle without assuming it exists', () => {

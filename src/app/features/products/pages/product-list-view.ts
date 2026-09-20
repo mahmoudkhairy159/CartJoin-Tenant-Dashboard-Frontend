@@ -130,6 +130,17 @@ export function productFilters(
         { label: i18n.instant('products.featured.no'), value: 0 },
       ],
     },
+    {
+      // `whereBetween('created_at', $dates)`; the URL carries the pair as one
+      // `from,to` scalar and the query util splits it into the
+      // `dateRange[0]`/`dateRange[1]` array the filter class requires. The
+      // export drops it — `exportFilters()` does not whitelist it.
+      kind: 'text',
+      key: 'dateRange',
+      label: i18n.instant('products.filters.dateRange'),
+      placeholder: i18n.instant('products.filters.dateRangePlaceholder'),
+      dir: 'ltr',
+    },
   ];
 }
 

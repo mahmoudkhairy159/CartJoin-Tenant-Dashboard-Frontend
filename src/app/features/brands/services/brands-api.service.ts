@@ -19,10 +19,6 @@ import { brandListParams } from './brand-query.util';
 /**
  * `Modules/Brand/routes/admin-api.php` — the only Phase 8 resource on its
  * bare path (`/brands`, no module prefix; contrast `/category/categories`).
- *
- * `dateRange` is whitelisted by `indexFilters()` but not exposed, matching the
- * categories/taxes decision: the shared URL-query pipeline carries scalar
- * filters and no shared date-pair control exists yet.
  */
 /** One page is plenty for a picker; the search narrows it server-side. */
 const BRAND_OPTIONS_PAGE_SIZE = 50;

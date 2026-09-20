@@ -15,7 +15,7 @@ import {
   NavigationMenu,
   NavigationMenuPayload,
 } from '@domain/models/cms.model';
-import { sortQueryParams } from '@shared/utils/list-query';
+import { rangeQueryParams, sortQueryParams } from '@shared/utils/list-query';
 import {
   CMS_PAGE_SORTABLE_COLUMNS,
   CONTENT_BLOCK_SORTABLE_COLUMNS,
@@ -57,6 +57,10 @@ export class CmsPagesApiService extends CrudApiService<CmsPage, number, CmsPage>
       per_page: query.per_page,
       search: query.search,
       status: query.status,
+      // `CmsPageFilter::dateRange()` returns the builder untouched for anything
+      // that is not `count($dates) === 2`, so the pair goes out as a real
+      // `dateRange[0]`/`dateRange[1]` query array, never a joined scalar.
+      ...rangeQueryParams('dateRange', query.dateRange),
       ...sortQueryParams(query.sort, CMS_PAGE_SORTABLE_COLUMNS),
     });
   }
@@ -144,6 +148,8 @@ export class ContentBlocksApiService extends CrudApiService<ContentBlock, number
       search: query.search,
       type: query.type,
       isActive: query.isActive,
+      // A real two-element query array; see `listRecords` on the page service.
+      ...rangeQueryParams('dateRange', query.dateRange),
       ...sortQueryParams(query.sort, CONTENT_BLOCK_SORTABLE_COLUMNS),
     });
   }
@@ -190,6 +196,8 @@ export class NavigationMenusApiService extends CrudApiService<
       search: query.search,
       location: query.location,
       isActive: query.isActive,
+      // A real two-element query array; see `listRecords` on the page service.
+      ...rangeQueryParams('dateRange', query.dateRange),
       ...sortQueryParams(query.sort, NAVIGATION_MENU_SORTABLE_COLUMNS),
     });
   }

@@ -3,23 +3,26 @@ import {
   ListQuery,
   positiveIntegerQueryValue,
   stringQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
 /**
- * The four scalar keys `BrandController::indexFilters()` whitelists that a
- * list screen can carry (`search` comes from the base query; `dateRange` is
- * deliberately not exposed — same call as categories/taxes, see the service
- * note). All are implemented in `BrandFilter`.
+ * The keys `BrandController::indexFilters()` whitelists that a list screen can
+ * carry — `search` comes from the base query. All are implemented in
+ * `BrandFilter`.
  */
 export interface BrandFilters {
   isActive: 0 | 1;
   websiteUrl: string;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const BRAND_FILTER_SPEC: FilterSpec<BrandFilters> = {
   isActive: zeroOrOneQueryValue,
   websiteUrl: stringQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type BrandListQuery = ListQuery<BrandFilters>;

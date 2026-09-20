@@ -40,11 +40,7 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createFaqActions } from '../../faq-actions';
-import {
-  FAQ_FILTER_SPEC,
-  FAQ_PAGE_SIZE_OPTIONS,
-  FaqFilters,
-} from '../../models/faq-filters.model';
+import { FAQ_FILTER_SPEC, FAQ_PAGE_SIZE_OPTIONS, FaqFilters } from '../../models/faq-filters.model';
 import { FaqCategoriesApiService, FaqsApiService } from '../../services/faqs-api.service';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 
@@ -159,13 +155,22 @@ export class FaqListComponent implements OnInit {
       source: this.categorySource,
       placeholder: this.i18n.instant('filters.selectPlaceholder'),
     },
+    {
+      // `whereBetween('created_at', $dates)`. The URL carries the pair as one
+      // `from,to` scalar and the API service splits it into the
+      // `dateRange[0]`/`dateRange[1]` array Laravel requires.
+      kind: 'text',
+      key: 'dateRange',
+      label: this.i18n.instant('faqs.filters.dateRange'),
+      placeholder: this.i18n.instant('faqs.filters.dateRangePlaceholder'),
+      dir: 'ltr',
+    },
   ]);
 
   readonly statusLabels = translatedComputed<Record<string | number, string>>(() => ({
     0: this.i18n.instant('status.inactive'),
     1: this.i18n.instant('status.active'),
   }));
-
 
   /**
    * The name cell links to the **editor** — `createCrudRoutes` gives this
