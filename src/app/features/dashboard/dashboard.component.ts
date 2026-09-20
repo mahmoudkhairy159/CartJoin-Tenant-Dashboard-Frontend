@@ -210,6 +210,18 @@ export class DashboardComponent {
   protected readonly periods = DASHBOARD_WIDGET_PERIODS;
 
   /**
+   * Where each extract tile's "View all" goes.
+   *
+   * Every one is gated on its **destination's** key, never on `dashboard.show`
+   * — an operator who may read the dashboard is not thereby allowed into the
+   * product catalogue, the order list or the stock balances, and offering a
+   * link that 403s is worse than offering none.
+   */
+  protected readonly productsLink = ['/products'] as const;
+  protected readonly ordersLink = ['/orders'] as const;
+  protected readonly inventoryBalancesLink = ['/inventory', 'balances'] as const;
+
+  /**
    * Client-side and constrained to the three backend values. Kept in a signal
    * rather than the URL: the landing screen is not a filtered list view, and
    * `today` is the controller's own default, so there is nothing to share.

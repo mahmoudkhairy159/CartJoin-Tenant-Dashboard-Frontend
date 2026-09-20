@@ -232,6 +232,19 @@
       (retry)="retry()"
       [flush]="true"
     >
+      <!-- Gated on the catalogue's own key, not on `dashboard.show`. -->
+      @if (can(permissionKeys.products)) {
+        <a
+          tileActions
+          class="dashboard-tile__action main-color"
+          data-testid="dashboard-link-all-products"
+          [routerLink]="productsLink"
+        >
+          {{ 'page.dashboard.topProducts.viewAll' | translate }}
+          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+        </a>
+      }
+
       @if (topProducts().length > 0) {
         <!--
           The shared table, so a five-row extract stacks into readable cards on
@@ -284,6 +297,18 @@
       (retry)="retry()"
       [flush]="true"
     >
+      @if (can(permissionKeys.orders)) {
+        <a
+          tileActions
+          class="dashboard-tile__action main-color"
+          data-testid="dashboard-link-all-orders"
+          [routerLink]="ordersLink"
+        >
+          {{ 'page.dashboard.recentOrders.viewAll' | translate }}
+          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+        </a>
+      }
+
       @if (recentOrders().length > 0) {
         <app-data-table
           data-testid="dashboard-recent-orders"
@@ -338,6 +363,18 @@
       [errorMessage]="errorMessage()"
       (retry)="retry()"
     >
+      @if (can(permissionKeys.inventoryBalances)) {
+        <a
+          tileActions
+          class="dashboard-tile__action main-color"
+          data-testid="dashboard-link-all-low-stock"
+          [routerLink]="inventoryBalancesLink"
+        >
+          {{ 'page.dashboard.lowStock.viewAll' | translate }}
+          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+        </a>
+      }
+
       @if (lowStockItems().length > 0) {
         <ul class="dashboard-stock" data-testid="dashboard-low-stock">
           @for (item of lowStockItems(); track item.variant_id) {

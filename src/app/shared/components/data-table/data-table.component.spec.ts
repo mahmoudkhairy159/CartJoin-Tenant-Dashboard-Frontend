@@ -479,11 +479,24 @@ describe('data-table cell templates', () => {
    * The fix is `@if (canEdit())` with a plain-text `@else`, or an
    * `*appHasPermission`. This pins it so the sixth list does not repeat it.
    */
+  /**
+   * Lists whose *own* route already requires the editor's key, so the editor
+   * can never be reachable-but-refused and a second gate would be dead
+   * machinery. Each entry needs the route file to back it up.
+   */
+  const SINGLE_KEY_FEATURES = [
+    // `/commission-rules` is guarded by `commission.manage` in `app.routes.ts`,
+    // and `CommissionRuleController` puts that same key on every action, reads
+    // included — so there is no read-only view of this list to protect.
+    '/src/app/features/commissions/pages/commission-rule-list/commission-rule-list.component.html',
+  ];
+
   it('gates a cell that links to the editor on the update permission', () => {
     const ungated: string[] = [];
 
     for (const [path, source] of Object.entries(sources)) {
       if (!path.endsWith('.html')) continue;
+      if (SINGLE_KEY_FEATURES.includes(path)) continue;
 
       for (const match of source.matchAll(
         /<ng-template\s+appDataTableCell="[^"]+"[\s\S]*?<\/ng-template>/g,

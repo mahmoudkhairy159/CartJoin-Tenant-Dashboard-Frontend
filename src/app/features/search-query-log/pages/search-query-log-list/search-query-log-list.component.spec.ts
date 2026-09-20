@@ -1,0 +1,84 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { Router, provideRouter } from '@angular/router';
+
+import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { SEARCH_QUERY_LOG_PERMISSIONS } from '../../search-query-log.permissions';
+import { SearchQueryLogListComponent } from './search-query-log-list.component';
+import { apiUrl } from '../../../../../testing/api-url';
+import { signInWith } from '../../../../../testing/session.stub';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+
+/**
+ * `Tenant\SearchController::queryLog` keeps `dateRange` only when it arrives as
+ * an array, and `SearchQueryLogFilter::dateRange()` then requires exactly two
+ * elements — so a comma-joined scalar would be dropped twice over.
+ */
+describe('SearchQueryLogListComponent — searched-between filter', () => {
+  let fixture: ComponentFixture<SearchQueryLogListComponent>;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [SearchQueryLogListComponent],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideNoopAnimations(),
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideTranslateStub(),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    signInWith([SEARCH_QUERY_LOG_PERMISSIONS.show]);
+
+    fixture = TestBed.createComponent(SearchQueryLogListComponent);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === apiUrl('search/query-log')).flush(emptyPage());
+    fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  it('renders a date-range control in the filters popover', () => {
+    const pill = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.filter-bar__pill--filters',
+    );
+    expect(pill).not.toBeNull();
+    pill?.click();
+    fixture.detectChanges();
+
+    const input = document.querySelector<HTMLInputElement>('input[id$="-dateRange"]');
+    expect(input).not.toBeNull();
+    expect(input?.getAttribute('dir')).toBe('ltr');
+    expect(input?.getAttribute('placeholder')).toBe('searchQueryLog.filters.dateRangePlaceholder');
+  });
+
+  it('sends a range from the URL as dateRange[0]/dateRange[1]', async () => {
+    await TestBed.inject(Router).navigate([], {
+      queryParams: { dateRange: ['2026-08-01', '2026-08-31'] },
+    });
+    fixture.detectChanges();
+
+    const request = http.expectOne((r) => r.url === apiUrl('search/query-log'));
+    expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(request.request.params.has('dateRange')).toBe(false);
+    // Never on this surface, and a mismatched one is a 404 here.
+    expect(request.request.params.has('tenantId')).toBe(false);
+    request.flush(emptyPage());
+  });
+});
+
+function emptyPage() {
+  return {
+    success: true,
+    statusCode: 200,
+    data: {
+      data: [],
+      pagination: { total: 0, per_page: 15, current_page: 1, last_page: 1, from: null, to: null },
+    },
+  };
+}

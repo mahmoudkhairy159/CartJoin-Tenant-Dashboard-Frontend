@@ -8,8 +8,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -40,9 +38,12 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { StatCardComponent, StatCardTone } from '@shared/components/stat-card/stat-card.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
@@ -54,6 +55,31 @@ interface ReportTableView {
   readonly rows: readonly Record<string, unknown>[];
   readonly columns: readonly DataTableColumn<Record<string, unknown>>[];
 }
+
+/**
+ * Metric keys whose value is a money string, for tone and icon only.
+ *
+ * The payload is per-type and undocumented, so this is a display hint, never a
+ * contract: an unlisted key renders as a neutral count, and the value itself is
+ * printed exactly as it arrived either way (surface rule 5).
+ */
+const MONEY_METRIC_KEYS: ReadonlySet<string> = new Set([
+  'paid_total',
+  'refunded_total',
+  'net_revenue',
+  'gross_sales',
+  'net_sales',
+  'discount_total',
+  'discounts',
+  'refunds',
+  'tax_collected',
+  'shipping_collected',
+  'revenue',
+  'profit',
+  'cost_total',
+  'pending_total',
+  'average_order_value',
+]);
 
 /** How often the export job is polled, and how long before giving up. */
 const POLL_INTERVAL_MS = 3000;
@@ -89,18 +115,19 @@ const POLL_TIMEOUT_MS = 120000;
   imports: [
     FormsModule,
     TranslatePipe,
-    MatButtonModule,
-    MatCardModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableComponent,
     DateFieldComponent,
     EmptyStateComponent,
+    EntityCardComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     JsonViewerComponent,
     LoadingBlockComponent,
+    NotFoundStateComponent,
+    StatCardComponent,
   ],
   templateUrl: './report-view.component.html',
   styleUrl: './report-view.component.scss',
@@ -121,6 +148,16 @@ export class ReportViewComponent {
   readonly errorMessage = signal('errors.generic');
   readonly rangeError = signal<string | null>(null);
   readonly record = signal<ReportPayload | null>(null);
+
+  /**
+   * A `:type` outside the ten-key union.
+   *
+   * The backend would answer 200 `available: false` — the same response a real
+   * report with no snapshot gives — so this state exists only because the union
+   * is checked first. Coercing the segment to `revenue` instead made the
+   * address bar disagree with the screen.
+   */
+  readonly unknownType = signal(false);
 
   readonly type = signal<ReportType>('revenue');
   readonly period = signal<ReportGranularity>('daily');
@@ -179,8 +216,19 @@ export class ReportViewComponent {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const requested = params.get('type');
+
       // An unknown type is not an error server-side — it answers
-      // `available: false` — so it is normalised here instead.
+      // `available: false`, indistinguishable from an ungenerated report — so
+      // it is named here rather than silently rewritten to `revenue`.
+      if (requested && !isReportType(requested)) {
+        this.unknownType.set(true);
+        this.record.set(null);
+        this.rangeError.set(null);
+        this.status.set('ready');
+        return;
+      }
+
+      this.unknownType.set(false);
       this.type.set(requested && isReportType(requested) ? requested : 'revenue');
       this.reload();
     });
@@ -214,6 +262,11 @@ export class ReportViewComponent {
   }
 
   reload(): void {
+    // Nothing to ask for: the type is not one the generators answer to.
+    if (this.unknownType()) {
+      return;
+    }
+
     // `abort_unless` answers a bare 422 with no body, so the rules are checked
     // here to produce a message worth reading.
     if (!isValidReportRange(this.from(), this.to())) {
@@ -246,6 +299,19 @@ export class ReportViewComponent {
     // there are too many across ten types to translate one by one — so they
     // are humanised rather than left as identifiers or faked as translations.
     return key.replace(/_/g, ' ');
+  }
+
+  /**
+   * A money figure is toned as positive and carries the currency icon; every
+   * other scalar is a neutral count. Purely presentational — an unlisted key
+   * simply renders neutral, and nothing here parses the value.
+   */
+  metricTone(key: string): StatCardTone {
+    return MONEY_METRIC_KEYS.has(key) ? 'success' : 'neutral';
+  }
+
+  metricIcon(key: string): string {
+    return MONEY_METRIC_KEYS.has(key) ? 'ri-money-dollar-circle-line' : 'ri-bar-chart-2-line';
   }
 
   formatValue(value: string | number | boolean | null): string {

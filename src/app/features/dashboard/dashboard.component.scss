@@ -91,7 +91,7 @@
   align-items: center;
   gap: 7px;
   min-height: 36px;
-  padding: 0 14px 0 10px;
+  padding-inline: 10px 14px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusPill);
   color: var(--appHeadingColor);
@@ -223,6 +223,23 @@
   background: var(--appAccentFillColor);
 }
 
+/* The way out of an extract tile: "View all", in the tile's header actions
+   slot. Rendered only when the destination's own permission allows it. */
+.dashboard-tile__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-tile__action:hover,
+.dashboard-tile__action:focus-visible {
+  text-decoration: underline;
+}
+
 /* ---- Extract-table trim (top products, recent orders) ---------------
           The tables themselves are `app-data-table`, which owns the chrome and
           the 767px collapse into stacked cards. Only the two per-cell recipes
@@ -314,10 +331,6 @@
 
 :host-context(body.rtl-enabled) .dashboard-jump__label {
   letter-spacing: normal;
-}
-
-:host-context(body.rtl-enabled) .dashboard-jump__chip {
-  padding: 0 10px 0 14px;
 }
 
 @media (max-width: 767px) {

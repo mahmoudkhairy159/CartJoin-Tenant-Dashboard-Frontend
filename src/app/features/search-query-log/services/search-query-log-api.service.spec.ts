@@ -43,6 +43,30 @@ describe('SearchQueryLogApiService', () => {
   });
 
   /**
+   * The controller keeps `dateRange` only when it is an **array**, and
+   * `SearchQueryLogFilter::dateRange()` then requires exactly two elements — so
+   * a comma-joined scalar would be dropped twice over.
+   */
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    service.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    const request = http.expectOne((r) => r.url === apiUrl('search/query-log'));
+    expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(request.request.params.has('dateRange')).toBe(false);
+    request.flush(page());
+  });
+
+  it('omits dateRange entirely when no range is set', () => {
+    service.listRecords({ search: 'x' }).subscribe();
+
+    const request = http.expectOne((r) => r.url === apiUrl('search/query-log'));
+    expect(request.request.params.has('dateRange[0]')).toBe(false);
+    expect(request.request.params.has('dateRange[1]')).toBe(false);
+    request.flush(page());
+  });
+
+  /**
    * `tenantId` is never sent — and not only because of the surface rule: the
    * controller answers 404 when a supplied one differs from the JWT's.
    */

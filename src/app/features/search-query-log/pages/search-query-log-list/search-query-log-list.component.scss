@@ -1,18 +1,7 @@
-.search-log__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.search-log__filters {
-  min-width: 0;
-}
-
-.search-log__body {
-  position: relative;
-}
+// The toolbar, filter-bar and body rules this file used to carry are gone:
+// `styles/_list-toolbar.scss` already lays out
+// `.tagus-card-header-actions > .d-flex` and dims every `[class*='__body']`
+// while a refetch is in flight (with the reduced-motion guard).
 
 .search-log__numeric {
   font-variant-numeric: tabular-nums;

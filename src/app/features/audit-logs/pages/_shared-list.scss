@@ -1,21 +1,11 @@
 // Recipes shared by the two audit-log screens.
+//
+// The toolbar, filter-bar and body rules that used to live here are gone:
+// `styles/_list-toolbar.scss` already lays out
+// `.tagus-card-header-actions > .d-flex` and dims every `[class*='__body']`
+// while a refetch is in flight (with the reduced-motion guard). Only the
+// detail page's two-column grid is local to this feature.
 @mixin audit-logs {
-  .audit__toolbar {
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: flex-end;
-    min-width: 0;
-  }
-
-  .audit__filters {
-    min-width: 0;
-  }
-
-  .audit__body {
-    position: relative;
-  }
-
   .audit__grid {
     display: grid;
     gap: 25px;

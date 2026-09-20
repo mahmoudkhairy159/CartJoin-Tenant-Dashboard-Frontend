@@ -263,6 +263,35 @@ recommendations and coupons have the same exposure); flagged by two independent 
 this pass. The fix is to mark the self-reference column explicitly rather than inferring it by
 value equality.
 
+### Late audit batch (2026-09-20)
+
+A Phase 1 auditor reported long after its siblings; most of its findings were already fixed, but
+five survived verification and are now closed:
+
+| Item | What landed |
+|---|---|
+| **`dateRange` on both logs** | `AuditLogFilter::dateRange` and `SearchQueryLogFilter::dateRange` are implemented server-side and forwarded by both controllers, but each frontend model omitted them behind a comment claiming "there is no shared date-pair control". **That comment was stale** — `twoElementRangeQueryValue` and `rangeQueryParams` both exist here, and three features already use them. Both logs now expose the admin's `kind: 'text'` control, and tests assert the request actually carries `dateRange[0]`/`dateRange[1]` rather than a bare param. |
+| **Report view** | The weakest screen in the app. The raw `mat-card` shell became `app-entity-card` with the type/period/date controls moved out of the body into the header actions; the hand-rolled `<dl>` metric grid became `app-stat-card` with tone and icon; and an unknown `:type` in the URL now renders `app-not-found-state` instead of being silently coerced to `revenue` while the address bar claimed otherwise. |
+| **Dashboard tile exits** | The `tileActions` slot existed but was unused across the whole file, so the three extract tiles had no "View all" route to the real list. Each is gated on its **destination's** key, not `dashboard.show`. |
+| **Physical shorthand** | The last one in feature SCSS (`.dashboard-jump__chip`) became `padding-inline`, deleting the `:host-context(body.rtl-enabled)` override it needed. |
+| **Duplicated list SCSS** | `audit-logs` and `search-query-log` each re-declared `__toolbar`/`__filters`/`__body`, which `_list-toolbar.scss` already supplies globally (admin's A5). Deleted after checking each rule was genuinely redundant — `__filters` was inert anyway, `app-filter-bar` being `display: contents`. |
+
+**A permission gate that failed open.** Wiring those up surfaced `NG8116`: a structural directive
+used in a template but missing from the component's `imports` array **does nothing** — Angular
+renders the element unconditionally. `commission-rule-list` had one, so its gate was silently
+inert. The compiler only warns, buried in a build log, and `ng test` still passes.
+
+A new guard in `has-permission.directive.spec.ts` turns that into a failure, stripping HTML
+comments first so the several templates that document *why* they carry no gate are not misread as
+usages. The gate itself turned out to be redundant machinery I had added — `/commission-rules` is
+guarded by `commission.manage` and the controller puts that key on every action including reads,
+so the list is unreachable without it. It was removed and the editor-link guard given a documented
+one-entry exemption instead, rather than keeping a dead gate to satisfy a check.
+
+Still open, same class: several other features (brands, categories, cms, faqs, inventory, products,
+support-tickets) carry the same stale "no shared date-pair control" comment. Each may be hiding a
+usable backend filter.
+
 ## Remaining work
 
 Not started in this pass. Listed in the order the audit ranks them.

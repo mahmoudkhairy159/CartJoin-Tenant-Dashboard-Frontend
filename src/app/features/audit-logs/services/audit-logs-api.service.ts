@@ -5,6 +5,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { AuditLog } from '@domain/models/audit-log.model';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import { AuditLogListQuery } from '../models/audit-log-filters.model';
 
 /**
@@ -50,6 +51,12 @@ export class AuditLogsApiService {
   }
 }
 
+/**
+ * `dateRange` must reach Laravel as a real two-element query array
+ * (`dateRange[0]`/`dateRange[1]`): `AuditLogFilter::dateRange()` returns the
+ * unfiltered builder for anything that is not `count($dates) === 2`, so a
+ * comma-joined scalar would silently do nothing.
+ */
 function listParams(query: AuditLogListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page,
@@ -60,5 +67,6 @@ function listParams(query: AuditLogListQuery): Record<string, QueryParamValue> {
     causerId: query.causerId,
     subjectType: query.subjectType,
     subjectId: query.subjectId,
+    ...rangeQueryParams('dateRange', query.dateRange),
   };
 }

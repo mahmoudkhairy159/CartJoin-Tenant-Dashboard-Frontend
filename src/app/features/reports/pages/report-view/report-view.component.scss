@@ -1,18 +1,92 @@
-.reports__metrics {
-  display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  margin: 0;
+// The controls live in the card header's action slot, so they lay themselves
+// out and wrap as a group; the body is left to the report.
+.report-view__toolbar {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
 
-  dd {
-    font-size: 20px;
-    font-variant-numeric: tabular-nums;
+.report-view__type {
+  flex: 0 1 200px;
+  min-width: 0;
+  margin-block-end: 0;
+}
+
+.report-view__date {
+  flex: 0 1 180px;
+  min-width: 0;
+}
+
+.report-view__export {
+  flex: 0 0 auto;
+}
+
+// One pill, three mutually exclusive segments — the period is a closed set.
+.report-view__segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.report-view__segment {
+  padding-block: 6px;
+  padding-inline: 16px;
+  border: none;
+  border-radius: var(--appRadiusPill);
+  background: transparent;
+  color: var(--appTextColor);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease);
+
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: 2px;
   }
 }
 
-.reports__metric {
-  padding: 15px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  min-width: 0;
+.report-view__segment--active {
+  background-color: var(--appAccentFillColor);
+  color: var(--appOnAccentColor);
+}
+
+// The KPI row already carries the stat card's own bottom margin.
+.report-view__kpis {
+  margin-block-end: 5px;
+}
+
+@media (max-width: 767px) {
+  .report-view__toolbar {
+    justify-content: stretch;
+  }
+
+  .report-view__type,
+  .report-view__segmented,
+  .report-view__date,
+  .report-view__export {
+    flex-basis: 100%;
+  }
+
+  .report-view__segmented {
+    justify-content: space-between;
+  }
+
+  .report-view__segment {
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-view__segment {
+    transition: none;
+  }
 }

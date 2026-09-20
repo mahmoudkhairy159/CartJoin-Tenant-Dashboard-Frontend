@@ -128,6 +128,16 @@ export class SearchQueryLogListComponent implements OnInit {
       label: this.i18n.instant('searchQueryLog.filters.results'),
       options: [{ label: this.i18n.instant('searchQueryLog.filters.zeroOnly'), value: 1 }],
     },
+    {
+      // `whereBetween('created_at', $dates)`. The URL carries the pair as one
+      // `from,to` scalar and the API service splits it into the
+      // `dateRange[0]`/`dateRange[1]` array the controller and filter require.
+      kind: 'text',
+      key: 'dateRange',
+      label: this.i18n.instant('searchQueryLog.filters.dateRange'),
+      placeholder: this.i18n.instant('searchQueryLog.filters.dateRangePlaceholder'),
+      dir: 'ltr',
+    },
   ]);
 
   ngOnInit(): void {

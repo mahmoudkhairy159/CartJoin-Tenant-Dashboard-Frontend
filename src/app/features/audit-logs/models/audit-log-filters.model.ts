@@ -3,6 +3,7 @@ import {
   ListQuery,
   positiveIntegerQueryValue,
   stringQueryValue,
+  twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-actor';
 
@@ -21,9 +22,6 @@ import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-
  *
  * **Nothing is sortable.** `listForTenant` paginates the filtered query and
  * never reads `sortBy` or `sortDirection`.
- *
- * `dateRange` is implemented but not exposed: the shared URL-query pipeline
- * carries scalar filters and there is no shared date-pair control.
  */
 export interface AuditLogFilters {
   event: string;
@@ -31,6 +29,8 @@ export interface AuditLogFilters {
   causerId: number;
   subjectType: string;
   subjectId: number;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const AUDIT_LOG_FILTER_SPEC: FilterSpec<AuditLogFilters> = {
@@ -39,6 +39,7 @@ export const AUDIT_LOG_FILTER_SPEC: FilterSpec<AuditLogFilters> = {
   causerId: positiveIntegerQueryValue,
   subjectType: stringQueryValue,
   subjectId: positiveIntegerQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type AuditLogListQuery = ListQuery<AuditLogFilters>;

@@ -1,10 +1,76 @@
-<mat-card class="mb-25 tagus-card">
-  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
-    <h5 class="mb-0">{{ 'reports.title' | translate }}</h5>
+<!--
+  A read-only screen, so the shell is `app-entity-card` — `mat-card` is the
+  form shell on this surface. The type, the period and the two dates are the
+  screen's controls, not its content, so they sit in the card's header-action
+  slot and leave the body to the report itself, with Export as the one clear
+  primary action.
+-->
+<app-entity-card [title]="'reports.title' | translate">
+  <div entityCardActions class="report-view__toolbar">
+    <div class="tagus-form-group report-view__type">
+      <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
+        {{ 'reports.fields.type' | translate }}
+      </label>
+      <mat-select
+        id="report-type"
+        class="input-control"
+        [value]="type()"
+        data-testid="report-type"
+        (valueChange)="selectType($event)"
+      >
+        @for (value of types; track value) {
+          <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+        }
+      </mat-select>
+    </div>
+
+    <!--
+      Three values and no more: the backend aborts 422 on anything outside
+      `daily|weekly|monthly`, so this is a segmented control rather than a
+      select with an "other" affordance.
+    -->
+    <div
+      class="report-view__segmented"
+      role="group"
+      [attr.aria-label]="'reports.fields.period' | translate"
+      data-testid="report-period-control"
+    >
+      @for (value of granularities; track value) {
+        <button
+          type="button"
+          class="report-view__segment"
+          [class.report-view__segment--active]="period() === value"
+          [attr.aria-pressed]="period() === value"
+          [attr.data-testid]="'report-period-' + value"
+          (click)="setPeriod(value)"
+        >
+          {{ granularityLabels()[value] }}
+        </button>
+      }
+    </div>
+
+    <app-date-field
+      class="report-view__date"
+      [ngModel]="from()"
+      (ngModelChange)="setFrom($event)"
+      inputId="report-from"
+      testId="report-from"
+      [label]="'reports.fields.from' | translate"
+    />
+
+    <app-date-field
+      class="report-view__date"
+      [ngModel]="to()"
+      (ngModelChange)="setTo($event)"
+      inputId="report-to"
+      testId="report-to"
+      [label]="'reports.fields.to' | translate"
+    />
 
     <app-action-button
       *appHasPermission="permissions.export"
-      variant="secondary"
+      class="report-view__export"
+      variant="primary"
       icon="ri-download-2-line"
       testId="export-report"
       [disabled]="exporting()"
@@ -12,69 +78,23 @@
     >
       {{ 'reports.export.action' | translate }}
     </app-action-button>
-  </mat-card-header>
+  </div>
 
-  <mat-card-content>
-    <div class="row">
-      <div class="col-lg-4">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
-            {{ 'reports.fields.type' | translate }}
-          </label>
-          <mat-select
-            id="report-type"
-            class="input-control"
-            [value]="type()"
-            data-testid="report-type"
-            (valueChange)="selectType($event)"
-          >
-            @for (value of types; track value) {
-              <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
-            }
-          </mat-select>
-        </div>
-      </div>
-
-      <div class="col-lg-2">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="report-period">
-            {{ 'reports.fields.period' | translate }}
-          </label>
-          <mat-select
-            id="report-period"
-            class="input-control"
-            [value]="period()"
-            data-testid="report-period"
-            (valueChange)="setPeriod($event)"
-          >
-            @for (value of granularities; track value) {
-              <mat-option [value]="value">{{ granularityLabels()[value] }}</mat-option>
-            }
-          </mat-select>
-        </div>
-      </div>
-
-      <div class="col-lg-3">
-        <app-date-field
-          [ngModel]="from()"
-          (ngModelChange)="setFrom($event)"
-          inputId="report-from"
-          testId="report-from"
-          [label]="'reports.fields.from' | translate"
-        />
-      </div>
-
-      <div class="col-lg-3">
-        <app-date-field
-          [ngModel]="to()"
-          (ngModelChange)="setTo($event)"
-          inputId="report-to"
-          testId="report-to"
-          [label]="'reports.fields.to' | translate"
-        />
-      </div>
-    </div>
-
+  @if (unknownType()) {
+    <!--
+      The ten types are a client-side list (no endpoint returns them), and the
+      backend answers 200 `available: false` for an unregistered one — which is
+      indistinguishable from a real report nobody has generated. Coercing the
+      URL to `revenue` made the address bar lie, so an unknown `:type` says so.
+      The period controls above stay usable.
+    -->
+    <app-not-found-state
+      icon="ri-file-search-line"
+      data-testid="report-unknown-type"
+      [title]="'reports.unknownType.title' | translate"
+      [description]="'reports.unknownType.description' | translate"
+    />
+  } @else {
     <!-- The period must match a generated snapshot exactly. -->
     <p class="muted-color mb-15">{{ 'reports.periodHint' | translate }}</p>
 
@@ -130,16 +150,25 @@
         </p>
       }
 
-      <!-- Scalars as metrics; the keys are the generator's own. -->
+      <!--
+        Scalars as KPI tiles; the keys are the generator's own. Money arrives as
+        a decimal string and is printed exactly as received — no pipe, no
+        parseFloat, no locale grouping.
+      -->
       @if (metrics().length > 0) {
-        <dl class="reports__metrics">
+        <div class="row report-view__kpis" data-testid="report-metrics">
           @for (metric of metrics(); track metric.key) {
-            <div class="reports__metric">
-              <dt class="muted-color">{{ metricLabel(metric.key) }}</dt>
-              <dd class="mb-0">{{ formatValue(metric.value) }}</dd>
+            <div class="col-lg-3 col-sm-6">
+              <app-stat-card
+                [attr.data-testid]="'report-metric-' + metric.key"
+                [label]="metricLabel(metric.key)"
+                [value]="formatValue(metric.value)"
+                [tone]="metricTone(metric.key)"
+                [icon]="metricIcon(metric.key)"
+              />
             </div>
           }
-        </dl>
+        </div>
       }
 
       <!--
@@ -173,5 +202,5 @@
         </section>
       }
     }
-  </mat-card-content>
-</mat-card>
+  }
+</app-entity-card>

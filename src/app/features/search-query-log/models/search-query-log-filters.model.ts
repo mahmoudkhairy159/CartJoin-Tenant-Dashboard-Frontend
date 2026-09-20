@@ -1,7 +1,7 @@
 import {
   FilterSpec,
   ListQuery,
-  stringQueryValue,
+  twoElementRangeQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -23,10 +23,13 @@ import {
  */
 export interface SearchQueryLogFilters {
   zeroResultsOnly: 0 | 1;
+  /** `whereBetween('created_at', $dates)` — exactly two elements or ignored. */
+  dateRange: readonly [string, string];
 }
 
 export const SEARCH_QUERY_LOG_FILTER_SPEC: FilterSpec<SearchQueryLogFilters> = {
   zeroResultsOnly: zeroOrOneQueryValue,
+  dateRange: twoElementRangeQueryValue,
 };
 
 export type SearchQueryLogListQuery = ListQuery<SearchQueryLogFilters>;

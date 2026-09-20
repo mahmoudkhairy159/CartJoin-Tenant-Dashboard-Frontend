@@ -5,6 +5,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { SearchQueryLog } from '@domain/models/search-query-log.model';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import { SearchQueryLogListQuery } from '../models/search-query-log-filters.model';
 
 /**
@@ -33,6 +34,12 @@ export class SearchQueryLogApiService {
         search: query.search,
         // Truthy-only: `0` narrows nothing, so it is left out entirely.
         zeroResultsOnly: query.zeroResultsOnly === 1 ? 1 : undefined,
+        // The controller keeps `dateRange` only when
+        // `is_array($request->input('dateRange'))`, and
+        // `SearchQueryLogFilter::dateRange()` then requires exactly two
+        // elements — so it goes out as `dateRange[0]`/`dateRange[1]`, never as
+        // a comma-joined scalar.
+        ...rangeQueryParams('dateRange', query.dateRange),
       }),
     });
   }

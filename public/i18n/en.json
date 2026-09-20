@@ -586,6 +586,7 @@
         "sku": "SKU",
         "units": "Units",
         "revenue": "Revenue",
+        "viewAll": "View all products",
         "empty": {
           "title": "No sales yet",
           "description": "Products appear here once they sell, ranked by units."
@@ -598,6 +599,7 @@
         "placedAt": "Placed",
         "status": "Status",
         "total": "Total",
+        "viewAll": "View all orders",
         "empty": {
           "title": "No orders yet",
           "description": "New orders appear here as customers place them."
@@ -606,6 +608,7 @@
       "lowStock": {
         "title": "Running out",
         "threshold": "of {{count}}",
+        "viewAll": "View stock levels",
         "empty": {
           "title": "Stock is healthy",
           "description": "Nothing is at or below its low-stock threshold."
@@ -7598,6 +7601,8 @@
     "filters": {
       "event": "Event",
       "causer": "Done by",
+      "dateRange": "Recorded between",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the description and the event."
     },
     "actions": {
@@ -7652,6 +7657,8 @@
     "filters": {
       "results": "Results",
       "zeroOnly": "Found nothing",
+      "dateRange": "Searched between",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the term shoppers typed."
     },
     "list": {
@@ -7732,6 +7739,10 @@
     },
     "errors": {
       "range": "Use whole dates (YYYY-MM-DD), with the start on or before the end."
+    },
+    "unknownType": {
+      "title": "No such report",
+      "description": "The address names a report this store does not publish. Pick one from the list above."
     },
     "unavailable": {
       "title": "Not ready for this period",

@@ -49,6 +49,33 @@ describe('AuditLogsApiService', () => {
   });
 
   /**
+   * `AuditLogFilter::dateRange()` returns the builder untouched for anything
+   * that is not `count($dates) === 2`, so a comma-joined scalar would silently
+   * filter nothing. It must go out as a real query array.
+   */
+  it('sends dateRange as the two-element array Laravel requires', () => {
+    service.listRecords({ dateRange: ['2026-08-01', '2026-08-31'] }).subscribe();
+
+    const request = http.expectOne((r) => r.url === apiUrl('audit-logs'));
+    expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(request.request.params.has('dateRange')).toBe(false);
+    request.flush(page());
+  });
+
+  it('carries dateRange into the export, without the paging', () => {
+    service
+      .exportRows({ page: 2, per_page: 50, dateRange: ['2026-08-01', '2026-08-31'] })
+      .subscribe();
+
+    const request = http.expectOne((r) => r.url === apiUrl('audit-logs/export'));
+    expect(request.request.params.get('dateRange[0]')).toBe('2026-08-01');
+    expect(request.request.params.get('dateRange[1]')).toBe('2026-08-31');
+    expect(request.request.params.has('page')).toBe(false);
+    request.flush({ success: true, statusCode: 200, data: [] });
+  });
+
+  /**
    * The reason this spec exists: the export answers **JSON rows**, not a file,
    * so it must not be sent through the blob path — and it carries the list's
    * filters without its paging.
