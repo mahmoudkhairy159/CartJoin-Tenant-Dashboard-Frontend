@@ -119,6 +119,14 @@ export interface OrderItemCommission {
    * `whenLoaded`, so it may be absent; fall back to the id.
    */
   vendor_name?: string | null;
+  /**
+   * The `tenant_vendors` association row id — what `/tenant-vendors/:id`
+   * takes, unlike `vendor_id`. Resolved by a tenant-scoped subquery on the
+   * index and show reads, and **null** when this store has no association row
+   * for the vendor (possible on historical rows). Render the label as plain
+   * text when it is missing.
+   */
+  tenant_vendor_id?: number | null;
   currency_id: number;
   gross_amount: string;
   commission_base_amount: string;
@@ -200,6 +208,14 @@ export interface CommissionAdjustment {
    * `whenLoaded`, so it is absent on the store response; fall back to the id.
    */
   vendor_name?: string | null;
+  /**
+   * The `tenant_vendors` association row id — what `/tenant-vendors/:id`
+   * takes, unlike `vendor_id`. Resolved by a tenant-scoped subquery on the
+   * index read only, so it is absent on the store response and **null** when
+   * this store has no association row for the vendor. Render the label as
+   * plain text when it is missing.
+   */
+  tenant_vendor_id?: number | null;
   currency_id: number;
   order_id: number | null;
   order_item_id: number | null;

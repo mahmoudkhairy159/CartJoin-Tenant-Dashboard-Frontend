@@ -84,13 +84,23 @@ describe('ruleScopeReference', () => {
     expect(scope?.reference?.(rule({ product_id: 77 }))).toEqual({ type: 'product', id: 77 });
   });
 
-  /** The vendor cell stays text: these rows emit a `vendors.id`. */
-  it('leaves the adjustment vendor cell unlinked', () => {
+  /**
+   * Unlike a rule's scope, an adjustment row now carries `tenant_vendor_id`
+   * — the association row id `/tenant-vendors/:id` accepts — so the vendor
+   * cell links. A row without an association row keeps a null id, which
+   * `entityCommands` resolves to no link at all.
+   */
+  it('links the adjustment vendor cell by the association id', () => {
     const vendor = adjustmentColumns(i18n, 'en', () => 'USD').find(
       (column) => column.key === 'vendor_id',
     );
 
-    expect(vendor?.reference).toBeUndefined();
+    const linked = vendor?.reference?.({ vendor_id: 4, tenant_vendor_id: 91 } as never);
+    expect(linked).toEqual({ type: 'tenant-vendor', id: 91 });
+    expect(entityCommands('tenant-vendor', 91)).toEqual(['/tenant-vendors', 91]);
+
+    const unlinked = vendor?.reference?.({ vendor_id: 4, tenant_vendor_id: null } as never);
+    expect(entityCommands('tenant-vendor', (unlinked as { id: number | null }).id)).toBeNull();
   });
 });
 

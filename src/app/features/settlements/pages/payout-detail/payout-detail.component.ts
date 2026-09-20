@@ -171,15 +171,8 @@ export class PayoutDetailComponent {
         label: this.i18n.instant('settlements.columns.currency'),
         value: this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`,
       },
-      {
-        label: this.i18n.instant('settlements.columns.vendor'),
-        // The name resolves from the eager-loaded relation; it is still not a
-        // link, because the vendor's own id has no detail route on this
-        // surface. `vendor_name` is `whenLoaded`, so keep the id fallback.
-        value: record.vendor_name ?? `#${record.vendor_id}`,
-      },
-      // The settlement is not a plain row: it links to the statement this
-      // transfer pays, so it is projected into the card's template instead.
+      // Neither the vendor nor the settlement is a plain row: both link out,
+      // so both are projected into the card's template instead.
       {
         label: this.i18n.instant('settlements.payouts.fields.provider'),
         value: record.provider ?? this.dash(),

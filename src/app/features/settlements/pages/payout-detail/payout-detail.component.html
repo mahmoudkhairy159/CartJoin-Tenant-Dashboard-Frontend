@@ -128,12 +128,29 @@
                 [rows]="summaryRows()"
               >
                 <!--
-                  `InfoCardRow` carries plain text only, so the one row that
-                  links is projected. `settlement_id` is nullable — a manual
-                  payout has no statement behind it — and a null id renders
-                  the dash as text.
+                  `InfoCardRow` carries plain text only, so the two rows that
+                  link are projected.
+
+                  The vendor links by `tenant_vendor_id` — `/tenant-vendors/:id`
+                  takes the association row id, not the vendor's own — which is
+                  null when this store has no association row; `app-entity-link`
+                  then renders the label as plain text. `vendor_name` is
+                  `whenLoaded`, so keep the id fallback for the label.
+
+                  `settlement_id` is nullable — a manual payout has no statement
+                  behind it — and a null id renders the dash as text.
                 -->
                 <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'settlements.columns.vendor' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">{{
+                        record.vendor_name || '#' + record.vendor_id
+                      }}</app-entity-link>
+                    </dd>
+                  </div>
                   <div>
                     <dt class="fw-semibold">
                       {{ 'settlements.payouts.fields.settlement' | translate }}

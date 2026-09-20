@@ -17,6 +17,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { FaqCategory, FaqTranslation } from '@domain/models/faq.model';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -102,6 +103,16 @@ export class FaqCategoryDetailComponent {
     FAQ_OVERVIEW_TAB,
     ...faqLocaleTabs(this.record()?.translations, 'faqCategories.form.locales.'),
   ]);
+
+  /**
+   * The FAQs filed under this category, through the canonical list.
+   *
+   * This is the only relationship among the five CMS/FAQ resources with a
+   * verified parent filter: `FaqFilter::faqCategoryId` is whitelisted by
+   * `Tenant\FaqController::indexFilters()`. The three CMS screens have none,
+   * so they deliberately carry no related tab.
+   */
+  readonly relatedTabs = computed(() => relatedDetailTabs('faq-category', this.record()?.id));
 
   constructor() {
     const destroyRef = inject(DestroyRef);

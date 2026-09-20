@@ -369,8 +369,10 @@ dead.
   chrome added directly.
 - No related-list tabs on the three CMS detail screens: nothing in any module's filter accepts a
   `cmsPageId`/`contentBlockId`/`navigationMenuId`, so a tab would rest on a query parameter that
-  does not exist. A **FAQs-in-this-category** tab *is* backed (`FaqController::index` whitelists
-  `faqCategoryId`) and is the one shippable follow-up.
+  does not exist. The **FAQs-in-this-category** tab *is* backed (`FaqFilter::faqCategoryId`,
+  whitelisted by `Tenant\FaqController::indexFilters()`) and has since been registered — it is
+  the only verified parent filter among the five, and `related-detail-tabs.spec.ts` now pins both
+  that it exists and that the other three resolve to no tabs at all.
 
 **A correction to this guide's own BG-1 entry.** It proposed eager-loading `vendor:id,name`.
 That would have thrown: `Vendor` is an Astrotomic `TranslatableContract` and `name` lives in
@@ -385,23 +387,53 @@ Not started in this pass. Listed in the order the audit ranks them.
 |---|---|---|
 | T3-11 | Write surfaces injected **below** the list/detail table instead of a route or dialog — 8 reason forms with no focus trap, no Escape and no focus restore, appearing below a 15-row table. | 8 flows |
 | T3-4 | `app-money-input` still has **zero consumers** — 8 raw money fields with no `moneyFormat`/`moneyZero` validation. (`app-content-viewer` is now consumed; `app-settings-form` is deliberately unused, see above.) | 8 fields |
-| — | A **FAQs-in-this-category** related tab: `FaqController::index` whitelists `faqCategoryId`, so this one is backed today. Needs an entry in `features/relationships/related-detail-tabs.ts`. | 1 tab |
-| — | `vendor_name` is absent from the **mutation** responses (settlement generate/dispute/resolve, payout transitions, settings PUT, adjustment create) because those paths do not eager-load; those screens show `#id` until they refetch. | 8 endpoints |
+| — | `vendor_name` and `tenant_vendor_id` are absent from the **mutation** responses (settlement generate/dispute/resolve, payout transitions, settings PUT, adjustment create) because those paths do not re-read; those screens fall back to `#id` until they refetch. | 8 endpoints |
+| — | `payout-detail`'s vendor row moved down one position: `InfoCardRow` carries text only, so a linking row must be projected, and projected rows render after data rows. Fixing the order properly means giving `InfoCardRow` an optional reference. | 1 row |
 
 ### Backend gaps still open
 
 BG-2…BG-9 are unchanged and still additive; none touches an enum or ACL key, so `gen:types`
 output is unaffected by any of them.
 
-**BG-1 is half done and the remaining half needs a decision, not just work.** The vendor *name*
-now resolves. The vendor *link* cannot, because `/tenant-vendors/{id}` takes a `tenant_vendors.id`
-while these resources carry a `vendors.id`, and `tenant_vendors` is a join keyed
-`(tenant_id, vendor_id)` with a unique index. The obvious relation —
-`hasOne(TenantVendor::class, 'vendor_id', 'vendor_id')` — resolves an **arbitrary tenant's row**
-if anything lazy-loads it, which on a guard whose first hard rule is that tenant scope is never
-client-supplied is not an acceptable default. The two safe options are a tenant-scoped join in
-the repository, or denormalising `tenant_vendor_id` onto the rows — the second is a migration and
-needs explicit approval. Left open deliberately.
+**BG-1 is closed.** Both halves.
+
+The vendor *name* came first (`vendor.translations` — `Vendor` is Astrotomic-translatable, so
+there is no `name` column to select). The vendor *link* needed a decision, because
+`/tenant-vendors/{id}` takes a `tenant_vendors.id` while these rows carry a `vendors.id`, and
+`tenant_vendors` is a join keyed `(tenant_id, vendor_id)`.
+
+The option taken — chosen by the user over denormalising a column, which would have been a
+migration — is a **tenant-scoped correlated subquery in the read paths**:
+
+```php
+->select('settlements.*')
+->addSelect(['tenant_vendor_id' => TenantVendor::select('id')
+    ->whereColumn('tenant_vendors.vendor_id', 'settlements.vendor_id')
+    ->where('tenant_vendors.tenant_id', $tenantId)
+    ->limit(1)])
+```
+
+Deliberately **not** a relation: `hasOne(TenantVendor::class, 'vendor_id', 'vendor_id')` resolves
+an arbitrary tenant's row when lazy-loaded. The subquery cannot cross tenants because it reuses
+the same `$tenantId` the surrounding query is already filtered by, and the unique index
+guarantees at most one match.
+
+Two traps worth carrying forward:
+
+- The explicit `select('<table>.*')` is **required**, not stylistic. `addSelect` on a query whose
+  `columns` are still null makes the subquery the *only* selected column and silently drops every
+  real field. A test pins that the real columns survive.
+- Settlements, payouts and settings take it in their repositories, but the two **commission** read
+  paths query the model directly in the controller and never touch their repository, so it lives
+  there instead.
+
+The test that justifies the whole design: a second tenant with its own association row for the
+*same* vendor, asserting each payload returns this tenant's id. Backend suites: 108 tests, 332
+assertions.
+
+Still absent on the **mutation** responses (settlement generate/dispute/resolve, payout
+transitions, settings PUT, adjustment create) because those paths do not re-read — the UI falls
+back to `#id` until the screen refetches.
 
 ## Verification record
 

@@ -113,14 +113,16 @@ export function commissionColumns(
       cell: (row) => `#${row.order_id}`,
     },
     {
-      // The name now resolves — `OrderItemCommissionResource` exposes
-      // `vendor_name` from an eager-loaded relation — but it is still not a
-      // link: `/tenant-vendors/{id}` takes the **association** id, and this is
-      // the vendor's own id, which no route accepts. `vendor_name` is
-      // `whenLoaded`, so keep the id fallback.
+      // Links to the store's vendor association. `/tenant-vendors/:id` takes
+      // the **association** id, not the vendor's own — `OrderItemCommissionResource`
+      // now exposes it as `tenant_vendor_id`, resolved by a tenant-scoped
+      // subquery. It is null when this store has no association row, and
+      // `entityCommands` already renders a null id as plain text.
+      // `vendor_name` is `whenLoaded`, so keep the id fallback for the label.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
       cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
+      reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'gross_amount', header: i18n.instant('commissions.columns.gross'), align: 'end' },
     {
@@ -210,12 +212,12 @@ export function adjustmentColumns(
       align: 'end',
     },
     {
-      // See the commission list: the name resolves, but the vendor's own id
-      // still has no detail route here. `whenLoaded`, so the id is the
-      // fallback.
+      // Linked through `tenant_vendor_id` — see the commission list.
+      // `whenLoaded`, so the id is the label fallback.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
       cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
+      reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
     { key: 'amount', header: i18n.instant('commissions.adjustments.columns.amount'), align: 'end' },

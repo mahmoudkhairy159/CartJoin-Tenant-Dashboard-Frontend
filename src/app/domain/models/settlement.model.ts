@@ -44,6 +44,14 @@ export interface Settlement {
    * vendor (the approve/dispute/generate responses); fall back to the id.
    */
   vendor_name?: string | null;
+  /**
+   * The `tenant_vendors` association row id — what `/tenant-vendors/:id`
+   * takes, unlike `vendor_id`. Resolved by a tenant-scoped subquery on the
+   * index and show reads only, so it is absent on the mutation responses and
+   * **null** when this store has no association row for the vendor (possible
+   * on historical rows). Render the label as plain text when it is missing.
+   */
+  tenant_vendor_id?: number | null;
   currency_id: number;
   settlement_number: string | null;
   period_start: string | null;
@@ -180,6 +188,14 @@ export interface Payout {
    * do not eager-load the vendor; fall back to the id.
    */
   vendor_name?: string | null;
+  /**
+   * The `tenant_vendors` association row id — what `/tenant-vendors/:id`
+   * takes, unlike `vendor_id`. Resolved by a tenant-scoped subquery on the
+   * index and show reads only, so it is absent on the lifecycle-transition
+   * responses and **null** when this store has no association row for the
+   * vendor. Render the label as plain text when it is missing.
+   */
+  tenant_vendor_id?: number | null;
   settlement_id: number | null;
   payout_number: string | null;
   vendor_payout_account_id: number | null;
@@ -288,6 +304,14 @@ export interface SettlementSetting {
    * `whenLoaded`, so it is absent on the upsert response; fall back to the id.
    */
   vendor_name?: string | null;
+  /**
+   * The `tenant_vendors` association row id — what `/tenant-vendors/:id`
+   * takes, unlike `vendor_id`. Resolved by a tenant-scoped subquery on the
+   * index and show reads only, so it is absent on the upsert response and
+   * **null** when this store has no association row for the vendor. Render
+   * the label as plain text when it is missing.
+   */
+  tenant_vendor_id?: number | null;
   currency_id: number;
   cadence: SettlementCadence | number | null;
   cadence_label: string | null;

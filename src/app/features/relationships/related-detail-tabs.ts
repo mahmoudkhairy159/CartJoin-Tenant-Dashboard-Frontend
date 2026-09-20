@@ -28,6 +28,8 @@ import { CATEGORY_FILTER_SPEC } from '@features/categories/models/category-filte
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { FAQ_FILTER_SPEC } from '@features/faqs/models/faq-filters.model';
+import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 
 const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
 
@@ -296,6 +298,27 @@ export function relatedDetailTabs(
           load: () =>
             import('@features/tenant-admins/pages/tenant-admin-list/tenant-admin-list.component').then(
               (module) => module.TenantAdminListComponent,
+            ),
+        },
+      ];
+
+    // `faqCategoryId` is implemented by `FaqFilter` and whitelisted by
+    // `Tenant\FaqController::indexFilters()`. It is the only relationship among
+    // the five CMS/FAQ resources with a verified parent filter — nothing in any
+    // module accepts a `cmsPageId`, `contentBlockId` or `navigationMenuId`, so
+    // those detail screens deliberately carry no related tab.
+    case 'faq-category':
+      return [
+        {
+          id: 'faqs',
+          labelKey: 'faqs.title',
+          icon: 'ri-question-answer-line',
+          permission: FAQ_PERMISSIONS.show,
+          scope: { faqCategoryId: id },
+          filters: FAQ_FILTER_SPEC,
+          load: () =>
+            import('@features/faqs/pages/faq-list/faq-list.component').then(
+              (module) => module.FaqListComponent,
             ),
         },
       ];
