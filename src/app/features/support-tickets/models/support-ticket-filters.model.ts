@@ -61,3 +61,6 @@ export const SUPPORT_TICKET_SORTABLE_COLUMNS = [
   'status',
   'priority',
 ] as const;
+
+/** The page sizes every list in this module offers. */
+export const SUPPORT_TICKET_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

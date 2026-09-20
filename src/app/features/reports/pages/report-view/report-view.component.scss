@@ -16,26 +16,3 @@
   border-radius: var(--appRadiusCard);
   min-width: 0;
 }
-
-// A generator's table can be wide and its columns are not known in advance,
-// so it scrolls rather than forcing the page to.
-.reports__table-wrap {
-  overflow-x: auto;
-}
-
-.reports__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  td {
-    font-variant-numeric: tabular-nums;
-  }
-}

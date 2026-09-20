@@ -7,3 +7,10 @@
 .tax-detail__grid-item {
   min-width: 0;
 }
+
+// A 320px minimum track overflows a card with ~295px of content box at 375px.
+@media (max-width: 767px) {
+  .tax-detail__grid {
+    grid-template-columns: 1fr;
+  }
+}

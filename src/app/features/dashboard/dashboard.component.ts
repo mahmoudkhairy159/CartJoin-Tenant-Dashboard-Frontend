@@ -19,6 +19,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { OrderStatus, isOrderStatus } from '@domain/enums/order-status';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
@@ -31,6 +32,11 @@ import {
   ChartTooltipFormatter,
   ChartValueSeries,
 } from '@shared/components/chart/chart.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
@@ -182,6 +188,8 @@ function metricIcon(metric: keyof DashboardSummaryMetrics): string {
     TranslatePipe,
     ChartComponent,
     DashboardTileComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     EmptyStateComponent,
     EntityLinkComponent,
     StatCardComponent,
@@ -265,6 +273,52 @@ export class DashboardComponent {
   protected readonly lowStockItems = computed<readonly DashboardLowStockItem[]>(
     () => this.summary()?.low_stock_items ?? [],
   );
+
+  /**
+   * The two dashboard extracts render through the shared `app-data-table`, so
+   * they collapse into stacked cards on a phone like every other table. Both
+   * are `[rows]`, not `[data]`: the payload is the whole extract, so there is
+   * no page to turn. The identity column carries the `reference`, which is what
+   * links the row out — the table wraps the cell in the anchor itself.
+   */
+  protected readonly topProductColumns = translatedComputed<
+    readonly DataTableColumn<DashboardTopProduct>[]
+  >(() => [
+    {
+      key: 'name',
+      header: this.i18n.instant('page.dashboard.topProducts.product'),
+      reference: (row) => ({ type: 'product', id: row.product_id }),
+    },
+    { key: 'sku', header: this.i18n.instant('page.dashboard.topProducts.sku') },
+    {
+      key: 'quantity',
+      header: this.i18n.instant('page.dashboard.topProducts.units'),
+      align: 'end',
+    },
+    {
+      key: 'revenue',
+      header: this.i18n.instant('page.dashboard.topProducts.revenue'),
+      align: 'end',
+    },
+  ]);
+
+  protected readonly recentOrderColumns = translatedComputed<
+    readonly DataTableColumn<DashboardRecentOrder>[]
+  >(() => [
+    {
+      key: 'order_number',
+      header: this.i18n.instant('page.dashboard.recentOrders.order'),
+      reference: (row) => ({ type: 'order', id: row.id }),
+    },
+    { key: 'created_at', header: this.i18n.instant('page.dashboard.recentOrders.placedAt') },
+    { key: 'customer_name', header: this.i18n.instant('page.dashboard.recentOrders.customer') },
+    { key: 'status', header: this.i18n.instant('page.dashboard.recentOrders.status') },
+    {
+      key: 'grand_total',
+      header: this.i18n.instant('page.dashboard.recentOrders.total'),
+      align: 'end',
+    },
+  ]);
 
   /** A gap-filled series is all zeros for a quiet store; that is an empty chart. */
   protected readonly hasSeries = computed(() =>

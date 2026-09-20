@@ -26,3 +26,6 @@ export const TENANT_ROLE_SORTABLE_COLUMNS: readonly TenantRoleSortField[] = [
   'created_at',
   'updated_at',
 ];
+
+/** The page sizes every list in this module offers. */
+export const TENANT_ROLE_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

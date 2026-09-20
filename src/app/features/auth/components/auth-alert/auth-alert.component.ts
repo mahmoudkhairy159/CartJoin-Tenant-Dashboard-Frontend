@@ -70,15 +70,15 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
     }
 
     .alert-success {
-      border-inline-start-color: var(--successColor);
+      border-inline-start-color: var(--appPositiveColor);
       background-color: var(--appPositiveSoftColor);
-      color: var(--successColor);
+      color: var(--appPositiveColor);
     }
 
     .alert-danger {
-      border-inline-start-color: var(--dangerColor);
-      background-color: rgba(255, 84, 112, 0.1);
-      color: var(--dangerColor);
+      border-inline-start-color: var(--appNegativeColor);
+      background-color: var(--appNegativeSoftColor);
+      color: var(--appNegativeColor);
     }
 
     .alert-warning {

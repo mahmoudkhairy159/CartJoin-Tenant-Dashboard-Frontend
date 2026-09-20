@@ -142,32 +142,24 @@
         </dl>
       }
 
-      <!-- Arrays of records as plain tables, column set unioned across rows. -->
+      <!--
+        Arrays of records through the shared table, column set unioned across
+        rows. `[rows]`, not `[data]`: a report snapshot is whole, so there is no
+        page to turn — and the shared component stacks the rows into cards on a
+        phone rather than scrolling a generator-wide table sideways.
+      -->
       @for (table of tables(); track table.key) {
         <section class="mt-25">
-          <h6 class="mb-8">{{ metricLabel(table.key) }}</h6>
+          <h6 class="mb-8">{{ table.label }}</h6>
 
           @if (table.rows.length > 0) {
-            <div class="reports__table-wrap">
-              <table class="reports__table" [attr.aria-label]="metricLabel(table.key)">
-                <thead>
-                  <tr>
-                    @for (column of table.columns; track column) {
-                      <th scope="col">{{ metricLabel(column) }}</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of table.rows; track $index) {
-                    <tr>
-                      @for (column of table.columns; track column) {
-                        <td>{{ cellValue(row, column) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            <app-data-table
+              [attr.data-testid]="'report-table-' + table.key"
+              [rows]="table.rows"
+              [columns]="table.columns"
+              [compact]="true"
+              [tableLabel]="table.label"
+            />
           } @else {
             <p class="muted-color mb-0">{{ 'reports.emptySection' | translate }}</p>
           }

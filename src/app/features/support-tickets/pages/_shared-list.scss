@@ -30,4 +30,38 @@
   .support-list__grid-item {
     min-width: 0;
   }
+
+  // Free text can be arbitrarily long; the cell truncates and the full value
+  // stays reachable through the native title tooltip and the stacked card.
+  .support-list__text {
+    display: inline-block;
+    max-inline-size: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  // At 375px the toolbar has no room to sit at the end, and a 320px minimum
+  // track overflows a card with ~295px of content box. Ported from the admin
+  // dashboard's webhook-list recipe.
+  @media (max-width: 767px) {
+    .support-list__toolbar {
+      justify-content: stretch;
+    }
+
+    .support-list__filters {
+      width: 100%;
+    }
+
+    .support-list__grid {
+      grid-template-columns: 1fr;
+    }
+
+    // Stacked cards have the full row width; truncation only helps in a table.
+    .support-list__text {
+      max-inline-size: none;
+      white-space: normal;
+    }
+  }
 }

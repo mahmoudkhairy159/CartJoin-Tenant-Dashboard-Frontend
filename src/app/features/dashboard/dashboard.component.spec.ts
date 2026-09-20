@@ -30,7 +30,14 @@ describe('DashboardComponent', () => {
         provideTranslateStub(),
         {
           provide: I18nService,
-          useValue: { language: () => 'en', direction: () => 'ltr', instant: (key: string) => key },
+          useValue: {
+            language: () => 'en',
+            direction: () => 'ltr',
+            instant: (key: string) => key,
+            // The table column definitions go through `translatedComputed`,
+            // which re-reads its source whenever the catalogue version changes.
+            catalogueVersion: () => 0,
+          },
         },
         { provide: AuthService, useValue: { refreshToken: vi.fn() } },
       ],

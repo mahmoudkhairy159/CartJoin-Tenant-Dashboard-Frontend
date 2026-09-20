@@ -26,7 +26,13 @@ export function priceListColumns(
       align: 'end',
       reference: (row) => ({ type: 'price-list' as const, id: row.id }),
     },
-    { key: 'name', header: i18n.instant('priceLists.columns.name') },
+    {
+      key: 'name',
+      header: i18n.instant('priceLists.columns.name'),
+      // The name is the better link target than the bare id beside it; both
+      // resolve to the same record, through the shared mechanism.
+      reference: (row) => ({ type: 'price-list' as const, id: row.id }),
+    },
     {
       // `currency_code` is loaded on show only, so the list falls back to the id.
       key: 'currency',
@@ -135,7 +141,13 @@ export function userGroupColumns(
       header: i18n.instant('table.columns.id'),
       align: 'end',
     },
-    { key: 'name', header: i18n.instant('userGroups.columns.name') },
+    {
+      key: 'name',
+      header: i18n.instant('userGroups.columns.name'),
+      // The group's own page, through the shared mechanism rather than a
+      // hand-rolled routerLink in the cell template.
+      reference: (row) => ({ type: 'user-group' as const, id: row.id }),
+    },
     {
       key: 'description',
       header: i18n.instant('userGroups.columns.description'),

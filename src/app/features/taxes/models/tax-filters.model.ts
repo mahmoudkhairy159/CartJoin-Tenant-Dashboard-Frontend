@@ -42,3 +42,6 @@ export const TAX_SORTABLE_COLUMNS = [
   'rate',
   'is_active',
 ] as const;
+
+/** The page sizes every list in this module offers. */
+export const TAX_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

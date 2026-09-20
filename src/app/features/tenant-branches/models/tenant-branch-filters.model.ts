@@ -27,3 +27,6 @@ export type TenantBranchListQuery = ListQuery<TenantBranchFilters>;
  * composite identity/address cells, so `id` is the one sortable column shown.
  */
 export const TENANT_BRANCH_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+
+/** The page sizes every list in this module offers. */
+export const TENANT_BRANCH_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

@@ -26,7 +26,7 @@
   border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
   background: transparent;
-  color: var(--dangerColor);
+  color: var(--appNegativeColor);
   cursor: pointer;
 
   &:disabled {

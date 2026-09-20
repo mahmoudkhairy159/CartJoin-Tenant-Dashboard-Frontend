@@ -107,3 +107,6 @@ export const NAVIGATION_MENU_SORTABLE_COLUMNS = [
   'updated_at',
   'is_active',
 ] as const;
+
+/** The page sizes every CMS list offers. */
+export const CMS_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

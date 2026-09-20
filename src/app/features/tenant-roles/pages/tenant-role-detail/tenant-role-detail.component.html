@@ -93,16 +93,42 @@
                   <i class="ri-shield-check-line" aria-hidden="true"></i>
                   {{ 'tenantRoles.detail.permissions.all' | translate }}
                 </p>
-              } @else if ((currentRole.permissions?.length ?? 0) > 0) {
-                <app-permission-matrix
-                  [groups]="permissionGroups()"
-                  [selectedKeys]="currentRole.permissions ?? []"
-                  [selectAllLabel]="'tenantRoles.form.permissions.selectAll' | translate"
-                  [unknownGroupLabel]="'tenantRoles.form.permissions.unknownGroup' | translate"
-                  [readOnly]="true"
-                />
+              } @else if (groupedCustomPermissions().length > 0) {
+                <!--
+                  Granted keys only, grouped and counted. The editor's matrix
+                  renders a disabled checkbox for every key in the whole
+                  catalogue, which on a read screen is a wall of greyed-out
+                  boxes the operator has to scan to find the few that are
+                  ticked. Ported from the admin dashboard's role detail.
+                -->
+                <div class="tenant-role-detail__permission-groups">
+                  @for (group of groupedCustomPermissions(); track group.label) {
+                    <section class="tenant-role-detail__permission-group">
+                      <h6 class="fw-semibold mb-0">
+                        {{ group.label }}
+                        <span class="tenant-role-detail__group-count">
+                          {{ group.permissions.length }}
+                        </span>
+                      </h6>
+                      <ul class="tenant-role-detail__permission-chips">
+                        @for (permission of group.permissions; track permission.key) {
+                          <li>
+                            <app-status-chip
+                              [value]="permission.key"
+                              [labelMap]="permissionLabelMap()"
+                              variant="neutral"
+                            />
+                          </li>
+                        }
+                      </ul>
+                    </section>
+                  }
+                </div>
               } @else {
-                <p class="muted-color">{{ 'tenantRoles.detail.permissions.empty' | translate }}</p>
+                <app-empty-state
+                  icon="ri-key-2-line"
+                  [title]="'tenantRoles.detail.permissions.empty' | translate"
+                />
               }
             </section>
           </app-info-card>

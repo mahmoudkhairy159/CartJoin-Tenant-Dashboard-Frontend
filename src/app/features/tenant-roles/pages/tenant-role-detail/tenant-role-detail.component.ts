@@ -28,7 +28,7 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
-import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -52,7 +52,7 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
     DetailPageComponent,
     InfoCardComponent,
     LocalDateTimePipe,
-    PermissionMatrixComponent,
+    EmptyStateComponent,
     StatusChipComponent,
   ],
   templateUrl: './tenant-role-detail.component.html',
@@ -81,6 +81,51 @@ export class TenantRoleDetailComponent {
   readonly role = signal<TenantRole | null>(null);
   readonly roleId = signal<number | null>(null);
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
+
+  /**
+   * The role's granted keys, grouped by the catalogue and labelled — a read
+   * screen shows what the role *has*, not the whole catalogue with a few boxes
+   * ticked.
+   *
+   * A CUSTOM role can legitimately hold a key the catalogue does not describe:
+   * `currencies.show` is enforced by the backend but ships no `tenant_acl.php`
+   * entry, so `GET /permissions` never returns it. Those fall into a trailing
+   * "unknown" group under their raw key rather than being silently dropped.
+   */
+  readonly groupedCustomPermissions = computed(() => {
+    const keys = new Set<string>(this.role()?.permissions ?? []);
+    if (keys.size === 0) {
+      return [];
+    }
+
+    const grouped = this.permissionGroups()
+      .map((group) => ({
+        label: group.label,
+        permissions: group.permissions.filter((permission) => keys.has(String(permission.key))),
+      }))
+      .filter((group) => group.permissions.length > 0);
+
+    const known = new Set(
+      grouped.flatMap((group) => group.permissions.map((item) => String(item.key))),
+    );
+    const unknown = [...keys].filter((key) => !known.has(key)).map((key) => ({ key, label: key }));
+    if (unknown.length > 0) {
+      grouped.push({
+        label: this.i18n.instant('tenantRoles.form.permissions.unknownGroup'),
+        permissions: unknown,
+      });
+    }
+
+    return grouped;
+  });
+
+  readonly permissionLabelMap = computed<Readonly<Record<string, string>>>(() =>
+    Object.fromEntries(
+      this.permissionGroups().flatMap((group) =>
+        group.permissions.map((permission) => [String(permission.key), permission.label]),
+      ),
+    ),
+  );
   readonly permissionTypeLabels = computed<Readonly<Record<number, string>>>(() => {
     this.i18n.catalogueVersion();
     return {

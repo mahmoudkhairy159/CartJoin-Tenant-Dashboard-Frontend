@@ -233,41 +233,32 @@
       [flush]="true"
     >
       @if (topProducts().length > 0) {
-        <div class="dashboard-table__scroll">
-          <table class="dashboard-table" data-testid="dashboard-top-products">
-            <thead>
-              <tr>
-                <th scope="col">{{ 'page.dashboard.topProducts.product' | translate }}</th>
-                <th scope="col" class="text-end">
-                  {{ 'page.dashboard.topProducts.units' | translate }}
-                </th>
-                <th scope="col" class="text-end">
-                  {{ 'page.dashboard.topProducts.revenue' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (product of topProducts(); track $index) {
-                <tr>
-                  <td>
-                    <app-entity-link type="product" [id]="product.product_id">
-                      {{ product.name }}
-                    </app-entity-link>
-                    @if (product.sku) {
-                      <span class="dashboard-table__meta">{{ product.sku }}</span>
-                    }
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr">{{ product.quantity }}</bdi>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="fw-semibold">{{ product.revenue }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <!--
+          The shared table, so a five-row extract stacks into readable cards on
+          a phone instead of scrolling sideways as the hand-written one did.
+          No pager and no sort: `[rows]` is the complete extract.
+        -->
+        <app-data-table
+          data-testid="dashboard-top-products"
+          [rows]="topProducts()"
+          [columns]="topProductColumns()"
+          [compact]="true"
+          [tableLabel]="'page.dashboard.topProducts.title' | translate"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="sku" let-row>
+            <bdi dir="ltr" class="dashboard-meta">{{ row.sku || emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="quantity" let-row>
+            <bdi dir="ltr">{{ row.quantity }}</bdi>
+          </ng-template>
+          <!-- A money string, rendered verbatim: never parsed. -->
+          <ng-template appDataTableCell="revenue" let-row>
+            <bdi dir="ltr" class="fw-semibold">{{ row.revenue }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <app-empty-state
           data-testid="dashboard-top-products-empty"
@@ -294,48 +285,38 @@
       [flush]="true"
     >
       @if (recentOrders().length > 0) {
-        <div class="dashboard-table__scroll">
-          <table class="dashboard-table" data-testid="dashboard-recent-orders">
-            <thead>
-              <tr>
-                <th scope="col">{{ 'page.dashboard.recentOrders.order' | translate }}</th>
-                <th scope="col">{{ 'page.dashboard.recentOrders.customer' | translate }}</th>
-                <th scope="col">{{ 'page.dashboard.recentOrders.status' | translate }}</th>
-                <th scope="col" class="text-end">
-                  {{ 'page.dashboard.recentOrders.total' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (order of recentOrders(); track order.id) {
-                <tr>
-                  <td>
-                    <app-entity-link type="order" [id]="order.id">
-                      <bdi dir="ltr">{{ order.order_number }}</bdi>
-                    </app-entity-link>
-                    <span class="dashboard-table__meta">{{ orderDate(order.created_at) }}</span>
-                  </td>
-                  <td>{{ order.customer_name || emptyValue() }}</td>
-                  <td>
-                    <div class="dashboard-table__chips">
-                      <app-status-chip
-                        [value]="statusLabel(order.status)"
-                        [variant]="statusVariant(order.status)"
-                      />
-                      <app-status-chip
-                        [value]="'orders.paymentStatuses.' + order.payment_status | translate"
-                        [variant]="paymentVariant(order.payment_status)"
-                      />
-                    </div>
-                  </td>
-                  <td class="text-end">
-                    <bdi dir="ltr" class="fw-semibold">{{ order.grand_total | money }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          data-testid="dashboard-recent-orders"
+          [rows]="recentOrders()"
+          [columns]="recentOrderColumns()"
+          [compact]="true"
+          [tableLabel]="'page.dashboard.recentOrders.title' | translate"
+        >
+          <ng-template appDataTableCell="order_number" let-row>
+            <bdi dir="ltr">{{ row.order_number }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-row>
+            <bdi dir="ltr" class="dashboard-meta">{{ orderDate(row.created_at) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="customer_name" let-row>
+            <bdi dir="auto">{{ row.customer_name || emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            <span class="dashboard-chips">
+              <app-status-chip
+                [value]="statusLabel(row.status)"
+                [variant]="statusVariant(row.status)"
+              />
+              <app-status-chip
+                [value]="'orders.paymentStatuses.' + row.payment_status | translate"
+                [variant]="paymentVariant(row.payment_status)"
+              />
+            </span>
+          </ng-template>
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="fw-semibold">{{ row.grand_total | money }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <app-empty-state
           data-testid="dashboard-recent-orders-empty"
@@ -366,12 +347,12 @@
                   {{ item.product_name || item.sku || emptyValue() }}
                 </app-entity-link>
                 @if (item.location_code) {
-                  <span class="dashboard-table__meta">{{ item.location_code }}</span>
+                  <span class="dashboard-meta">{{ item.location_code }}</span>
                 }
               </span>
               <span class="dashboard-stock__counts">
                 <bdi dir="ltr" class="dashboard-stock__available">{{ item.available }}</bdi>
-                <span class="dashboard-table__meta">
+                <span class="dashboard-meta">
                   {{ 'page.dashboard.lowStock.threshold' | translate: { count: item.threshold } }}
                 </span>
               </span>

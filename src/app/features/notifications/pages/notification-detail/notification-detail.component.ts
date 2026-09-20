@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   computed,
   inject,
   signal,
@@ -25,6 +26,7 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { MyNotification } from '../../models/notification.model';
@@ -76,6 +78,7 @@ export class NotificationDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly locale = inject(LOCALE_ID);
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -107,18 +110,23 @@ export class NotificationDetailComponent {
       },
       {
         label: this.i18n.instant('notifications.columns.createdAt'),
-        value: notification.created_at ?? this.dash(),
+        value: this.formatDate(notification.created_at),
       },
       {
         label: this.i18n.instant('notifications.columns.sentAt'),
-        value: notification.sent_at ?? this.dash(),
+        value: this.formatDate(notification.sent_at),
       },
       {
         label: this.i18n.instant('notifications.readState.read'),
-        value: notification.read_at ?? this.dash(),
+        value: this.formatDate(notification.read_at),
       },
     ];
   });
+
+  /** Backend instants are UTC; render them in the reader's own timezone. */
+  formatDate(value: string | null | undefined): string {
+    return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
+  }
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

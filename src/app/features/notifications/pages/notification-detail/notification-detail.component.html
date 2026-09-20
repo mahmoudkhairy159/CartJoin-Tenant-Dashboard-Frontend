@@ -14,7 +14,7 @@
     <app-detail-header
       detailPageHeader
       [title]="notification.title || ('notifications.detail.title' | translate)"
-      [subtitle]="notification.created_at"
+      [subtitle]="formatDate(notification.created_at)"
       icon="ri-notification-3-line"
     >
       <ng-container detailHeaderChips>

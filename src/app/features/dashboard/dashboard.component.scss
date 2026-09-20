@@ -223,50 +223,14 @@
   background: var(--appAccentFillColor);
 }
 
-/* ---- Compact tables (top products, recent orders) -------------------
-          Not `app-data-table`: that component carries server paging, sorting,
-          filters and row actions, none of which a five-row dashboard extract
-          has. These are read-only extracts whose rows link out to the real
-          list, so they stay plain tables and keep the card's own padding. */
-.dashboard-table__scroll {
-  overflow-x: auto;
-}
+/* ---- Extract-table trim (top products, recent orders) ---------------
+          The tables themselves are `app-data-table`, which owns the chrome and
+          the 767px collapse into stacked cards. Only the two per-cell recipes
+          below are local. */
 
-.dashboard-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-
-.dashboard-table th {
-  padding: 0 15px 10px;
-  border-bottom: 1px solid var(--appBorderColor);
-  color: var(--appMutedTextColor);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-align: start;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.dashboard-table td {
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--appHairlineColor);
-  color: var(--appHeadingColor);
-  vertical-align: middle;
-}
-
-.dashboard-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.dashboard-table .text-end {
-  text-align: end;
-}
-
-/* A SKU, a location code or a timestamp: secondary, and never re-ordered. */
-.dashboard-table__meta {
+/* A SKU, a location code or a timestamp: secondary, and never re-ordered.
+   Also used by the low-stock list, which is not a table. */
+.dashboard-meta {
   display: block;
   margin-top: 3px;
   color: var(--appMutedTextColor);
@@ -274,7 +238,7 @@
   overflow-wrap: anywhere;
 }
 
-.dashboard-table__chips {
+.dashboard-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -377,12 +341,6 @@
 
   .dashboard-attention__link {
     grid-column: 3;
-  }
-
-  /* A four-column extract does not fit a phone; the scroll container keeps
-     the rows intact rather than wrapping them into unreadable stacks. */
-  .dashboard-table {
-    min-width: 460px;
   }
 }
 

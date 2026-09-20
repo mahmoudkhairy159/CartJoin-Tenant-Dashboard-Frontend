@@ -1,19 +1,5 @@
 // Reference data is read, not edited, so the recipes here are all display.
-.reference__table-wrap {
-  overflow-x: auto;
-}
-
-.reference__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-  }
-}
+// The two record lists are `app-data-table`, which brings its own chrome.
 
 // A code, a filename and a config path all read left-to-right in both languages.
 .reference__code {

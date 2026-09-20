@@ -34,6 +34,10 @@ import {
 } from '@domain/models/report.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -42,6 +46,14 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { PageStatus } from '@shared/utils/page-status';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
+
+/** One record list from the payload, ready for `app-data-table`. */
+interface ReportTableView {
+  readonly key: string;
+  readonly label: string;
+  readonly rows: readonly Record<string, unknown>[];
+  readonly columns: readonly DataTableColumn<Record<string, unknown>>[];
+}
 
 /** How often the export job is polled, and how long before giving up. */
 const POLL_INTERVAL_MS = 3000;
@@ -82,6 +94,7 @@ const POLL_TIMEOUT_MS = 120000;
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
+    DataTableComponent,
     DateFieldComponent,
     EmptyStateComponent,
     ErrorStateComponent,
@@ -133,8 +146,29 @@ export class ReportViewComponent {
 
   private readonly split = computed(() => splitReportData(this.record()?.data));
   readonly metrics = computed(() => this.split().metrics);
-  readonly tables = computed(() => this.split().tables);
   readonly rest = computed(() => this.split().rest);
+
+  /**
+   * Each record list as a shared-table definition.
+   *
+   * The columns are the generator's own keys, unioned across rows, so they are
+   * built here rather than declared: nothing about a report payload is known
+   * ahead of time. The value formatting stays in `cellValue`, which the column's
+   * `cell` closure calls — so the em-dash placeholder and the verbatim money
+   * string survive the move off the hand-written table.
+   */
+  readonly tables = computed<readonly ReportTableView[]>(() =>
+    this.split().tables.map((table) => ({
+      key: table.key,
+      label: this.metricLabel(table.key),
+      rows: table.rows,
+      columns: table.columns.map((column) => ({
+        key: column,
+        header: this.metricLabel(column),
+        cell: (row: Record<string, unknown>) => this.cellValue(row, column),
+      })),
+    })),
+  );
 
   /** Ready only once the job says so; the URL is absent until then. */
   readonly downloadUrl = computed(() => {

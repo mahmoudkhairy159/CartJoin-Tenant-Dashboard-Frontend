@@ -2,6 +2,47 @@
   margin-block-start: 25px;
 }
 
+/* Granted keys only, grouped and counted — ported from the admin dashboard's
+   role detail (`role-detail.component.scss`). */
+.tenant-role-detail__permission-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.tenant-role-detail__permission-group {
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--appHairlineColor);
+  border-radius: var(--appRadiusCard);
+
+  h6 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.tenant-role-detail__group-count {
+  padding-block: 1px;
+  padding-inline: 8px;
+  border-radius: var(--appRadiusPill);
+  background-color: var(--appNeutralSoftColor);
+  color: var(--heraBlueColor);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.tenant-role-detail__permission-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .tenant-role-detail__all-grant {
   display: flex;
   align-items: center;

@@ -48,3 +48,6 @@ export const PRODUCT_PRICE_SORTABLE_COLUMNS = [
   'type',
   'price',
 ] as const;
+
+/** The page sizes every list in this module offers. */
+export const PRODUCT_PRICE_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

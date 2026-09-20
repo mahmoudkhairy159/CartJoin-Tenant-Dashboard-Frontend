@@ -38,56 +38,27 @@
           {{ 'inventory.adjustments.detail.lines.empty' | translate }}
         </p>
       } @else {
-        <table class="adjustment-detail__table">
-          <caption class="visually-hidden">
-            {{
-              'inventory.adjustments.detail.lines.title' | translate
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ 'inventory.adjustments.detail.lines.variant' | translate }}</th>
-              <th scope="col" class="text-end">
-                {{ 'inventory.adjustments.detail.lines.before' | translate }}
-              </th>
-              <th scope="col" class="text-end">
-                {{ 'inventory.adjustments.detail.lines.change' | translate }}
-              </th>
-              <th scope="col" class="text-end">
-                {{ 'inventory.adjustments.detail.lines.after' | translate }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (line of lines(); track line.id) {
-              <tr [attr.data-testid]="'adjustment-detail-line-' + line.id">
-                <td>
-                  <bdi dir="ltr">#{{ line.variant_id }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="adjustment-detail__numeric">{{
-                    line.quantity_before
-                  }}</bdi>
-                </td>
-                <td class="text-end">
-                  <bdi
-                    dir="ltr"
-                    class="adjustment-detail__numeric"
-                    [class.adjustment-detail__negative]="line.quantity_change < 0"
-                    [class.adjustment-detail__positive]="line.quantity_change > 0"
-                  >
-                    {{ line.quantity_change > 0 ? '+' : '' }}{{ line.quantity_change }}
-                  </bdi>
-                </td>
-                <td class="text-end">
-                  <bdi dir="ltr" class="adjustment-detail__numeric">{{
-                    line.quantity_after
-                  }}</bdi>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <!--
+          The shared table: Tagus chrome, stacked cards on a phone, and the
+          sign carried by `rowClass` rather than by a per-cell modifier.
+        -->
+        <app-data-table
+          [rows]="lines()"
+          [columns]="lineColumns()"
+          [compact]="true"
+          [rowClass]="lineRowClass"
+          [tableLabel]="'inventory.adjustments.detail.lines.title' | translate"
+        >
+          <ng-template appDataTableCell="variant_id" let-line>
+            <bdi dir="ltr">#{{ line.variant_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="quantity_change" let-line>
+            <bdi dir="ltr" class="adjustment-detail__numeric">
+              {{ line.quantity_change > 0 ? '+' : '' }}{{ line.quantity_change }}
+            </bdi>
+          </ng-template>
+        </app-data-table>
       }
     </ng-template>
 

@@ -56,4 +56,38 @@
       font-variant-numeric: tabular-nums;
     }
   }
+
+  // Free text can be arbitrarily long; the cell truncates and the full value
+  // stays reachable through the native title tooltip and the stacked card.
+  .seo-list__text {
+    display: inline-block;
+    max-inline-size: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+
+  // At 375px the toolbar has no room to sit at the end, and a 320px minimum
+  // track overflows a card with ~295px of content box. Ported from the admin
+  // dashboard's webhook-list recipe.
+  @media (max-width: 767px) {
+    .seo-list__toolbar {
+      justify-content: stretch;
+    }
+
+    .seo-list__filters {
+      width: 100%;
+    }
+
+    .seo-list__grid {
+      grid-template-columns: 1fr;
+    }
+
+    // Stacked cards have the full row width; truncation only helps in a table.
+    .seo-list__text {
+      max-inline-size: none;
+      white-space: normal;
+    }
+  }
 }

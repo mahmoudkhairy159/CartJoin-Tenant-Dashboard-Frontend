@@ -27,37 +27,19 @@
   }
 }
 
-.adjustment-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--appBorderColor);
-    text-align: start;
-  }
-
-  th {
-    font-size: 13px;
-    color: var(--appMutedColor);
-    font-weight: 600;
-  }
-
-  .text-end {
-    text-align: end;
-  }
-}
-
 .adjustment-detail__numeric {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.adjustment-detail__negative {
-  color: var(--dangerColor);
+/* Status roles, not Bootstrap's validation-copy reds and greens. The sign
+   colours the row through `app-data-table`'s `rowClass`, so it reaches the
+   stacked mobile card as well as the desktop cell. `::ng-deep` because the
+   class lands on a row the shared table owns. */
+:host ::ng-deep .adjustment-detail__row--negative .adjustment-detail__numeric {
+  color: var(--appNegativeColor);
 }
 
-.adjustment-detail__positive {
-  color: var(--successColor);
+:host ::ng-deep .adjustment-detail__row--positive .adjustment-detail__numeric {
+  color: var(--appPositiveColor);
 }

@@ -105,26 +105,26 @@
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.period_start ?? dash() }}</bdi> –
-                      <bdi dir="ltr">{{ record.period_end ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ record.period_start | localDateTime: 'short' : dash() }}</bdi> –
+                      <bdi dir="ltr">{{ record.period_end | localDateTime: 'short' : dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.fields.closedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.closed_at ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ record.closed_at | localDateTime: 'medium' : dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.fields.approvedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.approved_at ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ record.approved_at | localDateTime: 'medium' : dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.fields.paidAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.paid_at ?? dash() }}</bdi>
+                      <bdi dir="ltr">{{ record.paid_at | localDateTime: 'medium' : dash() }}</bdi>
                     </dd>
                   </div>
                   @if (record.dispute_reason) {

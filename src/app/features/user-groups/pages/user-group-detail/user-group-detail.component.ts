@@ -9,6 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -25,6 +26,11 @@ import { defaultGroupLabels } from '@features/price-lists/pages/price-list-views
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import {
   DetailTabDescriptor,
   DetailTabsComponent,
@@ -32,7 +38,6 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -63,12 +68,14 @@ const MEMBERS_PAGE_SIZE = 25;
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
-    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     HasPermissionDirective,
@@ -115,6 +122,30 @@ export class UserGroupDetailComponent {
   readonly customerControl = new FormControl<number | null>(null);
 
   readonly defaultLabels = translatedComputed(() => defaultGroupLabels(this.i18n));
+
+  /**
+   * Exactly the three fields `GET /user-groups/{id}/members` selects. The name
+   * carries the reference so the table wraps it in the anchor — a role without
+   * `users.show` still reads the name, just without a link.
+   */
+  readonly memberColumns = translatedComputed<readonly DataTableColumn<UserGroupMember>[]>(() => [
+    {
+      key: 'id',
+      header: this.i18n.instant('table.columns.id'),
+      align: 'end',
+    },
+    {
+      key: 'name',
+      header: this.i18n.instant('userGroups.members.columns.name'),
+      reference: (row) => ({ type: 'user' as const, id: row.id }),
+    },
+    { key: 'email', header: this.i18n.instant('userGroups.members.columns.email') },
+    {
+      key: 'actions',
+      header: this.i18n.instant('table.columns.actions'),
+      align: 'end',
+    },
+  ]);
 
   readonly hasMorePages = computed(
     () => this.membersPage() * MEMBERS_PAGE_SIZE < this.membersTotal(),

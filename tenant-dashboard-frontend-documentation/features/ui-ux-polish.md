@@ -190,6 +190,30 @@ Not linked, deliberately:
   `app-detail-header` has `subtitleReference` but no `titleReference`. The info-card
   occurrence is linked; adding a title input is a shared-component change, deferred.
 
+### Tier 3 — first batch (2026-09-20)
+
+| Item | State |
+|---|---|
+| **T3-1 hand-rolled tables** | **Closed.** All seven migrated to `app-data-table` — dashboard ×2, report view, reference data ×2, user-group members, inventory adjustment lines — plus the webhook attempt-history card stack. `grep -rl "<table" src/app/features` now returns **nothing**, which is the same state admin reached with A6. Reference data dropped its detached `app-paginator` for the table's own `[data]` pager; adjustment lines carry the sign through `rowClass` so it reaches the stacked mobile card too. |
+| **T3-7 competing reds/greens** | **Closed.** No `--dangerColor` or `--successColor` remains in any feature SCSS; status and destructive roles are on `--appNegativeColor` / `--appPositiveColor` (admin A2). |
+| **T3-6 raw ISO dates** | **Closed** for webhooks, webhook deliveries, notifications, settlement and payout detail — all now go through the repo's `formatBackendUtcDateTime` / `localDateTime`, with `bdi dir="ltr"` on opaque identifiers. |
+| **T3-9 missing mobile breakpoints** | **Closed.** `notifications`, `webhooks` and `support-tickets` gained the 767px block; the `minmax(320px, 1fr)` grids in settlements, commissions and tax detail collapse to one column. |
+| **T3-10 long-content truncation** | **Closed** across six list stylesheets (cms, faqs, seo, notifications, support-tickets, webhooks), relaxing on the stacked mobile card. |
+| **T3-13 read-only permission matrix** | **Closed.** Tenant role detail now lists *granted* keys as grouped, counted chips instead of a disabled checkbox per catalogue key. A key the catalogue does not describe — `currencies.show` is enforced but uncatalogued — falls into a trailing "unknown" group rather than disappearing. |
+| **T3-2 row-action menus** | **1 of 16.** Only `cms-page-list` converted. |
+| **T3-8 list density** | **1 of 27.** Only `cms-page-list` sets `[pageSizeOptions]`; `CMS_PAGE_SIZE_OPTIONS` establishes the 15/25/50 convention for the rest. |
+
+Two agents in this batch were interrupted mid-file by a session limit. The half-written files
+(`user-group-detail`, `cms-page-list`) were completed by hand rather than reverted, and the
+whole tree was re-verified green before committing; nothing partial was left in.
+
+Completing T3-2 surfaced a latent trap worth recording: the repo-wide nested-anchor guard in
+`data-table.component.spec.ts` is **feature-scoped**, not file-scoped. Adding a `reference` to a
+column keyed `name` in one file makes the guard flag *any* `appDataTableCell="name"` template in
+the same feature folder that emits its own `<a>`. Both hits were genuine — the user-group and
+price-list lists were hand-rolling a `routerLink` where the shared mechanism now exists — so the
+fix was to move them onto `reference` columns, not to loosen the guard.
+
 ### Known shared-layer hazard (not introduced here, not yet fixed)
 
 `DataTableComponent.rowCommands` makes a whole row clickable when *any* column's

@@ -96,46 +96,66 @@
               {{ 'userGroups.members.empty' | translate }}
             </p>
           } @else {
-            <table class="user-group-detail__table">
-              <caption class="visually-hidden">
-                {{
-                  'userGroups.members.title' | translate: { count: membersTotal() }
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'userGroups.members.columns.name' | translate }}</th>
-                  <th scope="col">{{ 'userGroups.members.columns.email' | translate }}</th>
-                  <th scope="col" class="text-end">{{ 'table.columns.actions' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (member of members(); track member.id) {
-                  <tr [attr.data-testid]="'user-group-member-' + member.id">
-                    <td>
-                      <app-entity-link type="user" [id]="member.id">
-                        <bdi dir="auto">{{ member.name }}</bdi>
-                      </app-entity-link>
-                    </td>
-                    <td>
-                      <bdi dir="ltr">{{ member.email }}</bdi>
-                    </td>
-                    <td class="text-end">
-                      <button
-                        *appHasPermission="permissionsMap.manageMembers"
-                        type="button"
-                        mat-button
-                        class="menu-item--danger"
-                        [attr.data-testid]="'remove-user-group-member-' + member.id"
-                        (click)="confirmRemove(member)"
-                      >
-                        {{ 'userGroups.members.actions.remove' | translate }}
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+            <!--
+              The shared table, as the user-group list uses: the members stack
+              into cards on a phone, and the row action is the same `dot-btn`
+              overflow menu the list two files over renders.
+            -->
+            <app-data-table
+              data-testid="user-group-members"
+              [rows]="members()"
+              [columns]="memberColumns()"
+              [compact]="true"
+              [tableLabel]="
+                'userGroups.members.title' | translate: { count: membersTotal() }
+              "
+            >
+              <ng-template appDataTableCell="name" let-row>
+                <bdi dir="auto">{{ row.name }}</bdi>
+              </ng-template>
+
+              <ng-template appDataTableCell="email" let-row>
+                <bdi dir="ltr">{{ row.email }}</bdi>
+              </ng-template>
+
+              <ng-template appDataTableCell="actions" let-row>
+                <span
+                  *appHasPermission="permissionsMap.manageMembers"
+                  class="d-inline-flex align-items-center"
+                >
+                  <button
+                    type="button"
+                    mat-button
+                    class="dot-btn"
+                    #memberMenuTrigger="matMenuTrigger"
+                    [class.is-open]="memberMenuTrigger.menuOpen"
+                    [attr.data-testid]="'user-group-member-menu-' + row.id"
+                    [attr.aria-label]="
+                      'userGroups.members.actionsFor' | translate: { name: row.name }
+                    "
+                    [matMenuTriggerFor]="memberActionsMenu"
+                  >
+                    <i class="ri-more-2-fill" aria-hidden="true"></i>
+                  </button>
+                  <mat-menu
+                    #memberActionsMenu="matMenu"
+                    class="dotMenu two monthMenu"
+                    xPosition="before"
+                  >
+                    <button
+                      mat-menu-item
+                      class="position-relative menu-item--danger"
+                      type="button"
+                      [attr.data-testid]="'remove-user-group-member-' + row.id"
+                      (click)="confirmRemove(row)"
+                    >
+                      <i class="ri-user-unfollow-line" aria-hidden="true"></i>
+                      <span>{{ 'userGroups.members.actions.remove' | translate }}</span>
+                    </button>
+                  </mat-menu>
+                </span>
+              </ng-template>
+            </app-data-table>
 
             <!--
               The members endpoint paginates but returns no resource, so the shared

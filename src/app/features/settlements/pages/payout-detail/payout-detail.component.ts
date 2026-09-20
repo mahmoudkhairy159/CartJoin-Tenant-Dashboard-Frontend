@@ -7,6 +7,7 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -84,6 +85,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LocalDateTimePipe,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,

@@ -24,11 +24,12 @@
     white-space: nowrap;
   }
 
+  // Status roles, not Bootstrap's validation-copy reds and greens.
   .inventory-list__negative {
-    color: var(--dangerColor);
+    color: var(--appNegativeColor);
   }
 
   .inventory-list__positive {
-    color: var(--successColor);
+    color: var(--appPositiveColor);
   }
 }

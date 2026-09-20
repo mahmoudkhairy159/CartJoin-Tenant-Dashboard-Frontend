@@ -37,6 +37,11 @@ import {
   ImportTemplatesApiService,
 } from '@features/import-templates/services/import-templates-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
@@ -89,6 +94,8 @@ type TabId = 'currencies' | 'colors' | 'tags' | 'templates' | 'configs' | 'geogr
     MatButtonModule,
     MatCardModule,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
@@ -139,6 +146,27 @@ export class ReferenceDataComponent {
     0: this.i18n.instant('status.inactive'),
     1: this.i18n.instant('status.active'),
   }));
+
+  /**
+   * The two record lists render through the shared table, which owns the pager
+   * and the sub-767px collapse into stacked cards. Neither is sortable: the two
+   * endpoints take a page and nothing else.
+   */
+  readonly currencyColumns = translatedComputed<readonly DataTableColumn<CurrencyListItem>[]>(
+    () => [
+      { key: 'code', header: this.i18n.instant('referenceData.columns.code') },
+      { key: 'name', header: this.i18n.instant('referenceData.columns.name') },
+      { key: 'symbol', header: this.i18n.instant('referenceData.columns.symbol') },
+      { key: 'is_active', header: this.i18n.instant('referenceData.columns.status') },
+    ],
+  );
+
+  readonly countryColumns = translatedComputed<readonly DataTableColumn<CountryListItem>[]>(() => [
+    { key: 'code', header: this.i18n.instant('referenceData.columns.code') },
+    { key: 'name', header: this.i18n.instant('referenceData.columns.name') },
+    { key: 'phone_code', header: this.i18n.instant('referenceData.columns.phoneCode') },
+    { key: 'timezone', header: this.i18n.instant('referenceData.columns.timezone') },
+  ]);
 
   /**
    * Every tab, each carrying the key that gates it.

@@ -60,3 +60,6 @@ export type UserGroupPageQuery = ListQuery<UserGroupFilters>;
  * `is_default` is not in the allowlist.
  */
 export const USER_GROUP_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at', 'name'] as const;
+
+/** The page sizes every list in this module offers. */
+export const PRICE_LIST_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

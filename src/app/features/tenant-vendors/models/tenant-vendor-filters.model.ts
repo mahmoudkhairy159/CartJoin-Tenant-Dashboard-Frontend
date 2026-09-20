@@ -59,3 +59,6 @@ export const VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC: FilterSpec<VendorPayoutAccountFi
 };
 
 export type VendorPayoutAccountPageQuery = ListQuery<VendorPayoutAccountFilters>;
+
+/** The page sizes every list in this module offers. */
+export const TENANT_VENDOR_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

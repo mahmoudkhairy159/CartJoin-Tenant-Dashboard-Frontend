@@ -20,43 +20,37 @@
             />
           } @else if (currencies(); as page) {
             @if (page.items.length > 0) {
-              <div class="reference__table-wrap">
-                <table
-                  class="reference__table"
-                  [attr.aria-label]="'referenceData.tabs.currencies' | translate"
-                >
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.name' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.symbol' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of page.items; track row.id) {
-                      <tr>
-                        <td>
-                          <bdi dir="ltr" class="reference__code">{{ row.code }}</bdi>
-                        </td>
-                        <td>{{ row.name }}</td>
-                        <td>
-                          <bdi dir="ltr">{{ row.symbol ?? dash() }}</bdi>
-                        </td>
-                        <td>
-                          <app-status-chip
-                            [value]="row.is_active"
-                            [labelMap]="activeLabels()"
-                            [variant]="row.is_active === 1 ? 'success' : 'muted'"
-                          />
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              <app-paginator [data]="page" (pageChange)="load('currencies', $event.page)" />
+              <!--
+                `[data]`, not `[rows]`: the shared table renders the server page
+                and its own pager, which replaces the detached `app-paginator`
+                this screen used to carry — and collapses into stacked cards
+                below 767px instead of scrolling sideways.
+              -->
+              <app-data-table
+                data-testid="reference-currencies"
+                [data]="page"
+                [columns]="currencyColumns()"
+                [compact]="true"
+                [tableLabel]="'referenceData.tabs.currencies' | translate"
+                (pageChange)="load('currencies', $event.page)"
+              >
+                <ng-template appDataTableCell="code" let-row>
+                  <bdi dir="ltr" class="reference__code">{{ row.code }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="name" let-row>
+                  <bdi dir="auto">{{ row.name }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="symbol" let-row>
+                  <bdi dir="ltr">{{ row.symbol ?? dash() }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="is_active" let-row>
+                  <app-status-chip
+                    [value]="row.is_active"
+                    [labelMap]="activeLabels()"
+                    [variant]="row.is_active === 1 ? 'success' : 'muted'"
+                  />
+                </ng-template>
+              </app-data-table>
             } @else {
               <app-empty-state
                 icon="ri-money-dollar-circle-line"
@@ -251,39 +245,27 @@
             <p class="muted-color mb-15">{{ 'referenceData.geography.hint' | translate }}</p>
 
             @if (page.items.length > 0) {
-              <div class="reference__table-wrap">
-                <table
-                  class="reference__table"
-                  [attr.aria-label]="'referenceData.tabs.geography' | translate"
-                >
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'referenceData.columns.code' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.name' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.phoneCode' | translate }}</th>
-                      <th scope="col">{{ 'referenceData.columns.timezone' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (country of page.items; track country.id) {
-                      <tr>
-                        <td>
-                          <bdi dir="ltr" class="reference__code">{{ country.code }}</bdi>
-                        </td>
-                        <td>{{ country.name }}</td>
-                        <td>
-                          <bdi dir="ltr">{{ country.phone_code ?? dash() }}</bdi>
-                        </td>
-                        <td>
-                          <bdi dir="ltr">{{ country.timezone ?? dash() }}</bdi>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              <app-paginator [data]="page" (pageChange)="load('geography', $event.page)" />
+              <app-data-table
+                data-testid="reference-geography"
+                [data]="page"
+                [columns]="countryColumns()"
+                [compact]="true"
+                [tableLabel]="'referenceData.tabs.geography' | translate"
+                (pageChange)="load('geography', $event.page)"
+              >
+                <ng-template appDataTableCell="code" let-row>
+                  <bdi dir="ltr" class="reference__code">{{ row.code }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="name" let-row>
+                  <bdi dir="auto">{{ row.name }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="phone_code" let-row>
+                  <bdi dir="ltr">{{ row.phone_code ?? dash() }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="timezone" let-row>
+                  <bdi dir="ltr">{{ row.timezone ?? dash() }}</bdi>
+                </ng-template>
+              </app-data-table>
             } @else {
               <app-empty-state
                 icon="ri-earth-line"

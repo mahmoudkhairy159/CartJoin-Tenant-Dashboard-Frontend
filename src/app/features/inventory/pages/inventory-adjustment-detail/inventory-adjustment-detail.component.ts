@@ -18,12 +18,17 @@ import { catchError, of, tap } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { InventoryAdjustment } from '@domain/models/inventory.model';
+import { InventoryAdjustment, InventoryAdjustmentItem } from '@domain/models/inventory.model';
 import {
   DetailTabDescriptor,
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -57,6 +62,8 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    DataTableCellDirective,
+    DataTableComponent,
     EntityCardComponent,
     StatusChipComponent,
   ],
@@ -111,6 +118,40 @@ export class InventoryAdjustmentDetailComponent {
   });
 
   readonly lines = computed(() => this.adjustment()?.items ?? []);
+
+  readonly lineColumns = translatedComputed<readonly DataTableColumn<InventoryAdjustmentItem>[]>(
+    () => [
+      {
+        key: 'variant_id',
+        header: this.i18n.instant('inventory.adjustments.detail.lines.variant'),
+      },
+      {
+        key: 'quantity_before',
+        header: this.i18n.instant('inventory.adjustments.detail.lines.before'),
+        cell: (line) => line.quantity_before,
+        align: 'end',
+      },
+      {
+        key: 'quantity_change',
+        header: this.i18n.instant('inventory.adjustments.detail.lines.change'),
+        align: 'end',
+      },
+      {
+        key: 'quantity_after',
+        header: this.i18n.instant('inventory.adjustments.detail.lines.after'),
+        cell: (line) => line.quantity_after,
+        align: 'end',
+      },
+    ],
+  );
+
+  /** The sign colours the whole row rather than one cell inside it. */
+  readonly lineRowClass = (line: InventoryAdjustmentItem): string | null =>
+    line.quantity_change < 0
+      ? 'adjustment-detail__row--negative'
+      : line.quantity_change > 0
+        ? 'adjustment-detail__row--positive'
+        : null;
 
   constructor() {
     this.lookup.ensureLoaded();

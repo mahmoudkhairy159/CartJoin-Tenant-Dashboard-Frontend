@@ -102,10 +102,46 @@
 
           <div class="webhooks__grid">
             <div class="webhooks__grid-item">
-              <app-info-card
-                [title]="'webhooks.detail.summary' | translate"
-                [rows]="detailRows()"
-              />
+              <!--
+                `InfoCardRow` carries plain text only, so these rows are
+                projected: the instants need locale formatting and an LTR
+                isolate that a data-driven row cannot give them.
+              -->
+              <app-info-card [title]="'webhooks.detail.summary' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'webhooks.columns.lastTriggered' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ formatDate(webhook.last_triggered_at) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'webhooks.columns.lastStatus' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ webhook.last_status_code ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <!-- Cleared on the next success, so a streak is current, not historical. -->
+                    <dt class="fw-semibold">
+                      {{ 'webhooks.fields.consecutiveFailures' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ webhook.consecutive_failures }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'webhooks.fields.secretRotatedAt' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ formatDate(webhook.secret_last_rotated_at) }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
             </div>
 
             <div class="webhooks__grid-item">

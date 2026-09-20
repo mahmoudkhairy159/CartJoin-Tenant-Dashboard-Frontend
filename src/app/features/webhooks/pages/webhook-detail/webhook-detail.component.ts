@@ -155,33 +155,6 @@ export class WebhookDetailComponent {
     return webhook ? isWebhookDeliverable(webhook) : false;
   });
 
-  readonly detailRows = computed(() => {
-    const webhook = this.record();
-    if (!webhook) {
-      return [];
-    }
-
-    return [
-      {
-        label: this.i18n.instant('webhooks.columns.lastTriggered'),
-        value: webhook.last_triggered_at ?? this.dash(),
-      },
-      {
-        label: this.i18n.instant('webhooks.columns.lastStatus'),
-        value: webhook.last_status_code ?? this.dash(),
-      },
-      {
-        // Cleared on the next success, so a streak is current, not historical.
-        label: this.i18n.instant('webhooks.fields.consecutiveFailures'),
-        value: webhook.consecutive_failures,
-      },
-      {
-        label: this.i18n.instant('webhooks.fields.secretRotatedAt'),
-        value: webhook.secret_last_rotated_at ?? this.dash(),
-      },
-    ];
-  });
-
   readonly deliveryColumns = translatedComputed<readonly DataTableColumn<WebhookDelivery>[]>(() => {
     const dash = this.i18n.instant('webhooks.emptyValue');
 

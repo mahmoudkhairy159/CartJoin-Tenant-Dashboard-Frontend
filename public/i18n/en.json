@@ -583,6 +583,7 @@
       "topProducts": {
         "title": "Best sellers",
         "product": "Product",
+        "sku": "SKU",
         "units": "Units",
         "revenue": "Revenue",
         "empty": {
@@ -594,6 +595,7 @@
         "title": "Latest orders",
         "order": "Order",
         "customer": "Customer",
+        "placedAt": "Placed",
         "status": "Status",
         "total": "Total",
         "empty": {
@@ -2729,6 +2731,7 @@
         "name": "Name",
         "email": "Email"
       },
+      "actionsFor": "Actions for {{name}}",
       "fields": {
         "customer": "Customer"
       },
@@ -5412,7 +5415,8 @@
           "translationRequired": "Give the tier a name in at least one language.",
           "dateRange": "The end date must be after the start date."
         }
-      }
+      },
+      "actionsFor": "Actions for {{code}}"
     },
     "accounts": {
       "title": "Loyalty accounts",
@@ -5482,7 +5486,8 @@
       },
       "export": {
         "hint": "The file contains every loyalty account in the store; the filters above are not applied."
-      }
+      },
+      "viewAccount": "View loyalty account {{code}}"
     },
     "adjustments": {
       "title": "Points adjustments",
@@ -5705,7 +5710,8 @@
       },
       "actions": {
         "backToList": "Back to accounts"
-      }
+      },
+      "viewAccount": "View wallet account {{code}}"
     },
     "ledger": {
       "title": "Ledger",
@@ -5876,7 +5882,8 @@
         "description": "The note is kept as the case's evidence and cannot be replaced afterwards.",
         "confirm": "Resolve case",
         "success": "Case resolved."
-      }
+      },
+      "viewCase": "View case {{code}}"
     },
     "reports": {
       "title": "Wallet liability",
@@ -6002,7 +6009,8 @@
       "filteredEmpty": {
         "title": "No matching commissions",
         "description": "No commission matches the current filters."
-      }
+      },
+      "viewCommission": "View commission #{{id}}"
     },
     "detail": {
       "title": "Commission",
@@ -6128,7 +6136,8 @@
         "errors": {
           "scopeRequired": "Choose what this rule applies to."
         }
-      }
+      },
+      "actionsFor": "Actions for rule #{{id}}"
     },
     "adjustments": {
       "title": "Commission adjustments",
@@ -6250,7 +6259,8 @@
       "filteredEmpty": {
         "title": "No matching statements",
         "description": "No statement matches the current filters."
-      }
+      },
+      "viewSettlement": "View settlement #{{id}}"
     },
     "detail": {
       "title": "Settlement",
@@ -6429,7 +6439,8 @@
         "prompt": "This payout will be cancelled and cannot be revived.",
         "confirm": "Cancel payout",
         "success": "Payout cancelled."
-      }
+      },
+      "viewPayout": "View payout #{{id}}"
     },
     "settings": {
       "title": "Settlement schedules",
@@ -6477,7 +6488,8 @@
           "delay": "Days to wait after closing before the payout is created.",
           "minimum": "Below this the balance is carried into the next period instead."
         }
-      }
+      },
+      "editSetting": "Edit settings for vendor #{{id}}"
     }
   },
   "faqs": {
@@ -6516,7 +6528,8 @@
       "filteredEmpty": {
         "title": "No matching FAQs",
         "description": "No FAQ matches the current filters."
-      }
+      },
+      "actionsFor": "Actions for {{question}}"
     },
     "notFound": {
       "title": "FAQ not found",
@@ -6593,7 +6606,8 @@
       "filteredEmpty": {
         "title": "No matching categories",
         "description": "No category matches the current filters."
-      }
+      },
+      "actionsFor": "Actions for {{name}}"
     },
     "notFound": {
       "title": "Category not found",
@@ -6693,7 +6707,8 @@
         "prompt": "Requests to {{path}} will stop being redirected.",
         "confirm": "Delete",
         "success": "Redirect deleted."
-      }
+      },
+      "actionsFor": "Actions for {{path}}"
     },
     "meta": {
       "title": "Meta overrides",
@@ -7028,7 +7043,8 @@
       "filteredEmpty": {
         "title": "No matching pages",
         "description": "No page matches the current filters."
-      }
+      },
+      "actionsFor": "Actions for {{title}}"
     },
     "form": {
       "createTitle": "Add page",
@@ -7129,7 +7145,8 @@
       "filteredEmpty": {
         "title": "No matching blocks",
         "description": "No block matches the current filters."
-      }
+      },
+      "actionsFor": "Actions for {{key}}"
     },
     "form": {
       "createTitle": "Add block",
@@ -7216,7 +7233,8 @@
       "filteredEmpty": {
         "title": "No matching menus",
         "description": "No menu matches the current filters."
-      }
+      },
+      "actionsFor": "Actions for {{name}}"
     },
     "form": {
       "createTitle": "Add menu",

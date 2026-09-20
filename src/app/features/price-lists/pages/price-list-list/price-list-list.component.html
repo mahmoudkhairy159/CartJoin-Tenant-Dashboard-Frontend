@@ -50,9 +50,10 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
-            <a class="fw-semibold" [routerLink]="detailLink(row)">
-              <bdi dir="auto">{{ row.name }}</bdi>
-            </a>
+            <!-- The table wraps this in the anchor: the column declares a
+                 `reference`, so a role without `price_lists.show` reads the
+                 name as text instead of following a link it cannot open. -->
+            <span class="fw-semibold"><bdi dir="auto">{{ row.name }}</bdi></span>
           </ng-template>
 
           <!-- `currency_code` is a show-only field; the list has the id. -->

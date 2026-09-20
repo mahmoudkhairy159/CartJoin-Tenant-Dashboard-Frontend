@@ -52,3 +52,6 @@ export const TENANT_ADMIN_SORTABLE_COLUMNS: readonly string[] = [
   'email',
   'is_active',
 ];
+
+/** The page sizes every list in this module offers. */
+export const TENANT_ADMIN_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

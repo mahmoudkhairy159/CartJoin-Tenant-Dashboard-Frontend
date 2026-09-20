@@ -21,14 +21,22 @@
     white-space: nowrap;
   }
 
-  // A URL, a secret and an event key all read left-to-right in both languages.
-  .webhooks__url,
-  .webhooks__secret {
-    word-break: break-all;
+  // A subscriber URL can be very long; the cell truncates and the full value
+  // stays reachable through the native title tooltip and the stacked card.
+  .webhooks__url {
+    display: inline-block;
+    max-inline-size: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
   }
 
+  // The secret is revealed once and meant to be copied whole, so it wraps
+  // rather than truncating.
   .webhooks__secret {
     font-family: var(--appFontMono);
+    word-break: break-all;
   }
 
   .webhooks__grid {
@@ -93,5 +101,28 @@
     align-items: center;
     gap: 12px;
     margin-bottom: 8px;
+  }
+
+  // At 375px the toolbar has no room to sit at the end, and a 320px minimum
+  // track overflows a card with ~295px of content box. Ported from the admin
+  // dashboard's webhook-list recipe.
+  @media (max-width: 767px) {
+    .webhooks__toolbar {
+      justify-content: stretch;
+    }
+
+    .webhooks__filters {
+      width: 100%;
+    }
+
+    .webhooks__grid {
+      grid-template-columns: 1fr;
+    }
+
+    // Stacked cards have the full row width; truncation only helps in a table.
+    .webhooks__url {
+      max-inline-size: none;
+      white-space: normal;
+    }
   }
 }

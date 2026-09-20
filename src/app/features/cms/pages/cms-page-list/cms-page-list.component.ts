@@ -9,6 +9,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -42,6 +44,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
 import {
   CMS_PAGE_FILTER_SPEC,
+  CMS_PAGE_SIZE_OPTIONS,
   CMS_PAGE_SORTABLE_COLUMNS,
   CmsPageFilters,
 } from '../../models/cms-filters.model';
@@ -72,6 +75,8 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-views';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -102,6 +107,7 @@ export class CmsPageListComponent implements OnInit {
   });
 
   readonly permissions = CMS_PAGE_PERMISSIONS;
+  readonly pageSizeOptions = CMS_PAGE_SIZE_OPTIONS;
   readonly statusVariant = cmsPageStatusVariant;
 
   private list!: ListPageController<CmsPage, CmsPageFilters>;
