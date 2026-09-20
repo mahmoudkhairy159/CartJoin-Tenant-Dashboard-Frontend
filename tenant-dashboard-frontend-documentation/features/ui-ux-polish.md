@@ -263,6 +263,27 @@ recommendations and coupons have the same exposure); flagged by two independent 
 this pass. The fix is to mark the self-reference column explicitly rather than inferring it by
 value equality.
 
+## Remaining work
+
+Not started in this pass. Listed in the order the audit ranks them.
+
+| # | Item | Scope |
+|---|---|---|
+| T3-3 | **No field-level 422 rendering** in 15 forms (the 12 CMS/FAQ/SEO/storefront pages, store settings, the user-group form, the tenant-vendor commission editor). A 422 surfaces only as the page-level alert, so no control is marked. | 15 forms |
+| T3-4 | Three ported shared components still have **zero consumers**: `app-settings-form` (store settings and both settings screens are raw `input-control` grids), `app-money-input` (8 raw money fields), `app-content-viewer` (blocked on T3-12). | 11 pages |
+| T3-12 | **No record detail screen for any CMS or FAQ resource**, though `GET /{id}` exists for all five. Rich HTML bodies are never rendered — the list shows a regex-stripped 120-char excerpt. This also blocks linking those five entities (see [relationship-links.md](relationship-links.md)). | 5 resources |
+| T3-11 | Write surfaces injected **below** the list/detail table instead of a route or dialog — 8 reason forms with no focus trap, no Escape and no focus restore, appearing below a 15-row table. | 8 flows |
+| T3-5 | Locale sections hand-rolled twice (`formGroupName="en"` then `"ar"`) with hardcoded `dir` instead of `app-translatable-input`. | 4 forms |
+| T3-14 | 13 detail pages never bind `[refreshing]`, so an in-place action collapses the whole page to a loading block and the operator loses scroll position. | 13 pages |
+
+**No backend change was made.** The prompt authorised editing
+`../Laravel-Multitenancy-Ecommerce-Single-DB`, and the audit proposes nine additive changes
+(BG-1…BG-9, above), but the frontend backlog filled the session. Every one is still open, and
+each is additive and non-breaking — none touches an enum or an ACL key, so `bun run gen:types`
+output is unaffected by all of them. BG-1 (a `tenant_vendor_id` on the settlement, payout and
+commission resources) unblocks the most UI: six vendor cells across two features currently read
+`#37`.
+
 ## Verification record
 
 Executed, at the end of the Phase 2b sweep:
