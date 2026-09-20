@@ -161,6 +161,18 @@ export class FaqCategoryListComponent implements OnInit {
     1: this.i18n.instant('status.active'),
   }));
 
+
+  /**
+   * The name cell links to the **editor** — `createCrudRoutes` gives this
+   * resource no detail route, so `:id/edit` is the record's only page. That
+   * route is guarded by `update` while the list only needs `show`, so a
+   * read-only role must read the name as text rather than follow a link the
+   * route guard would refuse.
+   */
+  readonly canEdit = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.update),
+  );
+
   readonly emptyActionLabel = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)
       ? this.i18n.instant('faqCategories.actions.create')

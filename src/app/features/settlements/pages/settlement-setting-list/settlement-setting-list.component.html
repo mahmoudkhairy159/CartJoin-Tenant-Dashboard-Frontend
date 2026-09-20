@@ -89,6 +89,7 @@
               </button>
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
+                  *appHasPermission="permissions.update"
                   mat-menu-item
                   class="position-relative"
                   [routerLink]="editLink(row)"

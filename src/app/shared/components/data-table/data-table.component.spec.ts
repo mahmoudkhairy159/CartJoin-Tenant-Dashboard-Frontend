@@ -465,6 +465,40 @@ describe('data-table cell templates', () => {
 
     expect(nested).toEqual([]);
   });
+
+  /**
+   * A cell that links to the **editor** must be gated on the editor's own key.
+   *
+   * `createCrudRoutes` guards `:id/edit` with `permissions.update`, while the
+   * list it is reached from only needs `permissions.show`. Five lists (the CMS
+   * trio and both FAQ lists) have no detail route at all, so their name cell
+   * links straight to `:id/edit` — and did so ungated, handing a read-only role
+   * a link the route guard then refuses. That is the same dead-link class as a
+   * destination declaring too weak a permission.
+   *
+   * The fix is `@if (canEdit())` with a plain-text `@else`, or an
+   * `*appHasPermission`. This pins it so the sixth list does not repeat it.
+   */
+  it('gates a cell that links to the editor on the update permission', () => {
+    const ungated: string[] = [];
+
+    for (const [path, source] of Object.entries(sources)) {
+      if (!path.endsWith('.html')) continue;
+
+      for (const match of source.matchAll(
+        /<ng-template\s+appDataTableCell="[^"]+"[\s\S]*?<\/ng-template>/g,
+      )) {
+        const cell = match[0];
+        // Only the headline cell matters; the row menu's Edit item is already
+        // inside the menu, which the list gates as a whole.
+        if (!/<a\s[^>]*\[routerLink\]="editLink\(/.test(cell)) continue;
+        if (/canEdit\(\)|appHasPermission/.test(cell)) continue;
+        ungated.push(path);
+      }
+    }
+
+    expect(ungated).toEqual([]);
+  });
 });
 
 const columns: readonly DataTableColumn<Row>[] = [

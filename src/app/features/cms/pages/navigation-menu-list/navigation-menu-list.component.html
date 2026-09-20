@@ -52,7 +52,11 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
-            <a [routerLink]="editLink(row)" class="fw-semibold">{{ row.name || dash() }}</a>
+            @if (canEdit()) {
+              <a [routerLink]="editLink(row)" class="fw-semibold">{{ row.name || dash() }}</a>
+            } @else {
+              <span class="fw-semibold">{{ row.name || dash() }}</span>
+            }
           </ng-template>
 
           <!-- The storefront location this menu is rendered in. -->

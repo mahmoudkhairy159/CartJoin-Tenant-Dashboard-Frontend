@@ -43,9 +43,15 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="code" let-row>
-            <a [routerLink]="editLink(row)" class="fw-semibold">
-              <bdi dir="ltr">{{ row.code }}</bdi>
-            </a>
+            @if (canEdit()) {
+              <a [routerLink]="editLink(row)" class="fw-semibold">
+                <bdi dir="ltr">{{ row.code }}</bdi>
+              </a>
+            } @else {
+              <span class="fw-semibold">
+                <bdi dir="ltr">{{ row.code }}</bdi>
+              </span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -81,6 +87,7 @@
               </button>
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
+                  *appHasPermission="permissions.tiersManage"
                   mat-menu-item
                   class="position-relative"
                   [routerLink]="editLink(row)"

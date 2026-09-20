@@ -53,9 +53,15 @@
         >
           <!-- The key is what a storefront template asks for. -->
           <ng-template appDataTableCell="key" let-row>
-            <a [routerLink]="editLink(row)" class="fw-semibold cms-list__key">
-              <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
-            </a>
+            @if (canEdit()) {
+              <a [routerLink]="editLink(row)" class="fw-semibold cms-list__key">
+                <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
+              </a>
+            } @else {
+              <span class="fw-semibold cms-list__key">
+                <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
+              </span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>

@@ -228,6 +228,32 @@ the same feature folder that emits its own `<a>`. Both hits were genuine — the
 price-list lists were hand-rolling a `routerLink` where the shared mechanism now exists — so the
 fix was to move them onto `reference` columns, not to loosen the guard.
 
+### Phase 2b re-check (2026-09-20, after the first push)
+
+A second pass over every page, re-walking the link inventory rather than trusting the first one.
+It found a **third** variant of the dead-link class — this time not in the destination registry
+but in hand-rolled cell anchors:
+
+Five resources (the CMS trio, both FAQ lists) have **no detail route at all**; `createCrudRoutes`
+only emits `:id` when a feature supplies a `detail` loader. Their headline cell therefore linked
+straight to `:id/edit`, which is guarded by `update`, from a list that only needs `show`. A
+read-only CMS or FAQ role was handed a link the route guard then refuses. Same for the loyalty
+tier code cell (`tiers.show` list → `tiers.manage` editor) and the Edit item in the
+settlement-setting row menu (`show` list → `update` editor).
+
+All eight now resolve to readable text for a role that cannot open the editor, via `canEdit()`
+with a plain-text `@else`, or `*appHasPermission` on the menu item. The commission-rule menu item
+was gated too — `commission.manage` already gates that whole tree, so it was never reachable-but-
+refused, but gating it keeps one rule instead of an exception.
+
+Pinned by a new guard in `data-table.component.spec.ts`: an `<a [routerLink]="editLink(…)">`
+inside a cell template must sit behind `canEdit()` or `*appHasPermission`. It found three of the
+eight on its first run.
+
+So this pass fixed **six** dead links in the registry and **eight** in templates, in three
+distinct shapes — a wrong id, a permission weaker than the route's, and a link to an editor from
+a read-only list. Two automated guards now cover all three.
+
 ### Known shared-layer hazard (not introduced here, not yet fixed)
 
 `DataTableComponent.rowCommands` makes a whole row clickable when *any* column's

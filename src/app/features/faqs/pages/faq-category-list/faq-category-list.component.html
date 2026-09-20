@@ -56,9 +56,13 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <a [routerLink]="editLink(row)" class="fw-semibold">{{
-            row.name || ('faqs.emptyValue' | translate)
-          }}</a>
+          @if (canEdit()) {
+            <a [routerLink]="editLink(row)" class="fw-semibold">{{
+              row.name || ('faqs.emptyValue' | translate)
+            }}</a>
+          } @else {
+            <span class="fw-semibold">{{ row.name || ('faqs.emptyValue' | translate) }}</span>
+          }
         </ng-template>
 
         <!-- Server-derived from the name; never submitted. -->

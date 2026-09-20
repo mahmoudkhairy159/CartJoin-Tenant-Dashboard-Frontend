@@ -80,6 +80,16 @@ export class LoyaltyTierListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = LOYALTY_PERMISSIONS;
+
+  /**
+   * A tier's only page is its editor (`/loyalty/tiers/:publicId`), guarded by
+   * `loyalty.tiers.manage`, while this list needs only `loyalty.tiers.show` —
+   * so a read-only role reads the code as text rather than following a link
+   * the route guard would refuse.
+   */
+  readonly canEdit = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.tiersManage),
+  );
   readonly pageSizeOptions = LOYALTY_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<LoyaltyTier>;

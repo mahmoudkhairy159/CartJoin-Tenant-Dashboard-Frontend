@@ -80,9 +80,13 @@
           [tableLabel]="'faqs.list.title' | translate"
         >
           <ng-template appDataTableCell="question" let-row>
-            <a [routerLink]="editLink(row)" class="fw-semibold">{{
-              row.question || ('faqs.emptyValue' | translate)
-            }}</a>
+            @if (canEdit()) {
+              <a [routerLink]="editLink(row)" class="fw-semibold">{{
+                row.question || ('faqs.emptyValue' | translate)
+              }}</a>
+            } @else {
+              <span class="fw-semibold">{{ row.question || ('faqs.emptyValue' | translate) }}</span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="is_active" let-row>
@@ -127,14 +131,16 @@
                   #rowMenuTrigger="matMenuTrigger"
                   [class.is-open]="rowMenuTrigger.menuOpen"
                   [attr.data-testid]="'faq-row-menu-' + row.id"
-                  [attr.aria-label]="
-                    'faqs.list.actionsFor' | translate: { question: row.question }
-                  "
+                  [attr.aria-label]="'faqs.list.actionsFor' | translate: { question: row.question }"
                   [matMenuTriggerFor]="rowActionsMenu"
                 >
                   <i class="ri-more-2-fill" aria-hidden="true"></i>
                 </button>
-                <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <mat-menu
+                  #rowActionsMenu="matMenu"
+                  class="dotMenu two monthMenu"
+                  xPosition="before"
+                >
                   <a
                     mat-menu-item
                     class="position-relative"
