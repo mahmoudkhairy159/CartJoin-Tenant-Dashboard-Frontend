@@ -28,6 +28,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
+  TENANT_VENDOR_PAGE_SIZE_OPTIONS,
   VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
   VendorPayoutAccountFilters,
 } from '../../models/tenant-vendor-filters.model';
@@ -98,6 +99,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
   readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n, this.locale));
   readonly verifiedMap = translatedComputed(() => verifiedLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('tenantVendors.emptyValue'));
+  readonly pageSizeOptions = TENANT_VENDOR_PAGE_SIZE_OPTIONS;
 
   readonly filterDefinitions = translatedComputed(() =>
     vendorPayoutAccountFilters(this.i18n, (query) =>

@@ -48,6 +48,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
 import {
   PRICE_LIST_FILTER_SPEC,
+  PRICE_LIST_PAGE_SIZE_OPTIONS,
   PRICE_LIST_SORTABLE_COLUMNS,
   PriceListFilters,
 } from '../../models/price-list-filters.model';
@@ -133,6 +134,7 @@ export class PriceListListComponent implements OnInit {
   }
 
   readonly sortableColumns = PRICE_LIST_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = PRICE_LIST_PAGE_SIZE_OPTIONS;
 
   readonly columns = translatedComputed(() =>
     priceListColumns(this.i18n, this.locale, (id) =>

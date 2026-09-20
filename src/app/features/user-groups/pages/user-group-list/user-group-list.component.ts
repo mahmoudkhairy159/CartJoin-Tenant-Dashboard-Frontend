@@ -22,6 +22,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { UserGroup } from '@domain/models/price-list.model';
 import {
+  PRICE_LIST_PAGE_SIZE_OPTIONS,
   USER_GROUP_FILTER_SPEC,
   USER_GROUP_SORTABLE_COLUMNS,
   UserGroupFilters,
@@ -118,6 +119,7 @@ export class UserGroupListComponent implements OnInit {
   }
 
   readonly sortableColumns = USER_GROUP_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = PRICE_LIST_PAGE_SIZE_OPTIONS;
 
   readonly columns = translatedComputed(() => userGroupColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => userGroupFilters(this.i18n));

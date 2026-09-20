@@ -43,9 +43,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="groupPage"
+          [compact]="true"
           [tableLabel]="'userGroups.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
@@ -53,7 +55,9 @@
             <!-- The table wraps this in the anchor: the column declares a
                  `reference`, so a role without `user_groups.show` reads the
                  name as text instead of following a link it cannot open. -->
-            <span class="fw-semibold"><bdi dir="auto">{{ row.name }}</bdi></span>
+            <span class="fw-semibold"
+              ><bdi dir="auto">{{ row.name }}</bdi></span
+            >
           </ng-template>
 
           <ng-template appDataTableCell="member_count" let-row>

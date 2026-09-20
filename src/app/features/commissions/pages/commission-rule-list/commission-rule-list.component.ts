@@ -7,6 +7,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -33,6 +35,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import {
+  COMMISSION_PAGE_SIZE_OPTIONS,
   COMMISSION_RULE_FILTER_SPEC,
   CommissionRuleFilters,
 } from '../../models/commission-filters.model';
@@ -63,6 +66,8 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -83,6 +88,8 @@ export class CommissionRuleListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly confirm = createConfirmAction();
+
+  readonly pageSizeOptions = COMMISSION_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<CommissionRule, CommissionRuleFilters>;
 

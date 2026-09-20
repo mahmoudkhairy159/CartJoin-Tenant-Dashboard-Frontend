@@ -8,6 +8,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -28,6 +30,7 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { LOYALTY_PAGE_SIZE_OPTIONS } from '../../models/loyalty-filters.model';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
 import { metricLabels, tierColumns, tierStatusLabels, tierStatusVariant } from '../loyalty-views';
@@ -51,6 +54,8 @@ import { metricLabels, tierColumns, tierStatusLabels, tierStatusVariant } from '
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -75,6 +80,7 @@ export class LoyaltyTierListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = LOYALTY_PERMISSIONS;
+  readonly pageSizeOptions = LOYALTY_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<LoyaltyTier>;
 

@@ -76,6 +76,7 @@
         <app-data-table
           [columns]="columns()"
           [rows]="rows()"
+          [compact]="true"
           [tableLabel]="'faqs.list.title' | translate"
         >
           <ng-template appDataTableCell="question" let-row>
@@ -118,38 +119,63 @@
                 <i class="ri-arrow-down-line" aria-hidden="true"></i>
               </button>
             } @else {
-              <a
-                mat-button
-                class="gray"
-                [routerLink]="editLink(row)"
-                [attr.data-testid]="'faq-edit-' + row.id"
-              >
-                {{ 'faqs.actions.edit' | translate }}
-              </a>
-              <button
-                *appHasPermission="permissions.update"
-                type="button"
-                mat-button
-                class="gray"
-                [disabled]="togglingId() !== null"
-                [attr.data-testid]="'faq-toggle-' + row.id"
-                (click)="toggleActive(row)"
-              >
-                {{
-                  (row.is_active === 1 ? 'faqs.actions.deactivate' : 'faqs.actions.activate')
-                    | translate
-                }}
-              </button>
-              <button
-                *appHasPermission="permissions.destroy"
-                type="button"
-                mat-button
-                class="gray"
-                [attr.data-testid]="'faq-delete-' + row.id"
-                (click)="confirmDelete(row)"
-              >
-                {{ 'faqs.actions.delete' | translate }}
-              </button>
+              <span class="d-inline-flex align-items-center">
+                <button
+                  type="button"
+                  mat-button
+                  class="dot-btn"
+                  #rowMenuTrigger="matMenuTrigger"
+                  [class.is-open]="rowMenuTrigger.menuOpen"
+                  [attr.data-testid]="'faq-row-menu-' + row.id"
+                  [attr.aria-label]="
+                    'faqs.list.actionsFor' | translate: { question: row.question }
+                  "
+                  [matMenuTriggerFor]="rowActionsMenu"
+                >
+                  <i class="ri-more-2-fill" aria-hidden="true"></i>
+                </button>
+                <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                  <a
+                    mat-menu-item
+                    class="position-relative"
+                    [routerLink]="editLink(row)"
+                    [attr.data-testid]="'faq-edit-' + row.id"
+                  >
+                    <i class="ri-pencil-line" aria-hidden="true"></i>
+                    <span>{{ 'faqs.actions.edit' | translate }}</span>
+                  </a>
+                  <button
+                    *appHasPermission="permissions.update"
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    [disabled]="togglingId() !== null"
+                    [attr.data-testid]="'faq-toggle-' + row.id"
+                    (click)="toggleActive(row)"
+                  >
+                    <i class="ri-toggle-line" aria-hidden="true"></i>
+                    <span>
+                      {{
+                        (row.is_active === 1 ? 'faqs.actions.deactivate' : 'faqs.actions.activate')
+                          | translate
+                      }}
+                    </span>
+                  </button>
+
+                  <mat-divider />
+                  <button
+                    *appHasPermission="permissions.destroy"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'faq-delete-' + row.id"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'faqs.actions.delete' | translate }}</span>
+                  </button>
+                </mat-menu>
+              </span>
             }
           </ng-template>
         </app-data-table>
@@ -159,7 +185,11 @@
           arrangement, and the request can only carry the rows in hand.
         -->
         @if (!draftOrder()) {
-          <app-paginator [data]="faqPage" (pageChange)="applyPage($event)" />
+          <app-paginator
+            [data]="faqPage"
+            [pageSizeOptions]="pageSizeOptions"
+            (pageChange)="applyPage($event)"
+          />
         }
       } @else if (isFiltered()) {
         <app-empty-state

@@ -45,7 +45,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="rulePage"
+          [compact]="true"
           [tableLabel]="'commissions.rules.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="type" let-row>
@@ -66,47 +68,69 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="editLink(row)"
-              [attr.data-testid]="'commission-rule-edit-' + row.id"
-            >
-              {{ 'commissions.actions.edit' | translate }}
-            </a>
-
-            @if (canActivate(row.status)) {
+            <span class="d-inline-flex align-items-center">
               <button
                 type="button"
                 mat-button
-                class="gray"
-                [attr.data-testid]="'commission-rule-activate-' + row.id"
-                (click)="confirmActivate(row)"
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'commission-rule-row-menu-' + row.id"
+                [attr.aria-label]="'commissions.rules.actionsFor' | translate: { id: row.id }"
+                [matMenuTriggerFor]="rowActionsMenu"
               >
-                {{ 'commissions.rules.activate.action' | translate }}
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
               </button>
-            }
-            @if (canDeactivate(row.status)) {
-              <button
-                type="button"
-                mat-button
-                class="gray"
-                [attr.data-testid]="'commission-rule-deactivate-' + row.id"
-                (click)="confirmDeactivate(row)"
-              >
-                {{ 'commissions.rules.deactivate.action' | translate }}
-              </button>
-            }
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                  [attr.data-testid]="'commission-rule-edit-' + row.id"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'commissions.actions.edit' | translate }}</span>
+                </a>
 
-            <button
-              type="button"
-              mat-button
-              class="gray"
-              [attr.data-testid]="'commission-rule-delete-' + row.id"
-              (click)="confirmDelete(row)"
-            >
-              {{ 'commissions.actions.delete' | translate }}
-            </button>
+                <!-- Only the transition the rule's current status allows is offered. -->
+                @if (canActivate(row.status)) {
+                  <button
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    [attr.data-testid]="'commission-rule-activate-' + row.id"
+                    (click)="confirmActivate(row)"
+                  >
+                    <i class="ri-play-circle-line" aria-hidden="true"></i>
+                    <span>{{ 'commissions.rules.activate.action' | translate }}</span>
+                  </button>
+                }
+                @if (canDeactivate(row.status)) {
+                  <button
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    [attr.data-testid]="'commission-rule-deactivate-' + row.id"
+                    (click)="confirmDeactivate(row)"
+                  >
+                    <i class="ri-pause-circle-line" aria-hidden="true"></i>
+                    <span>{{ 'commissions.rules.deactivate.action' | translate }}</span>
+                  </button>
+                }
+
+                <mat-divider />
+                <button
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'commission-rule-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'commissions.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -8,6 +8,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -37,6 +39,7 @@ import { createFaqActions } from '../../faq-actions';
 import {
   FAQ_CATEGORY_FILTER_SPEC,
   FAQ_CATEGORY_SORTABLE_COLUMNS,
+  FAQ_PAGE_SIZE_OPTIONS,
   FaqCategoryFilters,
 } from '../../models/faq-filters.model';
 import { FaqCategoriesApiService } from '../../services/faqs-api.service';
@@ -59,6 +62,8 @@ import { FAQ_CATEGORY_PERMISSIONS } from '../../faqs.permissions';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -86,6 +91,7 @@ export class FaqCategoryListComponent implements OnInit {
   });
 
   readonly permissions = FAQ_CATEGORY_PERMISSIONS;
+  readonly pageSizeOptions = FAQ_PAGE_SIZE_OPTIONS;
   readonly togglingId = this.actions.togglingId;
 
   private list!: ListPageController<FaqCategory, FaqCategoryFilters>;

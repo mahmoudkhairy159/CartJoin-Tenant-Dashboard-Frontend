@@ -57,3 +57,6 @@ export const FAQ_CATEGORY_SORTABLE_COLUMNS = [
   'sort_order',
   'is_active',
 ] as const;
+
+/** The page sizes every FAQ list offers. */
+export const FAQ_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

@@ -45,9 +45,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="pricePage"
+          [compact]="true"
           [tableLabel]="'productPrices.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >

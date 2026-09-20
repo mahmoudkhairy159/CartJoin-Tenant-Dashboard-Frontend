@@ -58,6 +58,7 @@ import {
   TenantAdminFilters,
   TenantAdminListQuery,
   TENANT_ADMIN_FILTER_SPEC,
+  TENANT_ADMIN_PAGE_SIZE_OPTIONS,
   TENANT_ADMIN_SORTABLE_COLUMNS,
 } from '../../models/tenant-admin-filters.model';
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
@@ -116,6 +117,7 @@ export class TenantAdminListComponent implements OnInit {
   /** Export carries the current filters so the file matches the screen. */
   readonly exportApi: ExportButtonApi = exportButtonApi(this.adminsApi, () => this.query());
   readonly sortableColumns = TENANT_ADMIN_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = TENANT_ADMIN_PAGE_SIZE_OPTIONS;
   get query() {
     return this.list.query;
   }

@@ -41,7 +41,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="accountPage"
+          [compact]="true"
           [tableLabel]="'vendorPayoutAccounts.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="vendor" let-row>

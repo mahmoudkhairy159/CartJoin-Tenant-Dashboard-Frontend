@@ -33,7 +33,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="vendorPage"
+          [compact]="true"
           [tableLabel]="'tenantVendors.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <!--

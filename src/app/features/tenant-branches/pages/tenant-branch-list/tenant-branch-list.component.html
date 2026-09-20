@@ -44,9 +44,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="branchesPage"
+          [compact]="true"
           [tableLabel]="'tenantBranches.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >

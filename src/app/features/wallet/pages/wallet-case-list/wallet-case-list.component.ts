@@ -8,6 +8,7 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -26,7 +27,11 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { WALLET_CASE_FILTER_SPEC, WalletCaseFilters } from '../../models/wallet-filters.model';
+import {
+  WALLET_CASE_FILTER_SPEC,
+  WALLET_PAGE_SIZE_OPTIONS,
+  WalletCaseFilters,
+} from '../../models/wallet-filters.model';
 import { WalletApiService } from '../../services/wallet-api.service';
 import {
   caseColumns,
@@ -59,6 +64,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
@@ -96,6 +102,8 @@ export class WalletCaseListComponent implements OnInit {
   get filterQuery(): Signal<FilterBarQuery> {
     return this.list.filterQuery;
   }
+
+  readonly pageSizeOptions = WALLET_PAGE_SIZE_OPTIONS;
 
   readonly columns = translatedComputed(() => caseColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => caseFilters(this.i18n));

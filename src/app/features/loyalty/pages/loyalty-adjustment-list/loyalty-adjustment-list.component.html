@@ -33,7 +33,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="adjustmentPage"
+          [compact]="true"
           [tableLabel]="'loyalty.adjustments.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="account" let-row>
@@ -65,26 +67,56 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
+            <!--
+              The trigger itself is behind the same two gates the buttons were:
+              a row nobody may decide gets no menu rather than an empty one.
+            -->
             @if (canDecide(row)) {
               <ng-container *appHasPermission="permissions.accountsApprove">
-                <button
-                  type="button"
-                  mat-button
-                  class="gray"
-                  [attr.data-testid]="'approve-adjustment-' + row.public_id"
-                  (click)="startDecision(row, 'approve')"
-                >
-                  {{ 'loyalty.adjustments.approve.action' | translate }}
-                </button>
-                <button
-                  type="button"
-                  mat-button
-                  class="gray"
-                  [attr.data-testid]="'reject-adjustment-' + row.public_id"
-                  (click)="startDecision(row, 'reject')"
-                >
-                  {{ 'loyalty.adjustments.reject.action' | translate }}
-                </button>
+                <span class="d-inline-flex align-items-center">
+                  <button
+                    type="button"
+                    mat-button
+                    class="dot-btn"
+                    #rowMenuTrigger="matMenuTrigger"
+                    [class.is-open]="rowMenuTrigger.menuOpen"
+                    [attr.data-testid]="'loyalty-adjustment-row-menu-' + row.public_id"
+                    [attr.aria-label]="
+                      'loyalty.adjustments.actionsFor' | translate: { id: row.id }
+                    "
+                    [matMenuTriggerFor]="rowActionsMenu"
+                  >
+                    <i class="ri-more-2-fill" aria-hidden="true"></i>
+                  </button>
+                  <mat-menu
+                    #rowActionsMenu="matMenu"
+                    class="dotMenu two monthMenu"
+                    xPosition="before"
+                  >
+                    <button
+                      mat-menu-item
+                      class="position-relative"
+                      type="button"
+                      [attr.data-testid]="'approve-adjustment-' + row.public_id"
+                      (click)="startDecision(row, 'approve')"
+                    >
+                      <i class="ri-check-line" aria-hidden="true"></i>
+                      <span>{{ 'loyalty.adjustments.approve.action' | translate }}</span>
+                    </button>
+
+                    <mat-divider />
+                    <button
+                      mat-menu-item
+                      class="position-relative menu-item--danger"
+                      type="button"
+                      [attr.data-testid]="'reject-adjustment-' + row.public_id"
+                      (click)="startDecision(row, 'reject')"
+                    >
+                      <i class="ri-close-circle-line" aria-hidden="true"></i>
+                      <span>{{ 'loyalty.adjustments.reject.action' | translate }}</span>
+                    </button>
+                  </mat-menu>
+                </span>
               </ng-container>
             }
           </ng-template>

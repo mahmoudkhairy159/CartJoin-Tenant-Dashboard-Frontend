@@ -56,6 +56,7 @@ import { CurrencyLookupService } from '../../../currencies/services/currency-loo
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
 import {
   COMMISSION_ADJUSTMENT_FILTER_SPEC,
+  COMMISSION_PAGE_SIZE_OPTIONS,
   CommissionAdjustmentFilters,
 } from '../../models/commission-filters.model';
 import { CommissionsApiService } from '../../services/commissions-api.service';
@@ -133,6 +134,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
       ? this.i18n.instant('commissions.adjustments.actions.create')
       : null,
   );
+  readonly pageSizeOptions = COMMISSION_PAGE_SIZE_OPTIONS;
   readonly writableTypes = MANUAL_COMMISSION_ADJUSTMENT_TYPES;
   readonly reasonMaxLength = COMMISSION_REASON_MAX_LENGTH;
 

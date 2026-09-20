@@ -43,7 +43,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="adjustmentPage"
+          [compact]="true"
           [tableLabel]="'commissions.adjustments.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="type" let-row>

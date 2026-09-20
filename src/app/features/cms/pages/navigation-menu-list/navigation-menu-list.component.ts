@@ -8,6 +8,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -37,6 +39,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
 import {
+  CMS_PAGE_SIZE_OPTIONS,
   NAVIGATION_MENU_FILTER_SPEC,
   NAVIGATION_MENU_SORTABLE_COLUMNS,
   NavigationMenuFilters,
@@ -63,6 +66,8 @@ import { activeLabels } from '../cms-views';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -92,6 +97,7 @@ export class NavigationMenuListComponent implements OnInit {
   });
 
   readonly permissions = NAVIGATION_MENU_PERMISSIONS;
+  readonly pageSizeOptions = CMS_PAGE_SIZE_OPTIONS;
   readonly togglingId = this.actions.togglingId;
 
   private list!: ListPageController<NavigationMenu, NavigationMenuFilters>;

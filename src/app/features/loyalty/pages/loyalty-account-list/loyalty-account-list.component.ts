@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -37,6 +38,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import {
   LOYALTY_ACCOUNT_FILTER_SPEC,
+  LOYALTY_PAGE_SIZE_OPTIONS,
   LoyaltyAccountFilters,
 } from '../../models/loyalty-filters.model';
 import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
@@ -74,6 +76,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     HasPermissionDirective,
     DataTableCellDirective,
     DataTableComponent,
@@ -118,6 +121,7 @@ export class LoyaltyAccountListComponent implements OnInit {
   }
 
   readonly exportPermission = LOYALTY_PERMISSIONS.export;
+  readonly pageSizeOptions = LOYALTY_PAGE_SIZE_OPTIONS;
 
   /** Filters are read at click time so the request records the current view. */
   readonly exportApi: ExportButtonApi = {

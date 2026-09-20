@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -32,7 +33,11 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
-import { PAYOUT_FILTER_SPEC, PayoutFilters } from '../../models/settlement-filters.model';
+import {
+  PAYOUT_FILTER_SPEC,
+  PayoutFilters,
+  SETTLEMENT_PAGE_SIZE_OPTIONS,
+} from '../../models/settlement-filters.model';
 import { SettlementsApiService } from '../../services/settlements-api.service';
 import {
   payoutColumns,
@@ -61,6 +66,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
@@ -83,6 +89,8 @@ export class PayoutListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+
+  readonly pageSizeOptions = SETTLEMENT_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<Payout, PayoutFilters>;
 

@@ -12,6 +12,7 @@ import {
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -46,7 +47,11 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
-import { SETTLEMENT_FILTER_SPEC, SettlementFilters } from '../../models/settlement-filters.model';
+import {
+  SETTLEMENT_FILTER_SPEC,
+  SETTLEMENT_PAGE_SIZE_OPTIONS,
+  SettlementFilters,
+} from '../../models/settlement-filters.model';
 import { SettlementsApiService } from '../../services/settlements-api.service';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import {
@@ -80,6 +85,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -112,6 +118,7 @@ export class SettlementListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
 
   readonly permissions = SETTLEMENT_PERMISSIONS;
+  readonly pageSizeOptions = SETTLEMENT_PAGE_SIZE_OPTIONS;
 
   /** The toolbar's create control, mirrored into the empty state only when it is granted. */
   readonly emptyActionLabel = computed(() =>

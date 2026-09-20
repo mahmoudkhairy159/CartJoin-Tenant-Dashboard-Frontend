@@ -12,6 +12,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -44,7 +46,11 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ListPageController } from '@shared/utils/list-page';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { SEO_REDIRECT_FILTER_SPEC, SeoRedirectFilters } from '../../models/seo-filters.model';
+import {
+  SEO_PAGE_SIZE_OPTIONS,
+  SEO_REDIRECT_FILTER_SPEC,
+  SeoRedirectFilters,
+} from '../../models/seo-filters.model';
 import { SeoApiService } from '../../services/seo-api.service';
 import { SEO_PERMISSIONS } from '../../seo.permissions';
 
@@ -72,6 +78,8 @@ import { SEO_PERMISSIONS } from '../../seo.permissions';
     TranslatePipe,
     MatButtonModule,
     MatCheckboxModule,
+    MatDividerModule,
+    MatMenuModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -100,6 +108,7 @@ export class SeoRedirectListComponent implements OnInit {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissions = SEO_PERMISSIONS;
+  readonly pageSizeOptions = SEO_PAGE_SIZE_OPTIONS;
   readonly redirectTypes = SeoRedirectTypeValues;
   readonly pathMaxLength = SEO_PATH_MAX_LENGTH;
   readonly busy = this.submitState.busy;

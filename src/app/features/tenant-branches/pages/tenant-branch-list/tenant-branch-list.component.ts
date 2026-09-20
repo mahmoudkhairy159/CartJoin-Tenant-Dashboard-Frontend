@@ -48,6 +48,7 @@ import { validateTenantBranchImportFile } from '@shared/validators/tenant.valida
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import {
   TENANT_BRANCH_FILTER_SPEC,
+  TENANT_BRANCH_PAGE_SIZE_OPTIONS,
   TENANT_BRANCH_SORTABLE_COLUMNS,
   TenantBranchFilters,
 } from '../../models/tenant-branch-filters.model';
@@ -116,6 +117,7 @@ export class TenantBranchListComponent implements OnInit {
     return this.list.sortState;
   }
   readonly sortableColumns = TENANT_BRANCH_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = TENANT_BRANCH_PAGE_SIZE_OPTIONS;
   /** Search is the only narrowing control the branch index honours. */
   readonly isFiltered = computed(() => Boolean(this.query().search));
   readonly emptyActionLabel = computed(() =>

@@ -101,3 +101,6 @@ export const SETTLEMENT_SETTING_FILTER_SPEC: FilterSpec<SettlementSettingFilters
 };
 
 export type SettlementSettingPageQuery = ListQuery<SettlementSettingFilters>;
+
+/** The page sizes every settlements list offers. */
+export const SETTLEMENT_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

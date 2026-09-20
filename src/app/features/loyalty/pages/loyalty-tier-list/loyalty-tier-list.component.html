@@ -37,7 +37,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="tierPage"
+          [compact]="true"
           [tableLabel]="'loyalty.tiers.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="code" let-row>
@@ -64,28 +66,47 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="editLink(row)"
-              [attr.data-testid]="'loyalty-tier-edit-' + row.public_id"
-            >
-              {{ 'loyalty.actions.edit' | translate }}
-            </a>
-
-            <!-- Deactivation replaces deletion: there is no DELETE route. -->
-            @if (isActive(row)) {
+            <span class="d-inline-flex align-items-center">
               <button
-                *appHasPermission="permissions.tiersManage"
                 type="button"
                 mat-button
-                class="gray"
-                [attr.data-testid]="'loyalty-tier-deactivate-' + row.public_id"
-                (click)="confirmDeactivate(row)"
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'loyalty-tier-row-menu-' + row.public_id"
+                [attr.aria-label]="'loyalty.tiers.actionsFor' | translate: { code: row.code }"
+                [matMenuTriggerFor]="rowActionsMenu"
               >
-                {{ 'loyalty.tiers.deactivate.action' | translate }}
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
               </button>
-            }
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                  [attr.data-testid]="'loyalty-tier-edit-' + row.public_id"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'loyalty.actions.edit' | translate }}</span>
+                </a>
+
+                <!-- Deactivation replaces deletion: there is no DELETE route. -->
+                @if (isActive(row)) {
+                  <mat-divider />
+                  <button
+                    *appHasPermission="permissions.tiersManage"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'loyalty-tier-deactivate-' + row.public_id"
+                    (click)="confirmDeactivate(row)"
+                  >
+                    <i class="ri-forbid-line" aria-hidden="true"></i>
+                    <span>{{ 'loyalty.tiers.deactivate.action' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isPastFirstPage()) {

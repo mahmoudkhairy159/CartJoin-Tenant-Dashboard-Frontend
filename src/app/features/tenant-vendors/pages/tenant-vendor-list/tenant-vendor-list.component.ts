@@ -29,6 +29,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { TENANT_VENDOR_PERMISSIONS } from '../../tenant-vendors.permissions';
 import {
+  TENANT_VENDOR_PAGE_SIZE_OPTIONS,
   TENANT_VENDOR_FILTER_SPEC,
   TenantVendorFilters,
 } from '../../models/tenant-vendor-filters.model';
@@ -105,6 +106,7 @@ export class TenantVendorListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => tenantVendorFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => tenantVendorStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('tenantVendors.emptyValue'));
+  readonly pageSizeOptions = TENANT_VENDOR_PAGE_SIZE_OPTIONS;
   readonly statusVariant = tenantVendorStatusVariant;
 
   ngOnInit(): void {

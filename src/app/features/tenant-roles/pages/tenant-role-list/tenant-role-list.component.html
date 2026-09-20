@@ -39,9 +39,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="rolesPage"
+          [compact]="true"
           [tableLabel]="'tenantRoles.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >

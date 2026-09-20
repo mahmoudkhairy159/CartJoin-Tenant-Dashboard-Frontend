@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -33,6 +34,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import {
+  SETTLEMENT_PAGE_SIZE_OPTIONS,
   SETTLEMENT_SETTING_FILTER_SPEC,
   SettlementSettingFilters,
 } from '../../models/settlement-filters.model';
@@ -58,6 +60,7 @@ import { cadenceLabels, settingColumns, settingFilters } from '../settlement-vie
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -83,6 +86,7 @@ export class SettlementSettingListComponent implements OnInit {
   private readonly session = inject(SessionStore);
 
   readonly permissions = SETTLEMENT_SETTING_PERMISSIONS;
+  readonly pageSizeOptions = SETTLEMENT_PAGE_SIZE_OPTIONS;
 
   /** The toolbar's create control, mirrored into the empty state only when it is granted. */
   readonly emptyActionLabel = computed(() =>

@@ -151,7 +151,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="redirectPage"
+          [compact]="true"
           [tableLabel]="'seo.redirects.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="from_path" let-row>
@@ -175,24 +177,50 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <button
-              type="button"
-              mat-button
-              class="gray"
-              [attr.data-testid]="'seo-redirect-edit-' + row.id"
-              (click)="startEdit(row)"
-            >
-              {{ 'seo.redirects.actions.edit' | translate }}
-            </button>
-            <button
-              type="button"
-              mat-button
-              class="gray"
-              [attr.data-testid]="'seo-redirect-delete-' + row.id"
-              (click)="confirmDelete(row)"
-            >
-              {{ 'seo.redirects.actions.delete' | translate }}
-            </button>
+            <span class="d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'seo-redirect-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'seo.redirects.actionsFor' | translate: { path: row.from_path }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <!--
+                  Still no `*appHasPermission`: `seo.redirects.manage` gates the
+                  whole controller, so seeing this row already implies both.
+                -->
+                <button
+                  mat-menu-item
+                  class="position-relative"
+                  type="button"
+                  [attr.data-testid]="'seo-redirect-edit-' + row.id"
+                  (click)="startEdit(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'seo.redirects.actions.edit' | translate }}</span>
+                </button>
+
+                <mat-divider />
+                <button
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'seo-redirect-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'seo.redirects.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

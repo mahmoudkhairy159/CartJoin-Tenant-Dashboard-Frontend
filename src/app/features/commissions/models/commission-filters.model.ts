@@ -109,3 +109,6 @@ export const COMMISSION_ADJUSTMENT_FILTER_SPEC: FilterSpec<CommissionAdjustmentF
 };
 
 export type CommissionAdjustmentPageQuery = ListQuery<CommissionAdjustmentFilters>;
+
+/** The page sizes every commissions list offers. */
+export const COMMISSION_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

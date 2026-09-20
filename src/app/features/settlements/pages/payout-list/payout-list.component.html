@@ -37,7 +37,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="payoutPage"
+          [compact]="true"
           [tableLabel]="'settlements.payouts.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="payout_number" let-row>
@@ -72,14 +74,34 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'payout-view-' + row.id"
-            >
-              {{ 'settlements.actions.view' | translate }}
-            </a>
+            <span class="d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'payout-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'settlements.payouts.actionsFor'
+                    | translate: { name: row.payout_number ?? '#' + row.id }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                  [attr.data-testid]="'payout-view-' + row.id"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'settlements.actions.view' | translate }}</span>
+                </a>
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

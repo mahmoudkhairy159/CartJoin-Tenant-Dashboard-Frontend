@@ -16,6 +16,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -50,6 +52,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ListPageController } from '@shared/utils/list-page';
 import {
   LOYALTY_ADJUSTMENT_FILTER_SPEC,
+  LOYALTY_PAGE_SIZE_OPTIONS,
   LoyaltyAdjustmentFilters,
 } from '../../models/loyalty-filters.model';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
@@ -88,6 +91,8 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,
@@ -120,6 +125,7 @@ export class LoyaltyAdjustmentListComponent implements OnInit {
 
   readonly permissions = LOYALTY_PERMISSIONS;
   readonly noteMaxLength = LOYALTY_DECISION_NOTE_MAX_LENGTH;
+  readonly pageSizeOptions = LOYALTY_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<LoyaltyAdjustment, LoyaltyAdjustmentFilters>;
 

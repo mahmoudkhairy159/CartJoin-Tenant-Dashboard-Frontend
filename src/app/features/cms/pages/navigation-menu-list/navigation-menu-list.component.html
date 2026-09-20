@@ -43,9 +43,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="menuPage"
+          [compact]="true"
           [tableLabel]="'navigationMenus.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
@@ -71,40 +73,66 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="editLink(row)"
-              [attr.data-testid]="'navigation-menu-edit-' + row.id"
-            >
-              {{ 'navigationMenus.actions.edit' | translate }}
-            </a>
-            <button
-              *appHasPermission="permissions.update"
-              type="button"
-              mat-button
-              class="gray"
-              [disabled]="togglingId() !== null"
-              [attr.data-testid]="'navigation-menu-toggle-' + row.id"
-              (click)="toggleActive(row)"
-            >
-              {{
-                (row.is_active === 1
-                  ? 'navigationMenus.actions.deactivate'
-                  : 'navigationMenus.actions.activate'
-                ) | translate
-              }}
-            </button>
-            <button
-              *appHasPermission="permissions.destroy"
-              type="button"
-              mat-button
-              class="gray"
-              [attr.data-testid]="'navigation-menu-delete-' + row.id"
-              (click)="confirmDelete(row)"
-            >
-              {{ 'navigationMenus.actions.delete' | translate }}
-            </button>
+            <span class="d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'navigation-menu-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'navigationMenus.list.actionsFor' | translate: { name: row.name }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                  [attr.data-testid]="'navigation-menu-edit-' + row.id"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'navigationMenus.actions.edit' | translate }}</span>
+                </a>
+                <button
+                  *appHasPermission="permissions.update"
+                  mat-menu-item
+                  class="position-relative"
+                  type="button"
+                  [disabled]="togglingId() !== null"
+                  [attr.data-testid]="'navigation-menu-toggle-' + row.id"
+                  (click)="toggleActive(row)"
+                >
+                  <i class="ri-toggle-line" aria-hidden="true"></i>
+                  <span>
+                    {{
+                      (row.is_active === 1
+                        ? 'navigationMenus.actions.deactivate'
+                        : 'navigationMenus.actions.activate'
+                      ) | translate
+                    }}
+                  </span>
+                </button>
+
+                <!-- Deleting a menu deletes its items with it, in one transaction. -->
+                <mat-divider />
+                <button
+                  *appHasPermission="permissions.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'navigation-menu-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'navigationMenus.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -33,7 +33,9 @@
         <app-data-table
           [columns]="columns()"
           [data]="addressPage"
+          [compact]="true"
           [tableLabel]="'vendorAddresses.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="vendor" let-row>

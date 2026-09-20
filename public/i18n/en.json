@@ -5487,10 +5487,12 @@
       "export": {
         "hint": "The file contains every loyalty account in the store; the filters above are not applied."
       },
-      "viewAccount": "View loyalty account {{code}}"
+      "viewAccount": "View loyalty account {{code}}",
+      "actionsFor": "Actions for {{name}}"
     },
     "adjustments": {
       "title": "Points adjustments",
+      "actionsFor": "Actions for adjustment #{{id}}",
       "loading": "Loading adjustments…",
       "error": {
         "title": "Adjustments unavailable"
@@ -5711,7 +5713,8 @@
       "actions": {
         "backToList": "Back to accounts"
       },
-      "viewAccount": "View wallet account {{code}}"
+      "viewAccount": "View wallet account {{code}}",
+      "actionsFor": "Actions for {{name}}"
     },
     "ledger": {
       "title": "Ledger",
@@ -5883,7 +5886,8 @@
         "confirm": "Resolve case",
         "success": "Case resolved."
       },
-      "viewCase": "View case {{code}}"
+      "viewCase": "View case {{code}}",
+      "actionsFor": "Actions for case #{{id}}"
     },
     "reports": {
       "title": "Wallet liability",
@@ -6010,7 +6014,8 @@
         "title": "No matching commissions",
         "description": "No commission matches the current filters."
       },
-      "viewCommission": "View commission #{{id}}"
+      "viewCommission": "View commission #{{id}}",
+      "actionsFor": "Actions for commission #{{id}}"
     },
     "detail": {
       "title": "Commission",
@@ -6260,7 +6265,8 @@
         "title": "No matching statements",
         "description": "No statement matches the current filters."
       },
-      "viewSettlement": "View settlement #{{id}}"
+      "viewSettlement": "View settlement #{{id}}",
+      "actionsFor": "Actions for settlement {{name}}"
     },
     "detail": {
       "title": "Settlement",
@@ -6440,7 +6446,8 @@
         "confirm": "Cancel payout",
         "success": "Payout cancelled."
       },
-      "viewPayout": "View payout #{{id}}"
+      "viewPayout": "View payout #{{id}}",
+      "actionsFor": "Actions for payout {{name}}"
     },
     "settings": {
       "title": "Settlement schedules",
@@ -6489,7 +6496,8 @@
           "minimum": "Below this the balance is carried into the next period instead."
         }
       },
-      "editSetting": "Edit settings for vendor #{{id}}"
+      "editSetting": "Edit settings for vendor #{{id}}",
+      "actionsFor": "Actions for vendor #{{vendor}}"
     }
   },
   "faqs": {

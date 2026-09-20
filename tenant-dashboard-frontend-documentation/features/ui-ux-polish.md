@@ -200,12 +200,26 @@ Not linked, deliberately:
 | **T3-9 missing mobile breakpoints** | **Closed.** `notifications`, `webhooks` and `support-tickets` gained the 767px block; the `minmax(320px, 1fr)` grids in settlements, commissions and tax detail collapse to one column. |
 | **T3-10 long-content truncation** | **Closed** across six list stylesheets (cms, faqs, seo, notifications, support-tickets, webhooks), relaxing on the stacked mobile card. |
 | **T3-13 read-only permission matrix** | **Closed.** Tenant role detail now lists *granted* keys as grouped, counted chips instead of a disabled checkbox per catalogue key. A key the catalogue does not describe — `currencies.show` is enforced but uncatalogued — falls into a trailing "unknown" group rather than disappearing. |
-| **T3-2 row-action menus** | **1 of 16.** Only `cms-page-list` converted. |
-| **T3-8 list density** | **1 of 27.** Only `cms-page-list` sets `[pageSizeOptions]`; `CMS_PAGE_SIZE_OPTIONS` establishes the 15/25/50 convention for the rest. |
+| **T3-2 row-action menus** | **Closed.** All 16 lists converted — cms ×3, faqs ×2, seo redirects, commissions ×2 (adjustments has no actions column), settlements ×3, wallet ×2, loyalty ×3 — plus user-groups and price-lists picked up on the way. 38 lists used the row menu before this pass; **53** do now. Every handler, `data-testid`, `[disabled]` rule, `*appHasPermission` gate and confirm dialog was carried across unchanged. |
+| **T3-8 list density** | **Closed.** `[compact]` on 69 lists and `[pageSizeOptions]` (15/25/50) on 28. Every binding was checked against `ListPageController.applyPage` first, so no page-size control was wired that the server would ignore. |
+
+Two deliberate exceptions inside T3-2, both recorded because they look like misses:
+
+- `faq-list` keeps its reorder move-up/move-down arrows inline. They are icon buttons that only
+  exist while a reorder draft is open, and a two-click nudge behind an overflow menu would make
+  reordering unusable. Its three normal-mode text actions did move.
+- `faq-list` binds `[pageSizeOptions]` on its separate `app-paginator` rather than on the table,
+  because it feeds the table `[rows]` so a draft reorder can be rendered.
 
 Two agents in this batch were interrupted mid-file by a session limit. The half-written files
 (`user-group-detail`, `cms-page-list`) were completed by hand rather than reverted, and the
 whole tree was re-verified green before committing; nothing partial was left in.
+
+One practical note for anyone running several agents over this repo at once: the Vitest suite is
+flaky *under parallel-agent load* on this machine — runs showed 2–16 files failing with
+`Test timed out in 5000ms`, in different features each time, all passing in isolation and in a
+final quiet run. Treat a mid-flight red run as noise; only a run taken when the tree is settled
+means anything.
 
 Completing T3-2 surfaced a latent trap worth recording: the repo-wide nested-anchor guard in
 `data-table.component.spec.ts` is **feature-scoped**, not file-scoped. Adding a `reference` to a

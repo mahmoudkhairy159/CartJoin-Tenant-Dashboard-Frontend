@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -32,6 +33,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import {
   WALLET_ACCOUNT_FILTER_SPEC,
+  WALLET_PAGE_SIZE_OPTIONS,
   WalletAccountFilters,
 } from '../../models/wallet-filters.model';
 import { WalletApiService } from '../../services/wallet-api.service';
@@ -63,6 +65,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
@@ -104,6 +107,8 @@ export class WalletAccountListComponent implements OnInit {
 
   private readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });
+
+  readonly pageSizeOptions = WALLET_PAGE_SIZE_OPTIONS;
 
   readonly columns = translatedComputed(() => accountColumns(this.i18n, this.locale));
   readonly statusLabels = translatedComputed(() => accountStatusLabels(this.i18n));

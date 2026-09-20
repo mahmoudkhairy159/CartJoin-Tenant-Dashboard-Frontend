@@ -39,6 +39,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import {
+  TENANT_ROLE_PAGE_SIZE_OPTIONS,
   TENANT_ROLE_SORTABLE_COLUMNS,
   TenantRoleFilters,
   TenantRoleListQuery,
@@ -97,6 +98,7 @@ export class TenantRoleListComponent implements OnInit {
   readonly updatePermission = TENANT_ROLE_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ROLE_PERMISSIONS.destroy;
   readonly sortableColumns = TENANT_ROLE_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = TENANT_ROLE_PAGE_SIZE_OPTIONS;
 
   get query() {
     return this.list.query;

@@ -28,3 +28,6 @@ export const SEO_REDIRECT_FILTER_SPEC: FilterSpec<SeoRedirectFilters> = {
 };
 
 export type SeoRedirectListQuery = ListQuery<SeoRedirectFilters>;
+
+/** The page sizes every SEO list offers. */
+export const SEO_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

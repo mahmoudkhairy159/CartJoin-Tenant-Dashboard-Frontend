@@ -44,6 +44,7 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { PRODUCT_PRICE_PERMISSIONS } from '../../product-prices.permissions';
 import {
   PRODUCT_PRICE_FILTER_SPEC,
+  PRODUCT_PRICE_PAGE_SIZE_OPTIONS,
   PRODUCT_PRICE_SORTABLE_COLUMNS,
   ProductPriceFilters,
 } from '../../models/product-price-filters.model';
@@ -103,6 +104,7 @@ export class ProductPriceListComponent implements OnInit {
 
   readonly permissionsMap = PRODUCT_PRICE_PERMISSIONS;
   readonly sortableColumns = PRODUCT_PRICE_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = PRODUCT_PRICE_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<ProductPrice, ProductPriceFilters>;
 

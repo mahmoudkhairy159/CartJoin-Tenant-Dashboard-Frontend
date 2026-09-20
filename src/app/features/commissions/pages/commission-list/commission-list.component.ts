@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -34,7 +35,11 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
-import { COMMISSION_FILTER_SPEC, CommissionFilters } from '../../models/commission-filters.model';
+import {
+  COMMISSION_FILTER_SPEC,
+  COMMISSION_PAGE_SIZE_OPTIONS,
+  CommissionFilters,
+} from '../../models/commission-filters.model';
 import { CommissionsApiService } from '../../services/commissions-api.service';
 import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
 import {
@@ -62,6 +67,7 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -88,6 +94,7 @@ export class CommissionListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissions = COMMISSION_PERMISSIONS;
+  readonly pageSizeOptions = COMMISSION_PAGE_SIZE_OPTIONS;
 
   private list!: ListPageController<OrderItemCommission, CommissionFilters>;
 

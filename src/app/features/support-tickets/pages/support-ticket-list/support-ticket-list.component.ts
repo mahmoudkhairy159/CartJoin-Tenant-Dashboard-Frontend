@@ -37,6 +37,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { MORPH_ACTOR_CLASSES, MORPH_ACTOR_KINDS } from '@shared/utils/morph-actor';
 import {
   SUPPORT_TICKET_FILTER_SPEC,
+  SUPPORT_TICKET_PAGE_SIZE_OPTIONS,
   SUPPORT_TICKET_SORTABLE_COLUMNS,
   SupportTicketFilters,
 } from '../../models/support-ticket-filters.model';
@@ -120,6 +121,7 @@ export class SupportTicketListComponent implements OnInit {
   }
 
   readonly sortableColumns = SUPPORT_TICKET_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = SUPPORT_TICKET_PAGE_SIZE_OPTIONS;
 
   readonly statusLabels = translatedComputed(() => supportTicketStatusLabels(this.i18n));
   readonly priorityLabels = translatedComputed(() => supportTicketPriorityLabels(this.i18n));

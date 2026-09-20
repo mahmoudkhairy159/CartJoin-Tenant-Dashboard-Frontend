@@ -47,9 +47,11 @@
         <app-data-table
           [columns]="columns()"
           [data]="adminsPage"
+          [compact]="true"
           [tableLabel]="'tenantAdmins.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
+          [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >

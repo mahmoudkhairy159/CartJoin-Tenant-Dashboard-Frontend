@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -38,7 +40,11 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createFaqActions } from '../../faq-actions';
-import { FAQ_FILTER_SPEC, FaqFilters } from '../../models/faq-filters.model';
+import {
+  FAQ_FILTER_SPEC,
+  FAQ_PAGE_SIZE_OPTIONS,
+  FaqFilters,
+} from '../../models/faq-filters.model';
 import { FaqCategoriesApiService, FaqsApiService } from '../../services/faqs-api.service';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 
@@ -59,6 +65,8 @@ import { FAQ_PERMISSIONS } from '../../faqs.permissions';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -90,6 +98,7 @@ export class FaqListComponent implements OnInit {
   });
 
   readonly permissions = FAQ_PERMISSIONS;
+  readonly pageSizeOptions = FAQ_PAGE_SIZE_OPTIONS;
   readonly togglingId = this.actions.togglingId;
 
   private list!: ListPageController<Faq, FaqFilters>;

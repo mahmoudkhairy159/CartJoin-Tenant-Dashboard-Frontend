@@ -107,3 +107,6 @@ export const WALLET_CASE_FILTER_SPEC: FilterSpec<WalletCaseFilters> = {
 };
 
 export type WalletCasePageQuery = ListQuery<WalletCaseFilters>;
+
+/** The page sizes every wallet list offers. */
+export const WALLET_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

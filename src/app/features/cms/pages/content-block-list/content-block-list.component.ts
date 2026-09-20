@@ -8,6 +8,8 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -38,6 +40,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { createCmsActions } from '../../cms-actions';
 import {
+  CMS_PAGE_SIZE_OPTIONS,
   CONTENT_BLOCK_FILTER_SPEC,
   CONTENT_BLOCK_SORTABLE_COLUMNS,
   ContentBlockFilters,
@@ -69,6 +72,8 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -98,6 +103,7 @@ export class ContentBlockListComponent implements OnInit {
   });
 
   readonly permissions = CONTENT_BLOCK_PERMISSIONS;
+  readonly pageSizeOptions = CMS_PAGE_SIZE_OPTIONS;
   readonly togglingId = this.actions.togglingId;
   readonly typeVariant = contentBlockTypeVariant;
 

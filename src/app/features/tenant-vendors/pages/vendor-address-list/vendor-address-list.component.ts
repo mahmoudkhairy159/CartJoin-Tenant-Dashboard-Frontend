@@ -25,6 +25,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
+  TENANT_VENDOR_PAGE_SIZE_OPTIONS,
   VENDOR_ADDRESS_FILTER_SPEC,
   VendorAddressFilters,
 } from '../../models/tenant-vendor-filters.model';
@@ -90,6 +91,7 @@ export class VendorAddressListComponent implements OnInit {
   readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n));
   readonly typeLabels = translatedComputed(() => vendorAddressTypeLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('tenantVendors.emptyValue'));
+  readonly pageSizeOptions = TENANT_VENDOR_PAGE_SIZE_OPTIONS;
 
   readonly filterDefinitions = translatedComputed(() =>
     vendorAddressFilters(this.i18n, (query) =>

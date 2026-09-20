@@ -53,3 +53,6 @@ export type LoyaltyAdjustmentPageQuery = ListQuery<LoyaltyAdjustmentFilters>;
 
 /** Versions and tiers paginate but filter nothing. */
 export type LoyaltyPlainPageQuery = ListQuery;
+
+/** The page sizes every loyalty list offers. */
+export const LOYALTY_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

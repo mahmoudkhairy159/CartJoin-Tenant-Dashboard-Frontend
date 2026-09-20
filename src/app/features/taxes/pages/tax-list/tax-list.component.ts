@@ -40,6 +40,7 @@ import {
   TaxFilters,
   TaxListQuery,
   TAX_FILTER_SPEC,
+  TAX_PAGE_SIZE_OPTIONS,
   TAX_SORTABLE_COLUMNS,
 } from '../../models/tax-filters.model';
 import { TaxesApiService } from '../../services/taxes-api.service';
@@ -214,4 +215,5 @@ export class TaxListComponent implements OnInit {
   }
 
   readonly sortableColumns = TAX_SORTABLE_COLUMNS;
+  readonly pageSizeOptions = TAX_PAGE_SIZE_OPTIONS;
 }
