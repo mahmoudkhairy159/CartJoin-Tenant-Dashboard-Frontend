@@ -14,6 +14,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -124,6 +125,11 @@ export class PayoutDetailComponent {
   readonly reasonMaxLength = SETTLEMENT_REASON_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read with the payout already on screen dims the body instead of
+   * swapping it for a loading block, so the operator keeps their place.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Payout | null>(null);
   private readonly recordId = signal<number | null>(null);
@@ -167,7 +173,10 @@ export class PayoutDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.columns.vendor'),
-        value: `#${record.vendor_id}`,
+        // The name resolves from the eager-loaded relation; it is still not a
+        // link, because the vendor's own id has no detail route on this
+        // surface. `vendor_name` is `whenLoaded`, so keep the id fallback.
+        value: record.vendor_name ?? `#${record.vendor_id}`,
       },
       // The settlement is not a plain row: it links to the statement this
       // transfer pays, so it is projected into the card's template instead.
@@ -227,17 +236,32 @@ export class PayoutDetailComponent {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.refreshing.set(false);
+      this.record.set(null);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    // A re-read of the payout already on screen keeps it rendered; only a
+    // first load — or a different payout — falls back to the loading block.
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showPayout(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.refreshing.set(false)),
+      )
       .subscribe({
         next: (record) => {
           if (!record) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -246,6 +270,7 @@ export class PayoutDetailComponent {
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }

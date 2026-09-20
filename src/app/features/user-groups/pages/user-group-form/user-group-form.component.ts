@@ -12,6 +12,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
@@ -27,6 +29,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
@@ -53,12 +56,15 @@ import { numericRouteId } from '@shared/utils/route-params';
     MatButtonModule,
     MatCardModule,
     MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
     ActionButtonComponent,
     AlertComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
   ],
   templateUrl: './user-group-form.component.html',
+  styleUrl: './user-group-form.component.scss',
 })
 export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -153,6 +159,16 @@ export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
       },
     });
+  }
+
+  /**
+   * The message for one control — a local rule, or the 422 line
+   * `submitState.fail` wrote onto it. `name`, `description` and `is_default`
+   * are the three keys `Store`/`UpdateUserGroupRequest` validate.
+   */
+  controlError(path: 'name' | 'description' | 'is_default'): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
   }
 
   private load(id: number): void {

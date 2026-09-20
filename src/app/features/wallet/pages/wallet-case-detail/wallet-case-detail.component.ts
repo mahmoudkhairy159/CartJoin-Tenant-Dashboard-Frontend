@@ -13,6 +13,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -101,6 +102,11 @@ export class WalletCaseDetailComponent {
   readonly noteMaxLength = RESOLUTION_NOTE_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A refetch of a case already on screen dims the body instead of replacing
+   * it, so resolving one does not throw the reader back to the top.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<WalletReconciliationCase | null>(null);
   private readonly publicId = signal<string | null>(null);
@@ -163,14 +169,25 @@ export class WalletCaseDetailComponent {
   reload(): void {
     const id = this.publicId();
     if (!id) {
+      this.refreshing.set(false);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.record()?.public_id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showCase(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (record) => {
           if (!record) {

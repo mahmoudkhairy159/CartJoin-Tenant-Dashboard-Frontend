@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -118,6 +119,11 @@ export class SettlementDetailComponent {
   readonly reasonMaxLength = SETTLEMENT_REASON_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * Approving re-reads the statement it just changed; dimming the body keeps
+   * the totals and the new payout link in place instead of blanking them.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Settlement | null>(null);
   private readonly recordId = signal<number | null>(null);
@@ -232,17 +238,32 @@ export class SettlementDetailComponent {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.refreshing.set(false);
+      this.record.set(null);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    // A re-read of the statement already on screen keeps it rendered; only a
+    // first load — or a different statement — shows the loading block.
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showSettlement(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.refreshing.set(false)),
+      )
       .subscribe({
         next: (record) => {
           if (!record) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -257,6 +278,7 @@ export class SettlementDetailComponent {
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }

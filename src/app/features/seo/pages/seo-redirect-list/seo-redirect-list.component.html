@@ -59,7 +59,13 @@
                 [maxlength]="pathMaxLength"
                 formControlName="from_path"
                 data-testid="redirect-from"
+                [attr.aria-invalid]="controlError('from_path') ? 'true' : null"
               />
+              @if (controlError('from_path'); as error) {
+                <p class="seo-list__field-error" data-testid="redirect-from-error">
+                  {{ error | translate }}
+                </p>
+              }
             </div>
           </div>
 
@@ -76,7 +82,13 @@
                 [maxlength]="pathMaxLength"
                 formControlName="to_path"
                 data-testid="redirect-to"
+                [attr.aria-invalid]="controlError('to_path') ? 'true' : null"
               />
+              @if (controlError('to_path'); as error) {
+                <p class="seo-list__field-error" data-testid="redirect-to-error">
+                  {{ error | translate }}
+                </p>
+              }
             </div>
           </div>
 
@@ -90,6 +102,7 @@
                 class="input-control"
                 formControlName="type"
                 data-testid="redirect-type"
+                [attr.aria-invalid]="controlError('type') ? 'true' : null"
               >
                 @for (value of redirectTypes; track value) {
                   <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
@@ -98,6 +111,11 @@
               <p class="muted-color mt-8 mb-0">
                 {{ 'seo.redirects.form.hints.type' | translate }}
               </p>
+              @if (controlError('type'); as error) {
+                <p class="seo-list__field-error" data-testid="redirect-type-error">
+                  {{ error | translate }}
+                </p>
+              }
             </div>
           </div>
         </div>
@@ -106,6 +124,11 @@
           <mat-checkbox formControlName="is_active" data-testid="redirect-is-active">
             {{ 'seo.redirects.form.fields.isActive' | translate }}
           </mat-checkbox>
+          @if (controlError('is_active'); as error) {
+            <p class="seo-list__field-error" data-testid="redirect-is-active-error">
+              {{ error | translate }}
+            </p>
+          }
         </div>
 
         <div class="d-flex flex-wrap gap-2">
@@ -185,9 +208,7 @@
                 #rowMenuTrigger="matMenuTrigger"
                 [class.is-open]="rowMenuTrigger.menuOpen"
                 [attr.data-testid]="'seo-redirect-row-menu-' + row.id"
-                [attr.aria-label]="
-                  'seo.redirects.actionsFor' | translate: { path: row.from_path }
-                "
+                [attr.aria-label]="'seo.redirects.actionsFor' | translate: { path: row.from_path }"
                 [matMenuTriggerFor]="rowActionsMenu"
               >
                 <i class="ri-more-2-fill" aria-hidden="true"></i>

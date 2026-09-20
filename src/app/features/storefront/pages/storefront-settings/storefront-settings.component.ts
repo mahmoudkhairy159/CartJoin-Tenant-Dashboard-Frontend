@@ -19,9 +19,28 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError, setControlApiError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { StorefrontApiService } from '../../services/storefront-api.service';
+
+/**
+ * The writable fields, named exactly as `UpdateStorefrontSettingsRequest`
+ * validates them — so a 422 keyed by one of these reaches its own control.
+ */
+type StorefrontSettingsField =
+  | 'announcement_bar_enabled'
+  | 'announcement_bar_text'
+  | 'announcement_bar_url'
+  | 'maintenance_mode'
+  | 'maintenance_message'
+  | 'cookie_consent_enabled'
+  | 'footer_copyright_text'
+  | 'logo'
+  | 'favicon'
+  | 'og_default_image'
+  | 'custom_css'
+  | 'social_links';
 
 /**
  * The store's public-surface settings: the announcement bar, maintenance mode,
@@ -125,6 +144,9 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
     const links = parseSocialLinks(raw.social_links);
 
     if (links === null) {
+      // `begin` already flipped `busy`; releasing it keeps the save button live.
+      this.submitState.finish();
+      setControlApiError(this.form.controls.social_links, 'storefront.settings.errors.socialLinks');
       this.submitState.setFormError('storefront.settings.errors.socialLinks');
       return;
     }
@@ -160,6 +182,15 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
         },
       });
+  }
+
+  /**
+   * The message for one control — a local rule, or the 422 line
+   * `submitState.fail` wrote onto it.
+   */
+  controlError(path: StorefrontSettingsField): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
   }
 
   private patch(settings: StorefrontSettings | undefined): void {

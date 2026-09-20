@@ -229,6 +229,40 @@ describe('WalletAccountDetailComponent', () => {
     http.expectNone((r) => r.url === apiUrl(`/wallet/accounts/${UUID}/ledger`));
   });
 
+  /** A first read owns the page; a re-read only dims the balances already on it. */
+  it('collapses into the loading block only on a first read', () => {
+    setUp();
+    fixture = TestBed.createComponent(WalletAccountDetailComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-loading-block')).not.toBeNull();
+    expect(fixture.componentInstance.status()).toBe('loading');
+
+    http
+      .expectOne((r) => r.url === apiUrl(`/wallet/accounts/${UUID}`) && r.method === 'GET')
+      .flush({ success: true, statusCode: 200, data: { account: activeAccount() } });
+    fixture.detectChanges();
+    flushLedger();
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.refreshing()).toBe(true);
+    // The balance stays on screen, still the string the server sent.
+    expect(fixture.componentInstance.record()?.posted_balance).toBe('120.00');
+    expect(fixture.nativeElement.textContent).toContain('Dana');
+
+    http
+      .expectOne((r) => r.url === apiUrl(`/wallet/accounts/${UUID}`) && r.method === 'GET')
+      .flush({ success: true, statusCode: 200, data: { account: activeAccount() } });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.refreshing()).toBe(false);
+    flushLedger();
+  });
+
   it('links the customer on the overview to their user record', () => {
     setUp();
     render();

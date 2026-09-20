@@ -13,6 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -38,9 +39,16 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { SeoApiService } from '../../services/seo-api.service';
+
+/**
+ * The override fields, named exactly as `UpdateSeoMetaRequest` validates them —
+ * so a 422 keyed by one of these reaches the control it belongs to.
+ */
+type SeoMetaField = 'title' | 'description' | 'keywords' | 'og_image' | 'canonical_url' | 'noindex';
 
 /**
  * The detail destination each SEO entity type has on this surface.
@@ -97,7 +105,7 @@ export function seoEntityDestination(type: SeoEntityType): EntityType | null {
   templateUrl: './seo-meta.component.html',
   styleUrl: './seo-meta.component.scss',
 })
-export class SeoMetaComponent {
+export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(SeoApiService);
   private readonly i18n = inject(I18nService);
@@ -168,6 +176,23 @@ export class SeoMetaComponent {
       destination: seoEntityDestination(entityType),
     };
   });
+
+  /**
+   * Only the override editor can lose work. The lookup row is a query, not an
+   * edit, so a typed entity id is not something to warn about.
+   */
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  /**
+   * The message for one control — a local rule, or the 422 line
+   * `submitState.fail` wrote onto it.
+   */
+  controlError(path: SeoMetaField): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
+  }
 
   /** True once a block has been loaded and the editor is worth showing. */
   hasMeta(): boolean {

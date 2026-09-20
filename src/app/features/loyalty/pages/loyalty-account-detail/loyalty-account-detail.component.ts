@@ -11,6 +11,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -98,6 +99,12 @@ export class LoyaltyAccountDetailComponent {
   readonly explanationMaxLength = LOYALTY_EXPLANATION_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * Suspending, resuming and proposing an adjustment all re-read the account.
+   * That is a refresh of something already on screen, so the body dims rather
+   * than collapsing into the loading block.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<LoyaltyAccountDetail | null>(null);
   private readonly publicId = signal<string | null>(null);
@@ -177,13 +184,26 @@ export class LoyaltyAccountDetailComponent {
     const id = this.publicId();
     if (!id) {
       this.status.set('not-found');
+      this.refreshing.set(false);
+      this.record.set(null);
       return;
     }
 
-    this.status.set('loading');
+    // The account is keyed by its opaque `public_id`, not a numeric id.
+    const isRefresh = this.record()?.public_id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showAccount(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (account) => {
           // `{}` with a 200 is this route's way of saying "no such account".
@@ -197,6 +217,7 @@ export class LoyaltyAccountDetailComponent {
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }

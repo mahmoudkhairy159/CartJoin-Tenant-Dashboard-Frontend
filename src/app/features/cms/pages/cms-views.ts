@@ -5,8 +5,10 @@ import {
   NavigationMenuItemLinkType,
   NavigationMenuItemLinkTypeValues,
 } from '@domain/enums/navigation-menu-item-link-type';
+import { DetailTabDescriptor } from '@shared/components/detail-tabs/detail-tabs.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { statusTone } from '@shared/utils/status-tone';
+import { TranslationMap } from '@shared/utils/translations';
 
 /**
  * Label maps and chip variants shared by the CMS screens.
@@ -109,4 +111,92 @@ export function contentExcerpt(content: string | null | undefined, fallback: str
   return text.length > CONTENT_EXCERPT_LENGTH
     ? `${text.slice(0, CONTENT_EXCERPT_LENGTH).trimEnd()}…`
     : text;
+}
+
+/**
+ * The Overview tab every CMS detail screen opens on, as the repo's
+ * relationship-navigation rule requires.
+ *
+ * None of the three resources has a related-list tab to follow it. Nothing in
+ * `Modules/Cms/App/Filters/*.php` accepts a `cmsPageId`, a `contentBlockId` or
+ * a `navigationMenuId`, and no other module's filter accepts one either — so a
+ * "menus linking to this page" tab would have to be built on a query parameter
+ * that does not exist. Recorded here rather than shipped as a guess.
+ */
+export const CMS_OVERVIEW_TAB: DetailTabDescriptor = {
+  id: 'overview',
+  labelKey: 'relationships.overview',
+  icon: 'ri-information-line',
+};
+
+/**
+ * The locales a CMS detail screen can render a tab for — the two the platform
+ * ships, matching `public/i18n/{en,ar}.json`.
+ *
+ * They are declared statically rather than generated, because
+ * `app-detail-tabs` resolves its panels through a **content query**
+ * (`contentChildren(DetailTabContentDirective)`) and a template declared inside
+ * a control-flow block is not reliably visible to one. A third platform locale
+ * therefore means one more `ng-template` per detail screen — cheap and
+ * explicit, rather than a tab that silently renders empty.
+ */
+export const CMS_SUPPORTED_LOCALES: readonly string[] = ['en', 'ar'];
+
+/** One per-locale tab, paired with the locale it renders. */
+export interface CmsLocaleTab extends DetailTabDescriptor {
+  locale: string;
+}
+
+/**
+ * Builds one tab per locale the record's `translations` bundle actually
+ * carries.
+ *
+ * Driven by the payload's own keys rather than by a fixed pair, because the
+ * bundle is `$translatedAttributes` × whatever rows exist
+ * (`getTranslationsArray()`): a page authored only in Arabic must not be given
+ * an empty English tab. The tabs exist at all because the top-level
+ * `title`/`content`/`name` fields are **current-request-locale** values
+ * resolved by astrotomic — an operator running the UI in English would
+ * otherwise never see the Arabic body they are about to publish.
+ *
+ * `en` is pinned first and `ar` second so tab order is stable across records.
+ */
+export function cmsLocaleTabs<TFields extends object>(
+  translations: TranslationMap<TFields> | null | undefined,
+  labelPrefix: string,
+): readonly CmsLocaleTab[] {
+  return Object.keys(translations ?? {})
+    .filter((locale) => CMS_SUPPORTED_LOCALES.includes(locale))
+    .sort(byPreferredLocale)
+    .map((locale) => ({
+      id: `locale-${locale}`,
+      labelKey: `${labelPrefix}${locale}`,
+      icon: 'ri-translate-2',
+      locale,
+    }));
+}
+
+/** `rtl` for the RTL scripts the platform can carry; `ar` is the one it ships. */
+export function localeDirection(locale: string): 'ltr' | 'rtl' {
+  const base = (locale || '').toLowerCase().split(/[-_]/)[0] ?? '';
+  return RTL_LANGUAGES.has(base) ? 'rtl' : 'ltr';
+}
+
+const LOCALE_ORDER: readonly string[] = ['en', 'ar'];
+const RTL_LANGUAGES = new Set(['ar', 'he', 'fa', 'ur']);
+
+function byPreferredLocale(left: string, right: string): number {
+  const leftRank = LOCALE_ORDER.indexOf(left);
+  const rightRank = LOCALE_ORDER.indexOf(right);
+
+  if (leftRank === -1 && rightRank === -1) {
+    return 0;
+  }
+  if (leftRank === -1) {
+    return 1;
+  }
+  if (rightRank === -1) {
+    return -1;
+  }
+  return leftRank - rightRank;
 }

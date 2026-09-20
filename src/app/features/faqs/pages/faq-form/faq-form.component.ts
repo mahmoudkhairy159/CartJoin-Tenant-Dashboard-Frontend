@@ -36,6 +36,11 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { RichTextInputComponent } from '@shared/components/rich-text-input/rich-text-input.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -74,6 +79,7 @@ import { FaqCategoriesApiService, FaqsApiService } from '../../services/faqs-api
     LoadingBlockComponent,
     NotFoundStateComponent,
     RichTextInputComponent,
+    TranslatableInputComponent,
   ],
   templateUrl: './faq-form.component.html',
   styleUrl: './faq-form.component.scss',
@@ -105,11 +111,22 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   readonly labels = translatedComputed(() => ({
-    questionEn: this.i18n.instant('faqs.form.fields.questionEn'),
-    questionAr: this.i18n.instant('faqs.form.fields.questionAr'),
     answerEn: this.i18n.instant('faqs.form.fields.answerEn'),
     answerAr: this.i18n.instant('faqs.form.fields.answerAr'),
   }));
+
+  readonly translatableLocales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('faqs.detail.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('faqs.detail.locales.ar'), dir: 'rtl' },
+  ]);
+
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    {
+      controlName: 'question',
+      label: this.i18n.instant('faqs.columns.question'),
+      required: true,
+    },
+  ]);
 
   readonly categorySource: EntitySelectSource = (query) =>
     this.categories.optionsSource({ search: query.search, per_page: query.per_page });

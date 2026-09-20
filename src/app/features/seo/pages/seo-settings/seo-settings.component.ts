@@ -26,10 +26,23 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { SeoApiService } from '../../services/seo-api.service';
 import { SEO_PERMISSIONS } from '../../seo.permissions';
+
+/**
+ * The writable fields, named exactly as `UpdateSeoSettingsRequest` validates
+ * them — so a 422 keyed by one of these reaches the control it belongs to.
+ */
+type SeoSettingsField =
+  | 'seo_google_analytics_id'
+  | 'seo_google_tag_manager_id'
+  | 'seo_facebook_pixel_id'
+  | 'seo_robots_custom'
+  | 'seo_noindex_out_of_stock'
+  | 'seo_sitemap_change_frequency';
 
 /**
  * The six SEO fields on `tenant_settings`, plus the manual sitemap rebuild.
@@ -160,6 +173,16 @@ export class SeoSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
         },
       });
+  }
+
+  /**
+   * The message for one control — a local rule, or the 422 line
+   * `submitState.fail` wrote onto it. Every key here is a real
+   * `UpdateSeoSettingsRequest` field, so a returned error always lands.
+   */
+  controlError(path: SeoSettingsField): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
   }
 
   confirmRegenerate(): void {

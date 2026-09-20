@@ -6594,6 +6594,22 @@
       "hints": {
         "order": "Lower numbers appear first."
       }
+    },
+    "detail": {
+      "title": "FAQ",
+      "loading": "Loading the FAQ…",
+      "subtitle": "One published question and its answer.",
+      "answer": "Answer",
+      "identity": "Details",
+      "createdAt": "Created",
+      "updatedAt": "Last saved",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "error": {
+        "title": "Could not load the FAQ"
+      }
     }
   },
   "faqCategories": {
@@ -6665,6 +6681,16 @@
       },
       "hints": {
         "slug": "Derived from the name when the category is saved."
+      }
+    },
+    "detail": {
+      "title": "FAQ category",
+      "loading": "Loading the category…",
+      "identity": "Details",
+      "createdAt": "Created",
+      "updatedAt": "Last saved",
+      "error": {
+        "title": "Could not load the category"
       }
     }
   },
@@ -7131,6 +7157,20 @@
       "prompt": "{{name}} becomes editable again. It stays off the storefront until you publish it.",
       "confirm": "Return to draft",
       "success": "Page returned to draft."
+    },
+    "detail": {
+      "title": "Page",
+      "loading": "Loading the page…",
+      "content": "Content",
+      "media": "Media",
+      "identity": "Details",
+      "seo": "Search engines",
+      "createdAt": "Created",
+      "updatedAt": "Last saved",
+      "error": {
+        "title": "Could not load the page"
+      },
+      "translations": "Translations"
     }
   },
   "contentBlocks": {
@@ -7214,6 +7254,21 @@
     },
     "toggle": {
       "success": "Block updated."
+    },
+    "detail": {
+      "title": "Content block",
+      "loading": "Loading the block…",
+      "subtitle": "Your storefront pulls this block in by its key.",
+      "identity": "Details",
+      "createdAt": "Created",
+      "updatedAt": "Last saved",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "error": {
+        "title": "Could not load the block"
+      }
     }
   },
   "navigationMenus": {
@@ -7325,6 +7380,20 @@
     },
     "toggle": {
       "success": "Menu updated."
+    },
+    "detail": {
+      "title": "Navigation menu",
+      "loading": "Loading the menu…",
+      "identity": "Details",
+      "createdAt": "Created",
+      "updatedAt": "Last saved",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "error": {
+        "title": "Could not load the menu"
+      }
     }
   },
   "supportTickets": {
@@ -7725,6 +7794,11 @@
     "export": {
       "action": "Download snapshot",
       "success": "Snapshot downloaded."
+    },
+    "unsavedChanges": "Unsaved changes",
+    "empty": {
+      "title": "Nothing to edit here",
+      "description": "The platform has given your store no editable settings. Anything listed below is set for you and cannot be changed from here."
     }
   },
   "reports": {

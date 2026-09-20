@@ -140,7 +140,13 @@ export class CmsPageListComponent implements OnInit {
     const dash = this.i18n.instant('cmsPages.emptyValue');
 
     return [
-      { key: 'title', header: this.i18n.instant('cmsPages.columns.title') },
+      {
+        // The headline cell is the record link: `:id` is guarded by `show`,
+        // the same key this list already needs, so it never dead-ends.
+        reference: (row) => ({ type: 'cms-page' as const, id: row.id }),
+        key: 'title',
+        header: this.i18n.instant('cmsPages.columns.title'),
+      },
       {
         key: 'slug',
         header: this.i18n.instant('cmsPages.columns.slug'),
@@ -188,17 +194,6 @@ export class CmsPageListComponent implements OnInit {
     ];
   });
 
-  /**
-   * The name cell links to the **editor** — `createCrudRoutes` gives this
-   * resource no detail route, so `:id/edit` is the record's only page. That
-   * route is guarded by `update` while the list only needs `show`, so a
-   * read-only role must read the name as text rather than follow a link the
-   * route guard would refuse.
-   */
-  readonly canEdit = computed(() =>
-    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.update),
-  );
-
   readonly emptyActionLabel = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)
       ? this.i18n.instant('cmsPages.actions.create')
@@ -244,8 +239,8 @@ export class CmsPageListComponent implements OnInit {
   }
 
   editLink(row: CmsPage): (string | number)[] {
-    // `createCrudRoutes` puts the editor at `:id/edit`; there is no detail
-    // route, because a page's `show` is the edit form's own payload.
+    // The row menu's editor link. The headline cell points at `:id` instead,
+    // through the column's `reference`.
     return ['/cms/pages', row.id, 'edit'];
   }
 

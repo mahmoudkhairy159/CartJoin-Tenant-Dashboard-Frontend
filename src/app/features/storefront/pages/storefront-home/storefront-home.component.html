@@ -105,12 +105,21 @@
                   [id]="'section-type-' + $index"
                   [value]="section.type"
                   [attr.data-testid]="'section-type-' + $index"
+                  [attr.aria-invalid]="sectionError($index, 'type') ? 'true' : null"
                   (change)="setType($index, $any($event.target).value)"
                 >
                   @for (type of sectionTypes; track type) {
                     <option [value]="type">{{ typeLabels()[type] }}</option>
                   }
                 </select>
+                @if (sectionError($index, 'type'); as error) {
+                  <p
+                    class="storefront-list__field-error"
+                    [attr.data-testid]="'section-type-' + $index + '-error'"
+                  >
+                    {{ error | translate }}
+                  </p>
+                }
               </div>
             </div>
 
@@ -131,8 +140,17 @@
                     [attr.maxlength]="placementMaxLength"
                     [value]="section.placement ?? ''"
                     [attr.data-testid]="'section-placement-' + $index"
+                    [attr.aria-invalid]="sectionError($index, 'placement') ? 'true' : null"
                     (input)="setPlacement($index, $any($event.target).value)"
                   />
+                  @if (sectionError($index, 'placement'); as error) {
+                    <p
+                      class="storefront-list__field-error"
+                      [attr.data-testid]="'section-placement-' + $index + '-error'"
+                    >
+                      {{ error | translate }}
+                    </p>
+                  }
                   <p class="muted-color mt-8 mb-0">
                     {{ 'storefront.home.hints.placement' | translate }}
                   </p>
@@ -158,8 +176,17 @@
                     [id]="'section-category-' + $index"
                     [value]="section.category_id ?? ''"
                     [attr.data-testid]="'section-category-' + $index"
+                    [attr.aria-invalid]="sectionError($index, 'category_id') ? 'true' : null"
                     (input)="setCategoryId($index, $any($event.target).value)"
                   />
+                  @if (sectionError($index, 'category_id'); as error) {
+                    <p
+                      class="storefront-list__field-error"
+                      [attr.data-testid]="'section-category-' + $index + '-error'"
+                    >
+                      {{ error | translate }}
+                    </p>
+                  }
                   <!-- Only once a category is actually named: an empty field
                        has nothing to open. -->
                   @if (section.category_id) {
@@ -196,8 +223,17 @@
                     [id]="'section-limit-' + $index"
                     [value]="section.limit ?? ''"
                     [attr.data-testid]="'section-limit-' + $index"
+                    [attr.aria-invalid]="sectionError($index, 'limit') ? 'true' : null"
                     (input)="setLimit($index, $any($event.target).value)"
                   />
+                  @if (sectionError($index, 'limit'); as error) {
+                    <p
+                      class="storefront-list__field-error"
+                      [attr.data-testid]="'section-limit-' + $index + '-error'"
+                    >
+                      {{ error | translate }}
+                    </p>
+                  }
                   <p class="muted-color mt-8 mb-0">
                     {{ 'storefront.home.hints.limit' | translate }}
                   </p>
@@ -220,8 +256,17 @@
                   [attr.maxlength]="labelMaxLength"
                   [value]="section.label ?? ''"
                   [attr.data-testid]="'section-label-' + $index"
+                  [attr.aria-invalid]="sectionError($index, 'label') ? 'true' : null"
                   (input)="setLabel($index, $any($event.target).value)"
                 />
+                @if (sectionError($index, 'label'); as error) {
+                  <p
+                    class="storefront-list__field-error"
+                    [attr.data-testid]="'section-label-' + $index + '-error'"
+                  >
+                    {{ error | translate }}
+                  </p>
+                }
               </div>
             </div>
           </div>

@@ -1,0 +1,24 @@
+.user-group-form__form {
+  display: grid;
+  gap: 25px;
+}
+
+.user-group-form__field-error {
+  margin: 8px 0 0;
+  color: var(--appNegativeColor);
+  font-size: 0.75rem;
+}
+
+// The same sticky bar the user form uses: on a short screen the save button
+// stayed below the fold while the fields above it were being corrected.
+.user-group-form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 12px;
+  background: var(--appElevatedSurfaceColor);
+  border-block-start: 1px solid var(--appActionBarBorderColor);
+}

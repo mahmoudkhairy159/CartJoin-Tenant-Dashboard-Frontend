@@ -1,0 +1,187 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'contentBlocks.detail.loading' | translate"
+  [notFoundTitle]="'contentBlocks.notFound.title' | translate"
+  [notFoundDescription]="'contentBlocks.notFound.description' | translate"
+  [notFoundActionLabel]="'contentBlocks.actions.backToList' | translate"
+  [errorTitle]="'contentBlocks.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.key || '#' + current.id"
+      [subtitle]="'contentBlocks.detail.subtitle' | translate"
+      icon="ri-layout-masonry-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.type ?? 0"
+          [labelMap]="typeLabels()"
+          [variant]="typeVariant(current.type)"
+        />
+        <app-status-chip
+          [value]="current.is_active ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active === 1 ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          testId="content-block-edit"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'contentBlocks.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          testId="content-block-toggle"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1
+              ? 'contentBlocks.actions.deactivate'
+              : 'contentBlocks.actions.activate'
+            ) | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          testId="content-block-delete"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'contentBlocks.actions.delete' | translate }}
+        </app-action-button>
+        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+          {{ 'contentBlocks.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="content-block-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="cms-detail__layout">
+            <section>
+              <app-entity-card [title]="'contentBlocks.columns.content' | translate">
+                <!--
+                  The block's own `type` chooses the renderer; the viewer
+                  escapes the body either way and never binds `innerHTML`.
+                -->
+                <app-content-viewer
+                  testId="content-block-content"
+                  [content]="current.content"
+                  [type]="current.type"
+                  [locale]="uiLocale"
+                />
+              </app-entity-card>
+            </section>
+
+            <aside class="cms-detail__aside">
+              <app-entity-card [title]="'contentBlocks.detail.identity' | translate">
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-hashtag" aria-hidden="true"></i
+                      >{{ 'table.columns.id' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-key-2-line" aria-hidden="true"></i
+                      >{{ 'contentBlocks.columns.key' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="ltr">{{ current.key || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-code-s-slash-line" aria-hidden="true"></i
+                      >{{ 'contentBlocks.columns.type' | translate }}
+                    </dt>
+                    <dd>{{ current.type_label || typeLabels()[current.type ?? 0] || dash() }}</dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-line" aria-hidden="true"></i
+                      >{{ 'contentBlocks.detail.createdAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-refresh-line" aria-hidden="true"></i
+                      >{{ 'contentBlocks.detail.updatedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'contentBlocks.form.hints.key' | translate }}
+                </p>
+              </app-entity-card>
+            </aside>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  @if (record(); as current) {
+    <div class="cms-detail__content">
+      <app-entity-card [title]="'contentBlocks.detail.locales.' + locale | translate">
+        <!-- `dir` follows the translation's own locale, not the UI language. -->
+        <app-content-viewer
+          [testId]="'content-block-content-' + locale"
+          [content]="field(locale, 'content')"
+          [type]="current.type"
+          [locale]="locale"
+        />
+      </app-entity-card>
+    </div>
+  }
+</ng-template>

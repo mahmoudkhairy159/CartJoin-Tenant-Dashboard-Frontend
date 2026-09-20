@@ -332,26 +332,76 @@ Still open, same class: `shipping-providers` carries a comment about filters "no
 guard at all" — that one reads as a genuine backend absence rather than a stale premise, but it
 has not been verified.
 
+### Backlog batch 3 (2026-09-20) — and the first backend change
+
+| Item | State |
+|---|---|
+| **T3-12 CMS/FAQ detail screens** | **Closed.** All five built — CMS pages, content blocks, navigation menus, FAQs, FAQ categories — each `app-detail-page` + `app-detail-header` + `app-detail-tabs` with one tab per locale the payload actually carries. `app-content-viewer` went from **zero consumers to four**; specs assert its frame's `sandbox` attribute is present and empty and that the markup never becomes live DOM. Every endpoint was verified against `routes/tenant-api.php` and the Tenant resource before use. |
+| **Five destinations registered** | `cms-page`, `content-block`, `navigation-menu`, `faq`, `faq-category` now resolve, so those five headline cells link to the **record** instead of the `canEdit()`-gated editor. The route/permission guard passes 75 assertions. |
+| **T3-3 field-level 422** | **Closed** across eight forms. Three had no mapping at all (`storefront-home`, `store-settings`, the tenant-vendor commission editor); the rest mapped but rendered nothing. `storefront-home` needed a parser for Laravel's indexed `home_config.sections.N.field` keys so an error lands on the right section. |
+| **T3-14 `[refreshing]`** | **Closed** on all 15 detail pages. |
+| **T3-5 `app-translatable-input`** | 3 of 4. See the deliberate exception below. |
+| **BG-1 (backend)** | **Half closed.** `vendor_name` now ships on the five tenant resources; six cells stop reading `#37`. The link half is still open — see below. |
+
+**The `[refreshing]` work turned out to be a bug fix, not polish.** Several pages called
+`reload()` after a write, and `reload()` set `status('loading')` unconditionally — so
+`markAsRead`, the webhook `retry`, the support-ticket save, every wallet and loyalty lifecycle
+move, and every tenant-vendor status change **blanked the record the operator was working on**
+and lost their scroll position. Each page now distinguishes a first load from a refetch, and
+`finalize` clears the flag on success, 404, error and teardown alike.
+
+Two latent bugs were found and fixed in passing, both the same shape: `seo-redirect-list.submit()`
+and `storefront-settings.submit()` each bailed out of a guard clause *after* flipping the busy
+flag and never released it, leaving the save button permanently disabled and the form looking
+dead.
+
+**Deliberate exceptions, recorded because they look like misses:**
+
+- `content-block-form` was **not** converted to `app-translatable-input`. A block translates
+  exactly one field, `content`, and it is rich text; `app-translatable-input` renders inputs and
+  textareas only, so converting it would have replaced `app-rich-text-input` with a plain
+  textarea — a functional regression. Same reason `faq-form` keeps its two answer editors outside
+  the control while its `question` moved in.
+- `app-settings-form` still has **zero consumers**, and store-settings deliberately did not adopt
+  it: it groups by a `section` key the tenant response has no equivalent for, exposes only a
+  whole-form `readOnly` where this response carries a per-row `writable` flag, and serialises
+  booleans as `1|0` where this endpoint takes real booleans. The narrower fix was taken and the
+  chrome added directly.
+- No related-list tabs on the three CMS detail screens: nothing in any module's filter accepts a
+  `cmsPageId`/`contentBlockId`/`navigationMenuId`, so a tab would rest on a query parameter that
+  does not exist. A **FAQs-in-this-category** tab *is* backed (`FaqController::index` whitelists
+  `faqCategoryId`) and is the one shippable follow-up.
+
+**A correction to this guide's own BG-1 entry.** It proposed eager-loading `vendor:id,name`.
+That would have thrown: `Vendor` is an Astrotomic `TranslatableContract` and `name` lives in
+`vendor_translations`, not on `vendors`. The load is `vendor.translations`, which is also what
+keeps `Modules/Vendor/Tests/Feature/VendorNamePerformanceTest.php` green.
+
 ## Remaining work
 
 Not started in this pass. Listed in the order the audit ranks them.
 
 | # | Item | Scope |
 |---|---|---|
-| T3-3 | **No field-level 422 rendering** in 15 forms (the 12 CMS/FAQ/SEO/storefront pages, store settings, the user-group form, the tenant-vendor commission editor). A 422 surfaces only as the page-level alert, so no control is marked. | 15 forms |
-| T3-4 | Three ported shared components still have **zero consumers**: `app-settings-form` (store settings and both settings screens are raw `input-control` grids), `app-money-input` (8 raw money fields), `app-content-viewer` (blocked on T3-12). | 11 pages |
-| T3-12 | **No record detail screen for any CMS or FAQ resource**, though `GET /{id}` exists for all five. Rich HTML bodies are never rendered — the list shows a regex-stripped 120-char excerpt. This also blocks linking those five entities (see [relationship-links.md](relationship-links.md)). | 5 resources |
 | T3-11 | Write surfaces injected **below** the list/detail table instead of a route or dialog — 8 reason forms with no focus trap, no Escape and no focus restore, appearing below a 15-row table. | 8 flows |
-| T3-5 | Locale sections hand-rolled twice (`formGroupName="en"` then `"ar"`) with hardcoded `dir` instead of `app-translatable-input`. | 4 forms |
-| T3-14 | 13 detail pages never bind `[refreshing]`, so an in-place action collapses the whole page to a loading block and the operator loses scroll position. | 13 pages |
+| T3-4 | `app-money-input` still has **zero consumers** — 8 raw money fields with no `moneyFormat`/`moneyZero` validation. (`app-content-viewer` is now consumed; `app-settings-form` is deliberately unused, see above.) | 8 fields |
+| — | A **FAQs-in-this-category** related tab: `FaqController::index` whitelists `faqCategoryId`, so this one is backed today. Needs an entry in `features/relationships/related-detail-tabs.ts`. | 1 tab |
+| — | `vendor_name` is absent from the **mutation** responses (settlement generate/dispute/resolve, payout transitions, settings PUT, adjustment create) because those paths do not eager-load; those screens show `#id` until they refetch. | 8 endpoints |
 
-**No backend change was made.** The prompt authorised editing
-`../Laravel-Multitenancy-Ecommerce-Single-DB`, and the audit proposes nine additive changes
-(BG-1…BG-9, above), but the frontend backlog filled the session. Every one is still open, and
-each is additive and non-breaking — none touches an enum or an ACL key, so `bun run gen:types`
-output is unaffected by all of them. BG-1 (a `tenant_vendor_id` on the settlement, payout and
-commission resources) unblocks the most UI: six vendor cells across two features currently read
-`#37`.
+### Backend gaps still open
+
+BG-2…BG-9 are unchanged and still additive; none touches an enum or ACL key, so `gen:types`
+output is unaffected by any of them.
+
+**BG-1 is half done and the remaining half needs a decision, not just work.** The vendor *name*
+now resolves. The vendor *link* cannot, because `/tenant-vendors/{id}` takes a `tenant_vendors.id`
+while these resources carry a `vendors.id`, and `tenant_vendors` is a join keyed
+`(tenant_id, vendor_id)` with a unique index. The obvious relation —
+`hasOne(TenantVendor::class, 'vendor_id', 'vendor_id')` — resolves an **arbitrary tenant's row**
+if anything lazy-loads it, which on a guard whose first hard rule is that tenant scope is never
+client-supplied is not an acceptable default. The two safe options are a tenant-scoped join in
+the repository, or denormalising `tenant_vendor_id` onto the rows — the second is a migration and
+needs explicit approval. Left open deliberately.
 
 ## Verification record
 

@@ -14,6 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -140,6 +141,8 @@ export class WalletAccountDetailComponent {
   readonly noteMaxLength = WALLET_NOTE_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
+  /** A re-read of the account already on screen dims the body; it never replaces it. */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<WalletAccount | null>(null);
   private readonly publicId = signal<string | null>(null);
@@ -269,21 +272,39 @@ export class WalletAccountDetailComponent {
     void this.router.navigate(['/wallet/accounts']);
   }
 
+  /**
+   * A first read replaces the page with the loading block; a re-read of the
+   * account already on screen — after a lifecycle move or an adjustment — only
+   * dims it, so the balances the operator was reading stay put.
+   */
   reload(): void {
     const id = this.publicId();
     if (!id) {
       this.status.set('not-found');
+      this.refreshing.set(false);
+      this.record.set(null);
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.record()?.public_id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showAccount(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (account) => {
           if (!account) {
             this.status.set('not-found');
+            this.record.set(null);
             return;
           }
           this.record.set(account);
@@ -297,6 +318,7 @@ export class WalletAccountDetailComponent {
           // indistinguishable from a missing one by design.
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.record.set(null);
             return;
           }
           this.errorMessage.set(error.message || 'errors.generic');

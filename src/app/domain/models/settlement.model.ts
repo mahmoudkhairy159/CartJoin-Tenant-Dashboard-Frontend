@@ -38,6 +38,12 @@ import { SettlementStatus } from '@domain/enums/settlement-status';
 export interface Settlement {
   id: number;
   vendor_id: number;
+  /**
+   * The vendor's translated display name, from an eager-loaded relation.
+   * `whenLoaded`, so it is absent on any payload that did not eager-load the
+   * vendor (the approve/dispute/generate responses); fall back to the id.
+   */
+  vendor_name?: string | null;
   currency_id: number;
   settlement_number: string | null;
   period_start: string | null;
@@ -168,6 +174,12 @@ export function isPositiveAmount(amount: string | undefined): boolean {
 export interface Payout {
   id: number;
   vendor_id: number;
+  /**
+   * The vendor's translated display name, from an eager-loaded relation.
+   * `whenLoaded`, so it is absent on the lifecycle-transition responses that
+   * do not eager-load the vendor; fall back to the id.
+   */
+  vendor_name?: string | null;
   settlement_id: number | null;
   payout_number: string | null;
   vendor_payout_account_id: number | null;
@@ -271,6 +283,11 @@ export function canCancelPayout(status: number | null): boolean {
 export interface SettlementSetting {
   id: number;
   vendor_id: number;
+  /**
+   * The vendor's translated display name, from an eager-loaded relation.
+   * `whenLoaded`, so it is absent on the upsert response; fall back to the id.
+   */
+  vendor_name?: string | null;
   currency_id: number;
   cadence: SettlementCadence | number | null;
   cadence_label: string | null;

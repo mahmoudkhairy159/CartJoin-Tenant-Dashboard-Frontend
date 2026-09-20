@@ -59,60 +59,39 @@
         </div>
 
         <!--
-          Both locales are required by the API, so both are asked for side by
-          side rather than hidden behind a tab an operator can skip.
+          The question goes through the shared locale-tab control, which owns
+          the per-locale `dir` and brings an invalid locale forward on a failed
+          submit. The answer cannot: it is rich text, and
+          `app-translatable-input` renders inputs and textareas only — so the
+          two editors keep their own section, one card per locale.
         -->
-        <div class="row" formGroupName="en">
-          <div class="col-lg-12">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="faq-question-en">
-                {{ labels().questionEn }}<span>*</span>
-              </label>
-              <input
-                id="faq-question-en"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="questionMaxLength"
-                formControlName="question"
-                data-testid="faq-question-en"
-              />
-            </div>
-          </div>
-          <div class="col-lg-12">
-            <app-rich-text-input
-              formControlName="answer"
-              [label]="labels().answerEn"
-              [required]="true"
-            />
-          </div>
-        </div>
+        <app-translatable-input
+          [form]="form"
+          [locales]="translatableLocales()"
+          [fields]="translatableFields()"
+        />
 
-        <div class="row" formGroupName="ar">
-          <div class="col-lg-12">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="faq-question-ar">
-                {{ labels().questionAr }}<span>*</span>
-              </label>
-              <input
-                id="faq-question-ar"
-                class="input-control"
-                type="text"
-                dir="rtl"
-                [maxlength]="questionMaxLength"
-                formControlName="question"
-                data-testid="faq-question-ar"
+        <section class="faq-form__answers">
+          <div class="row" formGroupName="en">
+            <div class="col-lg-12">
+              <app-rich-text-input
+                formControlName="answer"
+                [label]="labels().answerEn"
+                [required]="true"
               />
             </div>
           </div>
-          <div class="col-lg-12">
-            <app-rich-text-input
-              formControlName="answer"
-              [label]="labels().answerAr"
-              [required]="true"
-            />
+
+          <div class="row" formGroupName="ar">
+            <div class="col-lg-12">
+              <app-rich-text-input
+                formControlName="answer"
+                [label]="labels().answerAr"
+                [required]="true"
+              />
+            </div>
           </div>
-        </div>
+        </section>
 
         <div class="mb-15">
           <mat-checkbox formControlName="is_active" data-testid="faq-is-active">

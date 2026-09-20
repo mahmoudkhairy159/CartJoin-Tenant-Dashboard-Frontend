@@ -40,6 +40,27 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { StorefrontApiService } from '../../services/storefront-api.service';
 
+/** The per-section keys `UpdateHomeConfigRequest` validates. */
+export type HomeSectionField = 'type' | 'placement' | 'category_id' | 'label' | 'limit';
+
+const SECTION_FIELDS: readonly HomeSectionField[] = [
+  'type',
+  'placement',
+  'category_id',
+  'label',
+  'limit',
+];
+
+/** `home_config.sections.3.limit` → `3.limit`; anything else → null. */
+function sectionErrorKey(field: string): string | null {
+  const match = /^home_config\.sections\.(\d+)\.([a-z_]+)$/.exec(field);
+  if (!match) {
+    return null;
+  }
+  const [, index, name] = match;
+  return SECTION_FIELDS.includes(name as HomeSectionField) ? `${index}.${name}` : null;
+}
+
 /**
  * The storefront home page, as an ordered list of sections.
  *
@@ -55,6 +76,13 @@ import { StorefrontApiService } from '../../services/storefront-api.service';
  * The section list is edited as signal state rather than a reactive form: the
  * shape is a variable-length array of heterogeneous records, which a
  * `FormArray` of `FormGroup`s would model worse than the data does.
+ *
+ * That is also why a 422 is unpacked by hand. `UpdateHomeConfigRequest`
+ * validates `home_config.sections.*.{type,placement,category_id,label,limit}`,
+ * so the error keys carry the section index — and without a `FormGroup` to map
+ * them onto, they are parsed into `{index}.{field}` and rendered beside the
+ * field they name. Anything that does not match that shape (a `home_config` or
+ * `home_config.sections` error) stays in the page summary.
  */
 @Component({
   selector: 'app-storefront-home',
@@ -94,6 +122,8 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   readonly loadError = signal('errors.generic');
 
   readonly sections = signal<readonly HomeSection[]>([]);
+  /** 422 messages keyed `{index}.{field}`, so each lands beside its own input. */
+  private readonly sectionErrors = signal<Readonly<Record<string, string>>>({});
   private readonly dirty = signal(false);
 
   readonly typeLabels = translatedComputed<Record<string, string>>(() =>
@@ -119,6 +149,11 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     return this.dirty();
   }
 
+  /** The server's message for one field of one section, if it named it. */
+  sectionError(index: number, field: HomeSectionField): string | null {
+    return this.sectionErrors()[`${index}.${field}`] ?? null;
+  }
+
   reload(): void {
     this.status.set('loading');
     this.api
@@ -127,6 +162,7 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
       .subscribe({
         next: (config) => {
           this.sections.set(config?.sections ?? []);
+          this.sectionErrors.set({});
           this.dirty.set(false);
           this.status.set('ready');
         },
@@ -197,6 +233,8 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
+    this.sectionErrors.set({});
+
     const sections = this.sections().map(pruneSection);
     const invalid = sections.findIndex((section) => !this.isComplete(section));
 
@@ -220,8 +258,29 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
         },
         error: (error: ApiError) => {
           this.submitState.fail(error, { defaultMessage: 'errors.generic' });
+          this.applyFieldErrors(error);
         },
       });
+  }
+
+  /**
+   * Splits a 422 into per-section messages. A key that does not name a section
+   * field is left to the page summary `submitState.fail` already set.
+   */
+  private applyFieldErrors(error: ApiError): void {
+    if (error.statusCode !== 422 || !error.errors) {
+      return;
+    }
+
+    const mapped: Record<string, string> = {};
+    for (const [field, messages] of Object.entries(error.errors)) {
+      const key = sectionErrorKey(field);
+      const message = Array.isArray(messages) ? messages[0] : messages;
+      if (key && typeof message === 'string') {
+        mapped[key] = message;
+      }
+    }
+    this.sectionErrors.set(mapped);
   }
 
   /** The fields the chosen type needs before the API will accept the section. */
@@ -252,6 +311,8 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     this.sections.update((current) =>
       current.map((section, position) => (position === index ? patch(section) : section)),
     );
+    // Editing the section makes the server's verdict on it stale.
+    this.sectionErrors.set({});
     this.dirty.set(true);
   }
 }

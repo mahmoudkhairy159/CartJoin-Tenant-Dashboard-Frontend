@@ -14,12 +14,12 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * tenant is `/my-store`, a singleton with no id), `vendor`, `vendor-admin`,
  * `vendor-role`.
  *
- * Deliberately absent until a detail screen exists: `cms-page`, `content-block`,
- * `navigation-menu`, `faq`, `faq-category`. `createCrudRoutes` only emits a
- * `:id` route when the feature supplies a `detail` loader, and none of those
- * five do — their only `:id` route is `:id/edit`, a form gated on `update`.
- * An edit form is not a detail destination; link them once the detail screens
- * land (the backend already serves `GET /{id}` for all five).
+ * `cms-page`, `content-block`, `navigation-menu`, `faq` and `faq-category` were
+ * held back while their features had no detail screen: `createCrudRoutes` only
+ * emits a `:id` route when the feature supplies a `detail` loader, and until
+ * those five did, their only `:id` route was `:id/edit` — a form gated on
+ * `update`, which is not a detail destination. All five now ship one, each
+ * guarded by its own `show` key, so all five are registered below.
  */
 export const ENTITY_DESTINATIONS = {
   'tenant-admin': { path: ['/tenant-admins'], permission: 'tenant-admins.show' },
@@ -79,6 +79,15 @@ export const ENTITY_DESTINATIONS = {
   'price-list': { path: ['/price-lists'], permission: 'price_lists.show' },
   'user-group': { path: ['/user-groups'], permission: 'user_groups.show' },
   'tenant-vendor': { path: ['/tenant-vendors'], permission: 'tenant-vendors.show' },
+  /**
+   * The three CMS resources sit under the module's own `/cms` path segment,
+   * matching `Modules/Cms/routes/tenant-api.php`.
+   */
+  'cms-page': { path: ['/cms/pages'], permission: 'cms-pages.show' },
+  'content-block': { path: ['/cms/content-blocks'], permission: 'content-blocks.show' },
+  'navigation-menu': { path: ['/cms/navigation-menus'], permission: 'navigation-menus.show' },
+  faq: { path: ['/faqs'], permission: 'faqs.show' },
+  'faq-category': { path: ['/faq-categories'], permission: 'faq-categories.show' },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;

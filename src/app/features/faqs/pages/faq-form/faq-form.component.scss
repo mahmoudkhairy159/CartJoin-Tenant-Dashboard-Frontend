@@ -1,3 +1,9 @@
 @use '../shared-list' as list;
 
 @include list.faqs-list;
+
+/* The two rich-text answers sit below the locale tabs; the gap keeps them from
+   reading as part of the tab panel above. */
+.faq-form__answers {
+  margin-block-start: 25px;
+}

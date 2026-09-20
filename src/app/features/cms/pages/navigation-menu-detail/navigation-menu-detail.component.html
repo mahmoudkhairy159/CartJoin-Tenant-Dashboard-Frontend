@@ -1,0 +1,227 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'navigationMenus.detail.loading' | translate"
+  [notFoundTitle]="'navigationMenus.notFound.title' | translate"
+  [notFoundDescription]="'navigationMenus.notFound.description' | translate"
+  [notFoundActionLabel]="'navigationMenus.actions.backToList' | translate"
+  [errorTitle]="'navigationMenus.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name || '#' + current.id"
+      [subtitle]="current.location"
+      icon="ri-menu-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.is_active ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active === 1 ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          testId="navigation-menu-edit"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'navigationMenus.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          testId="navigation-menu-toggle"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1
+              ? 'navigationMenus.actions.deactivate'
+              : 'navigationMenus.actions.activate'
+            ) | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          testId="navigation-menu-delete"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'navigationMenus.actions.delete' | translate }}
+        </app-action-button>
+        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+          {{ 'navigationMenus.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="navigation-menu-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="cms-detail__layout">
+            <section>
+              <app-entity-card
+                [title]="'navigationMenus.form.items.title' | translate"
+                [count]="items().length"
+              >
+                @if (items().length > 0) {
+                  <!--
+                    Ordered by the relation itself. `link_target` is resolved
+                    server-side by `show` alone, so this is the only screen
+                    that can say where an item actually points.
+                  -->
+                  <ul class="cms-detail__items" data-testid="navigation-menu-items">
+                    @for (item of items(); track item.id) {
+                      <li
+                        class="cms-detail__item"
+                        [class.cms-detail__item--nested]="isNested(item)"
+                      >
+                        <i
+                          [class]="'cms-detail__item-icon ' + linkIcon(item.link_type)"
+                          aria-hidden="true"
+                        ></i>
+                        <span class="cms-detail__item-body">
+                          <span class="cms-detail__item-label">
+                            <bdi dir="auto">{{ item.label || '#' + item.id }}</bdi>
+                          </span>
+                          <span class="cms-detail__item-target">
+                            {{
+                              item.link_type_label ||
+                                linkTypeLabels()[item.link_type ?? 0] ||
+                                dash()
+                            }}
+                            ·
+                            <bdi dir="ltr">{{ item.link_target || dash() }}</bdi>
+                          </span>
+                        </span>
+                        <app-status-chip
+                          [value]="item.is_active ?? 0"
+                          [labelMap]="statusLabels()"
+                          [variant]="item.is_active === 1 ? 'success' : 'muted'"
+                        />
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="muted-color mb-0" data-testid="navigation-menu-items-empty">
+                    {{ 'navigationMenus.form.items.empty' | translate }}
+                  </p>
+                }
+              </app-entity-card>
+            </section>
+
+            <aside class="cms-detail__aside">
+              <app-entity-card [title]="'navigationMenus.detail.identity' | translate">
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-hashtag" aria-hidden="true"></i
+                      >{{ 'table.columns.id' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-map-pin-line" aria-hidden="true"></i
+                      >{{ 'navigationMenus.columns.location' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="ltr">{{ current.location || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-link" aria-hidden="true"></i
+                      >{{ 'navigationMenus.form.fields.slug' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="ltr">{{ current.slug || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-line" aria-hidden="true"></i
+                      >{{ 'navigationMenus.detail.createdAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-refresh-line" aria-hidden="true"></i
+                      >{{ 'navigationMenus.detail.updatedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'navigationMenus.form.hints.location' | translate }}
+                </p>
+              </app-entity-card>
+            </aside>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  <div class="cms-detail__content">
+    <app-entity-card [title]="'navigationMenus.detail.locales.' + locale | translate">
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>{{ 'navigationMenus.columns.name' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+              field(locale, 'name') || dash()
+            }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'navigationMenus.form.fields.slug' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi dir="ltr">{{ field(locale, 'slug') || dash() }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </app-entity-card>
+  </div>
+</ng-template>

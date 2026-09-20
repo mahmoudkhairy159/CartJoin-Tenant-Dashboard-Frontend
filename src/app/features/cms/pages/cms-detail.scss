@@ -1,0 +1,121 @@
+/* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
+
+.cms-detail__content {
+  display: grid;
+  gap: 25px;
+}
+
+/* Body first, facts beside it on a wide screen: the operator came to read the
+   content, not the row of ids. */
+.cms-detail__layout {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.cms-detail__aside {
+  display: grid;
+  gap: 25px;
+  min-inline-size: 0;
+}
+
+.cms-detail__section {
+  margin-block-start: 20px;
+}
+
+.cms-detail__section-title {
+  margin-block-end: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}
+
+.cms-detail__value {
+  overflow-wrap: anywhere;
+  /* RTL content must not reorder the LTR chrome around it. */
+  unicode-bidi: isolate;
+}
+
+.cms-detail__media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-detail__media-item {
+  display: grid;
+  gap: 6px;
+  inline-size: 140px;
+
+  img {
+    inline-size: 100%;
+    block-size: 90px;
+    object-fit: cover;
+    border: 1px solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+  }
+}
+
+.cms-detail__media-name {
+  font-size: 12px;
+  color: var(--paragraphColor);
+  overflow-wrap: anywhere;
+}
+
+/* The menu's items, as a plain ordered read of what the storefront renders. */
+.cms-detail__items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-detail__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.cms-detail__item--nested {
+  margin-inline-start: 26px;
+}
+
+.cms-detail__item-icon {
+  flex: none;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--paragraphColor);
+}
+
+.cms-detail__item-body {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.cms-detail__item-label {
+  font-weight: 600;
+  color: var(--appHeadingColor);
+  overflow-wrap: anywhere;
+}
+
+.cms-detail__item-target {
+  font-size: 12px;
+  color: var(--paragraphColor);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 991px) {
+  .cms-detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

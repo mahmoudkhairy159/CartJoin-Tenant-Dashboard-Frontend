@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -77,6 +78,11 @@ export class CommissionDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read of the commission already on screen dims the body instead of
+   * replacing it with the loading block.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<OrderItemCommission | null>(null);
   private readonly recordId = signal<number | null>(null);
@@ -125,17 +131,30 @@ export class CommissionDetailComponent {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.refreshing.set(false);
+      this.record.set(null);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showCommission(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.refreshing.set(false)),
+      )
       .subscribe({
         next: (record) => {
           if (!record) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -145,6 +164,7 @@ export class CommissionDetailComponent {
         error: (error: ApiError) => {
           // 404 covers another tenant's row as well as a missing one.
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }

@@ -1,0 +1,300 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'cmsPages.detail.loading' | translate"
+  [notFoundTitle]="'cmsPages.notFound.title' | translate"
+  [notFoundDescription]="'cmsPages.notFound.description' | translate"
+  [notFoundActionLabel]="'cmsPages.actions.backToList' | translate"
+  [errorTitle]="'cmsPages.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.title || '#' + current.id"
+      [subtitle]="current.slug"
+      icon="ri-pages-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.status ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          testId="cms-page-edit"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'cmsPages.actions.edit' | translate }}
+        </app-action-button>
+
+        <!-- Publishing is its own key, and only legal moves are offered. -->
+        @if (canPublish(current)) {
+          <app-action-button
+            *appHasPermission="permissions.publish"
+            variant="primary"
+            icon="ri-send-plane-line"
+            testId="cms-page-publish"
+            (clicked)="publish(current)"
+          >
+            {{ 'cmsPages.publish.action' | translate }}
+          </app-action-button>
+        }
+        @if (canArchive(current)) {
+          <app-action-button
+            *appHasPermission="permissions.publish"
+            variant="secondary"
+            icon="ri-archive-line"
+            testId="cms-page-archive"
+            (clicked)="archive(current)"
+          >
+            {{ 'cmsPages.archive.action' | translate }}
+          </app-action-button>
+        }
+        @if (canRestore(current)) {
+          <app-action-button
+            *appHasPermission="permissions.publish"
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            testId="cms-page-restore"
+            (clicked)="restoreToDraft(current)"
+          >
+            {{ 'cmsPages.restore.action' | translate }}
+          </app-action-button>
+        }
+
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          testId="cms-page-delete"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'cmsPages.actions.delete' | translate }}
+        </app-action-button>
+
+        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+          {{ 'cmsPages.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    A second @if rather than two roots in one: `app-detail-page` projects the
+    header through a `[detailPageHeader]` slot, and Angular only matches a slot
+    when the control-flow block has a single projectable root (NG8011).
+  -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="cms-page-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="cms-detail__layout">
+            <section>
+              <app-entity-card [title]="'cmsPages.detail.content' | translate">
+                <!--
+                  The stored body, escaped and previewed in an empty-`sandbox`
+                  frame — never `innerHTML`. This card shows the current UI
+                  locale's value; the locale tabs show each stored translation.
+                -->
+                <app-content-viewer
+                  testId="cms-page-content"
+                  [content]="current.content"
+                  [locale]="uiLocale"
+                />
+
+                @if (current.media?.length) {
+                  <div class="cms-detail__section">
+                    <h6 class="cms-detail__section-title">
+                      {{ 'cmsPages.detail.media' | translate }}
+                    </h6>
+                    <!-- Read-only: this guard has no media upload route. -->
+                    <ul class="cms-detail__media" data-testid="cms-page-media">
+                      @for (item of current.media; track item.id) {
+                        <li class="cms-detail__media-item">
+                          @if (item.url) {
+                            <img [src]="item.url" [alt]="item.alt_text || ''" loading="lazy" />
+                          }
+                          <span class="cms-detail__media-name">
+                            <bdi dir="auto">{{ item.file_name || '#' + item.id }}</bdi>
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </app-entity-card>
+            </section>
+
+            <aside class="cms-detail__aside">
+              <app-entity-card [title]="'cmsPages.detail.identity' | translate">
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-hashtag" aria-hidden="true"></i
+                      >{{ 'table.columns.id' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-link" aria-hidden="true"></i
+                      >{{ 'cmsPages.columns.slug' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="ltr">{{ current.slug || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-sort-asc" aria-hidden="true"></i
+                      >{{ 'cmsPages.columns.order' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-send-plane-line" aria-hidden="true"></i
+                      >{{ 'cmsPages.columns.publishedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.published_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-line" aria-hidden="true"></i
+                      >{{ 'cmsPages.detail.createdAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-refresh-line" aria-hidden="true"></i
+                      >{{ 'cmsPages.detail.updatedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </app-entity-card>
+
+              <app-entity-card [title]="'cmsPages.detail.seo' | translate">
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-price-tag-3-line" aria-hidden="true"></i
+                      >{{ 'cmsPages.form.fields.metaTitle' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="auto">{{ current.meta_title || dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-file-text-line" aria-hidden="true"></i
+                      >{{ 'cmsPages.form.fields.metaDescription' | translate }}
+                    </dt>
+                    <dd class="cms-detail__value">
+                      <bdi dir="auto">{{ current.meta_description || dash() }}</bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </app-entity-card>
+            </aside>
+          </div>
+        </div>
+      </ng-template>
+
+      <!--
+        One template per platform locale, declared statically because
+        `app-detail-tabs` resolves panels through a content query. The matching
+        *tabs* are still built from the payload's own `translations` keys.
+      -->
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  <div class="cms-detail__content">
+    <app-entity-card [title]="'cmsPages.form.locales.' + locale | translate">
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>{{ 'cmsPages.form.fields.title' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+              field(locale, 'title') || dash()
+            }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'cmsPages.form.fields.localeSlug' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi dir="ltr">{{ field(locale, 'slug') || dash() }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'cmsPages.form.fields.metaTitle' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+              field(locale, 'meta_title') || dash()
+            }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'cmsPages.form.fields.metaDescription' | translate }}</dt>
+          <dd class="cms-detail__value">
+            <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+              field(locale, 'meta_description') || dash()
+            }}</bdi>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="cms-detail__section">
+        <h6 class="cms-detail__section-title">
+          {{ 'cmsPages.form.fields.content' | translate }}
+        </h6>
+        <!-- `dir` follows the translation's own locale, not the UI language. -->
+        <app-content-viewer
+          [testId]="'cms-page-content-' + locale"
+          [content]="field(locale, 'content')"
+          [locale]="locale"
+        />
+      </div>
+    </app-entity-card>
+  </div>
+</ng-template>

@@ -35,6 +35,9 @@ export const seoRoutes: Routes = [
     loadComponent: () =>
       import('./pages/seo-meta/seo-meta.component').then((module) => module.SeoMetaComponent),
     canMatch: [permissionGuard],
+    // The override editor is a real form; without this a half-typed block was
+    // discarded silently on navigation.
+    canDeactivate: [unsavedChangesGuard],
     data: {
       permission: SEO_PERMISSIONS.meta,
       title: 'seo.meta.title',

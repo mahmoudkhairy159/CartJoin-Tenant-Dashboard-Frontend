@@ -32,7 +32,13 @@
               [maxlength]="trackingIdMaxLength"
               formControlName="seo_google_analytics_id"
               data-testid="seo-ga"
+              [attr.aria-invalid]="controlError('seo_google_analytics_id') ? 'true' : null"
             />
+            @if (controlError('seo_google_analytics_id'); as error) {
+              <p class="seo-list__field-error" data-testid="seo-ga-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -49,7 +55,13 @@
               [maxlength]="trackingIdMaxLength"
               formControlName="seo_google_tag_manager_id"
               data-testid="seo-gtm"
+              [attr.aria-invalid]="controlError('seo_google_tag_manager_id') ? 'true' : null"
             />
+            @if (controlError('seo_google_tag_manager_id'); as error) {
+              <p class="seo-list__field-error" data-testid="seo-gtm-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -66,7 +78,13 @@
               [maxlength]="trackingIdMaxLength"
               formControlName="seo_facebook_pixel_id"
               data-testid="seo-pixel"
+              [attr.aria-invalid]="controlError('seo_facebook_pixel_id') ? 'true' : null"
             />
+            @if (controlError('seo_facebook_pixel_id'); as error) {
+              <p class="seo-list__field-error" data-testid="seo-pixel-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -80,6 +98,7 @@
               class="input-control"
               formControlName="seo_sitemap_change_frequency"
               data-testid="seo-frequency"
+              [attr.aria-invalid]="controlError('seo_sitemap_change_frequency') ? 'true' : null"
             >
               @for (value of frequencies; track value) {
                 <mat-option [value]="value">{{ frequencyLabels()[value] }}</mat-option>
@@ -88,6 +107,11 @@
             <p class="muted-color mt-8 mb-0">
               {{ 'seo.settings.hints.changeFrequency' | translate }}
             </p>
+            @if (controlError('seo_sitemap_change_frequency'); as error) {
+              <p class="seo-list__field-error" data-testid="seo-frequency-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -104,7 +128,13 @@
               [maxlength]="robotsMaxLength"
               formControlName="seo_robots_custom"
               data-testid="seo-robots"
+              [attr.aria-invalid]="controlError('seo_robots_custom') ? 'true' : null"
             ></textarea>
+            @if (controlError('seo_robots_custom'); as error) {
+              <p class="seo-list__field-error" data-testid="seo-robots-error">
+                {{ error | translate }}
+              </p>
+            }
             <!-- Emptying the box clears the value; the API drops nulls, not blanks. -->
             <p class="muted-color mt-8 mb-0">{{ 'seo.settings.hints.robots' | translate }}</p>
           </div>
@@ -115,6 +145,11 @@
         <mat-checkbox formControlName="seo_noindex_out_of_stock" data-testid="seo-noindex-oos">
           {{ 'seo.settings.fields.noindexOutOfStock' | translate }}
         </mat-checkbox>
+        @if (controlError('seo_noindex_out_of_stock'); as error) {
+          <p class="seo-list__field-error" data-testid="seo-noindex-oos-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
 
       <app-action-button

@@ -29,6 +29,7 @@ import {
 } from '@domain/models/tenant-setting.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -62,6 +63,13 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
  * ⚠️ **A missing settings row is a 404, never an implicit create** — hence a
  * not-found state rather than a blank form that could not save.
  *
+ * ⚠️ **A 422 here is keyed by setting key.** `ValidatesRegistryPayload` adds
+ * each refusal under the key it refused — `currency_id`, `shipping_origin_*`,
+ * or the `not-tenant-writable` message under the offending key itself — which
+ * is exactly how the fields on this screen are keyed. There is no `FormGroup`
+ * to map them onto, so they are held in a signal and rendered beside the row
+ * they name; `empty-payload` and any other unkeyed refusal stay in the summary.
+ *
  * The `id` settings (`currency_id`, the shipping-origin trio) are numbers on
  * the wire with `exists:` rules behind them. They are offered as plain number
  * fields here: this screen knows the *type* of each key from the response, not
@@ -81,6 +89,7 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    EmptyStateComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
@@ -102,6 +111,8 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly formError = signal<string | null>(null);
+  /** 422 messages keyed by setting key, so each lands beside its own control. */
+  private readonly fieldErrors = signal<Readonly<Record<string, string>>>({});
   readonly saving = signal(false);
   readonly exporting = signal(false);
 
@@ -124,9 +135,20 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     return this.dirty();
   }
 
+  /** Shown in the header so the operator knows a save is still owed. */
+  isDirty(): boolean {
+    return this.dirty();
+  }
+
+  /** The server's message for one setting key, if the 422 named it. */
+  fieldError(key: string): string | null {
+    return this.fieldErrors()[key] ?? null;
+  }
+
   reload(): void {
     this.status.set('loading');
     this.formError.set(null);
+    this.fieldErrors.set({});
 
     this.api
       .show()
@@ -182,6 +204,10 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     this.values.update((current) => ({ ...current, [key]: value }));
     this.dirty.set(true);
     this.formError.set(null);
+    // Editing the field makes the server's verdict on it stale.
+    if (this.fieldErrors()[key] !== undefined) {
+      this.fieldErrors.update(({ [key]: _cleared, ...rest }) => rest);
+    }
   }
 
   setNumber(key: string, raw: string): void {
@@ -212,6 +238,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
 
     this.saving.set(true);
     this.formError.set(null);
+    this.fieldErrors.set({});
 
     this.api
       .update(diff)
@@ -229,11 +256,44 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
         error: (error: ApiError) => {
           this.saving.set(false);
           // 422s here are keyed by setting key, which is exactly what the
-          // fields are keyed by — but there is no FormGroup to map them onto,
-          // so the summary carries the server's own message.
-          this.formError.set(error.message || 'errors.generic');
+          // fields are keyed by — so each one is rendered beside its own
+          // control and only what is left over falls back to the summary.
+          const unkeyed = this.applyFieldErrors(error);
+          this.formError.set(unkeyed ? error.message || 'errors.generic' : null);
         },
       });
+  }
+
+  /**
+   * Splits a 422 into per-setting messages. Returns whether anything was left
+   * over for the page summary — an `empty-payload` refusal has no key at all,
+   * and a key the response names but this screen does not render must not
+   * disappear silently.
+   */
+  private applyFieldErrors(error: ApiError): boolean {
+    if (error.statusCode !== 422 || !error.errors) {
+      return true;
+    }
+
+    const rendered = new Set(this.writableRows().map((row) => row.key));
+    const mapped: Record<string, string> = {};
+    let leftover = false;
+
+    for (const [key, messages] of Object.entries(error.errors)) {
+      const message = Array.isArray(messages) ? messages[0] : messages;
+      if (typeof message !== 'string') {
+        leftover = true;
+        continue;
+      }
+      if (rendered.has(key)) {
+        mapped[key] = message;
+      } else {
+        leftover = true;
+      }
+    }
+
+    this.fieldErrors.set(mapped);
+    return leftover || Object.keys(mapped).length === 0;
   }
 
   /**

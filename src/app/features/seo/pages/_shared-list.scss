@@ -44,6 +44,14 @@
     color: var(--appNegativeColor);
   }
 
+  // The per-field 422 message. It sits under the control it belongs to, so the
+  // reader is told which box to fix rather than only that something was wrong.
+  .seo-list__field-error {
+    margin: 8px 0 0;
+    color: var(--appNegativeColor);
+    font-size: 0.75rem;
+  }
+
   .seo-list__metrics {
     display: grid;
     gap: 15px;

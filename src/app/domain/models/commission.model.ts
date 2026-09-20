@@ -114,6 +114,11 @@ export interface OrderItemCommission {
   order_id: number;
   order_item_id: number;
   vendor_id: number;
+  /**
+   * The vendor's translated display name, from an eager-loaded relation.
+   * `whenLoaded`, so it may be absent; fall back to the id.
+   */
+  vendor_name?: string | null;
   currency_id: number;
   gross_amount: string;
   commission_base_amount: string;
@@ -190,6 +195,11 @@ export interface CommissionExportPayload {
 export interface CommissionAdjustment {
   id: number;
   vendor_id: number;
+  /**
+   * The vendor's translated display name, from an eager-loaded relation.
+   * `whenLoaded`, so it is absent on the store response; fall back to the id.
+   */
+  vendor_name?: string | null;
   currency_id: number;
   order_id: number | null;
   order_item_id: number | null;

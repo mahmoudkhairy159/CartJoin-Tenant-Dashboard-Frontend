@@ -1,0 +1,183 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'faqCategories.detail.loading' | translate"
+  [notFoundTitle]="'faqCategories.notFound.title' | translate"
+  [notFoundDescription]="'faqCategories.notFound.description' | translate"
+  [notFoundActionLabel]="'faqCategories.actions.backToList' | translate"
+  [errorTitle]="'faqCategories.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name || '#' + current.id"
+      [subtitle]="current.slug"
+      icon="ri-folder-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="current.is_active ?? 0"
+          [labelMap]="statusLabels()"
+          [variant]="current.is_active === 1 ? 'success' : 'muted'"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          testId="faq-category-edit"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'faqCategories.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          testId="faq-category-toggle"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1
+              ? 'faqCategories.actions.deactivate'
+              : 'faqCategories.actions.activate'
+            ) | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          testId="faq-category-delete"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'faqCategories.actions.delete' | translate }}
+        </app-action-button>
+        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+          {{ 'faqCategories.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="faq-category-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="faq-detail__content">
+            <app-entity-card [title]="'faqCategories.detail.identity' | translate">
+              <dl class="entity-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i
+                    >{{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-link" aria-hidden="true"></i
+                    >{{ 'faqCategories.columns.slug' | translate }}
+                  </dt>
+                  <dd class="faq-detail__value">
+                    <bdi dir="ltr">{{ current.slug || dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-question-answer-line" aria-hidden="true"></i
+                    >{{ 'faqCategories.columns.faqs' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.faqs_count ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-sort-asc" aria-hidden="true"></i
+                    >{{ 'faqCategories.columns.order' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i
+                    >{{ 'faqCategories.detail.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i
+                    >{{ 'faqCategories.detail.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+
+              <p class="muted-color mt-8 mb-0">
+                {{ 'faqCategories.form.hints.slug' | translate }}
+              </p>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  <div class="faq-detail__content">
+    <app-entity-card [title]="'faqCategories.form.locales.' + locale | translate">
+      <dl class="entity-detail__facts">
+        <div class="entity-detail__fact">
+          <dt>{{ 'faqCategories.columns.name' | translate }}</dt>
+          <dd class="faq-detail__value">
+            <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+              field(locale, 'name') || dash()
+            }}</bdi>
+          </dd>
+        </div>
+        <div class="entity-detail__fact">
+          <dt>{{ 'faqCategories.columns.slug' | translate }}</dt>
+          <dd class="faq-detail__value">
+            <bdi dir="ltr">{{ field(locale, 'slug') || dash() }}</bdi>
+          </dd>
+        </div>
+      </dl>
+    </app-entity-card>
+  </div>
+</ng-template>

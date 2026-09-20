@@ -43,6 +43,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ListPageController } from '@shared/utils/list-page';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -53,6 +54,13 @@ import {
 } from '../../models/seo-filters.model';
 import { SeoApiService } from '../../services/seo-api.service';
 import { SEO_PERMISSIONS } from '../../seo.permissions';
+
+/**
+ * The redirect fields, named exactly as `StoreSeoRedirectRequest` and
+ * `UpdateSeoRedirectRequest` validate them — so a 422 keyed by one of these
+ * reaches the control it belongs to.
+ */
+type SeoRedirectField = 'from_path' | 'to_path' | 'type' | 'is_active';
 
 /**
  * URL redirects, edited in place.
@@ -269,6 +277,9 @@ export class SeoRedirectListComponent implements OnInit {
 
     // The server refuses loops; this is the one it can see without asking.
     if (isSelfRedirect(from, to)) {
+      // `begin` already flipped `busy`; without releasing it the save button
+      // stays disabled and the form looks dead.
+      this.submitState.finish();
       this.submitState.setFormError('seo.redirects.errors.selfRedirect');
       return;
     }
@@ -298,6 +309,15 @@ export class SeoRedirectListComponent implements OnInit {
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
       },
     });
+  }
+
+  /**
+   * The message for one control — a local rule, or the 422 line
+   * `submitState.fail` wrote onto it.
+   */
+  controlError(path: SeoRedirectField): string | null {
+    const control = this.form.get(path);
+    return control ? fieldError(control) : null;
   }
 
   confirmDelete(row: SeoRedirect): void {

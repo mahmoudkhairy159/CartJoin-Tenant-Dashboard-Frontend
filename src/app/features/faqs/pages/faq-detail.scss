@@ -1,0 +1,52 @@
+/* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
+
+.faq-detail__content {
+  display: grid;
+  gap: 25px;
+}
+
+/* Answer first, facts beside it: the operator came to read the answer. */
+.faq-detail__layout {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.faq-detail__aside {
+  display: grid;
+  gap: 25px;
+  min-inline-size: 0;
+}
+
+.faq-detail__section {
+  margin-block-start: 20px;
+}
+
+.faq-detail__section-title {
+  margin-block-end: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}
+
+.faq-detail__value {
+  overflow-wrap: anywhere;
+  /* RTL content must not reorder the LTR chrome around it. */
+  unicode-bidi: isolate;
+}
+
+.faq-detail__question {
+  margin-block-end: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 991px) {
+  .faq-detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -121,6 +122,12 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   readonly priorities = SupportTicketPriorityValues;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * The save answers a message, not the ticket, so it always refetches. That
+   * refetch dims the body rather than replacing the ticket — and the answer
+   * just written — with a loading block mid-task.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<SupportTicket | null>(null);
   private readonly recordId = signal<number | null>(null);
@@ -197,17 +204,32 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.refreshing.set(false);
+      this.record.set(null);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    // A re-read of the ticket already on screen keeps it rendered; only a
+    // first load — or a different ticket — shows the loading block.
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showRecord(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.refreshing.set(false)),
+      )
       .subscribe({
         next: (ticket) => {
           if (!ticket) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -217,6 +239,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }

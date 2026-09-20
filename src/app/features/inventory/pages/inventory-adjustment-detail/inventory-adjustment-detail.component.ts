@@ -13,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -87,6 +87,11 @@ export class InventoryAdjustmentDetailComponent {
   ];
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read of the adjustment already on screen dims the body instead of
+   * replacing it with the loading block, so the lines stay readable.
+   */
+  readonly refreshing = signal(false);
   readonly loadError = signal('errors.generic');
   readonly adjustment = signal<InventoryAdjustment | null>(null);
   readonly adjustmentId = signal<number | null>(null);
@@ -160,6 +165,8 @@ export class InventoryAdjustmentDetailComponent {
       const id = numericRouteId(params.get('id'));
       this.adjustmentId.set(id);
       if (id === null) {
+        this.refreshing.set(false);
+        this.adjustment.set(null);
         this.status.set('not-found');
         return;
       }
@@ -179,13 +186,20 @@ export class InventoryAdjustmentDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    const isRefresh = this.adjustment()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.adjustment.set(null);
+      this.status.set('loading');
+    }
 
     this.api
       .showAdjustment(id)
       .pipe(
         tap((record) => {
           if (!record) {
+            this.adjustment.set(null);
             this.status.set('not-found');
             return;
           }
@@ -195,6 +209,7 @@ export class InventoryAdjustmentDetailComponent {
         catchError((error: ApiError) => {
           // Another store's adjustment answers 404, the same as a missing one.
           if (error.statusCode === 404) {
+            this.adjustment.set(null);
             this.status.set('not-found');
             return of(undefined);
           }
@@ -203,6 +218,7 @@ export class InventoryAdjustmentDetailComponent {
           return of(undefined);
         }),
         takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.refreshing.set(false)),
       )
       .subscribe();
   }

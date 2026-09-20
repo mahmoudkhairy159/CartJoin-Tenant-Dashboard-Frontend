@@ -87,11 +87,14 @@ export function settlementColumns(
       cell: (row) => row.settlement_number ?? `#${row.id}`,
     },
     {
-      // The vendor's own id has no detail route on this surface:
+      // The name now resolves — `SettlementResource` exposes `vendor_name`
+      // from an eager-loaded relation — but it is still not a link: the
+      // vendor's own id has no detail route on this surface, because
       // `/tenant-vendors/{id}` takes the association id, not this one.
+      // `vendor_name` is `whenLoaded`, so keep the id fallback.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
     },
     {
       key: 'period',
@@ -136,9 +139,11 @@ export function payoutColumns(
       cell: (row) => row.payout_number ?? `#${row.id}`,
     },
     {
+      // Name, not a link — see the settlement list. `whenLoaded`, so the id
+      // stays as the fallback.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
     },
     { key: 'amount', header: i18n.instant('settlements.payouts.columns.amount'), align: 'end' },
     {
@@ -177,9 +182,11 @@ export function settingColumns(
       reference: (row) => ({ type: 'settlement-setting' as const, id: row.vendor_id }),
     },
     {
+      // Name, not a link — see the settlement list. `whenLoaded`, so the id
+      // stays as the fallback.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
     },
     { key: 'cadence', header: i18n.instant('settlements.settings.columns.cadence') },
     {

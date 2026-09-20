@@ -113,11 +113,14 @@ export function commissionColumns(
       cell: (row) => `#${row.order_id}`,
     },
     {
-      // Not a link: `/tenant-vendors/{id}` takes the **association** id, and
-      // this is the vendor's own id — there is no route that accepts it.
+      // The name now resolves — `OrderItemCommissionResource` exposes
+      // `vendor_name` from an eager-loaded relation — but it is still not a
+      // link: `/tenant-vendors/{id}` takes the **association** id, and this is
+      // the vendor's own id, which no route accepts. `vendor_name` is
+      // `whenLoaded`, so keep the id fallback.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
     },
     { key: 'gross_amount', header: i18n.instant('commissions.columns.gross'), align: 'end' },
     {
@@ -207,10 +210,12 @@ export function adjustmentColumns(
       align: 'end',
     },
     {
-      // See the commission list: the vendor's own id has no detail route here.
+      // See the commission list: the name resolves, but the vendor's own id
+      // still has no detail route here. `whenLoaded`, so the id is the
+      // fallback.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
     },
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
     { key: 'amount', header: i18n.instant('commissions.adjustments.columns.amount'), align: 'end' },

@@ -10,9 +10,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, catchError, of, tap } from 'rxjs';
+import { Observable, catchError, finalize, of, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -36,6 +38,12 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  LaravelValidationErrors,
+  clearApiErrors,
+  fieldError,
+  mapLaravelErrorsToForm,
+} from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
@@ -117,6 +125,8 @@ const STATUS_ACTIONS: readonly StatusAction[] = [
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
@@ -150,6 +160,8 @@ export class TenantVendorDetailComponent {
   ];
 
   readonly status = signal<PageStatus>('loading');
+  /** A re-read of a record already on screen dims the body; it never replaces it. */
+  readonly refreshing = signal(false);
   readonly loadError = signal('errors.generic');
   readonly vendor = signal<TenantVendor | null>(null);
   readonly vendorId = signal<number | null>(null);
@@ -212,6 +224,8 @@ export class TenantVendorDetailComponent {
       this.vendorId.set(id);
       if (id === null) {
         this.status.set('not-found');
+        this.refreshing.set(false);
+        this.vendor.set(null);
         return;
       }
       this.load(id);
@@ -273,6 +287,8 @@ export class TenantVendorDetailComponent {
       return;
     }
 
+    // A previous verdict must not survive the next attempt.
+    clearApiErrors(this.commissionForm);
     this.commissionForm.markAllAsTouched();
     if (this.commissionForm.invalid) {
       this.commissionError.set('tenantVendors.commission.errors.invalid');
@@ -300,9 +316,31 @@ export class TenantVendorDetailComponent {
         },
         error: (error: ApiError) => {
           this.savingCommission.set(false);
-          this.commissionError.set(error.message || 'errors.generic');
+          // `UpdateTenantVendorCommissionRequest` validates exactly one key,
+          // `commission_percentage` — so a 422 marks the control rather than
+          // only the panel, and the summary is kept for everything else.
+          const mapped =
+            error.statusCode === 422 && error.errors
+              ? mapLaravelErrorsToForm(
+                  this.commissionForm,
+                  error.errors as LaravelValidationErrors,
+                  { fallbackMessage: 'tenantVendors.commission.errors.invalid' },
+                )
+              : null;
+          this.commissionError.set(
+            mapped && mapped.mapped.length > 0 && mapped.unmapped.length === 0
+              ? null
+              : error.message || 'errors.generic',
+          );
         },
       });
+  }
+
+  /** The message for the commission control, local rule or server verdict. */
+  commissionControlError(): string | null {
+    return fieldError(this.commissionForm.controls.commission_percentage, {
+      pattern: 'tenantVendors.commission.errors.invalid',
+    });
   }
 
   private requestFor(target: TenantVendorStatus, id: number): Observable<void | undefined> {
@@ -320,8 +358,20 @@ export class TenantVendorDetailComponent {
     }
   }
 
+  /**
+   * A first read of a record replaces the page with the loading block; a
+   * re-read of the record already on screen — after a status move, after the
+   * commission is saved — only dims it, because collapsing a page the operator
+   * is reading is a worse answer than a moment of dimming.
+   */
   private load(id: number): void {
-    this.status.set('loading');
+    const isRefresh = this.vendor()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.vendor.set(null);
+      this.status.set('loading');
+    }
 
     this.api
       .showVendor(id)
@@ -329,6 +379,7 @@ export class TenantVendorDetailComponent {
         tap((vendor) => {
           if (!vendor) {
             this.status.set('not-found');
+            this.vendor.set(null);
             return;
           }
           this.vendor.set(vendor);
@@ -341,12 +392,14 @@ export class TenantVendorDetailComponent {
         catchError((error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.vendor.set(null);
             return of(undefined);
           }
           this.loadError.set(error.message || 'errors.generic');
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();

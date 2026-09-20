@@ -130,7 +130,13 @@ export class NavigationMenuListComponent implements OnInit {
     const dash = this.i18n.instant('cmsPages.emptyValue');
 
     return [
-      { key: 'name', header: this.i18n.instant('navigationMenus.columns.name') },
+      {
+        // The headline cell is the record link: `:id` is guarded by `show`,
+        // the same key this list already needs, so it never dead-ends.
+        reference: (row) => ({ type: 'navigation-menu' as const, id: row.id }),
+        key: 'name',
+        header: this.i18n.instant('navigationMenus.columns.name'),
+      },
       {
         key: 'location',
         header: this.i18n.instant('navigationMenus.columns.location'),
@@ -175,17 +181,6 @@ export class NavigationMenuListComponent implements OnInit {
       dir: 'ltr',
     },
   ]);
-
-  /**
-   * The name cell links to the **editor** — `createCrudRoutes` gives this
-   * resource no detail route, so `:id/edit` is the record's only page. That
-   * route is guarded by `update` while the list only needs `show`, so a
-   * read-only role must read the name as text rather than follow a link the
-   * route guard would refuse.
-   */
-  readonly canEdit = computed(() =>
-    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.update),
-  );
 
   readonly emptyActionLabel = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)

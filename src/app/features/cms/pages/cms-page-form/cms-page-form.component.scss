@@ -1,3 +1,17 @@
 @use '../shared-list' as list;
 
 @include list.cms-list;
+
+/* Three labelled sections instead of one flat card of ten inputs. */
+.cms-page-form__section + .cms-page-form__section {
+  margin-block-start: 30px;
+  padding-block-start: 25px;
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.cms-page-form__section-title {
+  margin-block-end: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}

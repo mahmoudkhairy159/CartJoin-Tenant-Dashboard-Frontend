@@ -121,7 +121,13 @@ export class FaqCategoryListComponent implements OnInit {
     const dash = this.i18n.instant('faqs.emptyValue');
 
     return [
-      { key: 'name', header: this.i18n.instant('faqCategories.columns.name') },
+      {
+        // The headline cell is the record link: `:id` is guarded by `show`,
+        // the same key this list already needs, so it never dead-ends.
+        reference: (row) => ({ type: 'faq-category' as const, id: row.id }),
+        key: 'name',
+        header: this.i18n.instant('faqCategories.columns.name'),
+      },
       {
         key: 'slug',
         header: this.i18n.instant('faqCategories.columns.slug'),
@@ -170,17 +176,6 @@ export class FaqCategoryListComponent implements OnInit {
     0: this.i18n.instant('status.inactive'),
     1: this.i18n.instant('status.active'),
   }));
-
-  /**
-   * The name cell links to the **editor** — `createCrudRoutes` gives this
-   * resource no detail route, so `:id/edit` is the record's only page. That
-   * route is guarded by `update` while the list only needs `show`, so a
-   * read-only role must read the name as text rather than follow a link the
-   * route guard would refuse.
-   */
-  readonly canEdit = computed(() =>
-    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.update),
-  );
 
   readonly emptyActionLabel = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)

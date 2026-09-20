@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -108,6 +108,8 @@ export class UserGroupDetailComponent {
   ]);
 
   readonly status = signal<PageStatus>('loading');
+  /** A re-read of a group already on screen dims the body; it never replaces it. */
+  readonly refreshing = signal(false);
   readonly loadError = signal('errors.generic');
   readonly group = signal<UserGroup | null>(null);
   readonly groupId = signal<number | null>(null);
@@ -165,6 +167,8 @@ export class UserGroupDetailComponent {
       this.groupId.set(id);
       if (id === null) {
         this.status.set('not-found');
+        this.refreshing.set(false);
+        this.group.set(null);
         return;
       }
       this.load(id);
@@ -256,13 +260,27 @@ export class UserGroupDetailComponent {
     );
   }
 
+  /**
+   * A first read replaces the page with the loading block; a re-read of the
+   * group already on screen — after a member is added or removed — only dims
+   * it, so the operator keeps the record they were looking at.
+   */
   private load(id: number): void {
+    const isRefresh = this.group()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.group.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showUserGroup(id)
       .pipe(
         tap((group) => {
           if (!group) {
             this.status.set('not-found');
+            this.group.set(null);
             return;
           }
           this.group.set(group);
@@ -271,12 +289,14 @@ export class UserGroupDetailComponent {
         catchError((error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.group.set(null);
             return of(undefined);
           }
           this.loadError.set(error.message || 'errors.generic');
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();

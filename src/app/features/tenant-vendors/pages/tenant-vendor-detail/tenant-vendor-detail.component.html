@@ -1,5 +1,6 @@
 <app-detail-page
   [status]="status()"
+  [refreshing]="refreshing()"
   [loadingLabel]="'tenantVendors.detail.loading' | translate"
   [notFoundTitle]="'tenantVendors.detail.notFound.title' | translate"
   [notFoundDescription]="'tenantVendors.detail.notFound.description' | translate"
@@ -103,81 +104,95 @@
 
             <app-entity-card [title]="'tenantVendors.detail.decision' | translate">
               <section class="vendor-detail__decision">
-             <!--
+                <!--
               Only moves the state machine allows and the role holds are rendered, so
               an empty row here means "nothing this operator can do from this status",
               not "something failed".
             -->
-            @if (isRejected()) {
-              <app-alert tone="warning" data-testid="tenant-vendor-rejected-notice">
-                {{ 'tenantVendors.transitions.rejectedTerminal' | translate }}
-              </app-alert>
-            } @else if (availableActions().length === 0) {
-              <p class="muted-color mb-0" data-testid="tenant-vendor-no-actions">
-                {{ 'tenantVendors.transitions.none' | translate }}
-              </p>
-            } @else {
-              <div class="d-flex flex-wrap gap-2">
-                @for (action of availableActions(); track action.target) {
-                  <app-action-button
-                    [variant]="action.destructive ? 'danger' : 'primary'"
-                    [icon]="action.icon"
-                    [testId]="'tenant-vendor-action-' + action.target"
-                    (clicked)="runAction(action)"
-                  >
-                    {{ action.labelKey | translate }}
-                  </app-action-button>
+                @if (isRejected()) {
+                  <app-alert tone="warning" data-testid="tenant-vendor-rejected-notice">
+                    {{ 'tenantVendors.transitions.rejectedTerminal' | translate }}
+                  </app-alert>
+                } @else if (availableActions().length === 0) {
+                  <p class="muted-color mb-0" data-testid="tenant-vendor-no-actions">
+                    {{ 'tenantVendors.transitions.none' | translate }}
+                  </p>
+                } @else {
+                  <div class="d-flex flex-wrap gap-2">
+                    @for (action of availableActions(); track action.target) {
+                      <app-action-button
+                        [variant]="action.destructive ? 'danger' : 'primary'"
+                        [icon]="action.icon"
+                        [testId]="'tenant-vendor-action-' + action.target"
+                        (clicked)="runAction(action)"
+                      >
+                        {{ action.labelKey | translate }}
+                      </app-action-button>
+                    }
+                  </div>
                 }
-              </div>
-            }
 
-            <section
-              *appHasPermission="permissionsMap.updateCommission"
-              class="vendor-detail__commission"
-            >
-              <h6>{{ 'tenantVendors.commission.title' | translate }}</h6>
+                <section
+                  *appHasPermission="permissionsMap.updateCommission"
+                  class="vendor-detail__commission"
+                >
+                  <h6>{{ 'tenantVendors.commission.title' | translate }}</h6>
 
-              @if (commissionError(); as message) {
-                <app-alert tone="danger" data-testid="tenant-vendor-commission-error">
-                  {{ message | translate }}
-                </app-alert>
-              }
+                  @if (commissionError(); as message) {
+                    <app-alert tone="danger" data-testid="tenant-vendor-commission-error">
+                      {{ message | translate }}
+                    </app-alert>
+                  }
 
-              <form [formGroup]="commissionForm" (ngSubmit)="saveCommission()">
-                <div class="row align-items-end">
-                  <div class="col-lg-4">
-                    <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="vendor-commission">
-                        {{ 'tenantVendors.commission.field' | translate }}
-                      </label>
-                      <input
-                        id="vendor-commission"
-                        class="input-control"
-                        type="text"
-                        inputmode="decimal"
-                        dir="ltr"
-                        formControlName="commission_percentage"
-                        data-testid="tenant-vendor-commission"
-                      />
-                      <p class="muted-color mt-8 mb-0">
-                        {{ 'tenantVendors.commission.hint' | translate }}
-                      </p>
+                  <form [formGroup]="commissionForm" (ngSubmit)="saveCommission()">
+                    <div class="row align-items-end">
+                      <div class="col-lg-4">
+                        <div class="tagus-form-group">
+                          <label
+                            class="d-block mb-12 fw-semibold gray-color"
+                            for="vendor-commission"
+                          >
+                            {{ 'tenantVendors.commission.field' | translate }} <span>*</span>
+                          </label>
+                          <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                            <i class="ri-percent-line" aria-hidden="true"></i>
+                            <mat-label>{{
+                              'tenantVendors.commission.field' | translate
+                            }}</mat-label>
+                            <input
+                              matInput
+                              id="vendor-commission"
+                              type="text"
+                              inputmode="decimal"
+                              dir="ltr"
+                              formControlName="commission_percentage"
+                              data-testid="tenant-vendor-commission"
+                            />
+                            @if (commissionControlError(); as error) {
+                              <mat-error data-testid="tenant-vendor-commission-field-error">{{
+                                error | translate
+                              }}</mat-error>
+                            }
+                          </mat-form-field>
+                          <p class="muted-color mt-8 mb-0">
+                            {{ 'tenantVendors.commission.hint' | translate }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="col-lg-4">
+                        <app-action-button
+                          type="submit"
+                          variant="primary"
+                          icon="ri-save-line"
+                          testId="save-tenant-vendor-commission"
+                          [disabled]="savingCommission()"
+                        >
+                          {{ 'tenantVendors.commission.save' | translate }}
+                        </app-action-button>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-lg-4">
-                    <app-action-button
-                      type="submit"
-                      variant="primary"
-                      icon="ri-save-line"
-                      testId="save-tenant-vendor-commission"
-                      [disabled]="savingCommission()"
-                    >
-                      {{ 'tenantVendors.commission.save' | translate }}
-                    </app-action-button>
-                  </div>
-                </div>
-              </form>
-            </section>
+                  </form>
+                </section>
               </section>
             </app-entity-card>
           </div>

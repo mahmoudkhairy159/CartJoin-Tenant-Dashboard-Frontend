@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -83,6 +84,11 @@ export class WebhookDeliveryDetailComponent {
   readonly permissions = WEBHOOK_DELIVERY_PERMISSIONS;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A replay re-reads the delivery it is standing on. Dimming the body keeps
+   * the attempt history in place instead of collapsing it into a spinner.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<WebhookDelivery | null>(null);
   readonly webhook = signal<Webhook | null>(null);
@@ -162,14 +168,25 @@ export class WebhookDeliveryDetailComponent {
     const webhookId = this.webhookId();
     const deliveryId = this.deliveryId();
     if (webhookId === null || !deliveryId) {
+      this.refreshing.set(false);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.record()?.id === deliveryId;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showDelivery(webhookId, deliveryId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (delivery) => {
           if (!delivery) {

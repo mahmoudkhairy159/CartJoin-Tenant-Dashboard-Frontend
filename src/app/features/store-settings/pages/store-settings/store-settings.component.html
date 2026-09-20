@@ -2,6 +2,14 @@
   <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
     <h5 class="mb-0">{{ 'storeSettings.title' | translate }}</h5>
 
+    <!-- A save is owed: the screen has no other sign that anything changed. -->
+    @if (isDirty()) {
+      <span class="settings__dirty" data-testid="store-settings__dirty">
+        <i class="ri-edit-2-line" aria-hidden="true"></i>
+        {{ 'storeSettings.unsavedChanges' | translate }}
+      </span>
+    }
+
     <!--
       The export answers JSON rather than a file, so this is a plain button
       and the snapshot is written out here.
@@ -46,6 +54,19 @@
       <p class="muted-color mb-15">{{ 'storeSettings.description' | translate }}</p>
 
       <!-- Iterated from the response: the field set is the server's, not ours. -->
+      @if (writableRows().length === 0) {
+        <!--
+          The registry can hand this role nothing writable at all. That is a
+          real state, not a load failure — the read-only block below still has
+          something to say.
+        -->
+        <app-empty-state
+          icon="ri-lock-line"
+          [title]="'storeSettings.empty.title' | translate"
+          [description]="'storeSettings.empty.description' | translate"
+        />
+      }
+
       <div class="settings__grid">
         @for (row of writableRows(); track row.key) {
           <div class="settings__row">
@@ -54,9 +75,18 @@
                 [checked]="booleanOf(row.key)"
                 [attr.data-testid]="'setting-' + row.key"
                 (change)="setValue(row.key, $event.checked)"
+                [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
               >
                 {{ row.display_name }}
               </mat-checkbox>
+              @if (fieldError(row.key); as error) {
+                <p
+                  class="settings__field-error"
+                  [attr.data-testid]="'setting-' + row.key + '-error'"
+                >
+                  {{ error | translate }}
+                </p>
+              }
             } @else {
               <div class="tagus-form-group mb-0">
                 <label
@@ -75,6 +105,7 @@
                     dir="ltr"
                     [value]="valueOf(row.key)"
                     [attr.data-testid]="'setting-' + row.key"
+                    [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
                     (input)="setNumber(row.key, $any($event.target).value)"
                   />
                 } @else {
@@ -84,6 +115,7 @@
                     type="text"
                     [value]="valueOf(row.key)"
                     [attr.data-testid]="'setting-' + row.key"
+                    [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
                     (input)="setValue(row.key, $any($event.target).value)"
                   />
                 }
@@ -91,6 +123,14 @@
                 <p class="muted-color mt-8 mb-0">
                   <bdi dir="ltr">{{ row.key }}</bdi>
                 </p>
+                @if (fieldError(row.key); as error) {
+                  <p
+                    class="settings__field-error"
+                    [attr.data-testid]="'setting-' + row.key + '-error'"
+                  >
+                    {{ error | translate }}
+                  </p>
+                }
               </div>
             }
           </div>

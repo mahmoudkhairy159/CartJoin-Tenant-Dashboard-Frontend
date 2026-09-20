@@ -50,220 +50,97 @@
           <p class="muted-color mb-15">{{ 'cmsPages.form.hints.startsAsDraft' | translate }}</p>
         }
 
-        <div class="row">
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-slug">
-                {{ 'cmsPages.form.fields.slug' | translate }}<span>*</span>
-              </label>
-              <input
-                id="cms-page-slug"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="slugMaxLength"
-                formControlName="slug"
-                data-testid="cms-page-slug"
-              />
-              <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.slug' | translate }}</p>
-            </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-sort-order">
-                {{ 'cmsPages.columns.order' | translate }}
-              </label>
-              <input
-                id="cms-page-sort-order"
-                class="input-control"
-                type="number"
-                [min]="sortOrderMin"
-                step="1"
-                dir="ltr"
-                formControlName="sort_order"
-                data-testid="cms-page-sort-order"
-              />
-              <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.order' | translate }}</p>
-            </div>
-          </div>
-        </div>
-
         <!--
-          Both locales are required by the API — the rules loop over every
-          supported language and mark `title` required — so both are asked for
-          side by side rather than hidden behind a tab an operator can skip.
+          Three sections rather than one flat run of ten inputs: what the page
+          *is*, what it *says* in each language, and its *body*. The body is
+          the tallest control on the screen and now sits last, where it is not
+          in the way of the six short fields above it.
         -->
-        <section formGroupName="en">
-          <h6 class="mb-15">{{ labels().en }}</h6>
+        <section class="cms-page-form__section">
+          <h6 class="cms-page-form__section-title">
+            {{ 'cmsPages.detail.identity' | translate }}
+          </h6>
 
           <div class="row">
             <div class="col-lg-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-title-en">
-                  {{ 'cmsPages.form.fields.title' | translate }}<span>*</span>
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-slug">
+                  {{ 'cmsPages.form.fields.slug' | translate }}<span>*</span>
                 </label>
                 <input
-                  id="cms-page-title-en"
-                  class="input-control"
-                  type="text"
-                  dir="ltr"
-                  [maxlength]="titleMaxLength"
-                  formControlName="title"
-                  data-testid="cms-page-title-en"
-                />
-              </div>
-            </div>
-
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-locale-slug-en">
-                  {{ 'cmsPages.form.fields.localeSlug' | translate }}
-                </label>
-                <input
-                  id="cms-page-locale-slug-en"
+                  id="cms-page-slug"
                   class="input-control"
                   type="text"
                   dir="ltr"
                   [maxlength]="slugMaxLength"
                   formControlName="slug"
-                  data-testid="cms-page-locale-slug-en"
+                  data-testid="cms-page-slug"
                 />
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'cmsPages.form.hints.localeSlug' | translate }}
-                </p>
+                <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.slug' | translate }}</p>
               </div>
-            </div>
-
-            <div class="col-lg-12">
-              <app-rich-text-input
-                formControlName="content"
-                [label]="'cmsPages.form.fields.content' | translate"
-              />
             </div>
 
             <div class="col-lg-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-meta-title-en">
-                  {{ 'cmsPages.form.fields.metaTitle' | translate }}
+                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-sort-order">
+                  {{ 'cmsPages.columns.order' | translate }}
                 </label>
                 <input
-                  id="cms-page-meta-title-en"
+                  id="cms-page-sort-order"
                   class="input-control"
-                  type="text"
+                  type="number"
+                  [min]="sortOrderMin"
+                  step="1"
                   dir="ltr"
-                  [maxlength]="metaTitleMaxLength"
-                  formControlName="meta_title"
-                  data-testid="cms-page-meta-title-en"
+                  formControlName="sort_order"
+                  data-testid="cms-page-sort-order"
                 />
-              </div>
-            </div>
-
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="cms-page-meta-description-en"
-                >
-                  {{ 'cmsPages.form.fields.metaDescription' | translate }}
-                </label>
-                <textarea
-                  id="cms-page-meta-description-en"
-                  class="input-control"
-                  rows="3"
-                  dir="ltr"
-                  [maxlength]="metaDescriptionMaxLength"
-                  formControlName="meta_description"
-                  data-testid="cms-page-meta-description-en"
-                ></textarea>
+                <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.order' | translate }}</p>
               </div>
             </div>
           </div>
         </section>
 
-        <section formGroupName="ar">
-          <h6 class="mb-15">{{ labels().ar }}</h6>
+        <section class="cms-page-form__section">
+          <h6 class="cms-page-form__section-title">
+            {{ 'cmsPages.detail.translations' | translate }}
+          </h6>
 
-          <div class="row">
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-title-ar">
-                  {{ 'cmsPages.form.fields.title' | translate }}<span>*</span>
-                </label>
-                <input
-                  id="cms-page-title-ar"
-                  class="input-control"
-                  type="text"
-                  dir="rtl"
-                  [maxlength]="titleMaxLength"
-                  formControlName="title"
-                  data-testid="cms-page-title-ar"
-                />
-              </div>
-            </div>
+          <!--
+            The four short translated fields go through the shared locale-tab
+            control, which owns the per-locale `dir` and brings an invalid
+            locale forward on a failed submit — a required Arabic title can no
+            longer fail silently behind a tab the operator never opened.
+          -->
+          <app-translatable-input
+            [form]="form"
+            [locales]="translatableLocales()"
+            [fields]="translatableFields()"
+          />
+          <p class="muted-color mt-8 mb-0">
+            {{ 'cmsPages.form.hints.localeSlug' | translate }}
+          </p>
+        </section>
 
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-locale-slug-ar">
-                  {{ 'cmsPages.form.fields.localeSlug' | translate }}
-                </label>
-                <input
-                  id="cms-page-locale-slug-ar"
-                  class="input-control"
-                  type="text"
-                  dir="ltr"
-                  [maxlength]="slugMaxLength"
-                  formControlName="slug"
-                  data-testid="cms-page-locale-slug-ar"
-                />
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'cmsPages.form.hints.localeSlug' | translate }}
-                </p>
-              </div>
-            </div>
+        <section class="cms-page-form__section">
+          <h6 class="cms-page-form__section-title">
+            {{ 'cmsPages.form.fields.content' | translate }}
+          </h6>
 
+          <!--
+            The body cannot go through `app-translatable-input`: it renders
+            inputs and textareas only, and this is rich text the storefront
+            renders as HTML. One editor per locale, labelled by language.
+          -->
+          <div class="row" formGroupName="en">
             <div class="col-lg-12">
-              <app-rich-text-input
-                formControlName="content"
-                [label]="'cmsPages.form.fields.content' | translate"
-              />
+              <app-rich-text-input formControlName="content" [label]="labels().contentEn" />
             </div>
+          </div>
 
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-meta-title-ar">
-                  {{ 'cmsPages.form.fields.metaTitle' | translate }}
-                </label>
-                <input
-                  id="cms-page-meta-title-ar"
-                  class="input-control"
-                  type="text"
-                  dir="rtl"
-                  [maxlength]="metaTitleMaxLength"
-                  formControlName="meta_title"
-                  data-testid="cms-page-meta-title-ar"
-                />
-              </div>
-            </div>
-
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="cms-page-meta-description-ar"
-                >
-                  {{ 'cmsPages.form.fields.metaDescription' | translate }}
-                </label>
-                <textarea
-                  id="cms-page-meta-description-ar"
-                  class="input-control"
-                  rows="3"
-                  dir="rtl"
-                  [maxlength]="metaDescriptionMaxLength"
-                  formControlName="meta_description"
-                  data-testid="cms-page-meta-description-ar"
-                ></textarea>
-              </div>
+          <div class="row" formGroupName="ar">
+            <div class="col-lg-12">
+              <app-rich-text-input formControlName="content" [label]="labels().contentAr" />
             </div>
           </div>
         </section>

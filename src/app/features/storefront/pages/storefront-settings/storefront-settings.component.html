@@ -28,6 +28,11 @@
         <mat-checkbox formControlName="maintenance_mode" data-testid="maintenance-mode">
           {{ 'storefront.settings.fields.maintenanceMode' | translate }}
         </mat-checkbox>
+        @if (controlError('maintenance_mode'); as error) {
+          <p class="storefront-list__field-error" data-testid="maintenance-mode-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
 
       <div class="tagus-form-group">
@@ -41,7 +46,13 @@
           [maxlength]="messageMaxLength"
           formControlName="maintenance_message"
           data-testid="maintenance-message"
+          [attr.aria-invalid]="controlError('maintenance_message') ? 'true' : null"
         ></textarea>
+        @if (controlError('maintenance_message'); as error) {
+          <p class="storefront-list__field-error" data-testid="maintenance-message-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
     </app-entity-card>
 
@@ -50,6 +61,11 @@
         <mat-checkbox formControlName="announcement_bar_enabled" data-testid="announcement-enabled">
           {{ 'storefront.settings.fields.announcementEnabled' | translate }}
         </mat-checkbox>
+        @if (controlError('announcement_bar_enabled'); as error) {
+          <p class="storefront-list__field-error" data-testid="announcement-enabled-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
 
       <div class="row">
@@ -65,7 +81,13 @@
               [maxlength]="textMaxLength"
               formControlName="announcement_bar_text"
               data-testid="announcement-text"
+              [attr.aria-invalid]="controlError('announcement_bar_text') ? 'true' : null"
             />
+            @if (controlError('announcement_bar_text'); as error) {
+              <p class="storefront-list__field-error" data-testid="announcement-text-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
         <div class="col-lg-4">
@@ -81,7 +103,13 @@
               [maxlength]="textMaxLength"
               formControlName="announcement_bar_url"
               data-testid="announcement-url"
+              [attr.aria-invalid]="controlError('announcement_bar_url') ? 'true' : null"
             />
+            @if (controlError('announcement_bar_url'); as error) {
+              <p class="storefront-list__field-error" data-testid="announcement-url-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
       </div>
@@ -109,7 +137,13 @@
               [maxlength]="textMaxLength"
               formControlName="logo"
               data-testid="logo-path"
+              [attr.aria-invalid]="controlError('logo') ? 'true' : null"
             />
+            @if (controlError('logo'); as error) {
+              <p class="storefront-list__field-error" data-testid="logo-path-error">
+                {{ error | translate }}
+              </p>
+            }
             @if (settings()?.logo_url; as url) {
               <p class="muted-color mt-8 mb-0">
                 {{ 'storefront.settings.fields.current' | translate }}
@@ -132,7 +166,13 @@
               [maxlength]="textMaxLength"
               formControlName="favicon"
               data-testid="favicon-path"
+              [attr.aria-invalid]="controlError('favicon') ? 'true' : null"
             />
+            @if (controlError('favicon'); as error) {
+              <p class="storefront-list__field-error" data-testid="favicon-path-error">
+                {{ error | translate }}
+              </p>
+            }
             @if (settings()?.favicon_url; as url) {
               <p class="muted-color mt-8 mb-0">
                 {{ 'storefront.settings.fields.current' | translate }}
@@ -155,7 +195,13 @@
               [maxlength]="textMaxLength"
               formControlName="og_default_image"
               data-testid="og-image-path"
+              [attr.aria-invalid]="controlError('og_default_image') ? 'true' : null"
             />
+            @if (controlError('og_default_image'); as error) {
+              <p class="storefront-list__field-error" data-testid="og-image-path-error">
+                {{ error | translate }}
+              </p>
+            }
             @if (settings()?.og_default_image_url; as url) {
               <p class="muted-color mt-8 mb-0">
                 {{ 'storefront.settings.fields.current' | translate }}
@@ -181,7 +227,13 @@
               [maxlength]="textMaxLength"
               formControlName="footer_copyright_text"
               data-testid="footer-copyright"
+              [attr.aria-invalid]="controlError('footer_copyright_text') ? 'true' : null"
             />
+            @if (controlError('footer_copyright_text'); as error) {
+              <p class="storefront-list__field-error" data-testid="footer-copyright-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -198,7 +250,13 @@
               dir="ltr"
               formControlName="social_links"
               data-testid="social-links"
+              [attr.aria-invalid]="controlError('social_links') ? 'true' : null"
             ></textarea>
+            @if (controlError('social_links'); as error) {
+              <p class="storefront-list__field-error" data-testid="social-links-error">
+                {{ error | translate }}
+              </p>
+            }
             <p class="muted-color mt-8 mb-0">
               {{ 'storefront.settings.hints.socialLinks' | translate }}
             </p>
@@ -217,7 +275,13 @@
               dir="ltr"
               formControlName="custom_css"
               data-testid="custom-css"
+              [attr.aria-invalid]="controlError('custom_css') ? 'true' : null"
             ></textarea>
+            @if (controlError('custom_css'); as error) {
+              <p class="storefront-list__field-error" data-testid="custom-css-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
       </div>
@@ -226,6 +290,11 @@
         <mat-checkbox formControlName="cookie_consent_enabled" data-testid="cookie-consent">
           {{ 'storefront.settings.fields.cookieConsent' | translate }}
         </mat-checkbox>
+        @if (controlError('cookie_consent_enabled'); as error) {
+          <p class="storefront-list__field-error" data-testid="cookie-consent-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
 
       <app-action-button

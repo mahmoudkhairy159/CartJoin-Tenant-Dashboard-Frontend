@@ -56,81 +56,17 @@
           </div>
         </div>
 
-        <div class="row" formGroupName="en">
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="navigation-menu-name-en">
-                {{ labels().en }}<span>*</span>
-              </label>
-              <input
-                id="navigation-menu-name-en"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="locationMaxLength"
-                formControlName="name"
-                data-testid="navigation-menu-name-en"
-              />
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="navigation-menu-slug-en">
-                {{ 'navigationMenus.form.fields.slug' | translate }}
-              </label>
-              <input
-                id="navigation-menu-slug-en"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="slugMaxLength"
-                formControlName="slug"
-                data-testid="navigation-menu-slug-en"
-              />
-              <p class="muted-color mt-8 mb-0">
-                {{ 'navigationMenus.form.hints.slug' | translate }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="row" formGroupName="ar">
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="navigation-menu-name-ar">
-                {{ labels().ar }}<span>*</span>
-              </label>
-              <input
-                id="navigation-menu-name-ar"
-                class="input-control"
-                type="text"
-                dir="rtl"
-                [maxlength]="locationMaxLength"
-                formControlName="name"
-                data-testid="navigation-menu-name-ar"
-              />
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="navigation-menu-slug-ar">
-                {{ 'navigationMenus.form.fields.slug' | translate }}
-              </label>
-              <input
-                id="navigation-menu-slug-ar"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="slugMaxLength"
-                formControlName="slug"
-                data-testid="navigation-menu-slug-ar"
-              />
-              <p class="muted-color mt-8 mb-0">
-                {{ 'navigationMenus.form.hints.slug' | translate }}
-              </p>
-            </div>
-          </div>
-        </div>
+        <!--
+          Both locales go through the shared locale-tab control, which owns the
+          per-locale `dir` and brings an invalid locale forward on a failed
+          submit — a required Arabic name can no longer fail silently behind a
+          tab the operator never opened.
+        -->
+        <app-translatable-input
+          [form]="form"
+          [locales]="translatableLocales()"
+          [fields]="translatableFields()"
+        />
 
         <section class="mt-25">
           <div class="cms-list__item-header">

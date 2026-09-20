@@ -39,6 +39,11 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { RichTextInputComponent } from '@shared/components/rich-text-input/rich-text-input.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
@@ -84,6 +89,7 @@ const LOCALES = ['en', 'ar'] as const;
     NotFoundStateComponent,
     RichTextInputComponent,
     StatusChipComponent,
+    TranslatableInputComponent,
   ],
   templateUrl: './cms-page-form.component.html',
   styleUrl: './cms-page-form.component.scss',
@@ -125,9 +131,39 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   readonly draftStatus = CmsPageStatus.DRAFT;
 
   readonly labels = translatedComputed(() => ({
-    en: this.i18n.instant('cmsPages.form.locales.en'),
-    ar: this.i18n.instant('cmsPages.form.locales.ar'),
+    contentEn: `${this.i18n.instant('cmsPages.form.fields.content')} — ${this.i18n.instant(
+      'cmsPages.form.locales.en',
+    )}`,
+    contentAr: `${this.i18n.instant('cmsPages.form.fields.content')} — ${this.i18n.instant(
+      'cmsPages.form.locales.ar',
+    )}`,
   }));
+
+  readonly translatableLocales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('cmsPages.form.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('cmsPages.form.locales.ar'), dir: 'rtl' },
+  ]);
+
+  /**
+   * The four short translated fields. `content` is deliberately absent: it is
+   * rich text, and this control renders inputs and textareas only.
+   */
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    {
+      controlName: 'title',
+      label: this.i18n.instant('cmsPages.form.fields.title'),
+      required: true,
+    },
+    // Derived from the locale's title server-side when left empty.
+    { controlName: 'slug', label: this.i18n.instant('cmsPages.form.fields.localeSlug') },
+    { controlName: 'meta_title', label: this.i18n.instant('cmsPages.form.fields.metaTitle') },
+    {
+      controlName: 'meta_description',
+      label: this.i18n.instant('cmsPages.form.fields.metaDescription'),
+      multiline: true,
+      rows: 3,
+    },
+  ]);
 
   readonly form = this.fb.group({
     slug: [

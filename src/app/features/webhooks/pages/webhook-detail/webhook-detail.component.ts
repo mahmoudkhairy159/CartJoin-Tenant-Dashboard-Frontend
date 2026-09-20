@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -119,6 +120,11 @@ export class WebhookDetailComponent {
   readonly allEvents = WEBHOOK_SUBSCRIBABLE_EVENTS;
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read of the webhook already on screen dims the body rather than
+   * replacing it, so a rotation or a retry keeps the reader where they were.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Webhook | null>(null);
   private readonly recordId = signal<number | null>(null);
@@ -203,14 +209,25 @@ export class WebhookDetailComponent {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.refreshing.set(false);
       this.status.set('not-found');
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showRecord(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (webhook) => {
           if (!webhook) {

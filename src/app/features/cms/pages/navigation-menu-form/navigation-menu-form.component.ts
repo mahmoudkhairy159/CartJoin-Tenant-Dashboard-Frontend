@@ -47,6 +47,11 @@ import { EntitySelectComponent } from '@shared/components/entity-select/entity-s
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -103,6 +108,7 @@ export interface ParentOption {
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
+    TranslatableInputComponent,
   ],
   templateUrl: './navigation-menu-form.component.html',
   styleUrl: './navigation-menu-form.component.scss',
@@ -144,9 +150,22 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'navigationMenus.form.createTitle' : 'navigationMenus.form.editTitle',
   );
 
+  readonly translatableLocales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('navigationMenus.detail.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('navigationMenus.detail.locales.ar'), dir: 'rtl' },
+  ]);
+
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    {
+      controlName: 'name',
+      label: this.i18n.instant('navigationMenus.columns.name'),
+      required: true,
+    },
+    // Derived from the name server-side when left empty, so never required.
+    { controlName: 'slug', label: this.i18n.instant('navigationMenus.form.fields.slug') },
+  ]);
+
   readonly labels = translatedComputed(() => ({
-    en: this.i18n.instant('navigationMenus.form.locales.en'),
-    ar: this.i18n.instant('navigationMenus.form.locales.ar'),
     linkKinds: {
       entity: this.i18n.instant('navigationMenus.linkKinds.entity'),
       external: this.i18n.instant('navigationMenus.linkKinds.external'),

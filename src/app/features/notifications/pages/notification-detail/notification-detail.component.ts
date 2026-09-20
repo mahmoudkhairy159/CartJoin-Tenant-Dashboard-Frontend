@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -81,6 +82,12 @@ export class NotificationDetailComponent {
   private readonly locale = inject(LOCALE_ID);
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read of a record already on screen dims the body instead of replacing
+   * it with the loading block, so acknowledging a message does not throw the
+   * reader back to the top of a page they were part-way through.
+   */
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<MyNotification | null>(null);
   readonly marking = signal(false);
@@ -143,16 +150,31 @@ export class NotificationDetailComponent {
     const id = this.recordId();
     if (id === null) {
       this.status.set('not-found');
+      this.refreshing.set(false);
+      this.record.set(null);
       return;
     }
 
-    this.status.set('loading');
+    // First sight of this notification swaps in the loading block; a re-read of
+    // the one already on screen only dims it.
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
     this.api
       .showMine(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (notification) => {
           if (!notification) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -161,6 +183,7 @@ export class NotificationDetailComponent {
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
+            this.record.set(null);
             this.status.set('not-found');
             return;
           }
@@ -177,6 +200,10 @@ export class NotificationDetailComponent {
     }
 
     this.marking.set(true);
+    // An acknowledgement happens in place: the message stays on screen, dimmed,
+    // rather than being replaced by a loading block that loses the reader's
+    // scroll position.
+    this.refreshing.set(true);
     this.api
       .markMineAsRead(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -187,13 +214,17 @@ export class NotificationDetailComponent {
           // the bell still has to hear about it.
           if (updated) {
             this.record.set(updated);
+            this.refreshing.set(false);
           } else {
+            // `reload()` owns the flag from here: it re-raises it and clears it
+            // in `finalize`.
             this.reload();
           }
           this.transport.refresh();
         },
         error: (error: ApiError) => {
           this.marking.set(false);
+          this.refreshing.set(false);
           this.toast.error(error.message);
         },
       });

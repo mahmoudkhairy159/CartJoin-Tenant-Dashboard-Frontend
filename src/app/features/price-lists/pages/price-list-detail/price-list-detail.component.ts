@@ -18,7 +18,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, finalize, of, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -117,6 +117,12 @@ export class PriceListDetailComponent {
   ];
 
   readonly status = signal<PageStatus>('loading');
+  /**
+   * A re-read of the list already on screen dims the body; only the first sight
+   * of a list swaps it for the loading block. The items tab keeps its own
+   * `itemsStatus`, which is a separate call with a separate block.
+   */
+  readonly refreshing = signal(false);
   readonly loadError = signal('errors.generic');
   readonly priceList = signal<PriceList | null>(null);
   readonly listId = signal<number | null>(null);
@@ -150,6 +156,8 @@ export class PriceListDetailComponent {
       this.listId.set(id);
       if (id === null) {
         this.status.set('not-found');
+        this.refreshing.set(false);
+        this.priceList.set(null);
         return;
       }
       this.load(id);
@@ -286,13 +294,20 @@ export class PriceListDetailComponent {
   }
 
   private load(id: number): void {
-    this.status.set('loading');
+    const isRefresh = this.priceList()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.priceList.set(null);
+      this.status.set('loading');
+    }
 
     this.api
       .showPriceList(id)
       .pipe(
         tap((list) => {
           if (!list) {
+            this.priceList.set(null);
             this.status.set('not-found');
             return;
           }
@@ -301,6 +316,7 @@ export class PriceListDetailComponent {
         }),
         catchError((error: ApiError) => {
           if (error.statusCode === 404) {
+            this.priceList.set(null);
             this.status.set('not-found');
             return of(undefined);
           }
@@ -308,6 +324,7 @@ export class PriceListDetailComponent {
           this.status.set('error');
           return of(undefined);
         }),
+        finalize(() => this.refreshing.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();

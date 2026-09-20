@@ -78,7 +78,9 @@
       <p class="muted-color mb-15" data-testid="seo-meta-subject">
         {{ 'seo.meta.subject' | translate }}
         @if (subject.destination; as destination) {
-          <app-entity-link [type]="destination" [id]="subject.id">{{ subject.label }}</app-entity-link>
+          <app-entity-link [type]="destination" [id]="subject.id">{{
+            subject.label
+          }}</app-entity-link>
         } @else {
           {{ subject.label }}
         }
@@ -116,7 +118,13 @@
               [maxlength]="titleMaxLength"
               formControlName="title"
               data-testid="meta-title"
+              [attr.aria-invalid]="controlError('title') ? 'true' : null"
             />
+            @if (controlError('title'); as error) {
+              <p class="seo-list__field-error" data-testid="meta-title-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -133,7 +141,13 @@
               [maxlength]="urlMaxLength"
               formControlName="canonical_url"
               data-testid="meta-canonical"
+              [attr.aria-invalid]="controlError('canonical_url') ? 'true' : null"
             />
+            @if (controlError('canonical_url'); as error) {
+              <p class="seo-list__field-error" data-testid="meta-canonical-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -149,7 +163,13 @@
               [maxlength]="descriptionMaxLength"
               formControlName="description"
               data-testid="meta-description"
+              [attr.aria-invalid]="controlError('description') ? 'true' : null"
             ></textarea>
+            @if (controlError('description'); as error) {
+              <p class="seo-list__field-error" data-testid="meta-description-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -165,7 +185,13 @@
               [maxlength]="keywordsMaxLength"
               formControlName="keywords"
               data-testid="meta-keywords"
+              [attr.aria-invalid]="controlError('keywords') ? 'true' : null"
             />
+            @if (controlError('keywords'); as error) {
+              <p class="seo-list__field-error" data-testid="meta-keywords-error">
+                {{ error | translate }}
+              </p>
+            }
           </div>
         </div>
 
@@ -182,7 +208,13 @@
               [maxlength]="urlMaxLength"
               formControlName="og_image"
               data-testid="meta-og-image"
+              [attr.aria-invalid]="controlError('og_image') ? 'true' : null"
             />
+            @if (controlError('og_image'); as error) {
+              <p class="seo-list__field-error" data-testid="meta-og-image-error">
+                {{ error | translate }}
+              </p>
+            }
             @if (meta()?.og_image_url; as resolved) {
               <p class="muted-color mt-8 mb-0">
                 {{ 'seo.meta.fields.ogImageResolved' | translate }}
@@ -197,6 +229,11 @@
         <mat-checkbox formControlName="noindex" data-testid="meta-noindex">
           {{ 'seo.meta.fields.noindex' | translate }}
         </mat-checkbox>
+        @if (controlError('noindex'); as error) {
+          <p class="seo-list__field-error" data-testid="meta-noindex-error">
+            {{ error | translate }}
+          </p>
+        }
       </div>
 
       <app-action-button

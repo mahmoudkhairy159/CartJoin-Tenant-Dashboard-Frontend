@@ -55,14 +55,12 @@
         (pageChange)="applyPage($event)"
         (sortChange)="applySort($event)"
       >
+        <!--
+          No anchor here: the column declares a `reference`, so the table wraps
+          this cell in `app-entity-link` itself.
+        -->
         <ng-template appDataTableCell="name" let-row>
-          @if (canEdit()) {
-            <a [routerLink]="editLink(row)" class="fw-semibold">{{
-              row.name || ('faqs.emptyValue' | translate)
-            }}</a>
-          } @else {
-            <span class="fw-semibold">{{ row.name || ('faqs.emptyValue' | translate) }}</span>
-          }
+          <span class="fw-semibold">{{ row.name || ('faqs.emptyValue' | translate) }}</span>
         </ng-template>
 
         <!-- Server-derived from the name; never submitted. -->

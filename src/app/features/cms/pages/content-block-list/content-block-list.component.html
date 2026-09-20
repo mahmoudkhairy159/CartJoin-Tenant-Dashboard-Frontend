@@ -52,16 +52,14 @@
           (sortChange)="applySort($event)"
         >
           <!-- The key is what a storefront template asks for. -->
+          <!--
+            No anchor here: the column declares a `reference`, so the table
+            wraps this cell in `app-entity-link` itself.
+          -->
           <ng-template appDataTableCell="key" let-row>
-            @if (canEdit()) {
-              <a [routerLink]="editLink(row)" class="fw-semibold cms-list__key">
-                <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
-              </a>
-            } @else {
-              <span class="fw-semibold cms-list__key">
-                <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
-              </span>
-            }
+            <span class="fw-semibold cms-list__key">
+              <bdi dir="ltr">{{ row.key ?? dash() }}</bdi>
+            </span>
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>

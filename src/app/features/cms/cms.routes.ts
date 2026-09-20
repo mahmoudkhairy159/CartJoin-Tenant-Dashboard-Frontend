@@ -10,10 +10,12 @@ import {
 /**
  * Three CRUD resources, all under the `/cms` path segment the backend uses.
  *
- * None declares a detail route: each `show` response is exactly what its edit
- * form reads — the translations bundle, and for a menu its resolved items — so
- * a read-only page would be a second request for the same fields. The editors
- * are at `:id/edit`, and `/cms/pages/7` is simply not declared.
+ * All three declare a detail route. `GET /{id}` is not merely what the editor
+ * reads: it is the only route that returns a page's or block's body in a form
+ * a reader can see (the list carries a tag-stripped 120-character excerpt),
+ * and the only one that resolves a menu item's link target. The editors stay
+ * at `:id/edit`, guarded by `update`; `:id` is guarded by `show`, so a
+ * read-only role has a record page to land on.
  */
 export const cmsPagesRoutes: Routes = createCrudRoutes({
   namespace: 'cmsPages',
@@ -26,6 +28,10 @@ export const cmsPagesRoutes: Routes = createCrudRoutes({
     form: () =>
       import('./pages/cms-page-form/cms-page-form.component').then(
         (module) => module.CmsPageFormComponent,
+      ),
+    detail: () =>
+      import('./pages/cms-page-detail/cms-page-detail.component').then(
+        (module) => module.CmsPageDetailComponent,
       ),
   },
 });
@@ -42,6 +48,10 @@ export const contentBlocksRoutes: Routes = createCrudRoutes({
       import('./pages/content-block-form/content-block-form.component').then(
         (module) => module.ContentBlockFormComponent,
       ),
+    detail: () =>
+      import('./pages/content-block-detail/content-block-detail.component').then(
+        (module) => module.ContentBlockDetailComponent,
+      ),
   },
 });
 
@@ -56,6 +66,10 @@ export const navigationMenusRoutes: Routes = createCrudRoutes({
     form: () =>
       import('./pages/navigation-menu-form/navigation-menu-form.component').then(
         (module) => module.NavigationMenuFormComponent,
+      ),
+    detail: () =>
+      import('./pages/navigation-menu-detail/navigation-menu-detail.component').then(
+        (module) => module.NavigationMenuDetailComponent,
       ),
   },
 });

@@ -161,6 +161,43 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.componentInstance.pendingAction()).toBeNull();
   });
 
+  /** Nothing is on screen yet, so the loading block is the honest state. */
+  it('shows the loading block on the first read', () => {
+    setUp();
+    fixture = TestBed.createComponent(PayoutDetailComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-loading-block')).not.toBeNull();
+    expect(fixture.componentInstance.status()).toBe('loading');
+    expect(fixture.componentInstance.refreshing()).toBe(false);
+
+    http
+      .expectOne((r) => r.url === apiUrl('/payouts/7') && r.method === 'GET')
+      .flush({ success: true, statusCode: 200, data: payout(PayoutStatus.PENDING) });
+  });
+
+  /** A re-read dims the payout instead of collapsing it into a loading block. */
+  it('keeps the payout on screen while it re-reads', () => {
+    setUp();
+    render(PayoutStatus.PENDING);
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.refreshing()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('PO-0007');
+
+    http
+      .expectOne((r) => r.url === apiUrl('/payouts/7') && r.method === 'GET')
+      .flush({ success: true, statusCode: 200, data: payout(PayoutStatus.PROCESSING) });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.refreshing()).toBe(false);
+    expect(fixture.componentInstance.record()?.status).toBe(PayoutStatus.PROCESSING);
+  });
+
   /** A reused reference is refused rather than overwriting the earlier one. */
   it('surfaces a duplicate reference without closing the form', () => {
     setUp();
