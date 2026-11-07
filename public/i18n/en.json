@@ -6858,7 +6858,7 @@
         "socialLinks": "One per line, as platform=url. Leave empty for none."
       },
       "errors": {
-        "socialLinks": "Each line must be platform=url."
+        "socialLinks": "Enter one platform=https://… link per line."
       }
     },
     "home": {

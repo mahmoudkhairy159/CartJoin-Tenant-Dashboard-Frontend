@@ -6858,7 +6858,7 @@
         "socialLinks": "سطر لكل رابط بصيغة platform=url. اتركه فارغًا إن لم يكن هناك روابط."
       },
       "errors": {
-        "socialLinks": "يجب أن يكون كل سطر بصيغة platform=url."
+        "socialLinks": "أدخل رابطًا بصيغة platform=https://… في كل سطر."
       }
     },
     "home": {

@@ -179,7 +179,12 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.patch(settings);
         },
         error: (error: ApiError) => {
-          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+          const validationAliases = Object.fromEntries(
+            Object.keys(error.errors ?? {})
+              .filter((key) => key.startsWith('social_links.'))
+              .map((key) => [key, 'social_links']),
+          );
+          this.submitState.fail(error, { form: this.form, validationAliases });
         },
       });
   }
@@ -242,7 +247,13 @@ function parseSocialLinks(value: string): Record<string, string> | null {
     const separator = trimmed.indexOf('=');
     const platform = separator > 0 ? trimmed.slice(0, separator).trim() : '';
     const url = separator > 0 ? trimmed.slice(separator + 1).trim() : '';
-    if (platform.length === 0 || url.length === 0) {
+    if (!platform || url.length > 2048 || !/^https?:\/\//i.test(url)) {
+      return null;
+    }
+
+    try {
+      new URL(url);
+    } catch {
       return null;
     }
 
