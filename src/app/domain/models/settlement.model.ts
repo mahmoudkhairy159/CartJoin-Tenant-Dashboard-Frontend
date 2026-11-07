@@ -197,6 +197,7 @@ export interface Payout {
    */
   tenant_vendor_id?: number | null;
   settlement_id: number | null;
+  settlement_number?: string | null;
   payout_number: string | null;
   vendor_payout_account_id: number | null;
   currency_id: number;

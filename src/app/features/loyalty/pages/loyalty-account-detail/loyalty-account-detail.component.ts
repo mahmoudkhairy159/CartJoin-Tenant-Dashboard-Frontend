@@ -14,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -67,6 +68,7 @@ import { accountStatusLabels, accountStatusVariant } from '../loyalty-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

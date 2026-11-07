@@ -28,9 +28,13 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { MONEY_PATTERN } from '@shared/components/money-input/money-input.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { fieldError, setControlApiError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -63,6 +67,7 @@ import { ProductPricesApiService } from '../../services/product-prices-api.servi
     DateFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    NotFoundStateComponent,
     VariantPickerComponent,
   ],
   templateUrl: './product-price-form.component.html',
@@ -86,6 +91,7 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
   readonly priceId = signal<number | null>(null);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  readonly fieldError = fieldError;
 
   readonly isCreateMode = computed(() => this.priceId() === null);
   readonly titleKey = computed(() =>
@@ -105,11 +111,21 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
     variant_id: this.fb.control<number | null>(null, Validators.required),
     type: this.fb.control<ProductPriceType>(ProductPriceTypeValues[0]!, Validators.required),
     // A string, deliberately. Two decimal places, no thousands separator.
-    price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
-    min_quantity: this.fb.control<number>(1, [Validators.required, Validators.min(1)]),
+    price: ['', [Validators.required, Validators.pattern(MONEY_PATTERN)]],
+    min_quantity: this.fb.control<number>(1, [
+      Validators.required,
+      Validators.min(1),
+      Validators.pattern(/^\d+$/),
+    ]),
     start_at: this.fb.control<string>(''),
     end_at: this.fb.control<string>(''),
-  });
+  }, { validators: dateRangeValidator('start_at', 'end_at', { allowEqual: true }) });
+
+  endDateError(): string | null {
+    return this.form.hasError('dateRange') && this.form.controls.end_at.touched
+      ? 'productPrices.form.errors.endBeforeStart'
+      : fieldError(this.form.controls.end_at);
+  }
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -146,14 +162,6 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
 
-    // `after_or_equal:start_at` server-side. Caught here so the operator is
-    // told which field is wrong rather than being handed a whole-form 422.
-    if (raw.start_at && raw.end_at && raw.end_at < raw.start_at) {
-      this.submitState.finish();
-      this.toast.error('productPrices.form.errors.endBeforeStart');
-      return;
-    }
-
     const payload: ProductPricePayload = {
       variant_id: raw.variant_id as number,
       type: raw.type,
@@ -179,12 +187,20 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
         this.backToList();
       },
       error: (error: ApiError) => {
+        const variantError = error.errors?.['variant_id']?.[0];
+        if (error.statusCode === 404 && variantError) {
+          this.submitState.finish();
+          setControlApiError(this.form.controls.variant_id, variantError);
+          focusFirstInvalidControl(this.form, this.host.nativeElement);
+          return;
+        }
         if (error.statusCode === 404) {
           this.status.set('not-found');
           this.submitState.finish();
           return;
         }
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
       },
     });
   }
@@ -217,7 +233,18 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
       .subscribe();
   }
 
+  readonly existingVariant = signal<{
+    variant_id: number;
+    variant_sku?: string | null;
+    product_id?: number | null;
+  } | null>(null);
+
   private patch(price: ProductPrice): void {
+    this.existingVariant.set({
+      variant_id: price.variant_id,
+      variant_sku: price.variant?.sku,
+      product_id: price.variant?.product_id,
+    });
     this.form.patchValue({
       variant_id: price.variant_id,
       type: price.type ?? ProductPriceTypeValues[0]!,

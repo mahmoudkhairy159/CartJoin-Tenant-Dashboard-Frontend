@@ -119,7 +119,7 @@ export interface VendorAddress {
   phone: string | null;
   created_at: string | null;
   updated_at: string | null;
-  vendor?: { id: number; name: string | null; slug: string | null };
+  vendor?: { id: number; name: string | null; slug: string | null; tenant_vendor_id?: number | null };
 }
 
 /**
@@ -140,5 +140,5 @@ export interface VendorPayoutAccount {
   is_verified: boolean | 0 | 1;
   created_at: string | null;
   updated_at: string | null;
-  vendor?: { id: number; name: string | null; slug: string | null };
+  vendor?: { id: number; name: string | null; slug: string | null; tenant_vendor_id?: number | null };
 }

@@ -77,6 +77,7 @@ export interface ProviderRateQuote {
   tenant_id: number;
   provider_id: number;
   shipment_id: number | null;
+  shipment_tracking_number?: string | null;
   /** Decimal — a string end-to-end. */
   amount: string;
   currency_id: number;

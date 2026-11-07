@@ -23,6 +23,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -93,6 +94,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -372,8 +374,16 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     // Only ids come back — the resource plucks them — so the chips show the id
     // until the operator replaces the entry. Inventing a name here would mean
     // a second round of lookups for a label the API did not send.
-    this.products.set((coupon.product_ids ?? []).map((id) => ({ id, label: `#${id}` })));
-    this.categories.set((coupon.category_ids ?? []).map((id) => ({ id, label: `#${id}` })));
+    const productNames = new Map(coupon.restricted_products?.map((record) => [record.id, record.name]));
+    this.products.set((coupon.product_ids ?? [...productNames.keys()]).map((id) => ({
+      id,
+      label: productNames.get(id) || `${this.i18n.instant('relationships.product')} #${id}`,
+    })));
+    const categoryNames = new Map(coupon.restricted_categories?.map((record) => [record.id, record.name]));
+    this.categories.set((coupon.category_ids ?? [...categoryNames.keys()]).map((id) => ({
+      id,
+      label: categoryNames.get(id) || `${this.i18n.instant('relationships.category')} #${id}`,
+    })));
     this.restrictionsTouched.set(false);
     this.form.markAsPristine();
   }

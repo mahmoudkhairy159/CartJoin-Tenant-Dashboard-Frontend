@@ -46,6 +46,7 @@ export interface InventoryLocation {
   translations?: Record<string, { name?: string }>;
   type: EnumRef<InventoryLocationType>;
   tenant_branch_id: number | null;
+  branch_name?: string | null;
   is_active: boolean;
   created_at: string | null;
   updated_at: string | null;
@@ -85,6 +86,10 @@ export interface InventoryBalance {
   variant_id: number;
   /** Bare id, but a location list exists on this surface, so it can be resolved. */
   location_id: number;
+  location_name?: string | null;
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_sku?: string | null;
   on_hand: number;
   reserved: number;
   /** Derived server-side as `on_hand - reserved`. Never recompute client-side. */
@@ -104,6 +109,9 @@ export interface InventoryBalance {
 export interface InventoryAdjustmentItem {
   id: number;
   variant_id: number;
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_sku?: string | null;
   /** What the balance was before this line was applied. */
   quantity_before: number;
   /** Signed. Negative writes stock off; zero is rejected. */
@@ -122,6 +130,7 @@ export interface InventoryAdjustment {
   id: number;
   tenant_id: number;
   location_id: number;
+  location_name?: string | null;
   reason: string;
   notes: string | null;
   status: EnumRef<InventoryAdjustmentStatus>;
@@ -165,6 +174,10 @@ export interface InventoryMovement {
   tenant_id: number;
   variant_id: number;
   location_id: number;
+  location_name?: string | null;
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_sku?: string | null;
   type: EnumRef<InventoryMovementType>;
   /** Signed, in the same units as a balance. */
   quantity: number;

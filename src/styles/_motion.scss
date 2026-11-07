@@ -4,6 +4,7 @@
  */
 :root {
     --app-motion-duration: 220ms;
+    --app-motion-interaction-duration: 160ms;
     --app-motion-ease: cubic-bezier(0.2, 0, 0, 1);
     --app-motion-stagger-step: 35ms;
     --app-motion-press-scale: 0.98;
@@ -24,14 +25,6 @@
 .main-content main > router-outlet + * {
     display: block;
     animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
-}
-
-/* Single visible-focus treatment for the whole app. Never overridden or
-   removed per-component. */
-:focus-visible {
-    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-    outline-offset: 2px;
-    border-radius: 4px;
 }
 
 .tagus-mat-table table tbody tr,
@@ -61,19 +54,19 @@
 
 .dot-btn,
 .action-button,
-.default-btn {
+.default-btn,
+.app-pressable {
     transition:
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
+        background-color var(--app-motion-interaction-duration) var(--app-motion-ease),
+        color var(--app-motion-interaction-duration) var(--app-motion-ease),
+        border-color var(--app-motion-interaction-duration) var(--app-motion-ease),
+        transform var(--app-motion-interaction-duration) var(--app-motion-ease);
 }
 
 /* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a
    clickable element to get a subtle, tactile scale-down on `:active`. */
 .app-pressable {
-    transition: transform calc(var(--app-motion-duration) / 2) var(--app-motion-ease);
-
-    &:active {
+    &:not(:disabled):not([aria-disabled='true']):active {
         transform: scale(var(--app-motion-press-scale));
     }
 }
@@ -144,7 +137,7 @@
         animation: none;
     }
 
-    .app-pressable:active {
+    .app-pressable:not(:disabled):not([aria-disabled='true']):active {
         transform: none;
     }
 }

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 
 import { focusFirstInvalidControl } from './focus-first-invalid';
 
@@ -109,6 +109,17 @@ describe('focusFirstInvalidControl', () => {
     expect(document.activeElement).not.toBe(host.querySelector('#field-email'));
   });
 
+  it('focuses an invalid field inside a repeater row', () => {
+    const { host, form } = setup();
+    const quantity = form.get('items.0.quantity');
+    quantity?.setErrors({ api: 'Quantity is unavailable.' });
+    quantity?.markAsTouched();
+
+    focusFirstInvalidControl(form, host);
+
+    expect(document.activeElement).toBe(host.querySelector('#field-item-quantity'));
+  });
+
   /**
    * The helper reads the lowercase `formcontrolname` attribute Angular renders
    * plus the FormGroup instance — no real form directives are required to
@@ -126,6 +137,7 @@ describe('focusFirstInvalidControl', () => {
       }),
       // Stands in for a locale whose Material tab has never been selected.
       hidden: new FormGroup({ name: new FormControl('') }),
+      items: new FormArray([new FormGroup({ quantity: new FormControl(1) })]),
     });
 
     @Component({
@@ -149,6 +161,11 @@ describe('focusFirstInvalidControl', () => {
             </div>
             <div formcontrolname="location">
               <button id="field-address-location" type="button">Pick a location</button>
+            </div>
+          </div>
+          <div formarrayname="items">
+            <div formgroupname="0">
+              <input id="field-item-quantity" formcontrolname="quantity" />
             </div>
           </div>
         </div>

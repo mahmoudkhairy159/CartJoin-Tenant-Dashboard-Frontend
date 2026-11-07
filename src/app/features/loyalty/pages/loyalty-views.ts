@@ -244,7 +244,7 @@ export function accountColumns(
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
       header: i18n.instant('loyalty.accounts.columns.customer'),
-      cell: (row) => row.user?.name || (row.user_id ? `#${row.user_id}` : dash),
+      cell: (row) => row.user?.name || (row.user_id ? `${i18n.instant('relationships.customer')} #${row.user_id}` : dash),
     },
     { key: 'status', header: i18n.instant('loyalty.accounts.columns.status') },
     {

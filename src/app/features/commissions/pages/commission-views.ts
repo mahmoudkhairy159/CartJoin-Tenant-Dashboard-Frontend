@@ -110,7 +110,7 @@ export function commissionColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
     },
     {
       // Links to the store's vendor association. `/tenant-vendors/:id` takes
@@ -121,7 +121,7 @@ export function commissionColumns(
       // `vendor_name` is `whenLoaded`, so keep the id fallback for the label.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'gross_amount', header: i18n.instant('commissions.columns.gross'), align: 'end' },
@@ -151,17 +151,12 @@ export function commissionColumns(
   ];
 }
 
-/**
- * The scope cell points at the record the rule is scoped to.
- *
- * A rule carries **at most one** of `vendor_id`, `product_id`, `category_id`;
- * all three null is the tenant-wide default. Only product and category have a
- * detail route on this surface — `/tenant-vendors/{id}` takes the association
- * id, not the vendor's own — so a vendor- or tenant-scoped rule falls through
- * to `category` with a null id, and `app-entity-link` renders the kind label
- * as plain text rather than a dead link.
- */
+/** Vendor links use the association for the active store. */
 export function ruleScopeReference(rule: CommissionRule): EntityReference {
+  if (rule.vendor_id !== null) {
+    return { type: 'tenant-vendor', id: rule.tenant_vendor_id };
+  }
+
   return rule.product_id !== null
     ? { type: 'product', id: rule.product_id }
     : { type: 'category', id: rule.category_id };
@@ -182,7 +177,11 @@ export function ruleColumns(i18n: I18nService): readonly DataTableColumn<Commiss
       // Derived: the API has no field that says which scope column is set.
       key: 'scope',
       header: i18n.instant('commissions.rules.columns.scope'),
-      cell: (row) => scopes[ruleScopeKind(row)] ?? dash,
+      cell: (row) =>
+        row.vendor_name ||
+        row.product_name ||
+        row.category_name ||
+        (scopes[ruleScopeKind(row)] ?? dash),
       reference: ruleScopeReference,
     },
     { key: 'type', header: i18n.instant('commissions.rules.columns.type') },
@@ -216,7 +215,7 @@ export function adjustmentColumns(
       // `whenLoaded`, so the id is the label fallback.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => row.vendor_name ?? `#${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
@@ -234,7 +233,7 @@ export function adjustmentColumns(
     {
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => (row.order_id !== null ? `#${row.order_id}` : dash),
+      cell: (row) => (row.order_id !== null ? (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`) : dash),
       // Nullable: a manual or goodwill adjustment has no order behind it, and
       // a null id degrades to the dash rather than to a link.
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),

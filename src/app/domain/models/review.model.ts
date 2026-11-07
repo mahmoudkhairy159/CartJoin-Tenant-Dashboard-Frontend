@@ -41,6 +41,8 @@ export interface Review {
   id: number;
   product_id: number;
   user_id: number;
+  product_name?: string | null;
+  user_name?: string | null;
   rating: number;
   title: string | null;
   body: string | null;
@@ -122,6 +124,8 @@ export interface ProductQuestion {
   id: number;
   product_id: number;
   user_id: number;
+  product_name?: string | null;
+  user_name?: string | null;
   question: string | null;
   status: ProductQuestionStatus | number | null;
   status_label: string | null;

@@ -304,6 +304,8 @@ export interface LoyaltyAccount {
  * returns an empty array. {@link isMissingAccount} is how that is detected.
  */
 export interface LoyaltyAccountDetail {
+  user?: LoyaltyAccount['user'];
+  tier?: LoyaltyAccount['tier'];
   public_id?: string;
   status?: string | null;
   status_id?: LoyaltyAccountStatus | null;

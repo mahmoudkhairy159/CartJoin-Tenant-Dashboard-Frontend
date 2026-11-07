@@ -111,7 +111,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                      <bdi dir="ltr">{{ record.order_number || (('relationships.order' | translate) + ' #' + record.order_id) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -140,7 +140,7 @@
                   </dt>
                   <!-- Payment has no entity destination here — plain text, never a guessed link. -->
                   <dd>
-                    <bdi dir="ltr">{{ record.payment_id ? '#' + record.payment_id : dash() }}</bdi>
+                    <bdi dir="ltr">{{ record.payment_reference || (record.payment_id ? ('relationships.payment' | translate) + ' #' + record.payment_id : dash()) }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -274,7 +274,7 @@
                   data-testid="refund-settle-comment"
                 ></textarea>
               </div>
-              <div class="d-flex flex-wrap gap-2">
+              <div class="app-form-actions">
                 <app-action-button
                   type="submit"
                   variant="primary"
@@ -305,7 +305,7 @@
                   data-testid="refund-withdraw-reason"
                 ></textarea>
               </div>
-              <div class="d-flex flex-wrap gap-2">
+              <div class="app-form-actions">
                 <app-action-button
                   type="submit"
                   variant="danger"

@@ -1959,67 +1959,6 @@ quill-editor {
     }
 }
 
-// Breadcrumb CSS
-.breadcrumb-card {
-    .breadcrumb {
-        list-style-type: none;
-        margin-top: 0;
-
-        .breadcrumb-item {
-            display: inline-block;
-            position: relative;
-            font: {
-                size: 14px;
-                family: var(--headingFontFamily);
-            };
-            margin: {
-                left: 10px;
-                right: 10px;
-            };
-            &::before {
-                top: 50%;
-                width: 5px;
-                height: 5px;
-                left: -13px;
-                content: '';
-                position: absolute;
-                border-radius: 50%;
-                background: #A0A0A0;
-                transform: translateY(-50%);
-            }
-            a {
-                color: var(--paragraphColor);
-
-                &:hover {
-                    color: var(--heraBlueColor);
-                }
-            }
-            &:first-child {
-                margin-left: 0;
-
-                &::before {
-                    display: none;
-                }
-                a {
-                    position: relative;
-                    padding-left: 22px;
-
-                    i {
-                        left: 0;
-                        top: 50%;
-                        font-size: 16px;
-                        position: absolute;
-                        transform: translateY(-50%);
-                    }
-                }
-            }
-            &:last-child {
-                margin-right: 0;
-            }
-        }
-    }
-}
-
 // Create Dialog Box
 .create-dialog-box {
     .title {
@@ -2074,32 +2013,6 @@ quill-editor {
                 }
                 &[type="file"] {
                     line-height: 55px;   
-                }
-            }
-            .input-folder-name {
-                width: 100%;
-                height: 55px;
-                display: block;
-                box-shadow: unset;
-                border-radius: 10px;
-                color: var(--blackColor);
-                font-size: var(--fontSize);
-                border: 1px solid #B1B5C3;
-                transition: var(--transition);
-                padding: {
-                    left: 20px;
-                    right: 20px;
-                };
-                &::placeholder {
-                    color: var(--appMutedTextColor);
-                    transition: var(--transition);
-                }
-                &:focus {
-                    border-color: var(--heraBlueColor);
-    
-                    &::placeholder {
-                        color: transparent;
-                    }
                 }
             }
         }
@@ -2159,7 +2072,7 @@ quill-editor {
     p {
         color: #828690;
     }
-    input {
+    input:not(.input-control) {
         color: var(--whiteColor);
         background-color: #181b20;
 
@@ -2532,22 +2445,6 @@ quill-editor {
     }
 
     // Breadcrumb CSS
-    .breadcrumb-card {
-        .breadcrumb {
-            .breadcrumb-item {
-                &::before {
-                    background: #A0A0A0;
-                }
-                a {
-                    color: #bdbdbd;
-
-                    &:hover {
-                        color: var(--heraBlueColor);
-                    }
-                }
-            }
-        }
-    }
 
     // Owl Carousel
     .owl-theme {
@@ -2953,21 +2850,6 @@ quill-editor {
                     color: var(--whiteColor);
                 }
                 .input-control {
-                    color: var(--whiteColor);
-                    border-color: rgba(255, 255, 255, 0.15);
-                    
-                    &::placeholder {
-                        color: var(--whiteColor);
-                    }
-                    &:focus {
-                        border-color: var(--heraBlueColor);
-        
-                        &::placeholder {
-                            color: transparent;
-                        }
-                    }
-                }
-                .input-folder-name {
                     color: var(--whiteColor);
                     border-color: rgba(255, 255, 255, 0.15);
                     
@@ -3455,38 +3337,6 @@ quill-editor {
     }
 
     // Breadcrumb CSS
-    .breadcrumb-card {
-        .breadcrumb {
-            .breadcrumb-item {
-                &::before {
-                    right: -13px;
-                    left: auto;
-                }
-                &:first-child {
-                    margin: {
-                        left: 10px;
-                        right: 0;
-                    };
-                    a {
-                        padding: {
-                            left: 0;
-                            right: 22px;
-                        };
-                        i {
-                            left: auto;
-                            right: 0;
-                        }
-                    }
-                }
-                &:last-child {
-                    margin: {
-                        right: 10px;
-                        left: 0;
-                    };
-                }
-            }
-        }
-    }
 
     // Editor
     .ql-editor {
@@ -4235,11 +4085,6 @@ quill-editor {
     }
 
     // Breadcrumb CSS
-    .breadcrumb-card {
-        .breadcrumb {
-            margin-top: 12px;
-        }
-    }
 
     // Create Dialog Box
     .create-dialog-box {
@@ -4256,14 +4101,6 @@ quill-editor {
             .form-group {
                 margin-bottom: 15px;
     
-                .input-folder-name {
-                    height: 48px;
-                    font-size: 14px;
-                    padding: {
-                        left: 15px;
-                        right: 15px;
-                    };
-                }
                 .input-control {
                     height: 48px;
                     font-size: 14px;
@@ -5424,7 +5261,7 @@ body.dark-theme {
 
 // Keyboard focus ring (DoD a11y; Tagus does not define one globally)
 :focus-visible {
-    outline: 2px solid var(--heraBlueColor) !important; // Override Tagus outline resets.
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor) !important;
     outline-offset: 2px;
 }
 

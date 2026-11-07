@@ -119,7 +119,7 @@
                     <dd class="gray-color">
                       @if (current.owner_user_id) {
                         <app-entity-link type="user" [id]="current.owner_user_id">
-                          <bdi dir="ltr">#{{ current.owner_user_id }}</bdi>
+                          <bdi dir="ltr">{{ current.owner_name || (('relationships.customer' | translate) + ' #' + current.owner_user_id) }}</bdi>
                         </app-entity-link>
                       } @else {
                         <bdi>{{ dash() }}</bdi>

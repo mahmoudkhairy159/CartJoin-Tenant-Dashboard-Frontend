@@ -60,6 +60,9 @@ export interface FlashSaleProduct {
   flash_sale_id: number;
   tenant_id: number;
   variant_id: number;
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_sku?: string | null;
   /** Decimal — a string end to end. */
   sale_price: string;
   stock_limit: number | null;

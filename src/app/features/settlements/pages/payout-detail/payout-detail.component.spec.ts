@@ -106,7 +106,7 @@ describe('PayoutDetailComponent', () => {
     ) as HTMLAnchorElement | null;
 
     expect(link).not.toBeNull();
-    expect(link?.textContent?.trim()).toBe('#5');
+    expect(link?.textContent?.trim()).toBe('relationships.settlement #5');
   });
 
   /** A manual payout has no statement: the row stays readable text. */

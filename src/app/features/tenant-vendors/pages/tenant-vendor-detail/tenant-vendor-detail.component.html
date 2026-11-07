@@ -14,7 +14,7 @@
   @if (vendor(); as record) {
     <app-detail-header
       detailPageHeader
-      [title]="record.vendor?.name ?? '#' + record.vendor_id"
+      [title]="record.vendor?.name || ('relationships.vendor' | translate) + ' #' + record.vendor_id"
       [imageUrl]="record.vendor?.logo_url ?? null"
     >
       <ng-container detailHeaderChips>

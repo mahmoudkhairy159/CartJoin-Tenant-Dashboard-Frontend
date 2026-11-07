@@ -17,6 +17,9 @@ import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommen
 export interface ReturnItem {
   id: number;
   order_item_id: number;
+  product_id?: number | null;
+  product_name?: string | null;
+  sku?: string | null;
   variant_id: number | null;
   quantity_requested: number;
   /** Null until the goods are inspected on the mark-received step. */
@@ -64,6 +67,8 @@ export interface OrderReturn {
   tenant_id: number;
   order_id: number;
   user_id: number | null;
+  order_number?: string | null;
+  user_name?: string | null;
   return_number: string;
   status: ReturnStatus | null;
   status_label: string | null;

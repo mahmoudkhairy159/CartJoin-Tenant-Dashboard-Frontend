@@ -37,7 +37,7 @@ export function tenantVendorColumns(
       // self-reference here still drives whole-row navigation.
       key: 'vendor',
       header: i18n.instant('tenantVendors.columns.vendor'),
-      cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
+      cell: (row) => row.vendor?.name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.id }),
     },
     {
@@ -122,9 +122,10 @@ export function vendorAddressColumns(i18n: I18nService): readonly DataTableColum
       align: 'end',
     },
     {
+      reference: (row) => ({ type: 'tenant-vendor', id: row.vendor?.tenant_vendor_id }),
       key: 'vendor',
       header: i18n.instant('vendorAddresses.columns.vendor'),
-      cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
+      cell: (row) => row.vendor?.name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
     },
     { key: 'type', header: i18n.instant('vendorAddresses.columns.type') },
     { key: 'address', header: i18n.instant('vendorAddresses.columns.address') },
@@ -195,9 +196,10 @@ export function vendorPayoutAccountColumns(
       align: 'end',
     },
     {
+      reference: (row) => ({ type: 'tenant-vendor', id: row.vendor?.tenant_vendor_id }),
       key: 'vendor',
       header: i18n.instant('vendorPayoutAccounts.columns.vendor'),
-      cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
+      cell: (row) => row.vendor?.name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
     },
     {
       key: 'provider',

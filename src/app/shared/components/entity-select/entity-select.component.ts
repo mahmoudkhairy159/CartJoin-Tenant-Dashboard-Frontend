@@ -301,13 +301,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
         }
 
         this.options.set([]);
-        this.loadOptions();
+        this.loadOptions({ per_page: RESOLVE_PAGE_SIZE });
       });
     });
 
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
+      this.resolveSubscription?.unsubscribe();
       this.detachOutsideClose?.();
     });
   }
@@ -323,6 +324,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       return;
     }
 
+    this.resolveSubscription?.unsubscribe();
     this.lastEmittedValue = value;
     this.selectedId.set(value);
     if (value == null) {
@@ -358,6 +360,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   onSearchInput(event: Event): void {
     const inputElement = event.target as HTMLInputElement;
+    this.resolveSubscription?.unsubscribe();
     this.searchText.set(inputElement.value);
     this.selectedId.set(null);
     this.pendingResolveId = null;
@@ -479,11 +482,10 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.searchTimer = setTimeout(() => this.loadOptions(), delay);
   }
 
-  private loadOptions(): void {
+  private loadOptions(query = toEntitySelectQuery(this.searchText())): void {
     this.cancelSearchTimer();
     this.requestSubscription?.unsubscribe();
 
-    const query = toEntitySelectQuery(this.searchText());
     this.loading.set(true);
     this.requestSubscription = this.source()(query)
       .pipe(finalize(() => this.loading.set(false)))

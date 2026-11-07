@@ -26,6 +26,7 @@ import { RecommendationRail } from '@domain/enums/recommendation-rail';
 export interface RecommendationExclusion {
   id: number;
   product_id: number;
+  product_name?: string | null;
   scope: RecommendationExclusionScope | null;
   /** Resolved in the request's locale by the backend enum. */
   scope_label: string | null;

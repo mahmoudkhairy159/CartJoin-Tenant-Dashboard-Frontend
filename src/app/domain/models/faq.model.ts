@@ -22,6 +22,7 @@ export interface FaqTranslation {
 export interface Faq {
   id: number;
   faq_category_id: number | null;
+  faq_category?: { id: number; name: string | null } | null;
   question: string | null;
   answer: string | null;
   sort_order: number | null;

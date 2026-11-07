@@ -15,7 +15,7 @@
     <app-detail-header
       detailPageHeader
       [title]="list.name"
-      [subtitle]="list.currency_code ?? ('#' + list.currency_id)"
+      [subtitle]="list.currency_code || ('relationships.currency' | translate) + ' #' + list.currency_id"
       icon="ri-price-tag-3-line"
     >
       <ng-container detailHeaderChips>
@@ -75,7 +75,7 @@
                     {{ 'priceLists.columns.currency' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ list.currency_code ?? '#' + list.currency_id }}</bdi>
+                    <bdi dir="ltr">{{ list.currency_code || ('relationships.currency' | translate) + ' #' + list.currency_id }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -88,7 +88,7 @@
                       <bdi dir="auto">{{ 'priceLists.audience.everyone' | translate }}</bdi>
                     } @else {
                       <app-entity-link type="user-group" [id]="list.user_group_id"
-                        ><bdi dir="auto">#{{ list.user_group_id }}</bdi></app-entity-link
+                        ><bdi dir="auto">{{ list.user_group_name || (('relationships.group' | translate) + ' #' + list.user_group_id) }}</bdi></app-entity-link
                       >
                     }
                   </dd>
@@ -157,6 +157,7 @@
                     <li [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
                       <app-variant-picker
                         formControlName="variant_id"
+                        [existingVariant]="row.controls.originalVariant.value"
                         [testId]="'price-list-item-variant-' + index"
                         [productLabel]="'priceLists.items.fields.product' | translate"
                         [variantLabel]="'priceLists.items.fields.variant' | translate"

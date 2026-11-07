@@ -38,6 +38,7 @@ export interface GiftCard {
   status: string | null;
   status_id: GiftCardStatus | null;
   owner_user_id: number | null;
+  owner_name?: string | null;
   created_at: string | null;
 }
 

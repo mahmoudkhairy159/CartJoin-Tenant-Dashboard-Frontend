@@ -131,7 +131,9 @@ export interface Order {
   addresses?: OrderAddress[];
   status_history?: OrderStatusHistoryEntry[];
   /** Show only. */
-  notes?: OrderNote[];
+  /** Older tenant API responses may return the legacy note as a string. */
+  notes?: OrderNote[] | string | null;
+  legacy_note?: string | null;
   invoice_id: number | null;
   /** Only present when the invoice relation was loaded, which is both. */
   invoice_number?: string | null;

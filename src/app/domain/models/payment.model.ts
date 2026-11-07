@@ -137,6 +137,9 @@ export const SELECTABLE_GATEWAY_PROVIDERS: readonly PaymentGatewayProvider[] = [
 
 export interface RefundItem {
   order_item_id: number;
+  product_id?: number | null;
+  product_name?: string | null;
+  sku?: string | null;
   quantity: number | null;
   amount: string;
   tax_amount: string;
@@ -168,6 +171,8 @@ export interface Refund {
   tenant_id: number;
   order_id: number;
   payment_id: number | null;
+  order_number?: string | null;
+  payment_reference?: string | null;
   amount: string;
   currency_id: number | null;
   status: RefundStatus | null;

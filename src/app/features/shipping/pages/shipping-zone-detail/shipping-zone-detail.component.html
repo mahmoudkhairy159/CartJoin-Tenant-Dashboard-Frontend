@@ -123,7 +123,7 @@
                       {{ typeLabels()[region.regionable_type] ?? region.regionable_type }}
                     </span>
                     <bdi dir="auto">
-                      {{ region.regionable?.name ?? '#' + region.regionable_id }}
+                      {{ region.regionable?.name || (typeLabels()[region.regionable_type] || region.regionable_type) + ' #' + region.regionable_id }}
                     </bdi>
                   </li>
                 }

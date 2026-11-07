@@ -33,6 +33,7 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
@@ -85,6 +86,7 @@ import {
     DetailTabsComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLinkComponent,
     ErrorStateComponent,
     FilterBarComponent,
     HasPermissionDirective,
@@ -188,11 +190,6 @@ export class CouponDetailComponent {
    * `product_ids`/`category_ids` are plucked ids with no names attached, so the
    * overview reports how many there are rather than inventing labels for them.
    */
-  restrictionText(ids: readonly number[] | undefined, allKey: string): string {
-    return ids && ids.length > 0
-      ? this.i18n.instant('coupons.detail.restrictedTo', { count: ids.length })
-      : this.i18n.instant(allKey);
-  }
 
   // ------------------------------------------------------------------
   // Redemptions — own paging, because the route is nested

@@ -30,6 +30,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -109,6 +110,13 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
     ],
     is_active: this.fb.control(true),
   });
+
+  urlError(): string | null {
+    const url = this.form.controls.url;
+    return url.touched && url.hasError('https')
+      ? 'webhooks.form.hints.url'
+      : fieldError(url);
+  }
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -202,8 +210,7 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
               state: { secret: created?.secret ?? null },
             });
           },
-          error: (error: ApiError) =>
-            this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
+          error: (error: ApiError) => this.handleSaveError(error),
         });
       return;
     }
@@ -218,9 +225,13 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
           this.toast.success('webhooks.updated');
           void this.router.navigate(['/webhooks', id]);
         },
-        error: (error: ApiError) =>
-          this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
+        error: (error: ApiError) => this.handleSaveError(error),
       });
+  }
+
+  private handleSaveError(error: ApiError): void {
+    this.submitState.fail(error, { form: this.form });
+    focusFirstInvalidControl(this.form, this.host.nativeElement);
   }
 
   private patch(webhook: Webhook): void {

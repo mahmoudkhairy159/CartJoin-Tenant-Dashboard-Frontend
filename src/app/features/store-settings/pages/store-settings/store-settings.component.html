@@ -70,7 +70,33 @@
       <div class="settings__grid">
         @for (row of writableRows(); track row.key) {
           <div class="settings__row">
-            @if (row.type === valueTypes.BOOLEAN) {
+            @if (relationPickers[row.key]; as picker) {
+              @let parentId = picker.parentKey ? relationId(picker.parentKey) : null;
+              @let parentMissing = !!picker.parentKey && parentId === null;
+              @let error = fieldError(row.key);
+              @let errorId = 'setting-' + row.key + '-error';
+              @let hintId = 'setting-' + row.key + '-hint';
+              <app-entity-select
+                [attr.data-testid]="'setting-' + row.key"
+                [label]="row.display_name"
+                [placeholder]="picker.placeholder | translate"
+                [source]="picker.source"
+                [reloadToken]="parentId"
+                [ngModel]="relationId(row.key)"
+                [disabled]="saving() || parentMissing"
+                [invalid]="!!error"
+                [describedBy]="error ? errorId : parentMissing ? hintId : null"
+                (ngModelChange)="setRelation(row.key, $event)"
+              />
+              @if (parentMissing && picker.parentHint; as hint) {
+                <p class="muted-color mt-8 mb-0" [id]="hintId">{{ hint | translate }}</p>
+              }
+              @if (error) {
+                <p class="settings__field-error" [id]="errorId" [attr.data-testid]="errorId" role="alert">
+                  {{ error | translate }}
+                </p>
+              }
+            } @else if (row.type === valueTypes.BOOLEAN) {
               <mat-checkbox
                 [checked]="booleanOf(row.key)"
                 [attr.data-testid]="'setting-' + row.key"

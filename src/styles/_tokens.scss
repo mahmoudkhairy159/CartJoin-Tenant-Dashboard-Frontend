@@ -144,6 +144,11 @@
   --appRadiusBadge: 4px;
   --appRadiusPill: 30px;
 
+  --appControlMinSize: 3rem;
+  --appControlPaddingBlock: 0.625rem;
+  --appControlPaddingInline: 0.9375rem;
+  --appContentGap: 0.875rem;
+
   /* ---- Shadows and gradients --------------------------------------- */
   --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
   --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
@@ -154,7 +159,7 @@
 
   /* ---- Focus ring — the single visible-focus treatment for the app; see
           `_motion.scss` `:focus-visible` rule. Never removed per-component. */
-  --appFocusRingColor: rgba(15, 118, 110, 0.55);
+  --appFocusRingColor: var(--heraBlueColor);
   --appFocusRingWidth: 2px;
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
@@ -204,6 +209,7 @@ body.dark-theme {
             a lighter teal instead (12.14:1, verified). Fills keep
             `--appAccentFillColor`. */
   --heraBlueColor: #5eead4;
+  --appFocusRingColor: var(--heraBlueColor);
 
   --appWarningColor: #fbbf24;
 
@@ -270,7 +276,6 @@ body.dark-theme {
   --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
   --appOverlayShadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   --appScrimColor: rgba(0, 0, 0, 0.6);
-  --appFocusRingColor: rgba(94, 234, 212, 0.65);
   --appHeroGradient:
     radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
     linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);

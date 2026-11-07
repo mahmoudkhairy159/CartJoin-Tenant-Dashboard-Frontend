@@ -18,14 +18,6 @@
   font-size: 0.8125rem;
 }
 
-.product-form__actions {
-  gap: 10px;
-
-  button {
-    border-radius: var(--appRadiusButton);
-  }
-}
-
 /* --- Cover image + gallery (multipart uploads riding on the write) --- */
 
 .product-form__media {

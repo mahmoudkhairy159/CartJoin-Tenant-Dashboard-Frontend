@@ -125,8 +125,7 @@
   font-weight: 600;
 }
 
-.order-detail__history,
-.order-detail__note-form {
+.order-detail__history {
   margin-top: 25px;
   padding-top: 20px;
   border-top: 1px solid var(--appBorderColor);
@@ -136,15 +135,82 @@
   }
 }
 
+.order-detail__note-section,
+.order-detail__notes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.order-detail__note-section {
+  max-inline-size: 60rem;
+}
+
 .order-detail__notes {
   list-style: none;
   margin: 0;
   padding: 0;
+}
 
-  > li + li {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--appBorderColor);
+.order-detail__note-form,
+.order-detail__note {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+}
+
+.order-detail__note-form {
+  background-color: var(--appMutedSurfaceColor);
+
+  .tagus-form-group {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.order-detail__note-actions,
+.order-detail__note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.order-detail__note-meta time {
+  color: var(--appMutedTextColor);
+  font-size: 0.875rem;
+}
+
+.order-detail__note-body {
+  margin: 0;
+  color: var(--appHeadingColor);
+  line-height: 1.6;
+  max-inline-size: 72ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: start;
+}
+
+.order-detail__note-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px dashed var(--appControlBorderColor);
+  border-radius: var(--appRadiusCard);
+  color: var(--appMutedTextColor);
+
+  i {
+    color: var(--appNeutralColor);
+    font-size: 1.125rem;
   }
 }
 
@@ -222,14 +288,17 @@
 
 .order-detail__note-tag {
   display: inline-flex;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  background: var(--appMutedSoftColor);
-  color: var(--appMutedColor);
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--appRadiusPill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--appNeutralSoftColor);
+  color: var(--appNeutralColor);
 }
 
 .order-detail__note-tag--internal {
-  background: var(--appWarningSoftColor);
-  color: var(--appHeadingColor);
+  background-color: var(--appWarningTintColor);
+  color: var(--appWarningColor);
 }

@@ -24,7 +24,6 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
   DataTableComponent,
@@ -62,7 +61,6 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
     DetailPageComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
-    DataTableCellDirective,
     DataTableComponent,
     EntityCardComponent,
     StatusChipComponent,
@@ -105,7 +103,7 @@ export class InventoryAdjustmentDetailComponent {
     if (!record) {
       return this.dash();
     }
-    return this.lookup.labelMap().get(record.location_id) ?? `#${record.location_id}`;
+    return record.location_name || this.lookup.labelMap().get(record.location_id) || `${this.i18n.instant('relationships.location')} #${record.location_id}`;
   });
 
   readonly createdAt = computed(() =>
@@ -127,7 +125,9 @@ export class InventoryAdjustmentDetailComponent {
   readonly lineColumns = translatedComputed<readonly DataTableColumn<InventoryAdjustmentItem>[]>(
     () => [
       {
+        reference: (line) => ({ type: 'product', id: line.product_id }),
         key: 'variant_id',
+        cell: (line) => line.variant_sku || line.product_name || `${this.i18n.instant('relationships.variant')} #${line.variant_id}`,
         header: this.i18n.instant('inventory.adjustments.detail.lines.variant'),
       },
       {

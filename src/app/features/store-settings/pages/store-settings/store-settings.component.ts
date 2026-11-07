@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
+import { of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -21,15 +22,23 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ConfigValueType } from '@domain/enums/config-value-type';
 import {
+  CURRENCY_SETTING_KEY,
+  SHIPPING_ORIGIN_KEYS,
   TenantSettingRow,
   TenantSettings,
   TenantSettingsPayload,
+  isShippingOriginKey,
   tenantSettingRows,
   tenantSettingsDiff,
 } from '@domain/models/tenant-setting.model';
+import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -38,6 +47,15 @@ import { PageStatus } from '@shared/utils/page-status';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { STORE_SETTINGS_PERMISSIONS } from '../../store-settings.permissions';
 import { StoreSettingsApiService } from '../../services/store-settings-api.service';
+
+const [ORIGIN_COUNTRY, ORIGIN_STATE, ORIGIN_CITY] = SHIPPING_ORIGIN_KEYS;
+
+interface RelationPicker {
+  source: EntitySelectSource;
+  placeholder: string;
+  parentKey?: string;
+  parentHint?: string;
+}
 
 /**
  * The store's settings, rendered from the API's own description of them.
@@ -70,12 +88,8 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
  * to map them onto, so they are held in a signal and rendered beside the row
  * they name; `empty-payload` and any other unkeyed refusal stay in the summary.
  *
- * The `id` settings (`currency_id`, the shipping-origin trio) are numbers on
- * the wire with `exists:` rules behind them. They are offered as plain number
- * fields here: this screen knows the *type* of each key from the response, not
- * its meaning, so it cannot know which picker a given id wants. Wiring the
- * currency and geo pickers means special-casing those four keys, which is
- * recorded as a follow-up rather than faked.
+ * Known relation keys use reference pickers. Other registry keys continue to
+ * render by the type supplied by the API.
  */
 @Component({
   selector: 'app-store-settings',
@@ -90,6 +104,7 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
     ActionButtonComponent,
     AlertComponent,
     EmptyStateComponent,
+    EntitySelectComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
@@ -100,6 +115,7 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
 })
 export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(StoreSettingsApiService);
+  private readonly geo = inject(GeoLookupService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -126,6 +142,38 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly rows = computed(() => tenantSettingRows(this.record()));
   readonly writableRows = computed(() => this.rows().filter((row) => row.writable));
   readonly readOnlyRows = computed(() => this.rows().filter((row) => !row.writable));
+
+  readonly relationPickers: Readonly<Partial<Record<string, RelationPicker>>> = {
+    [CURRENCY_SETTING_KEY]: {
+      source: (query) => this.api.currencyOptions(query),
+      placeholder: 'filters.selectPlaceholder',
+    },
+    [ORIGIN_COUNTRY]: {
+      source: (query) => this.geo.countries(query),
+      placeholder: 'geo.cascade.countryPlaceholder',
+    },
+    [ORIGIN_STATE]: {
+      parentKey: ORIGIN_COUNTRY,
+      parentHint: 'geo.cascade.chooseCountryFirst',
+      placeholder: 'geo.cascade.statePlaceholder',
+      source: (query) => {
+        const countryId = this.relationId(ORIGIN_COUNTRY);
+        return countryId === null ? of(undefined) : this.geo.states({ ...query, countryId });
+      },
+    },
+    [ORIGIN_CITY]: {
+      parentKey: ORIGIN_STATE,
+      parentHint: 'geo.cascade.chooseStateFirst',
+      placeholder: 'geo.cascade.cityPlaceholder',
+      source: (query) => {
+        const stateId = this.relationId(ORIGIN_STATE);
+        const countryId = this.relationId(ORIGIN_COUNTRY);
+        return stateId === null || countryId === null
+          ? of(undefined)
+          : this.geo.cities({ ...query, countryId, stateId });
+      },
+    },
+  };
 
   constructor() {
     this.reload();
@@ -200,14 +248,41 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     return String(row.value);
   }
 
+  readonly relationId = (key: string): number | null => {
+    const value = this.valueOf(key);
+    const id = typeof value === 'string' || typeof value === 'number' ? Number(value) : 0;
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+  };
+
+  readonly setRelation = (key: string, id: number | null): void => {
+    if (id === this.relationId(key)) {
+      return;
+    }
+
+    const changes: TenantSettingsPayload = { [key]: id };
+    const originIndex = SHIPPING_ORIGIN_KEYS.findIndex((field) => field === key);
+    if (originIndex !== -1) {
+      for (const childKey of SHIPPING_ORIGIN_KEYS.slice(originIndex + 1)) {
+        if (this.record()?.settings[childKey]?.writable) {
+          changes[childKey] = null;
+        }
+      }
+    }
+
+    this.updateValues(changes);
+  };
+
   setValue(key: string, value: string | number | boolean | null): void {
-    this.values.update((current) => ({ ...current, [key]: value }));
+    this.updateValues({ [key]: value });
+  }
+
+  private updateValues(changes: TenantSettingsPayload): void {
+    this.values.update((current) => ({ ...current, ...changes }));
     this.dirty.set(true);
     this.formError.set(null);
-    // Editing the field makes the server's verdict on it stale.
-    if (this.fieldErrors()[key] !== undefined) {
-      this.fieldErrors.update(({ [key]: _cleared, ...rest }) => rest);
-    }
+    this.fieldErrors.update((errors) =>
+      Object.fromEntries(Object.entries(errors).filter(([key]) => !Object.hasOwn(changes, key))),
+    );
   }
 
   setNumber(key: string, raw: string): void {
@@ -305,10 +380,10 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     const diff = tenantSettingsDiff(this.record(), this.values());
     const settings = this.record()?.settings ?? {};
 
-    const touchedOrigin = Object.keys(diff).some((key) => key.startsWith('shipping_origin_'));
+    const touchedOrigin = Object.keys(diff).some(isShippingOriginKey);
     if (touchedOrigin) {
       for (const [key, entry] of Object.entries(settings)) {
-        if (key.startsWith('shipping_origin_') && entry.writable) {
+        if (isShippingOriginKey(key) && entry.writable) {
           diff[key] = this.values()[key] ?? null;
         }
       }

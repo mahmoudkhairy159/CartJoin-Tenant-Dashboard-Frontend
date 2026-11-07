@@ -34,7 +34,7 @@ export function returnColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('returns.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
     },
     { key: 'status', header: i18n.instant('returns.columns.status') },
     {
@@ -69,9 +69,10 @@ export function returnItemColumns(i18n: I18nService): readonly DataTableColumn<R
 
   return [
     {
+      reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('returns.items.item'),
-      cell: (row) => `#${row.order_item_id}`,
+      cell: (row) => (row.product_name || row.sku || `${i18n.instant('relationships.orderItem')} #${row.order_item_id}`),
     },
     {
       key: 'quantity_requested',

@@ -150,7 +150,21 @@ export class OrderDetailComponent {
 
   readonly items = computed(() => this.order()?.items ?? []);
   readonly addresses = computed(() => this.order()?.addresses ?? []);
-  readonly notes = computed(() => this.order()?.notes ?? []);
+  readonly notes = computed(() => {
+    const notes = this.order()?.notes;
+    return Array.isArray(notes)
+      ? notes
+          .filter((note) => typeof note?.body === 'string' && note.body.trim().length > 0)
+          .sort((first, second) => second.id - first.id)
+      : [];
+  });
+
+  readonly legacyNote = computed(() => {
+    const order = this.order();
+    const legacy = order?.legacy_note ?? (typeof order?.notes === 'string' ? order.notes : '');
+    const body = legacy.trim();
+    return body && !this.notes().some((note) => note.body.trim() === body) ? body : null;
+  });
 
   /** Newest first: the most recent change is the one being acted on. */
   readonly history = computed(() => [...(this.order()?.status_history ?? [])].reverse());
@@ -316,7 +330,7 @@ export class OrderDetailComponent {
     }
 
     this.noteForm.markAllAsTouched();
-    if (this.noteForm.invalid) {
+    if (this.noteForm.invalid || !this.noteForm.controls.body.value.trim()) {
       this.noteError.set('orders.notes.errors.required');
       return;
     }

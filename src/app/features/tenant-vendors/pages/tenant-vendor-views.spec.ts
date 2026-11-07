@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
-import { TenantVendor } from '@domain/models/tenant-vendor.model';
+import { TenantVendor, VendorAddress, VendorPayoutAccount } from '@domain/models/tenant-vendor.model';
 import { entityCommands } from '@shared/utils/entity-destinations';
 import {
   tenantVendorColumns,
@@ -59,20 +59,23 @@ describe('tenantVendorColumns', () => {
   });
 });
 
-/**
- * Both resources emit `vendor_id` (a `vendors.id`) and no `tenant_vendor_id`,
- * so nothing on these rows addresses `/tenant-vendors/:id`. Until the backend
- * carries the association id, the vendor stays readable text rather than a
- * link to the wrong record.
- */
 describe('vendor sub-resource columns', () => {
-  it('leaves the vendor cell unlinked on addresses and payout accounts', () => {
+  it('links addresses and payout accounts only when the vendor association ID is supplied', () => {
     const addressVendor = vendorAddressColumns(i18n).find((column) => column.key === 'vendor');
     const payoutVendor = vendorPayoutAccountColumns(i18n, 'en').find(
       (column) => column.key === 'vendor',
     );
 
-    expect(addressVendor?.reference).toBeUndefined();
-    expect(payoutVendor?.reference).toBeUndefined();
+    const vendor = { id: 900, name: 'Acme', slug: 'acme', tenant_vendor_id: 42 };
+    const address = { vendor_id: 900, vendor } as VendorAddress;
+    const account = { vendor_id: 900, vendor } as VendorPayoutAccount;
+    expect(addressVendor?.reference?.(address)).toEqual({ type: 'tenant-vendor', id: 42 });
+    expect(payoutVendor?.reference?.(account)).toEqual({ type: 'tenant-vendor', id: 42 });
+
+    const vendorWithoutAssociation = { id: 900, name: 'Acme', slug: 'acme' };
+    const addressReference = addressVendor?.reference?.({ ...address, vendor: vendorWithoutAssociation });
+    const payoutReference = payoutVendor?.reference?.({ ...account, vendor: vendorWithoutAssociation });
+    expect(entityCommands('tenant-vendor', addressReference?.id)).toBeNull();
+    expect(entityCommands('tenant-vendor', payoutReference?.id)).toBeNull();
   });
 });

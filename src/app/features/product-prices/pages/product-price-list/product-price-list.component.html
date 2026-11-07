@@ -54,7 +54,7 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="variant" let-row>
-            <bdi dir="ltr">{{ row.variant?.sku ?? '#' + row.variant_id }}</bdi>
+            <bdi dir="ltr">{{ row.variant?.sku || ('relationships.variant' | translate) + ' #' + row.variant_id }}</bdi>
           </ng-template>
 
           <!-- Flat `type_label`, resolved server-side. Not a nested object. -->
@@ -94,7 +94,7 @@
                 [attr.data-testid]="'product-price-row-menu-' + row.id"
                 [attr.aria-label]="
                   'productPrices.list.actionsFor'
-                    | translate: { sku: row.variant?.sku ?? '#' + row.variant_id }
+                    | translate: { sku: row.variant?.sku || ('relationships.variant' | translate) + ' #' + row.variant_id }
                 "
                 [matMenuTriggerFor]="rowActionsMenu"
               >

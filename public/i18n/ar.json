@@ -735,6 +735,23 @@
     "title": "الملف الشخصي"
   },
   "relationships": {
+    "product": "المنتج",
+    "customer": "العميل",
+    "order": "الطلب",
+    "orderItem": "بند الطلب",
+    "invoice": "الفاتورة",
+    "category": "الفئة",
+    "branch": "الفرع",
+    "location": "الموقع",
+    "payment": "الدفعة",
+    "group": "مجموعة العملاء",
+    "shipment": "الشحنة",
+    "vendor": "البائع",
+    "currency": "العملة",
+    "settlement": "التسوية",
+    "payout": "التحويل",
+    "commissionRule": "قاعدة العمولة",
+    "provider": "مزود الشحن",
     "overview": "نظرة عامة",
     "children": "التصنيفات الفرعية",
     "loading": "جارٍ تحميل السجلات المرتبطة…",
@@ -3424,6 +3441,7 @@
     "proof": {
       "attached": "مرفق",
       "errors": {
+        "unavailable": "ملف إثبات الدفع غير متاح.",
         "failed": "تعذّر فتح الإثبات. حاول مرة أخرى."
       }
     },

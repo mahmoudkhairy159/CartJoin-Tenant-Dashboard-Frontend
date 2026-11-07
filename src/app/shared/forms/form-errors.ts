@@ -1,4 +1,4 @@
-import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { AbstractControl, FormArray, FormGroup, ValidationErrors } from '@angular/forms';
 
 export type LaravelValidationErrors = Record<string, readonly string[]>;
 
@@ -59,7 +59,7 @@ export function setControlApiError(control: AbstractControl, message: string): v
 }
 
 export function clearApiErrors(control: AbstractControl): void {
-  if (control instanceof FormGroup) {
+  if (control instanceof FormGroup || control instanceof FormArray) {
     Object.values(control.controls).forEach((child) => clearApiErrors(child));
     control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
   }

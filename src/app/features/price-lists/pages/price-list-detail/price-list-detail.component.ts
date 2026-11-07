@@ -25,7 +25,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { PriceList } from '@domain/models/price-list.model';
+import { PriceList, PriceListItem } from '@domain/models/price-list.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -56,6 +56,7 @@ const ITEMS_PAGE_SIZE = 200;
 type ItemGroup = FormGroup<{
   id: FormControl<number | null>;
   variant_id: FormControl<number | null>;
+  originalVariant: FormControl<Pick<PriceListItem, 'variant_id' | 'variant_name' | 'variant_sku' | 'product_id'> | null>;
   price: FormControl<string>;
   min_quantity: FormControl<number>;
 }>;
@@ -173,6 +174,7 @@ export class PriceListDetailComponent {
     return this.fb.group({
       id: this.fb.control<number | null>(null),
       variant_id: this.fb.control<number | null>(null, Validators.required),
+      originalVariant: this.fb.control<ItemGroup['controls']['originalVariant']['value']>(null),
       price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
       min_quantity: this.fb.control<number>(1, [Validators.required, Validators.min(1)]),
     });
@@ -343,6 +345,7 @@ export class PriceListDetailComponent {
             group.patchValue({
               id: item.id,
               variant_id: item.variant_id,
+              originalVariant: item,
               price: item.price,
               min_quantity: item.min_quantity,
             });

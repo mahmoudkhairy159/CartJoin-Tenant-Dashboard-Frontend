@@ -53,14 +53,14 @@ describe('creditNoteColumns', () => {
 });
 
 describe('invoiceItemColumns', () => {
-  /**
-   * An invoice line is a snapshot frozen at issue time — `invoice_items` keeps
-   * its own name, sku and prices and its `product_id` is `nullOnDelete`. It
-   * must not link to the live catalog, the same rule order lines follow.
-   */
-  it('references nothing: every line is a frozen snapshot', () => {
-    const columns = invoiceItemColumns(i18n, 'en') as readonly DataTableColumn<InvoiceItem>[];
+  it('keeps the snapshot name and links only when the catalog product still exists', () => {
+    const columns = invoiceItemColumns(i18n, 'en');
+    const name = columns.find((column) => column.key === 'name');
+    const item = { product_id: 45, name: 'Issued product name' } as InvoiceItem;
 
-    expect(columns.every((column) => column.reference === undefined)).toBe(true);
+    expect(name?.cell?.(item)).toBe('Issued product name');
+    expect(entityCommands('product', name?.reference?.(item).id)).toEqual(['/products', 45]);
+    expect(entityCommands('product', name?.reference?.({ ...item, product_id: null }).id)).toBeNull();
+    expect(columns.filter((column) => column.reference).map((column) => column.key)).toEqual(['name']);
   });
 });

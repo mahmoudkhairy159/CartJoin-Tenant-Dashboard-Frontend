@@ -109,7 +109,7 @@
                     <dd class="faq-detail__value">
                       @if (current.faq_category_id !== null) {
                         <app-entity-link type="faq-category" [id]="current.faq_category_id">
-                          <bdi dir="ltr">#{{ current.faq_category_id }}</bdi>
+                          <bdi dir="ltr">{{ current.faq_category?.name || (('relationships.category' | translate) + ' #' + current.faq_category_id) }}</bdi>
                         </app-entity-link>
                       } @else {
                         <bdi>{{ dash() }}</bdi>

@@ -50,9 +50,6 @@
           [rowClass]="lineRowClass"
           [tableLabel]="'inventory.adjustments.detail.lines.title' | translate"
         >
-          <ng-template appDataTableCell="variant_id" let-line>
-            <bdi dir="ltr">#{{ line.variant_id }}</bdi>
-          </ng-template>
 
           <ng-template appDataTableCell="quantity_change" let-line>
             <bdi dir="ltr" class="adjustment-detail__numeric">

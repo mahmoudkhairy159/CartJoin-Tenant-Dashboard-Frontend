@@ -83,7 +83,7 @@
           <ng-template appDataTableCell="product" let-item>
             @if (item.product_id) {
               <app-entity-link type="product" [id]="item.product_id">
-                <bdi dir="auto">{{ item.product_name ?? ('#' + item.product_id) }}</bdi>
+                <bdi dir="auto">{{ item.product_name || item.sku || (item.product_id ? ('relationships.product' | translate) + ' #' + item.product_id : dash()) }}</bdi>
               </app-entity-link>
             } @else {
               <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
@@ -361,82 +361,99 @@
               </section>
             </app-entity-card>
 
-            <app-entity-card [title]="'orders.detail.notes' | translate">
-              @if (notes().length === 0) {
-                <p class="muted-color" data-testid="order-notes-empty">
-                  {{ 'orders.detail.noNotes' | translate }}
-                </p>
-              } @else {
-                <ul class="order-detail__notes">
-                  @for (note of notes(); track note.id) {
-                    <li [attr.data-testid]="'order-note-' + note.id">
-                      <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span
-                          class="order-detail__note-tag"
-                          [class.order-detail__note-tag--internal]="isInternal(note)"
-                        >
-                          {{
-                            (isInternal(note) ? 'orders.notes.internal' : 'orders.notes.customerVisible')
-                              | translate
-                          }}
-                        </span>
-                        <span class="muted-color">{{ formatDate(note.created_at) }}</span>
-                      </div>
-                      <p class="mb-0">
-                        <bdi dir="auto">{{ note.body }}</bdi>
-                      </p>
-                    </li>
+            <app-entity-card
+              [title]="'orders.detail.notes' | translate"
+              [count]="notes().length + (legacyNote() ? 1 : 0)"
+            >
+              <div class="order-detail__note-section">
+                <form
+                  *appHasPermission="permissionsMap.addNote"
+                  class="order-detail__note-form"
+                  [formGroup]="noteForm"
+                  (ngSubmit)="addNote()"
+                >
+                  @if (noteError(); as message) {
+                    <app-alert id="order-note-error" tone="danger" data-testid="order-note-error">
+                      {{ message | translate }}
+                    </app-alert>
                   }
-                </ul>
-              }
 
-              <form
-                *appHasPermission="permissionsMap.addNote"
-                class="order-detail__note-form"
-                [formGroup]="noteForm"
-                (ngSubmit)="addNote()"
-              >
-                @if (noteError(); as message) {
-                  <app-alert tone="danger" data-testid="order-note-error">
-                    {{ message | translate }}
-                  </app-alert>
-                }
+                  <div class="tagus-form-group">
+                    <label class="fw-semibold" for="order-note-body">
+                      {{ 'orders.notes.add' | translate }}
+                    </label>
+                    <textarea
+                      id="order-note-body"
+                      class="input-control"
+                      rows="3"
+                      dir="auto"
+                      maxlength="5000"
+                      formControlName="body"
+                      data-testid="order-note-body"
+                      [attr.aria-invalid]="noteError() === 'orders.notes.errors.required' ? 'true' : null"
+                      [attr.aria-describedby]="noteError() ? 'order-note-error' : null"
+                    ></textarea>
+                  </div>
 
-                <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="order-note-body">
-                    {{ 'orders.notes.add' | translate }}
-                  </label>
-                  <textarea
-                    id="order-note-body"
-                    class="input-control"
-                    rows="3"
-                    dir="auto"
-                    maxlength="5000"
-                    formControlName="body"
-                    data-testid="order-note-body"
-                  ></textarea>
-                </div>
+                  <div class="order-detail__note-actions">
+                    <mat-checkbox formControlName="is_internal" data-testid="order-note-internal">
+                      {{ 'orders.notes.keepInternal' | translate }}
+                    </mat-checkbox>
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      icon="ri-chat-new-line"
+                      testId="order-note-submit"
+                      [disabled]="addingNote()"
+                    >
+                      {{ 'orders.notes.submit' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
 
-                <!--
-                  Internal by default, matching the controller's own default. A note the
-                  customer can read should be a deliberate choice.
-                -->
-                <mat-checkbox formControlName="is_internal" data-testid="order-note-internal">
-                  {{ 'orders.notes.keepInternal' | translate }}
-                </mat-checkbox>
-
-                <div class="mt-15">
-                  <app-action-button
-                    type="submit"
-                    variant="primary"
-                    icon="ri-chat-new-line"
-                    testId="order-note-submit"
-                    [disabled]="addingNote()"
+                @if (notes().length === 0 && !legacyNote()) {
+                  <p class="order-detail__note-empty" data-testid="order-notes-empty">
+                    <i class="ri-file-text-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.noNotes' | translate }}
+                  </p>
+                } @else {
+                  <ul
+                    class="order-detail__notes"
+                    role="list"
+                    [attr.aria-label]="'orders.detail.notes' | translate"
                   >
-                    {{ 'orders.notes.submit' | translate }}
-                  </app-action-button>
-                </div>
-              </form>
+                    @for (note of notes(); track note.id) {
+                      @let internal = isInternal(note);
+                      @let timestamp = formatDate(note.created_at);
+                      <li class="order-detail__note" [attr.data-testid]="'order-note-' + note.id">
+                        <div class="order-detail__note-meta">
+                          <span
+                            class="order-detail__note-tag"
+                            [class.order-detail__note-tag--internal]="internal"
+                          >
+                            <i [class]="internal ? 'ri-lock-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                            {{
+                              (internal ? 'orders.notes.internal' : 'orders.notes.customerVisible')
+                                | translate
+                            }}
+                          </span>
+                          @if (timestamp !== dash()) {
+                            <time [attr.datetime]="note.created_at">
+                              <bdi dir="auto">{{ timestamp }}</bdi>
+                            </time>
+                          }
+                        </div>
+                        <p class="order-detail__note-body" dir="auto">{{ note.body }}</p>
+                      </li>
+                    }
+                    @if (legacyNote(); as body) {
+                      <li class="order-detail__note" data-testid="order-note-legacy">
+                        <p class="order-detail__note-body" dir="auto">{{ body }}</p>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
             </app-entity-card>
           </div>
         </div>

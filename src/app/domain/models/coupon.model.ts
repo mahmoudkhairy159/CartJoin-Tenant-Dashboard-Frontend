@@ -66,6 +66,8 @@ export interface CouponListItem {
 export interface CouponDetail extends CouponListItem {
   product_ids?: readonly number[];
   category_ids?: readonly number[];
+  restricted_products?: readonly { id: number; name: string | null }[];
+  restricted_categories?: readonly { id: number; name: string | null }[];
   products_count?: number;
   categories_count?: number;
 }
@@ -123,6 +125,8 @@ export interface CouponRedemption {
   tenant_id: number;
   user_id: number | null;
   order_id: number | null;
+  order_number?: string | null;
+  user_name?: string | null;
   /** Decimal — a string end to end. */
   discount_amount: string;
   status: CouponRedemptionStatus | null;

@@ -3,9 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { ConfigValueType } from '@domain/enums/config-value-type';
+import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
+import { StoreSettingsApiService } from '../../services/store-settings-api.service';
 import { StoreSettingsComponent } from './store-settings.component';
 import { apiUrl } from '../../../../../testing/api-url';
 import { signInAsOwner } from '../../../../../testing/session.stub';
@@ -27,6 +30,12 @@ describe('StoreSettingsComponent', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    const geo = TestBed.inject(GeoLookupService);
+    vi.spyOn(TestBed.inject(StoreSettingsApiService), 'currencyOptions')
+      .mockReturnValue(of(options(3, 'Egyptian Pound')));
+    vi.spyOn(geo, 'countries').mockReturnValue(of(options(65, 'Egypt')));
+    vi.spyOn(geo, 'states').mockReturnValue(of(options(6, 'Cairo Governorate')));
+    vi.spyOn(geo, 'cities').mockReturnValue(of(options(77, 'Cairo')));
     signInAsOwner();
 
     fixture = TestBed.createComponent(StoreSettingsComponent);
@@ -59,7 +68,7 @@ describe('StoreSettingsComponent', () => {
     });
 
     const component = fixture.componentInstance;
-    component.setNumber('currency_id', '999');
+    component.setRelation('currency_id', 999);
     component.save();
 
     http
@@ -97,7 +106,7 @@ describe('StoreSettingsComponent', () => {
     });
 
     const component = fixture.componentInstance;
-    component.setNumber('currency_id', '4');
+    component.setRelation('currency_id', 4);
     component.save();
 
     http
@@ -130,13 +139,54 @@ describe('StoreSettingsComponent', () => {
 
     expect(fixture.componentInstance.isDirty()).toBe(false);
 
-    fixture.componentInstance.setNumber('currency_id', '4');
+    fixture.componentInstance.setRelation('currency_id', 4);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.isDirty()).toBe(true);
     expect(
       fixture.nativeElement.querySelector('[data-testid="store-settings__dirty"]'),
     ).toBeTruthy();
+  });
+
+  it('restores saved relation names and clears the state and city when country is cleared', async () => {
+    const setting = (value: number, display_name: string) => ({
+      value, display_name, type: ConfigValueType.NUMBER, writable: true,
+    });
+    setUp({
+      currency_id: setting(3, 'Currency'),
+      shipping_origin_country_id: setting(65, 'Shipping Origin Country'),
+      shipping_origin_state_id: setting(6, 'Shipping Origin State'),
+      shipping_origin_city_id: setting(77, 'Shipping Origin City'),
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input = (key: string): HTMLInputElement =>
+      fixture.nativeElement.querySelector(`[data-testid="setting-${key}"] input`);
+    expect(input('currency_id').value).toBe('Egyptian Pound');
+    expect(input('shipping_origin_country_id').value).toBe('Egypt');
+    expect(input('shipping_origin_state_id').value).toBe('Cairo Governorate');
+    expect(input('shipping_origin_city_id').value).toBe('Cairo');
+    const geo = TestBed.inject(GeoLookupService);
+    expect(geo.states).toHaveBeenCalledWith(expect.objectContaining({ countryId: 65 }));
+    expect(geo.cities).toHaveBeenCalledWith(expect.objectContaining({ countryId: 65, stateId: 6 }));
+
+    const component = fixture.componentInstance;
+    component.setRelation('shipping_origin_country_id', null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(input('shipping_origin_state_id').disabled).toBe(true);
+    expect(input('shipping_origin_city_id').disabled).toBe(true);
+
+    component.save();
+    const request = http.expectOne((r) => r.url === apiUrl('/settings') && r.method === 'PUT');
+    expect(request.request.body).toEqual({
+      shipping_origin_country_id: null,
+      shipping_origin_state_id: null,
+      shipping_origin_city_id: null,
+    });
+    request.flush({ success: false, statusCode: 422 }, { status: 422, statusText: 'Unprocessable Content' });
   });
 
   /** A role can be handed nothing writable at all; that is a state, not a blank. */
@@ -154,3 +204,10 @@ describe('StoreSettingsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('storeSettings.empty.title');
   });
 });
+
+function options(id: number, name: string) {
+  return {
+    items: [{ id, name }],
+    pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+  };
+}

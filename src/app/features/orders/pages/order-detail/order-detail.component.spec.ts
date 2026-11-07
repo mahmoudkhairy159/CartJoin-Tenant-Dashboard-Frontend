@@ -160,11 +160,40 @@ describe('OrderDetailComponent', () => {
     expect(body['is_internal']).toBe(true);
   });
 
-  it('does not post an empty note', () => {
+  it('shows only notes with content, most recent first', () => {
+    setUp();
+    signInAsOwner();
+    render({
+      legacy_note: 'Called the customer',
+      notes: [
+        { id: 1, body: 'Called the customer', is_internal: true, created_at: null },
+        { id: 2, body: '  ', is_internal: false, created_at: null },
+        { id: 3, body: 'Sent the tracking details', is_internal: false, created_at: null },
+      ],
+    });
+
+    expect(fixture.componentInstance.notes().map((note) => note.id)).toEqual([3, 1]);
+    expect(find('order-note-2')).toBeNull();
+    expect(find('order-note-legacy')).toBeNull();
+    expect(find('order-note-3')?.querySelector('time')).toBeNull();
+  });
+
+  it('shows a legacy note as one entry without visibility metadata', () => {
+    setUp();
+    signInAsOwner();
+    render({ notes: 'Leave the package at reception.' });
+
+    const entry = find('order-note-legacy');
+    expect(entry?.textContent?.trim()).toBe('Leave the package at reception.');
+    expect(find('order-notes-empty')).toBeNull();
+  });
+
+  it('does not post a whitespace-only note', () => {
     setUp();
     signInAsOwner();
     render();
 
+    fixture.componentInstance.noteForm.controls.body.setValue('  ');
     fixture.componentInstance.addNote();
 
     http.expectNone((r) => r.method === 'POST');

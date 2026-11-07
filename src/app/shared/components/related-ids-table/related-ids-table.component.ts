@@ -47,7 +47,7 @@ export class RelatedIdsTableComponent {
     {
       key: 'name',
       header: this.label(),
-      cell: (row) => row.name ?? '#' + row.id,
+      cell: (row) => row.name || this.label() + ' #' + row.id,
       reference: (row) => ({ type: this.type(), id: row.id }),
     },
   ]);

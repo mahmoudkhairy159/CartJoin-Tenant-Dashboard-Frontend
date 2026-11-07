@@ -120,11 +120,6 @@
   line-height: 1.5;
 }
 
-.settings-form__actions {
-  gap: 10px;
-  margin-block-start: 5px;
-}
-
 .settings-form__editor {
   display: block;
   width: 100%;
@@ -162,11 +157,6 @@
     padding: 0 12px;
   }
 
-  .settings-form__actions {
-    button {
-      width: 100%;
-    }
-  }
 }
 
 .settings-form__error {

@@ -42,13 +42,13 @@ installed but not wired into any screen yet (Phases 7/12).
 ## Class conventions (adopted, not invented)
 
 - Cards: `mat-card.tagus-card` (or plain `.tagus-card` surface divs).
-- Page header: **never hand-written in feature screens** —
-  `PageHeaderComponent` renders Tagus's `.breadcrumb-card` (title + breadcrumb
-  trail) from route `data.title`; screens start below it.
+- Page header: `PageHeaderComponent` renders the responsive page heading and
+  breadcrumb trail from route `data.breadcrumb`. Screens start below it.
 - List filters: Tagus card-header `.search-box` plus `.tagus-form-group.without-icon` selects, via `FilterBarComponent` in the card header action row (products / products-orders).
 - Forms: `.tagus-form-group` (label above, filled `mat-form-field`, optional
-  absolute `ri-*` icon; `without-icon` variant), laid out on `.row` /
-  `col-lg-*` utilities.
+  absolute `ri-*` icon; `without-icon` variant). Use `.app-form-grid` for
+  groups of fields that wrap based on available width and `.app-form-actions`
+  for the submit and cancel row.
 - Tables: `mat-table` inside `.tagus-mat-table` chrome with server-side
   paging/sorting from `Paginated<T>` — never Tagus's client-side
   `MatTableDataSource` demo data.

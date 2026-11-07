@@ -4,7 +4,17 @@
       <app-loading-block [label]="'productPrices.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
-} @else if (status() === 'error' || status() === 'not-found') {
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'productPrices.delete.notFound' | translate"
+        [actionLabel]="'productPrices.actions.cancel' | translate"
+        (action)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
       <app-error-state
@@ -21,7 +31,7 @@
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
     <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="product-price-form__summary">
             {{ summary | translate }}
@@ -30,15 +40,18 @@
 
         <app-variant-picker
           formControlName="variant_id"
+          [existingVariant]="existingVariant()"
           testId="product-price-variant"
           [productLabel]="'productPrices.form.fields.product' | translate"
           [variantLabel]="'productPrices.form.fields.variant' | translate"
+          [error]="fieldError(form.controls.variant_id)"
         />
 
-        <div class="row">
-          <div class="col-lg-6">
+        <div class="app-form-grid">
+          <div>
+            @let typeError = fieldError(form.controls.type);
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-type">
+              <label class="d-block mb-12 fw-semibold gray-color" id="price-type-label">
                 {{ 'productPrices.form.fields.type' | translate }}
               </label>
               <mat-select
@@ -46,15 +59,21 @@
                 class="input-control"
                 formControlName="type"
                 data-testid="product-price-type"
+                aria-labelledby="price-type-label"
+                [aria-describedby]="typeError ? 'price-type-error' : ''"
               >
                 @for (type of priceTypes; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
                 }
               </mat-select>
+              @if (typeError) {
+                <p class="app-field-error" id="price-type-error" role="alert">{{ typeError | translate }}</p>
+              }
             </div>
           </div>
 
-          <div class="col-lg-6">
+          <div>
+            @let priceError = fieldError(form.controls.price, { pattern: 'validation.moneyFormat' });
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-semibold gray-color" for="price-amount">
                 {{ 'productPrices.form.fields.price' | translate }}
@@ -71,14 +90,21 @@
                 dir="ltr"
                 formControlName="price"
                 data-testid="product-price-amount"
+                required
+                [attr.aria-invalid]="!!priceError"
+                [attr.aria-describedby]="priceError ? 'price-amount-hint price-amount-error' : 'price-amount-hint'"
               />
-              <p class="muted-color mt-8 mb-0">
+              <p class="muted-color mt-8 mb-0" id="price-amount-hint">
                 {{ 'productPrices.form.fields.priceHint' | translate }}
               </p>
+              @if (priceError) {
+                <p class="app-field-error" id="price-amount-error" role="alert">{{ priceError | translate }}</p>
+              }
             </div>
           </div>
 
-          <div class="col-lg-6">
+          <div>
+            @let quantityError = fieldError(form.controls.min_quantity);
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-semibold gray-color" for="price-min-quantity">
                 {{ 'productPrices.form.fields.minQuantity' | translate }}
@@ -92,28 +118,38 @@
                 dir="ltr"
                 formControlName="min_quantity"
                 data-testid="product-price-min-quantity"
+                required
+                [attr.aria-invalid]="!!quantityError"
+                [attr.aria-describedby]="quantityError ? 'price-quantity-hint price-quantity-error' : 'price-quantity-hint'"
               />
-              <p class="muted-color mt-8 mb-0">
+              <p class="muted-color mt-8 mb-0" id="price-quantity-hint">
                 {{ 'productPrices.form.fields.minQuantityHint' | translate }}
               </p>
+              @if (quantityError) {
+                <p class="app-field-error" id="price-quantity-error" role="alert">{{ quantityError | translate }}</p>
+              }
             </div>
           </div>
+        </div>
 
-          <div class="col-lg-3">
+        <div class="app-form-grid">
+          <div>
             <app-date-field
               formControlName="start_at"
               inputId="price-start-at"
               testId="product-price-start-at"
               [label]="'productPrices.form.fields.startAt' | translate"
+              [error]="fieldError(form.controls.start_at)"
             />
           </div>
 
-          <div class="col-lg-3">
+          <div>
             <app-date-field
               formControlName="end_at"
               inputId="price-end-at"
               testId="product-price-end-at"
               [label]="'productPrices.form.fields.endAt' | translate"
+              [error]="endDateError()"
             />
           </div>
         </div>
@@ -126,7 +162,7 @@
           {{ 'productPrices.form.activeNotice' | translate }}
         </p>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="app-form-actions">
           <app-action-button
             type="submit"
             variant="primary"

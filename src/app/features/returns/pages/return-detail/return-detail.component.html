@@ -151,7 +151,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">#{{ record.order_id }}</bdi>
+                      <bdi dir="ltr">{{ record.order_number || (('relationships.order' | translate) + ' #' + record.order_id) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -163,7 +163,7 @@
                   <dd>
                     @if (record.user_id) {
                       <app-entity-link type="user" [id]="record.user_id">
-                        <bdi dir="ltr">#{{ record.user_id }}</bdi>
+                        <bdi dir="ltr">{{ record.user_name || (('relationships.customer' | translate) + ' #' + record.user_id) }}</bdi>
                       </app-entity-link>
                     } @else {
                       <bdi>{{ dash() }}</bdi>

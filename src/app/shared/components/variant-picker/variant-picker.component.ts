@@ -20,7 +20,10 @@ import { catchError, of, tap } from 'rxjs';
 
 import { ProductVariant } from '@domain/models/product-variant.model';
 import { ProductsApiService } from '@features/products/services/products-api.service';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+
+let nextVariantPickerId = 0;
 
 /**
  * Picks one product variant, in the two steps the API forces.
@@ -45,7 +48,7 @@ import { EntitySelectComponent } from '@shared/components/entity-select/entity-s
   selector: 'app-variant-picker',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, MatSelectModule, EntitySelectComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, MatSelectModule, EntitySelectComponent, EntityLinkComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -54,7 +57,6 @@ import { EntitySelectComponent } from '@shared/components/entity-select/entity-s
     },
   ],
   templateUrl: './variant-picker.component.html',
-  styleUrl: './variant-picker.component.scss',
 })
 export class VariantPickerComponent implements ControlValueAccessor {
   private readonly products = inject(ProductsApiService);
@@ -62,7 +64,16 @@ export class VariantPickerComponent implements ControlValueAccessor {
 
   readonly productLabel = input<string>('');
   readonly variantLabel = input<string>('');
+  readonly error = input<string | null>(null);
   readonly testId = input<string>('variant-picker');
+  readonly labelId = `variant-picker-label-${nextVariantPickerId++}`;
+  readonly errorId = `${this.labelId}-error`;
+  readonly existingVariant = input<{
+    variant_id: number;
+    variant_name?: string | null;
+    variant_sku?: string | null;
+    product_id?: number | null;
+  } | null>(null);
 
   readonly productControl = new FormControl<number | null>(null);
   readonly variantControl = new FormControl<number | null>(null);

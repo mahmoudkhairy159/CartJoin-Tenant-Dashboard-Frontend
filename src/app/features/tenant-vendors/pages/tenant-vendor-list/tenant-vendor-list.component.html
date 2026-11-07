@@ -48,7 +48,7 @@
               @if (row.vendor?.logo_url; as logo) {
                 <img [src]="logo" alt="" class="vendor-list__logo" loading="lazy" />
               }
-              <bdi dir="auto">{{ row.vendor?.name ?? '#' + row.vendor_id }}</bdi>
+              <bdi dir="auto">{{ row.vendor?.name || ('relationships.vendor' | translate) + ' #' + row.vendor_id }}</bdi>
             </span>
           </ng-template>
 

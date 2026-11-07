@@ -31,7 +31,7 @@ export interface ProductPrice {
   end_at: string | null;
   is_active: boolean;
   /** Loaded on index and show. Just the id and SKU, nothing more. */
-  variant?: { id: number | null; sku: string | null };
+  variant?: { id: number | null; sku: string | null; product_id?: number | null };
   created_at: string | null;
   updated_at: string | null;
 }

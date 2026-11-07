@@ -116,7 +116,7 @@ export class CommissionListComponent implements OnInit {
 
   /** Rows carry only `currency_id`, so the code comes from the session lookup. */
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `#${id}`;
+    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
 
   private readonly vendorSource: EntitySelectSource = (query) =>
     this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });

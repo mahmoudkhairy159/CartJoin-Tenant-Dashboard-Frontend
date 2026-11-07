@@ -69,14 +69,6 @@
   border-radius: 0;
 }
 
-.banner-form__actions {
-  gap: 10px;
-
-  button {
-    border-radius: var(--appRadiusButton);
-  }
-}
-
 @media (max-width: 575px) {
   .banner-form__section-header {
     align-items: flex-start;

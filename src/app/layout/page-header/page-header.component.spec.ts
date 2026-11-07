@@ -117,15 +117,14 @@ describe('PageHeaderComponent breadcrumbs', () => {
   });
 
   describe('landmarks', () => {
-    it('renders the title as the page h1 on the h5 type scale', async () => {
+    it('renders the route title as the single page heading', async () => {
       const fixture = await renderAt('/orders/new');
       const host = fixture.nativeElement as HTMLElement;
       const heading = host.querySelector('h1');
 
       expect(heading).not.toBeNull();
-      expect(heading?.classList.contains('h5')).toBe(true);
       expect(heading?.textContent?.trim()).toBe('orders.form.createTitle');
-      expect(host.querySelector('h5')).toBeNull();
+      expect(host.querySelectorAll('h1')).toHaveLength(1);
     });
 
     it('wraps the trail in a labelled nav and marks the current page', async () => {

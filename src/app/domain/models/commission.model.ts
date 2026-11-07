@@ -37,6 +37,10 @@ export interface CommissionRule {
   vendor_id: number | null;
   product_id: number | null;
   category_id: number | null;
+  category_name?: string | null;
+  product_name?: string | null;
+  vendor_name?: string | null;
+  tenant_vendor_id?: number | null;
   type: CommissionRuleType | string | null;
   type_label: string | null;
   /** A decimal string: a percentage when `type` is percentage, else an amount. */
@@ -113,6 +117,10 @@ export interface OrderItemCommission {
   id: number;
   order_id: number;
   order_item_id: number;
+  order_number?: string | null;
+  product_id?: number | null;
+  product_name?: string | null;
+  sku?: string | null;
   vendor_id: number;
   /**
    * The vendor's translated display name, from an eager-loaded relation.
@@ -135,6 +143,7 @@ export interface OrderItemCommission {
   commission_type: CommissionRuleType | string | null;
   commission_value: string;
   commission_rule_id: number | null;
+  commission_rule_label?: string | null;
   /** Which layer of the cascade answered — a `CommissionResolutionSource` key. */
   resolution_source: string | null;
   resolution_trace: Record<string, unknown> | null;
@@ -218,6 +227,7 @@ export interface CommissionAdjustment {
   tenant_vendor_id?: number | null;
   currency_id: number;
   order_id: number | null;
+  order_number?: string | null;
   order_item_id: number | null;
   order_item_commission_id: number | null;
   /** Written only by the refund pipeline, never by this dashboard. */

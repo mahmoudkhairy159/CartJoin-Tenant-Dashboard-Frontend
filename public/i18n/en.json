@@ -735,6 +735,23 @@
     "title": "Profile"
   },
   "relationships": {
+    "product": "Product",
+    "customer": "Customer",
+    "order": "Order",
+    "orderItem": "Order item",
+    "invoice": "Invoice",
+    "category": "Category",
+    "branch": "Branch",
+    "location": "Location",
+    "payment": "Payment",
+    "group": "Customer group",
+    "shipment": "Shipment",
+    "vendor": "Vendor",
+    "currency": "Currency",
+    "settlement": "Settlement",
+    "payout": "Payout",
+    "commissionRule": "Commission rule",
+    "provider": "Shipping provider",
     "overview": "Overview",
     "children": "Child categories",
     "loading": "Loading related records…",
@@ -3424,6 +3441,7 @@
     "proof": {
       "attached": "Attached",
       "errors": {
+        "unavailable": "The payment proof file is unavailable.",
         "failed": "The proof could not be opened. Try again."
       }
     },

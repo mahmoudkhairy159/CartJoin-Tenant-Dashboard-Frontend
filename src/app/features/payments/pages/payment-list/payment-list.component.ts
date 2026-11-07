@@ -180,6 +180,7 @@ export class PaymentListComponent implements OnInit {
     if (this.busyId() !== null) {
       return;
     }
+    this.actionError.set(null);
     this.busyId.set(payment.id);
 
     this.api
@@ -196,7 +197,11 @@ export class PaymentListComponent implements OnInit {
         },
         error: (error: ApiError) => {
           this.busyId.set(null);
-          this.actionError.set(error.message || 'payments.proof.errors.failed');
+          this.actionError.set(
+            error.statusCode === 404
+              ? 'payments.proof.errors.unavailable'
+              : error.message || 'payments.proof.errors.failed',
+          );
         },
       });
   }

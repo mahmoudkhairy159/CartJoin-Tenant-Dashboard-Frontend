@@ -30,19 +30,15 @@ import { statusTone } from '@shared/utils/status-tone';
  *   label map to drift out of step with the backend. The generated enums are
  *   still used for filter options, where a value is needed before any row has
  *   been fetched.
- * - **`location_id` resolves through the shared lookup**, falling back to the
- *   bare id. Three of the four resources carry the id and embed no object.
+ * - **Location names come from the response**, with the shared lookup covering
+ *   older responses.
  */
 
 type LocationLabelFn = (id: number | null | undefined) => string | null;
 
-/** What a bare id looks like when nothing better is available. */
-function idFallback(id: number | null | undefined, dash: string): string {
-  return typeof id === 'number' ? `#${id}` : dash;
-}
-
-function locationCell(resolve: LocationLabelFn, dash: string) {
-  return (id: number | null | undefined): string => resolve(id) ?? idFallback(id, dash);
+function locationCell(resolve: LocationLabelFn, dash: string, kind: string) {
+  return (id: number | null | undefined): string =>
+    resolve(id) || (id ? `${kind} #${id}` : dash);
 }
 
 // ---------------------------------------------------------------------------
@@ -72,7 +68,7 @@ export function inventoryLocationColumns(
       reference: (row) => ({ type: 'tenant-branch' as const, id: row.tenant_branch_id }),
       key: 'tenant_branch_id',
       header: i18n.instant('inventory.locations.columns.branch'),
-      cell: (row) => idFallback(row.tenant_branch_id, dash),
+      cell: (row) => row.tenant_branch_id ? (row.branch_name || `${i18n.instant('relationships.branch')} #${row.tenant_branch_id}`) : dash,
     },
     { key: 'is_active', header: i18n.instant('inventory.locations.columns.status') },
     {
@@ -122,7 +118,7 @@ export function inventoryBalanceColumns(
   resolveLocation: LocationLabelFn,
 ): readonly DataTableColumn<InventoryBalance>[] {
   const dash = i18n.instant('inventory.emptyValue');
-  const location = locationCell(resolveLocation, dash);
+  const location = locationCell(resolveLocation, dash, i18n.instant('relationships.location'));
 
   return [
     {
@@ -131,15 +127,16 @@ export function inventoryBalanceColumns(
       align: 'end',
     },
     {
+      reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('inventory.balances.columns.variant'),
-      cell: (row) => idFallback(row.variant_id, dash),
+      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
       align: 'end',
     },
     {
       key: 'location_id',
       header: i18n.instant('inventory.balances.columns.location'),
-      cell: (row) => location(row.location_id),
+      cell: (row) => row.location_name || location(row.location_id),
     },
     { key: 'on_hand', header: i18n.instant('inventory.balances.columns.onHand'), align: 'end' },
     { key: 'reserved', header: i18n.instant('inventory.balances.columns.reserved'), align: 'end' },
@@ -206,7 +203,7 @@ export function inventoryAdjustmentColumns(
   resolveLocation: LocationLabelFn,
 ): readonly DataTableColumn<InventoryAdjustment>[] {
   const dash = i18n.instant('inventory.emptyValue');
-  const location = locationCell(resolveLocation, dash);
+  const location = locationCell(resolveLocation, dash, i18n.instant('relationships.location'));
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
@@ -218,7 +215,7 @@ export function inventoryAdjustmentColumns(
     {
       key: 'location_id',
       header: i18n.instant('inventory.adjustments.columns.location'),
-      cell: (row) => location(row.location_id),
+      cell: (row) => row.location_name || location(row.location_id),
     },
     { key: 'items', header: i18n.instant('inventory.adjustments.columns.lines'), align: 'end' },
     { key: 'net', header: i18n.instant('inventory.adjustments.columns.net'), align: 'end' },
@@ -292,7 +289,7 @@ export function inventoryMovementColumns(
   resolveLocation: LocationLabelFn,
 ): readonly DataTableColumn<InventoryMovement>[] {
   const dash = i18n.instant('inventory.emptyValue');
-  const location = locationCell(resolveLocation, dash);
+  const location = locationCell(resolveLocation, dash, i18n.instant('relationships.location'));
 
   return [
     {
@@ -307,15 +304,16 @@ export function inventoryMovementColumns(
     },
     { key: 'type', header: i18n.instant('inventory.movements.columns.type') },
     {
+      reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('inventory.movements.columns.variant'),
-      cell: (row) => idFallback(row.variant_id, dash),
+      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
       align: 'end',
     },
     {
       key: 'location_id',
       header: i18n.instant('inventory.movements.columns.location'),
-      cell: (row) => location(row.location_id),
+      cell: (row) => row.location_name || location(row.location_id),
     },
     { key: 'quantity', header: i18n.instant('inventory.movements.columns.quantity'), align: 'end' },
     {

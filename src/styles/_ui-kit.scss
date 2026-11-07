@@ -444,7 +444,24 @@ a {
 .mat-datepicker-content {
   .mat-datepicker-content-container {
     .mat-calendar-period-button {
-      background-color: rgba(26, 27, 31, 0.05);
+      --mat-datepicker-calendar-period-button-text-color: var(--appNeutralColor);
+      --mat-button-text-state-layer-color: var(--appNeutralColor);
+      --mat-button-text-ripple-color: var(--appNeutralSoftColor);
+
+      background-color: var(--appMutedFillColor);
+
+      body.dark-theme & {
+        background-color: var(--appNeutralSoftColor);
+      }
+
+      .mat-calendar-arrow {
+        fill: currentColor;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--appFocusRingColor);
+        outline-offset: 2px;
+      }
     }
     .mat-calendar-arrow {
       margin: -4px 0 0 5px;

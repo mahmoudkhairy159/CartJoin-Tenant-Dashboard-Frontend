@@ -33,7 +33,7 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
       header: i18n.instant('orders.columns.customer'),
-      cell: (row) => row.user?.name ?? dash,
+      cell: (row) => row.user?.name || (row.user_id ? `${i18n.instant('relationships.customer')} #${row.user_id}` : dash),
     },
     { key: 'status', header: i18n.instant('orders.columns.status') },
     { key: 'payment_status', header: i18n.instant('orders.columns.payment') },

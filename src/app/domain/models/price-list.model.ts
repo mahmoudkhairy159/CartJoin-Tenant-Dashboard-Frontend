@@ -10,6 +10,7 @@ export interface PriceList {
   tenant_id: number;
   /** Null means the list applies to everyone. */
   user_group_id: number | null;
+  user_group_name?: string | null;
   name: string;
   currency_id: number;
   /** Only present when the currency relation was loaded, which is show only. */
@@ -36,6 +37,9 @@ export interface PriceListItem {
   id: number;
   price_list_id: number;
   variant_id: number;
+  product_id?: number | null;
+  variant_sku?: string | null;
+  variant_name?: string | null;
   price: string;
   min_quantity: number;
 }

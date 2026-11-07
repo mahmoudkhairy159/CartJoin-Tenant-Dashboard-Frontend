@@ -174,17 +174,21 @@
 
             <app-entity-card [title]="'coupons.detail.restrictions' | translate">
               <dl class="entity-detail__facts coupon-detail__facts">
-                <!--
-                  The resource plucks ids with no names attached, so this
-                  counts them rather than inventing labels.
-                -->
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-shopping-bag-line" aria-hidden="true"></i>
                     {{ 'coupons.detail.products' | translate }}
                   </dt>
                   <dd>
-                    {{ restrictionText(current.product_ids, 'coupons.detail.allProducts') }}
+                    @for (related of current.restricted_products ?? []; track related.id; let last = $last) {
+                      <app-entity-link type="product" [id]="related.id"><bdi dir="auto">{{ related.name || (('relationships.product' | translate) + ' #' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                    } @empty {
+                      @for (id of current.product_ids ?? []; track id; let last = $last) {
+                        <app-entity-link type="product" [id]="id">{{ 'relationships.product' | translate }} #{{ id }}</app-entity-link>@if (!last) {, }
+                      } @empty {
+                        {{ 'coupons.detail.allProducts' | translate }}
+                      }
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -193,7 +197,15 @@
                     {{ 'coupons.detail.categories' | translate }}
                   </dt>
                   <dd>
-                    {{ restrictionText(current.category_ids, 'coupons.detail.allCategories') }}
+                    @for (related of current.restricted_categories ?? []; track related.id; let last = $last) {
+                      <app-entity-link type="category" [id]="related.id"><bdi dir="auto">{{ related.name || (('relationships.category' | translate) + ' #' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                    } @empty {
+                      @for (id of current.category_ids ?? []; track id; let last = $last) {
+                        <app-entity-link type="category" [id]="id">{{ 'relationships.category' | translate }} #{{ id }}</app-entity-link>@if (!last) {, }
+                      } @empty {
+                        {{ 'coupons.detail.allCategories' | translate }}
+                      }
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

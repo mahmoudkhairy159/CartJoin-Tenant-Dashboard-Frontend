@@ -16,11 +16,8 @@ interface Crumb {
 }
 
 /**
- * Ported from Tagus's `.breadcrumb-card` header block that opens every page
- * (`<h5>` + `ol.breadcrumb` — here an `<h1>` on the h5 scale, so every page has
- * exactly one h1), rendered from the activated route chain instead
- * of being hand-written per screen. The deepest crumb is the active one, and
- * its label is also the page heading.
+ * The shared heading and breadcrumb trail come from the active route.
+ * The deepest crumb is active and supplies the heading.
  *
  * A route contributes **`data.breadcrumb`**, which every route inside this
  * shell declares (the convention is in CLAUDE.md's definition of done). Until
@@ -46,11 +43,10 @@ interface Crumb {
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
-    <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-space-between">
-      <!-- The page's one h1, kept at Tagus's h5 size through the .h5 scale class. -->
-      <h1 class="h5 mb-0 page-header__title">{{ title() | translate }}</h1>
+    <header class="page-header">
+      <h1 class="page-header__title">{{ title() | translate }}</h1>
       <nav [attr.aria-label]="'nav.breadcrumb' | translate">
-        <ol class="breadcrumb mb-0 ps-0">
+        <ol class="breadcrumb">
           <li class="breadcrumb-item">
             <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
           </li>
@@ -69,7 +65,62 @@ interface Crumb {
           }
         </ol>
       </nav>
-    </div>
+    </header>
+  `,
+  styles: `
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--appContentGap);
+      padding-block-end: var(--appContentGap);
+      margin-block-end: var(--appContentGap);
+      border-block-end: 1px solid var(--appActionBarBorderColor);
+    }
+
+    .page-header__title {
+      min-inline-size: 0;
+      margin: 0;
+      font-size: clamp(1.375rem, 1.125rem + 1vw, 2rem);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    nav {
+      min-inline-size: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25em 0.65em;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--appTextColor);
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+      display: inline-block;
+      inline-size: 0.3em;
+      block-size: 0.3em;
+      margin-inline-end: 0.65em;
+      border-radius: var(--appRadiusPill);
+      background: currentColor;
+      vertical-align: middle;
+      content: '';
+    }
+
+    .breadcrumb a {
+      color: var(--heraBlueColor);
+    }
+
+    .breadcrumb [aria-current='page'] {
+      color: var(--appHeadingColor);
+    }
   `,
 })
 export class PageHeaderComponent {

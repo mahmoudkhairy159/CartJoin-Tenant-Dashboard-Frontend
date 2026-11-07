@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { EntitySelectQuery } from '@shared/components/entity-select/entity-select.component';
 import {
   TenantSettings,
   TenantSettingsExport,
@@ -16,7 +20,7 @@ export interface StoreSettingsWriteOptions {
 /**
  * The acting store's settings — `Modules/Settings/routes/tenant-api.php`.
  *
- * Three routes, no `{id}`: the tenant is a JWT claim, so a cross-tenant read is
+ * No `{id}` route: the tenant is a JWT claim, so a cross-tenant read is
  * not rejected, it is unrepresentable.
  *
  * - **`GET /settings`** answers the self-describing map: every entry with its
@@ -35,6 +39,12 @@ export class StoreSettingsApiService {
 
   show(): Observable<TenantSettings | undefined> {
     return this.api.get<TenantSettings>('settings');
+  }
+
+  currencyOptions(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>('settings/currencies', {
+      params: toQueryParams({ search: query.search, per_page: query.per_page }),
+    });
   }
 
   /** Resolves to `undefined` on success: the route answers a message only. */

@@ -1,5 +1,5 @@
-<div class="row variant-picker">
-  <div class="col-lg-6">
+<div class="app-form-grid variant-picker">
+  <div>
     <app-entity-select
       [formControl]="productControl"
       [label]="productLabel() || ('pickers.variant.product' | translate)"
@@ -8,24 +8,43 @@
     />
   </div>
 
-  <div class="col-lg-6">
+  <div>
+    @let original = existingVariant();
+    @let showOriginal = unresolved() && original?.variant_id === variantControl.value;
+    @let originalLabel = original?.variant_name || original?.variant_sku;
     <div class="tagus-form-group">
-      <label class="d-block mb-12 fw-semibold gray-color">
+      <label class="d-block mb-12 fw-semibold gray-color" [id]="labelId">
         {{ variantLabel() || ('pickers.variant.variant' | translate) }}
       </label>
       <mat-select
         class="input-control"
         [formControl]="variantControl"
         [attr.data-testid]="testId()"
+        [aria-labelledby]="labelId"
+        [attr.aria-invalid]="!!error()"
+        [aria-describedby]="error() ? errorId : ''"
         (blur)="markTouched()"
       >
+        @if (showOriginal && originalLabel) {
+          <mat-option [value]="original?.variant_id">{{ originalLabel }}</mat-option>
+        }
         @for (variant of variants(); track variant.id) {
           <mat-option [value]="variant.id">{{ label(variant) }}</mat-option>
         }
       </mat-select>
 
+      @if (error(); as message) {
+        <p class="app-field-error" [id]="errorId" role="alert">{{ message | translate }}</p>
+      }
+
       @if (loading()) {
         <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.loading' | translate }}</p>
+      } @else if (showOriginal && originalLabel) {
+        <p class="muted-color mt-8 mb-0">
+          <app-entity-link type="product" [id]="original?.product_id">
+            <bdi dir="auto">{{ originalLabel }}</bdi>
+          </app-entity-link>
+        </p>
       } @else if (unresolved()) {
         <!--
           A variant id arrived from the form but the product it belongs to is

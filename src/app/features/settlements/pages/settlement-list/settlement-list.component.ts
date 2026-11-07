@@ -146,7 +146,7 @@ export class SettlementListComponent implements OnInit {
   }
 
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `#${id}`;
+    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
 
   readonly vendorSource: EntitySelectSource = (query) =>
     this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });

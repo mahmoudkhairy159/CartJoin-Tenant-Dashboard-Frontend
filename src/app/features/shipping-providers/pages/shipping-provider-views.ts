@@ -23,7 +23,7 @@ export function providerColumns(
     {
       key: 'provider',
       header: i18n.instant('shippingProviders.columns.provider'),
-      cell: (row) => row.provider?.name ?? `#${row.provider_id}`,
+      cell: (row) => row.provider?.name || `${i18n.instant('relationships.provider')} #${row.provider_id}`,
     },
     {
       key: 'code',
@@ -100,18 +100,18 @@ export function rateQuoteColumns(
     {
       key: 'provider',
       header: i18n.instant('shippingRateQuotes.columns.provider'),
-      cell: (row) => row.provider?.name ?? `#${row.provider_id}`,
+      cell: (row) => row.provider?.name || `${i18n.instant('relationships.provider')} #${row.provider_id}`,
     },
     { key: 'amount', header: i18n.instant('shippingRateQuotes.columns.amount'), align: 'end' },
     {
       key: 'currency',
       header: i18n.instant('shippingRateQuotes.columns.currency'),
-      cell: (row) => row.currency_code ?? `#${row.currency_id}`,
+      cell: (row) => row.currency_code || `${i18n.instant('relationships.currency')} #${row.currency_id}`,
     },
     {
       key: 'shipment',
       header: i18n.instant('shippingRateQuotes.columns.shipment'),
-      cell: (row) => (row.shipment_id ? `#${row.shipment_id}` : dash),
+      cell: (row) => (row.shipment_id ? (row.shipment_tracking_number || `${i18n.instant('relationships.shipment')} #${row.shipment_id}`) : dash),
       reference: (row) => ({ type: 'shipment' as const, id: row.shipment_id }),
     },
     { key: 'expiry', header: i18n.instant('shippingRateQuotes.columns.expiry') },

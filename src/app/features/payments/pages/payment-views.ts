@@ -36,7 +36,7 @@ export function paymentColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order',
       header: i18n.instant('payments.columns.order'),
-      cell: (row) => row.order?.order_number ?? (row.order_id ? `#${row.order_id}` : dash),
+      cell: (row) => row.order?.order_number || (row.order_id ? `${i18n.instant('relationships.order')} #${row.order_id}` : dash),
     },
     {
       key: 'provider',
@@ -215,7 +215,7 @@ export function refundColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('refunds.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
     },
     { key: 'amount', header: i18n.instant('refunds.columns.amount'), align: 'end' },
     { key: 'status', header: i18n.instant('refunds.columns.status') },
@@ -252,9 +252,10 @@ export function refundItemColumns(
 
   return [
     {
+      reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('refunds.items.orderItem'),
-      cell: (row) => `#${row.order_item_id}`,
+      cell: (row) => (row.product_name || row.sku || `${i18n.instant('relationships.orderItem')} #${row.order_item_id}`),
     },
     {
       key: 'quantity',

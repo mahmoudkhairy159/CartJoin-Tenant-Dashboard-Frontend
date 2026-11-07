@@ -41,7 +41,8 @@ export function focusFirstInvalidControl(form: FormGroup, root: HTMLElement): vo
   // focusable), so omitting it here left the page scrolling to the field
   // without ever moving focus into it — a failed submit looked like nothing
   // had happened at all.
-  const focusableSelector = 'input, select, textarea, button, [tabindex]';
+  const focusableSelector =
+    'input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])';
   const focusable = (
     host instanceof HTMLElement && host.matches(focusableSelector)
       ? host
@@ -54,7 +55,7 @@ export function focusFirstInvalidControl(form: FormGroup, root: HTMLElement): vo
   // a missing scroll must not cost the focus move that follows it.
   const field = (focusable ?? host).closest('mat-form-field, .tagus-form-group') ?? host;
   if (typeof field.scrollIntoView === 'function') {
-    field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    field.scrollIntoView({ block: 'center' });
   }
   focusable?.focus({ preventScroll: true });
 }
@@ -95,13 +96,15 @@ export function firstInvalidPath(group: FormGroup | FormArray, prefix = ''): str
   return null;
 }
 
-/** `a.b.c` → `[formgroupname="a"] [formgroupname="b"] [formcontrolname="c"]`. */
+/** Intermediate segments can be named groups or nested arrays. */
 function selectorForPath(path: string): string {
   const segments = path.split('.');
   const leaf = segments.pop() as string;
 
   return [
-    ...segments.map((segment) => `[formgroupname="${cssEscape(segment)}"]`),
+    ...segments.map(
+      (segment) => `:is([formgroupname="${cssEscape(segment)}"], [formarrayname="${cssEscape(segment)}"])`,
+    ),
     `[formcontrolname="${cssEscape(leaf)}"]`,
   ].join(' ');
 }

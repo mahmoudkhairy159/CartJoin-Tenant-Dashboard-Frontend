@@ -321,7 +321,7 @@
                 <ul class="coupon-form__chips" data-testid="coupon-products">
                   @for (entry of products(); track entry.id; let index = $index) {
                     <li class="coupon-form__chip">
-                      <bdi dir="auto">{{ entry.label }}</bdi>
+                      <app-entity-link type="product" [id]="entry.id"><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link>
                       <button
                         type="button"
                         class="coupon-form__chip-remove"
@@ -355,7 +355,7 @@
                 <ul class="coupon-form__chips" data-testid="coupon-categories">
                   @for (entry of categories(); track entry.id; let index = $index) {
                     <li class="coupon-form__chip">
-                      <bdi dir="auto">{{ entry.label }}</bdi>
+                      <app-entity-link type="category" [id]="entry.id"><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link>
                       <button
                         type="button"
                         class="coupon-form__chip-remove"
@@ -378,7 +378,7 @@
           </div>
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mt-25">
+        <div class="app-form-actions">
           <app-action-button
             type="submit"
             variant="primary"

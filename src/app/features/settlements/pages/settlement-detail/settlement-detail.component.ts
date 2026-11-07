@@ -219,7 +219,7 @@ export class SettlementDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.columns.currency'),
-        value: this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`,
+        value: this.currencyLookup.nameFor(record.currency_id) ?? `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
       },
     ];
   });

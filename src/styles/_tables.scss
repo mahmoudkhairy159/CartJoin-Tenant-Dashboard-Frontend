@@ -298,7 +298,7 @@ body.dark-theme {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--appContentGap);
   }
 
   .app-detail-header__person {
@@ -372,6 +372,7 @@ body.dark-theme {
   .app-detail-header__actions {
     justify-content: flex-end;
     flex: 0 1 auto;
+    min-inline-size: 0;
   }
 }
 
@@ -622,6 +623,11 @@ body.dark-theme {
 
 @media only screen and (max-width: 767px) {
   .app-detail-header {
+    .app-detail-header__actions:not(:empty) {
+      padding-block-start: var(--appContentGap);
+      border-block-start: 1px solid var(--appActionBarBorderColor);
+    }
+
     .app-detail-header__person {
       gap: 14px;
     }

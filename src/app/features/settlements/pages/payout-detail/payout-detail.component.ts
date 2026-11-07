@@ -169,7 +169,7 @@ export class PayoutDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.columns.currency'),
-        value: this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`,
+        value: this.currencyLookup.nameFor(record.currency_id) ?? `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
       },
       // Neither the vendor nor the settlement is a plain row: both link out,
       // so both are projected into the card's template instead.

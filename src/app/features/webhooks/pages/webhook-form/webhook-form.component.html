@@ -21,7 +21,7 @@
         (retry)="reload()"
       />
     } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="webhook-form__summary">
             {{ summary | translate }}
@@ -46,11 +46,22 @@
                 class="input-control"
                 type="url"
                 dir="ltr"
+                autocomplete="off"
+                spellcheck="false"
+                required
                 [maxlength]="urlMaxLength"
                 formControlName="url"
                 data-testid="webhook-url"
+                [attr.aria-invalid]="!!urlError()"
+                [attr.aria-describedby]="urlError() ? 'webhook-url-error' : 'webhook-url-hint'"
               />
-              <p class="muted-color mt-8 mb-0">{{ 'webhooks.form.hints.url' | translate }}</p>
+              @if (urlError(); as error) {
+                <p class="app-field-error" id="webhook-url-error" role="alert">{{ error | translate }}</p>
+              } @else {
+                <p class="muted-color mt-8 mb-0" id="webhook-url-hint">
+                  {{ 'webhooks.form.hints.url' | translate }}
+                </p>
+              }
             </div>
           </div>
         </div>
@@ -84,7 +95,7 @@
           </mat-checkbox>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="app-form-actions">
           <app-action-button
             type="submit"
             variant="primary"

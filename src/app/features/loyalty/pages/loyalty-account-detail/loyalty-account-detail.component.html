@@ -87,6 +87,26 @@
             <div class="loyalty-list__grid-item">
               <app-info-card [title]="'loyalty.accounts.detail.tiering' | translate">
                 <ng-container infoCardRow>
+                  @if (account.user; as customer) {
+                    <div>
+                      <dt class="fw-semibold">{{ 'relationships.customer' | translate }}</dt>
+                      <dd class="gray-color">
+                        <app-entity-link type="user" [id]="customer.id">
+                          <bdi dir="auto">{{ customer.name || ('relationships.customer' | translate) + ' #' + customer.id }}</bdi>
+                        </app-entity-link>
+                      </dd>
+                    </div>
+                  }
+                  @if (account.tier; as tier) {
+                    <div>
+                      <dt class="fw-semibold">{{ 'loyalty.accounts.columns.tier' | translate }}</dt>
+                      <dd class="gray-color">
+                        <app-entity-link type="loyalty-tier" [id]="tier.public_id">
+                          <bdi dir="auto">{{ tier.code || dash() }}</bdi>
+                        </app-entity-link>
+                      </dd>
+                    </div>
+                  }
                   <div>
                     <dt class="fw-semibold">
                       {{ 'loyalty.accounts.fields.tierQualifiedAt' | translate }}
@@ -104,14 +124,6 @@
                     </dd>
                   </div>
                 </ng-container>
-                <!--
-                  The customer and the tier code are on the list row, not here:
-                  this payload drops both relations and there is no route that
-                  returns them for one account.
-                -->
-                <p class="muted-color mb-0">
-                  {{ 'loyalty.accounts.detail.customerElsewhere' | translate }}
-                </p>
               </app-info-card>
             </div>
           </div>

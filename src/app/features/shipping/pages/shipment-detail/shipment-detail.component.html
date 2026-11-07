@@ -14,7 +14,7 @@
   @if (shipment(); as current) {
     <app-detail-header
       detailPageHeader
-      [title]="current.order?.order_number ?? '#' + current.order_id"
+      [title]="current.order?.order_number || ('relationships.order' | translate) + ' #' + current.order_id"
       [subtitle]="current.carrier"
       icon="ri-truck-line"
     >
@@ -85,7 +85,7 @@
                     <dd class="gray-color">
                       <app-entity-link type="order" [id]="current.order_id">
                         <bdi dir="ltr">{{
-                          current.order?.order_number ?? '#' + current.order_id
+                          current.order?.order_number || ('relationships.order' | translate) + ' #' + current.order_id
                         }}</bdi>
                       </app-entity-link>
                     </dd>
@@ -96,7 +96,7 @@
                       @if (current.shipping_method_id) {
                         <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
                           <bdi dir="auto">{{
-                            current.shipping_method?.name ?? '#' + current.shipping_method_id
+                            current.shipping_method?.name || ('shippingMethods.title' | translate) + ' #' + current.shipping_method_id
                           }}</bdi>
                         </app-entity-link>
                       } @else {
@@ -392,7 +392,7 @@
                 <li class="shipment-detail__label">
                   <div>
                     <p class="mb-0 fw-semibold">
-                      <bdi dir="auto">{{ label.provider?.name ?? '#' + label.provider_id }}</bdi>
+                      <bdi dir="auto">{{ label.provider?.name || ('relationships.provider' | translate) + ' #' + label.provider_id }}</bdi>
                     </p>
                     <p class="muted-color mb-0">
                       <bdi dir="ltr">{{ label.tracking_number ?? dash() }}</bdi>

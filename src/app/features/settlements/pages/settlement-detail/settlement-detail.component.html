@@ -104,6 +104,14 @@
               <app-info-card [title]="'settlements.detail.timeline' | translate">
                 <ng-container infoCardRow>
                   <div>
+                    <dt class="fw-semibold">{{ 'relationships.vendor' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">
+                        <bdi dir="auto">{{ record.vendor_name || ('relationships.vendor' | translate) + ' #' + record.vendor_id }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
                     <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ record.period_start | localDateTime: 'short' : dash() }}</bdi> –
@@ -226,7 +234,7 @@
                     </div>
                   </div>
 
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="app-form-actions">
                     <app-action-button
                       type="submit"
                       variant="primary"
@@ -268,7 +276,7 @@
                     ></textarea>
                   </div>
 
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="app-form-actions">
                     <app-action-button
                       type="submit"
                       variant="danger"
@@ -355,7 +363,7 @@
                     </div>
                   </div>
 
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="app-form-actions">
                     <app-action-button
                       type="submit"
                       variant="primary"

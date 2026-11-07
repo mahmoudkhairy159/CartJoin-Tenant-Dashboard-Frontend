@@ -135,7 +135,7 @@ export class FaqListComponent implements OnInit {
         reference: (row) => ({ type: 'faq-category' as const, id: row.faq_category_id }),
         key: 'faq_category_id',
         header: this.i18n.instant('faqs.columns.category'),
-        cell: (row) => (row.faq_category_id !== null ? `#${row.faq_category_id}` : dash),
+        cell: (row) => (row.faq_category_id !== null ? (row.faq_category?.name || `${this.i18n.instant('relationships.category')} #${row.faq_category_id}`) : dash),
       },
       {
         key: 'sort_order',

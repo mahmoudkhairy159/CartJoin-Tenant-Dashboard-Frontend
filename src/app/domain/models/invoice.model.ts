@@ -59,6 +59,7 @@ export interface Invoice {
   invoiceable_type: string | null;
   invoiceable_id: number | null;
   user_id: number | null;
+  user_name?: string | null;
   currency_id: number | null;
   subtotal: string;
   discount_total: string;
@@ -130,6 +131,7 @@ export interface CreditNote {
   tenant_id: number;
   credit_note_number: string;
   invoice_id: number | null;
+  invoice_number?: string | null;
   refund_id: number | null;
   subtotal: string;
   tax_total: string;

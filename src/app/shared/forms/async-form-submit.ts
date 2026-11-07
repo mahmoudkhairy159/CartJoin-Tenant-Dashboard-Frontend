@@ -53,10 +53,10 @@ export function createAsyncFormSubmit(cooldown: Cooldown = createCooldown()): As
   const canStart = (): boolean => !busy() && cooldown.remaining() <= 0;
 
   const beginRequest = (): boolean => {
-    formError.set(null);
     if (!canStart()) {
       return false;
     }
+    formError.set(null);
     busy.set(true);
     return true;
   };
@@ -66,17 +66,14 @@ export function createAsyncFormSubmit(cooldown: Cooldown = createCooldown()): As
     formError: formError.asReadonly(),
     cooldownRemaining: cooldown.remaining,
     begin: (form?: FormGroup) => {
+      if (!canStart()) {
+        return false;
+      }
       clear(form);
 
-      if (form?.invalid || !canStart()) {
-        form?.markAllAsTouched();
-        if (form?.invalid) {
-          // Say *something* at the top of the form. Without this a submit that
-          // fails client-side produced no summary at all, and the only sign
-          // was an error beside a field that could be below the fold or inside
-          // an unselected tab — the reader saw a button that did nothing.
-          formError.set('validation.summary');
-        }
+      if (form?.invalid) {
+        form.markAllAsTouched();
+        formError.set('validation.summary');
         return false;
       }
 

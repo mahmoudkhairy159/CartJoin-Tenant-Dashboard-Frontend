@@ -88,7 +88,7 @@
                     <dt class="fw-semibold">{{ 'reviews.columns.product' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="product" [id]="review.product_id"
-                        >#{{ review.product_id }}</app-entity-link
+                        >{{ review.product_name || (('relationships.product' | translate) + ' #' + review.product_id) }}</app-entity-link
                       >
                     </dd>
                   </div>
@@ -96,7 +96,7 @@
                     <dt class="fw-semibold">{{ 'reviews.columns.customer' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="user" [id]="review.user_id"
-                        >#{{ review.user_id }}</app-entity-link
+                        >{{ review.user_name || (('relationships.customer' | translate) + ' #' + review.user_id) }}</app-entity-link
                       >
                     </dd>
                   </div>
@@ -165,7 +165,7 @@
                     ></textarea>
                   </div>
 
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="app-form-actions">
                     <app-action-button
                       type="submit"
                       variant="danger"
@@ -208,7 +208,7 @@
                     ></textarea>
                   </div>
 
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="app-form-actions">
                     <app-action-button
                       type="submit"
                       variant="primary"

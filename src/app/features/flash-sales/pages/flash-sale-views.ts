@@ -89,9 +89,10 @@ export function flashSaleProductColumns(
       align: 'end',
     },
     {
+      reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('flashSaleProducts.columns.variant'),
-      cell: (row) => `#${row.variant_id}`,
+      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
     },
     {
       key: 'sale_price',

@@ -170,13 +170,16 @@ describe('CouponFormComponent', () => {
     expect(body['ends_at']).toBeNull();
   });
 
-  /** Only ids come back, so the chip shows the id rather than a guessed name. */
-  it('labels a restored restriction by its id', () => {
+  it('uses the product name for a restored restriction', () => {
     setUp({ id: '5' });
     render();
-    flushCoupon({ product_ids: [42], category_ids: [] });
+    flushCoupon({
+      product_ids: [42],
+      category_ids: [],
+      restricted_products: [{ id: 42, name: 'Spring tote' }],
+    });
 
-    expect(fixture.componentInstance.products()[0]).toEqual({ id: 42, label: '#42' });
+    expect(fixture.componentInstance.products()[0]).toEqual({ id: 42, label: 'Spring tote' });
   });
 
   // No `http.verify()`: both restriction pickers fetch their dropdown feeds as

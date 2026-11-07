@@ -105,7 +105,7 @@
                   <dd>
                     <!-- Links only when the role may open orders. -->
                     <app-entity-link type="order" [id]="record.order_id"
-                      >#{{ record.order_id }}</app-entity-link
+                      >{{ record.order_number || (('relationships.order' | translate) + ' #' + record.order_id) }}</app-entity-link
                     >
                   </dd>
                 </div>
@@ -114,7 +114,7 @@
                     <i class="ri-list-check-2" aria-hidden="true"></i>
                     {{ 'commissions.fields.orderItem' | translate }}
                   </dt>
-                  <dd>#{{ record.order_item_id }}</dd>
+                  <dd><app-entity-link type="product" [id]="record.product_id">{{ record.product_name || record.sku || (('relationships.orderItem' | translate) + ' #' + record.order_item_id) }}</app-entity-link></dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -130,7 +130,7 @@
                   -->
                   <dd>
                     <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">{{
-                      record.vendor_name || '#' + record.vendor_id
+                      record.vendor_name || ('relationships.vendor' | translate) + ' #' + record.vendor_id
                     }}</app-entity-link>
                   </dd>
                 </div>
@@ -155,7 +155,7 @@
                     -->
                     <app-entity-link type="commission-rule" [id]="record.commission_rule_id">{{
                       record.commission_rule_id !== null
-                        ? '#' + record.commission_rule_id
+                        ? record.commission_rule_label || ('relationships.commissionRule' | translate) + ' #' + record.commission_rule_id
                         : dash()
                     }}</app-entity-link>
                   </dd>

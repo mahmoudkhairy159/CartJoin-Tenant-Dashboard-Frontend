@@ -43,6 +43,45 @@ input[type="file"] {
     }
 }
 
+.app-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0 var(--appContentGap);
+    align-items: start;
+
+    > * {
+        min-inline-size: 0;
+    }
+}
+
+.app-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--appContentGap);
+    margin-block-start: var(--appContentGap);
+    padding-block-start: var(--appContentGap);
+    border-block-start: 1px solid var(--appActionBarBorderColor);
+
+    :is(button, a) {
+        min-block-size: 2.75rem;
+        max-inline-size: 100%;
+        border-radius: var(--appRadiusButton);
+        white-space: normal;
+    }
+}
+
+@media (max-width: 575px) {
+    .app-form-actions > * {
+        flex: 1 1 10rem;
+        min-inline-size: 0;
+    }
+
+    .app-form-actions > app-action-button > :is(button, a) {
+        inline-size: 100%;
+    }
+}
+
 .tagus-form-group {
     /* Breathing room between stacked/adjacent field groups and whatever
        follows (a submit button, the next row). Inputs then never touch the
@@ -57,6 +96,7 @@ input[type="file"] {
         }
     }
     .mat-mdc-form-field-infix {
+        min-inline-size: 0;
         /* Asymmetric, not centred: a centred infix put the floated label and
            the value on top of each other (visible whenever a field carries
            both a value and its own mat-label, e.g. the store-name field) —
@@ -80,84 +120,24 @@ input[type="file"] {
             }
         }
     }
-    /* Plain-HTML fields (input/textarea/select with class="input-control") on
-       regular pages. The .create-dialog-box .form-group .input-control rule in
-       styles.scss only reaches dialogs; without this, every non-dialog form
-       rendered raw browser controls — no border, height or radius. Values
-       mirror that dialog rule; states use theme tokens so dark mode follows. */
-    .input-control {
-        outline: 0;
-        width: 100%;
-        min-height: 48px;
-        display: block;
-        box-shadow: unset;
-        border-radius: 10px;
-        /* Semantic tokens: --appControlSurfaceColor is white in light and
-           #1e2227 in dark; --appHeadingColor flips the same way. The literal
-           --blackColor/--whiteColor pair never flips and would paint a white
-           box on the dark card. */
-        color: var(--appHeadingColor);
-        font-size: var(--fontSize);
-        background-color: var(--appControlSurfaceColor);
-        border: 1px solid var(--appControlBorderColor);
-        transition: var(--transition);
-        padding: 10px 15px;
-
-        &[type="color"] {
-            min-height: 42px;
-            padding: 4px;
-        }
-
-        &::placeholder {
-            color: var(--appMutedTextColor);
-            transition: var(--transition);
-        }
-
-        &:focus {
-            border-color: var(--heraBlueColor);
-
-            &::placeholder {
-                color: transparent;
-            }
-        }
-
-        &:disabled {
-            cursor: not-allowed;
-            opacity: 0.6;
-            background-color: var(--appMutedSurfaceColor);
-        }
-
-        &[readonly] {
-            background-color: var(--appMutedSurfaceColor);
-        }
-    }
-
-    textarea.input-control {
-        min-height: 88px;
-        height: auto;
-        resize: vertical;
-        line-height: 1.6;
-    }
 }
 
-/* Plain-HTML fields OUTSIDE .tagus-form-group — repeater rows (attribute
-   values, gateway credentials, inspection quantities) put bare inputs in
-   grid columns, and the filter bar uses them too. The class is the opt-in,
-   so this rule intentionally mirrors the nested one above. Keep both in
-   sync when changing field chrome. */
+/* Shared field chrome for native controls and bare Material selects. */
 .input-control {
     outline: 0;
     width: 100%;
-    min-height: 48px;
+    min-block-size: var(--appControlMinSize);
+    min-inline-size: 0;
     display: block;
-    box-shadow: unset;
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     color: var(--appHeadingColor);
     font-size: var(--fontSize);
     background-color: var(--appControlSurfaceColor);
     border: 1px solid var(--appControlBorderColor);
-    transition: var(--transition);
-    padding: 10px 15px;
+    transition:
+        border-color var(--app-motion-interaction-duration) var(--app-motion-ease),
+        background-color var(--app-motion-interaction-duration) var(--app-motion-ease);
+    padding: var(--appControlPaddingBlock) var(--appControlPaddingInline);
 
     &[type="color"] {
         min-height: 42px;
@@ -171,19 +151,15 @@ input[type="file"] {
 
     &::placeholder {
         color: var(--appMutedTextColor);
-        transition: var(--transition);
     }
 
     &:focus {
         border-color: var(--heraBlueColor);
-
-        &::placeholder {
-            color: transparent;
-        }
     }
 
-    &:focus-visible {
-        outline: 0;
+    &[aria-invalid="true"],
+    &.ng-invalid.ng-touched {
+        border-color: var(--appNegativeColor);
     }
 
     &:disabled {
@@ -227,11 +203,8 @@ select.input-control {
     }
 }
 
-.rtl-enabled select.input-control,
-[dir='rtl'] select.input-control {
+select.input-control:dir(rtl) {
     background-position: left 14px center;
-    padding-inline-end: 15px;
-    padding-inline-start: 38px;
 }
 
 /* Bare selects: the value sits flush-left while the arrow hugs the far edge;
@@ -258,14 +231,11 @@ mat-select.input-control {
     align-items: center;
     /* One height for every field on a form row: inputs are 48px, so bare
        selects match them instead of MDC's default ~68px stretch. */
-    min-height: 48px;
-    height: 48px;
-    box-sizing: border-box;
+    min-block-size: var(--appControlMinSize);
 
     .mat-mdc-select-trigger {
         min-height: 0;
-        height: 100%;
-        padding-inline: 13px;
+        min-inline-size: 0;
     }
 
     .mat-mdc-select-arrow-wrapper {
@@ -281,30 +251,31 @@ mat-select.input-control {
 
 .mat-mdc-text-field-wrapper {
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 10px;
+    border-radius: var(--appRadiusControl);
     padding: 0 15px 0 60px;
-    transition: var(--transition);
+    transition: border-color var(--app-motion-interaction-duration) var(--app-motion-ease);
 }
-.mdc-text-field--focused:not(.mdc-text-field--disabled) .mat-mdc-text-field-wrapper {
+.mat-mdc-text-field-wrapper.mdc-text-field--focused:not(.mdc-text-field--disabled) {
     border-color: var(--heraBlueColor);
     /* The bare input/select-trigger opts out of the global :focus-visible ring
        (styles.scss) because it doesn't fill this wrapper's height; draw the
        same ring here instead so the whole 10px-rounded field frames itself. */
-    outline: 2px solid var(--heraBlueColor);
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
     outline-offset: 2px;
 }
+.mat-mdc-text-field-wrapper.mdc-text-field--invalid {
+    border-color: var(--appNegativeColor);
+}
+
 .tagus-form-group .mat-mdc-text-field-wrapper {
-    border: 1px solid var(--appControlBorderColor);
-    border-radius: 10px;
     /* One field height for every control on a form row (inputs, native and
        Material selects): 48px. entity-select beside a date input must match.
        `min-height`, not `height` — a field whose mat-label floats above a
        value needs more than 48px to keep the two apart (see the infix rule
        above); a fixed height clipped that headroom and the label sat on top
        of the value instead of over it. */
-    min-height: 48px;
+    min-block-size: var(--appControlMinSize);
     box-sizing: border-box;
-    padding: 0 15px 0 60px;
 
     /* Fields without a leading glyph (entity-select et al) must not inherit
        the 60px icon reserve — text otherwise starts with a dead gap. */
@@ -348,15 +319,6 @@ mat-select.input-control {
             size: 25px;
             weight: normal;
         };
-        &.ri-facebook-fill {
-            color: #3b5998;
-        }
-        &.ri-twitter-fill {
-            color: #00acee;
-        }
-        &.ri-linkedin-fill {
-            color: #0072b1;
-        }
     }
     .mat-mdc-form-field-icon-suffix {
         padding: {
@@ -1031,9 +993,10 @@ body.dark-theme {
 /* Field-level validation copy shared by every plain form-group field (auth
    screens, plain inputs beside custom value accessors). Custom accessors
    (password-field, entity-select) carry their own equivalent rule. */
-.app-field-error {
+.app-field-error,
+.dark-theme .app-field-error {
     margin: 6px 0 0;
-    color: var(--dangerColor);
+    color: var(--appNegativeColor);
     font-size: 13px;
 }
 

@@ -1,4 +1,4 @@
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import {
   clearApiErrors,
@@ -57,5 +57,20 @@ describe('form error helpers', () => {
     setControlApiError(control, 'Server says no.');
 
     expect(fieldError(control)).toBe('validation.required');
+  });
+
+  it('clears dotted server errors in repeater rows while keeping local validation', () => {
+    const quantity = new FormControl(0, Validators.min(1));
+    const form = new FormGroup({
+      items: new FormArray([new FormGroup({ quantity })]),
+    });
+    mapLaravelErrorsToForm(form, { 'items.0.quantity': ['Quantity is unavailable.'] });
+
+    clearApiErrors(form);
+
+    expect(quantity.hasError('api')).toBe(false);
+    expect(quantity.hasError('min')).toBe(true);
+    quantity.setValue(1);
+    expect(form.valid).toBe(true);
   });
 });

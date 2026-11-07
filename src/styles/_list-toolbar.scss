@@ -46,7 +46,9 @@
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 // Scope / meta markers ("All tenants", an enum label beside a code). Tagus's
@@ -101,8 +103,12 @@
 }
 
 @media (max-width: 767px) {
+    .tagus-card-header-actions {
+        flex-basis: 100%;
+    }
+
     .tagus-card-header-actions > .d-flex {
-        justify-content: stretch;
+        justify-content: flex-start;
     }
 
     .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
