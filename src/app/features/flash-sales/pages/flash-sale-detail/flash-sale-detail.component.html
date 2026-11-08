@@ -235,25 +235,37 @@
               }
 
               <div class="row">
-                <div class="col-lg-3 col-md-6">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-variant">
-                      {{ 'flashSaleProducts.fields.variant' | translate }}
-                    </label>
-                    <input
-                      id="sale-product-variant"
-                      class="input-control"
-                      type="number"
-                      min="1"
-                      step="1"
-                      dir="ltr"
+                <div class="col-12">
+                  @if (canReadProduct()) {
+                    <app-variant-picker
                       formControlName="variant_id"
-                      data-testid="sale-product-variant"
+                      testId="sale-product-variant"
+                      [productLabel]="'pickers.variant.product' | translate"
+                      [variantLabel]="'pickers.variant.variant' | translate"
                     />
-                    <p class="muted-color mt-8 mb-0">
-                      {{ 'flashSaleProducts.fields.variantHint' | translate }}
-                    </p>
-                  </div>
+                  } @else {
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        for="sale-product-variant"
+                      >
+                        {{ 'flashSaleProducts.fields.variant' | translate }}
+                      </label>
+                      <input
+                        id="sale-product-variant"
+                        class="input-control"
+                        type="number"
+                        min="1"
+                        step="1"
+                        dir="ltr"
+                        formControlName="variant_id"
+                        data-testid="sale-product-variant"
+                      />
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'flashSaleProducts.fields.variantHint' | translate }}
+                      </p>
+                    </div>
+                  }
                 </div>
                 <div class="col-lg-3 col-md-6">
                   <div class="tagus-form-group">

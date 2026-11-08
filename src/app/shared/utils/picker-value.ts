@@ -5,6 +5,7 @@
  * ISO timestamps that must never be fed through `new Date()`.
  */
 import { MatDateFormats, MAT_NATIVE_DATE_FORMATS } from '@angular/material/core';
+import { MatDatepickerIntl } from '@angular/material/datepicker';
 
 import { AppLanguage } from '@core/i18n/i18n.service';
 
@@ -16,6 +17,24 @@ export const APP_PICKER_DATE_FORMATS: MatDateFormats = {
 
 export function materialPickerLocale(language: AppLanguage): string {
   return language === 'ar' ? 'ar' : 'en-US';
+}
+
+export function localizeCalendar(
+  intl: MatDatepickerIntl,
+  translate: (key: string) => string,
+): void {
+  intl.calendarLabel = translate('pickers.calendarLabel');
+  intl.openCalendarLabel = translate('pickers.openDate');
+  intl.closeCalendarLabel = translate('pickers.closeDate');
+  intl.prevMonthLabel = translate('pickers.previousMonth');
+  intl.nextMonthLabel = translate('pickers.nextMonth');
+  intl.prevYearLabel = translate('pickers.previousYear');
+  intl.nextYearLabel = translate('pickers.nextYear');
+  intl.prevMultiYearLabel = translate('pickers.previousYears');
+  intl.nextMultiYearLabel = translate('pickers.nextYears');
+  intl.switchToMonthViewLabel = translate('pickers.switchToMonth');
+  intl.switchToMultiYearViewLabel = translate('pickers.switchToYear');
+  intl.changes.next();
 }
 
 export function formatDateOnly(value: Date): string {

@@ -4,7 +4,7 @@ export interface DateRangeValidatorOptions {
   allowEqual?: boolean;
 }
 
-/** Validates two optional datetime-local controls on the same form group. */
+/** Validates two optional local date-time controls on the same form group. */
 export function dateRangeValidator(
   startsAtControl: string,
   endsAtControl: string,

@@ -51,6 +51,38 @@
     padding-inline: 15px;
   }
 
+  .date-range-filter.tagus-form-group.without-icon {
+    .mat-mdc-text-field-wrapper {
+      align-items: center;
+      padding-inline: 12px 0;
+    }
+
+    .mat-mdc-form-field-flex {
+      align-items: center;
+    }
+
+    .mat-mdc-text-field-wrapper .mat-mdc-form-field-infix {
+      align-items: center;
+      padding-block: 0;
+    }
+
+    .mat-mdc-form-field-icon-suffix {
+      padding-inline: 0;
+    }
+
+    .mat-mdc-icon-button.mat-mdc-button-base {
+      width: 41px;
+      height: 41px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mat-date-range-input-inner {
+      color: var(--appHeadingColor);
+      font-size: 13px;
+    }
+  }
+
   // The `fill` appearance lifts the arrow 8px to clear a floating label.
   // These selects have no label and a compact infix, so it just rides high.
   .mat-mdc-select-arrow-wrapper {
@@ -108,7 +140,6 @@ body.dark-theme {
 
     .tagus-form-group .mat-mdc-text-field-wrapper {
       background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.15);
     }
 
     // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for

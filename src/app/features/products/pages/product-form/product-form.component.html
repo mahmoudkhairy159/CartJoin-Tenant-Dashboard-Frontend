@@ -50,27 +50,6 @@
             }
           </div>
 
-          <div class="col-lg-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="product-slug">
-                {{ 'products.form.fields.slug' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="product-slug"
-                  formControlName="slug"
-                  dir="ltr"
-                  autocomplete="off"
-                />
-              </mat-form-field>
-            </div>
-            <p class="product-form__hint">{{ 'products.form.hints.slug' | translate }}</p>
-            @if (controlError('slug'); as error) {
-              <p class="product-form__summary">{{ error | translate }}</p>
-            }
-          </div>
-
           <div class="col-lg-4 col-md-4">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-semibold gray-color" for="product-type">

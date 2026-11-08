@@ -2,8 +2,7 @@ import { TranslationMap } from '@shared/utils/translations';
 
 /**
  * Fields of `CategoryTranslation` — `Modules/Category/App/Models/Category.php`
- * `$translatedAttributes`. The slug is client-supplied and required per locale
- * (no `eloquent-sluggable` here — contrast Brands).
+ * `$translatedAttributes`. Slugs are generated from locale names on creation.
  */
 export interface CategoryTranslationFields {
   name: string | null;
@@ -65,7 +64,6 @@ export interface CategoryTreeNode extends Category {
 
 export interface CategoryLocalePayload {
   name: string;
-  slug: string;
   meta_title?: string | null;
   meta_description?: string | null;
   description?: string | null;

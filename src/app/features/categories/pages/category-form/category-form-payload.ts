@@ -15,7 +15,6 @@ export interface CategoryFormValue {
 
 export interface CategoryLocaleFormValue {
   name: string;
-  slug: string;
   meta_title: string;
   meta_description: string;
   description: string;
@@ -65,7 +64,6 @@ function toCategoryUpdatePayloadLocale(value: CategoryLocaleFormValue) {
 function toLocalePayload(value: CategoryLocaleFormValue) {
   return {
     name: value.name.trim(),
-    slug: value.slug.trim(),
     meta_title: normalizeOptionalText(value.meta_title),
     meta_description: normalizeOptionalText(value.meta_description),
     description: normalizeOptionalText(value.description),

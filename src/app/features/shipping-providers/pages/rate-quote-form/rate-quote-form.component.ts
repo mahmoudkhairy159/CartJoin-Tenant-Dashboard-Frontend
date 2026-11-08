@@ -1,3 +1,7 @@
+import { SHIPMENT_PERMISSIONS } from '@features/shipping/shipping.permissions';
+import { ShippingApiService } from '@features/shipping/services/shipping-api.service';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -51,6 +56,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -63,6 +69,15 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   templateUrl: './rate-quote-form.component.html',
 })
 export class RateQuoteFormComponent implements CanLeaveWithUnsavedChanges {
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
+  private readonly shipmentLookup = inject(ShippingApiService);
+  readonly canReadShipment = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, SHIPMENT_PERMISSIONS.show),
+  );
+  readonly shipmentSource: EntitySelectSource = ({ search }) =>
+    this.shipmentLookup.shipmentOptions(search);
+
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ShippingProvidersApiService);
   private readonly currencies = inject(CurrencyLookupService);

@@ -23,6 +23,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -94,6 +95,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,

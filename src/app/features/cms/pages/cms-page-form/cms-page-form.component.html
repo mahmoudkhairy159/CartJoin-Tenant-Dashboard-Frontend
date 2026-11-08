@@ -64,24 +64,6 @@
           <div class="row">
             <div class="col-lg-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-slug">
-                  {{ 'cmsPages.form.fields.slug' | translate }}<span>*</span>
-                </label>
-                <input
-                  id="cms-page-slug"
-                  class="input-control"
-                  type="text"
-                  dir="ltr"
-                  [maxlength]="slugMaxLength"
-                  formControlName="slug"
-                  data-testid="cms-page-slug"
-                />
-                <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.slug' | translate }}</p>
-              </div>
-            </div>
-
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-semibold gray-color" for="cms-page-sort-order">
                   {{ 'cmsPages.columns.order' | translate }}
                 </label>
@@ -117,9 +99,6 @@
             [locales]="translatableLocales()"
             [fields]="translatableFields()"
           />
-          <p class="muted-color mt-8 mb-0">
-            {{ 'cmsPages.form.hints.localeSlug' | translate }}
-          </p>
         </section>
 
         <section class="cms-page-form__section">

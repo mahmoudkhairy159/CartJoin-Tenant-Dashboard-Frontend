@@ -50,11 +50,9 @@ describe('AuditLogListComponent — recorded-between filter', () => {
     pill?.click();
     fixture.detectChanges();
 
-    const input = document.querySelector<HTMLInputElement>('input[id$="-dateRange"]');
-    expect(input).not.toBeNull();
-    // Dates read left to right in Arabic too.
-    expect(input?.getAttribute('dir')).toBe('ltr');
-    expect(input?.getAttribute('placeholder')).toBe('auditLogs.filters.dateRangePlaceholder');
+    const range = document.querySelector('.date-range-filter[role="group"]');
+    expect(range?.getAttribute('aria-labelledby')).toMatch(/-dateRange$/);
+    expect(range?.querySelectorAll('input[readonly]')).toHaveLength(2);
   });
 
   it('sends a range from the URL as dateRange[0]/dateRange[1]', async () => {

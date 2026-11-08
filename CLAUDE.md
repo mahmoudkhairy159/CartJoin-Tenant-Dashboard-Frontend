@@ -280,6 +280,13 @@ admin, vendor admin or customer actor is real but has no tenant-side page to lin
 
 ## UX polish and motion
 
+Apply dashboard fixes to other screens that use the same pattern. Prefer the shared date, time,
+date-time and date-range controls, searchable entity pickers backed by authorized lookups, and
+responsive filter rows below the title when the controls need labels. Keep record IDs visible in
+tables when the API supplies them. Display settings by readable name and value, keep metadata
+together, and use add/remove rows for editable lists such as social links. Use shared field styling
+and theme typography, and trace setting values through persistence to their consumers.
+
 Audit the screen and its shared components before changing them: hierarchy, spacing, typography,
 action clarity, long content, mobile layout, and loading/empty/error/disabled states. Preserve public
 APIs, signals, reactive forms, data logic, permissions, paging and URL state.

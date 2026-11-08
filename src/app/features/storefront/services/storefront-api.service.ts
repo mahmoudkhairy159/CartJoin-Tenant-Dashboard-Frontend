@@ -3,6 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   HomeConfig,
   HomeConfigPayload,
@@ -32,11 +35,6 @@ export class StorefrontApiService {
     return this.api.get<StorefrontSettings>('storefront/settings');
   }
 
-  /**
-   * Every field is `sometimes`, so a partial payload is legitimate — but the
-   * caller sends the whole set, because a settings screen that kept a stale
-   * value it had shown as blank would be lying about what is saved.
-   */
   updateSettings(
     payload: StorefrontSettingsPayload,
     options: StorefrontWriteOptions = {},
@@ -49,6 +47,15 @@ export class StorefrontApiService {
     return this.api
       .get<{ home_config?: HomeConfig | null }>('storefront/home-config')
       .pipe(map((response) => response?.home_config ?? undefined));
+  }
+
+  homeCategories(query: {
+    search?: string;
+    per_page: number;
+  }): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>('storefront/home-config/categories', {
+      params: toQueryParams(query),
+    });
   }
 
   /** `home_config` is `required` on this route, unlike on the settings one. */

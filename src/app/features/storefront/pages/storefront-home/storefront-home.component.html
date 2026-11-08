@@ -92,29 +92,31 @@
               <div class="tagus-form-group">
                 <label
                   class="d-block mb-12 fw-semibold gray-color"
-                  [attr.for]="'section-type-' + $index"
+                  [id]="'section-type-label-' + $index"
                 >
                   {{ 'storefront.home.fields.type' | translate }}
                 </label>
-                <!--
-                  A native select: the options are a fixed three, and this list
-                  is signal state rather than a reactive form.
-                -->
-                <select
+                <mat-select
                   class="input-control"
-                  [id]="'section-type-' + $index"
                   [value]="section.type"
+                  [disabled]="busy()"
+                  [aria-labelledby]="'section-type-label-' + $index"
+                  [aria-describedby]="
+                    sectionError($index, 'type') ? 'section-type-' + $index + '-error' : ''
+                  "
                   [attr.data-testid]="'section-type-' + $index"
                   [attr.aria-invalid]="sectionError($index, 'type') ? 'true' : null"
-                  (change)="setType($index, $any($event.target).value)"
+                  (selectionChange)="setType($index, $event.value)"
                 >
                   @for (type of sectionTypes; track type) {
-                    <option [value]="type">{{ typeLabels()[type] }}</option>
+                    <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
                   }
-                </select>
+                </mat-select>
                 @if (sectionError($index, 'type'); as error) {
                   <p
                     class="storefront-list__field-error"
+                    [id]="'section-type-' + $index + '-error'"
+                    role="alert"
                     [attr.data-testid]="'section-type-' + $index + '-error'"
                   >
                     {{ error | translate }}
@@ -128,24 +130,40 @@
                 <div class="tagus-form-group">
                   <label
                     class="d-block mb-12 fw-semibold gray-color"
-                    [attr.for]="'section-placement-' + $index"
+                    [id]="'section-placement-label-' + $index"
                   >
                     {{ 'storefront.home.fields.placement' | translate }}<span>*</span>
                   </label>
-                  <input
+                  <mat-select
                     class="input-control"
-                    type="text"
-                    dir="ltr"
-                    [id]="'section-placement-' + $index"
-                    [attr.maxlength]="placementMaxLength"
-                    [value]="section.placement ?? ''"
+                    [value]="section.placement ?? null"
+                    [disabled]="busy()"
+                    [placeholder]="'storefront.home.placeholders.placement' | translate"
+                    [aria-labelledby]="'section-placement-label-' + $index"
+                    [aria-describedby]="
+                      sectionError($index, 'placement')
+                        ? 'section-placement-' + $index + '-error'
+                        : ''
+                    "
+                    required
                     [attr.data-testid]="'section-placement-' + $index"
                     [attr.aria-invalid]="sectionError($index, 'placement') ? 'true' : null"
-                    (input)="setPlacement($index, $any($event.target).value)"
-                  />
+                    (selectionChange)="setPlacement($index, $event.value)"
+                  >
+                    @if (section.placement && !placementKeys.has(section.placement)) {
+                      <mat-option [value]="section.placement">{{ section.placement }}</mat-option>
+                    }
+                    @for (placement of placements; track placement.key) {
+                      <mat-option [value]="placement.key">{{
+                        placement.label | translate
+                      }}</mat-option>
+                    }
+                  </mat-select>
                   @if (sectionError($index, 'placement'); as error) {
                     <p
                       class="storefront-list__field-error"
+                      [id]="'section-placement-' + $index + '-error'"
+                      role="alert"
                       [attr.data-testid]="'section-placement-' + $index + '-error'"
                     >
                       {{ error | translate }}
@@ -160,47 +178,41 @@
 
             @if (usesCategory(section.type)) {
               <div class="col-lg-4 col-md-6">
-                <div class="tagus-form-group">
-                  <label
-                    class="d-block mb-12 fw-semibold gray-color"
-                    [attr.for]="'section-category-' + $index"
+                @let categoryError = sectionError($index, 'category_id');
+                @let errorId = 'section-category-' + $index + '-error';
+                <app-entity-select
+                  [label]="'storefront.home.fields.category' | translate"
+                  [placeholder]="'storefront.home.placeholders.category' | translate"
+                  [source]="categorySource"
+                  [ngModel]="section.category_id ?? null"
+                  [disabled]="busy()"
+                  [required]="true"
+                  [invalid]="!!categoryError"
+                  [describedBy]="categoryError ? errorId : null"
+                  [attr.data-testid]="'section-category-' + $index"
+                  (ngModelChange)="setCategoryId($index, $event)"
+                />
+                @if (categoryError) {
+                  <p
+                    class="storefront-list__field-error"
+                    [id]="errorId"
+                    [attr.data-testid]="errorId"
+                    role="alert"
                   >
-                    {{ 'storefront.home.fields.categoryId' | translate }}<span>*</span>
-                  </label>
-                  <input
-                    class="input-control"
-                    type="number"
-                    min="1"
-                    step="1"
-                    dir="ltr"
-                    [id]="'section-category-' + $index"
-                    [value]="section.category_id ?? ''"
-                    [attr.data-testid]="'section-category-' + $index"
-                    [attr.aria-invalid]="sectionError($index, 'category_id') ? 'true' : null"
-                    (input)="setCategoryId($index, $any($event.target).value)"
-                  />
-                  @if (sectionError($index, 'category_id'); as error) {
-                    <p
-                      class="storefront-list__field-error"
-                      [attr.data-testid]="'section-category-' + $index + '-error'"
+                    {{ categoryError | translate }}
+                  </p>
+                }
+                @if (section.category_id) {
+                  <p class="muted-color mt-8 mb-0">
+                    <app-entity-link
+                      type="category"
+                      [id]="section.category_id"
+                      [attr.data-testid]="'section-category-link-' + $index"
                     >
-                      {{ error | translate }}
-                    </p>
-                  }
-                  <!-- Only once a category is actually named: an empty field
-                       has nothing to open. -->
-                  @if (section.category_id) {
-                    <p class="muted-color mt-8 mb-0">
-                      <app-entity-link
-                        type="category"
-                        [id]="section.category_id"
-                        [attr.data-testid]="'section-category-link-' + $index"
-                      >
-                        {{ 'storefront.home.hints.viewCategory' | translate }}
-                      </app-entity-link>
-                    </p>
-                  }
-                </div>
+                      {{ 'storefront.home.hints.viewCategory' | translate }}
+                    </app-entity-link>
+                  </p>
+                }
               </div>
             }
 

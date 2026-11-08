@@ -1,3 +1,6 @@
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,6 +51,7 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
@@ -80,6 +84,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    VariantPickerComponent,
     MoneyPipe,
     ReactiveFormsModule,
     RouterLink,
@@ -104,6 +109,11 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   styleUrl: './flash-sale-detail.component.scss',
 })
 export class FlashSaleDetailComponent {
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
+  readonly canReadProduct = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, PRODUCT_PERMISSIONS.show),
+  );
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(FlashSalesApiService);
   private readonly route = inject(ActivatedRoute);

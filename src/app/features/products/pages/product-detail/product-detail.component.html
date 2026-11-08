@@ -132,12 +132,16 @@
                       {{ 'products.detail.vendor' | translate }}
                     </dt>
                     <dd>
-                      <!-- Vendors are read-only here and have no detail page yet. -->
-                      <bdi dir="ltr">{{
-                        current.vendor
-                          ? '#' + current.vendor.id
-                          : ('products.emptyValue' | translate)
-                      }}</bdi>
+                      @if (current.vendor_id ?? current.vendor?.id; as vendorId) {
+                        <app-entity-link type="tenant-vendor" [id]="current.vendor?.tenant_vendor_id">
+                          <bdi dir="auto">{{
+                            current.vendor?.name ||
+                              (('products.detail.vendor' | translate) + ' #' + vendorId)
+                          }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        {{ 'products.emptyValue' | translate }}
+                      }
                     </dd>
                   </div>
                   <div class="entity-detail__fact">

@@ -6,10 +6,9 @@ import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `productForm.getRawValue()` — the source every payload is built from. */
 export interface ProductFormValue {
-  en: { name: string; slug: string; description: string };
-  ar: { name: string; slug: string; description: string };
+  en: { name: string; description: string };
+  ar: { name: string; description: string };
   sku: string;
-  slug: string;
   type: ProductType | null;
   status: ProductStatus | null;
   weight_unit: WeightUnit | null;
@@ -90,10 +89,6 @@ function applyOptionalFields(
   if (sku) {
     payload.sku = sku;
   }
-  const slug = normalizeOptionalText(value.slug);
-  if (slug) {
-    payload.slug = slug;
-  }
   if (value.type !== null) {
     payload.type = value.type;
   }
@@ -105,17 +100,12 @@ function applyOptionalFields(
   }
 }
 
-function toLocalePayload(value: { name: string; slug: string; description: string }) {
+function toLocalePayload(value: { name: string; description: string }) {
   const locale: {
     name: string;
-    slug?: string | null;
     description?: string | null;
   } = { name: value.name.trim() };
 
-  const slug = normalizeOptionalText(value.slug);
-  if (slug) {
-    locale.slug = slug;
-  }
   const description = normalizeOptionalText(value.description);
   if (description) {
     locale.description = description;

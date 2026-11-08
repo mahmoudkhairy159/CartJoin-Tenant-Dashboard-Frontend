@@ -193,11 +193,9 @@ export class AuditLogListComponent implements OnInit {
       // `whereBetween('created_at', $dates)`. The URL carries the pair as one
       // `from,to` scalar and the API service splits it into the
       // `dateRange[0]`/`dateRange[1]` array Laravel requires.
-      kind: 'text',
+      kind: 'date-range',
       key: 'dateRange',
       label: this.i18n.instant('auditLogs.filters.dateRange'),
-      placeholder: this.i18n.instant('auditLogs.filters.dateRangePlaceholder'),
-      dir: 'ltr',
     },
     // `subjectType` is deliberately **not** offered as a control. The filter is
     // an exact match on the stored fully-qualified class name, and nothing on

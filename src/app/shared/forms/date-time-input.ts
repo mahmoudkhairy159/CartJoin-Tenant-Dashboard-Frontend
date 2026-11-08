@@ -1,15 +1,15 @@
 /**
- * The two conversions every `<input type="datetime-local">` on this surface
- * needs, in one place.
+ * Converts between the local wall-clock value of the date-time field and
+ * the API timestamp.
  *
- * The browser control speaks **local wall-clock time** in `yyyy-MM-ddTHH:mm`
+ * The field uses **local wall-clock time** in `yyyy-MM-ddTHH:mm`
  * with no zone; the API speaks **ISO-8601 UTC**. Converting in only one
  * direction, or forgetting to convert at all, shifts every stored time by the
  * operator's offset — which is invisible in a UTC+0 test and wrong everywhere
  * else.
  */
 
-/** `datetime-local` input value (`yyyy-MM-ddTHH:mm`) → ISO-8601 UTC, or null. */
+/** Local date-time value (`yyyy-MM-ddTHH:mm`) to ISO-8601 UTC, or null. */
 export function toBackendDateTime(local: string): string | null {
   if (!local) {
     return null;
@@ -18,7 +18,7 @@ export function toBackendDateTime(local: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** ISO-8601 from the API → a `datetime-local` input value, or `''`. */
+/** ISO-8601 from the API to a local date-time value, or `''`. */
 export function toDateTimeInputValue(iso: string | null): string {
   if (!iso) {
     return '';

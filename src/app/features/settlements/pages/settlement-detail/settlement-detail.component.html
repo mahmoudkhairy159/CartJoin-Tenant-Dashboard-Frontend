@@ -107,14 +107,20 @@
                     <dt class="fw-semibold">{{ 'relationships.vendor' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">
-                        <bdi dir="auto">{{ record.vendor_name || ('relationships.vendor' | translate) + ' #' + record.vendor_id }}</bdi>
+                        <bdi dir="auto">{{
+                          record.vendor_name ||
+                            ('relationships.vendor' | translate) + ' #' + record.vendor_id
+                        }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.period_start | localDateTime: 'short' : dash() }}</bdi> –
+                      <bdi dir="ltr">{{
+                        record.period_start | localDateTime: 'short' : dash()
+                      }}</bdi>
+                      –
                       <bdi dir="ltr">{{ record.period_end | localDateTime: 'short' : dash() }}</bdi>
                     </dd>
                   </div>
@@ -127,7 +133,9 @@
                   <div>
                     <dt class="fw-semibold">{{ 'settlements.fields.approvedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.approved_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi dir="ltr">{{
+                        record.approved_at | localDateTime: 'medium' : dash()
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -198,24 +206,35 @@
                 <form [formGroup]="approveForm" (ngSubmit)="submitApprove()">
                   <div class="row">
                     <div class="col-lg-4">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="approve-account">
-                          {{ 'settlements.fields.payoutAccountId' | translate }}<span>*</span>
-                        </label>
-                        <input
-                          id="approve-account"
-                          class="input-control"
-                          type="number"
-                          min="1"
-                          step="1"
-                          dir="ltr"
-                          formControlName="vendor_payout_account_id"
+                      @if (canReadPayoutAccounts() && record.vendor_id) {
+                        <app-entity-select
                           data-testid="approve-account"
+                          [placeholder]="'filters.selectPlaceholder' | translate"
+                          formControlName="vendor_payout_account_id"
+                          [label]="'settlements.fields.payoutAccountId' | translate"
+                          [source]="payoutAccountSource"
+                          [required]="true"
                         />
-                        <p class="muted-color mt-8 mb-0">
-                          {{ 'settlements.approve.hints.account' | translate }}
-                        </p>
-                      </div>
+                      } @else {
+                        <div class="tagus-form-group">
+                          <label class="d-block mb-12 fw-semibold gray-color" for="approve-account">
+                            {{ 'settlements.fields.payoutAccountId' | translate }}<span>*</span>
+                          </label>
+                          <input
+                            id="approve-account"
+                            class="input-control"
+                            type="number"
+                            min="1"
+                            step="1"
+                            dir="ltr"
+                            formControlName="vendor_payout_account_id"
+                            data-testid="approve-account"
+                          />
+                          <p class="muted-color mt-8 mb-0">
+                            {{ 'settlements.approve.hints.account' | translate }}
+                          </p>
+                        </div>
+                      }
                     </div>
                     <div class="col-lg-8">
                       <div class="tagus-form-group">

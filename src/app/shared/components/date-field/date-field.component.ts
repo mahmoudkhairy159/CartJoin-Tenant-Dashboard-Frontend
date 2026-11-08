@@ -23,6 +23,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import {
   APP_PICKER_DATE_FORMATS,
   formatDateOnly,
+  localizeCalendar,
   materialPickerLocale,
   parseDateOnly,
 } from '@shared/utils/picker-value';
@@ -51,7 +52,11 @@ let nextDateFieldErrorId = 0;
     },
   ],
   template: `
-    <div class="tagus-form-group date-field" [class.without-icon]="!icon()">
+    <div
+      class="tagus-form-group date-field"
+      [class.without-icon]="!icon()"
+      [class.date-field--compact]="compact()"
+    >
       <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId()">
         {{ label() }}
         @if (required()) {
@@ -68,7 +73,9 @@ let nextDateFieldErrorId = 0;
         @if (icon()) {
           <i [class]="icon()" class="date-field__suffix-icon" aria-hidden="true"></i>
         }
-        <mat-label>{{ placeholder() || label() }}</mat-label>
+        @if (!compact()) {
+          <mat-label>{{ placeholder() || label() }}</mat-label>
+        }
         <input
           matInput
           [id]="inputId()"
@@ -78,6 +85,7 @@ let nextDateFieldErrorId = 0;
           [min]="minDate()"
           [max]="maxDate()"
           [disabled]="disabled()"
+          [placeholder]="compact() ? placeholder() : ''"
           [required]="required()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-describedby]="error() ? errorId : null"
@@ -154,6 +162,8 @@ export class DateFieldComponent implements ControlValueAccessor, ErrorStateMatch
 
   readonly label = input.required<string>();
   readonly placeholder = input('');
+  /** Keep the external label and fit the date control into a toolbar row. */
+  readonly compact = input(false);
   readonly hint = input('');
   readonly error = input<string | null>(null);
   readonly required = input(false);
@@ -185,7 +195,7 @@ export class DateFieldComponent implements ControlValueAccessor, ErrorStateMatch
       const language = this.i18n.language();
       this.i18n.catalogueVersion();
       this.adapter.setLocale(materialPickerLocale(language));
-      this.localizeCalendar();
+      localizeCalendar(this.datepickerIntl, (key) => this.i18n.instant(key));
     });
   }
 
@@ -229,22 +239,6 @@ export class DateFieldComponent implements ControlValueAccessor, ErrorStateMatch
 
   private isValid(value: Date | null): value is Date {
     return value instanceof Date && !Number.isNaN(value.getTime());
-  }
-
-  private localizeCalendar(): void {
-    const intl = this.datepickerIntl;
-    intl.calendarLabel = this.i18n.instant('pickers.calendarLabel');
-    intl.openCalendarLabel = this.i18n.instant('pickers.openDate');
-    intl.closeCalendarLabel = this.i18n.instant('pickers.closeDate');
-    intl.prevMonthLabel = this.i18n.instant('pickers.previousMonth');
-    intl.nextMonthLabel = this.i18n.instant('pickers.nextMonth');
-    intl.prevYearLabel = this.i18n.instant('pickers.previousYear');
-    intl.nextYearLabel = this.i18n.instant('pickers.nextYear');
-    intl.prevMultiYearLabel = this.i18n.instant('pickers.previousYears');
-    intl.nextMultiYearLabel = this.i18n.instant('pickers.nextYears');
-    intl.switchToMonthViewLabel = this.i18n.instant('pickers.switchToMonth');
-    intl.switchToMultiYearViewLabel = this.i18n.instant('pickers.switchToYear');
-    intl.changes.next();
   }
 
   /** Drives mat-form-field's subscript from the host-supplied `error` input. */

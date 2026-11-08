@@ -23,6 +23,7 @@ import {
   SeoEntityTypeLabels,
   SeoEntityTypeValues,
 } from '@domain/enums/seo-entity-type';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   SEO_ENTITY_SLUGS,
   SEO_META_DESCRIPTION_MAX_LENGTH,
@@ -36,6 +37,10 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -99,6 +104,7 @@ export function seoEntityDestination(type: SeoEntityType): EntityType | null {
     AlertComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    EntitySelectComponent,
     JsonViewerComponent,
     LoadingBlockComponent,
   ],
@@ -125,6 +131,12 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   readonly loading = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly meta = signal<SeoMeta | null>(null);
+  readonly lookupType = signal<SeoEntityType>(SeoEntityType.PRODUCT);
+  readonly lookupOption = signal<DropdownOption | null>(null);
+  private readonly loadedEntityName = signal<string | null>(null);
+
+  readonly entitySource: EntitySelectSource = (query) =>
+    this.api.listMetaEntities(seoEntitySlug(this.lookupType()), query);
 
   readonly entityTypeLabels = translatedComputed<Record<string | number, string>>(() =>
     Object.fromEntries(
@@ -171,15 +183,30 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
     // The generated label is the fallback when the catalogue has no entry.
     const name = this.entityTypeLabels()[entityType] ?? SeoEntityTypeLabels[entityType];
     return {
-      label: meta.entity_id === null ? name : `${name} #${meta.entity_id}`,
+      label:
+        this.loadedEntityName() ?? (meta.entity_id === null ? name : `${name} #${meta.entity_id}`),
       id: meta.entity_id,
       destination: seoEntityDestination(entityType),
     };
   });
 
+  constructor() {
+    this.lookupForm.controls.entity_type.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((type) => {
+        if (this.lookupType() === type) {
+          return;
+        }
+
+        this.lookupType.set(type);
+        this.lookupForm.controls.entity_id.reset();
+        this.lookupOption.set(null);
+        this.loadError.set(null);
+      });
+  }
+
   /**
-   * Only the override editor can lose work. The lookup row is a query, not an
-   * edit, so a typed entity id is not something to warn about.
+   * Only edits to the override form can be lost on navigation.
    */
   hasUnsavedChanges(): boolean {
     return this.form.dirty;
@@ -205,23 +232,30 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   }
 
   load(): void {
-    this.lookupForm.markAllAsTouched();
-    if (this.lookupForm.invalid) {
+    if (this.loading() || this.busy()) {
       return;
     }
 
+    this.lookupForm.markAllAsTouched();
     const { entity_type: entityType, entity_id: entityId } = this.lookupForm.getRawValue();
+    if (this.lookupForm.invalid || entityId === null) {
+      return;
+    }
+
+    const option = this.lookupOption();
+    const name = option?.id === entityId ? option.name : null;
     this.loading.set(true);
     this.loadError.set(null);
     this.submitState.setFormError(null);
 
     this.api
       // Never a literal: an unrecognised slug 404s.
-      .showMeta(seoEntitySlug(entityType), entityId as number)
+      .showMeta(seoEntitySlug(entityType), entityId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (meta) => {
           this.loading.set(false);
+          this.loadedEntityName.set(name);
           this.meta.set(meta ?? null);
           this.patch(meta);
         },
@@ -242,17 +276,21 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     const current = this.meta();
-    if (!current || !this.submitState.begin(this.form)) {
+    if (
+      !current?.entity_type ||
+      current.entity_id === null ||
+      this.loading() ||
+      !this.submitState.begin(this.form)
+    ) {
       return;
     }
 
-    const { entity_type: entityType, entity_id: entityId } = this.lookupForm.getRawValue();
     const raw = this.form.getRawValue();
 
     this.api
       .updateMeta(
-        seoEntitySlug(entityType),
-        entityId as number,
+        current.entity_type,
+        current.entity_id,
         {
           // Blank clears the override for that field; the API stores what it
           // is given and falls back per field when reading.

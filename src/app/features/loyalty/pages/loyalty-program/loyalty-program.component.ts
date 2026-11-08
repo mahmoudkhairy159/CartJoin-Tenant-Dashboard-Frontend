@@ -37,6 +37,7 @@ import {
   windDownNeedsDeadline,
   windDownNeedsReplacement,
 } from '@domain/models/loyalty.model';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -91,6 +92,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

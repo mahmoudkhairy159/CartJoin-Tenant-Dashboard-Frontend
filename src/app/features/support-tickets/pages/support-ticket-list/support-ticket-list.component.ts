@@ -197,11 +197,9 @@ export class SupportTicketListComponent implements OnInit {
         // `whereBetween('created_at', $dates)`. The URL carries the pair as one
         // `from,to` scalar and the API service splits it into the
         // `dateRange[0]`/`dateRange[1]` array Laravel requires.
-        kind: 'text',
+        kind: 'date-range',
         key: 'dateRange',
         label: this.i18n.instant('supportTickets.filters.dateRange'),
-        placeholder: this.i18n.instant('supportTickets.filters.dateRangePlaceholder'),
-        dir: 'ltr',
       },
     ];
   });

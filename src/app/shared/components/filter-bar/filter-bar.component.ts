@@ -22,6 +22,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { DateRangeFilterComponent } from '@shared/components/date-range-filter/date-range-filter.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -91,8 +92,17 @@ export interface TextFilterDefinition {
   dir?: 'ltr' | 'rtl' | 'auto';
 }
 
+export interface DateRangeFilterDefinition {
+  kind: 'date-range';
+  key: string;
+  label: string;
+}
+
 export type FilterDefinition =
-  SelectFilterDefinition | EntityFilterDefinition | TextFilterDefinition;
+  | SelectFilterDefinition
+  | EntityFilterDefinition
+  | TextFilterDefinition
+  | DateRangeFilterDefinition;
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 
@@ -149,6 +159,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateRangeFilterComponent,
     EntitySelectComponent,
     FormsModule,
     MatFormFieldModule,
@@ -309,6 +320,18 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                     (selectedOptionChange)="onEntityOptionChange(filter.key, $event)"
                   />
                 </div>
+              } @else if (filter.kind === 'date-range') {
+                <span class="filter-bar__label" [id]="filterInputId(filter.key)">
+                  {{ filter.label }}
+                </span>
+                <app-date-range-filter
+                  class="filter-bar__control"
+                  [labelId]="filterInputId(filter.key)"
+                  [value]="textFilterValue(filter.key)"
+                  (rangeChange)="onFilterChange(filter.key, $event)"
+                  (keydown.enter)="$event.stopPropagation()"
+                  (keydown.arrowdown)="$event.stopPropagation()"
+                />
               } @else if (filter.kind === 'text') {
                 <label class="filter-bar__label" [attr.for]="filterInputId(filter.key)">
                   {{ filter.label }}
@@ -924,6 +947,15 @@ export class FilterBarComponent {
 
       if (filter.kind === 'text') {
         chips.push({ key: filter.key, label: `${filter.label}: ${String(value)}` });
+        continue;
+      }
+
+      if (filter.kind === 'date-range') {
+        const range = String(value)
+          .replace(/ 00:00:00,/, ',')
+          .replace(/ 23:59:59\.999999$/, '')
+          .replace(',', ' – ');
+        chips.push({ key: filter.key, label: `${filter.label}: ${range}` });
         continue;
       }
 

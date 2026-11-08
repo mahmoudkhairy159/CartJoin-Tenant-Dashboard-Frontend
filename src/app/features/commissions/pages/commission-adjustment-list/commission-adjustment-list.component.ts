@@ -1,3 +1,8 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { emptyPaginated } from '@shared/utils/list-query';
+import { map, of } from 'rxjs';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { OrdersApiService } from '@features/orders/services/orders-api.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -111,6 +116,40 @@ import {
   styleUrl: './commission-adjustment-list.component.scss',
 })
 export class CommissionAdjustmentListComponent implements OnInit {
+  private readonly orderLookup = inject(OrdersApiService);
+  readonly canReadOrder = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, ORDER_PERMISSIONS.show),
+  );
+  readonly orderItemSource: EntitySelectSource = ({ search, per_page }) => {
+    const orderId = this.form.controls.order_id.value;
+    if (orderId === null) {
+      return of(emptyPaginated<DropdownOption>({ per_page }));
+    }
+    return this.orderLookup.show(orderId).pipe(
+      map((order) => {
+        const options = (order?.items ?? [])
+          .map((item) => ({
+            id: item.id,
+            name: [item.product_name, item.variant_name, item.sku, '#' + item.id]
+              .filter(Boolean)
+              .join(' · '),
+          }))
+          .filter((item) => item.name.toLowerCase().includes(search?.toLowerCase() ?? ''));
+        return { ...emptyPaginated({ per_page }), items: options.slice(0, per_page) };
+      }),
+    );
+  };
+
+  constructor() {
+    this.form.controls.order_id.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.form.controls.order_item_id.reset();
+      });
+  }
+
+  readonly orderSource: EntitySelectSource = ({ search }) => this.orderLookup.orderOptions(search);
+
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CommissionsApiService);
   private readonly vendors = inject(TenantVendorsApiService);

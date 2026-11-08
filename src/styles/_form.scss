@@ -108,11 +108,6 @@ input[type="file"] {
         display: flex;
         align-items: flex-end;
     }
-    .mdc-text-field--filled {
-        &:not(.mdc-text-field--disabled) {
-            background-color: transparent;
-        }
-    }
     .mdc-text-field--focused {
         &:not(.mdc-text-field--disabled) {
             .mdc-floating-label {
@@ -124,7 +119,6 @@ input[type="file"] {
 
 /* Shared field chrome for native controls and bare Material selects. */
 .input-control {
-    outline: 0;
     width: 100%;
     min-block-size: var(--appControlMinSize);
     min-inline-size: 0;
@@ -132,11 +126,6 @@ input[type="file"] {
     border-radius: var(--appRadiusControl);
     color: var(--appHeadingColor);
     font-size: var(--fontSize);
-    background-color: var(--appControlSurfaceColor);
-    border: 1px solid var(--appControlBorderColor);
-    transition:
-        border-color var(--app-motion-interaction-duration) var(--app-motion-ease),
-        background-color var(--app-motion-interaction-duration) var(--app-motion-ease);
     padding: var(--appControlPaddingBlock) var(--appControlPaddingInline);
 
     &[type="color"] {
@@ -153,23 +142,9 @@ input[type="file"] {
         color: var(--appMutedTextColor);
     }
 
-    &:focus {
-        border-color: var(--heraBlueColor);
-    }
-
-    &[aria-invalid="true"],
-    &.ng-invalid.ng-touched {
-        border-color: var(--appNegativeColor);
-    }
-
     &:disabled {
         cursor: not-allowed;
         opacity: 0.6;
-        background-color: var(--appMutedSurfaceColor);
-    }
-
-    &[readonly] {
-        background-color: var(--appMutedSurfaceColor);
     }
 }
 
@@ -245,26 +220,12 @@ mat-select.input-control {
     &.mat-mdc-select-disabled {
         cursor: not-allowed;
         opacity: 0.6;
-        background-color: var(--appMutedSurfaceColor);
     }
 }
 
 .mat-mdc-text-field-wrapper {
-    border: 1px solid var(--appControlBorderColor);
     border-radius: var(--appRadiusControl);
     padding: 0 15px 0 60px;
-    transition: border-color var(--app-motion-interaction-duration) var(--app-motion-ease);
-}
-.mat-mdc-text-field-wrapper.mdc-text-field--focused:not(.mdc-text-field--disabled) {
-    border-color: var(--heraBlueColor);
-    /* The bare input/select-trigger opts out of the global :focus-visible ring
-       (styles.scss) because it doesn't fill this wrapper's height; draw the
-       same ring here instead so the whole 10px-rounded field frames itself. */
-    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-    outline-offset: 2px;
-}
-.mat-mdc-text-field-wrapper.mdc-text-field--invalid {
-    border-color: var(--appNegativeColor);
 }
 
 .tagus-form-group .mat-mdc-text-field-wrapper {
@@ -283,6 +244,61 @@ mat-select.input-control {
         padding-inline-start: 15px;
     }
 }
+
+/* Native and Material fields share the admin's tinted surface and focus underline. */
+.input-control,
+input:where(:not(
+    .mat-mdc-input-element, .mat-date-range-input-inner, [type='hidden'], [type='checkbox'], [type='radio'],
+    [type='range'], [type='button'], [type='submit'], [type='reset'], [type='image']
+)),
+textarea:where(:not(.mat-mdc-input-element)),
+select,
+.mat-mdc-form-field .mat-mdc-text-field-wrapper.mdc-text-field {
+    border: 0;
+    background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
+    transition:
+        background-color var(--app-motion-interaction-duration) var(--app-motion-ease),
+        box-shadow var(--app-motion-interaction-duration) var(--app-motion-ease);
+
+    .mat-mdc-input-element {
+        background-color: transparent;
+    }
+
+    .mdc-line-ripple,
+    .mdc-notched-outline {
+        visibility: hidden;
+    }
+
+    &:is(.mdc-text-field--invalid, [aria-invalid='true'], .ng-invalid.ng-touched),
+    &:has([aria-invalid='true']) {
+        --appFieldIndicatorColor: var(--appNegativeColor);
+        box-shadow: inset 0 -2px 0 var(--appFieldIndicatorColor);
+    }
+
+    &:is(:disabled, .mat-mdc-select-disabled, .mdc-text-field--disabled, [readonly]),
+    &:has(.mat-mdc-input-element[readonly]) {
+        background-color: var(--appMutedSurfaceColor);
+    }
+
+    &:not(:disabled, .mat-mdc-select-disabled, .mdc-text-field--disabled) {
+        &:hover {
+            background-color: color-mix(in srgb, var(--appBorderColor) 45%, transparent);
+        }
+
+        &:is(:focus, .mdc-text-field--focused, :has(.mat-mdc-input-element:focus, mat-select:focus)) {
+            outline: none !important;
+            background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
+            box-shadow:
+                inset 0 -2px 0 var(--appFieldIndicatorColor, var(--heraBlueColor)),
+                0 0 0 3px var(--appNeutralSoftColor);
+
+            @media (forced-colors: active) {
+                outline: var(--appFocusRingWidth) solid Highlight !important;
+            }
+        }
+    }
+}
+
 .tagus-form-group {
     .date-input {
         .mat-mdc-text-field-wrapper {
@@ -298,9 +314,6 @@ mat-select.input-control {
         &.mat-mdc-button-base {
             padding: 8px 0 12px 0;
         }
-    }
-    .mdc-line-ripple {
-        display: none;
     }
     .mdc-text-field {
         &:not(.mdc-text-field--disabled) {
@@ -330,7 +343,6 @@ mat-select.input-control {
         }
     }
     input[type="file"] {
-        border: 1px solid #B1B5C3;
         border-radius: 10px;
         padding: 15px 25px;
         cursor: pointer;
@@ -348,7 +360,7 @@ mat-select.input-control {
     /*
      * Autofilled inputs must look like typed ones. Chrome paints its own
      * highlight over the input box, which shows through as a pale band inset
-     * inside our bordered wrapper. `background-clip: text` confines that paint
+     * inside the field. `background-clip: text` confines that paint
      * to the glyphs (so nothing is visible), `text-fill-color` restores the
      * theme text colour that the highlight would otherwise force, and the
      * absurd transition delay keeps the highlight from flashing back on focus.
@@ -382,9 +394,7 @@ mat-select.input-control {
     }
     &.custom-style {
         .mat-mdc-text-field-wrapper {
-            border: none;
             border-radius: 0 0 8px 8px;
-            border-bottom: 1px solid #D9D9D9;
             background-color: var(--whiteColor);
             padding: {
                 left: 0;
@@ -666,12 +676,8 @@ mat-select.input-control {
         i {
             color: var(--appMutedTextColor);
         }
-        input[type="file"] {
-            border-color: #1f2226;
-        }
         &.custom-style {
             .mat-mdc-text-field-wrapper {
-                border-bottom-color: #1f2226;
                 background-color: #14171c;
             }
         }
@@ -1063,6 +1069,36 @@ body.dark-theme {
   inset-inline-start: 28px;
 }
 
+.tagus-form-group:is(.date-field--compact, .time-field--compact) {
+  margin-block-end: 0;
+
+  .date-input {
+    .mat-mdc-text-field-wrapper {
+      align-items: center;
+      padding-inline: var(--appControlPaddingInline) 0;
+      border-radius: var(--appRadiusControl);
+
+      .mat-mdc-form-field-infix {
+        padding-block: 0;
+        align-items: center;
+      }
+    }
+
+    .mat-mdc-form-field-flex {
+      align-items: center;
+    }
+
+    .mat-mdc-form-field-icon-suffix {
+      padding-inline: 0;
+
+      .mat-mdc-icon-button.mat-mdc-button-base {
+        margin-inline: 0;
+        padding-block: 0;
+      }
+    }
+  }
+}
+
 // The Material calendar defaults to a compact 296px grid, which reads cramped
 // next to this app's form density and beside the three-column time panel.
 // Sized through Material's own tokens rather than by overriding internals, so
@@ -1071,7 +1107,7 @@ body.dark-theme {
   --mat-datepicker-calendar-container-shape: 10px;
 
   .mat-calendar {
-    width: 340px;
+    width: min(340px, calc(100vw - 32px));
     height: 380px;
   }
 }

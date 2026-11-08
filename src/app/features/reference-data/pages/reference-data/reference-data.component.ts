@@ -154,6 +154,7 @@ export class ReferenceDataComponent {
    */
   readonly currencyColumns = translatedComputed<readonly DataTableColumn<CurrencyListItem>[]>(
     () => [
+      { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
       { key: 'code', header: this.i18n.instant('referenceData.columns.code') },
       { key: 'name', header: this.i18n.instant('referenceData.columns.name') },
       { key: 'symbol', header: this.i18n.instant('referenceData.columns.symbol') },
@@ -162,6 +163,7 @@ export class ReferenceDataComponent {
   );
 
   readonly countryColumns = translatedComputed<readonly DataTableColumn<CountryListItem>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'code', header: this.i18n.instant('referenceData.columns.code') },
     { key: 'name', header: this.i18n.instant('referenceData.columns.name') },
     { key: 'phone_code', header: this.i18n.instant('referenceData.columns.phoneCode') },
@@ -306,8 +308,6 @@ export class ReferenceDataComponent {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: (payload) => {
-              // A section-grouped map of unknown depth, so it is flattened
-              // rather than assumed to be one level of key/value.
               this.configs.set(flattenConfigs(payload));
               this.setStatus(tab, 'ready');
             },

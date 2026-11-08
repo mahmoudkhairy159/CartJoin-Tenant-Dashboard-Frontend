@@ -24,6 +24,16 @@ describe('ShippingProvidersApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('searches available carriers under the connection route', () => {
+    service.availableProviderOptions({ search: 'DHL', per_page: 25 }).subscribe();
+
+    const request = expectOne('/shipping-providers/available', 'GET');
+    expect(request.request.params.get('search')).toBe('DHL');
+    expect(request.request.params.get('per_page')).toBe('25');
+    expect(request.request.params.has('tenantId')).toBe(false);
+    request.flush(page());
+  });
+
   /**
    * Every provider route is keyed by the **platform provider's** id, not the
    * binding's. Using `binding.id` here would 404 for most stores.

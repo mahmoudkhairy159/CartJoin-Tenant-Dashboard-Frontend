@@ -53,22 +53,6 @@
             </div>
           </div>
 
-          @if (!isCreateMode()) {
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <!-- Derived from the name server-side; never submitted. -->
-                <label class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'faqCategories.columns.slug' | translate }}
-                </label>
-                <div class="input-control" data-testid="faq-category-slug">
-                  <bdi dir="ltr">{{ currentSlug() ?? ('faqs.emptyValue' | translate) }}</bdi>
-                </div>
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'faqCategories.form.hints.slug' | translate }}
-                </p>
-              </div>
-            </div>
-          }
         </div>
 
         <div class="mb-15">

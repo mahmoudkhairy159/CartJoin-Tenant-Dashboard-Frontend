@@ -132,11 +132,9 @@ export class SearchQueryLogListComponent implements OnInit {
       // `whereBetween('created_at', $dates)`. The URL carries the pair as one
       // `from,to` scalar and the API service splits it into the
       // `dateRange[0]`/`dateRange[1]` array the controller and filter require.
-      kind: 'text',
+      kind: 'date-range',
       key: 'dateRange',
       label: this.i18n.instant('searchQueryLog.filters.dateRange'),
-      placeholder: this.i18n.instant('searchQueryLog.filters.dateRangePlaceholder'),
-      dir: 'ltr',
     },
   ]);
 

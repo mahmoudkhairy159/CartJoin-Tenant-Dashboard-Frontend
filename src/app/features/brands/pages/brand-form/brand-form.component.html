@@ -45,28 +45,6 @@
           [fields]="translatableFields()"
         />
 
-        @if (!isCreateMode()) {
-          <div class="brand-form__slugs">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
-                {{ 'brands.form.fields.slugEn' | translate }}
-              </label>
-              <div class="brand-form__static-field">
-                <bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi>
-              </div>
-            </div>
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
-                {{ 'brands.form.fields.slugAr' | translate }}
-              </label>
-              <div class="brand-form__static-field">
-                <bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi>
-              </div>
-            </div>
-            <p class="brand-form__hint">{{ 'brands.form.hints.slugFixed' | translate }}</p>
-          </div>
-        }
-
         <div class="row">
           <div class="col-lg-6"></div>
 

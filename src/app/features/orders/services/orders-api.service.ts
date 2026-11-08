@@ -1,6 +1,6 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
@@ -78,6 +78,21 @@ export class OrdersApiService {
         couponId: query.couponId,
       }),
     });
+  }
+
+  orderOptions(search?: string) {
+    return this.list({ search }).pipe(
+      map(
+        (page) =>
+          page && {
+            ...page,
+            items: page.items.map(({ id, order_number }) => ({
+              id,
+              name: order_number || '#' + id,
+            })),
+          },
+      ),
+    );
   }
 
   show(id: number): Observable<Order | undefined> {

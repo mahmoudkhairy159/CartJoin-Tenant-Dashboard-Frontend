@@ -6,9 +6,7 @@ import { ProductImage, ProductVariant } from './product-variant.model';
 
 /**
  * `ProductTranslation` fields — `Modules/Product/App/Models/Product.php`
- * `$translatedAttributes`. Unlike Brands, BOTH slugs are client-writable
- * here: the per-locale `{locale}.slug` and the top-level `products.slug`
- * (auto-suffixed on collision, Constraint 5).
+ * The tenant form leaves slug generation to the API.
  */
 export interface ProductTranslationFields {
   name: string | null;
@@ -24,9 +22,11 @@ export interface ProductTenantSummary {
   code: string;
 }
 
-/** `vendor` is serialized as an ID ONLY (`whenLoaded` emits `{id}`). */
+/** The vendor and its association with the current tenant, when present. */
 export interface ProductVendorSummary {
   id: number;
+  name?: string | null;
+  tenant_vendor_id?: number | null;
 }
 
 export interface ProductBrandSummary {
@@ -36,8 +36,7 @@ export interface ProductBrandSummary {
 
 /**
  * One row shape for list **and** detail — both resolve to `ProductResource`.
- * `tenant`, `vendor` and `brand` are eager-loaded on index AND show, so the
- * owning-tenant column needs no client-side join (unlike Brands/Categories).
+ * The vendor summary is loaded on show.
  * `is_featured` arrives as a JSON boolean — the one 0|1 column re-cast by the
  * resource. `categories` is a complete show-only summary collection.
  */
@@ -61,7 +60,7 @@ export interface Product {
   /** Active-locale translated name (Astrotomic accessor). */
   name?: string | null;
   tenant?: ProductTenantSummary;
-  vendor?: ProductVendorSummary;
+  vendor?: ProductVendorSummary | null;
   brand?: ProductBrandSummary;
   /** Complete set on index and show; `primary` mirrors the pivot flag. */
   categories?: ProductCategorySummary[];

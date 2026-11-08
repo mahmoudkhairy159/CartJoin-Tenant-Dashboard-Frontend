@@ -60,18 +60,7 @@ import {
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
-const SLUG_MAX_LENGTH = 255;
 const META_TITLE_MAX_LENGTH = 255;
-
-/** Kebab-case slug derivation — the backend validates nothing about format. */
-export function deriveSlug(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/['"]/g, '')
-    .replace(/[^a-z0-9\u0600-\u06FF]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 @Component({
   selector: 'app-category-form',
@@ -142,14 +131,12 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     parent_id: this.fb.control<number | null>(null),
     en: this.fb.group({
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      slug: this.fb.control('', [Validators.required, Validators.maxLength(SLUG_MAX_LENGTH)]),
       meta_title: this.fb.control('', Validators.maxLength(META_TITLE_MAX_LENGTH)),
       meta_description: this.fb.control(''),
       description: this.fb.control(''),
     }),
     ar: this.fb.group({
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      slug: this.fb.control('', [Validators.required, Validators.maxLength(SLUG_MAX_LENGTH)]),
       meta_title: this.fb.control('', Validators.maxLength(META_TITLE_MAX_LENGTH)),
       meta_description: this.fb.control(''),
       description: this.fb.control(''),
@@ -157,10 +144,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     sort_order: this.fb.control<number | null>(null),
     is_active: this.fb.control(true),
   });
-
-  /** Per-locale slug auto-derivation that stops once the operator edits it. */
-  private readonly slugTouched = { en: false, ar: false };
-  private readonly lastAutoSlug = { en: '', ar: '' };
 
   /**
    * The parent picker must offer only same-tenant categories and must exclude
@@ -197,11 +180,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       required: true,
     },
     {
-      controlName: 'slug',
-      label: this.i18n.instant('categories.form.fields.slug'),
-      required: true,
-    },
-    {
       controlName: 'meta_title',
       label: this.i18n.instant('categories.form.fields.metaTitle'),
     },
@@ -229,26 +207,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     // tree, which is fixed for the session, so it is loaded once rather than
     // reloaded whenever a tenant changes — there is no tenant to change.
     this.loadTree();
-
-    for (const locale of ['en', 'ar'] as const) {
-      this.form.controls[locale].controls.name.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((name) => {
-          if (!this.slugTouched[locale]) {
-            const nextSlug = deriveSlug(name);
-            this.lastAutoSlug[locale] = nextSlug;
-            this.form.controls[locale].controls.slug.setValue(nextSlug);
-          }
-        });
-
-      this.form.controls[locale].controls.slug.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((slug) => {
-          if (slug && slug !== this.lastAutoSlug[locale]) {
-            this.slugTouched[locale] = true;
-          }
-        });
-    }
   }
 
   hasUnsavedChanges(): boolean {
@@ -269,10 +227,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
         sort_order: null,
         is_active: true,
       });
-      this.slugTouched.en = false;
-      this.slugTouched.ar = false;
-      this.lastAutoSlug.en = '';
-      this.lastAutoSlug.ar = '';
       this.record.set(null);
       this.clearFiles();
       this.rememberCleanForm();
@@ -468,8 +422,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
       is_active: record.is_active === 1,
     });
-    this.slugTouched.en = true;
-    this.slugTouched.ar = true;
     this.currentImageUrl.set(record.image_url);
     this.currentIconUrl.set(record.icon_url);
     this.clearFiles();
@@ -486,13 +438,12 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 }
 
 function emptyLocale() {
-  return { name: '', slug: '', meta_title: '', meta_description: '', description: '' };
+  return { name: '', meta_title: '', meta_description: '', description: '' };
 }
 
 function localeFromRecord(record: Category, locale: 'en' | 'ar') {
   return {
     name: translationField(record.translations, locale, 'name'),
-    slug: translationField(record.translations, locale, 'slug'),
     meta_title: translationField(record.translations, locale, 'meta_title'),
     meta_description: translationField(record.translations, locale, 'meta_description'),
     description: translationField(record.translations, locale, 'description'),

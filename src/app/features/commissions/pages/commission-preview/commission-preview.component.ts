@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { OrdersApiService } from '@features/orders/services/orders-api.service';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,6 +37,8 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
+import { CategoriesApiService } from '../../../categories/services/categories-api.service';
+import { ProductsApiService } from '../../../products/services/products-api.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
 import { CommissionsApiService } from '../../services/commissions-api.service';
 import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
@@ -67,9 +82,25 @@ import { resolutionSourceLabels } from '../commission-views';
   styleUrl: './commission-preview.component.scss',
 })
 export class CommissionPreviewComponent {
+  private readonly orderLookup = inject(OrdersApiService);
+  readonly canReadOrder = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, ORDER_PERMISSIONS.show),
+  );
+  readonly orderSource: EntitySelectSource = ({ search }) => this.orderLookup.orderOptions(search);
+
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
+  readonly canReadProduct = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, PRODUCT_PERMISSIONS.show),
+  );
+  readonly canReadCategory = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role ?? null, CATEGORY_PERMISSIONS.show),
+  );
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CommissionsApiService);
   private readonly vendors = inject(TenantVendorsApiService);
+  private readonly categories = inject(CategoriesApiService);
+  private readonly products = inject(ProductsApiService);
   private readonly currencies = inject(CurrencyLookupService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -89,6 +120,9 @@ export class CommissionPreviewComponent {
 
   readonly vendorSource: EntitySelectSource = (query) =>
     this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+
+  readonly categorySource: EntitySelectSource = (query) => this.categories.dropdownSource(query);
+  readonly productSource: EntitySelectSource = (query) => this.products.dropdown(query);
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

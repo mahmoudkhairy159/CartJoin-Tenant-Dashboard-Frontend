@@ -6,18 +6,20 @@
   <p class="muted-color mb-15">{{ 'seo.meta.description' | translate }}</p>
 
   <form [formGroup]="lookupForm" (ngSubmit)="load()">
-    <!-- One tight control row: type + id share the label baseline, the button
-         hugs the id input at field height instead of floating in its own
-         wide column. -->
     <div class="seo-meta__lookup">
       <div class="seo-meta__lookup-field">
         <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-semibold gray-color" for="meta-entity-type">
+          <label
+            class="d-block mb-12 fw-semibold gray-color"
+            id="meta-entity-type-label"
+            for="meta-entity-type"
+          >
             {{ 'seo.meta.fields.entityType' | translate }}<span>*</span>
           </label>
           <mat-select
             id="meta-entity-type"
             class="input-control"
+            aria-labelledby="meta-entity-type-label"
             formControlName="entity_type"
             data-testid="meta-entity-type"
           >
@@ -29,21 +31,18 @@
       </div>
 
       <div class="seo-meta__lookup-field">
-        <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-semibold gray-color" for="meta-entity-id">
-            {{ 'seo.meta.fields.entityId' | translate }}<span>*</span>
-          </label>
-          <input
-            id="meta-entity-id"
-            class="input-control"
-            type="number"
-            min="1"
-            step="1"
-            dir="ltr"
+        <!-- Reset the search and cancel its pending requests on every type change. -->
+        @for (type of [lookupType()]; track type) {
+          <app-entity-select
+            [label]="'seo.meta.fields.entity' | translate"
+            [placeholder]="'seo.meta.placeholders.' + type | translate"
+            [source]="entitySource"
+            [required]="true"
             formControlName="entity_id"
             data-testid="meta-entity-id"
+            (selectedOptionChange)="lookupOption.set($event)"
           />
-        </div>
+        }
       </div>
 
       <app-action-button
@@ -52,7 +51,7 @@
         variant="secondary"
         icon="ri-search-line"
         testId="load-seo-meta"
-        [disabled]="loading()"
+        [disabled]="loading() || busy()"
       >
         {{ 'seo.meta.load' | translate }}
       </app-action-button>

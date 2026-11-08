@@ -35,6 +35,7 @@ import {
   canReleasePayout,
   canRetryPayout,
 } from '@domain/models/settlement.model';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -86,6 +87,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     LocalDateTimePipe,
     MoneyPipe,
     ReactiveFormsModule,
@@ -317,7 +319,6 @@ export class PayoutDetailComponent {
         {
           provider: raw.provider.trim(),
           transfer_reference: raw.transfer_reference.trim(),
-          // The control is a `datetime-local`; the API wants a real date.
           transferred_at: toBackendDateTime(raw.transferred_at) ?? raw.transferred_at,
           proof_reference: raw.proof_reference.trim() || null,
           note: raw.note.trim() || null,

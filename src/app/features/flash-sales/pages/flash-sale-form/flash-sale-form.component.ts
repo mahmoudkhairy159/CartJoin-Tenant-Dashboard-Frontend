@@ -23,6 +23,7 @@ import {
   FlashSale,
   FlashSalePayload,
 } from '@domain/models/flash-sale.model';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -60,6 +61,7 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -106,8 +108,6 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       name_ar: ['', [Validators.required, Validators.maxLength(255)]],
       description_en: this.fb.control<string>(''),
       description_ar: this.fb.control<string>(''),
-      slug_en: this.fb.control<string>('', Validators.maxLength(255)),
-      slug_ar: this.fb.control<string>('', Validators.maxLength(255)),
       starts_at: this.fb.control<string>(''),
       ends_at: this.fb.control<string>(''),
     },
@@ -197,7 +197,6 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
         en: blankToNull(raw.description_en),
         ar: blankToNull(raw.description_ar),
       },
-      slug: { en: blankToNull(raw.slug_en), ar: blankToNull(raw.slug_ar) },
       starts_at: toBackendDateTime(raw.starts_at),
       ends_at: toBackendDateTime(raw.ends_at),
       // Create only: an image on update cannot reach the server.
@@ -262,8 +261,6 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       name_ar: translationField(sale.translations, 'ar', 'name'),
       description_en: translationField(sale.translations, 'en', 'description'),
       description_ar: translationField(sale.translations, 'ar', 'description'),
-      slug_en: translationField(sale.translations, 'en', 'slug'),
-      slug_ar: translationField(sale.translations, 'ar', 'slug'),
       starts_at: toDateTimeInputValue(sale.starts_at),
       ends_at: toDateTimeInputValue(sale.ends_at),
     });

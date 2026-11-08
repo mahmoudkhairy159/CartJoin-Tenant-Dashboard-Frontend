@@ -127,16 +127,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       // Nullable in the request, NOT NULL in the DB — required client-side
       // (Constraint 1: a blank name is a 500, not a 422).
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
       description: this.fb.control(''),
     }),
     ar: this.fb.group({
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
       description: this.fb.control(''),
     }),
     sku: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
-    slug: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
     type: this.fb.control<ProductType | null>(ProductType.SIMPLE),
     status: this.fb.control<ProductStatus | null>(ProductStatus.DRAFT),
     weight_unit: this.fb.control<WeightUnit | null>(WeightUnit.KG),
@@ -150,7 +147,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
     { controlName: 'name', label: this.i18n.instant('products.form.fields.name'), required: true },
-    { controlName: 'slug', label: this.i18n.instant('products.form.fields.localeSlug') },
     {
       controlName: 'description',
       label: this.i18n.instant('products.form.fields.description'),
@@ -193,10 +189,9 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     const id = this.recordId();
     if (id === null) {
       this.form.reset({
-        en: { name: '', slug: '', description: '' },
-        ar: { name: '', slug: '', description: '' },
+        en: { name: '', description: '' },
+        ar: { name: '', description: '' },
         sku: '',
-        slug: '',
         type: ProductType.SIMPLE,
         status: ProductStatus.DRAFT,
         weight_unit: WeightUnit.KG,
@@ -334,7 +329,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  controlError(path: 'sku' | 'slug'): string | null {
+  controlError(path: 'sku'): string | null {
     const control = this.form.get(path);
     return control ? fieldError(control) : null;
   }
@@ -357,16 +352,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.reset({
       en: {
         name: translationField(record.translations, 'en', 'name'),
-        slug: translationField(record.translations, 'en', 'slug'),
         description: translationField(record.translations, 'en', 'description'),
       },
       ar: {
         name: translationField(record.translations, 'ar', 'name'),
-        slug: translationField(record.translations, 'ar', 'slug'),
         description: translationField(record.translations, 'ar', 'description'),
       },
       sku: record.sku ?? '',
-      slug: record.slug ?? '',
       type: record.type,
       status: record.status,
       weight_unit: WeightUnit.KG,

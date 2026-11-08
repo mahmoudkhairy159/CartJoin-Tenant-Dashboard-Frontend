@@ -123,9 +123,3 @@
     margin-top: 4px;
   }
 }
-
-/* The datetime-local picker icon inherits the control border-radius box;
-   give it room so the native indicator never touches the field edge. */
-.shipment-detail__event-form input[type='datetime-local'] {
-  padding-inline-end: 12px;
-}

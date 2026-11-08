@@ -52,40 +52,60 @@
       </div>
 
       <div class="col-lg-3 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-product">
-            {{ 'commissions.fields.productId' | translate }}
-          </label>
-          <input
-            id="preview-product"
-            class="input-control"
-            type="number"
-            min="1"
-            step="1"
-            dir="ltr"
+        @if (canReadProduct()) {
+          <app-entity-select
             formControlName="product_id"
             data-testid="preview-product"
+            [label]="'commissions.fields.product' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="productSource"
           />
-        </div>
+        } @else {
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="preview-product">
+              {{ 'commissions.fields.productId' | translate }}
+            </label>
+            <input
+              id="preview-product"
+              class="input-control"
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="product_id"
+              data-testid="preview-product"
+            />
+          </div>
+        }
       </div>
 
       <div class="col-lg-3 col-md-6">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-category">
-            {{ 'commissions.fields.categoryId' | translate }}
-          </label>
-          <input
-            id="preview-category"
-            class="input-control"
-            type="number"
-            min="1"
-            step="1"
-            dir="ltr"
+        @if (canReadCategory()) {
+          <app-entity-select
             formControlName="category_id"
             data-testid="preview-category"
+            [label]="'commissions.fields.category' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="categorySource"
           />
-          <p class="muted-color mt-8 mb-0">{{ 'commissions.preview.hints.scope' | translate }}</p>
-        </div>
+        } @else {
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="preview-category">
+              {{ 'commissions.fields.categoryId' | translate }}
+            </label>
+            <input
+              id="preview-category"
+              class="input-control"
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="category_id"
+              data-testid="preview-category"
+            />
+          </div>
+        }
+        <p class="muted-color mt-8 mb-0">{{ 'commissions.preview.hints.scope' | translate }}</p>
       </div>
 
       <div class="col-lg-3 col-md-6">
@@ -210,21 +230,32 @@
   <form [formGroup]="captureForm" (ngSubmit)="confirmCapture()">
     <div class="row">
       <div class="col-lg-4">
-        <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="capture-order">
-            {{ 'commissions.fields.orderId' | translate }}<span>*</span>
-          </label>
-          <input
-            id="capture-order"
-            class="input-control"
-            type="number"
-            min="1"
-            step="1"
-            dir="ltr"
+        @if (canReadOrder()) {
+          <app-entity-select
             formControlName="order_id"
             data-testid="capture-order"
+            [label]="'commissions.fields.orderId' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="orderSource"
+            [required]="true"
           />
-        </div>
+        } @else {
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-semibold gray-color" for="capture-order">
+              {{ 'commissions.fields.orderId' | translate }}<span>*</span>
+            </label>
+            <input
+              id="capture-order"
+              class="input-control"
+              type="number"
+              min="1"
+              step="1"
+              dir="ltr"
+              formControlName="order_id"
+              data-testid="capture-order"
+            />
+          </div>
+        }
       </div>
     </div>
 

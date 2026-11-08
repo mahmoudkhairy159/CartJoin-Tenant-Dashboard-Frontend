@@ -52,9 +52,7 @@ export class ShippingProvidersApiService {
 
   /**
    * ⚠️ Lists **only providers this store has already enabled** — the query is
-   * over the binding table, scoped to the acting tenant. There is no tenant
-   * route that returns the platform's catalogue, so nothing here can populate
-   * a "providers you could add" picker.
+   * over the binding table, scoped to the acting tenant.
    */
   listProviders(
     query: TenantShippingProviderPageQuery = {},
@@ -64,13 +62,16 @@ export class ShippingProvidersApiService {
     });
   }
 
-  /**
-   * Picker feed of the providers this store has enabled.
-   *
-   * The option's id is the **platform provider's** id, because that is what
-   * every route and every payload that references a provider expects — the
-   * binding's own id is never used as a key.
-   */
+  availableProviderOptions(query: {
+    search?: string;
+    per_page: number;
+  }): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.providersPath}/available`, {
+      params: toQueryParams(query),
+    });
+  }
+
+  /** Enabled carriers use the platform provider ID as the option value. */
   providerOptions(
     query: { search?: string } = {},
   ): Observable<Paginated<DropdownOption> | undefined> {

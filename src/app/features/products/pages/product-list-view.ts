@@ -135,11 +135,9 @@ export function productFilters(
       // `from,to` scalar and the query util splits it into the
       // `dateRange[0]`/`dateRange[1]` array the filter class requires. The
       // export drops it — `exportFilters()` does not whitelist it.
-      kind: 'text',
+      kind: 'date-range',
       key: 'dateRange',
       label: i18n.instant('products.filters.dateRange'),
-      placeholder: i18n.instant('products.filters.dateRangePlaceholder'),
-      dir: 'ltr',
     },
   ];
 }

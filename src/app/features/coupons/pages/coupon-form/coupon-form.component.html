@@ -249,37 +249,23 @@
           }
           <div class="row">
             <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-starts">
-                  {{ 'coupons.form.fields.startsAt' | translate }}
-                </label>
-                <input
-                  id="coupon-starts"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="starts_at"
-                  data-testid="coupon-starts"
-                />
-              </div>
+              <app-date-time-field
+                inputId="coupon-starts"
+                testId="coupon-starts"
+                [label]="'coupons.form.fields.startsAt' | translate"
+                formControlName="starts_at"
+              />
             </div>
             <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-ends">
-                  {{ 'coupons.form.fields.endsAt' | translate }}
-                </label>
-                <input
-                  id="coupon-ends"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="ends_at"
-                  data-testid="coupon-ends"
-                />
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'coupons.form.hints.window' | translate }}
-                </p>
-              </div>
+              <app-date-time-field
+                inputId="coupon-ends"
+                testId="coupon-ends"
+                [label]="'coupons.form.fields.endsAt' | translate"
+                formControlName="ends_at"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'coupons.form.hints.window' | translate }}
+              </p>
             </div>
           </div>
 

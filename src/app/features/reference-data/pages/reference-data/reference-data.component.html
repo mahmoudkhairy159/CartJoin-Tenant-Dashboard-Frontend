@@ -204,17 +204,34 @@
               (retry)="load('configs')"
             />
           } @else if (configs(); as rows) {
-            <!-- General, contacts and mobile only: the route pins those three. -->
             <p class="muted-color mb-15">{{ 'referenceData.configs.scope' | translate }}</p>
 
             @if (rows.length > 0) {
               <dl class="reference__configs">
                 @for (row of rows; track row.path) {
-                  <div>
-                    <dt class="fw-semibold">
-                      <bdi dir="ltr" class="reference__code">{{ row.path }}</bdi>
+                  <div class="reference__config">
+                    <dt class="reference__config-heading">
+                      <bdi dir="auto">{{ row.label ?? row.path }}</bdi>
+                      @if (row.type) {
+                        <bdi dir="ltr" class="reference__config-type">{{ row.type }}</bdi>
+                      }
                     </dt>
-                    <dd class="gray-color mb-0">{{ row.value || dash() }}</dd>
+                    <dd class="reference__config-value" dir="auto">
+                      @if (row.type === 'boolean' && (row.value === '1' || row.value === 'true')) {
+                        {{ 'settingsForm.boolean.enabled' | translate }}
+                      } @else if (
+                        row.type === 'boolean' && (row.value === '0' || row.value === 'false')
+                      ) {
+                        {{ 'settingsForm.boolean.disabled' | translate }}
+                      } @else {
+                        {{ row.value || dash() }}
+                      }
+                    </dd>
+                    @if (row.label && row.label !== row.path) {
+                      <dd class="reference__config-key">
+                        <bdi dir="ltr">{{ row.path }}</bdi>
+                      </dd>
+                    }
                   </div>
                 }
               </dl>

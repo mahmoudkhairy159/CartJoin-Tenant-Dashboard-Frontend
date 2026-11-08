@@ -36,6 +36,7 @@ import {
   Promotion,
   PromotionPayload,
 } from '@domain/models/promotion.model';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -76,6 +77,7 @@ type EntryGroup = FormGroup<{
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

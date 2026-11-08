@@ -24,7 +24,6 @@ import { ToastService } from '@core/notifications/toast.service';
 import { NavigationMenuItemLinkType } from '@domain/enums/navigation-menu-item-link-type';
 import {
   CMS_MACHINE_KEY_PATTERN,
-  CMS_PAGE_SLUG_MAX_LENGTH,
   NAVIGATION_MENU_ITEM_ENTITY_TYPES,
   NAVIGATION_MENU_ITEM_LABEL_MAX_LENGTH,
   NAVIGATION_MENU_ITEM_TARGETS,
@@ -127,7 +126,6 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly locationMaxLength = NAVIGATION_MENU_LOCATION_MAX_LENGTH;
-  readonly slugMaxLength = CMS_PAGE_SLUG_MAX_LENGTH;
   readonly labelMaxLength = NAVIGATION_MENU_ITEM_LABEL_MAX_LENGTH;
   readonly urlMaxLength = NAVIGATION_MENU_ITEM_URL_MAX_LENGTH;
   readonly targets = NAVIGATION_MENU_ITEM_TARGETS;
@@ -162,7 +160,6 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       required: true,
     },
     // Derived from the name server-side when left empty, so never required.
-    { controlName: 'slug', label: this.i18n.instant('navigationMenus.form.fields.slug') },
   ]);
 
   readonly labels = translatedComputed(() => ({
@@ -321,7 +318,6 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
     return this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(NAVIGATION_MENU_LOCATION_MAX_LENGTH)]],
       // Derived from the name server-side when left empty.
-      slug: ['', Validators.maxLength(CMS_PAGE_SLUG_MAX_LENGTH)],
     });
   }
 
@@ -383,9 +379,8 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
     };
   }
 
-  private localePayload(raw: { name: string; slug: string }): { name: string; slug?: string } {
-    const slug = raw.slug.trim();
-    return { name: raw.name.trim(), ...(slug === '' ? {} : { slug }) };
+  private localePayload(raw: { name: string }): { name: string } {
+    return { name: raw.name.trim() };
   }
 
   private patch(menu: NavigationMenu): void {
@@ -401,7 +396,6 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       );
       this.form.controls[locale].patchValue({
         name: translation.name ?? '',
-        slug: translation.slug ?? '',
       });
     }
 

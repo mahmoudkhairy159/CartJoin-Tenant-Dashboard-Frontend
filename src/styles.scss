@@ -13,7 +13,7 @@ html {
             primary: mat.$cyan-palette,
             tertiary: mat.$green-palette,
         ),
-        typography: 'Public Sans',
+        typography: 'Inter Variable',
         density: 0,
     ));
 
@@ -27,26 +27,11 @@ html {
 
 /* You can add global styles to this file, and also import other style files */
 :root {
-    /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
-       `build.options.styles`), shared verbatim with the Admin/Vendor
-       dashboards as part of the unified "refined editorial console" redesign:
-       Public Sans for body/UI, Fraunces for display/headings — see Admin's
-       `styles.scss` for the full rationale.
-
-       Arabic (body, UI *and* headings): IBM Plex Sans Arabic. Fraunces has no
-       Arabic glyphs at all, so under RTL the display face is switched off
-       entirely rather than letting every heading fall back to whatever serif
-       the OS happens to pick.
-
-       `--appFontSans` / `--appFontDisplay` / `--appFontArabic` are the raw
-       stacks; `--fontFamily` / `--headingFontFamily` are the *active* pair
-       that every Tagus rule, Material token (`_ui-kit.scss`) and chart
-       (`fontFamily: 'inherit'`) reads. RTL re-points only the active pair. */
-    --appFontSans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --appFontDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
+    /* The Latin stack falls back to Plex for Arabic product names in English UI. */
+    --appFontSans: 'Inter Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
     --appFontArabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
     --fontFamily: var(--appFontSans);
-    --headingFontFamily: var(--appFontDisplay);
+    --headingFontFamily: var(--fontFamily);
     --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
        to #0f766e to clear AA both as text and under white text (5.47:1 on
@@ -76,6 +61,8 @@ body {
     overflow-x: clip;
     color: var(--blackColor);
     background-color: #f5f5f5;
+    line-height: 1.5;
+    font-optical-sizing: auto;
     font: {
         size: var(--fontSize);
         family: var(--fontFamily) !important;
@@ -84,9 +71,11 @@ body {
 .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
     color: var(--blackColor);
     font: {
-        weight: 700;
+        weight: 650;
         family: var(--headingFontFamily) !important;
     };
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     margin: {
         top: 0;
         bottom: 15px;
@@ -155,15 +144,12 @@ p {
    declares every Material `--mat-*-font` token on `html` as
    `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
    body-level override would restyle Tagus markup but leave form fields,
-   selects, chips, dialogs and tooltips on Public Sans. */
+   selects, chips, dialogs and tooltips on the Latin stack. */
 html[lang='ar'],
 html:has(body.rtl-enabled) {
     --fontFamily: var(--appFontArabic);
-    --headingFontFamily: var(--appFontArabic);
 }
 /* Metrics that belong on the text itself rather than the stack:
-   - Headings drop the Fraunces serif: Arabic headings are the same face as
-     body at 600/700, which is how Plex Sans Arabic is meant to be paired.
    - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
      need the extra leading that Latin 1.5 does not.
    - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
@@ -181,10 +167,11 @@ html[lang='ar'] body {
     }
 
     .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+        font-weight: 700;
         line-height: 1.45;
     }
 }
-input {
+input, select, textarea {
     font: {
         family: var(--fontFamily);
         size: var(--fontSize);
@@ -1990,12 +1977,9 @@ quill-editor {
                 width: 100%;
                 height: 55px;
                 display: block;
-                box-shadow: unset;
                 border-radius: 10px;
                 color: var(--blackColor);
                 font-size: var(--fontSize);
-                border: 1px solid #B1B5C3;
-                transition: var(--transition);
                 padding: {
                     left: 20px;
                     right: 20px;
@@ -2003,13 +1987,6 @@ quill-editor {
                 &::placeholder {
                     color: var(--appMutedTextColor);
                     transition: var(--transition);
-                }
-                &:focus {
-                    border-color: var(--heraBlueColor);
-    
-                    &::placeholder {
-                        color: transparent;
-                    }
                 }
                 &[type="file"] {
                     line-height: 55px;   
@@ -2072,9 +2049,8 @@ quill-editor {
     p {
         color: #828690;
     }
-    input:not(.input-control) {
+    input:not(.input-control, .mat-mdc-input-element) {
         color: var(--whiteColor);
-        background-color: #181b20;
 
         &::placeholder {
             color: rgba(255, 255, 255, 0.5);
@@ -2851,17 +2827,9 @@ quill-editor {
                 }
                 .input-control {
                     color: var(--whiteColor);
-                    border-color: rgba(255, 255, 255, 0.15);
                     
                     &::placeholder {
                         color: var(--whiteColor);
-                    }
-                    &:focus {
-                        border-color: var(--heraBlueColor);
-        
-                        &::placeholder {
-                            color: transparent;
-                        }
                     }
                 }
             }
@@ -5265,13 +5233,7 @@ body.dark-theme {
     outline-offset: 2px;
 }
 
-// Material form fields opt out of the ring above on their own bare
-// <input>/<textarea>/select-trigger: that element sits inset near the bottom
-// of a taller bordered wrapper (.mat-mdc-form-field-infix in _form.scss uses
-// align-items: flex-end to make room for the floating label), so the generic
-// ring painted a misaligned oval floating inside the field's own border
-// instead of framing it. _form.scss puts the ring on the wrapper instead, so
-// the whole rounded field lights up as one shape.
+// Material inputs use the shared focus indicator on their field wrapper.
 .mat-mdc-form-field-input-control.mat-mdc-input-element:focus-visible,
 .mat-mdc-form-field-input-control.mdc-text-field__input:focus-visible,
 .mat-mdc-select-trigger:focus-visible {

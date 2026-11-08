@@ -10,32 +10,18 @@
         </app-alert>
       }
 
-      <!--
-        A numeric id, not a picker: the provider catalogue is a platform table
-        with no tenant-facing route, so there is nothing to list.
-      -->
       <p class="muted-color mb-15">{{ 'shippingProviders.connect.description' | translate }}</p>
 
       <div class="row">
         <div class="col-lg-6">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="shipping-provider-id">
-              {{ 'shippingProviders.connect.providerId' | translate }}
-            </label>
-            <input
-              id="shipping-provider-id"
-              class="input-control"
-              type="number"
-              min="1"
-              step="1"
-              dir="ltr"
-              formControlName="provider_id"
-              data-testid="shipping-provider-id"
-            />
-            <p class="muted-color mt-8 mb-0">
-              {{ 'shippingProviders.connect.providerIdHint' | translate }}
-            </p>
-          </div>
+          <app-entity-select
+            formControlName="provider_id"
+            data-testid="shipping-provider-id"
+            [label]="'shippingProviders.connect.provider' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [source]="providerSource"
+            [required]="true"
+          />
         </div>
 
         <div class="col-lg-6 d-flex align-items-center">

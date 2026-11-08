@@ -636,6 +636,11 @@
     "uppercase": "One uppercase letter"
   },
   "pickers": {
+    "from": "From",
+    "to": "To",
+    "date": "Date",
+    "time": "Time",
+    "dateTimeIncomplete": "Select both a date and a time.",
     "calendarLabel": "Calendar",
     "openDate": "Open calendar",
     "closeDate": "Close calendar",
@@ -1411,8 +1416,7 @@
       "status": "Status",
       "website": "Website",
       "websitePlaceholder": "Domain or URL fragment",
-      "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRange": "Created between"
     },
     "list": {
       "title": "Brands",
@@ -1527,8 +1531,7 @@
       "searchHint": "Searches names, slugs, and parent names.",
       "parent": "Parent",
       "status": "Status",
-      "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRange": "Created between"
     },
     "list": {
       "title": "Categories",
@@ -1952,8 +1955,7 @@
       "status": "Status",
       "type": "Type",
       "featured": "Featured",
-      "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRange": "Created between"
     },
     "list": {
       "title": "Products",
@@ -2385,7 +2387,6 @@
         "status": "Status",
         "location": "Location",
         "dateRange": "Created between",
-        "dateRangePlaceholder": "2026-08-01,2026-08-31",
         "searchHint": "Searches reasons, notes, and location codes and names."
       },
       "form": {
@@ -2469,7 +2470,6 @@
         "type": "Type",
         "location": "Location",
         "dateRange": "Recorded between",
-        "dateRangePlaceholder": "2026-08-01,2026-08-31",
         "searchHint": "Searches reasons, and location codes and names."
       }
     }
@@ -4271,14 +4271,13 @@
     },
     "connect": {
       "title": "Connect a carrier",
-      "description": "Carriers are set up by the platform, and their list is not available here. Ask your platform administrator for the carrier's id.",
-      "providerId": "Carrier id",
-      "providerIdHint": "The numeric id of the carrier on the platform.",
+      "description": "Choose an available carrier to connect to your store.",
+      "provider": "Carrier",
       "isActive": "Start using it straight away",
       "submit": "Connect",
       "success": "Carrier connected.",
       "errors": {
-        "unknownProvider": "No carrier has that id."
+        "unknownProvider": "This carrier is no longer available."
       }
     }
   },
@@ -6547,8 +6546,7 @@
     "filters": {
       "status": "Status",
       "category": "Category",
-      "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRange": "Created between"
     },
     "actions": {
       "create": "Add FAQ",
@@ -6643,8 +6641,7 @@
     },
     "filters": {
       "status": "Status",
-      "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRange": "Created between"
     },
     "actions": {
       "create": "Add category",
@@ -6783,7 +6780,7 @@
     },
     "meta": {
       "title": "Meta overrides",
-      "description": "Meta is stored per entity, so open the one you want rather than browsing a list — the API has no list route for overrides.",
+      "description": "Choose an entity type and search for the record whose metadata you want to edit.",
       "load": "Open",
       "loading": "Loading the meta block…",
       "editor": "Meta for this entity",
@@ -6794,7 +6791,7 @@
       "jsonLd": "Structured data",
       "fields": {
         "entityType": "Entity type",
-        "entityId": "Entity ID",
+        "entity": "Record",
         "metaTitle": "Title",
         "metaDescription": "Description",
         "keywords": "Keywords",
@@ -6802,6 +6799,12 @@
         "ogImage": "Social image path",
         "ogImageResolved": "Resolves to:",
         "noindex": "Ask search engines not to index this page"
+      },
+      "placeholders": {
+        "1": "Search products",
+        "2": "Search categories",
+        "3": "Search pages",
+        "4": "Search brands"
       },
       "errors": {
         "notFound": "No such entity on this store, or that entity type is not supported."
@@ -6854,29 +6857,38 @@
       "maintenance": "Maintenance mode",
       "announcement": "Announcement bar",
       "branding": "Branding",
-      "footer": "Footer and appearance",
+      "footer": "Footer and consent",
+      "preview": "Announcement preview",
       "fields": {
         "maintenanceMode": "Take the storefront offline for shoppers",
         "maintenanceMessage": "Message shown while offline",
         "announcementEnabled": "Show the announcement bar",
         "announcementText": "Announcement text",
         "announcementUrl": "Announcement link",
-        "logo": "Logo path",
-        "favicon": "Favicon path",
-        "ogImage": "Default social image path",
-        "current": "Currently:",
+        "logo": "Header logo URL",
+        "favicon": "Browser tab icon URL",
         "footerCopyright": "Footer copyright text",
         "socialLinks": "Social links",
-        "customCss": "Custom CSS",
         "cookieConsent": "Show the cookie consent notice"
       },
       "hints": {
-        "maintenance": "While this is on, shoppers see the message below instead of the shop. Nothing else on this page changes what they can buy.",
-        "branding": "This API stores paths and returns resolved URLs, and has no upload route — so the current image is shown for reference and the path is what you edit.",
-        "socialLinks": "One per line, as platform=url. Leave empty for none."
+        "maintenance": "Shoppers see the message below while the storefront is in maintenance mode.",
+        "announcementLink": "Optional. Use a storefront path such as /shop or a full web address.",
+        "branding": "Use public HTTPS image URLs for your storefront header and browser tab. Previews show the saved images.",
+        "cookieConsent": "The notice appears for shoppers who have yet to choose their cookie preferences.",
+        "socialLinks": "Add a platform name and a link to your profile."
       },
-      "errors": {
-        "socialLinks": "Enter one platform=https://… link per line."
+      "validation": {
+        "announcementLink": "Enter a storefront path starting with / or a valid HTTP or HTTPS address.",
+        "brandingUrl": "Enter a valid HTTPS image URL."
+      },
+      "socialLinks": {
+        "platform": "Platform",
+        "url": "Profile URL",
+        "add": "Add social link",
+        "remove": "Remove social link {{row}}",
+        "duplicate": "This platform already has a link.",
+        "invalidUrl": "Enter a valid URL beginning with http:// or https://."
       }
     },
     "home": {
@@ -6901,17 +6913,21 @@
       "fields": {
         "type": "Section type",
         "placement": "Banner slot",
-        "categoryId": "Category ID",
+        "category": "Category",
         "limit": "How many to show",
         "label": "Heading"
       },
+      "placeholders": {
+        "category": "Search categories",
+        "placement": "Choose a banner slot"
+      },
       "hints": {
-        "placement": "The banner placement key this slot renders.",
+        "placement": "Shows active banners assigned to this slot.",
         "limit": "Between 1 and 48.",
         "viewCategory": "Open this category"
       },
       "errors": {
-        "incompleteSection": "One section is missing a field its type needs."
+        "incompleteSection": "Check the highlighted field before saving the home layout."
       }
     }
   },
@@ -7094,7 +7110,6 @@
     "filters": {
       "status": "Status",
       "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the slug and the title in every language."
     },
     "actions": {
@@ -7210,7 +7225,6 @@
       "type": "Type",
       "status": "Status",
       "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the key and the content in every language."
     },
     "actions": {
@@ -7315,7 +7329,6 @@
       "locationPlaceholder": "header",
       "status": "Status",
       "dateRange": "Created between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the location and the name in every language."
     },
     "actions": {
@@ -7457,7 +7470,6 @@
       "priority": "Priority",
       "raisedBy": "Raised by",
       "dateRange": "Raised between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the subject."
     },
     "actions": {
@@ -7713,7 +7725,6 @@
       "event": "Event",
       "causer": "Done by",
       "dateRange": "Recorded between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the description and the event."
     },
     "actions": {
@@ -7769,7 +7780,6 @@
       "results": "Results",
       "zeroOnly": "Found nothing",
       "dateRange": "Searched between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchHint": "Searches the term shoppers typed."
     },
     "list": {
@@ -7849,7 +7859,7 @@
     },
     "fields": {
       "type": "Report",
-      "period": "Covering",
+      "period": "Period",
       "from": "From",
       "to": "To"
     },
@@ -7933,7 +7943,7 @@
       }
     },
     "configs": {
-      "scope": "Covers the general, contact and mobile settings the platform shares with stores.",
+      "scope": "Read-only general and mobile settings shared with stores.",
       "empty": {
         "title": "Nothing published",
         "description": "The platform has published no settings for stores to read."

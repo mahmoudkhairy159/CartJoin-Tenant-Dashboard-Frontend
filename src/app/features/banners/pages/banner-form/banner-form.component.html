@@ -141,37 +141,22 @@
             </div>
           </div>
 
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-starts">
-                {{ 'banners.form.fields.startsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="banner-starts"
-                  type="datetime-local"
-                  formControlName="starts_at"
-                />
-                @if (controlError('starts_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+          <div class="col-md-6">
+            <app-date-time-field
+              inputId="banner-starts"
+              [label]="'banners.form.fields.startsAt' | translate"
+              [error]="controlError('starts_at')"
+              formControlName="starts_at"
+            />
           </div>
 
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-ends">
-                {{ 'banners.form.fields.endsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input matInput id="banner-ends" type="datetime-local" formControlName="ends_at" />
-                @if (controlError('ends_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+          <div class="col-md-6">
+            <app-date-time-field
+              inputId="banner-ends"
+              [label]="'banners.form.fields.endsAt' | translate"
+              [error]="controlError('ends_at')"
+              formControlName="ends_at"
+            />
             @if (periodError(); as error) {
               <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
             }

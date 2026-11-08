@@ -258,11 +258,9 @@ export function inventoryAdjustmentFilters(
       // `whereBetween('created_at', $dates)`. The URL carries the pair as one
       // `from,to` scalar and the query builder splits it into the
       // `dateRange[0]`/`dateRange[1]` array Laravel requires.
-      kind: 'text',
+      kind: 'date-range',
       key: 'dateRange',
       label: i18n.instant('inventory.adjustments.filters.dateRange'),
-      placeholder: i18n.instant('inventory.adjustments.filters.dateRangePlaceholder'),
-      dir: 'ltr',
     },
   ];
 }
@@ -380,11 +378,9 @@ export function inventoryMovementFilters(
       // `whereBetween('created_at', $dates)`. The URL carries the pair as one
       // `from,to` scalar and the query builder splits it into the
       // `dateRange[0]`/`dateRange[1]` array Laravel requires.
-      kind: 'text',
+      kind: 'date-range',
       key: 'dateRange',
       label: i18n.instant('inventory.movements.filters.dateRange'),
-      placeholder: i18n.instant('inventory.movements.filters.dateRangePlaceholder'),
-      dir: 'ltr',
     },
   ];
 }

@@ -32,28 +32,11 @@ export interface ReferenceTag {
   updated_at: string | null;
 }
 
-/**
- * One platform config entry, as `CoreConfigRepository::getConfigsBySections`
- * returns them: grouped by section, each a key/value pair with a type.
- *
- * The tenant route exposes the `general`, `contacts` and `mobile` sections
- * only — `getAllTenantConfigs` pins that list — so a key from another section
- * is not missing, it is deliberately out of scope.
- */
-export interface ReferenceConfig {
-  key: string;
-  value: unknown;
-  section?: string | null;
-  type?: string | null;
-}
-
-/**
- * The config payload is a map, not a list, and its nesting is the repository's
- * own — so it is flattened for display rather than assumed to be one level.
- */
 export interface ReferenceConfigRow {
   path: string;
   value: string;
+  label?: string;
+  type?: string;
 }
 
 export function flattenConfigs(
@@ -71,7 +54,25 @@ export function flattenConfigs(
   }
 
   if (typeof payload === 'object') {
-    for (const [key, value] of Object.entries(payload as Record<string, unknown>)) {
+    const entry = payload as Record<string, unknown>;
+    if (typeof entry['type'] === 'string' && Object.hasOwn(entry, 'value')) {
+      const value = entry['value'];
+      const label = entry['display_name'];
+      out.push({
+        path: prefix,
+        type: entry['type'],
+        label: typeof label === 'string' && label.trim() ? label : prefix,
+        value:
+          value == null
+            ? ''
+            : typeof value === 'object'
+              ? JSON.stringify(value, null, 2)
+              : String(value),
+      });
+      return out;
+    }
+
+    for (const [key, value] of Object.entries(entry)) {
       flattenConfigs(value, prefix ? `${prefix}.${key}` : key, out);
     }
     return out;

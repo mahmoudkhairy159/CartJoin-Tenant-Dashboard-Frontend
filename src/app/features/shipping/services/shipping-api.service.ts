@@ -197,6 +197,21 @@ export class ShippingApiService {
     });
   }
 
+  shipmentOptions(search?: string) {
+    return this.listShipments({ search }).pipe(
+      map(
+        (page) =>
+          page && {
+            ...page,
+            items: page.items.map(({ id, tracking_number, order }) => ({
+              id,
+              name: tracking_number || [order?.order_number, '#' + id].filter(Boolean).join(' · '),
+            })),
+          },
+      ),
+    );
+  }
+
   showShipment(id: number): Observable<Shipment | undefined> {
     return this.api.get<Shipment>(`${this.shipmentsPath}/${id}`);
   }

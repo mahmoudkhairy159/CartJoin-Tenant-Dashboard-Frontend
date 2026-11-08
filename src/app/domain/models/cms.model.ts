@@ -70,14 +70,10 @@ export interface CmsPageTranslationPayload {
 /**
  * `StoreCmsPageRequest` / `UpdateCmsPageRequest`.
  *
- * The top-level `slug` is the page's machine identifier — kebab-case, unique
- * **per tenant** — and is separate from the per-locale slugs. A locale's
- * `title` is required; its `slug` is derived from that title by
- * `prepareForValidation()` when omitted, which is why this type leaves it
- * optional rather than making the operator invent one.
+ * The tenant form supplies locale titles for server-generated slugs.
  */
 export interface CmsPagePayload {
-  slug: string;
+  slug?: string;
   sort_order?: number | null;
   en: CmsPageTranslationPayload;
   ar: CmsPageTranslationPayload;

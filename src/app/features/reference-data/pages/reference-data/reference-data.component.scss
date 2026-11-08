@@ -63,7 +63,52 @@
 
 .reference__configs {
   display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   margin: 0;
+}
+
+.reference__config {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appMutedSurfaceColor);
+  overflow-wrap: anywhere;
+}
+
+.reference__config-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--appHeadingColor);
+  font-weight: 600;
+}
+
+.reference__config-type {
+  padding: 2px 8px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--appTextColor);
+}
+
+.reference__config-value {
+  margin: 0;
+  color: var(--appHeadingColor);
+  white-space: pre-wrap;
+}
+
+.reference__config-key {
+  margin: auto 0 0;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--appBorderColor);
+  color: var(--appTextColor);
+  font-family: var(--appFontMono);
+  font-size: 0.75rem;
 }

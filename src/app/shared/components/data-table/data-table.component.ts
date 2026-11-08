@@ -1,5 +1,9 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { EntityReference, ENTITY_DESTINATIONS, entityCommands } from '@shared/utils/entity-destinations';
+import {
+  EntityReference,
+  ENTITY_DESTINATIONS,
+  entityCommands,
+} from '@shared/utils/entity-destinations';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -20,9 +24,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
@@ -136,7 +142,7 @@ export class DataTableActionsDirective {}
           [matSortDirection]="matSortDirection()"
           (matSortChange)="onSort($event)"
         >
-          @for (column of columns(); track column.key) {
+          @for (column of visibleColumns(); track column.key) {
             <ng-container [matColumnDef]="column.key">
               <!--
                 Always a sort header, disabled for non-sortable columns: the
@@ -213,7 +219,7 @@ export class DataTableActionsDirective {}
               (click)="onRowActivate($event, row)"
               (keydown.enter)="onRowActivate($event, row)"
             >
-              @for (column of columns(); track column.key) {
+              @for (column of visibleColumns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span class="tagus-table-card-value">
@@ -357,6 +363,7 @@ export class DataTableComponent<T extends object> {
   private readonly router = inject(Router);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly i18n = inject(TranslateService, { optional: true }) ? inject(I18nService) : null;
 
   readonly showPaginator = input(true);
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
@@ -396,7 +403,27 @@ export class DataTableComponent<T extends object> {
   readonly hasPager = computed(
     () => this.showPaginator() && this.rows() === null && this.data() !== null,
   );
-  readonly columnKeys = computed(() => this.columns().map((column) => column.key));
+  readonly visibleColumns = computed<readonly DataTableColumn<T>[]>(() => {
+    const columns = this.columns();
+    if (columns.some((column) => column.key === 'id')) {
+      return columns;
+    }
+
+    const hasId = this.items().some((row) => {
+      const id = readProperty(row, 'id');
+      return typeof id === 'number' || (typeof id === 'string' && id.trim() !== '');
+    });
+    if (!hasId) {
+      return columns;
+    }
+
+    this.i18n?.catalogueVersion();
+    return [
+      { key: 'id', header: this.i18n?.instant('table.columns.id') ?? 'ID', align: 'end' },
+      ...columns,
+    ];
+  });
+  readonly columnKeys = computed(() => this.visibleColumns().map((column) => column.key));
   readonly cellTemplatesByKey = computed(
     () =>
       new Map(

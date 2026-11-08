@@ -26,13 +26,8 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource/public-sans/400.css",
-              "node_modules/@fontsource/public-sans/500.css",
-              "node_modules/@fontsource/public-sans/600.css",
-              "node_modules/@fontsource/public-sans/700.css",
-              "node_modules/@fontsource/fraunces/500.css",
-              "node_modules/@fontsource/fraunces/600.css",
-              "node_modules/@fontsource/fraunces/700.css",
+              "node_modules/@fontsource-variable/inter/standard.css",
+              "node_modules/@fontsource-variable/inter/standard-italic.css",
               "node_modules/@fontsource/ibm-plex-mono/400.css",
               "node_modules/@fontsource/ibm-plex-mono/500.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",

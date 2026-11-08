@@ -170,39 +170,60 @@
           </div>
 
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
-                {{ 'commissions.fields.orderId' | translate }}
-              </label>
-              <input
-                id="adjustment-order"
-                class="input-control"
-                type="number"
-                min="1"
-                step="1"
-                dir="ltr"
+            @if (canReadOrder()) {
+              <app-entity-select
                 formControlName="order_id"
                 data-testid="adjustment-order"
+                [label]="'commissions.fields.orderId' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="orderSource"
               />
-            </div>
+            } @else {
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
+                  {{ 'commissions.fields.orderId' | translate }}
+                </label>
+                <input
+                  id="adjustment-order"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="order_id"
+                  data-testid="adjustment-order"
+                />
+              </div>
+            }
           </div>
 
           <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
-                {{ 'commissions.fields.orderItem' | translate }}
-              </label>
-              <input
-                id="adjustment-order-item"
-                class="input-control"
-                type="number"
-                min="1"
-                step="1"
-                dir="ltr"
-                formControlName="order_item_id"
+            @if (canReadOrder() && form.controls.order_id.value !== null) {
+              <app-entity-select
                 data-testid="adjustment-order-item"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                formControlName="order_item_id"
+                [label]="'commissions.fields.orderItem' | translate"
+                [source]="orderItemSource"
+                [reloadToken]="form.controls.order_id.value"
               />
-            </div>
+            } @else {
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
+                  {{ 'commissions.fields.orderItem' | translate }}
+                </label>
+                <input
+                  id="adjustment-order-item"
+                  class="input-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  dir="ltr"
+                  formControlName="order_item_id"
+                  data-testid="adjustment-order-item"
+                />
+              </div>
+            }
           </div>
 
           <div class="col-lg-6">

@@ -75,40 +75,6 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-slug-en">
-                {{ 'flashSales.form.fields.slugEn' | translate }}
-              </label>
-              <input
-                id="flash-sale-slug-en"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                maxlength="255"
-                formControlName="slug_en"
-                data-testid="flash-sale-slug-en"
-              />
-              <p class="muted-color mt-8 mb-0">{{ 'flashSales.form.hints.slug' | translate }}</p>
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-slug-ar">
-                {{ 'flashSales.form.fields.slugAr' | translate }}
-              </label>
-              <input
-                id="flash-sale-slug-ar"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                maxlength="255"
-                formControlName="slug_ar"
-                data-testid="flash-sale-slug-ar"
-              />
-            </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
               <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-description-en">
                 {{ 'flashSales.form.fields.descriptionEn' | translate }}
               </label>
@@ -147,38 +113,24 @@
             </app-alert>
           }
           <div class="row">
-            <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-starts">
-                  {{ 'flashSales.form.fields.startsAt' | translate }}
-                </label>
-                <input
-                  id="flash-sale-starts"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="starts_at"
-                  data-testid="flash-sale-starts"
-                />
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'flashSales.form.hints.schedule' | translate }}
-                </p>
-              </div>
+            <div class="col-md-6">
+              <app-date-time-field
+                inputId="flash-sale-starts"
+                testId="flash-sale-starts"
+                [label]="'flashSales.form.fields.startsAt' | translate"
+                formControlName="starts_at"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'flashSales.form.hints.schedule' | translate }}
+              </p>
             </div>
-            <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-ends">
-                  {{ 'flashSales.form.fields.endsAt' | translate }}
-                </label>
-                <input
-                  id="flash-sale-ends"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="ends_at"
-                  data-testid="flash-sale-ends"
-                />
-              </div>
+            <div class="col-md-6">
+              <app-date-time-field
+                inputId="flash-sale-ends"
+                testId="flash-sale-ends"
+                [label]="'flashSales.form.fields.endsAt' | translate"
+                formControlName="ends_at"
+              />
             </div>
           </div>
         </section>

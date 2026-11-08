@@ -92,7 +92,6 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   readonly loadError = signal('errors.generic');
   private readonly recordId = signal<number | null>(null);
   /** Server-derived; shown read-only on edit so it is not mistaken for input. */
-  readonly currentSlug = signal<string | null>(null);
 
   readonly isCreateMode = computed(() => this.recordId() === null);
   readonly titleKey = computed(() =>
@@ -141,7 +140,6 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
-      this.currentSlug.set(null);
       this.status.set('ready');
       return;
     }
@@ -207,7 +205,6 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
     const en = faqTranslation(category.translations, 'en');
     const ar = faqTranslation(category.translations, 'ar');
 
-    this.currentSlug.set(category.slug);
     this.form.patchValue({
       sort_order: category.sort_order,
       is_active: category.is_active === 1,

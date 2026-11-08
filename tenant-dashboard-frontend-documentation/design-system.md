@@ -32,8 +32,9 @@ photography and demo content never ship (ThemeForest Regular License).
 | List toolbar layout, refresh dimming, dark-safe `badge text-bg-light` scope markers | `src/styles/_list-toolbar.scss` | app addition composed from Tagus card-header rules |
 | Server-side table pagination + mobile stacked-card fallback | `src/styles/_tables.scss` | app addition composed from Tagus card tokens |
 
-Fonts are self-hosted via `@fontsource/open-sans` (400/500/600/700) and
-`@fontsource/raleway` (600/700), wired in `angular.json` — no Google Fonts CDN.
+The dashboard self-hosts Inter Variable for Latin UI and headings, IBM Plex Sans
+Arabic for Arabic text, and IBM Plex Mono for identifiers. Inter includes true
+italics and optical sizing. The font stylesheets are registered in `angular.json`.
 The only icon font shipped is **Remix Icon** (`ri-*` classes); where Tagus
 markup used `flaticon-*` or `mat-icon` ligatures, substitute the closest
 `ri-*` glyph. Charts (apexcharts/ng-apexcharts) and rich text (ngx-quill) are

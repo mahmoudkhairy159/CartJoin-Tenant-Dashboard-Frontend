@@ -143,34 +143,20 @@
           }
           <div class="row">
             <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="promotion-starts">
-                  {{ 'promotions.form.fields.startsAt' | translate }}
-                </label>
-                <input
-                  id="promotion-starts"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="starts_at"
-                  data-testid="promotion-starts"
-                />
-              </div>
+              <app-date-time-field
+                inputId="promotion-starts"
+                testId="promotion-starts"
+                [label]="'promotions.form.fields.startsAt' | translate"
+                formControlName="starts_at"
+              />
             </div>
             <div class="col-lg-4 col-md-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="promotion-ends">
-                  {{ 'promotions.form.fields.endsAt' | translate }}
-                </label>
-                <input
-                  id="promotion-ends"
-                  class="input-control"
-                  type="datetime-local"
-                  dir="ltr"
-                  formControlName="ends_at"
-                  data-testid="promotion-ends"
-                />
-              </div>
+              <app-date-time-field
+                inputId="promotion-ends"
+                testId="promotion-ends"
+                [label]="'promotions.form.fields.endsAt' | translate"
+                formControlName="ends_at"
+              />
             </div>
           </div>
         </section>

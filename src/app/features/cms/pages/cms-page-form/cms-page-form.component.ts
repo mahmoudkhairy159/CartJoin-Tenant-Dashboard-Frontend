@@ -23,8 +23,6 @@ import { CmsPageStatus } from '@domain/enums/cms-page-status';
 import {
   CMS_PAGE_META_DESCRIPTION_MAX_LENGTH,
   CMS_PAGE_META_TITLE_MAX_LENGTH,
-  CMS_PAGE_SLUG_MAX_LENGTH,
-  CMS_PAGE_SLUG_PATTERN,
   CMS_PAGE_TITLE_MAX_LENGTH,
   CMS_SORT_ORDER_MIN,
   CmsPage,
@@ -66,11 +64,6 @@ const LOCALES = ['en', 'ar'] as const;
  * shown as a read-only chip so the editor knows whether they are changing live
  * content, with the transitions themselves offered on the list.
  *
- * **Two kinds of slug.** The top-level one is the page's machine identifier —
- * kebab-case, unique per store — and is required. Each locale also has its own
- * slug, which the API derives from that locale's title when it is left empty,
- * so the form treats it as an override rather than a question.
- *
  * The content is rich text: the storefront renders it as HTML.
  */
 @Component({
@@ -106,7 +99,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissions = CMS_PAGE_PERMISSIONS;
-  readonly slugMaxLength = CMS_PAGE_SLUG_MAX_LENGTH;
   readonly titleMaxLength = CMS_PAGE_TITLE_MAX_LENGTH;
   readonly metaTitleMaxLength = CMS_PAGE_META_TITLE_MAX_LENGTH;
   readonly metaDescriptionMaxLength = CMS_PAGE_META_DESCRIPTION_MAX_LENGTH;
@@ -154,8 +146,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
       label: this.i18n.instant('cmsPages.form.fields.title'),
       required: true,
     },
-    // Derived from the locale's title server-side when left empty.
-    { controlName: 'slug', label: this.i18n.instant('cmsPages.form.fields.localeSlug') },
     { controlName: 'meta_title', label: this.i18n.instant('cmsPages.form.fields.metaTitle') },
     {
       controlName: 'meta_description',
@@ -166,14 +156,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly form = this.fb.group({
-    slug: [
-      '',
-      [
-        Validators.required,
-        Validators.maxLength(CMS_PAGE_SLUG_MAX_LENGTH),
-        Validators.pattern(CMS_PAGE_SLUG_PATTERN),
-      ],
-    ],
     sort_order: this.fb.control<number | null>(null, Validators.min(CMS_SORT_ORDER_MIN)),
     en: this.localeGroup(),
     ar: this.localeGroup(),
@@ -234,7 +216,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const payload: CmsPagePayload = {
-      slug: raw.slug.trim(),
       sort_order: raw.sort_order,
       en: this.localePayload(raw.en),
       ar: this.localePayload(raw.ar),
@@ -261,31 +242,20 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   private localeGroup() {
     return this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(CMS_PAGE_TITLE_MAX_LENGTH)]],
-      // Derived from the title server-side when left empty, so not required.
-      slug: ['', Validators.maxLength(CMS_PAGE_SLUG_MAX_LENGTH)],
       content: [''],
       meta_title: ['', Validators.maxLength(CMS_PAGE_META_TITLE_MAX_LENGTH)],
       meta_description: ['', Validators.maxLength(CMS_PAGE_META_DESCRIPTION_MAX_LENGTH)],
     });
   }
 
-  /**
-   * An omitted locale slug lets `prepareForValidation()` derive one; an empty
-   * string would fail the `required` rule it applies afterwards, so the key is
-   * dropped rather than sent blank.
-   */
   private localePayload(raw: {
     title: string;
-    slug: string;
     content: string;
     meta_title: string;
     meta_description: string;
   }): CmsPageTranslationPayload {
-    const slug = raw.slug.trim();
-
     return {
       title: raw.title.trim(),
-      ...(slug === '' ? {} : { slug }),
       content: raw.content,
       meta_title: raw.meta_title.trim(),
       meta_description: raw.meta_description.trim(),
@@ -294,7 +264,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
 
   private patch(page: CmsPage): void {
     this.form.patchValue({
-      slug: page.slug ?? '',
       sort_order: page.sort_order,
     });
 
@@ -302,7 +271,6 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
       const translation: Partial<CmsPageTranslation> = cmsTranslation(page.translations, locale);
       this.form.controls[locale].patchValue({
         title: translation.title ?? '',
-        slug: translation.slug ?? '',
         content: translation.content ?? '',
         meta_title: translation.meta_title ?? '',
         meta_description: translation.meta_description ?? '',

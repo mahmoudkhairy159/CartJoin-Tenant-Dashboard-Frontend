@@ -1,3 +1,6 @@
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,7 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { finalize, map, of } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -154,12 +157,45 @@ export class SettlementDetailComponent {
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });
 
-  /**
-   * The payout account the transfer will target. It is a **plain numeric
-   * input**, not a picker: the payout-account list is filtered by vendor and
-   * this page would need a second call to populate it, and the id is printed
-   * on the vendor's payout-accounts screen.
-   */
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
+  readonly canReadPayoutAccounts = computed(() =>
+    this.permissionService.has(
+      this.session.tenantAdmin()?.role ?? null,
+      VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
+    ),
+  );
+  readonly payoutAccountSource: EntitySelectSource = (query) => {
+    const vendorId = this.record()?.vendor_id;
+    if (!vendorId) {
+      return of(undefined);
+    }
+    return this.vendors
+      .listPayoutAccounts({
+        ...query,
+        vendorId,
+        isVerified: 1,
+      })
+      .pipe(
+        map(
+          (page) =>
+            page && {
+              ...page,
+              items: page.items.map((account) => ({
+                id: account.id,
+                name: [
+                  account.provider,
+                  account.external_account_reference_masked,
+                  '#' + account.id,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              })),
+            },
+        ),
+      );
+  };
+
   readonly approveForm = this.fb.group({
     vendor_payout_account_id: this.fb.control<number | null>(null, [
       Validators.required,
@@ -219,7 +255,9 @@ export class SettlementDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.columns.currency'),
-        value: this.currencyLookup.nameFor(record.currency_id) ?? `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
+        value:
+          this.currencyLookup.nameFor(record.currency_id) ??
+          `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
       },
     ];
   });

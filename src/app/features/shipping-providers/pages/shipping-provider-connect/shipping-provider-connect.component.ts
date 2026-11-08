@@ -12,6 +12,10 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
@@ -19,13 +23,6 @@ import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissi
 
 /**
  * Connect a carrier this store has not used before.
- *
- * ⚠️ **This is a numeric id field rather than a picker, and that is deliberate.**
- * The provider catalogue is a platform-level table with no tenant-facing route:
- * `GET /shipping-providers` returns only bindings that already exist, so there
- * is nothing to populate a picker from. Presenting an empty dropdown would be
- * worse than asking for the id and saying where to get it. Recorded in
- * `tenant-dashboard-frontend-documentation/backend-patches/`.
  *
  * Connecting a provider that is already connected is a **422**, not a no-op, so
  * the server's message is surfaced rather than swallowed.
@@ -42,6 +39,7 @@ import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissi
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    EntitySelectComponent,
   ],
   templateUrl: './shipping-provider-connect.component.html',
 })
@@ -56,6 +54,8 @@ export class ShippingProviderConnectComponent implements CanLeaveWithUnsavedChan
   readonly permissionsMap = SHIPPING_PROVIDER_PERMISSIONS;
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+
+  readonly providerSource: EntitySelectSource = (query) => this.api.availableProviderOptions(query);
 
   readonly form = this.fb.group({
     provider_id: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
@@ -88,7 +88,7 @@ export class ShippingProviderConnectComponent implements CanLeaveWithUnsavedChan
         },
         error: (error: ApiError) => {
           // 404 means "no such provider", which here is a field-level problem
-          // with the id the operator typed rather than a missing page.
+          // with the selected provider.
           this.submitState.fail(error, {
             form: this.form,
             defaultMessage:

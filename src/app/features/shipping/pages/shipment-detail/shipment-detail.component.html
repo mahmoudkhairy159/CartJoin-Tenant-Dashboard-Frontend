@@ -329,19 +329,12 @@
                   </div>
                 </div>
                 <div class="col-lg-3">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-event-at">
-                      {{ 'shipments.events.occurredAt' | translate }}
-                    </label>
-                    <input
-                      id="shipment-event-at"
-                      class="input-control"
-                      type="datetime-local"
-                      dir="ltr"
-                      formControlName="occurred_at"
-                      data-testid="shipment-event-occurred-at"
-                    />
-                  </div>
+                  <app-date-time-field
+                    inputId="shipment-event-at"
+                    testId="shipment-event-occurred-at"
+                    [label]="'shipments.events.occurredAt' | translate"
+                    formControlName="occurred_at"
+                  />
                 </div>
                 <div class="col-lg-3">
                   <div class="tagus-form-group">

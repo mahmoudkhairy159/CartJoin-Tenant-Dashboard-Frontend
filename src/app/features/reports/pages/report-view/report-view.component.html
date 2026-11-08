@@ -1,19 +1,13 @@
-<!--
-  A read-only screen, so the shell is `app-entity-card` — `mat-card` is the
-  form shell on this surface. The type, the period and the two dates are the
-  screen's controls, not its content, so they sit in the card's header-action
-  slot and leave the body to the report itself, with Export as the one clear
-  primary action.
--->
 <app-entity-card [title]="'reports.title' | translate">
-  <div entityCardActions class="report-view__toolbar">
+  <div class="report-view__toolbar">
     <div class="tagus-form-group report-view__type">
-      <label class="d-block mb-12 fw-semibold gray-color" for="report-type">
+      <label id="report-type-label" class="d-block mb-12 fw-semibold gray-color" for="report-type">
         {{ 'reports.fields.type' | translate }}
       </label>
       <mat-select
         id="report-type"
         class="input-control"
+        aria-labelledby="report-type-label"
         [value]="type()"
         data-testid="report-type"
         (valueChange)="selectType($event)"
@@ -24,48 +18,49 @@
       </mat-select>
     </div>
 
-    <!--
-      Three values and no more: the backend aborts 422 on anything outside
-      `daily|weekly|monthly`, so this is a segmented control rather than a
-      select with an "other" affordance.
-    -->
-    <div
-      class="report-view__segmented"
-      role="group"
-      [attr.aria-label]="'reports.fields.period' | translate"
-      data-testid="report-period-control"
-    >
-      @for (value of granularities; track value) {
-        <button
-          type="button"
-          class="report-view__segment"
-          [class.report-view__segment--active]="period() === value"
-          [attr.aria-pressed]="period() === value"
-          [attr.data-testid]="'report-period-' + value"
-          (click)="setPeriod(value)"
-        >
-          {{ granularityLabels()[value] }}
-        </button>
-      }
+    <div class="report-view__period">
+      <span id="report-period-label" class="d-block mb-12 fw-semibold gray-color">
+        {{ 'reports.fields.period' | translate }}
+      </span>
+      <div
+        class="report-view__segmented"
+        role="group"
+        aria-labelledby="report-period-label"
+        data-testid="report-period-control"
+      >
+        @for (value of granularities; track value) {
+          <button
+            type="button"
+            class="report-view__segment"
+            [class.report-view__segment--active]="period() === value"
+            [attr.aria-pressed]="period() === value"
+            [attr.data-testid]="'report-period-' + value"
+            (click)="setPeriod(value)"
+          >
+            {{ granularityLabels()[value] }}
+          </button>
+        }
+      </div>
     </div>
 
-    <app-date-field
-      class="report-view__date"
-      [ngModel]="from()"
-      (ngModelChange)="setFrom($event)"
-      inputId="report-from"
-      testId="report-from"
-      [label]="'reports.fields.from' | translate"
-    />
-
-    <app-date-field
-      class="report-view__date"
-      [ngModel]="to()"
-      (ngModelChange)="setTo($event)"
-      inputId="report-to"
-      testId="report-to"
-      [label]="'reports.fields.to' | translate"
-    />
+    <div class="report-view__dates">
+      <app-date-field
+        [compact]="true"
+        [ngModel]="from()"
+        (ngModelChange)="setFrom($event)"
+        inputId="report-from"
+        testId="report-from"
+        [label]="'reports.fields.from' | translate"
+      />
+      <app-date-field
+        [compact]="true"
+        [ngModel]="to()"
+        (ngModelChange)="setTo($event)"
+        inputId="report-to"
+        testId="report-to"
+        [label]="'reports.fields.to' | translate"
+      />
+    </div>
 
     <app-action-button
       *appHasPermission="permissions.export"

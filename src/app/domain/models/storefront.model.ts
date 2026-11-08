@@ -5,12 +5,8 @@
  * routes are singletons resolved from the JWT; neither takes an id, so
  * cross-tenant access is unrepresentable.
  *
- * ⚠️ **Images round-trip asymmetrically.** `StorefrontSettingsResource`
- * answers `logo_url`, `favicon_url` and `og_default_image_url` — resolved,
- * absolute URLs — while `UpdateStorefrontSettingsRequest` accepts `logo`,
- * `favicon` and `og_default_image`, which are **paths** of at most 255
- * characters. There is no upload route on this guard, so the dashboard shows
- * the resolved URL and edits the path, and says so.
+ * Branding exposes editable values and resolved preview URLs separately so
+ * existing storage-backed assets survive changes to unrelated settings.
  */
 
 /** The three section kinds `Rule::in` accepts on the home layout. */
@@ -47,7 +43,6 @@ export interface HomeConfig {
 
 export const HOME_SECTION_LIMIT_MIN = 1;
 export const HOME_SECTION_LIMIT_MAX = 48;
-export const HOME_PLACEMENT_MAX_LENGTH = 100;
 export const HOME_LABEL_MAX_LENGTH = 100;
 
 /** Which extra fields a section type actually uses. */
@@ -93,19 +88,16 @@ export interface StorefrontSettings {
   cookie_consent_enabled: boolean;
   footer_copyright_text: string | null;
   social_links: Record<string, string> | null;
-  custom_css: string | null;
-  /** Resolved URLs — the editable counterparts are `favicon`, `logo`, … */
+  favicon: string | null;
+  logo: string | null;
   favicon_url: string | null;
   logo_url: string | null;
-  og_default_image_url: string | null;
   home_config: HomeConfig | null;
   updated_at: string | null;
 }
 
 /**
- * `UpdateStorefrontSettingsRequest`. Every field is `sometimes`, so a partial
- * payload is legitimate — but the form sends the whole set, because a settings
- * screen that silently keeps a stale value it displayed as blank would lie.
+ * An omitted branding URL keeps the existing asset. An explicit null removes it.
  */
 export interface StorefrontSettingsPayload {
   announcement_bar_enabled?: boolean;
@@ -116,11 +108,8 @@ export interface StorefrontSettingsPayload {
   cookie_consent_enabled?: boolean;
   footer_copyright_text?: string | null;
   social_links?: Record<string, string> | null;
-  custom_css?: string | null;
-  /** Paths, not URLs — see the module note. */
   favicon?: string | null;
   logo?: string | null;
-  og_default_image?: string | null;
   home_config?: HomeConfig | null;
 }
 

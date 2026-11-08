@@ -282,20 +282,14 @@
                         />
                       </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-transferred">
-                          {{ 'settlements.payouts.fields.transferredAt' | translate }}<span>*</span>
-                        </label>
-                        <input
-                          id="paid-transferred"
-                          class="input-control"
-                          type="datetime-local"
-                          dir="ltr"
-                          formControlName="transferred_at"
-                          data-testid="paid-transferred"
-                        />
-                      </div>
+                    <div class="col-md-6">
+                      <app-date-time-field
+                        inputId="paid-transferred"
+                        testId="paid-transferred"
+                        [label]="'settlements.payouts.fields.transferredAt' | translate"
+                        [required]="true"
+                        formControlName="transferred_at"
+                      />
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">

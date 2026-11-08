@@ -58,6 +58,19 @@ describe('DataTableComponent', () => {
     expect(text).toContain('admin@example.com');
   });
 
+  it('shows a record ID in desktop and mobile views when the caller omits the column', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('th.mat-column-id')?.textContent?.trim()).toBe('ID');
+    expect(host.querySelector('td.mat-column-id')?.textContent?.trim()).toBe('1');
+    expect(host.querySelector('.tagus-table-card')?.textContent).toContain('ID');
+  });
+
+  it('keeps identifier-free summary rows free of an empty ID column', () => {
+    fixture.componentRef.setInput('rows', [{ name: 'Total', email: '' }]);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('th.mat-column-id')).toBeNull();
+  });
+
   it('applies the rowClass callback to the table row and its mobile card', () => {
     fixture.componentRef.setInput('rowClass', (row: Row) => (row.id === 1 ? 'is-flagged' : null));
     fixture.detectChanges();

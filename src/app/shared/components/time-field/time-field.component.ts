@@ -65,7 +65,7 @@ interface ClockParts {
     },
   ],
   template: `
-    <div class="tagus-form-group time-field without-icon">
+    <div class="tagus-form-group time-field without-icon" [class.time-field--compact]="compact()">
       <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId()">
         {{ label() }}
         @if (required()) {
@@ -82,7 +82,9 @@ interface ClockParts {
         #origin="cdkOverlayOrigin"
         [class.mat-form-field-invalid]="!!error()"
       >
-        <mat-label>{{ placeholder() || label() }}</mat-label>
+        @if (!compact()) {
+          <mat-label>{{ placeholder() || label() }}</mat-label>
+        }
         <input
           matInput
           #field
@@ -90,6 +92,7 @@ interface ClockParts {
           [attr.data-testid]="testId() || null"
           [value]="displayValue()"
           [disabled]="disabled()"
+          [placeholder]="compact() ? placeholder() : ''"
           [required]="required()"
           [attr.aria-label]="ariaLabel() || null"
           [attr.aria-invalid]="error() ? 'true' : null"
@@ -289,7 +292,7 @@ interface ClockParts {
       background: var(--mat-menu-container-color, #fff);
       border-radius: 10px;
       overflow: hidden;
-      min-width: 330px;
+      inline-size: min(330px, calc(100vw - 24px));
       border: 1px solid rgba(128, 128, 128, 0.22);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
@@ -386,6 +389,7 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
 
   readonly label = input.required<string>();
   readonly placeholder = input('');
+  readonly compact = input(false);
   readonly hint = input('');
   readonly error = input<string | null>(null);
   readonly required = input(false);

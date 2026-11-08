@@ -27,6 +27,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
 import { Shipment, isTerminalShipmentStatus } from '@domain/models/shipping.model';
 import { SHIPMENT_LABEL_EXTENSIONS, ShipmentLabel } from '@domain/models/shipping-provider.model';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
@@ -71,6 +72,7 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -313,7 +315,9 @@ export class ShipmentDetailComponent {
 
     this.eventForm.markAllAsTouched();
     if (this.eventForm.invalid) {
-      this.eventError.set('shipments.events.errors.statusRequired');
+      this.eventError.set(
+        this.eventForm.controls.status.invalid ? 'shipments.events.errors.statusRequired' : null,
+      );
       return;
     }
 

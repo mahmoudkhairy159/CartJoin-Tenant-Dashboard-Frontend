@@ -56,50 +56,53 @@
         </div>
 
         <div class="col-lg-6">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-shipment">
-              {{ 'shippingRateQuotes.form.fields.shipment' | translate }}
-            </label>
-            <input
-              id="rate-quote-shipment"
-              class="input-control"
-              type="number"
-              min="1"
-              step="1"
-              dir="ltr"
+          @if (canReadShipment()) {
+            <app-entity-select
               formControlName="shipment_id"
               data-testid="rate-quote-shipment"
+              [label]="'shippingRateQuotes.form.fields.shipment' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="shipmentSource"
             />
-            <p class="muted-color mt-8 mb-0">
-              {{ 'shippingRateQuotes.form.hints.shipment' | translate }}
+          } @else {
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-shipment">
+                {{ 'shippingRateQuotes.form.fields.shipment' | translate }}
+              </label>
+              <input
+                id="rate-quote-shipment"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="shipment_id"
+                data-testid="rate-quote-shipment"
+              />
+            </div>
+          }
+          <p class="muted-color mt-8 mb-0">
+            {{ 'shippingRateQuotes.form.hints.shipment' | translate }}
+          </p>
+          @if (shipmentLinkId(); as shipmentId) {
+            <p class="mt-8 mb-0" data-testid="rate-quote-shipment-link">
+              <app-entity-link type="shipment" [id]="shipmentId">{{
+                'shippingRateQuotes.form.hints.shipmentLink' | translate: { id: shipmentId }
+              }}</app-entity-link>
             </p>
-            @if (shipmentLinkId(); as shipmentId) {
-              <p class="mt-8 mb-0" data-testid="rate-quote-shipment-link">
-                <app-entity-link type="shipment" [id]="shipmentId">{{
-                  'shippingRateQuotes.form.hints.shipmentLink' | translate: { id: shipmentId }
-                }}</app-entity-link>
-              </p>
-            }
-          </div>
+          }
         </div>
 
         <div class="col-lg-6">
-          <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-expires">
-              {{ 'shippingRateQuotes.form.fields.expiresAt' | translate }}
-            </label>
-            <input
-              id="rate-quote-expires"
-              class="input-control"
-              type="datetime-local"
-              dir="ltr"
-              formControlName="expires_at"
-              data-testid="rate-quote-expires"
-            />
-            <p class="muted-color mt-8 mb-0">
-              {{ 'shippingRateQuotes.form.hints.expiresAt' | translate }}
-            </p>
-          </div>
+          <app-date-time-field
+            inputId="rate-quote-expires"
+            testId="rate-quote-expires"
+            [label]="'shippingRateQuotes.form.fields.expiresAt' | translate"
+            formControlName="expires_at"
+          />
+          <p class="muted-color mt-8 mb-0">
+            {{ 'shippingRateQuotes.form.hints.expiresAt' | translate }}
+          </p>
         </div>
       </div>
 

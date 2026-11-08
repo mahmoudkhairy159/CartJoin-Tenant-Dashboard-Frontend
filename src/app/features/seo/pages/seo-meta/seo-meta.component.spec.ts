@@ -1,11 +1,13 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { SeoEntityType } from '@domain/enums/seo-entity-type';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { entityCommands } from '@shared/utils/entity-destinations';
 import { SeoMetaComponent, seoEntityDestination } from './seo-meta.component';
 import { apiUrl } from '../../../../../testing/api-url';
@@ -50,6 +52,7 @@ describe('SeoMetaComponent', () => {
 
     fixture = TestBed.createComponent(SeoMetaComponent);
     fixture.detectChanges();
+    flushEntities('product', 7, 'A product');
 
     fixture.componentInstance.lookupForm.setValue({
       entity_type: SeoEntityType.PRODUCT,
@@ -77,6 +80,59 @@ describe('SeoMetaComponent', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('clears the previous selection and uses the list for the selected entity type', () => {
+    const component = fixture.componentInstance;
+    const cases = [
+      { type: SeoEntityType.CATEGORY, slug: 'category', name: 'Accessories' },
+      { type: SeoEntityType.PAGE, slug: 'page', name: 'About us' },
+      { type: SeoEntityType.BRAND, slug: 'brand', name: 'Acme' },
+    ];
+
+    for (const { type, slug, name } of cases) {
+      component.lookupForm.controls.entity_type.setValue(type);
+      fixture.detectChanges();
+      flushEntities(slug, 7, name);
+
+      const picker = fixture.debugElement.query(By.directive(EntitySelectComponent))
+        .componentInstance as EntitySelectComponent;
+      expect(component.lookupForm.controls.entity_id.value).toBeNull();
+      expect(picker.searchText()).toBe('');
+      expect(picker.options()).toEqual([{ id: 7, name }]);
+
+      picker.selectOption({ id: 7, name });
+      expect(component.lookupForm.controls.entity_id.value).toBe(7);
+    }
+
+    component.load();
+    http.expectOne(apiUrl('/seo/meta/brand/7')).flush({
+      success: true,
+      statusCode: 200,
+      data: { entity_type: 'brand', entity_id: 7, override_id: null },
+    });
+    expect(component.metaSubject()?.label).toBe('Acme');
+  });
+
+  it('saves metadata to the opened record after the lookup selection changes', () => {
+    const component = fixture.componentInstance;
+    component.lookupForm.controls.entity_type.setValue(SeoEntityType.CATEGORY);
+    fixture.detectChanges();
+    flushEntities('category', 11, 'Accessories');
+    const picker = fixture.debugElement.query(By.directive(EntitySelectComponent))
+      .componentInstance as EntitySelectComponent;
+    picker.selectOption({ id: 11, name: 'Accessories' });
+
+    component.form.controls.title.setValue('Edited product title');
+    component.submit();
+
+    const update = http.expectOne({ url: apiUrl('/seo/meta/product/7'), method: 'PUT' });
+    expect(update.request.body.title).toBe('Edited product title');
+    update.flush({
+      success: true,
+      statusCode: 200,
+      data: { entity_type: 'product', entity_id: 7, title: 'Edited product title' },
+    });
+  });
 
   /**
    * `canonical_url` is a real `UpdateSeoMetaRequest` key. Before this a 422
@@ -118,4 +174,17 @@ describe('SeoMetaComponent', () => {
 
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
   });
+
+  function flushEntities(type: string, id: number, name: string): void {
+    http
+      .expectOne((r) => r.url === apiUrl(`/seo/meta/entities/${type}`))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [{ id, name }],
+          pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+        },
+      });
+  }
 });

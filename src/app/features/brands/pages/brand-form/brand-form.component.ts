@@ -95,16 +95,6 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
   /** Edit-mode label for the immutable owning tenant (Constraint 4). */
   readonly existingTenantLabel = signal<string | null>(null);
 
-  /**
-   * The persisted slugs, shown read-only on the edit form — server-generated
-   * and never regenerated (`onUpdate => false`), so renaming does not change
-   * them and the client never submits them.
-   */
-  readonly currentSlugs = signal<{ en: string | null; ar: string | null }>({
-    en: null,
-    ar: null,
-  });
-
   readonly imageFile = signal<File | null>(null);
   readonly imageError = signal<string | null>(null);
   readonly imageAccept = BRAND_IMAGE_ACCEPT;
@@ -172,7 +162,6 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
         is_active: true,
       });
       this.existingTenantLabel.set(null);
-      this.currentSlugs.set({ en: null, ar: null });
       this.clearFile();
       this.rememberCleanForm();
       this.status.set('ready');
@@ -299,10 +288,6 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
       is_active: record.is_active === 1,
     });
     this.existingTenantLabel.set(`#${record.tenant_id}`);
-    this.currentSlugs.set({
-      en: record.translations?.['en']?.slug ?? record.slug,
-      ar: record.translations?.['ar']?.slug ?? null,
-    });
     this.currentImageUrl.set(record.image_url);
     this.clearFile();
     this.form.markAsPristine();

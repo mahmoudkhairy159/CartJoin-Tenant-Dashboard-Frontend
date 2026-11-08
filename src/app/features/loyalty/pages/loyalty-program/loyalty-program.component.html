@@ -210,19 +210,12 @@
                 <!-- Required for the two dispositions that publish a deadline. -->
                 @if (windDownNeedsDeadline()) {
                   <div class="col-lg-4">
-                    <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="wind-down-ends">
-                        {{ 'loyalty.program.windDown.endsAt' | translate }}
-                      </label>
-                      <input
-                        id="wind-down-ends"
-                        class="input-control"
-                        type="datetime-local"
-                        dir="ltr"
-                        formControlName="wind_down_ends_at"
-                        data-testid="wind-down-ends"
-                      />
-                    </div>
+                    <app-date-time-field
+                      inputId="wind-down-ends"
+                      testId="wind-down-ends"
+                      [label]="'loyalty.program.windDown.endsAt' | translate"
+                      formControlName="wind_down_ends_at"
+                    />
                   </div>
                 }
 

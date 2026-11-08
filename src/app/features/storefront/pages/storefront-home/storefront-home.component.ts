@@ -7,8 +7,9 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -16,9 +17,9 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { BannerPlacement } from '@domain/enums/banner-placement';
 import {
   HOME_LABEL_MAX_LENGTH,
-  HOME_PLACEMENT_MAX_LENGTH,
   HOME_SECTION_LIMIT_MAX,
   HOME_SECTION_LIMIT_MIN,
   HOME_SECTION_TYPES,
@@ -33,6 +34,10 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -89,13 +94,15 @@ function sectionErrorKey(field: string): string | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ReactiveFormsModule,
+    FormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
   ],
@@ -110,7 +117,12 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly sectionTypes = HOME_SECTION_TYPES;
-  readonly placementMaxLength = HOME_PLACEMENT_MAX_LENGTH;
+  readonly placements = Object.keys(BannerPlacement).map((name) => ({
+    key: name.toLowerCase(),
+    label: `banners.placement.${name}`,
+  }));
+  readonly placementKeys = new Set(this.placements.map(({ key }) => key));
+  readonly categorySource: EntitySelectSource = (query) => this.api.homeCategories(query);
   readonly labelMaxLength = HOME_LABEL_MAX_LENGTH;
   readonly limitMin = HOME_SECTION_LIMIT_MIN;
   readonly limitMax = HOME_SECTION_LIMIT_MAX;
@@ -212,12 +224,8 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     this.patchSection(index, (section) => ({ ...section, label }));
   }
 
-  setCategoryId(index: number, value: string): void {
-    const parsed = Number.parseInt(value, 10);
-    this.patchSection(index, (section) => ({
-      ...section,
-      category_id: Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null,
-    }));
+  setCategoryId(index: number, categoryId: number | null): void {
+    this.patchSection(index, (section) => ({ ...section, category_id: categoryId }));
   }
 
   setLimit(index: number, value: string): void {
@@ -236,12 +244,17 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     this.sectionErrors.set({});
 
     const sections = this.sections().map(pruneSection);
-    const invalid = sections.findIndex((section) => !this.isComplete(section));
-
-    if (invalid >= 0) {
-      this.submitState.finish();
-      this.submitState.setFormError('storefront.home.errors.incompleteSection');
-      return;
+    for (const [index, section] of sections.entries()) {
+      const invalid = this.invalidField(section);
+      if (invalid) {
+        this.sectionErrors.set({
+          [`${index}.${invalid}`]:
+            invalid === 'limit' ? 'storefront.home.hints.limit' : 'validation.required',
+        });
+        this.submitState.finish();
+        this.submitState.setFormError('storefront.home.errors.incompleteSection');
+        return;
+      }
     }
 
     this.api
@@ -284,12 +297,12 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   }
 
   /** The fields the chosen type needs before the API will accept the section. */
-  private isComplete(section: HomeSection): boolean {
+  private invalidField(section: HomeSection): HomeSectionField | null {
     if (sectionUsesPlacement(section.type) && !section.placement) {
-      return false;
+      return 'placement';
     }
     if (sectionUsesCategory(section.type) && !section.category_id) {
-      return false;
+      return 'category_id';
     }
     if (
       sectionUsesLimit(section.type) &&
@@ -297,9 +310,9 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
       section.limit !== undefined &&
       (section.limit < HOME_SECTION_LIMIT_MIN || section.limit > HOME_SECTION_LIMIT_MAX)
     ) {
-      return false;
+      return 'limit';
     }
-    return true;
+    return null;
   }
 
   /**

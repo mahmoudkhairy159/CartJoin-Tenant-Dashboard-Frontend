@@ -1,6 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,6 +34,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError, setControlApiError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
@@ -38,25 +54,22 @@ type StorefrontSettingsField =
   | 'footer_copyright_text'
   | 'logo'
   | 'favicon'
-  | 'og_default_image'
-  | 'custom_css'
   | 'social_links';
+
+const BRANDING_FIELDS = ['logo', 'favicon'] as const;
+type BrandingField = (typeof BRANDING_FIELDS)[number];
+type SocialLinkForm = FormGroup<{ platform: FormControl<string>; url: FormControl<string> }>;
+const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
 
 /**
  * The store's public-surface settings: the announcement bar, maintenance mode,
- * the cookie notice, the footer, branding paths, social links and custom CSS.
+ * the cookie notice, the footer, branding and social links.
  *
  * ⚠️ **Maintenance mode takes the storefront offline for shoppers.** It is the
  * one switch here with an immediate, visible consequence, so it sits in its own
  * panel with its message beside it rather than in a list of checkboxes.
  *
- * ⚠️ **Branding round-trips asymmetrically**: the API answers resolved URLs
- * (`logo_url`) and accepts storage paths (`logo`). There is no upload route on
- * this guard, so the page shows the resolved URL read-only and edits the path.
- *
- * `social_links` is a free JSON object with no declared shape, so it is edited
- * as a simple key/value list rather than a fixed set of platforms this client
- * would be inventing.
+ * Social links are editable rows that retain the API's platform-to-URL map.
  */
 @Component({
   selector: 'app-storefront-settings',
@@ -81,10 +94,15 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(StorefrontApiService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly textMaxLength = STOREFRONT_TEXT_MAX_LENGTH;
   readonly messageMaxLength = STOREFRONT_MESSAGE_MAX_LENGTH;
+  readonly socialLinkUrlMaxLength = SOCIAL_LINK_URL_MAX_LENGTH;
+  readonly fieldError = fieldError;
+  readonly brandingFields = BRANDING_FIELDS;
 
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
@@ -96,18 +114,19 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     announcement_bar_enabled: this.fb.control(false),
     announcement_bar_text: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
-    announcement_bar_url: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
+    announcement_bar_url: [
+      '',
+      [Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH), announcementLinkValidator],
+    ],
     maintenance_mode: this.fb.control(false),
     maintenance_message: ['', Validators.maxLength(STOREFRONT_MESSAGE_MAX_LENGTH)],
     cookie_consent_enabled: this.fb.control(false),
     footer_copyright_text: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
-    logo: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
-    favicon: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
-    og_default_image: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
-    custom_css: [''],
-    /** Edited as `platform=url` lines: the API declares no shape for this. */
-    social_links: [''],
+    logo: ['', [Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH), brandingUrlValidator]],
+    favicon: ['', [Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH), brandingUrlValidator]],
+    social_links: this.fb.array<SocialLinkForm>([]),
   });
+  readonly socialLinks = this.form.controls.social_links;
 
   constructor() {
     this.reload();
@@ -115,6 +134,36 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   hasUnsavedChanges(): boolean {
     return this.form.dirty;
+  }
+
+  addSocialLink(): void {
+    const index = this.socialLinks.length;
+    this.socialLinks.push(this.createSocialLink());
+    this.form.markAsDirty();
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLElement>(`#social-platform-${index}`)?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  removeSocialLink(index: number): void {
+    this.socialLinks.removeAt(index);
+    this.form.markAsDirty();
+  }
+
+  brandingPreview(field: BrandingField): string | null {
+    const control = this.form.controls[field];
+    if (control.dirty && !control.value.trim()) {
+      return null;
+    }
+    return this.settings()?.[`${field}_url`] ?? null;
+  }
+
+  clearBranding(field: BrandingField): void {
+    const control = this.form.controls[field];
+    control.setValue('');
+    control.markAsDirty();
   }
 
   reload(): void {
@@ -137,18 +186,34 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 
     const raw = this.form.getRawValue();
-    const links = parseSocialLinks(raw.social_links);
-
-    if (links === null) {
-      // `begin` already flipped `busy`; releasing it keeps the save button live.
+    if (raw.announcement_bar_enabled && !raw.announcement_bar_text.trim()) {
       this.submitState.finish();
-      setControlApiError(this.form.controls.social_links, 'storefront.settings.errors.socialLinks');
-      this.submitState.setFormError('storefront.settings.errors.socialLinks');
+      setControlApiError(this.form.controls.announcement_bar_text, 'validation.required');
+      this.submitState.setFormError('validation.summary');
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
+    }
+    const links = new Map<string, string>();
+    const validationAliases: Record<string, string> = {};
+    for (const [index, row] of raw.social_links.entries()) {
+      const platform = row.platform.trim();
+      if (links.has(platform)) {
+        this.submitState.finish();
+        setControlApiError(
+          this.socialLinks.at(index).controls.platform,
+          'storefront.settings.socialLinks.duplicate',
+        );
+        this.submitState.setFormError('validation.summary');
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+        return;
+      }
+      links.set(platform, row.url.trim());
+      validationAliases[`social_links.${platform}`] = `social_links.${index}.url`;
     }
 
     this.api
@@ -161,12 +226,9 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           maintenance_message: blankToNull(raw.maintenance_message),
           cookie_consent_enabled: raw.cookie_consent_enabled,
           footer_copyright_text: blankToNull(raw.footer_copyright_text),
-          // Paths, not URLs — the resolved URLs are read-only.
-          logo: blankToNull(raw.logo),
-          favicon: blankToNull(raw.favicon),
-          og_default_image: blankToNull(raw.og_default_image),
-          custom_css: blankToNull(raw.custom_css),
-          social_links: Object.keys(links).length > 0 ? links : null,
+          ...(this.form.controls.logo.dirty ? { logo: blankToNull(raw.logo) } : {}),
+          ...(this.form.controls.favicon.dirty ? { favicon: blankToNull(raw.favicon) } : {}),
+          social_links: links.size > 0 ? Object.fromEntries(links) : null,
         },
         formWriteOptions(),
       )
@@ -179,12 +241,10 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.patch(settings);
         },
         error: (error: ApiError) => {
-          const validationAliases = Object.fromEntries(
-            Object.keys(error.errors ?? {})
-              .filter((key) => key.startsWith('social_links.'))
-              .map((key) => [key, 'social_links']),
-          );
           this.submitState.fail(error, { form: this.form, validationAliases });
+          afterNextRender(() => focusFirstInvalidControl(this.form, this.host.nativeElement), {
+            injector: this.injector,
+          });
         },
       });
   }
@@ -195,10 +255,18 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
    */
   controlError(path: StorefrontSettingsField): string | null {
     const control = this.form.get(path);
-    return control ? fieldError(control) : null;
+    return control
+      ? fieldError(control, {
+          pattern:
+            path === 'announcement_bar_url'
+              ? 'storefront.settings.validation.announcementLink'
+              : 'storefront.settings.validation.brandingUrl',
+        })
+      : null;
   }
 
   private patch(settings: StorefrontSettings | undefined): void {
+    this.socialLinks.clear();
     this.form.reset({
       announcement_bar_enabled: settings?.announcement_bar_enabled ?? false,
       announcement_bar_text: settings?.announcement_bar_text ?? '',
@@ -207,15 +275,20 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
       maintenance_message: settings?.maintenance_message ?? '',
       cookie_consent_enabled: settings?.cookie_consent_enabled ?? false,
       footer_copyright_text: settings?.footer_copyright_text ?? '',
-      // The API returns no editable path, only the resolved URL, so these
-      // start blank on every load and are written only when typed.
-      logo: '',
-      favicon: '',
-      og_default_image: '',
-      custom_css: settings?.custom_css ?? '',
-      social_links: formatSocialLinks(settings?.social_links),
+      logo: settings?.logo && isHttpUrl(settings.logo) ? settings.logo : '',
+      favicon: settings?.favicon && isHttpUrl(settings.favicon) ? settings.favicon : '',
     });
+    for (const [platform, url] of Object.entries(settings?.social_links ?? {})) {
+      this.socialLinks.push(this.createSocialLink(platform, typeof url === 'string' ? url : ''));
+    }
     this.form.markAsPristine();
+  }
+
+  private createSocialLink(platform = '', url = ''): SocialLinkForm {
+    return this.fb.group({
+      platform: [platform, [Validators.required, Validators.pattern(/\S/)]],
+      url: [url, [httpUrlValidator, Validators.maxLength(SOCIAL_LINK_URL_MAX_LENGTH)]],
+    });
   }
 }
 
@@ -224,41 +297,28 @@ function blankToNull(value: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-/** `platform=url` per line → the object the API stores. */
-function formatSocialLinks(links: Record<string, string> | null | undefined): string {
-  if (!links) {
-    return '';
+function httpUrlValidator(control: {
+  value: string;
+}): { required: true } | { pattern: true } | null {
+  const url = control.value.trim();
+  if (!url) {
+    return { required: true };
   }
-  return Object.entries(links)
-    .map(([platform, url]) => `${platform}=${url}`)
-    .join('\n');
+
+  return isHttpUrl(url) ? null : { pattern: true };
 }
 
-/** Returns `null` when a line is not `key=value`, so the form can say so. */
-function parseSocialLinks(value: string): Record<string, string> | null {
-  const entries: [string, string][] = [];
+function brandingUrlValidator(control: { value: string }): { pattern: true } | null {
+  const url = control.value.trim();
+  return !url || (/^https:\/\//i.test(url) && URL.canParse(url)) ? null : { pattern: true };
+}
 
-  for (const line of value.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) {
-      continue;
-    }
+function announcementLinkValidator(control: { value: string }): { pattern: true } | null {
+  const url = control.value.trim();
+  const storefrontPath = url.startsWith('/') && !url.startsWith('//') && !/[\s\\]/.test(url);
+  return !url || storefrontPath || isHttpUrl(url) ? null : { pattern: true };
+}
 
-    const separator = trimmed.indexOf('=');
-    const platform = separator > 0 ? trimmed.slice(0, separator).trim() : '';
-    const url = separator > 0 ? trimmed.slice(separator + 1).trim() : '';
-    if (!platform || url.length > 2048 || !/^https?:\/\//i.test(url)) {
-      return null;
-    }
-
-    try {
-      new URL(url);
-    } catch {
-      return null;
-    }
-
-    entries.push([platform, url]);
-  }
-
-  return Object.fromEntries(entries);
+function isHttpUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url) && URL.canParse(url);
 }

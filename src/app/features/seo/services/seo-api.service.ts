@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   SeoMeta,
   SeoMetaPayload,
@@ -75,6 +76,15 @@ export class SeoApiService {
   // ------------------------------------------------------------------
   // Meta overrides
   // ------------------------------------------------------------------
+
+  listMetaEntities(
+    entitySlug: string,
+    query: { search?: string; per_page: number },
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`seo/meta/entities/${entitySlug}`, {
+      params: toQueryParams(query),
+    });
+  }
 
   /**
    * Always answers a **complete** block — the override when one exists, the

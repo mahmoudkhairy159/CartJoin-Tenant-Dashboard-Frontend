@@ -48,6 +48,18 @@ describe('ReferenceDataApiService', () => {
 });
 
 describe('flattenConfigs', () => {
+  it('keeps the metadata and value together for each platform setting', () => {
+    expect(
+      flattenConfigs({
+        phone_login: { type: 'boolean', value: 0, display_name: 'Phone login' },
+        title: { type: 'string', value: null },
+      }),
+    ).toEqual([
+      { path: 'phone_login', type: 'boolean', value: '0', label: 'Phone login' },
+      { path: 'title', type: 'string', value: '', label: 'title' },
+    ]);
+  });
+
   /**
    * The reason this helper exists: the payload is grouped by section and its
    * depth is the repository's business, so it is flattened rather than assumed

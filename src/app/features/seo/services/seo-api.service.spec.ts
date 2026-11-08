@@ -67,6 +67,15 @@ describe('SeoApiService', () => {
     expect((update.request.body as Record<string, unknown>)['noindex']).toBe(true);
   });
 
+  it('searches for eligible records by entity type', () => {
+    service.listMetaEntities('page', { search: 'about', per_page: 100 }).subscribe();
+
+    const request = expectOne('/seo/meta/entities/page', 'GET');
+    expect(request.request.params.get('search')).toBe('about');
+    expect(request.request.params.get('per_page')).toBe('100');
+    request.flush(page());
+  });
+
   /** Clearing is done with an empty string: the API drops nulls before saving. */
   it('sends empty strings, never nulls, when clearing a setting', () => {
     service

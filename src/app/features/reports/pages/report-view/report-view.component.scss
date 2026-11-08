@@ -1,33 +1,40 @@
-// The controls live in the card header's action slot, so they lay themselves
-// out and wrap as a group; the body is left to the report.
 .report-view__toolbar {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: flex-end;
-  gap: 10px;
-  min-width: 0;
+  gap: 12px 16px;
+  margin-block-end: 16px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--appBorderColor);
 }
 
 .report-view__type {
-  flex: 0 1 200px;
-  min-width: 0;
+  flex: 0 1 13rem;
+  min-inline-size: 0;
   margin-block-end: 0;
 }
 
-.report-view__date {
-  flex: 0 1 180px;
-  min-width: 0;
+.report-view__period {
+  flex: 0 1 14rem;
+  min-inline-size: 0;
+}
+
+.report-view__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+  flex: 0 1 21rem;
+  min-inline-size: 0;
 }
 
 .report-view__export {
-  flex: 0 0 auto;
+  margin-inline-start: auto;
+  --appActionButtonMinSize: var(--appControlMinSize);
 }
 
-// One pill, three mutually exclusive segments — the period is a closed set.
 .report-view__segmented {
-  display: inline-flex;
+  display: flex;
+  min-block-size: var(--appControlMinSize);
   padding: 3px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusPill);
@@ -35,14 +42,16 @@
 }
 
 .report-view__segment {
-  padding-block: 6px;
-  padding-inline: 16px;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding-inline: 8px;
   border: none;
   border-radius: var(--appRadiusPill);
   background: transparent;
   color: var(--appTextColor);
   font-size: 13px;
   font-weight: 500;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -65,23 +74,10 @@
 }
 
 @media (max-width: 767px) {
-  .report-view__toolbar {
-    justify-content: stretch;
-  }
-
   .report-view__type,
-  .report-view__segmented,
-  .report-view__date,
-  .report-view__export {
-    flex-basis: 100%;
-  }
-
-  .report-view__segmented {
-    justify-content: space-between;
-  }
-
-  .report-view__segment {
-    flex: 1 1 0;
+  .report-view__period,
+  .report-view__dates {
+    flex: 1 1 100%;
   }
 }
 
