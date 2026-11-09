@@ -38,11 +38,11 @@ Everything a store operator needs to run their tenant: catalog, orders, shipment
 
 ## Try it — demo account
 
-Log in as the store operator at the [live dashboard](https://tenant-cart-join.mahmoud-khairy.com) or against a locally seeded backend:
+Log in as the store operator at the [live dashboard](https://tenant-cart-join.mahmoud-khairy.com) or against a locally seeded backend.
 
-| Login (field `identity`) | Password |
-|---|---|
-| `demo.tenant` | `Cartjoin@12345` |
+**Store operator**
+- email/username: `demo.tenant`
+- password: `Cartjoin@12345`
 
 The same account works on both — a fresh `migrate --seed` backend creates identical accounts (see the [core README](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#try-it--seeded-demo-accounts) for the other guards: admin, vendor, customer).
 
