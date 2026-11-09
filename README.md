@@ -1,79 +1,60 @@
-# Tenant Admin Dashboard
+<div align="center">
 
-The back office a single store operator signs into, for the multitenant e-commerce marketplace.
-Angular 22, standalone and zoneless, talking to the Laravel `tenant-api` guard at `/api/tenant/v1`.
+# CartJoin — Tenant Dashboard
 
-## Prerequisites
+**The store operator's back office — run one storefront inside the marketplace.**
 
-- [Bun](https://bun.sh) 1.3 or newer
-- The Laravel backend checked out as a **sibling directory**:
-  `../Laravel-Multitenancy-Ecommerce-Single-DB`
+[![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Guard](https://img.shields.io/badge/API%20guard-tenant--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB)
+[● Live](https://img.shields.io/badge/%E2%97%8F%20live-tenant--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://tenant-cart-join.mahmoud-khairy.com)
 
-The backend is not a runtime dependency — the dev build talks to a deployed API — but the type
-generator reads it, so `bun run gen:types` needs it present.
+*Frontend #3 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) platform.*
 
-## Setup
+</div>
 
-```bash
-bun install
-```
+---
 
-```bash
-bun run gen:types
-```
+## What this is
 
-```bash
-bunx ng serve
-```
+Everything a store operator needs to run their tenant: catalog, orders, shipments, promotions, staff roles. Tenancy is implicit — the operator's JWT carries the tenant claim, so there is no tenant picker and no tenant field anywhere in a payload. You can only ever see your own store.
 
-The dev server runs on `:4200` and calls the API absolutely and cross-origin; the URL lives in
-`src/environments/environment.development.ts`. The production build uses a same-origin relative root.
+## Coverage
 
-## Scripts
-
-| Command | What it does |
+| Area | Screens |
 |---|---|
-| `bunx ng serve` | Dev server |
-| `bunx ng build` | Production build |
-| `bunx ng test` | Vitest suite |
-| `bun run gen:types` | Regenerate enums and permission keys from the backend |
-| `bun run gen:types:check` | Fail if the generated files have drifted (CI gate) |
-| `bun run i18n:merge` | Merge per-feature i18n fragments into the two catalogues |
+| **Catalog** | Products & variants, categories & tree, brands, price lists, taxes |
+| **Orders** | Orders, invoices, refunds, returns, shipments |
+| **Growth** | Coupons, gift cards, flash sales, banners, CMS content & navigation, FAQs |
+| **Inventory** | Multi-location balances and stock movements |
+| **Team** | Tenant admins, custom roles & permission editor, users & groups |
+| **Config** | Tenant settings, payment gateways, shipping zones, webhooks |
 
-Point the generator at a backend elsewhere with `--backend <path>` or `BACKEND_REPO_PATH`.
+## Engineering notes
 
-## Structure
+- **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls
+- **Permission editor** — the assignable catalogue comes from `GET /permissions`; custom roles hydrate their permission lists lazily
+- **Same design language** — shared components are ported from the admin dashboard; no second design system
 
-```
-src/
-  app/
-    core/      api client, auth, authorization, guards, interceptors, i18n, theme, uploads
-    domain/    models/ (hand-written)  enums/ (generated)
-    layout/    shell: sidebar, header, nav search, notification bell, page header
-    shared/    reusable components, form helpers, list utilities, pipes, validators
-    features/  one folder per feature area
-  styles/      design tokens and shared SCSS partials
-  testing/     shared spec fixtures and stubs
-public/i18n/   en.json, ar.json
-scripts/       code generation and i18n tooling
+## Running locally
+
+```bash
+npm install --legacy-peer-deps
+npx ng serve
 ```
 
-## Generated files
+Login resolves the tenant from an `X-Tenant-ID` header or the request subdomain (pre-token only); the deployed build pins `tenantId` in the environment for the fixed dashboard hostname.
 
-`src/app/domain/enums/**` and `src/app/core/authorization/permission-keys.ts` are generated from the
-backend and committed. Never edit them by hand; re-run `bun run gen:types` after a backend change.
+## The platform
 
-## Conventions
+One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB):
 
-See [CLAUDE.md](CLAUDE.md) for the full working agreement, and
-[`tenant-dashboard-frontend-documentation/`](tenant-dashboard-frontend-documentation/) for the
-implementation plan, per-feature guides, and open backend questions.
+[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) · [Storefront](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Storefront-Frontend) · [Admin dashboard](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend)
 
-The one rule worth repeating here: **this surface never sends a tenant scope.** No `tenant_id` in a
-payload, no `?tenantId=` filter, no `X-Tenant-ID` header. The acting tenant is a claim inside the
-JWT. A spec enforces it across the source tree.
+---
 
-The single exception is sign-in and password recovery, which run before a token exists. The backend
-resolves the store from the request's subdomain, or from an `X-Tenant-ID` header when there is no
-subdomain to read. Deploy at `<code>.example.com` and nothing extra is needed; deploy at a shared
-hostname and set `tenantId` in the environment file, or sign-in cannot resolve a store at all.
+<div align="center">
+
+Built and maintained by [Mahmoud Khairy](https://github.com/mahmoudkhairy159)
+
+</div>
