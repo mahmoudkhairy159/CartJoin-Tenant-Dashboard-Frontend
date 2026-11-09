@@ -18,9 +18,9 @@ bun run start
 
 Open `http://localhost:4200/auth/login` and sign in.
 
-| Login | Password |
+| Email | Password |
 | --- | --- |
-| `demo.tenant` | `Cartjoin@12345` |
+| `demo.tenant@cartjoin.test` | `Cartjoin@12345` |
 
 Open Catalog or Orders for Northstar Marketplace.
 
