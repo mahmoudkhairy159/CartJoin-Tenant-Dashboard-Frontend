@@ -27,15 +27,8 @@ import { I18nService } from '@core/i18n/i18n.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tagus-form">
-      <!--
-        Tagus sets its logo beside the heading with img/logo-icon.png. That is
-        licensed demo media, so the mark is built from theme tokens instead: the
-        hera-blue rounded tile the template uses for stat/feature icons.
-      -->
       <div class="auth-card__brand">
-        <span class="auth-card__mark" aria-hidden="true">
-          <i class="ri-shield-star-line"></i>
-        </span>
+        <img class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
         <span class="auth-card__wordmark">{{ brand() }}</span>
       </div>
 
@@ -73,20 +66,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     }
 
     .auth-card__mark {
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: var(--heraBlueColor);
-      color: var(--whiteColor);
-
-      i {
-        font-size: 24px;
-        line-height: 1;
-      }
     }
 
     .auth-card__wordmark {

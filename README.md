@@ -1,33 +1,28 @@
-# Tenant Admin Dashboard
+<img src="public/cartjoin-mark.svg" width="64" height="64" alt="" />
+
+# CartJoin — Tenant Dashboard
 
 The back office a single store operator signs into, for the multitenant e-commerce marketplace.
 Angular 22, standalone and zoneless, talking to the Laravel `tenant-api` guard at `/api/tenant/v1`.
 
-## Prerequisites
+## Run locally and try the demo
 
-- [Bun](https://bun.sh) 1.3 or newer
-- The Laravel backend checked out as a **sibling directory**:
-  `../Laravel-Multitenancy-Ecommerce-Single-DB`
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#running-locally) first. Use Node.js 24.15+ (24.x) and Bun 1.3+ with the checked-in lockfile.
 
-The backend is not a runtime dependency — the dev build talks to a deployed API — but the type
-generator reads it, so `bun run gen:types` needs it present.
-
-## Setup
+In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/tenant/v1`. Set `tenantId` to `1` for a freshly seeded database.
 
 ```bash
-bun install
+bun install --frozen-lockfile
+bun run start
 ```
 
-```bash
-bun run gen:types
-```
+Open `http://localhost:4200/auth/login` and sign in.
 
-```bash
-bunx ng serve
-```
+| Login | Password |
+| --- | --- |
+| `demo.tenant` | `Cartjoin@12345` |
 
-The dev server runs on `:4200` and calls the API absolutely and cross-origin; the URL lives in
-`src/environments/environment.development.ts`. The production build uses a same-origin relative root.
+Open Catalog or Orders for Northstar Marketplace.
 
 ## Scripts
 

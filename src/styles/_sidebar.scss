@@ -687,7 +687,7 @@
                 color: var(--whiteColor);
             }
             &.bg-white {
-                background-color: #14171c !important;
+                background-color: #151517 !important;
             }
         }
         .burger-menu {
@@ -715,7 +715,7 @@
                         }
                     }
                     &.mat-expanded {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                     .mat-expansion-indicator {
                         svg {
@@ -723,7 +723,7 @@
                         }
                     }
                     &:hover {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                 }
                 .mat-expansion-panel-body {
@@ -777,7 +777,7 @@
                 }
                 &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
                     .mat-expansion-panel-header {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                 }
             }
@@ -785,7 +785,7 @@
                 color: var(--whiteColor);
                 
                 &:hover, &.active {
-                    background-color: #1e2227;
+                    background-color: #1b1b1e;
                 }
             }
         }
@@ -793,7 +793,7 @@
             color: #828690 !important;
         }
         &.bg-white {
-            background-color: #14171c !important;
+            background-color: #151517 !important;
         }
         &.card-borderd-theme {
             .sidebar-area {
@@ -844,7 +844,7 @@
                         }
                     }
                     &.mat-expanded {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                     .mat-expansion-indicator {
                         svg {
@@ -852,7 +852,7 @@
                         }
                     }
                     &:hover {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                 }
                 .mat-expansion-panel-body {
@@ -906,7 +906,7 @@
                 }
                 &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
                     .mat-expansion-panel-header {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                     }
                 }
             }
@@ -914,7 +914,7 @@
                 color: var(--whiteColor);
                 
                 &:hover, &.active {
-                    background-color: #1e2227;
+                    background-color: #1b1b1e;
                 }
             }
         }

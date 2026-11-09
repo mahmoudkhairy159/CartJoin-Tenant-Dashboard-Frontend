@@ -10,7 +10,7 @@
 html {
     @include mat.theme((
         color: (
-            primary: mat.$cyan-palette,
+            primary: mat.$yellow-palette,
             tertiary: mat.$green-palette,
         ),
         typography: 'Inter Variable',
@@ -33,15 +33,6 @@ html {
     --fontFamily: var(--appFontSans);
     --headingFontFamily: var(--fontFamily);
     --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    /* Re-hued from the original Tagus purple to a teal brand accent. Darkened
-       to #0f766e to clear AA both as text and under white text (5.47:1 on
-       white, verified). `body.dark-theme` in `styles/_tokens.scss` carries a
-       lighter teal for the dark surface, and `--appAccentFillColor` carries
-       the fill role in both themes. */
-    --heraBlueColor: #0f766e;
-    --aareRiverColor: #14b8a6;
-    --blackColor: #161a2e;
-    --paragraphColor: #475569;
     --whiteColor: #ffffff;
     --fontSize: 15px;
     --transition: .5s;
@@ -60,7 +51,7 @@ body {
        in-card horizontal scroll. */
     overflow-x: clip;
     color: var(--blackColor);
-    background-color: #f5f5f5;
+    background-color: var(--appCanvasColor);
     line-height: 1.5;
     font-optical-sizing: auto;
     font: {
@@ -2040,7 +2031,7 @@ quill-editor {
 
 // Dark Mode
 .dark-theme {
-    background-color: #0d1015;
+    background-color: var(--appCanvasColor);
     color: var(--whiteColor);
 
     .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
@@ -2073,14 +2064,14 @@ quill-editor {
 
     // Mat Card
     .mat-mdc-card {
-        --mdc-elevated-card-container-color: #14171c;
+        --mdc-elevated-card-container-color: #151517;
 
         .mat-mdc-card-subtitle {
             color: rgba(255, 255, 255, 0.54);
         }
         &.tagus-card {
             box-shadow: unset;
-            background-color: #14171c !important;
+            background-color: #151517 !important;
 
             .mat-mdc-card-header {
                 .btn {
@@ -2102,7 +2093,7 @@ quill-editor {
                 }
                 .search-box {
                     .input-search {
-                        background-color: #1e2227;
+                        background-color: #1b1b1e;
                         color: var(--whiteColor);
                         
                         &::placeholder {
@@ -2298,7 +2289,7 @@ quill-editor {
                     }
                     input[type="file"] {
                         border-color: #1f2226;
-                        background-color: #14171c;
+                        background-color: #151517;
                     }
                 }
             }
@@ -2393,14 +2384,14 @@ quill-editor {
                     }
                     input[type="file"] {
                         border-color: #1f2226;
-                        background-color: #14171c;
+                        background-color: #151517;
                     }
                 }
             }
             .course-details-desc {
                 .mat-accordion {
                     .mat-expansion-panel {
-                        background: #1e2227;
+                        background: #1b1b1e;
                     }
                     .mat-expansion-panel-header-title {
                         color: var(--whiteColor);
@@ -2427,7 +2418,7 @@ quill-editor {
         .owl-dots {
             .owl-dot {
                 span {
-                    background: #1e2227;
+                    background: #1b1b1e;
                 }
                 &:hover, &.active {
                     span {
@@ -2454,7 +2445,7 @@ quill-editor {
             }
             &-tooltip {
                 &.apexcharts-theme-light {
-                    background: #1e2227;
+                    background: #1b1b1e;
         
                     .apexcharts-tooltip-title {
                         background: #0d1015;
@@ -2470,7 +2461,7 @@ quill-editor {
                 }
             }
             &-xaxistooltip, &-yaxistooltip {
-                background-color: #1e2227;
+                background-color: #1b1b1e;
         
                 .apexcharts-xaxistooltip-text {
                     color: var(--whiteColor);
@@ -2500,7 +2491,7 @@ quill-editor {
                 }
             }
             &-menu {
-                background: #1e2227;
+                background: #1b1b1e;
                 border-color: #1f2226;
             }
             &-menu-icon, &-reset-icon, &-zoom-icon, &-zoomin-icon, &-zoomout-icon {
@@ -2534,7 +2525,7 @@ quill-editor {
         }
         .fc-daygrid-day {
             &.fc-day-today {
-                background: #1e2227 !important;
+                background: #1b1b1e !important;
             }
         }
         .fc-h-event {
@@ -2554,11 +2545,11 @@ quill-editor {
         border-color: #1f2226 !important;
     
         .NgxEditor__MenuBar {
-            background: #14171c;
+            background: #151517;
             border-color: #1f2226 !important;
         }
         .NgxEditor {
-            background: #14171c;
+            background: #151517;
             color: var(--whiteColor);
         }
         .NgxEditor__Seperator {
@@ -2779,7 +2770,7 @@ quill-editor {
                 }
 
                 .tagus-form-group .mat-mdc-text-field-wrapper {
-                    background-color: #1e2227;
+                    background-color: #1b1b1e;
                     border-color: rgba(255, 255, 255, 0.15);
                 }
 
@@ -5461,4 +5452,19 @@ body.dark-theme {
             color: #111 !important;
         }
     }
+}
+
+// Material components share the same runtime colors as the dashboard.
+body {
+    @include mat.theme-overrides((
+        primary: var(--heraBlueColor),
+        on-primary: var(--appMaterialOnPrimaryColor),
+        primary-container: var(--appPrimarySoftColor),
+        on-primary-container: var(--heraBlueColor),
+        surface: var(--appSurfaceColor),
+        on-surface: var(--appHeadingColor),
+        on-surface-variant: var(--appTextColor),
+        outline: var(--appControlBorderColor),
+        tertiary: var(--appPositiveColor),
+    ));
 }

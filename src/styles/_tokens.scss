@@ -11,10 +11,19 @@
  * own `:host-context(body.dark-theme)` block for these roles.
  */
 :root {
-  /* ---- Status palette (refreshed off the teal brand hue below; still
+  /* CartJoin colors from the storefront Noir and Ivory themes. */
+  --appBrand200: #d8b978;
+  --appBrand800: #735724;
+  --appCanvasColor: #f3f0ed;
+  --heraBlueColor: var(--appBrand800);
+  --aareRiverColor: #3e6b4a;
+  --blackColor: #181615;
+  --paragraphColor: #5a5652;
+  --appMaterialOnPrimaryColor: #faf8f6;
+  /* ---- Status palette (still
             Bootstrap-shaped roles, kept for validation copy and Tagus ui-kit
             badges/alerts) ----------------------------------------------- */
-  --successColor: #15803d;
+  --successColor: #3e6b4a;
   --warningColor: #b45309;
   --dangerColor: #be123c;
   --infoColor: #0369a1;
@@ -31,7 +40,7 @@
             fill under white text, they improve further. The dark theme keeps
             brighter values below, where the tint sits on a near-black card
             and the requirement runs the other way. */
-  --appPositiveColor: #0f7b4b;
+  --appPositiveColor: #3e6b4a;
   --appNegativeColor: #9d174d;
   --appNeutralColor: var(--heraBlueColor);
   --appWarningColor: #92400e;
@@ -39,7 +48,7 @@
 
   /* ---- Lifecycle tones (status chips, chart legends) ----------------
             Three more hues so a workflow enum with up to eight cases can
-            give every stage its own colour instead of one teal pill:
+            give every stage its own colour instead of one neutral pill:
             Info (sky) for confirmed / dispatched / issued, Progress (violet)
             for actively-being-worked states, Caution (orange) for reversals
             and holds — refund requested, returned, disputed, held — which
@@ -51,11 +60,11 @@
   --appProgressColor: #5b21b6;
   --appCautionColor: #b3400a;
 
-  --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
+  --appPositiveSoftColor: rgba(62, 107, 74, 0.1);
   --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
-  --appNeutralSoftColor: rgba(15, 118, 110, 0.1);
+  --appNeutralSoftColor: rgba(115, 87, 36, 0.1);
   /* Resting hover tint for table rows and other non-primary surfaces. */
-  --appHoverSurfaceColor: rgba(15, 118, 110, 0.05);
+  --appHoverSurfaceColor: rgba(115, 87, 36, 0.05);
   /* Amber (not the older burnt-orange) so the warning chip reads as yellow
             beside the orange Caution tint. 6.10:1 for the label on it. */
   --appWarningSoftColor: rgba(245, 158, 11, 0.2);
@@ -66,13 +75,13 @@
 
   /* ---- Washes: quieter than the *Soft fills, for a whole table row, a
             hover state or an inset note rather than a chip ------------- */
-  --appNeutralTintColor: rgba(15, 118, 110, 0.04);
+  --appNeutralTintColor: rgba(115, 87, 36, 0.04);
   --appNegativeTintColor: rgba(190, 18, 60, 0.04);
   --appWarningTintColor: rgba(180, 83, 9, 0.1);
 
   /* Legacy aliases retained for existing consumers. */
   --appPrimarySoftColor: var(--appNeutralSoftColor);
-  --appSuccessSoftColor: rgba(21, 128, 61, 0.12);
+  --appSuccessSoftColor: rgba(62, 107, 74, 0.12);
 
   /* ---- Text --------------------------------------------------------- */
   --appHeadingColor: var(--blackColor);
@@ -80,51 +89,40 @@
   /* 5.13:1 on white and 4.82:1 on the muted surface. The Tagus original
             (#a9a9c8) measured 2.28:1 — legible enough to look deliberate, and
             well below AA, so every hint in the application failed it. */
-  --appMutedTextColor: #6b6b8a;
+  --appMutedTextColor: #5a5652;
   --appOnAccentColor: var(--whiteColor);
   /* An unfilled rating star or other glyph that must stay legible as a
             placeholder: the control border in light, a stronger white wash
             in dark where the control border reads as nothing. */
   --appInactiveIconColor: var(--appControlBorderColor);
 
-  /* ---- Brand accent ------------------------------------------------
-            Re-hued from the original purple to a teal (`#0F766E`), verified
-            the same way: contrast against white is the same number in both
-            directions (5.47:1), so one value covers teal-as-text on a white
-            card *and* white text on a teal fill — both a primary button's
-            label and every accent link clear AA.
-
-            The two roles only diverge in the dark theme, where a fill still
-            carries white text but accent *text* now sits on a near-black card
-            and has to travel the other way. Hence: `--heraBlueColor` is the
-            accent-as-text value and is re-lightened below (12.14:1), while the
-            fill value stays put in both themes. */
-  --appAccentFillColor: #0f766e;
+  /* Deep gold keeps primary button labels legible on Ivory. */
+  --appAccentFillColor: var(--appBrand800);
 
   /* The required marker on a form label, re-hued to a rose that still reads
-            as "attention" alongside the new teal brand. Themed per side
+            as "attention" alongside the gold brand. Themed per side
             (7.88:1 here, 9.50:1 in `body.dark-theme`) since no single value
             clears AA on both a white card and a near-black one. */
   --appRequiredMarkerColor: #9d174d;
 
   /* ---- Surfaces ----------------------------------------------------- */
-  --appSurfaceColor: var(--whiteColor);
-  --appElevatedSurfaceColor: var(--whiteColor);
-  --appControlSurfaceColor: var(--whiteColor);
-  --appMutedSurfaceColor: #f7f8f7;
-  --appMutedFillColor: #f3f6f9;
-  --appTintSurfaceColor: #f7faff;
-  --appTintFillColor: #fbfcff;
+  --appSurfaceColor: #faf8f6;
+  --appElevatedSurfaceColor: #faf8f6;
+  --appControlSurfaceColor: #faf8f6;
+  --appMutedSurfaceColor: #f3f0ed;
+  --appMutedFillColor: #e9e5e0;
+  --appTintSurfaceColor: #f3f0ed;
+  --appTintFillColor: #faf8f6;
   /* A row or panel header that steps up from its tint surface: the tint in
             light, the card-elevated surface in dark (where tint and card
             converge and the step would otherwise vanish). */
   --appRaisedSurfaceColor: var(--appTintSurfaceColor);
 
   /* ---- Borders ------------------------------------------------------ */
-  --appBorderColor: #eef0f7;
-  --appHairlineColor: #f7faff;
-  --appControlBorderColor: #b1b5c3;
-  --appSubtleBorderColor: rgba(20, 184, 166, 0.16);
+  --appBorderColor: #ded8d1;
+  --appHairlineColor: #e9e5e0;
+  --appControlBorderColor: #84796b;
+  --appSubtleBorderColor: rgba(115, 87, 36, 0.16);
   /* Sticky action bars: the card hairline in light, the stronger control
             border in dark where a hairline disappears against the card. */
   --appActionBarBorderColor: var(--appBorderColor);
@@ -150,9 +148,9 @@
   --appContentGap: 0.875rem;
 
   /* ---- Shadows and gradients --------------------------------------- */
-  --appCardShadow: 0 4px 20px rgba(15, 118, 110, 0.07);
-  --appHoverShadow: 0 10px 30px rgba(15, 118, 110, 0.08);
-  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.55);
+  --appCardShadow: 0 4px 20px rgba(115, 87, 36, 0.07);
+  --appHoverShadow: 0 10px 30px rgba(115, 87, 36, 0.08);
+  --appAccentShadow: 0 6px 14px -6px rgba(115, 87, 36, 0.55);
   --appOverlayShadow: 0 24px 60px -12px rgba(22, 26, 46, 0.28);
   /* Backdrop behind off-canvas drawers (mobile sidebar). */
   --appScrimColor: rgba(20, 23, 28, 0.45);
@@ -162,8 +160,8 @@
   --appFocusRingColor: var(--heraBlueColor);
   --appFocusRingWidth: 2px;
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(94, 234, 212, 0.14), var(--whiteColor) 55%);
+    radial-gradient(circle at 85% 15%, rgba(154, 123, 60, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(216, 185, 120, 0.14), var(--appSurfaceColor) 55%);
 
   /* ---- Breakpoints (values already in production use across _tables.scss,
             _header.scss, _sidebar.scss, data-table.component.ts and ~15
@@ -191,24 +189,18 @@ $app-bp-xxl: 1399px;
 $app-bp-wide: 1600px;
 
 body.dark-theme {
-  --appPositiveColor: var(--aareRiverColor);
+  --appCanvasColor: #0b0b0c;
+  --blackColor: #f2efe9;
+  --appMaterialOnPrimaryColor: #0b0b0c;
+  --appPositiveColor: #8fb89a;
   /* Rose reads better lightened against the near-black card and its own
             tint (6.67:1 verified) than the light-theme rose would (which
             targets the white card instead). Fills that use it as a
             background keep white text, which improves further with it. */
   --appNegativeColor: #fb7185;
-  /* `--appNeutralColor` is declared on `:root` as `var(--heraBlueColor)`, so
-            it would otherwise bake in the light accent. The dark theme
-            carries a lighter teal for this role instead (10.6:1 against its
-            own chip tint, verified). Its only consumer is the status chip's
-            label, so nothing relies on it as a fill. */
-  --appNeutralColor: #5eead4;
+  --appNeutralColor: var(--heraBlueColor);
   --appRequiredMarkerColor: #fda4af;
-  /* The near-black card reverses the requirement: the AA-darkened light
-            accent would read poorly as text there, so the dark theme carries
-            a lighter teal instead (12.14:1, verified). Fills keep
-            `--appAccentFillColor`. */
-  --heraBlueColor: #5eead4;
+  --heraBlueColor: var(--appBrand200);
   --appFocusRingColor: var(--heraBlueColor);
 
   --appWarningColor: #fbbf24;
@@ -225,58 +217,50 @@ body.dark-theme {
      it painted the light-theme sky on a dark canvas. */
   --infoColor: #7dd3fc;
 
-  /* Muted text at 4.5:1 or better on both dark surfaces.
-     `#828690` — the value until Phase 10 — measures 4.39:1 on the card
-     surface, so every hint and secondary label on a card failed WCAG AA by a
-     hair. `#8f949f` measures 5.26:1 there and 5.91:1 on the page. */
-  --appMutedColor: #8f949f;
+  --appMutedColor: #b9b4aa;
 
-  /* The Tagus base paragraph colour had **no** dark value, so the 58 places in
-     feature styles that use it directly — every form hint, most table
-     captions — rendered #5b5b98 on #14171c: 2.90:1, unreadable. It follows the
-     muted role in dark rather than being overridden per feature. */
-  --paragraphColor: #8f949f;
+  --paragraphColor: #b9b4aa;
 
   --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
-  --appNeutralSoftColor: rgba(94, 234, 212, 0.16);
+  --appNeutralSoftColor: rgba(216, 185, 120, 0.16);
   --appHoverSurfaceColor: rgba(255, 255, 255, 0.04);
-  --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
+  --appPositiveSoftColor: rgba(143, 184, 154, 0.14);
   --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
   --appInfoSoftColor: rgba(56, 189, 248, 0.16);
   --appProgressSoftColor: rgba(168, 85, 247, 0.2);
   --appCautionSoftColor: rgba(249, 115, 22, 0.18);
-  --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
+  --appSuccessSoftColor: rgba(143, 184, 154, 0.14);
   --appNeutralTintColor: rgba(255, 255, 255, 0.03);
   --appNegativeTintColor: rgba(251, 113, 133, 0.16);
   --appWarningTintColor: rgba(251, 191, 36, 0.18);
 
-  --appHeadingColor: var(--whiteColor);
-  --appTextColor: #8f949f;
-  --appMutedTextColor: #8f949f;
+  --appHeadingColor: #f2efe9;
+  --appTextColor: #b9b4aa;
+  --appMutedTextColor: #b9b4aa;
   --appInactiveIconColor: rgba(255, 255, 255, 0.25);
 
-  --appSurfaceColor: #14171c;
-  --appElevatedSurfaceColor: #1e2227;
-  --appControlSurfaceColor: #1e2227;
-  --appMutedSurfaceColor: #1e2227;
-  --appMutedFillColor: #1d2024;
-  --appTintSurfaceColor: #181b20;
-  --appTintFillColor: #181b20;
+  --appSurfaceColor: #151517;
+  --appElevatedSurfaceColor: #1b1b1e;
+  --appControlSurfaceColor: #1b1b1e;
+  --appMutedSurfaceColor: #1b1b1e;
+  --appMutedFillColor: #1b1b1e;
+  --appTintSurfaceColor: #151517;
+  --appTintFillColor: #1b1b1e;
   --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
 
-  --appBorderColor: rgba(255, 255, 255, 0.08);
+  --appBorderColor: rgba(242, 239, 233, 0.12);
   --appHairlineColor: rgba(255, 255, 255, 0.06);
-  --appControlBorderColor: rgba(255, 255, 255, 0.1);
+  --appControlBorderColor: #7c7870;
   --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
   --appActionBarBorderColor: var(--appControlBorderColor);
 
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  --appAccentShadow: 0 6px 14px -6px rgba(20, 184, 166, 0.4);
+  --appAccentShadow: 0 6px 14px -6px rgba(216, 185, 120, 0.4);
   --appOverlayShadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   --appScrimColor: rgba(0, 0, 0, 0.6);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12), transparent 34%),
-    linear-gradient(135deg, rgba(94, 234, 212, 0.16), #14171c 55%);
+    radial-gradient(circle at 85% 15%, rgba(154, 123, 60, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(216, 185, 120, 0.16), var(--appSurfaceColor) 55%);
 }
