@@ -49,7 +49,7 @@
 .ri-10x { font-size: 10em; }
 .ri-fw { text-align: center; width: 1.25em; }
 
-// 184 icon classes in use.
+// 194 icon classes in use.
 .ri-add-fill:before { content: "\ea12"; }
 .ri-add-line:before { content: "\ea13"; }
 .ri-admin-line:before { content: "\ea15"; }
@@ -58,6 +58,7 @@
 .ri-alert-line:before { content: "\ea21"; }
 .ri-apps-2-line:before { content: "\ea42"; }
 .ri-apps-line:before { content: "\ea44"; }
+.ri-archive-line:before { content: "\ea48"; }
 .ri-arrow-down-line:before { content: "\ea4c"; }
 .ri-arrow-down-s-line:before { content: "\ea4e"; }
 .ri-arrow-go-back-line:before { content: "\ea58"; }
@@ -79,6 +80,8 @@
 .ri-book-2-line:before { content: "\ead3"; }
 .ri-cake-2-line:before { content: "\eb19"; }
 .ri-calculator-line:before { content: "\eb1f"; }
+.ri-calendar-2-line:before { content: "\eb21"; }
+.ri-calendar-check-line:before { content: "\eb23"; }
 .ri-calendar-line:before { content: "\eb27"; }
 .ri-camera-lens-line:before { content: "\eb30"; }
 .ri-chat-new-line:before { content: "\eb63"; }
@@ -90,8 +93,10 @@
 .ri-close-fill:before { content: "\eb98"; }
 .ri-close-line:before { content: "\eb99"; }
 .ri-code-s-slash-line:before { content: "\ebad"; }
+.ri-coins-line:before { content: "\ebb4"; }
 .ri-copyright-line:before { content: "\ebe2"; }
 .ri-coupon-3-line:before { content: "\ebe8"; }
+.ri-coupon-line:before { content: "\ebee"; }
 .ri-customer-service-2-line:before { content: "\ec0c"; }
 .ri-dashboard-line:before { content: "\ec14"; }
 .ri-delete-bin-line:before { content: "\ec2a"; }
@@ -105,7 +110,6 @@
 .ri-external-link-line:before { content: "\ecaf"; }
 .ri-eye-line:before { content: "\ecb5"; }
 .ri-eye-off-line:before { content: "\ecb7"; }
-.ri-facebook-fill:before { content: "\ecbc"; }
 .ri-file-add-line:before { content: "\ecc9"; }
 .ri-file-copy-line:before { content: "\ecd5"; }
 .ri-file-download-line:before { content: "\ecd9"; }
@@ -121,6 +125,7 @@
 .ri-flashlight-line:before { content: "\ed3d"; }
 .ri-focus-3-line:before { content: "\ed4c"; }
 .ri-folder-2-line:before { content: "\ed52"; }
+.ri-folder-line:before { content: "\ed6a"; }
 .ri-forbid-line:before { content: "\ed95"; }
 .ri-funds-line:before { content: "\eda3"; }
 .ri-gift-line:before { content: "\edbb"; }
@@ -140,7 +145,6 @@
 .ri-layout-top-2-line:before { content: "\ee9f"; }
 .ri-line-chart-line:before { content: "\eeab"; }
 .ri-link:before { content: "\eeb2"; }
-.ri-linkedin-fill:before { content: "\eeb5"; }
 .ri-links-line:before { content: "\eeb8"; }
 .ri-list-check-2:before { content: "\eeb9"; }
 .ri-list-check:before { content: "\eeba"; }
@@ -153,6 +157,7 @@
 .ri-map-pin-2-line:before { content: "\ef0a"; }
 .ri-map-pin-line:before { content: "\ef14"; }
 .ri-medal-line:before { content: "\ef28"; }
+.ri-menu-2-line:before { content: "\ef32"; }
 .ri-menu-line:before { content: "\ef3e"; }
 .ri-money-dollar-circle-line:before { content: "\ef65"; }
 .ri-moon-line:before { content: "\ef75"; }
@@ -160,6 +165,7 @@
 .ri-node-tree:before { content: "\ef90"; }
 .ri-notification-3-line:before { content: "\ef94"; }
 .ri-notification-off-line:before { content: "\ef9c"; }
+.ri-pages-line:before { content: "\efbf"; }
 .ri-palette-line:before { content: "\efc5"; }
 .ri-pause-circle-line:before { content: "\efd6"; }
 .ri-pencil-line:before { content: "\efe0"; }
@@ -174,6 +180,7 @@
 .ri-profile-line:before { content: "\f02d"; }
 .ri-pushpin-line:before { content: "\f039"; }
 .ri-question-answer-line:before { content: "\f043"; }
+.ri-question-line:before { content: "\f045"; }
 .ri-questionnaire-line:before { content: "\f048"; }
 .ri-refresh-line:before { content: "\f064"; }
 .ri-refund-2-line:before { content: "\f066"; }
@@ -191,7 +198,6 @@
 .ri-settings-4-line:before { content: "\f0e8"; }
 .ri-settings-5-line:before { content: "\f0ea"; }
 .ri-shield-check-line:before { content: "\f100"; }
-.ri-shield-star-line:before { content: "\f10a"; }
 .ri-shield-user-line:before { content: "\f10c"; }
 .ri-shopping-bag-3-line:before { content: "\f116"; }
 .ri-shopping-bag-line:before { content: "\f118"; }
@@ -202,25 +208,29 @@
 .ri-stack-line:before { content: "\f181"; }
 .ri-star-fill:before { content: "\f186"; }
 .ri-star-line:before { content: "\f18b"; }
+.ri-sticky-note-line:before { content: "\f19b"; }
 .ri-stop-circle-line:before { content: "\f19f"; }
 .ri-store-2-line:before { content: "\f1a5"; }
 .ri-store-3-line:before { content: "\f1a7"; }
 .ri-subtract-line:before { content: "\f1af"; }
 .ri-sun-line:before { content: "\f1bf"; }
+.ri-swap-line:before { content: "\f1cb"; }
 .ri-team-line:before { content: "\f1ee"; }
+.ri-ticket-2-line:before { content: "\f20b"; }
 .ri-time-line:before { content: "\f20f"; }
 .ri-timer-line:before { content: "\f215"; }
 .ri-toggle-line:before { content: "\f219"; }
 .ri-tools-line:before { content: "\f21b"; }
 .ri-translate-2:before { content: "\f226"; }
 .ri-truck-line:before { content: "\f231"; }
-.ri-twitter-fill:before { content: "\f23a"; }
 .ri-upload-2-line:before { content: "\f24a"; }
 .ri-upload-cloud-2-line:before { content: "\f24c"; }
 .ri-user-3-line:before { content: "\f256"; }
 .ri-user-add-line:before { content: "\f25e"; }
+.ri-user-follow-line:before { content: "\f261"; }
 .ri-user-line:before { content: "\f264"; }
 .ri-user-settings-line:before { content: "\f26e"; }
+.ri-user-shared-line:before { content: "\f272"; }
 .ri-user-star-line:before { content: "\f276"; }
 .ri-user-unfollow-line:before { content: "\f278"; }
 .ri-wallet-3-line:before { content: "\f2ac"; }
