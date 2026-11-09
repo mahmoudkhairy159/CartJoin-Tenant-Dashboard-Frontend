@@ -29,5 +29,5 @@ export const environment = {
    * Inject it at build time; never commit a key to this file. While it is
    * empty the picker falls back to plain latitude/longitude number inputs.
    */
-  googleMapsApiKey: 'AIzaSyDIxwyX6K43EDDo3yYFmFFVG88tqDB_rkc' as string,
+  googleMapsApiKey: '''' as string,
 } as const;

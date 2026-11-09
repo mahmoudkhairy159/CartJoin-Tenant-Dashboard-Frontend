@@ -29,5 +29,5 @@ export const environment = {
    * While it is empty the picker falls back to plain latitude/longitude
    * number inputs, so the form still works.
    */
-  googleMapsApiKey: 'AIzaSyDIxwyX6K43EDDo3yYFmFFVG88tqDB_rkc' as string,
+  googleMapsApiKey: '''' as string,
 } as const;
