@@ -8,10 +8,10 @@
 
 [![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Guard](https://img.shields.io/badge/API%20guard-tenant--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB)
+[![Guard](https://img.shields.io/badge/API%20guard-tenant--api-1F6FEB?style=flat-square)](https://github.com/mahmoudkhairy159/CartJoin-Backend)
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-tenant--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://tenant-cart-join.mahmoud-khairy.com)
 
-*Frontend #3 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) platform.*
+*Frontend #3 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform.*
 
 </div>
 
@@ -40,7 +40,7 @@ Everything a store operator needs to run their tenant: catalog, orders, shipment
 
 ## Run locally and try the demo
 
-Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in npm lockfile. Bun 1.3+ is used for the code generation commands below.
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in npm lockfile. Bun 1.3+ is used for the code generation commands below.
 
 In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/tenant/v1`. Set `tenantId` to `1` for a freshly seeded database.
 
@@ -108,9 +108,9 @@ hostname and set `tenantId` in the environment file, or sign-in cannot resolve a
 
 ## The platform
 
-One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB):
+One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/CartJoin-Backend):
 
-[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) · [Storefront](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Storefront-Frontend) · [Admin dashboard](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend)
+[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Storefront](https://github.com/mahmoudkhairy159/CartJoin-Storefront-Frontend) · [Admin dashboard](https://github.com/mahmoudkhairy159/CartJoin-Admin-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/CartJoin-Vendor-Dashboard-Frontend)
 
 ---
 
