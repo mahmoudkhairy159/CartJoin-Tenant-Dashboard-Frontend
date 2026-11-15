@@ -87,8 +87,8 @@ export function promotionStatusLabels(i18n: I18nService): Record<string | number
 export function promotionStatusVariant(status: PromotionStatus | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PromotionStatus.ACTIVE],
-    pending: [PromotionStatus.DRAFT],
     negative: [PromotionStatus.CANCELLED],
     inactive: [PromotionStatus.ENDED],
+    neutral: [PromotionStatus.DRAFT],
   });
 }

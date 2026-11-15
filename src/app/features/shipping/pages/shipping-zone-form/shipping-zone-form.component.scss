@@ -42,8 +42,8 @@
 .shipping-zone-form__chip-type {
   color: var(--appMutedTextColor);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .shipping-zone-form__chip-remove {

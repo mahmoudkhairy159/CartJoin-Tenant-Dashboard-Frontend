@@ -56,11 +56,11 @@ export interface TypeToConfirmDialogData {
         <p>{{ data.prompt | translate }}</p>
 
         <div class="tagus-form-group without-icon">
-          <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
-            {{ data.expectedValue }}
+          <label class="d-block mb-12 fw-medium gray-color" [attr.for]="inputId">
+            <bdi>{{ data.expectedValue }}</bdi>
           </label>
           <mat-form-field appearance="fill">
-            <mat-label>{{ data.expectedValue }}</mat-label>
+
             <input
               matInput
               cdkFocusInitial

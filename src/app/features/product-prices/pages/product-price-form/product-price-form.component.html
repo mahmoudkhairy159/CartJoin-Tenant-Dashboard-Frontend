@@ -51,7 +51,7 @@
           <div>
             @let typeError = fieldError(form.controls.type);
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" id="price-type-label">
+              <label class="d-block mb-12 fw-medium gray-color" id="price-type-label">
                 {{ 'productPrices.form.fields.type' | translate }}
               </label>
               <mat-select
@@ -75,7 +75,7 @@
           <div>
             @let priceError = fieldError(form.controls.price, { pattern: 'validation.moneyFormat' });
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-amount">
+              <label class="d-block mb-12 fw-medium gray-color" for="price-amount">
                 {{ 'productPrices.form.fields.price' | translate }}
               </label>
               <!--
@@ -106,7 +106,7 @@
           <div>
             @let quantityError = fieldError(form.controls.min_quantity);
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="price-min-quantity">
+              <label class="d-block mb-12 fw-medium gray-color" for="price-min-quantity">
                 {{ 'productPrices.form.fields.minQuantity' | translate }}
               </label>
               <input

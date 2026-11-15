@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -94,6 +95,7 @@ function sectionErrorKey(field: string): string | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     FormsModule,
     TranslatePipe,
     MatButtonModule,

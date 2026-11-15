@@ -62,10 +62,10 @@ import { TranslatePipe } from '@ngx-translate/core';
       padding: 10px 25px;
       color: var(--paragraphColor);
       background-color: var(--appMutedFillColor);
-      border-radius: 5px;
+      border-radius: 4px;
       font: {
         size: var(--fontSize);
-        weight: 600;
+        weight: 500;
       }
       text-decoration: none;
       transition:

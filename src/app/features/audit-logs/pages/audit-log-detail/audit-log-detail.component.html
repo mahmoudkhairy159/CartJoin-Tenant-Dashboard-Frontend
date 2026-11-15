@@ -48,11 +48,11 @@
             <div class="audit__grid-item">
               <app-info-card [title]="'auditLogs.detail.summary' | translate">
                 <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'auditLogs.columns.when' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'auditLogs.columns.when' | translate }}</dt>
                   <dd class="gray-color">{{ whenText() }}</dd>
                 </div>
                 <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'auditLogs.columns.subject' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'auditLogs.columns.subject' | translate }}</dt>
                   <dd class="gray-color">
                     <!-- The audited record itself. A class with no tenant-side
                          route keeps its label and simply does not link. -->
@@ -66,7 +66,7 @@
                   </dd>
                 </div>
                 <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'auditLogs.columns.causer' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'auditLogs.columns.causer' | translate }}</dt>
                   <dd class="gray-color">
                     @if (causerEntity(); as causerType) {
                       <app-entity-link [type]="causerType" [id]="log.causer_id">
@@ -78,12 +78,12 @@
                   </dd>
                 </div>
                 <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'auditLogs.fields.logName' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'auditLogs.fields.logName' | translate }}</dt>
                   <dd class="gray-color">{{ log.log_name ?? dash() }}</dd>
                 </div>
                 <div infoCardRow>
                   <!-- Groups every row written by the same transaction. -->
-                  <dt class="fw-semibold">{{ 'auditLogs.fields.batch' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'auditLogs.fields.batch' | translate }}</dt>
                   <dd class="gray-color">
                     <bdi dir="ltr">{{ log.batch_uuid ?? dash() }}</bdi>
                   </dd>

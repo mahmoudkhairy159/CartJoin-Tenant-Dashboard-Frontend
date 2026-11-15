@@ -57,25 +57,25 @@
               <app-info-card [title]="'shippingZones.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.columns.name' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.columns.name' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{ current.name }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.sort_order }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.columns.status' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.columns.status' | translate }}</dt>
                     <dd class="gray-color">
                       <app-status-chip
                         [value]="current.is_active ? 'true' : 'false'"
@@ -92,13 +92,13 @@
               <app-info-card [title]="'shippingZones.detail.timestamps' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.detail.updatedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                     </dd>

@@ -78,7 +78,7 @@
               @let hintId = 'setting-' + row.key + '-hint';
               <app-entity-select
                 [attr.data-testid]="'setting-' + row.key"
-                [label]="row.display_name"
+                [label]="picker.label ? (picker.label | translate) : row.display_name"
                 [placeholder]="picker.placeholder | translate"
                 [source]="picker.source"
                 [reloadToken]="parentId"
@@ -116,7 +116,7 @@
             } @else {
               <div class="tagus-form-group mb-0">
                 <label
-                  class="d-block mb-12 fw-semibold gray-color"
+                  class="d-block mb-12 fw-medium gray-color"
                   [attr.for]="'setting-' + row.key"
                 >
                   {{ row.display_name }}
@@ -176,7 +176,7 @@
           <dl class="settings__readonly">
             @for (row of readOnlyRows(); track row.key) {
               <div>
-                <dt class="fw-semibold">{{ row.display_name }}</dt>
+                <dt class="fw-medium">{{ row.display_name }}</dt>
                 <dd class="gray-color mb-0">{{ displayValue(row) }}</dd>
               </div>
             }

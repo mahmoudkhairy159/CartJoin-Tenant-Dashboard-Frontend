@@ -3,8 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Loading placeholder shimmer. Tagus ships no skeleton widget, so this is
- * composed purely from tokens: tints of --appMutedColor (which carries its
- * own dark value) on a 10px radius (the tagus-card radius).
+ * composed from the neutral surface ramp, with a small radius for lines.
  */
 @Component({
   selector: 'app-skeleton',
@@ -32,21 +31,21 @@ import { TranslatePipe } from '@ngx-translate/core';
     span {
       display: block;
       height: 1rem;
-      border-radius: 10px;
+      border-radius: var(--appRadiusBadge);
       background: linear-gradient(
         90deg,
-        color-mix(in srgb, var(--appMutedColor) 12%, transparent),
-        color-mix(in srgb, var(--appMutedColor) 32%, transparent),
-        color-mix(in srgb, var(--appMutedColor) 12%, transparent)
+        var(--appMutedSurfaceColor),
+        var(--appBorderColor),
+        var(--appMutedSurfaceColor)
       );
       background-size: 200% 100%;
-      animation: app-skeleton 1.4s ease-in-out infinite;
+      animation: app-skeleton 1.4s var(--app-motion-ease) infinite;
     }
 
     .skeleton--circle span {
       width: 3rem;
       height: 3rem;
-      border-radius: 999px;
+      border-radius: 50%;
     }
 
     @keyframes app-skeleton {
@@ -58,7 +57,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     @media (prefers-reduced-motion: reduce) {
       span {
         animation: none;
-        background: color-mix(in srgb, var(--appMutedColor) 22%, transparent);
+        background: var(--appMutedFillColor);
       }
     }
   `,

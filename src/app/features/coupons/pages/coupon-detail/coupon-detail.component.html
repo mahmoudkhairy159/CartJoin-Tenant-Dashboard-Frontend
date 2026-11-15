@@ -89,7 +89,7 @@
                     {{ 'coupons.form.fields.minOrderAmount' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.min_order_amount | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ current.min_order_amount | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -98,7 +98,7 @@
                     {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.max_discount_amount | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ current.max_discount_amount | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -181,10 +181,10 @@
                   </dt>
                   <dd>
                     @for (related of current.restricted_products ?? []; track related.id; let last = $last) {
-                      <app-entity-link type="product" [id]="related.id"><bdi dir="auto">{{ related.name || (('relationships.product' | translate) + ' #' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                      <app-entity-link type="product" [id]="related.id"><bdi dir="auto">{{ related.name || ('#' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
                     } @empty {
                       @for (id of current.product_ids ?? []; track id; let last = $last) {
-                        <app-entity-link type="product" [id]="id">{{ 'relationships.product' | translate }} #{{ id }}</app-entity-link>@if (!last) {, }
+                        <app-entity-link type="product" [id]="id"><bdi class="app-order-reference app-reference--muted">#{{ id }}</bdi></app-entity-link>@if (!last) {, }
                       } @empty {
                         {{ 'coupons.detail.allProducts' | translate }}
                       }
@@ -198,10 +198,10 @@
                   </dt>
                   <dd>
                     @for (related of current.restricted_categories ?? []; track related.id; let last = $last) {
-                      <app-entity-link type="category" [id]="related.id"><bdi dir="auto">{{ related.name || (('relationships.category' | translate) + ' #' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                      <app-entity-link type="category" [id]="related.id"><bdi dir="auto">{{ related.name || ('#' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
                     } @empty {
                       @for (id of current.category_ids ?? []; track id; let last = $last) {
-                        <app-entity-link type="category" [id]="id">{{ 'relationships.category' | translate }} #{{ id }}</app-entity-link>@if (!last) {, }
+                        <app-entity-link type="category" [id]="id"><bdi class="app-order-reference app-reference--muted">#{{ id }}</bdi></app-entity-link>@if (!last) {, }
                       } @empty {
                         {{ 'coupons.detail.allCategories' | translate }}
                       }
@@ -255,7 +255,7 @@
               >
                 <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="discount_amount" let-row>
-                  <bdi dir="ltr">{{ row.discount_amount | money }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ row.discount_amount | money }}</bdi>
                 </ng-template>
 
                 <ng-template appDataTableCell="status" let-row>

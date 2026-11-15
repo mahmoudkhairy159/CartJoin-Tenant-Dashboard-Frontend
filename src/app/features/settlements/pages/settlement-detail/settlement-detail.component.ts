@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
@@ -84,6 +85,7 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     LocalDateTimePipe,
     MoneyPipe,
     ReactiveFormsModule,

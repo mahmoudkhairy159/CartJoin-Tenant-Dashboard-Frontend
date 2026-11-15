@@ -39,12 +39,13 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import {
   StatusChipComponent,
   StatusChipVariant,
 } from '@shared/components/status-chip/status-chip.component';
-import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { orderStatusVariant, paymentStatusVariant } from '../orders/pages/order-views';
 import {
   DashboardTileComponent,
@@ -182,6 +183,7 @@ function metricIcon(metric: keyof DashboardSummaryMetrics): string {
   standalone: true,
   imports: [
     MoneyPipe,
+    BidiTranslateComponent,
     RouterLink,
     MatButtonToggleModule,
     MatProgressBarModule,
@@ -233,12 +235,6 @@ export class DashboardComponent {
   protected readonly status = computed<DashboardTileStatus>(() => this.state().status);
   protected readonly errorMessage = computed(() => this.state().errorMessage);
   protected readonly isLoading = computed(() => this.state().status === 'loading');
-
-  /** The signed-in operator's first name for the greeting. */
-  protected readonly greetingName = computed(() => {
-    const name = this.session.tenantAdmin()?.name?.trim() ?? '';
-    return name.split(/\s+/)[0] || null;
-  });
 
   /**
    * Permission-filtered shortcuts, rendered as a compact chip strip under the
@@ -445,16 +441,22 @@ export class DashboardComponent {
     },
     {
       name: this.i18n.instant('page.dashboard.chart.orders'),
-      type: 'column',
+      type: 'line',
       data: this.series().map((point) => point.orders),
     },
   ]);
   protected readonly revenueCategories = computed(() =>
     this.series().map((point) => this.bucketLabel(point.bucket)),
   );
-  protected readonly revenueColors: readonly ChartColorRole[] = ['primary', 'positive'];
+  protected readonly revenueColors: readonly ChartColorRole[] = ['primary', 'muted'];
   /** Revenue keeps its axis unlabelled; the tooltip carries the exact figure. */
-  protected readonly revenueAxis: ChartAxisSpec = { showLabels: false };
+  protected readonly revenueAxis: ChartAxisSpec = {
+    formatter: (value) => String(Math.round(value)),
+  };
+  protected readonly revenueCurves: ('straight' | 'stepline')[] = ['straight', 'stepline'];
+  protected readonly revenueTickAmount = computed(() =>
+    Math.min(6, Math.max(1, this.series().length - 1)),
+  );
   protected readonly ordersAxis: ChartAxisSpec = {
     formatter: (value) => String(Math.round(value)),
   };
@@ -475,6 +477,43 @@ export class DashboardComponent {
   protected readonly statusRoles = computed<readonly ChartColorRole[]>(() =>
     this.statusSlices().map((slice) => this.statusRole(slice.status)),
   );
+
+  protected readonly rankedStatuses = computed(() =>
+    [...this.statusSlices()].sort((a, b) => b.count - a.count),
+  );
+  protected readonly statusTotal = computed(() =>
+    this.statusSlices().reduce((sum, slice) => sum + slice.count, 0),
+  );
+  protected readonly topProductMaximum = computed(() =>
+    Math.max(1, ...this.topProducts().map((product) => product.quantity)),
+  );
+  protected readonly metricDestination = (
+    id: MetricCard['id'],
+  ): { route: readonly string[]; permission: PermissionKey; label: string } => {
+    if (id === 'customers' || id === 'new_customers')
+      return {
+        route: ['/users'],
+        permission: DASHBOARD_PERMISSIONS.users,
+        label: 'users.list.title',
+      };
+    if (id === 'products')
+      return {
+        route: this.productsLink,
+        permission: DASHBOARD_PERMISSIONS.products,
+        label: 'nav.products',
+      };
+    if (id === 'low_stock')
+      return {
+        route: this.inventoryBalancesLink,
+        permission: DASHBOARD_PERMISSIONS.inventoryBalances,
+        label: 'page.dashboard.lowStock.viewAll',
+      };
+    return {
+      route: this.ordersLink,
+      permission: DASHBOARD_PERMISSIONS.orders,
+      label: 'page.dashboard.recentOrders.viewAll',
+    };
+  };
 
   constructor() {
     this.load();
@@ -561,8 +600,12 @@ export class DashboardComponent {
     }
 
     return hourly
-      ? new Intl.DateTimeFormat(this.locale, { hour: 'numeric' }).format(date)
-      : new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short' }).format(date);
+      ? `${String(date.getHours()).padStart(2, '0')}h`
+      : new Intl.DateTimeFormat(this.locale, {
+          day: 'numeric',
+          month: 'short',
+          numberingSystem: 'latn',
+        }).format(date);
   }
 
   /** An order status, through the orders feature's own vocabulary. */
@@ -615,9 +658,20 @@ export class DashboardComponent {
   /** `generated_at` is an ISO-8601 UTC timestamp; render it in the local zone. */
   protected generatedAt(): string {
     const value = this.state().widget?.generated_at;
-    return typeof value === 'string' && value
-      ? formatBackendUtcDateTime(value, this.locale, 'short', this.emptyValue())
-      : this.emptyValue();
+    if (typeof value !== 'string' || !value) return this.emptyValue();
+    const date = new Date(normalizeBackendUtc(value));
+    if (Number.isNaN(date.getTime())) return this.emptyValue();
+    const today = new Date();
+    const sameDay =
+      date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate();
+    return new Intl.DateTimeFormat(this.i18n.language(), {
+      ...(sameDay ? {} : ({ day: 'numeric', month: 'short', year: 'numeric' } as const)),
+      hour: '2-digit',
+      minute: '2-digit',
+      numberingSystem: 'latn',
+    }).format(date);
   }
 
   protected emptyValue(): string {

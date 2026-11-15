@@ -40,7 +40,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="case_type" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">
+            <a [routerLink]="detailLink(row)" class="fw-medium">
               {{ typeLabels()[chip(row.case_type)] }}
             </a>
           </ng-template>

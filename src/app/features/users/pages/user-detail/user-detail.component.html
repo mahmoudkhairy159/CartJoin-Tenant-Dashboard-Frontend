@@ -96,7 +96,7 @@
                     <dt>{{ 'users.detail.fields.email' | translate }}</dt>
                     <dd>
                       @if (currentUser.email) {
-                        <bdi dir="ltr">{{ currentUser.email }}</bdi>
+                        <bdi dir="ltr" class="app-contact-email" [title]="currentUser.email">{{ currentUser.email }}</bdi>
                       } @else {
                         {{ 'users.detail.emptyValue' | translate }}
                       }

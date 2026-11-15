@@ -12,7 +12,7 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as record) {
-    <app-detail-header
+    <app-detail-header class="app-reference-header"
       detailPageHeader
       [title]="record.settlement_number ?? '#' + record.id"
       [subtitle]="record.net_amount | money"
@@ -104,18 +104,18 @@
               <app-info-card [title]="'settlements.detail.timeline' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'relationships.vendor' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'relationships.vendor' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">
                         <bdi dir="auto">{{
                           record.vendor_name ||
-                            ('relationships.vendor' | translate) + ' #' + record.vendor_id
+                            ('#' + record.vendor_id)
                         }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{
                         record.period_start | localDateTime: 'short' : dash()
@@ -125,13 +125,13 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'settlements.fields.closedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'settlements.fields.closedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ record.closed_at | localDateTime: 'medium' : dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'settlements.fields.approvedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'settlements.fields.approvedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{
                         record.approved_at | localDateTime: 'medium' : dash()
@@ -139,14 +139,14 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'settlements.fields.paidAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'settlements.fields.paidAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ record.paid_at | localDateTime: 'medium' : dash() }}</bdi>
                     </dd>
                   </div>
                   @if (record.dispute_reason) {
                     <div>
-                      <dt class="fw-semibold">
+                      <dt class="fw-medium">
                         {{ 'settlements.fields.disputeReason' | translate }}
                       </dt>
                       <dd class="gray-color">{{ record.dispute_reason }}</dd>
@@ -154,7 +154,7 @@
                   }
                   @if (record.approval_note) {
                     <div>
-                      <dt class="fw-semibold">
+                      <dt class="fw-medium">
                         {{ 'settlements.fields.approvalNote' | translate }}
                       </dt>
                       <dd class="gray-color">{{ record.approval_note }}</dd>
@@ -162,7 +162,7 @@
                   }
                   <div>
                     <!-- A hash of the inputs, so a regenerated statement can be shown to match. -->
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.fields.calculationHash' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -176,7 +176,7 @@
 
           @if (createdPayoutId(); as payoutId) {
             <p class="mt-25 mb-0" data-testid="settlement-payout-created">
-              {{ 'settlements.approve.payoutCreated' | translate: { id: payoutId } }}
+              <app-bidi-translate [key]="'settlements.approve.payoutCreated'" [params]="{ id: payoutId }" />
               <!--
                 Approving answers the created payout, so the pointer is that
                 record rather than the statement-filtered list. A role without
@@ -217,7 +217,7 @@
                         />
                       } @else {
                         <div class="tagus-form-group">
-                          <label class="d-block mb-12 fw-semibold gray-color" for="approve-account">
+                          <label class="d-block mb-12 fw-medium gray-color" for="approve-account">
                             {{ 'settlements.fields.payoutAccountId' | translate }}<span>*</span>
                           </label>
                           <input
@@ -238,7 +238,7 @@
                     </div>
                     <div class="col-lg-8">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="approve-note">
+                        <label class="d-block mb-12 fw-medium gray-color" for="approve-note">
                           {{ 'settlements.fields.note' | translate }}
                         </label>
                         <textarea
@@ -282,7 +282,7 @@
 
                 <form [formGroup]="disputeForm" (ngSubmit)="submitDispute()">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="dispute-reason">
+                    <label class="d-block mb-12 fw-medium gray-color" for="dispute-reason">
                       {{ 'settlements.fields.reason' | translate }}<span>*</span>
                     </label>
                     <textarea
@@ -348,7 +348,7 @@
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="adjust-amount">
+                        <label class="d-block mb-12 fw-medium gray-color" for="adjust-amount">
                           {{ 'settlements.fields.amount' | translate }}<span>*</span>
                         </label>
                         <input
@@ -367,7 +367,7 @@
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="adjust-reason">
+                        <label class="d-block mb-12 fw-medium gray-color" for="adjust-reason">
                           {{ 'settlements.fields.reason' | translate }}<span>*</span>
                         </label>
                         <textarea

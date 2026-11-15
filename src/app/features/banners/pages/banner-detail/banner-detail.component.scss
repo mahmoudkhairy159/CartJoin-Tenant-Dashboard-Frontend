@@ -14,7 +14,7 @@
   margin: 0;
   padding: 12px;
   border: 1px dashed var(--appControlBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
   text-align: center;
 
   img {
@@ -33,6 +33,6 @@
     margin-top: 8px;
     color: var(--paragraphColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
   }
 }

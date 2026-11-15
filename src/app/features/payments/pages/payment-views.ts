@@ -36,7 +36,7 @@ export function paymentColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order',
       header: i18n.instant('payments.columns.order'),
-      cell: (row) => row.order?.order_number || (row.order_id ? `${i18n.instant('relationships.order')} #${row.order_id}` : dash),
+      cell: (row) => row.order?.order_number || (row.order_id ? `#${row.order_id}` : dash),
     },
     {
       key: 'provider',
@@ -89,9 +89,9 @@ export function paymentStatusVariant(status: string | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PaymentPaymentStatus.PAID],
     negative: [PaymentPaymentStatus.FAILED],
-    pending: [PaymentPaymentStatus.PENDING_APPROVAL],
-    neutral: [PaymentPaymentStatus.PENDING, PaymentPaymentStatus.AWAITING_CONFIRMATION],
-    inactive: [PaymentPaymentStatus.REFUNDED, PaymentPaymentStatus.PARTIAL_REFUND],
+    pending: [PaymentPaymentStatus.PENDING_APPROVAL, PaymentPaymentStatus.PENDING, PaymentPaymentStatus.AWAITING_CONFIRMATION],
+    neutral: [PaymentPaymentStatus.REFUNDED],
+    inactive: [PaymentPaymentStatus.PARTIAL_REFUND],
   });
 }
 
@@ -215,7 +215,7 @@ export function refundColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('refunds.columns.order'),
-      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
+      cell: (row) => (row.order_number || `#${row.order_id}`),
     },
     { key: 'amount', header: i18n.instant('refunds.columns.amount'), align: 'end' },
     { key: 'status', header: i18n.instant('refunds.columns.status') },
@@ -255,7 +255,7 @@ export function refundItemColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('refunds.items.orderItem'),
-      cell: (row) => (row.product_name || row.sku || `${i18n.instant('relationships.orderItem')} #${row.order_item_id}`),
+      cell: (row) => (row.product_name || row.sku || `#${row.order_item_id}`),
     },
     {
       key: 'quantity',
@@ -299,8 +299,7 @@ export function refundStatusVariant(status: RefundStatus | null): StatusChipVari
   return statusTone(status, {
     positive: [RefundStatus.SUCCEEDED],
     negative: [RefundStatus.FAILED],
-    pending: [RefundStatus.MANUAL_PENDING],
-    neutral: [RefundStatus.PENDING],
+    pending: [RefundStatus.MANUAL_PENDING, RefundStatus.PENDING],
   });
 }
 

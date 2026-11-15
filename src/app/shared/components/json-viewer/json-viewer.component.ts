@@ -50,7 +50,7 @@ export interface JsonViewerRow {
             <dl class="tagus-dl app-json-viewer__rows">
               @for (row of rows(); track row.key) {
                 <div>
-                  <dt class="fw-semibold">{{ row.label }}</dt>
+                  <dt class="fw-medium">{{ row.label }}</dt>
                   <dd class="gray-color">
                     <bdi dir="auto">{{ row.value }}</bdi>
                   </dd>
@@ -77,7 +77,7 @@ export interface JsonViewerRow {
     }
 
     .app-json-viewer__caret {
-      transition: transform 0.18s ease;
+      transition: transform var(--app-motion-duration) var(--app-motion-ease);
     }
 
     /* Logical rotation: the caret opens toward the reading direction. */
@@ -109,7 +109,7 @@ export interface JsonViewerRow {
       overflow: auto;
       padding: 12px;
       border-radius: 8px;
-      background-color: var(--whiteColor, #fff);
+      background-color: var(--whiteColor, var(--appOnPrimaryColor));
       border: 1px solid var(--appBorderColor);
       font-size: 12px;
       white-space: pre-wrap;

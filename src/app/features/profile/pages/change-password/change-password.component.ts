@@ -42,7 +42,7 @@ import {
         <app-settings-tabs />
 
         <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
-          <h5 class="fw-semibold mb-8">{{ 'profile.changePassword.title' | translate }}</h5>
+          <h5 class="fw-medium mb-8">{{ 'profile.changePassword.title' | translate }}</h5>
 
           @if (message(); as summary) {
             <div
@@ -101,7 +101,7 @@ import {
 
           <button
             mat-raised-button
-            class="tagus fw-semibold"
+            class="tagus fw-medium"
             type="submit"
             [disabled]="busy()"
             [attr.aria-busy]="busy()"

@@ -68,7 +68,7 @@ export function inventoryLocationColumns(
       reference: (row) => ({ type: 'tenant-branch' as const, id: row.tenant_branch_id }),
       key: 'tenant_branch_id',
       header: i18n.instant('inventory.locations.columns.branch'),
-      cell: (row) => row.tenant_branch_id ? (row.branch_name || `${i18n.instant('relationships.branch')} #${row.tenant_branch_id}`) : dash,
+      cell: (row) => row.tenant_branch_id ? (row.branch_name || `#${row.tenant_branch_id}`) : dash,
     },
     { key: 'is_active', header: i18n.instant('inventory.locations.columns.status') },
     {
@@ -130,7 +130,7 @@ export function inventoryBalanceColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('inventory.balances.columns.variant'),
-      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
+      cell: (row) => row.variant_sku || row.product_name || `#${row.variant_id}`,
       align: 'end',
     },
     {
@@ -305,7 +305,7 @@ export function inventoryMovementColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('inventory.movements.columns.variant'),
-      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
+      cell: (row) => row.variant_sku || row.product_name || `#${row.variant_id}`,
       align: 'end',
     },
     {

@@ -67,7 +67,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
         <app-settings-tabs />
 
         <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
-          <h5 class="fw-semibold mb-8">{{ 'profile.title' | translate }}</h5>
+          <h5 class="fw-medium mb-8">{{ 'profile.title' | translate }}</h5>
           <p class="muted-color">{{ 'profile.copy' | translate }}</p>
 
           @if (formError(); as summary) {
@@ -80,12 +80,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           <div class="row mt-20">
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-name">
+                <label class="d-block mb-12 fw-medium gray-color" for="profile-name">
                   {{ 'profile.fields.name' | translate }} <span>*</span>
                 </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-user-3-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.name' | translate }}</mat-label>
+
                   <input id="profile-name" matInput formControlName="name" autocomplete="off" />
                   @if (fieldError('name'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -96,12 +96,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-username">
+                <label class="d-block mb-12 fw-medium gray-color" for="profile-username">
                   {{ 'profile.fields.username' | translate }} <span>*</span>
                 </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-at-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.username' | translate }}</mat-label>
+
                   <input
                     id="profile-username"
                     matInput
@@ -117,12 +117,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-email">
+                <label class="d-block mb-12 fw-medium gray-color" for="profile-email">
                   {{ 'profile.fields.email' | translate }} <span>*</span>
                 </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-mail-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.email' | translate }}</mat-label>
+
                   <input
                     id="profile-email"
                     matInput
@@ -139,12 +139,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-phone">
+                <label class="d-block mb-12 fw-medium gray-color" for="profile-phone">
                   {{ 'profile.fields.phone' | translate }} <span>*</span>
                 </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-phone-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.phone' | translate }}</mat-label>
+
                   <input id="profile-phone" matInput formControlName="phone" autocomplete="off" />
                   @if (fieldError('phone'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -167,7 +167,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
             </div>
           </div>
 
-          <h5 class="fw-semibold mb-8 mt-25">{{ 'profile.avatar.title' | translate }}</h5>
+          <h5 class="fw-medium mb-8 mt-25">{{ 'profile.avatar.title' | translate }}</h5>
           <p class="muted-color">{{ 'profile.avatar.copy' | translate }}</p>
 
           <app-avatar-field
@@ -179,7 +179,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           />
 
           <div class="d-flex flex-wrap align-items-center mt-25">
-            <button mat-raised-button class="tagus fw-semibold" type="submit" [disabled]="busy()">
+            <button mat-raised-button class="tagus fw-medium" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
             </button>
             <button

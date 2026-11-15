@@ -42,7 +42,7 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
         div, which a label cannot target. The editor root points back here
         with aria-labelledby instead (see syncEditorAria).
       -->
-      <label class="d-block mb-12 fw-semibold gray-color" [id]="labelId">
+      <label class="d-block mb-12 fw-medium gray-color" [id]="labelId">
         {{ label() }}
         @if (required()) {
           <span>*</span>

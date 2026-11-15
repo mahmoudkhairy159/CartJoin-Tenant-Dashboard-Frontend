@@ -195,13 +195,13 @@ export function redemptionColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('couponRedemptions.columns.order'),
-      cell: (row) => (row.order_id ? (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`) : dash),
+      cell: (row) => (row.order_id ? (row.order_number || `#${row.order_id}`) : dash),
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'user_id',
       header: i18n.instant('couponRedemptions.columns.customer'),
-      cell: (row) => (row.user_id ? (row.user_name || `${i18n.instant('relationships.customer')} #${row.user_id}`) : dash),
+      cell: (row) => (row.user_id ? (row.user_name || `#${row.user_id}`) : dash),
     },
     {
       key: 'discount_amount',
@@ -245,8 +245,8 @@ export function redemptionStatusLabels(i18n: I18nService): Record<string, string
  */
 export function redemptionStatusVariant(status: CouponRedemptionStatus | null): StatusChipVariant {
   return statusTone(status, {
-    positive: [CouponRedemptionStatus.CONFIRMED],
     pending: [CouponRedemptionStatus.PENDING],
     inactive: [CouponRedemptionStatus.RELEASED],
+    neutral: [CouponRedemptionStatus.CONFIRMED],
   });
 }

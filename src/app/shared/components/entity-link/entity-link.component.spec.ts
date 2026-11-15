@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SessionStore } from '@core/auth/session.store';
@@ -15,6 +15,14 @@ class Host {
   id: number | null = 42;
 }
 
+@Component({
+  imports: [EntityLinkComponent],
+  template: `<app-entity-link type="tenant-admin" [id]="42" [name]="name()" />`,
+})
+class SignalHost {
+  readonly name = signal<string | null>(null);
+}
+
 describe('EntityLinkComponent', () => {
   let allowed: boolean;
   beforeEach(() => {
@@ -28,6 +36,23 @@ describe('EntityLinkComponent', () => {
       ],
     });
   });
+  it.each([null, '', '#42'])(
+    'keeps the unresolved reference %s quiet until its name arrives',
+    async (name) => {
+      const fixture = TestBed.createComponent(SignalHost);
+      fixture.componentInstance.name.set(name);
+      fixture.detectChanges();
+      const link = fixture.nativeElement.querySelector('app-entity-link');
+      expect(link.classList.contains('app-entity-link--unnamed')).toBe(true);
+      expect(link.textContent.trim()).toBe('#42');
+      fixture.componentInstance.name.set('Northwind');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(link.classList.contains('app-entity-link--unnamed')).toBe(false);
+      expect(link.textContent).toContain('Northwind');
+    },
+  );
+
   it('renders a real anchor with the model id and preserves bidi content', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();

@@ -116,7 +116,7 @@
               </ng-template>
 
               <ng-template appDataTableCell="email" let-row>
-                <bdi dir="ltr">{{ row.email }}</bdi>
+                <bdi dir="ltr" class="app-contact-email" [title]="row.email ?? ''">{{ row.email }}</bdi>
               </ng-template>
 
               <ng-template appDataTableCell="actions" let-row>

@@ -72,7 +72,7 @@ export interface TranslatableInputField {
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
                   <label
-                    class="d-block mb-12 fw-semibold gray-color"
+                    class="d-block mb-12 fw-medium gray-color"
                     [attr.for]="fieldId(locale.code, field.controlName)"
                   >
                     {{ field.label }}
@@ -81,7 +81,7 @@ export interface TranslatableInputField {
                     }
                   </label>
                   <mat-form-field appearance="fill">
-                    <mat-label>{{ field.label }}</mat-label>
+
 
                     @if (field.multiline) {
                       <textarea
@@ -142,7 +142,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
       color: var(--paragraphColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .translatable-input__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {

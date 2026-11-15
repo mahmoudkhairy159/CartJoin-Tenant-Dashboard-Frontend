@@ -37,7 +37,7 @@ export function priceListColumns(
       // `currency_code` is loaded on show only, so the list falls back to the id.
       key: 'currency',
       header: i18n.instant('priceLists.columns.currency'),
-      cell: (row) => row.currency_code || `${i18n.instant('relationships.currency')} #${row.currency_id}`,
+      cell: (row) => row.currency_code || `#${row.currency_id}`,
     },
     {
       // A list scoped to everyone has no `user_group_id`, so the reference
@@ -48,7 +48,7 @@ export function priceListColumns(
       cell: (row) =>
         row.user_group_id === null
           ? i18n.instant('priceLists.audience.everyone')
-          : (row.user_group_name || resolveGroup(row.user_group_id) || `${i18n.instant('relationships.group')} #${row.user_group_id}`),
+          : (row.user_group_name || resolveGroup(row.user_group_id) || `#${row.user_group_id}`),
     },
     { key: 'items_count', header: i18n.instant('priceLists.columns.items'), align: 'end' },
     { key: 'window', header: i18n.instant('priceLists.columns.window') },

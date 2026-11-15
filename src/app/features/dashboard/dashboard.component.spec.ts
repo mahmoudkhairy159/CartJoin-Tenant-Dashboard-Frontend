@@ -166,14 +166,14 @@ describe('DashboardComponent', () => {
     render();
     expectSummary().flush(envelope(summary()));
     fixture.detectChanges();
-    expect(find('dashboard-pipeline-chart')).not.toBeNull();
+    expect(find('dashboard-pipeline-list')).not.toBeNull();
 
     fixture.componentInstance['retry']();
     expectSummary().flush(envelope(summary({ order_status: [] })));
     fixture.detectChanges();
 
     expect(find('dashboard-pipeline-empty')).not.toBeNull();
-    expect(find('dashboard-pipeline-chart')).toBeNull();
+    expect(find('dashboard-pipeline-list')).toBeNull();
   });
 
   it('lists best sellers with their units and revenue unparsed', () => {
@@ -417,7 +417,7 @@ describe('DashboardComponent', () => {
     expect(find('dashboard-widget-kpi-revenue')).not.toBeNull();
   });
 
-  it('greets the operator by their first name', () => {
+  it('names the overview context without greeting the operator', () => {
     setUp();
     signInWith(['dashboard.show']);
     render();
@@ -425,7 +425,8 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
 
     // The translate stub echoes keys, so the interpolation is what is asserted.
-    expect(text()).toContain('page.dashboard.header.greeting');
+    expect(text()).toContain('page.dashboard.title');
+    expect(text()).not.toContain('page.dashboard.header.greeting');
   });
 
   it('renders an em dash rather than undefined for a missing figure', () => {

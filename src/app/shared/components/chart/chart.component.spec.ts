@@ -43,6 +43,7 @@ class ApxChartStubComponent {
       [type]="type()"
       [series]="series()"
       [categories]="categories()"
+      [tickAmount]="tickAmount()"
       [colors]="['primary', 'positive']"
     />
   `,
@@ -51,6 +52,7 @@ class HostComponent {
   readonly type = signal<ChartType>('area');
   readonly series = signal<ChartSeries>([{ name: 'Revenue', data: [1, 2, 3] }]);
   readonly categories = signal(['Mon', 'Tue', 'Wed']);
+  readonly tickAmount = signal<number | undefined>(undefined);
 }
 
 describe('ChartComponent', () => {
@@ -106,8 +108,20 @@ describe('ChartComponent', () => {
     expect(built.colors).toHaveLength(2);
     expect(built.grid?.strokeDashArray).toBe(4);
     expect(built.dataLabels?.enabled).toBe(false);
-    expect(built.chart?.animations?.enabled).toBe(true);
-    expect(built.chart?.animations?.speed).toBe(400);
+    expect(built.chart?.animations?.enabled).toBe(false);
+    expect(built.chart?.animations?.speed).toBe(180);
+  });
+
+  it('limits category ticks and hides overlapping labels without dropping categories', () => {
+    configure();
+    const categories = Array.from({ length: 24 }, (_, hour) => `${hour}`);
+    fixture.componentInstance.categories.set(categories);
+    fixture.componentInstance.tickAmount.set(5);
+    fixture.detectChanges();
+
+    expect(options().xaxis?.categories).toEqual(categories);
+    expect(options().xaxis?.tickAmount).toBe(5);
+    expect(options().xaxis?.labels?.hideOverlappingLabels).toBe(true);
   });
 
   it('follows the appearance toggle into dark mode', () => {

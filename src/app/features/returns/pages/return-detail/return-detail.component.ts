@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,6 +96,7 @@ type InspectionGroup = FormGroup<{
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,

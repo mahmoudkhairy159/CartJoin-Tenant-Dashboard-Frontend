@@ -10,9 +10,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 20px;
+  border-radius: var(--appRadiusCard);
   background: var(--appWarningSoftColor);
   color: var(--appWarningColor);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
 }

@@ -41,8 +41,7 @@ export function supportTicketStatusVariant(
   return statusTone(status, {
     positive: [SupportTicketStatus.RESOLVED],
     negative: [SupportTicketStatus.REJECTED],
-    pending: [SupportTicketStatus.SUBMITTED],
-    neutral: [SupportTicketStatus.REVIEWING],
+    pending: [SupportTicketStatus.SUBMITTED, SupportTicketStatus.REVIEWING],
   });
 }
 

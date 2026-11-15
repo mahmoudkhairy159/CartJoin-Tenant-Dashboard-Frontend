@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -66,6 +67,7 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     LocalDateTimePipe,
     ReactiveFormsModule,
     TranslatePipe,

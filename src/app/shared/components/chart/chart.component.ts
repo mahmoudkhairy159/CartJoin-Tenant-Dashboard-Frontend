@@ -37,14 +37,18 @@ export interface ChartAxisSpec {
 }
 
 /** Animation timing shared by every chart; motion is off under `prefers-reduced-motion`. */
-const ANIMATION_SPEED_MS = 400;
+const ANIMATION_SPEED_MS = 180;
 /** ApexCharts 6 renamed its curves; this is the built-in ease-in-out. */
 const ANIMATION_EASING = 'easeInOutSine';
 const LABEL_FONT_SIZE = '13px';
 const LEGEND_FONT_SIZE = '14px';
 const DONUT_SIZE = '72%';
 
-type LabelStyle = { readonly colors: string; readonly fontSize: string };
+type LabelStyle = {
+  readonly colors: string;
+  readonly fontSize: string;
+  readonly fontFamily: string;
+};
 
 /**
  * The application's one ApexCharts consumer. Pages describe *what* to draw —
@@ -107,6 +111,8 @@ export class ChartComponent {
   readonly labels = input<readonly string[]>([]);
   /** Category-axis labels for an axis chart. */
   readonly categories = input<readonly string[]>([]);
+  /** Limits category-axis ticks without removing any plotted buckets. */
+  readonly tickAmount = input<number | undefined>(undefined);
   readonly height = input(300);
   /** Semantic roles, one per series — or one per slice/point for a donut or a distributed bar. */
   readonly colors = input<readonly ChartColorRole[]>(['primary']);
@@ -118,6 +124,7 @@ export class ChartComponent {
   readonly yAxis = input<ChartAxisSpec | undefined>(undefined);
   /** When set, the second series is plotted against its own axis on the opposite edge. */
   readonly secondaryYAxis = input<ChartAxisSpec | undefined>(undefined);
+  readonly strokeCurve = input<ApexStroke['curve']>('smooth');
   readonly legend = input<ChartLegendPosition>('bottom');
   /** Bars run left-to-right instead of bottom-to-top. */
   readonly horizontal = input(false);
@@ -130,12 +137,24 @@ export class ChartComponent {
     const dark = this.theme.state().appearance === 'dark';
     const rtl = this.i18n.direction() === 'rtl';
     const palette = chartColors();
+    // Leave room for complete localized dates at both ends of the SVG plot.
+    const labelPadding =
+      typeof getComputedStyle === 'function'
+        ? Number.parseInt(
+            getComputedStyle(this.document.body).getPropertyValue('--appSpace8'),
+            10,
+          ) || 0
+        : 0;
     const type = this.type();
     const axisChart = type !== 'donut';
     const series = this.series();
     const legend = this.legend();
-    const animate = !this.prefersReducedMotion();
-    const labelStyle: LabelStyle = { colors: palette.muted, fontSize: LABEL_FONT_SIZE };
+    const animate = false; // The route supplies the single entrance; chart updates stay still.
+    const labelStyle: LabelStyle = {
+      colors: palette.muted,
+      fontSize: LABEL_FONT_SIZE,
+      fontFamily: 'var(--appFontMono)',
+    };
     const donutTotal = this.donutTotalLabel();
 
     return {
@@ -176,7 +195,7 @@ export class ChartComponent {
             size: DONUT_SIZE,
             labels: {
               show: donutTotal !== undefined,
-              value: { fontSize: '22px', fontWeight: 600, color: palette.text },
+              value: { fontSize: '22px', fontWeight: 500, color: palette.text },
               total: {
                 show: donutTotal !== undefined,
                 label: donutTotal ?? '',
@@ -188,10 +207,16 @@ export class ChartComponent {
         },
       },
       grid: axisChart
-        ? { show: true, strokeDashArray: 4, borderColor: palette.grid }
+        ? {
+            show: true,
+            strokeDashArray: 4,
+            borderColor: palette.grid,
+            padding: { left: labelPadding, right: labelPadding },
+          }
         : { show: false },
       xaxis: {
         categories: [...this.categories()],
+        tickAmount: this.tickAmount(),
         labels: { style: labelStyle, rotate: 0, hideOverlappingLabels: true },
         axisBorder: { show: false },
         axisTicks: { show: false },
@@ -229,8 +254,8 @@ export class ChartComponent {
       return { show: true, width: 0 };
     }
     return {
-      curve: 'smooth',
-      width: this.axisSeries().map((item) => (item.type === 'column' ? 0 : 3)),
+      curve: this.strokeCurve(),
+      width: this.axisSeries().map((item) => (item.type === 'column' ? 0 : 2)),
     };
   }
 
@@ -240,12 +265,7 @@ export class ChartComponent {
     if (type === 'donut' || type === 'bar') {
       return { type: 'solid' };
     }
-    return {
-      type: this.axisSeries().map((item) =>
-        (item.type ?? type) === 'area' ? 'gradient' : 'solid',
-      ),
-      gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.02, stops: [0, 90, 100] },
-    };
+    return { type: 'solid', opacity: this.type() === 'area' ? 0.08 : 1 };
   }
 
   private valueAxes(rtl: boolean, style: LabelStyle): ApexYAxis[] {
@@ -300,18 +320,5 @@ export class ChartComponent {
       (sum, value) => sum + (typeof value === 'number' ? value : 0),
       0,
     );
-  }
-
-  /**
-   * Chart animation is the one piece of motion CSS cannot reach, so the query
-   * is asked here. `matchMedia` is feature-detected because the test
-   * environment has no implementation of it, and a missing one means "no
-   * stated preference", not "animate".
-   */
-  private prefersReducedMotion(): boolean {
-    const view = this.document.defaultView;
-    return typeof view?.matchMedia === 'function'
-      ? view.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
   }
 }

@@ -80,7 +80,7 @@
           </ng-template>
           <ng-template appDataTableCell="email" let-user>
             @if (user.email) {
-              <bdi dir="ltr">{{ user.email }}</bdi>
+              <bdi dir="ltr" class="app-contact-email" [title]="user.email ?? ''">{{ user.email }}</bdi>
             } @else {
               <span class="gray-color">—</span>
             }

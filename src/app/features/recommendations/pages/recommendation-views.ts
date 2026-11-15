@@ -21,7 +21,7 @@ export function exclusionColumns(
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
       key: 'product_id',
       header: i18n.instant('recommendations.exclusions.columns.product'),
-      cell: (row) => (row.product_name || `${i18n.instant('relationships.product')} #${row.product_id}`),
+      cell: (row) => (row.product_name || `#${row.product_id}`),
     },
     { key: 'scope', header: i18n.instant('recommendations.exclusions.columns.scope') },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },

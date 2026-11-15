@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { SHIPMENT_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { ShippingApiService } from '@features/shipping/services/shipping-api.service';
 import { SessionStore } from '@core/auth/session.store';
@@ -56,6 +57,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,

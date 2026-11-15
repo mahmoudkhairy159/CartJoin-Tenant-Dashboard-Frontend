@@ -73,25 +73,25 @@
               <app-info-card [title]="'promotions.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.columns.type' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.columns.type' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.type || dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.columns.priority' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.columns.priority' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.priority ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'promotions.form.fields.isStackable' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -106,25 +106,25 @@
               <app-info-card [title]="'promotions.detail.window' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.columns.startsAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.detail.endsAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.detail.endsAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'promotions.detail.updatedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'promotions.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                     </dd>

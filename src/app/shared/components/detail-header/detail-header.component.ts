@@ -17,7 +17,7 @@ import { MatCardModule } from '@angular/material/card';
       <mat-card-content>
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
-            @if (imageUrl() || initials() || icon()) {
+            @if (imageUrl() || initials()) {
               <span
                 class="app-detail-header__avatar"
                 [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
@@ -33,15 +33,31 @@ import { MatCardModule } from '@angular/material/card';
             }
 
             <div class="app-detail-header__headline">
-              <h4 class="fw-semibold mb-0">{{ title() }}</h4>
+              <h1
+                class="fw-medium mb-0 app-detail-header__title"
+                [title]="title()"
+                [class.app-order-reference]="isIdReference(title())"
+                [class.app-reference--muted]="isIdReference(title())"
+              >
+                <bdi dir="auto">{{ title() }}</bdi>
+              </h1>
               @if (subtitle(); as supportingText) {
-                <p class="muted-color app-detail-header__subtitle mb-0">
+                <p class="muted-color app-detail-header__subtitle mb-0" [title]="supportingText">
                   @if (subtitleReference(); as reference) {
                     <app-entity-link [type]="reference.type" [id]="reference.id"
-                      ><bdi dir="auto">{{ supportingText }}</bdi></app-entity-link
+                      ><bdi
+                        dir="auto"
+                        [class.app-reference--muted]="isIdReference(supportingText)"
+                        >{{ supportingText }}</bdi
+                      ></app-entity-link
                     >
                   } @else {
-                    <bdi dir="auto">{{ supportingText }}</bdi>
+                    <bdi
+                      dir="auto"
+                      [class.app-order-reference]="isIdReference(supportingText)"
+                      [class.app-reference--muted]="isIdReference(supportingText)"
+                      >{{ supportingText }}</bdi
+                    >
                   }
                 </p>
               }
@@ -60,6 +76,7 @@ import { MatCardModule } from '@angular/material/card';
   `,
 })
 export class DetailHeaderComponent {
+  readonly isIdReference = (value: string): boolean => /^#\S+$/.test(value);
   readonly title = input.required<string>();
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);

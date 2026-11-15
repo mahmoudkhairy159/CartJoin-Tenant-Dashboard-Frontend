@@ -12,9 +12,9 @@
   (notFoundAction)="backToList()"
 >
   @if (shipment(); as current) {
-    <app-detail-header
+    <app-detail-header class="app-reference-header"
       detailPageHeader
-      [title]="current.order?.order_number || ('relationships.order' | translate) + ' #' + current.order_id"
+      [title]="current.order?.order_number || ('#' + current.order_id)"
       [subtitle]="current.carrier"
       icon="ri-truck-line"
     >
@@ -81,17 +81,17 @@
               <app-info-card [title]="'shipments.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.columns.order' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.columns.order' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="order" [id]="current.order_id">
                         <bdi dir="ltr">{{
-                          current.order?.order_number || ('relationships.order' | translate) + ' #' + current.order_id
+                          current.order?.order_number || ('#' + current.order_id)
                         }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.detail.method' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.detail.method' | translate }}</dt>
                     <dd class="gray-color">
                       @if (current.shipping_method_id) {
                         <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
@@ -109,19 +109,19 @@
                       A vendor is a real actor but has no tenant-side page, so
                       the name is readable text rather than a dead link.
                     -->
-                    <dt class="fw-semibold">{{ 'shipments.detail.vendor' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.detail.vendor' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{ current.vendor?.name ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.columns.shippedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.columns.shippedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ formatDate(current.shipped_at) }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ formatDate(current.delivered_at) }}</bdi>
                     </dd>
@@ -134,19 +134,19 @@
               <app-info-card [title]="'shipments.detail.tracking' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.columns.carrier' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.columns.carrier' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{ current.carrier ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.columns.tracking' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.columns.tracking' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.tracking_number ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shipments.detail.trackingUrl' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shipments.detail.trackingUrl' | translate }}</dt>
                     <dd class="gray-color">
                       @if (trackingHref(current.tracking_url); as href) {
                         <a
@@ -182,7 +182,7 @@
               <div class="row">
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-carrier">
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-carrier">
                       {{ 'shipments.columns.carrier' | translate }}
                     </label>
                     <input
@@ -199,7 +199,7 @@
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="shipment-tracking-number"
                     >
                       {{ 'shipments.columns.tracking' | translate }}
@@ -217,7 +217,7 @@
                 </div>
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-tracking-url">
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-tracking-url">
                       {{ 'shipments.detail.trackingUrl' | translate }}
                     </label>
                     <input
@@ -294,7 +294,7 @@
               <div class="row">
                 <div class="col-lg-3">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-event-status">
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-event-status">
                       {{ 'shipments.columns.status' | translate }}
                     </label>
                     <mat-select
@@ -312,7 +312,7 @@
                 <div class="col-lg-3">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="shipment-event-location"
                     >
                       {{ 'shipments.events.location' | translate }}
@@ -339,7 +339,7 @@
                 <div class="col-lg-3">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="shipment-event-description"
                     >
                       {{ 'shipments.events.descriptionField' | translate }}
@@ -384,8 +384,8 @@
               @for (label of labels(); track label.id) {
                 <li class="shipment-detail__label">
                   <div>
-                    <p class="mb-0 fw-semibold">
-                      <bdi dir="auto">{{ label.provider?.name || ('relationships.provider' | translate) + ' #' + label.provider_id }}</bdi>
+                    <p class="mb-0 fw-medium">
+                      <bdi dir="auto">{{ label.provider?.name || ('#' + label.provider_id) }}</bdi>
                     </p>
                     <p class="muted-color mb-0">
                       <bdi dir="ltr">{{ label.tracking_number ?? dash() }}</bdi>
@@ -444,7 +444,7 @@
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="shipment-label-tracking"
                     >
                       {{ 'shipments.columns.tracking' | translate }}
@@ -462,7 +462,7 @@
                 </div>
                 <div class="col-lg-4">
                   <div class="tagus-form-group without-icon">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="shipment-label-file">
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-file">
                       {{ 'shipmentLabels.upload.file' | translate }}
                     </label>
                     <div

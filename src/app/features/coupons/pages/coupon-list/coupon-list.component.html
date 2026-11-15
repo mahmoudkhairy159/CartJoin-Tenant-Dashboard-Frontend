@@ -63,7 +63,7 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="code" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">
+            <a [routerLink]="detailLink(row)" class="fw-medium">
               <bdi dir="ltr">{{ row.code }}</bdi>
             </a>
           </ng-template>

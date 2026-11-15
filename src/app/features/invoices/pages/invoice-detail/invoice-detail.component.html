@@ -14,6 +14,7 @@
   @if (invoice(); as record) {
     <app-detail-header
       detailPageHeader
+      class="app-reference-header"
       [title]="record.invoice_number"
       [subtitle]="seriesLabel(record)"
       icon="ri-bill-line"
@@ -60,6 +61,14 @@
   }
 
   @if (invoice(); as record) {
+    <section class="invoice-print-header">
+      <h1 class="app-order-reference">{{ record.invoice_number }}</h1>
+      <p>{{ 'invoices.detail.fields.issuedAt' | translate }}: <bdi>{{ formatDate(record.issued_at) }}</bdi></p>
+      <div class="invoice-detail__snapshots">
+        <section><h2>{{ 'invoices.detail.snapshots.issuer' | translate }}</h2><dl>@for (entry of issuerSnapshot(); track entry.key) { <div><dt>{{ entry.key }}</dt><dd><bdi>{{ entry.value }}</bdi></dd></div> }</dl></section>
+        <section><h2>{{ 'invoices.detail.snapshots.billing' | translate }}</h2><dl>@for (entry of billingSnapshot(); track entry.key) { <div><dt>{{ entry.key }}</dt><dd><bdi>{{ entry.value }}</bdi></dd></div> }</dl></section>
+      </div>
+    </section>
     <ng-template #itemsContent>
       @if (items().length > 0) {
         <!--
@@ -85,7 +94,7 @@
           <div [class.invoice-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="invoice-detail__numeric">{{ row.value | money }}</bdi>
+              <bdi dir="ltr" class="app-money invoice-detail__numeric">{{ row.value | money }}</bdi>
             </dd>
           </div>
         }
@@ -196,7 +205,7 @@
                   <dd>
                     @if (record.user_id) {
                       <app-entity-link type="user" [id]="record.user_id">
-                        <bdi dir="ltr">{{ record.user_name || (('relationships.customer' | translate) + ' #' + record.user_id) }}</bdi>
+                        <bdi dir="ltr">{{ record.user_name || ('#' + record.user_id) }}</bdi>
                       </app-entity-link>
                     } @else {
                       <bdi>{{ dash() }}</bdi>
@@ -225,7 +234,7 @@
                     {{ 'invoices.totals.subtotal' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.subtotal | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ record.subtotal | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -234,7 +243,7 @@
                     {{ 'invoices.totals.discount' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.discount_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ record.discount_total | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -243,7 +252,7 @@
                     {{ 'invoices.totals.tax' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.tax_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ record.tax_total | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -252,7 +261,7 @@
                     {{ 'invoices.totals.shipping' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.shipping_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ record.shipping_total | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -261,7 +270,7 @@
                     {{ 'invoices.totals.grandTotal' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr" class="invoice-detail__amount">{{
+                    <bdi dir="ltr" class="app-money invoice-detail__amount">{{
                       record.grand_total | money
                     }}</bdi>
                   </dd>

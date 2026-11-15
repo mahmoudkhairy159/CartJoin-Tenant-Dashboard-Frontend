@@ -29,7 +29,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
         placeholder that clears on input.
       -->
       <div class="password-field__label-row">
-        <label class="d-block fw-semibold gray-color" [attr.for]="inputId">
+        <label class="d-block fw-medium gray-color" [attr.for]="inputId">
           {{ label() }}
           @if (required()) {
             <span>*</span>

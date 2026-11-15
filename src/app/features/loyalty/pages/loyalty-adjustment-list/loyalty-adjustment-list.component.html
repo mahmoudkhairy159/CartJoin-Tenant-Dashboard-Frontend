@@ -143,14 +143,7 @@
     <section #decisionFormHost class="mt-25" data-testid="loyalty-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
-        {{
-          'loyalty.adjustments.decision.description'
-            | translate
-              : {
-                  points: points(pending.row.points),
-                  customer: pending.row.loyalty_account?.user?.name ?? '',
-                }
-        }}
+        <app-bidi-translate [key]="'loyalty.adjustments.decision.description'" [params]="{ points: points(pending.row.points), customer: pending.row.loyalty_account?.user?.name ?? '', }" />
       </p>
 
       @if (decisionError(); as summary) {
@@ -163,7 +156,7 @@
         <div class="row">
           <div class="col-lg-8">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="decision-note">
+              <label class="d-block mb-12 fw-medium gray-color" for="decision-note">
                 {{ 'loyalty.adjustments.fields.decisionNote' | translate }}<span>*</span>
               </label>
               <textarea

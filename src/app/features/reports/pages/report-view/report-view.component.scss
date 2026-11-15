@@ -1,7 +1,7 @@
 .report-view__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 2fr) auto;
+  align-items: start;
   gap: 12px 16px;
   margin-block-end: 16px;
   padding-block-end: 16px;
@@ -29,6 +29,7 @@
 
 .report-view__export {
   margin-inline-start: auto;
+  padding-block-start: calc(var(--appSpace2) + var(--appSpace5));
   --appActionButtonMinSize: var(--appControlMinSize);
 }
 
@@ -64,8 +65,8 @@
 }
 
 .report-view__segment--active {
-  background-color: var(--appAccentFillColor);
-  color: var(--appOnAccentColor);
+  background-color: var(--appSurfaceColor);
+  color: var(--appHeadingColor);
 }
 
 // The KPI row already carries the stat card's own bottom margin.
@@ -73,7 +74,10 @@
   margin-block-end: 5px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
+  .report-view__toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-view__dates { grid-column: 1 / -1; }
+  .report-view__export { padding-block-start: 0; margin-inline-start: 0; }
   .report-view__type,
   .report-view__period,
   .report-view__dates {
@@ -85,4 +89,8 @@
   .report-view__segment {
     transition: none;
   }
+}
+
+@media (max-width: 575px) {
+  .report-view__toolbar, .report-view__dates { grid-template-columns: minmax(0, 1fr); }
 }

@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
+import { I18nService } from '@core/i18n/i18n.service';
 import { TimeFieldComponent } from '@shared/components/time-field/time-field.component';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { DateTimeFieldComponent } from './date-time-field.component';
@@ -22,7 +23,7 @@ describe('DateTimeFieldComponent', () => {
   it('restores local values, rejects a partial pair and clears both fields together', async () => {
     TestBed.configureTestingModule({
       imports: [DateTimeFieldHost],
-      providers: [provideNoopAnimations(), provideTranslateStub()],
+      providers: [provideNoopAnimations(), provideTranslateStub(), { provide: I18nService, useValue: { language: () => 'en', catalogueVersion: () => 0, instant: (key: string) => key } }],
     });
     const fixture = TestBed.createComponent(DateTimeFieldHost);
     fixture.detectChanges();

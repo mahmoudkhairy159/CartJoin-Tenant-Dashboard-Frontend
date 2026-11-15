@@ -248,7 +248,7 @@ interface SlotRange {
       gap: 12px;
       margin-block-start: 20px;
       padding-block-start: 16px;
-      border-block-start: 1px solid rgba(128, 128, 128, 0.18);
+      border-block-start: 1px solid var(--appBorderColor);
     }
   `,
 })

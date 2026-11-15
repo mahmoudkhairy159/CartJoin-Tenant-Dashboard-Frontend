@@ -44,6 +44,7 @@ const INTERACTIVE_SELECTOR =
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
+  referenceName?: (row: T) => string | null | undefined;
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
@@ -157,17 +158,24 @@ export class DataTableActionsDirective {}
                 mat-sort-header
                 scope="col"
                 [disabled]="!isSortable(column)"
-                [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--end]="column.align === 'end' || isNumericColumn(column)"
               >
                 {{ column.header }}
               </th>
               <td
                 mat-cell
+                [class.app-money]="isMoneyColumn(column)"
+                [class.app-order-reference]="isReferenceColumn(column)"
+                [class.app-reference--muted]="isIdFallback(column, row)"
                 *matCellDef="let row"
-                [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--end]="column.align === 'end' || isNumericColumn(column)"
               >
                 @if (column.reference?.(row); as reference) {
-                  <app-entity-link [type]="reference.type" [id]="reference.id">
+                  <app-entity-link
+                    [type]="reference.type"
+                    [id]="reference.id"
+                    [name]="referenceName(column, row)"
+                  >
                     @if (cellTemplate(column); as template) {
                       <ng-container
                         [ngTemplateOutlet]="template"
@@ -222,9 +230,19 @@ export class DataTableActionsDirective {}
               @for (column of visibleColumns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
-                  <span class="tagus-table-card-value">
+                  <span
+                    [attr.data-column]="column.key"
+                    class="tagus-table-card-value"
+                    [class.app-money]="isMoneyColumn(column)"
+                    [class.app-order-reference]="isReferenceColumn(column)"
+                    [class.app-reference--muted]="isIdFallback(column, row)"
+                  >
                     @if (column.reference?.(row); as reference) {
-                      <app-entity-link [type]="reference.type" [id]="reference.id">
+                      <app-entity-link
+                        [type]="reference.type"
+                        [id]="reference.id"
+                        [name]="referenceName(column, row)"
+                      >
                         @if (cellTemplate(column); as template) {
                           <ng-container
                             [ngTemplateOutlet]="template"
@@ -318,33 +336,25 @@ export class DataTableActionsDirective {}
        stays inert, same as before.
 
        The resting hover tint for *every* row lives in _motion.scss; here a
-       linked row goes further with a stronger tint and a primary rule along
-       the reading edge, so "this row is a link" is legible without hovering
-       every row to find out. Keyboard focus gets exactly the same treatment
-       as the mouse. */
+       linked row gets a quiet surface step. Keyboard focus keeps a clear
+       outline independently of hover. */
     tr[mat-row].app-datatable__row--clickable,
     .tagus-table-card.app-datatable__row--clickable {
       cursor: pointer;
-      box-shadow: inset 3px 0 0 transparent;
-      transition:
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        box-shadow var(--app-motion-duration) var(--app-motion-ease);
+      transition: background-color var(--app-motion-duration) var(--app-motion-ease);
     }
     tr[mat-row].app-datatable__row--clickable:hover,
     tr[mat-row].app-datatable__row--clickable:focus-visible,
     .tagus-table-card.app-datatable__row--clickable:hover,
     .tagus-table-card.app-datatable__row--clickable:focus-visible {
       background-color: var(--appNeutralSoftColor);
-      box-shadow: inset 3px 0 0 var(--heraBlueColor);
       outline: none;
     }
 
-    /* The rule sits on the reading edge, so it mirrors under RTL. */
-    :host-context(body.rtl-enabled) tr[mat-row].app-datatable__row--clickable:hover,
-    :host-context(body.rtl-enabled) tr[mat-row].app-datatable__row--clickable:focus-visible,
-    :host-context(body.rtl-enabled) .tagus-table-card.app-datatable__row--clickable:hover,
-    :host-context(body.rtl-enabled) .tagus-table-card.app-datatable__row--clickable:focus-visible {
-      box-shadow: inset -3px 0 0 var(--heraBlueColor);
+    tr[mat-row].app-datatable__row--clickable:focus-visible,
+    .tagus-table-card.app-datatable__row--clickable:focus-visible {
+      outline: 2px solid var(--appFocusRingColor);
+      outline-offset: -2px;
     }
 
     @media (max-width: 767px) {
@@ -556,6 +566,43 @@ export class DataTableComponent<T extends object> {
 
     this.sortChange.emit({ field: sort.active, direction: sort.direction });
   }
+
+  /** Presentation roles shared by the existing desktop and mobile columns. */
+  readonly isMoneyColumn = (column: DataTableColumn<T>): boolean => {
+    return /^(?:amount|price|balance|revenue|net_revenue|gross_sales|cost_total|paid_total|refunded_total|pending_total|average_order_value|subtotal|(?:\w+_)?(?:amount|price|balance)|(?:grand|line|tax|shipping|discount)_total)$/.test(
+      column.key,
+    );
+  };
+
+  readonly isReferenceColumn = (column: DataTableColumn<T>): boolean => {
+    return (
+      !!column.reference ||
+      /^(?:id|sku|variant_sku|\w+_id|(?:order|invoice|settlement|payout|return|refund|tracking)_number|(?:transaction|transfer)_reference)$/.test(
+        column.key,
+      )
+    );
+  };
+
+  readonly isIdFallback = (column: DataTableColumn<T>, row: T): boolean => {
+    return /^#\d+$/.test(String(this.value(row, column)).trim());
+  };
+
+  readonly isNumericColumn = (column: DataTableColumn<T>): boolean =>
+    this.isMoneyColumn(column) ||
+    /(?:^|_)(?:count|quantity|qty|stock|units|rate|percentage|total_orders|total_customers)$/.test(
+      column.key,
+    );
+
+  readonly referenceName = (column: DataTableColumn<T>, row: T): string | null | undefined => {
+    if (column.referenceName) return column.referenceName(row) ?? null;
+    if (this.cellTemplate(column)) return undefined;
+    const reference = column.reference?.(row);
+    const value = String(this.value(row, column)).trim();
+    return reference?.id != null &&
+      (!value || value === String(reference.id) || value === `#${reference.id}`)
+      ? null
+      : undefined;
+  };
 
   isSortable(column: DataTableColumn<T>): boolean {
     return this.sortableColumns().includes(column.key);

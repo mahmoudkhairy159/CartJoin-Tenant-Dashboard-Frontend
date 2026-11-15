@@ -7,6 +7,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ConfirmDialogData {
@@ -29,7 +30,7 @@ export interface ConfirmDialogData {
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
+  imports: [BidiTranslateComponent, MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
@@ -45,7 +46,7 @@ export interface ConfirmDialogData {
       </div>
 
       <div mat-dialog-content>
-        <p class="mb-0">{{ data.body | translate: data.bodyParams }}</p>
+        <p class="mb-0"><app-bidi-translate [key]="data.body" [params]="data.bodyParams" /></p>
       </div>
 
       <mat-dialog-actions align="end">

@@ -5,8 +5,8 @@
 /* The document number is the row's identity — weighted so it reads first. */
 .invoice-list__number {
   font-family: var(--fontFamily);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* Icon targets sit on one line and never wrap mid-row. */

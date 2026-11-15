@@ -73,7 +73,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       [class.entity-select--compact]="compact()"
     >
       @if (!compact()) {
-        <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+        <label class="d-block mb-12 fw-medium gray-color" [attr.for]="inputId">
           {{ label() }}
           @if (required()) {
             <span>*</span>
@@ -84,7 +84,6 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
         appearance="fill"
         subscriptSizing="dynamic"
         hideRequiredMarker
-        [floatLabel]="searchText() ? 'always' : 'auto'"
       >
         <!-- Form mode: floating label only — a matching input placeholder stacks
              on top of the value when MatAutocomplete briefly writes a non-string
@@ -95,9 +94,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
              the label sitting on top of the value.
              Compact / filter-bar mode: no mat-label (41px fields have no room to
              float one). Placeholder shows only while empty, matching mat-select. -->
-        @if (!compact()) {
-          <mat-label>{{ placeholder() }}</mat-label>
-        }
+
         <input
           matInput
           type="text"
@@ -105,7 +102,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [value]="searchText()"
           [disabled]="disabled()"
           [required]="required()"
-          [attr.aria-label]="compact() ? label() : null"
+          [attr.aria-label]="label()"
           [attr.placeholder]="compactPlaceholder()"
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
@@ -161,6 +158,8 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   styles: `
     :host {
       display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .entity-select mat-form-field {

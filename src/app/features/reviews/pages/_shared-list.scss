@@ -32,7 +32,7 @@
   .reviews-list__grid {
     display: grid;
     gap: 25px;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
 
   .reviews-list__grid-item {
@@ -47,7 +47,7 @@
   .reviews-list__metrics {
     display: grid;
     gap: 15px;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     margin: 0;
 
     dd {

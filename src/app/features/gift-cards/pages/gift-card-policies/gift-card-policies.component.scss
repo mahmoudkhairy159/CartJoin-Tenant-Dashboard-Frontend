@@ -9,3 +9,29 @@
 .gift-card-policies__denomination {
   flex: 0 1 160px;
 }
+
+.gift-card-policies__add-denomination {
+  display: grid;
+  grid-template-columns: minmax(0, var(--appSummaryColumn)) max-content;
+  align-items: end;
+  justify-content: start;
+  gap: var(--appSpace2);
+  margin-block-end: var(--appSpace3);
+  min-inline-size: 0;
+
+  .gift-card-policies__denomination {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .input-control {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  app-action-button {
+    --appActionButtonMinSize: var(--appControlMinSize);
+    align-self: end;
+  }
+}

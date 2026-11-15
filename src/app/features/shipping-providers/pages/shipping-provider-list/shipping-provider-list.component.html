@@ -48,8 +48,8 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="provider" let-row>
-            <bdi dir="auto" class="fw-semibold">{{
-              row.provider?.name || ('relationships.provider' | translate) + ' #' + row.provider_id
+            <bdi dir="auto" class="fw-medium">{{
+              row.provider?.name || ('#' + row.provider_id)
             }}</bdi>
           </ng-template>
 
@@ -88,7 +88,7 @@
                 [attr.data-testid]="'shipping-provider-row-menu-' + row.provider_id"
                 [attr.aria-label]="
                   'shippingProviders.list.actionsFor'
-                    | translate: { name: row.provider?.name || ('relationships.provider' | translate) + ' #' + row.provider_id }
+                    | translate: { name: row.provider?.name || ('#' + row.provider_id) }
                 "
                 [matMenuTriggerFor]="rowActionsMenu"
               >

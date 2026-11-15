@@ -52,7 +52,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="created_at" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">
+            <a [routerLink]="detailLink(row)" class="fw-medium">
               <bdi dir="ltr">{{ formatDate(row.created_at) }}</bdi>
             </a>
           </ng-template>

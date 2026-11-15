@@ -31,7 +31,7 @@
         <div class="row">
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-provider">
+              <label class="d-block mb-12 fw-medium gray-color" for="gateway-provider">
                 {{ 'paymentGateways.form.fields.provider' | translate }}
               </label>
               @if (isCreateMode()) {
@@ -53,7 +53,7 @@
                   Immutable after creation: sending the key at all is a 422, so
                   the value is shown and never submitted.
                 -->
-                <p class="fw-semibold mb-0" data-testid="gateway-provider-readonly">
+                <p class="fw-medium mb-0" data-testid="gateway-provider-readonly">
                   <bdi dir="auto">{{ currentProviderLabel() }}</bdi>
                 </p>
                 <p class="muted-color mt-8 mb-0">
@@ -65,7 +65,7 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-label">
+              <label class="d-block mb-12 fw-medium gray-color" for="gateway-label">
                 {{ 'paymentGateways.form.fields.label' | translate }}
               </label>
               <input
@@ -85,7 +85,7 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="gateway-sort-order">
+              <label class="d-block mb-12 fw-medium gray-color" for="gateway-sort-order">
                 {{ 'paymentGateways.form.fields.sortOrder' | translate }}
               </label>
               <input

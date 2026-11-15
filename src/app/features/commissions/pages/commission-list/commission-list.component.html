@@ -59,11 +59,11 @@
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="commissions-list__numeric">{{ row.gross_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money commissions-list__numeric">{{ row.gross_amount | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>
-            <bdi dir="ltr" class="commissions-list__numeric fw-semibold">{{
+            <bdi dir="ltr" class="commissions-list__numeric fw-medium">{{
               row.commission_amount
             }}</bdi>
           </ng-template>

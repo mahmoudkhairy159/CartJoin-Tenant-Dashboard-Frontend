@@ -2,6 +2,31 @@
   gap: 10px;
 }
 
+.tenant-admin-list__email {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .tagus-mat-table {
+  .mat-column-email {
+    max-inline-size: 24ch;
+  }
+
+  .mat-column-actions {
+    box-sizing: border-box;
+    inline-size: 76px;
+    min-inline-size: 76px;
+    max-inline-size: 76px;
+    padding-inline: 16px;
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 767px) {
   .tenant-admin-list__toolbar {
     align-items: stretch !important;

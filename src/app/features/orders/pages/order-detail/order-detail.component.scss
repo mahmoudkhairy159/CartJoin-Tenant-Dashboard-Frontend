@@ -6,7 +6,7 @@
 .order-detail__facts {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
 }
 
 .order-detail__overview-sections {
@@ -15,7 +15,7 @@
 
   .mat-expansion-panel {
     border: 1px solid var(--appBorderColor);
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     box-shadow: none;
   }
 
@@ -27,7 +27,7 @@
     align-items: center;
     gap: 9px;
     color: var(--appHeadingColor);
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
@@ -84,7 +84,7 @@
   border-top: 1px solid var(--appBorderColor);
   margin-top: 6px;
   padding-top: 10px;
-  font-weight: 700;
+  font-weight: 500;
 
   dt {
     color: inherit;
@@ -93,7 +93,7 @@
 
 .order-detail__addresses {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 20px;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .order-detail__address-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .order-detail__history {
@@ -293,7 +293,7 @@
   padding: 0.25rem 0.625rem;
   border-radius: var(--appRadiusPill);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   background-color: var(--appNeutralSoftColor);
   color: var(--appNeutralColor);
 }

@@ -77,7 +77,7 @@
             <div class="webhooks__grid-item">
               <app-info-card [title]="'webhooks.delivery.response' | translate">
                 <p class="mb-8">
-                  <span class="fw-semibold">{{
+                  <span class="fw-medium">{{
                     'webhooks.deliveryColumns.httpStatus' | translate
                   }}</span>
                   <span class="webhooks__numeric"> {{ delivery.http_status_code ?? dash() }}</span>
@@ -112,11 +112,8 @@
               @for (attempt of delivery.attempts; track attempt.id) {
                 <article class="webhooks__attempt">
                   <div class="webhooks__attempt-header">
-                    <span class="fw-semibold">
-                      {{
-                        'webhooks.delivery.attemptNumber'
-                          | translate: { number: attempt.attempt_number }
-                      }}
+                    <span class="fw-medium">
+                      <app-bidi-translate [key]="'webhooks.delivery.attemptNumber'" [params]="{ number: attempt.attempt_number }" />
                     </span>
                     <span class="muted-color">
                       {{ triggerLabels()[attempt.trigger ?? ''] ?? attempt.trigger ?? dash() }}

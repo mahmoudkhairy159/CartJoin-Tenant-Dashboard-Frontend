@@ -3,141 +3,177 @@
  * subtle, and fully respects reduced-motion preferences.
  */
 :root {
-    --app-motion-duration: 220ms;
-    --app-motion-interaction-duration: 160ms;
-    --app-motion-ease: cubic-bezier(0.2, 0, 0, 1);
-    --app-motion-stagger-step: 35ms;
-    --app-motion-press-scale: 0.98;
+  --app-motion-duration: 180ms;
+  --app-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-motion-stagger-step: 35ms;
+  --app-motion-press-scale: 0.98;
 }
 
 @keyframes app-fade-rise {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 // Enter once per route; nested cards and refreshed rows stay still.
 .main-content main > router-outlet + * {
-    display: block;
-    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
+  display: block;
+  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
+} /* Single visible-focus treatment for the whole app. Never overridden or
+   removed per-component — an element that hides its outline (e.g. a custom
+   `.input-control`) still picks this up on keyboard focus.
+
+   One deliberate exception: the *control* inside a boxed form field. There
+   the field container is the visual unit, so the ring moves to the container
+   (see `_form.scss` "Field focus ring"); the rule below only suppresses the
+   inner rectangle that would otherwise be drawn tightly around the native
+   `<input>`/`<textarea>`/`<select>` or the mat-select trigger, inside the
+   rounded border. Buttons, chips, links, checkboxes and radios that happen to
+   sit inside a field (datepicker toggle, suffix icon buttons, chip rows) are
+   *not* listed, so they keep the global ring. */
+
+:focus-visible {
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.mat-mdc-form-field,
+.tagus-form-group,
+.input-control {
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  .mat-mdc-input-element:focus-visible,
+  .mat-mdc-select:focus-visible,
+  .mat-mdc-select-trigger:focus-visible,
+  .mat-mdc-chip-grid:focus-visible {
+    outline: none;
+    outline-offset: 0;
+  }
 }
 
 .tagus-mat-table table tbody tr,
 .tagus-table-card,
 .sidebar-menu-link,
 .sidemenu-link {
-    transition:
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .tagus-mat-table table tbody tr:focus-within,
 .tagus-table-card:focus-within {
-    background-color: var(--appPrimarySoftColor);
-}
+  background-color: var(--appPrimarySoftColor);
+} /* Every data row answers hover with a soft tint. Rows that open a detail
+   page (`rowLink` on app-data-table) go further: a pointer cursor, a slightly
+   clear keyboard outline so the affordance
+   reads as "this row is a link", in light and dark alike. */
 
-/* Every data row answers hover with a soft tint, so the row under the pointer
-   is always identifiable while scanning a dense table. Rows that actually open
-   a detail page go further — see `.app-datatable__row--clickable` in
-   `data-table.component.ts`, which overrides this with a stronger tint and a
-   rule along the reading edge. */
 .tagus-mat-table table tbody tr:hover,
 .tagus-table-card:hover {
-    background-color: var(--appHoverSurfaceColor);
+  background-color: var(--appHoverSurfaceColor);
+}
+
+.tagus-mat-table table tbody tr.app-datatable__row--link,
+.tagus-table-card.app-datatable__row--link {
+  cursor: pointer;
+}
+.tagus-mat-table table tbody tr.app-datatable__row--link:focus-visible,
+.tagus-table-card.app-datatable__row--link:focus-visible {
+  background-color: var(--appHoverSurfaceColor);
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: -2px;
 }
 
 .dot-btn,
 .action-button,
-.default-btn,
-.app-pressable {
-    transition:
-        background-color var(--app-motion-interaction-duration) var(--app-motion-ease),
-        color var(--app-motion-interaction-duration) var(--app-motion-ease),
-        border-color var(--app-motion-interaction-duration) var(--app-motion-ease),
-        transform var(--app-motion-interaction-duration) var(--app-motion-ease);
-}
-
-/* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a
+.default-btn {
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
+} /* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a
    clickable element to get a subtle, tactile scale-down on `:active`. */
-.app-pressable {
-    &:not(:disabled):not([aria-disabled='true']):active {
-        transform: scale(var(--app-motion-press-scale));
-    }
-}
 
-/* First-paint stagger for a freshly-populated list. Apply `.app-stagger-in`
+.app-pressable {
+  transition: transform var(--app-motion-duration) var(--app-motion-ease);
+
+  &:active {
+    transform: scale(var(--app-motion-press-scale));
+  }
+} /* First-paint stagger for a freshly-populated list. Apply `.app-stagger-in`
    to the row/card wrapper only when the list has just gone from loading to
    ready for the first time — never on a refetch/filter, so already-visible
    data never re-animates (CLAUDE.md: "data rows stay stable"). Each child's
    `--app-stagger-index` (set inline, `style.--app-stagger-index`) offsets its
    delay by one step. */
+
 .app-stagger-in > * {
-    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
-    animation-delay: calc(var(--app-stagger-index, 0) * var(--app-motion-stagger-step));
-}
-
-/* Dialog/drawer choreography — set as the CDK overlay `panelClass` so
+  animation: none;
+} /* Dialog/drawer choreography — set as the CDK overlay `panelClass` so
    Material's abrupt default is replaced with a deliberate entrance. */
-@keyframes app-dialog-in {
-    from {
-        opacity: 0;
-        transform: scale(0.97) translateY(4px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
 
-/* Drawers slide in from the end edge, so the offset mirrors under RTL. */
+@keyframes app-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+} /* Drawers slide in from the end edge, so the offset mirrors under RTL. */
+
 @keyframes app-drawer-in {
-    from {
-        opacity: 0;
-        transform: translateX(var(--app-drawer-offset, 16px));
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+  from {
+    opacity: 0;
+    transform: translateX(var(--app-drawer-offset, 16px));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 [dir='rtl'] .app-drawer-panel {
-    --app-drawer-offset: -16px;
+  --app-drawer-offset: -16px;
 }
 
 .app-dialog-panel .mat-mdc-dialog-surface {
-    animation: app-dialog-in var(--app-motion-duration) var(--app-motion-ease);
-    box-shadow: var(--appOverlayShadow) !important;
+  animation: app-dialog-in var(--app-motion-duration) var(--app-motion-ease);
+  box-shadow: var(--appOverlayShadow) !important;
 }
 
 .app-drawer-panel .mat-mdc-dialog-surface {
-    animation: app-drawer-in var(--app-motion-duration) var(--app-motion-ease);
-    box-shadow: var(--appOverlayShadow) !important;
+  animation: app-drawer-in var(--app-motion-duration) var(--app-motion-ease);
+  box-shadow: var(--appOverlayShadow) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-        transition-delay: 0ms !important;
-        animation-delay: 0ms !important;
-    }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
+  }
 
-    .main-content main > router-outlet + * {
-        animation: none;
-    }
+  .main-content main > router-outlet + * {
+    animation: none;
+  }
 
-    .app-pressable:not(:disabled):not([aria-disabled='true']):active {
-        transform: none;
-    }
+  .app-pressable:active {
+    transform: none;
+  }
 }

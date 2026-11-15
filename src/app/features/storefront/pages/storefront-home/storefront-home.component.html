@@ -50,7 +50,7 @@
         >
           <div class="d-flex align-items-center justify-content-between mb-12">
             <h6 class="mb-0">
-              {{ 'storefront.home.sectionNumber' | translate: { number: $index + 1 } }}
+              <app-bidi-translate [key]="'storefront.home.sectionNumber'" [params]="{ number: $index + 1 }" />
             </h6>
             <div class="d-flex flex-wrap gap-2">
               <button
@@ -91,7 +91,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
                 <label
-                  class="d-block mb-12 fw-semibold gray-color"
+                  class="d-block mb-12 fw-medium gray-color"
                   [id]="'section-type-label-' + $index"
                 >
                   {{ 'storefront.home.fields.type' | translate }}
@@ -129,7 +129,7 @@
               <div class="col-lg-4 col-md-6">
                 <div class="tagus-form-group">
                   <label
-                    class="d-block mb-12 fw-semibold gray-color"
+                    class="d-block mb-12 fw-medium gray-color"
                     [id]="'section-placement-label-' + $index"
                   >
                     {{ 'storefront.home.fields.placement' | translate }}<span>*</span>
@@ -220,7 +220,7 @@
               <div class="col-lg-4 col-md-6">
                 <div class="tagus-form-group">
                   <label
-                    class="d-block mb-12 fw-semibold gray-color"
+                    class="d-block mb-12 fw-medium gray-color"
                     [attr.for]="'section-limit-' + $index"
                   >
                     {{ 'storefront.home.fields.limit' | translate }}
@@ -256,7 +256,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
                 <label
-                  class="d-block mb-12 fw-semibold gray-color"
+                  class="d-block mb-12 fw-medium gray-color"
                   [attr.for]="'section-label-' + $index"
                 >
                   {{ 'storefront.home.fields.label' | translate }}

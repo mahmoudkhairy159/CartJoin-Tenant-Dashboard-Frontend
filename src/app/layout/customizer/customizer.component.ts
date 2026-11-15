@@ -4,7 +4,6 @@ import {
   ElementRef,
   afterRenderEffect,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,11 +11,12 @@ import { MatDividerModule } from '@angular/material/divider';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ThemePreferences, ThemeService } from '@core/preferences/theme.service';
+import { CustomizerStateService } from './customizer-state.service';
 
 /**
  * Ported from Tagus's theme customizer
  * (`customizer-settings/customizer-settings.component.{html,scss}`): the gear
- * fab plus `settings-sidebar` drawer with `switch-btn` rows per preference.
+ * `settings-sidebar` drawer with `switch-btn` rows per preference.
  * Tagus's RTL switch is deliberately not ported — here RTL follows the UI
  * language (plan §8.3), and the envato "Buy Tagus" link must not ship.
  */
@@ -39,13 +39,21 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       <div class="settings-header bg-gray p-20">
         <div class="d-flex align-items-center justify-content-space-between">
           <h5 #heading class="m-0" tabindex="-1">{{ 'nav.appearance' | translate }}</h5>
-          <i class="ri-palette-line" aria-hidden="true"></i>
+          <button
+            type="button"
+            mat-icon-button
+            class="settings-close"
+            [attr.aria-label]="'actions.close' | translate"
+            (click)="close()"
+          >
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
       <div class="settings-body">
         @for (option of options; track option.key) {
           <div class="p-20">
-            <span class="sub-title d-block mb-12 fw-semibold">{{ option.label | translate }}</span>
+            <span class="sub-title d-block mb-12 fw-medium">{{ option.label | translate }}</span>
             <button
               type="button"
               class="switch-btn"
@@ -60,159 +68,92 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
         }
       </div>
     </div>
-
-    <button
-      #trigger
-      type="button"
-      mat-fab
-      class="tagus settings-btn"
-      [class.active]="open()"
-      [attr.aria-expanded]="open()"
-      aria-controls="app-customizer-panel"
-      [attr.aria-label]="'nav.appearance' | translate"
-      (click)="open.set(!open())"
-    >
-      <i class="ri-settings-3-line" aria-hidden="true"></i>
-    </button>
   `,
   styles: `
-    /*
-     * Ported from Tagus's customizer-settings.component.scss. Tagus mirrors
-     * every offset under a component-scoped ".component-rtl-enabled" class;
-     * logical properties collapse that into one rule set each.
-     */
+    :host {
+      display: flex;
+    }
     .settings-sidebar {
-      bottom: 0;
-      opacity: 0;
-      inset-inline-end: -100%;
-      width: 300px;
-      height: 100%;
-      z-index: 2221;
       position: fixed;
+      inset-block: 0;
+      inset-inline-end: 0;
+      inline-size: min(var(--appDrawerWidth), 100vw);
+      z-index: 2221;
       visibility: hidden;
-      border-radius: 10px 0 0 10px;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        box-shadow var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-
-      .settings-header {
-        top: 0;
-        inset-inline: 0;
-        z-index: 2;
-        position: absolute;
-      }
-
-      .settings-body {
-        padding-top: 80px;
-
-        .switch-btn {
-          width: 60px;
-          height: 30px;
-          cursor: pointer;
-          position: relative;
-          border-radius: 30px;
-          display: inline-block;
-          border: 1px solid #ededed;
-          background-color: transparent;
-
-          &::before {
-            inset-inline-start: 4px;
-            width: 22px;
-            content: '';
-            bottom: 3px;
-            height: 22px;
-            border-radius: 50%;
-            position: absolute;
-            background-color: #dad9d9;
-            transition:
-              color var(--app-motion-duration) var(--app-motion-ease),
-              background-color var(--app-motion-duration) var(--app-motion-ease),
-              border-color var(--app-motion-duration) var(--app-motion-ease),
-              box-shadow var(--app-motion-duration) var(--app-motion-ease),
-              transform var(--app-motion-duration) var(--app-motion-ease),
-              opacity var(--app-motion-duration) var(--app-motion-ease);
-          }
-
-          &.active::before {
-            inset-inline-start: 31px;
-            background-color: var(--heraBlueColor) !important;
-          }
-        }
-      }
-
+      opacity: 0;
+      border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-start-start-radius: var(--appRadiusCard);
+      border-end-start-radius: var(--appRadiusCard);
+      transition: opacity var(--app-motion-duration) var(--app-motion-ease);
       &.active {
-        inset-inline-end: 0;
-        opacity: 1;
         visibility: visible;
+        opacity: 1;
       }
     }
-
-    .settings-btn {
-      inset-inline-end: 20px;
-      bottom: 20px;
-      z-index: 2221;
-      position: fixed;
-      color: var(--whiteColor);
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        box-shadow var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-
-      &.active {
-        inset-inline-end: 320px;
+    .settings-body {
+      overflow-y: auto;
+      max-block-size: calc(100% - var(--appSpace8) * 2);
+    }
+    .settings-close {
+      position: relative;
+      inline-size: var(--appTouchTarget);
+      block-size: var(--appTouchTarget);
+      border-radius: var(--appRadiusControl);
+      color: var(--appTextColor);
+      background: transparent;
+      box-shadow: none;
+      i {
+        font-size: var(--appIconSize);
       }
     }
-
-    :host-context(body.dark-theme) {
+    .switch-btn {
+      position: relative;
+      inline-size: var(--appSwitchWidth);
+      block-size: var(--appTouchTarget);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: 50%;
+        transform: translateY(-50%);
+        block-size: var(--appSwitchHeight);
+        border: var(--appHairlineWidth) solid var(--appBorderColor);
+        border-radius: var(--appRadiusControl);
+        background: var(--appMutedSurfaceColor);
+      }
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: var(--appSpace1);
+        inset-block-start: 50%;
+        transform: translateY(-50%);
+        z-index: 1;
+        inline-size: var(--appSwitchThumb);
+        block-size: var(--appSwitchThumb);
+        border-radius: var(--appRadiusBadge);
+        background: var(--appMutedTextColor);
+      }
+      &.active::before {
+        inset-inline-start: calc(100% - var(--appSwitchThumb) - var(--appSpace1));
+        background: var(--heraBlueColor);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
       .settings-sidebar {
-        .settings-body {
-          .switch-btn {
-            border-color: #413e3e !important;
-
-            &::before {
-              background-color: var(--whiteColor);
-            }
-
-            &.active::before {
-              background-color: var(--heraBlueColor);
-            }
-          }
-        }
-      }
-    }
-
-    @media only screen and (max-width: 767px) {
-      .settings-sidebar {
-        width: 260px;
-      }
-
-      .settings-btn {
-        inset-inline-end: 15px;
-        width: 50px;
-        bottom: 15px;
-        height: 50px;
-
-        &.active {
-          inset-inline-end: 265px;
-        }
+        transition: none;
       }
     }
   `,
 })
 export class CustomizerComponent {
   readonly theme = inject(ThemeService);
-  readonly open = signal(false);
+  private readonly customizer = inject(CustomizerStateService);
+  readonly open = this.customizer.open;
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  // The fab carries MatButton, so without `read` the query would yield the directive.
-  private readonly trigger = viewChild.required('trigger', { read: ElementRef<HTMLElement> });
   private wasOpen = false;
 
   constructor() {
@@ -224,15 +165,17 @@ export class CustomizerComponent {
         return;
       }
       this.wasOpen = open;
-      (open ? this.heading() : this.trigger()).nativeElement.focus();
+      if (open) {
+        this.heading().nativeElement.focus();
+      } else {
+        this.customizer.restoreFocus();
+      }
     });
   }
 
   /** Escape closes the drawer and hands focus back to the gear button. */
   close(): void {
-    if (this.open()) {
-      this.open.set(false);
-    }
+    this.customizer.close();
   }
 
   readonly options: readonly {

@@ -52,6 +52,7 @@ const [ORIGIN_COUNTRY, ORIGIN_STATE, ORIGIN_CITY] = SHIPPING_ORIGIN_KEYS;
 
 interface RelationPicker {
   source: EntitySelectSource;
+  label?: string;
   placeholder: string;
   parentKey?: string;
   parentHint?: string;
@@ -149,10 +150,12 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
       placeholder: 'filters.selectPlaceholder',
     },
     [ORIGIN_COUNTRY]: {
+      label: 'storeSettings.fields.shippingOriginCountry',
       source: (query) => this.geo.countries(query),
       placeholder: 'geo.cascade.countryPlaceholder',
     },
     [ORIGIN_STATE]: {
+      label: 'storeSettings.fields.shippingOriginState',
       parentKey: ORIGIN_COUNTRY,
       parentHint: 'geo.cascade.chooseCountryFirst',
       placeholder: 'geo.cascade.statePlaceholder',
@@ -162,6 +165,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
       },
     },
     [ORIGIN_CITY]: {
+      label: 'storeSettings.fields.shippingOriginCity',
       parentKey: ORIGIN_STATE,
       parentHint: 'geo.cascade.chooseStateFirst',
       placeholder: 'geo.cascade.cityPlaceholder',

@@ -44,11 +44,11 @@
         >
           <ng-template appDataTableCell="code" let-row>
             @if (canEdit()) {
-              <a [routerLink]="editLink(row)" class="fw-semibold">
+              <a [routerLink]="editLink(row)" class="fw-medium">
                 <bdi dir="ltr">{{ row.code }}</bdi>
               </a>
             } @else {
-              <span class="fw-semibold">
+              <span class="fw-medium">
                 <bdi dir="ltr">{{ row.code }}</bdi>
               </span>
             }

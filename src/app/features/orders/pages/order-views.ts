@@ -33,7 +33,7 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
       header: i18n.instant('orders.columns.customer'),
-      cell: (row) => row.user?.name || (row.user_id ? `${i18n.instant('relationships.customer')} #${row.user_id}` : dash),
+      cell: (row) => row.user?.name || (row.user_id ? `#${row.user_id}` : dash),
     },
     { key: 'status', header: i18n.instant('orders.columns.status') },
     { key: 'payment_status', header: i18n.instant('orders.columns.payment') },
@@ -127,7 +127,7 @@ export function orderStatusVariant(status: OrderStatus): StatusChipVariant {
     positive: [OrderStatus.DELIVERED],
     pending: [OrderStatus.PENDING, OrderStatus.REFUND_REQUESTED],
     negative: [OrderStatus.CANCELLED],
-    inactive: [OrderStatus.REFUNDED],
+    neutral: [OrderStatus.REFUNDED],
   });
 }
 
@@ -140,7 +140,8 @@ export function paymentStatusVariant(status: OrderPaymentStatus | null): StatusC
     positive: [OrderPaymentStatus.PAID],
     negative: [OrderPaymentStatus.FAILED],
     pending: [OrderPaymentStatus.PENDING_APPROVAL],
-    inactive: [OrderPaymentStatus.REFUNDED, OrderPaymentStatus.PARTIAL_REFUND],
+    inactive: [OrderPaymentStatus.PARTIAL_REFUND],
+    neutral: [OrderPaymentStatus.REFUNDED],
   });
 }
 

@@ -15,7 +15,9 @@
 }
 
 .dashboard-header h2 {
-  font-size: 26px;
+  font-size: var(--appTextTitle);
+  font-family: var(--appFontDisplay);
+  font-weight: 500;
 }
 
 .dashboard-header__copy p {
@@ -40,7 +42,7 @@
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
   background: var(--appControlSurfaceColor);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
@@ -72,9 +74,9 @@
   gap: 6px;
   color: var(--appTextColor);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .dashboard-jump__list {
@@ -96,8 +98,8 @@
   border-radius: var(--appRadiusPill);
   color: var(--appHeadingColor);
   background: var(--appSurfaceColor);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--appTextSmall);
+  font-weight: 500;
   text-decoration: none;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
@@ -146,7 +148,7 @@
 
 .dashboard-attention__item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 12px 0;
@@ -159,48 +161,15 @@
 }
 
 .dashboard-attention__icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border-radius: var(--appRadiusControl);
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  font-size: 18px;
-}
-
-.dashboard-attention__item.is-danger .dashboard-attention__icon {
-  color: var(--appNegativeColor);
-  background: var(--appNegativeSoftColor);
-}
-
-.dashboard-attention__item.is-warning .dashboard-attention__icon {
-  color: var(--appWarningColor);
-  background: var(--appWarningSoftColor);
-}
-
-.dashboard-attention__label {
-  min-width: 0;
-  color: var(--appHeadingColor);
-  font-size: 14px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  display: none;
 }
 
 .dashboard-attention__count {
   min-width: 2ch;
   color: var(--appHeadingColor);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   text-align: end;
-}
-
-.dashboard-attention__item.is-danger .dashboard-attention__count {
-  color: var(--appNegativeColor);
-}
-
-.dashboard-attention__item.is-warning .dashboard-attention__count {
-  color: var(--appWarningColor);
 }
 
 .dashboard-attention__link {
@@ -230,14 +199,15 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--appTextColor);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .dashboard-tile__action:hover,
 .dashboard-tile__action:focus-visible {
-  text-decoration: underline;
+  color: var(--heraBlueColor);
 }
 
 /* ---- Extract-table trim (top products, recent orders) ---------------
@@ -285,8 +255,8 @@
 .dashboard-stock__name {
   min-width: 0;
   color: var(--appHeadingColor);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--appTextSmall);
+  font-weight: 500;
 }
 
 .dashboard-stock__counts {
@@ -299,7 +269,7 @@
   display: block;
   color: var(--appNegativeColor);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.1;
 }
 
@@ -317,20 +287,29 @@
   animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
 }
 
-.dashboard-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.dashboard-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.dashboard-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.dashboard-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.dashboard-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.dashboard-stagger > *:nth-child(n + 6) { animation-delay: 250ms; }
-
-/* ---- RTL, responsive, motion --------------------------------------- */
-:host-context(body.rtl-enabled) .dashboard-arrow {
-  transform: scaleX(-1);
+.dashboard-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.dashboard-stagger > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.dashboard-stagger > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.dashboard-stagger > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.dashboard-stagger > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.dashboard-stagger > *:nth-child(n + 6) {
+  animation-delay: 250ms;
 }
 
+/* ---- RTL, responsive, motion --------------------------------------- */
+
 :host-context(body.rtl-enabled) .dashboard-jump__label {
-  letter-spacing: normal;
+  letter-spacing: 0;
 }
 
 @media (max-width: 767px) {
@@ -362,5 +341,56 @@
   .dashboard-header__refresh,
   .dashboard-attention__link {
     transition: none;
+  }
+}
+
+.dashboard-kpis > [class*='col-'],
+.row > [class*='col-'] {
+  min-inline-size: 0;
+}
+.dashboard-ranked {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dashboard-ranked__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--appSpace2) var(--appSpace4);
+  padding-block: var(--appSpace3);
+  color: var(--appTextColor);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+.dashboard-ranked__item:last-child {
+  border-block-end: 0;
+}
+.dashboard-ranked__value {
+  text-align: end;
+  color: var(--appHeadingColor);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-ranked__bar {
+  grid-column: 1 / -1;
+  block-size: var(--appSpace1);
+  background: var(--appMutedSurfaceColor);
+}
+.dashboard-ranked__bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--appMutedTextColor);
+}
+.dashboard-ranked--products {
+  padding-inline: var(--appSpace5);
+}
+.dashboard-ranked__item > span {
+  min-inline-size: 0;
+}
+@media (pointer: coarse), (max-width: 575px) {
+  .dashboard-attention__link,
+  .dashboard-jump__chip,
+  .dashboard-header__refresh {
+    min-block-size: var(--appTouchTarget);
+    min-inline-size: var(--appTouchTarget);
   }
 }

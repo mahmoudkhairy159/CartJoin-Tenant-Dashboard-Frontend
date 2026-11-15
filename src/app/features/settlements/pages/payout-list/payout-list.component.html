@@ -43,7 +43,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="payout_number" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">
+            <a [routerLink]="detailLink(row)" class="fw-medium">
               <bdi dir="ltr">{{ row.payout_number ?? '#' + row.id }}</bdi>
             </a>
           </ng-template>
@@ -57,7 +57,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="settlements-list__numeric fw-semibold">{{
+            <bdi dir="ltr" class="app-money settlements-list__numeric fw-medium">{{
               row.amount | money
             }}</bdi>
           </ng-template>

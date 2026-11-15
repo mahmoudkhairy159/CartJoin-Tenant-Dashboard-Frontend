@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -51,6 +52,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogTitle,
@@ -122,7 +124,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
 
           <p class="generate-variants__preview" data-testid="generate-variants-preview">
             @if (previewCount(); as count) {
-              {{ 'products.variants.generate.preview' | translate: { count } }}
+              <app-bidi-translate [key]="'products.variants.generate.preview'" [params]="{ count }" />
             } @else {
               {{ 'products.variants.generate.previewEmpty' | translate }}
             }
@@ -178,14 +180,14 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 8px;
     }
 
     .generate-variants__group legend {
       padding: 0 6px;
       color: var(--appHeadingColor);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .generate-variants__values {
@@ -210,7 +212,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       margin: 16px 0 0;
       padding: 10px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 8px;
       color: var(--paragraphColor);
       font-size: 0.875rem;
       font-variant-numeric: tabular-nums;

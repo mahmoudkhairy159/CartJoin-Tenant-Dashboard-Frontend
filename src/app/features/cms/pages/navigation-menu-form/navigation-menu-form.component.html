@@ -31,7 +31,7 @@
         <div class="row">
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="navigation-menu-location">
+              <label class="d-block mb-12 fw-medium gray-color" for="navigation-menu-location">
                 {{ 'navigationMenus.form.fields.location' | translate }}<span>*</span>
               </label>
               <input
@@ -94,8 +94,8 @@
           @for (item of items.controls; track $index) {
             <article class="cms-list__item" [formGroup]="item">
               <div class="cms-list__item-header">
-                <span class="fw-semibold">
-                  {{ 'navigationMenus.form.items.position' | translate: { position: $index + 1 } }}
+                <span class="fw-medium">
+                  <app-bidi-translate [key]="'navigationMenus.form.items.position'" [params]="{ position: $index + 1 }" />
                 </span>
 
                 <div class="cms-list__item-actions">
@@ -135,7 +135,7 @@
                 <div class="col-lg-6">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       [attr.for]="'navigation-item-label-' + $index"
                     >
                       {{ 'navigationMenus.form.items.label' | translate }}<span>*</span>
@@ -154,7 +154,7 @@
                 <div class="col-lg-6">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       [attr.for]="'navigation-item-kind-' + $index"
                     >
                       {{ 'navigationMenus.form.items.linkKind' | translate }}
@@ -177,7 +177,7 @@
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         [attr.for]="'navigation-item-entity-type-' + $index"
                       >
                         {{ 'navigationMenus.form.items.entityType' | translate }}
@@ -239,7 +239,7 @@
                   <div class="col-lg-12">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         [attr.for]="'navigation-item-url-' + $index"
                       >
                         {{ 'navigationMenus.form.items.url' | translate }}
@@ -263,7 +263,7 @@
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       [attr.for]="'navigation-item-parent-' + $index"
                     >
                       {{ 'navigationMenus.form.items.parent' | translate }}
@@ -294,7 +294,7 @@
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       [attr.for]="'navigation-item-target-' + $index"
                     >
                       {{ 'navigationMenus.form.items.target' | translate }}

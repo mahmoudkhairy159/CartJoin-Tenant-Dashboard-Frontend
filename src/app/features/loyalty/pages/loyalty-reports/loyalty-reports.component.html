@@ -36,8 +36,8 @@
         <dl class="loyalty-list__metrics">
           @for (bucket of aging()?.buckets ?? []; track bucket.days) {
             <div>
-              <dt class="fw-semibold gray-color">
-                {{ 'loyalty.reports.aging.bucket' | translate: { days: bucket.days } }}
+              <dt class="fw-medium gray-color">
+                <app-bidi-translate [key]="'loyalty.reports.aging.bucket'" [params]="{ days: bucket.days }" />
               </dt>
               <dd>
                 <bdi dir="ltr">{{ bucket.points }}</bdi>
@@ -79,7 +79,7 @@
 
       @if (reconciliation(); as mismatches) {
         <p class="mb-15" data-testid="loyalty-reconciliation-result">
-          {{ 'loyalty.reports.reconciliation.result' | translate: { count: mismatches } }}
+          <app-bidi-translate [key]="'loyalty.reports.reconciliation.result'" [params]="{ count: mismatches }" />
         </p>
       }
 
@@ -111,7 +111,7 @@
     <div class="row">
       <div class="col-lg-4">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="export-report-type">
+          <label class="d-block mb-12 fw-medium gray-color" for="export-report-type">
             {{ 'loyalty.reports.export.reportType' | translate }}
           </label>
           <!--
@@ -154,9 +154,7 @@
         }
 
         @if (job.row_count !== null && job.row_count !== undefined) {
-          <span class="muted-color">{{
-            'loyalty.reports.export.rows' | translate: { count: job.row_count }
-          }}</span>
+          <span class="muted-color"><app-bidi-translate [key]="'loyalty.reports.export.rows'" [params]="{ count: job.row_count }" /></span>
         }
 
         <!-- `download_available` already means completed *and* not expired. -->

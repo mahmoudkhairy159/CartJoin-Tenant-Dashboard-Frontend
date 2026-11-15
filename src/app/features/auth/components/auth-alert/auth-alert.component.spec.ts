@@ -42,6 +42,18 @@ describe('AuthAlertComponent', () => {
     expect(alert.classList).toContain('alert-danger');
   });
 
+  it('uses the auth validation message without translatable-form instructions', () => {
+    fixture.componentRef.setInput('message', 'validation.summary');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.alert').textContent).toContain(
+      'auth.validationSummary',
+    );
+    expect(fixture.nativeElement.querySelector('.alert').textContent).not.toContain(
+      'validation.summary',
+    );
+  });
+
   it('moves focus to itself when a danger banner appears', async () => {
     fixture.componentRef.setInput('message', 'auth.login.errors.invalid');
     fixture.detectChanges();

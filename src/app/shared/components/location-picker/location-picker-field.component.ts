@@ -48,7 +48,7 @@ let nextLocationPickerId = 0;
   imports: [DecimalPipe, TranslatePipe],
   template: `
     <div class="tagus-form-group without-icon location-picker">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="triggerId">
+      <label class="d-block mb-12 fw-medium gray-color" [attr.for]="triggerId">
         {{ label() }}
         @if (required()) {
           <span>*</span>

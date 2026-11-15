@@ -76,7 +76,7 @@ export interface MorphActorSelectOption {
   template: `
     <div class="morph-actor-select">
       <div class="tagus-form-group without-icon morph-actor-select__type">
-        <span class="d-block mb-12 fw-semibold gray-color">{{ typeLabel() }}</span>
+        <span class="d-block mb-12 fw-medium gray-color">{{ typeLabel() }}</span>
         <mat-form-field appearance="fill">
           <mat-label>{{ typeLabel() }}</mat-label>
           <mat-select

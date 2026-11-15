@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,12 +51,12 @@ const MAX_BYTES = 5 * 1024 * 1024;
   selector: 'app-product-images-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, HasPermissionDirective, ActionButtonComponent, EmptyStateComponent],
+  imports: [BidiTranslateComponent, TranslatePipe, HasPermissionDirective, ActionButtonComponent, EmptyStateComponent],
   template: `
     <div class="product-images__header">
       <div class="product-images__summary">
         <h6>{{ 'products.images.title' | translate }}</h6>
-        <p>{{ 'products.images.count' | translate: { count: count() } }}</p>
+        <p><app-bidi-translate [key]="'products.images.count'" [params]="{ count: count() }" /></p>
       </div>
     </div>
 
@@ -205,7 +206,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
       margin: 0 0 4px;
       color: var(--appHeadingColor);
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .product-images__summary p {
@@ -262,7 +263,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .product-images__dropzone-prompt {
       color: var(--appHeadingColor);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .product-images__dropzone-hint {
@@ -321,7 +322,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
       background-color: var(--appWarningSoftColor);
       color: var(--appWarningColor);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       box-shadow: var(--appCardShadow);
     }
 
@@ -396,12 +397,12 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
     .product-images__thumb.is-cover .product-images__thumb-frame {
       border-color: var(--appWarningColor);
-      box-shadow: 0 0 0 1px var(--appWarningColor);
+      outline: 1px solid var(--appWarningColor);
     }
 
     .product-images__thumb.is-previewed .product-images__thumb-frame {
       border-color: var(--heraBlueColor);
-      box-shadow: 0 0 0 2px var(--heraBlueColor);
+      outline: 2px solid var(--heraBlueColor);
     }
 
     .product-images__thumb-frame:hover {
@@ -442,8 +443,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
       border-radius: var(--appRadiusPill);
       background-color: var(--appElevatedSurfaceColor);
       color: var(--appTextColor);
-      font-size: 10.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 500;
       line-height: 1.6;
       text-align: center;
       box-shadow: var(--appCardShadow);

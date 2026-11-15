@@ -72,7 +72,7 @@ export function moneyStringValidator(
   ],
   template: `
     <div class="tagus-form-group without-icon app-money-input">
-      <label class="d-block fw-semibold gray-color" [attr.for]="inputId">
+      <label class="d-block fw-medium gray-color" [attr.for]="inputId">
         {{ label() }}
         @if (required()) {
           <span>*</span>

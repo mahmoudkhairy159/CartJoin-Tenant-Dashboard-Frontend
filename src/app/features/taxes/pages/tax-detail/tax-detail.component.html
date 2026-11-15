@@ -67,25 +67,25 @@
               <app-info-card [title]="'taxes.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.code' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.columns.code' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.code }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.rate' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.columns.rate' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.rate }}%</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.columns.country' | translate }}</dt>
                     <dd class="gray-color">
                       <!-- Geo has no detail page on this surface, so this is a label, not a link. -->
                       <bdi dir="auto">{{
@@ -94,7 +94,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.columns.status' | translate }}</dt>
                     <dd class="gray-color">
                       <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
                     </dd>
@@ -107,13 +107,13 @@
               <app-info-card [title]="'taxes.detail.names' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.form.locales.en' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.form.locales.en' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ englishName() || ('taxes.emptyValue' | translate) }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.form.locales.ar' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.form.locales.ar' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="rtl">{{ arabicName() || ('taxes.emptyValue' | translate) }}</bdi>
                     </dd>
@@ -126,13 +126,13 @@
               <app-info-card [title]="'taxes.detail.timestamps' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'taxes.detail.updatedAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'taxes.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                     </dd>

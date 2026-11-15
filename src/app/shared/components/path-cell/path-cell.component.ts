@@ -91,8 +91,8 @@ import { ToastService } from '@core/notifications/toast.service';
       color: var(--paragraphColor);
       cursor: pointer;
       transition:
-        background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-        color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        color var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .app-path-cell__copy:hover,

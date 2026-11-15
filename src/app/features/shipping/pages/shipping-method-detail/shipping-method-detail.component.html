@@ -67,13 +67,13 @@
               <app-info-card [title]="'shippingMethods.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingMethods.columns.zone' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingMethods.columns.zone' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="shipping-zone" [id]="current.shipping_zone_id">
                         <bdi dir="auto">{{
@@ -83,7 +83,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingMethods.columns.carrier' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingMethods.columns.carrier' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{
                         current.carrier ?? ('shipping.emptyValue' | translate)
@@ -91,7 +91,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'shippingMethods.columns.estimatedDays' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -101,7 +101,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.sort_order }}</bdi>
                     </dd>
@@ -114,7 +114,7 @@
               <app-info-card [title]="'shippingMethods.detail.description' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'shippingMethods.form.fields.description' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -124,7 +124,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'shippingMethods.detail.createdAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -132,7 +132,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'shippingMethods.detail.updatedAt' | translate }}
                     </dt>
                     <dd class="gray-color">

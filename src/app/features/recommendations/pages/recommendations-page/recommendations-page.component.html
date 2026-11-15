@@ -68,7 +68,7 @@
             </div>
             <div class="col-lg-4">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="exclusion-scope">
+                <label class="d-block mb-12 fw-medium gray-color" for="exclusion-scope">
                   {{ 'recommendations.exclusions.fields.scope' | translate }}
                 </label>
                 <mat-select
@@ -152,7 +152,7 @@
           </div>
           <div class="col-lg-2">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="pin-placement">
+              <label class="d-block mb-12 fw-medium gray-color" for="pin-placement">
                 {{ 'recommendations.pins.fields.placement' | translate }}
               </label>
               <mat-select
@@ -172,7 +172,7 @@
           </div>
           <div class="col-lg-2">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="pin-sort-order">
+              <label class="d-block mb-12 fw-medium gray-color" for="pin-sort-order">
                 {{ 'recommendations.pins.fields.sortOrder' | translate }}
               </label>
               <input
@@ -223,7 +223,7 @@
     <div class="app-detail-tabs__panel">
       <div class="recommendations__filters">
         <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-semibold gray-color" for="performance-rail">
+          <label class="d-block mb-12 fw-medium gray-color" for="performance-rail">
             {{ 'recommendations.performance.fields.rail' | translate }}
           </label>
           <mat-select
@@ -243,7 +243,7 @@
         </div>
 
         <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-semibold gray-color" for="performance-window">
+          <label class="d-block mb-12 fw-medium gray-color" for="performance-window">
             {{ 'recommendations.performance.fields.window' | translate }}
           </label>
           <mat-select
@@ -254,9 +254,7 @@
             data-testid="performance-window"
           >
             @for (days of windows; track days) {
-              <mat-option [value]="days">{{
-                'recommendations.performance.fields.days' | translate: { days }
-              }}</mat-option>
+              <mat-option [value]="days"><app-bidi-translate [key]="'recommendations.performance.fields.days'" [params]="{ days }" /></mat-option>
             }
           </mat-select>
         </div>
@@ -275,7 +273,7 @@
         <app-entity-card [title]="'recommendations.performance.summary' | translate">
           <dl class="recommendations__totals">
             <div>
-              <dt class="fw-semibold">
+              <dt class="fw-medium">
                 {{ 'recommendations.performance.columns.impressions' | translate }}
               </dt>
               <dd class="gray-color">
@@ -283,7 +281,7 @@
               </dd>
             </div>
             <div>
-              <dt class="fw-semibold">
+              <dt class="fw-medium">
                 {{ 'recommendations.performance.columns.clicks' | translate }}
               </dt>
               <dd class="gray-color">
@@ -291,7 +289,7 @@
               </dd>
             </div>
             <div>
-              <dt class="fw-semibold">
+              <dt class="fw-medium">
                 {{ 'recommendations.performance.columns.ctr' | translate }}
               </dt>
               <dd class="gray-color">

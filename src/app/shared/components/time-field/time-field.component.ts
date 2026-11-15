@@ -66,7 +66,7 @@ interface ClockParts {
   ],
   template: `
     <div class="tagus-form-group time-field without-icon" [class.time-field--compact]="compact()">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId()">
+      <label class="d-block mb-12 fw-medium gray-color" [attr.for]="inputId()">
         {{ label() }}
         @if (required()) {
           <span>*</span>
@@ -83,12 +83,13 @@ interface ClockParts {
         [class.mat-form-field-invalid]="!!error()"
       >
         @if (!compact()) {
-          <mat-label>{{ placeholder() || label() }}</mat-label>
+
         }
         <input
           matInput
           #field
           [id]="inputId()"
+          [attr.aria-label]="label()"
           [attr.data-testid]="testId() || null"
           [value]="displayValue()"
           [disabled]="disabled()"
@@ -283,18 +284,18 @@ interface ClockParts {
 
     .time-field__panel {
       /*
-        --whiteColor is a fixed #fff and is never redefined for dark mode, so
+        --whiteColor is a fixed var(--appOnPrimaryColor) and is never redefined for dark mode, so
         hardcoding it produced a white panel with invisible white text. The app
         themes every popup surface through the menu token, which the dark theme
         does override — and CDK overlays sit under body, so the variable still
         resolves.
       */
-      background: var(--mat-menu-container-color, #fff);
-      border-radius: 10px;
+      background: var(--mat-menu-container-color, var(--appOnPrimaryColor));
+      border-radius: 8px;
       overflow: hidden;
       inline-size: min(330px, calc(100vw - 24px));
-      border: 1px solid rgba(128, 128, 128, 0.22);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--appBorderColor);
+      box-shadow: var(--appCardShadow);
     }
 
     .time-field__columns {
@@ -305,7 +306,7 @@ interface ClockParts {
     .time-field__column {
       flex: 1;
       min-width: 0;
-      border-inline-end: 1px solid rgba(128, 128, 128, 0.2);
+      border-inline-end: 1px solid var(--appBorderColor);
     }
 
     .time-field__column:last-child {
@@ -316,8 +317,8 @@ interface ClockParts {
       margin: 0;
       padding: 14px 14px 10px;
       font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: 0;
+      text-transform: none;
       opacity: 0.6;
     }
 
@@ -365,13 +366,13 @@ interface ClockParts {
 
     .time-field__option:hover,
     .time-field__option:focus-visible {
-      background: rgba(128, 128, 128, 0.22);
+      background: var(--appBorderColor);
     }
 
     .time-field__option--selected {
       background: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .time-field__footer {
@@ -379,7 +380,7 @@ interface ClockParts {
       justify-content: flex-end;
       gap: 8px;
       padding: 10px 12px;
-      border-top: 1px solid rgba(128, 128, 128, 0.2);
+      border-top: 1px solid var(--appBorderColor);
     }
   `,
 })

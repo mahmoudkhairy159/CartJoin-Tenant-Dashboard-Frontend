@@ -89,17 +89,17 @@
                 <ng-container infoCardRow>
                   @if (account.user; as customer) {
                     <div>
-                      <dt class="fw-semibold">{{ 'relationships.customer' | translate }}</dt>
+                      <dt class="fw-medium">{{ 'relationships.customer' | translate }}</dt>
                       <dd class="gray-color">
                         <app-entity-link type="user" [id]="customer.id">
-                          <bdi dir="auto">{{ customer.name || ('relationships.customer' | translate) + ' #' + customer.id }}</bdi>
+                          <bdi dir="auto">{{ customer.name || ('#' + customer.id) }}</bdi>
                         </app-entity-link>
                       </dd>
                     </div>
                   }
                   @if (account.tier; as tier) {
                     <div>
-                      <dt class="fw-semibold">{{ 'loyalty.accounts.columns.tier' | translate }}</dt>
+                      <dt class="fw-medium">{{ 'loyalty.accounts.columns.tier' | translate }}</dt>
                       <dd class="gray-color">
                         <app-entity-link type="loyalty-tier" [id]="tier.public_id">
                           <bdi dir="auto">{{ tier.code || dash() }}</bdi>
@@ -108,7 +108,7 @@
                     </div>
                   }
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'loyalty.accounts.fields.tierQualifiedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -116,7 +116,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'loyalty.accounts.fields.tierExpiresAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -137,7 +137,7 @@
 
               <form [formGroup]="suspendForm">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="suspend-reason">
+                  <label class="d-block mb-12 fw-medium gray-color" for="suspend-reason">
                     {{ 'loyalty.accounts.suspend.reason' | translate }}<span>*</span>
                   </label>
                   <textarea
@@ -192,7 +192,7 @@
                 <div class="row">
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-points">
+                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-points">
                         {{ 'loyalty.adjustments.fields.points' | translate }}<span>*</span>
                       </label>
                       <input
@@ -213,7 +213,7 @@
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         for="adjustment-reason-code"
                       >
                         {{ 'loyalty.adjustments.fields.reasonCode' | translate }}<span>*</span>
@@ -234,7 +234,7 @@
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         for="adjustment-explanation"
                       >
                         {{ 'loyalty.adjustments.fields.explanation' | translate }}<span>*</span>

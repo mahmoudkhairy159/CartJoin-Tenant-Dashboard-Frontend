@@ -44,10 +44,9 @@ export const cadenceLabels = (i18n: I18nService) =>
 
 export function settlementStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
-    positive: [SettlementStatus.PAID],
-    pending: [SettlementStatus.CLOSED, SettlementStatus.GENERATING],
+    positive: [SettlementStatus.PAID, SettlementStatus.APPROVED],
+    pending: [SettlementStatus.CLOSED, SettlementStatus.GENERATING, SettlementStatus.PAYOUT_PENDING],
     negative: [SettlementStatus.DISPUTED, SettlementStatus.FAILED],
-    neutral: [SettlementStatus.APPROVED, SettlementStatus.PAYOUT_PENDING],
   });
 }
 
@@ -55,11 +54,8 @@ export function payoutStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PayoutStatus.PAID],
     pending: [PayoutStatus.PENDING, PayoutStatus.HELD],
-    negative: [PayoutStatus.FAILED],
+    negative: [PayoutStatus.FAILED, PayoutStatus.CANCELLED],
     neutral: [PayoutStatus.PROCESSING],
-    // CANCELLED fell to the switch's `default: return 'muted'` — listed explicitly
-    // here since statusTone's implicit fallback is 'neutral', not 'muted'.
-    inactive: [PayoutStatus.CANCELLED],
   });
 }
 
@@ -95,7 +91,7 @@ export function settlementColumns(
       // `vendor_name` is `whenLoaded`, so keep the id fallback for the label.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     {
@@ -145,7 +141,7 @@ export function payoutColumns(
       // `whenLoaded`, so the id stays as the label fallback.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'amount', header: i18n.instant('settlements.payouts.columns.amount'), align: 'end' },
@@ -191,7 +187,7 @@ export function settingColumns(
       // `whenLoaded`, so the id stays as the label fallback.
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
-      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'cadence', header: i18n.instant('settlements.settings.columns.cadence') },

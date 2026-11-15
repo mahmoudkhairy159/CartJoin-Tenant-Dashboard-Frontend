@@ -74,13 +74,13 @@ export function reviewColumns(
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
-      cell: (row) => (row.product_name || `${i18n.instant('relationships.product')} #${row.product_id}`),
+      cell: (row) => (row.product_name || `#${row.product_id}`),
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'user_id',
       header: i18n.instant('reviews.columns.customer'),
-      cell: (row) => (row.user_name || `${i18n.instant('relationships.customer')} #${row.user_id}`),
+      cell: (row) => (row.user_name || `#${row.user_id}`),
     },
     { key: 'status', header: i18n.instant('reviews.columns.status') },
     {
@@ -118,13 +118,13 @@ export function questionColumns(
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
-      cell: (row) => (row.product_name || `${i18n.instant('relationships.product')} #${row.product_id}`),
+      cell: (row) => (row.product_name || `#${row.product_id}`),
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'user_id',
       header: i18n.instant('reviews.columns.customer'),
-      cell: (row) => (row.user_name || `${i18n.instant('relationships.customer')} #${row.user_id}`),
+      cell: (row) => (row.user_name || `#${row.user_id}`),
     },
     { key: 'status', header: i18n.instant('reviews.columns.status') },
     {

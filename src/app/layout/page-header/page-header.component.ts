@@ -43,8 +43,10 @@ interface Crumb {
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
+    @if (title() !== 'page.dashboard.title') {
     <header class="page-header">
       <h1 class="page-header__title">{{ title() | translate }}</h1>
+      @if (hasCrumbs()) {
       <nav [attr.aria-label]="'nav.breadcrumb' | translate">
         <ol class="breadcrumb">
           <li class="breadcrumb-item">
@@ -65,14 +67,15 @@ interface Crumb {
           }
         </ol>
       </nav>
+      }
     </header>
+    }
   `,
   styles: `
     .page-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: flex-start;
       gap: var(--appContentGap);
       padding-block-end: var(--appContentGap);
       margin-block-end: var(--appContentGap);
@@ -83,6 +86,8 @@ interface Crumb {
       min-inline-size: 0;
       margin: 0;
       font-size: clamp(1.375rem, 1.125rem + 1vw, 2rem);
+      font-family: var(--appFontDisplay);
+      font-weight: 500;
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
@@ -133,7 +138,7 @@ export class PageHeaderComponent {
   readonly crumbs = this.crumbsSignal.asReadonly();
   readonly title = this.titleSignal.asReadonly();
 
-  readonly hasCrumbs = computed(() => this.crumbsSignal().length > 0);
+  readonly hasCrumbs = computed(() => this.crumbsSignal().length > 1);
 
   constructor() {
     this.collect();
@@ -169,6 +174,7 @@ export class PageHeaderComponent {
     }
 
     const last = crumbs.length ? crumbs[crumbs.length - 1] : null;
+    this.titleSignal.set('page.dashboard.title');
     if (last) {
       crumbs[crumbs.length - 1] = { ...last, active: true };
       this.titleSignal.set(last.label);

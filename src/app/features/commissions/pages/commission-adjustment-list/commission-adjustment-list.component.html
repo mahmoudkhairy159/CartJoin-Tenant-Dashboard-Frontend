@@ -60,7 +60,7 @@
           <ng-template appDataTableCell="amount" let-row>
             <bdi
               dir="ltr"
-              class="commissions-list__numeric"
+              class="app-money commissions-list__numeric"
               [class.commissions-list__negative]="isNegative(row)"
               [class.commissions-list__positive]="!isNegative(row)"
             >
@@ -133,7 +133,7 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-type">
+              <label class="d-block mb-12 fw-medium gray-color" for="adjustment-type">
                 {{ 'commissions.adjustments.columns.type' | translate }}<span>*</span>
               </label>
               <mat-select
@@ -151,7 +151,7 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-amount">
+              <label class="d-block mb-12 fw-medium gray-color" for="adjustment-amount">
                 {{ 'commissions.adjustments.columns.amount' | translate }}<span>*</span>
               </label>
               <input
@@ -180,7 +180,7 @@
               />
             } @else {
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
+                <label class="d-block mb-12 fw-medium gray-color" for="adjustment-order">
                   {{ 'commissions.fields.orderId' | translate }}
                 </label>
                 <input
@@ -209,7 +209,7 @@
               />
             } @else {
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
+                <label class="d-block mb-12 fw-medium gray-color" for="adjustment-order-item">
                   {{ 'commissions.fields.orderItem' | translate }}
                 </label>
                 <input
@@ -228,7 +228,7 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+              <label class="d-block mb-12 fw-medium gray-color" for="adjustment-reason">
                 {{ 'commissions.adjustments.columns.reason' | translate }}<span>*</span>
               </label>
               <textarea

@@ -70,8 +70,8 @@ export function flashSaleStatusVariant(status: FlashSaleStatus | null): StatusCh
   return statusTone(status, {
     positive: [FlashSaleStatus.ACTIVE],
     negative: [FlashSaleStatus.CANCELLED],
-    pending: [FlashSaleStatus.DRAFT],
     inactive: [FlashSaleStatus.ENDED],
+    neutral: [FlashSaleStatus.DRAFT],
   });
 }
 
@@ -92,7 +92,7 @@ export function flashSaleProductColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'variant_id',
       header: i18n.instant('flashSaleProducts.columns.variant'),
-      cell: (row) => row.variant_sku || row.product_name || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
+      cell: (row) => row.variant_sku || row.product_name || `#${row.variant_id}`,
     },
     {
       key: 'sale_price',

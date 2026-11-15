@@ -12,7 +12,7 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as record) {
-    <app-detail-header
+    <app-detail-header class="app-reference-header"
       detailPageHeader
       [title]="record.payout_number ?? '#' + record.id"
       [subtitle]="record.amount | money"
@@ -142,22 +142,22 @@
                 -->
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.columns.vendor' | translate }}
                     </dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">{{
-                        record.vendor_name || ('relationships.vendor' | translate) + ' #' + record.vendor_id
+                        record.vendor_name || ('#' + record.vendor_id)
                       }}</app-entity-link>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.payouts.fields.settlement' | translate }}
                     </dt>
                     <dd class="gray-color">
                       <app-entity-link type="settlement" [id]="record.settlement_id">{{
-                        record.settlement_number || (record.settlement_id !== null ? ('relationships.settlement' | translate) + ' #' + record.settlement_id : dash())
+                        record.settlement_number || (record.settlement_id !== null ? ('#' + record.settlement_id) : dash())
                       }}</app-entity-link>
                     </dd>
                   </div>
@@ -169,7 +169,7 @@
               <app-info-card [title]="'settlements.payouts.detail.timeline' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.payouts.fields.processingAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -177,7 +177,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.payouts.fields.transferredAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -185,7 +185,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'settlements.payouts.fields.heldAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -194,7 +194,7 @@
                   </div>
                   @if (record.hold_reason) {
                     <div>
-                      <dt class="fw-semibold">
+                      <dt class="fw-medium">
                         {{ 'settlements.payouts.fields.holdReason' | translate }}
                       </dt>
                       <dd class="gray-color">{{ record.hold_reason }}</dd>
@@ -202,7 +202,7 @@
                   }
                   @if (record.failure_reason || record.failure_code) {
                     <div>
-                      <dt class="fw-semibold">
+                      <dt class="fw-medium">
                         {{ 'settlements.payouts.fields.failure' | translate }}
                       </dt>
                       <dd class="gray-color">
@@ -252,7 +252,7 @@
                   <div class="row">
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-provider">
+                        <label class="d-block mb-12 fw-medium gray-color" for="paid-provider">
                           {{ 'settlements.payouts.fields.provider' | translate }}<span>*</span>
                         </label>
                         <input
@@ -268,7 +268,7 @@
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-reference">
+                        <label class="d-block mb-12 fw-medium gray-color" for="paid-reference">
                           {{ 'settlements.payouts.columns.reference' | translate }}<span>*</span>
                         </label>
                         <input
@@ -293,7 +293,7 @@
                     </div>
                     <div class="col-lg-3 col-md-6">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-proof">
+                        <label class="d-block mb-12 fw-medium gray-color" for="paid-proof">
                           {{ 'settlements.payouts.fields.proofReference' | translate }}
                         </label>
                         <input
@@ -309,7 +309,7 @@
                     </div>
                     <div class="col-lg-12">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="paid-note">
+                        <label class="d-block mb-12 fw-medium gray-color" for="paid-note">
                           {{ 'settlements.fields.note' | translate }}
                         </label>
                         <textarea
@@ -357,7 +357,7 @@
                   <div class="row">
                     <div class="col-lg-4">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="fail-code">
+                        <label class="d-block mb-12 fw-medium gray-color" for="fail-code">
                           {{ 'settlements.payouts.fields.failureCode' | translate }}
                         </label>
                         <input
@@ -373,7 +373,7 @@
                     </div>
                     <div class="col-lg-8">
                       <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-semibold gray-color" for="fail-reason">
+                        <label class="d-block mb-12 fw-medium gray-color" for="fail-reason">
                           {{ 'settlements.payouts.fields.failureReason' | translate }}
                         </label>
                         <textarea
@@ -419,7 +419,7 @@
 
                 <form [formGroup]="holdForm" (ngSubmit)="submitHold()">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="hold-reason">
+                    <label class="d-block mb-12 fw-medium gray-color" for="hold-reason">
                       {{ 'settlements.fields.reason' | translate }}<span>*</span>
                     </label>
                     <textarea
@@ -463,7 +463,7 @@
 
                 <form [formGroup]="cancelForm" (ngSubmit)="submitCancel()">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="cancel-reason">
+                    <label class="d-block mb-12 fw-medium gray-color" for="cancel-reason">
                       {{ 'settlements.fields.reason' | translate }}
                     </label>
                     <textarea

@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { OrdersApiService } from '@features/orders/services/orders-api.service';
 import { SessionStore } from '@core/auth/session.store';
@@ -66,6 +67,7 @@ import { resolutionSourceLabels } from '../commission-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,

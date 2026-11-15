@@ -202,7 +202,7 @@ export function creditNoteColumns(
       reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id }),
       key: 'invoice_id',
       header: i18n.instant('creditNotes.columns.invoice'),
-      cell: (row) => (row.invoice_id ? (row.invoice_number || `${i18n.instant('relationships.invoice')} #${row.invoice_id}`) : dash),
+      cell: (row) => (row.invoice_id ? (row.invoice_number || `#${row.invoice_id}`) : dash),
     },
     { key: 'grand_total', header: i18n.instant('creditNotes.columns.total'), align: 'end' },
     {

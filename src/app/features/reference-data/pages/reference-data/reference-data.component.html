@@ -85,7 +85,7 @@
                       aria-hidden="true"
                     ></span>
                     <span>
-                      <span class="d-block fw-semibold">{{ color.title ?? dash() }}</span>
+                      <span class="d-block fw-medium">{{ color.title ?? dash() }}</span>
                       <bdi dir="ltr" class="muted-color reference__code">{{
                         color.code ?? dash()
                       }}</bdi>
@@ -159,7 +159,7 @@
                 @for (template of rows; track template.key) {
                   <li class="reference__template">
                     <span>
-                      <span class="d-block fw-semibold">{{ template.name }}</span>
+                      <span class="d-block fw-medium">{{ template.name }}</span>
                       <bdi dir="ltr" class="muted-color reference__code">{{
                         template.filename
                       }}</bdi>

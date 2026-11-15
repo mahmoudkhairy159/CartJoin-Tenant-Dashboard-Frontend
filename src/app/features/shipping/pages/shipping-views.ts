@@ -329,7 +329,7 @@ export function shipmentStatusLabels(i18n: I18nService): Record<string | number,
 export function shipmentStatusVariant(status: ShipmentStatus | null): StatusChipVariant {
   return statusTone(status, {
     positive: [ShipmentStatus.DELIVERED],
-    pending: [ShipmentStatus.IN_TRANSIT, ShipmentStatus.DISPATCHED],
     negative: [ShipmentStatus.RETURNED],
+    neutral: [ShipmentStatus.IN_TRANSIT, ShipmentStatus.DISPATCHED],
   });
 }

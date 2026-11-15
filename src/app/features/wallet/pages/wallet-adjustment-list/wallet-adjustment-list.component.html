@@ -118,14 +118,7 @@
     <section #decisionFormHost class="mt-25" data-testid="wallet-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
-        {{
-          'wallet.adjustments.decision.description'
-            | translate
-              : {
-                  amount: pending.row.amount,
-                  customer: pending.row.wallet_account?.user?.name ?? '',
-                }
-        }}
+        <app-bidi-translate [key]="'wallet.adjustments.decision.description'" [params]="{ amount: pending.row.amount, customer: pending.row.wallet_account?.user?.name ?? '', }" />
       </p>
 
       @if (decisionError(); as summary) {
@@ -136,7 +129,7 @@
 
       <form [formGroup]="decisionForm" (ngSubmit)="submitDecision()">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="decision-note">
+          <label class="d-block mb-12 fw-medium gray-color" for="decision-note">
             {{ 'wallet.adjustments.fields.decisionNote' | translate }}<span>*</span>
           </label>
           <textarea

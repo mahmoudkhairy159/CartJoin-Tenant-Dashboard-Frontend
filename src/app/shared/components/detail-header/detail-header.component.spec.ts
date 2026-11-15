@@ -42,11 +42,11 @@ describe('DetailHeaderComponent', () => {
     expect(query('[data-testid="header-action"]')).not.toBeNull();
   });
 
-  it('uses an icon tile when neither an image nor initials are supplied', () => {
+  it('omits decorative icon tiles when neither an image nor initials are supplied', () => {
     fixture.componentInstance.initials.set(null);
     fixture.detectChanges();
 
-    expect(query('.app-detail-header__avatar--icon .ri-user-star-line')).not.toBeNull();
+    expect(query('.app-detail-header__avatar--icon .ri-user-star-line')).toBeNull();
   });
 
   function query(selector: string): HTMLElement | null {

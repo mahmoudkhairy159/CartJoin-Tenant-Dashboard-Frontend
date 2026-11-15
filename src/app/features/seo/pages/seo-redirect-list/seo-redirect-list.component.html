@@ -48,7 +48,7 @@
         <div class="row">
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-from">
+              <label class="d-block mb-12 fw-medium gray-color" for="redirect-from">
                 {{ 'seo.redirects.columns.from' | translate }}<span>*</span>
               </label>
               <input
@@ -71,7 +71,7 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-to">
+              <label class="d-block mb-12 fw-medium gray-color" for="redirect-to">
                 {{ 'seo.redirects.columns.to' | translate }}<span>*</span>
               </label>
               <input
@@ -94,7 +94,7 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="redirect-type">
+              <label class="d-block mb-12 fw-medium gray-color" for="redirect-type">
                 {{ 'seo.redirects.columns.type' | translate }}<span>*</span>
               </label>
               <mat-select
@@ -180,7 +180,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="from_path" let-row>
-            <bdi dir="ltr" class="fw-semibold">{{ row.from_path }}</bdi>
+            <bdi dir="ltr" class="fw-medium">{{ row.from_path }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="to_path" let-row>

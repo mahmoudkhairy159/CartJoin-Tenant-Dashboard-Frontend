@@ -30,7 +30,7 @@
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
 
         <fieldset class="tenant-role-form__permission-type">
-          <legend class="d-block mb-12 fw-semibold gray-color">
+          <legend class="d-block mb-12 fw-medium gray-color">
             {{ 'tenantRoles.form.fields.permissionType' | translate }}
           </legend>
           <mat-radio-group formControlName="permission_type">
@@ -45,7 +45,7 @@
 
         @if (isCustom()) {
           <section class="tenant-role-form__permissions">
-            <h5 class="fw-semibold mb-0">{{ 'tenantRoles.form.permissions.title' | translate }}</h5>
+            <h5 class="fw-medium mb-0">{{ 'tenantRoles.form.permissions.title' | translate }}</h5>
             <p class="muted-color">{{ 'tenantRoles.form.permissions.description' | translate }}</p>
             @if (permissionError(); as error) {
               <app-alert tone="danger" data-testid="tenant-role-form__summary">{{

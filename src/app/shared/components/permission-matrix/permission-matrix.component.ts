@@ -10,7 +10,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCheckboxModule, MatExpansionModule],
   template: `
-    <mat-accordion class="permission-matrix" multi>
+    <mat-accordion class="permission-matrix" [class.permission-matrix--readonly]="readOnly()" multi>
       @for (group of groups(); track group.slug) {
         <mat-expansion-panel [expanded]="$first">
           <mat-expansion-panel-header>
@@ -74,26 +74,31 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
   styles: `
     /* No Tagus equivalent (plan §8.5): composed from Tagus card tokens and the
        globally styled mat-checkbox / mat-expansion-panel primitives. */
+    :host {
+      display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
     .permission-matrix {
       display: grid;
-      gap: 15px;
+      gap: 12px;
     }
 
     .permission-matrix__group-actions {
-      padding-block-end: 15px;
-      border-bottom: 1px solid var(--appBorderColor);
-      margin-block-end: 15px;
+      padding-block-end: 12px;
+      border-block-end: 1px solid var(--appBorderColor);
+      margin-block-end: 12px;
     }
 
     .permission-matrix__permissions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
     mat-expansion-panel {
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: none;
     }
 
@@ -101,6 +106,22 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
       color: var(--paragraphColor);
     }
 
+    .permission-matrix__permissions > * {
+      min-inline-size: 0;
+    }
+    .permission-matrix mat-panel-title {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+    .permission-matrix mat-panel-description {
+      flex: 0 0 auto;
+      margin-inline: 12px;
+    }
+    @media (max-width: 575px) {
+      .permission-matrix__permissions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
     :host-context(body.dark-theme) {
       .permission-matrix__group-actions {
         border-bottom-color: var(--appBorderColor);

@@ -7,7 +7,7 @@
 .refund-detail__facts {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
 }
 
 .refund-detail__overview-sections {
@@ -16,7 +16,7 @@
 
   .mat-expansion-panel {
     border: 1px solid var(--appBorderColor);
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     box-shadow: none;
   }
 
@@ -28,7 +28,7 @@
     align-items: center;
     gap: 9px;
     color: var(--appHeadingColor);
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);

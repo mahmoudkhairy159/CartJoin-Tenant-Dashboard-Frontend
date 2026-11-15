@@ -113,7 +113,7 @@ let nextEntityMultiPickerId = 0;
       max-width: 100%;
       padding: 4px 6px 4px 12px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 20px;
+      border-radius: var(--appRadiusBadge);
       background-color: var(--appMutedSurfaceColor);
       font-size: 0.8125rem;
 

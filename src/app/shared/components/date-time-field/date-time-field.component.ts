@@ -39,7 +39,7 @@ import { TimeFieldComponent } from '@shared/components/time-field/time-field.com
       class="date-time-field"
       [attr.aria-describedby]="message() ? inputId() + '-error' : null"
     >
-      <legend class="fw-semibold gray-color">
+      <legend class="fw-medium gray-color">
         {{ label() }}
         @if (required()) {
           <span class="date-time-field__required">*</span>

@@ -1,6 +1,6 @@
 .adjustment-detail__summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 18px;
   margin: 0 0 25px;
 
@@ -12,7 +12,7 @@
 
   dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 

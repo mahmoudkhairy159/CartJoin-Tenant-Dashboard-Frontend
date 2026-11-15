@@ -48,7 +48,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="name" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">
+            <a [routerLink]="detailLink(row)" class="fw-medium">
               <bdi dir="auto">{{ row.name }}</bdi>
             </a>
           </ng-template>

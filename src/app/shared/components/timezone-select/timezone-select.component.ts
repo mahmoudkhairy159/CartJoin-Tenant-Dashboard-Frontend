@@ -17,14 +17,14 @@ let nextTimezoneSelectId = 0;
   imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe],
   template: `
     <div class="tagus-form-group without-icon timezone-select" data-testid="geo-timezone">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+      <label class="d-block mb-12 fw-medium gray-color" [attr.for]="inputId">
         {{ label() }}
         @if (required()) {
           <span>*</span>
         }
       </label>
       <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
-        <mat-label>{{ placeholder() }}</mat-label>
+
         <input
           matInput
           type="text"

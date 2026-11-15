@@ -17,14 +17,28 @@
   }
 
   // An unread row is the one worth opening.
+  .inbox__title { color: var(--appTextColor); }
   .inbox__unread {
-    font-weight: 700;
+    position: relative;
+    padding-inline-start: calc(var(--appUnreadDotSize) + var(--appSpace2));
+    color: var(--appHeadingColor);
+    font-weight: 500;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 0.5em;
+      inline-size: var(--appUnreadDotSize);
+      block-size: var(--appUnreadDotSize);
+      border-radius: 50%;
+      background: var(--heraBlueColor);
+    }
   }
 
   .inbox__grid {
     display: grid;
     gap: 25px;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
 
   .inbox__grid-item {
@@ -51,7 +65,7 @@
   .inbox__channel-grid {
     display: grid;
     gap: 8px 15px;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
     margin-top: 12px;
   }
 

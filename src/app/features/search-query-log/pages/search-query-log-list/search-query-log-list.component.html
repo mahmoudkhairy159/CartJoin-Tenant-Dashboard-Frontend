@@ -37,7 +37,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="query" let-row>
-            <bdi dir="auto" class="fw-semibold">{{ row.query ?? dash() }}</bdi>
+            <bdi dir="auto" class="fw-medium">{{ row.query ?? dash() }}</bdi>
           </ng-template>
 
           <!-- Zero is the row worth acting on, so it is marked rather than plain. -->

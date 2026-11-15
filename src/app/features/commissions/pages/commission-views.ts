@@ -110,7 +110,7 @@ export function commissionColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
+      cell: (row) => (row.order_number || `#${row.order_id}`),
     },
     {
       // Links to the store's vendor association. `/tenant-vendors/:id` takes
@@ -121,7 +121,7 @@ export function commissionColumns(
       // `vendor_name` is `whenLoaded`, so keep the id fallback for the label.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'gross_amount', header: i18n.instant('commissions.columns.gross'), align: 'end' },
@@ -215,7 +215,7 @@ export function adjustmentColumns(
       // `whenLoaded`, so the id is the label fallback.
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => row.vendor_name || `${i18n.instant('relationships.vendor')} #${row.vendor_id}`,
+      cell: (row) => row.vendor_name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
@@ -233,7 +233,7 @@ export function adjustmentColumns(
     {
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => (row.order_id !== null ? (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`) : dash),
+      cell: (row) => (row.order_id !== null ? (row.order_number || `#${row.order_id}`) : dash),
       // Nullable: a manual or goodwill adjustment has no order behind it, and
       // a null id degrades to the dash rather than to a link.
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),

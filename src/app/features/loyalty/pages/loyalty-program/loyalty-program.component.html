@@ -31,7 +31,7 @@
       <div class="row">
         <div class="col-lg-4">
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-code-setup">
+            <label class="d-block mb-12 fw-medium gray-color" for="loyalty-code-setup">
               {{ 'loyalty.program.fields.code' | translate }}
             </label>
             <input
@@ -55,7 +55,7 @@
         </div>
         <div class="col-lg-4">
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-timezone-setup">
+            <label class="d-block mb-12 fw-medium gray-color" for="loyalty-timezone-setup">
               {{ 'loyalty.program.fields.timezone' | translate }}
             </label>
             <input
@@ -93,13 +93,13 @@
             <app-info-card [title]="'loyalty.program.summary' | translate">
               <ng-container infoCardRow>
                 <div>
-                  <dt class="fw-semibold">{{ 'loyalty.program.fields.code' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'loyalty.program.fields.code' | translate }}</dt>
                   <dd class="gray-color">
                     <bdi dir="ltr">{{ current.code ?? dash() }}</bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt class="fw-semibold">{{ 'loyalty.program.fields.status' | translate }}</dt>
+                  <dt class="fw-medium">{{ 'loyalty.program.fields.status' | translate }}</dt>
                   <dd class="gray-color">
                     @if (current.status_id !== null) {
                       <app-status-chip
@@ -114,7 +114,7 @@
                   </dd>
                 </div>
                 <div>
-                  <dt class="fw-semibold">
+                  <dt class="fw-medium">
                     {{ 'loyalty.program.fields.currentVersion' | translate }}
                   </dt>
                   <dd class="gray-color">
@@ -191,7 +191,7 @@
               <div class="row">
                 <div class="col-lg-5">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="wind-down-disposition">
+                    <label class="d-block mb-12 fw-medium gray-color" for="wind-down-disposition">
                       {{ 'loyalty.program.windDown.disposition' | translate }}
                     </label>
                     <mat-select
@@ -224,7 +224,7 @@
                   <div class="col-lg-4">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         for="wind-down-replacement"
                       >
                         {{ 'loyalty.program.windDown.replacement' | translate }}
@@ -283,7 +283,7 @@
             <div class="row">
               <div class="col-lg-4">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-code">
+                  <label class="d-block mb-12 fw-medium gray-color" for="loyalty-code">
                     {{ 'loyalty.program.fields.code' | translate }}
                   </label>
                   <input
@@ -307,7 +307,7 @@
               </div>
               <div class="col-lg-4">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="loyalty-timezone">
+                  <label class="d-block mb-12 fw-medium gray-color" for="loyalty-timezone">
                     {{ 'loyalty.program.fields.timezone' | translate }}
                   </label>
                   <input
@@ -411,7 +411,7 @@
             <div class="row">
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="earn-numerator">
+                  <label class="d-block mb-12 fw-medium gray-color" for="earn-numerator">
                     {{ 'loyalty.versions.fields.earnNumerator' | translate }}
                   </label>
                   <input
@@ -428,7 +428,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="earn-denominator">
+                  <label class="d-block mb-12 fw-medium gray-color" for="earn-denominator">
                     {{ 'loyalty.versions.fields.earnDenominator' | translate }}
                   </label>
                   <input
@@ -448,7 +448,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="value-numerator">
+                  <label class="d-block mb-12 fw-medium gray-color" for="value-numerator">
                     {{ 'loyalty.versions.fields.valueNumerator' | translate }}
                   </label>
                   <input
@@ -465,7 +465,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="value-denominator">
+                  <label class="d-block mb-12 fw-medium gray-color" for="value-denominator">
                     {{ 'loyalty.versions.fields.valueDenominator' | translate }}
                   </label>
                   <input
@@ -486,7 +486,7 @@
 
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="min-redemption">
+                  <label class="d-block mb-12 fw-medium gray-color" for="min-redemption">
                     {{ 'loyalty.versions.fields.minimumRedemption' | translate }}
                   </label>
                   <input
@@ -503,7 +503,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="redemption-increment">
+                  <label class="d-block mb-12 fw-medium gray-color" for="redemption-increment">
                     {{ 'loyalty.versions.fields.redemptionIncrement' | translate }}
                   </label>
                   <input
@@ -520,7 +520,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="percentage-cap">
+                  <label class="d-block mb-12 fw-medium gray-color" for="percentage-cap">
                     {{ 'loyalty.versions.fields.percentageCap' | translate }}
                   </label>
                   <input
@@ -539,7 +539,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="expiry-days">
+                  <label class="d-block mb-12 fw-medium gray-color" for="expiry-days">
                     {{ 'loyalty.versions.fields.expiryDays' | translate }}
                   </label>
                   <input
@@ -559,7 +559,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="reservation-ttl">
+                  <label class="d-block mb-12 fw-medium gray-color" for="reservation-ttl">
                     {{ 'loyalty.versions.fields.reservationTtl' | translate }}
                   </label>
                   <input
@@ -577,7 +577,7 @@
               </div>
               <div class="col-lg-3 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-threshold">
+                  <label class="d-block mb-12 fw-medium gray-color" for="adjustment-threshold">
                     {{ 'loyalty.versions.fields.adjustmentThreshold' | translate }}
                   </label>
                   <input

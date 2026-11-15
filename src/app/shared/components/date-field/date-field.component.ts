@@ -57,7 +57,7 @@ let nextDateFieldErrorId = 0;
       [class.without-icon]="!icon()"
       [class.date-field--compact]="compact()"
     >
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId()">
+      <label class="d-block mb-12 fw-medium gray-color" [attr.for]="inputId()">
         {{ label() }}
         @if (required()) {
           <span>*</span>
@@ -73,9 +73,6 @@ let nextDateFieldErrorId = 0;
         @if (icon()) {
           <i [class]="icon()" class="date-field__suffix-icon" aria-hidden="true"></i>
         }
-        @if (!compact()) {
-          <mat-label>{{ placeholder() || label() }}</mat-label>
-        }
         <input
           matInput
           [id]="inputId()"
@@ -85,7 +82,7 @@ let nextDateFieldErrorId = 0;
           [min]="minDate()"
           [max]="maxDate()"
           [disabled]="disabled()"
-          [placeholder]="compact() ? placeholder() : ''"
+          [placeholder]="placeholder()"
           [required]="required()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-describedby]="error() ? errorId : null"

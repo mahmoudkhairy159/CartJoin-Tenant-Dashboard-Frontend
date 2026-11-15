@@ -306,6 +306,8 @@ export class ReportViewComponent {
    * other scalar is a neutral count. Purely presentational — an unlisted key
    * simply renders neutral, and nothing here parses the value.
    */
+  readonly isMoneyMetric = (key: string): boolean => MONEY_METRIC_KEYS.has(key);
+
   metricTone(key: string): StatCardTone {
     return MONEY_METRIC_KEYS.has(key) ? 'success' : 'neutral';
   }

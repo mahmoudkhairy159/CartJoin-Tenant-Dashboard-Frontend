@@ -42,7 +42,7 @@
   .webhooks__grid {
     display: grid;
     gap: 25px;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
 
   .webhooks__grid-item {
@@ -58,7 +58,7 @@
   .webhooks__event-grid {
     display: grid;
     gap: 8px 15px;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   }
 
   .webhooks__event-list {

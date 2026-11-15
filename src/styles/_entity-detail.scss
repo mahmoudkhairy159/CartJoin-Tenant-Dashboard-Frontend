@@ -15,18 +15,192 @@
  * Pages may override per-feature sizing via their own component SCSS.
  */
 
-.entity-detail__overview {
+/* Tagus profile statistics and invoice definition rows. Projected content is
+ * styled here because Angular's emulated boundary belongs to its consumer. */
+.app-detail-header__title {
+  font-family: var(--appFontDisplay) !important;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-detail-section-heading {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.app-summary-strip__fact {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+
+  dt {
+    margin-block-end: 8px;
+    color: var(--appTextColor);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.app-money-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--appBorderColor);
+
+  dt {
+    color: var(--appTextColor);
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  &:last-child {
+    border-block-end: 0;
+  }
+}
+
+.app-money-summary__total,
+.app-money-summary > [class*='--strong'] {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-detail-layout {
+  /* Full-width sections: the ID lives in the summary strip, so the aside only
+   * carries secondary cards, which stack below the main content and lay
+   * themselves out side by side when there is room. */
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.app-detail-layout__aside {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+}
+
+.app-detail-layout__main,
+.app-detail-layout__aside {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.app-detail-layout__main > .app-detail-tabs__panel {
+  padding-block-start: 0;
+}
+
+.app-detail-layout h2 {
+  font-size: 16px;
+}
+.app-detail-layout h3 {
+  font-size: 14px;
+}
+
+.app-technical-details bdi[dir='ltr'] {
+  font-family: var(--fontFamily);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-detail-tabs app-summary-strip {
+  margin-block-start: 24px;
+}
+
+.app-detail-layout .app-detail-main-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-inline: 0;
+
+  > [class*='col-'] {
+    width: 100%;
+    padding-inline: 0;
+    min-width: 0;
+  }
+
+  > :empty {
+    display: none;
+  }
+}
+
+.app-info-card__rows > dl {
+  margin: 0;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+    gap: 12px 20px;
+    padding-block: 12px;
+    border-block-end: 1px solid var(--appBorderColor);
+  }
+
+  > div:last-child {
+    border-block-end: 0;
+  }
+  dt {
+    margin: 0;
+    font-size: 13px;
+    color: var(--appTextColor);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--appHeadingColor);
+  }
+}
+
+@media (max-width: 767px) {
+  .app-info-card__rows > dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+.entity-detail__overview {
+  /* Flex-wrap, not viewport breakpoints: the overview sits in the 2/3 main
+   * column, so the facts must react to the space actually available. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
-  gap: 25px;
+  gap: 20px;
+
+  > .entity-detail__media {
+    flex: 1 1 220px;
+    max-inline-size: 300px;
+  }
+
+  > .entity-detail__facts {
+    flex: 999 1 380px;
+    min-inline-size: 0;
+  }
 }
 
 .entity-detail__media {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 280px;
+  min-height: 220px;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
@@ -51,7 +225,7 @@
     background: var(--appElevatedSurfaceColor);
     color: var(--appTextColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     box-shadow: var(--appCardShadow);
   }
 }
@@ -66,7 +240,7 @@
   place-items: center;
   width: 88px;
   height: 88px;
-  border-radius: 24px;
+  border-radius: 12px;
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
@@ -78,8 +252,8 @@
 
 .entity-detail__facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  align-content: start;
   gap: 12px;
   margin: 0;
 }
@@ -88,7 +262,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--appBorderColor);
@@ -102,7 +276,7 @@
     margin: 0;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
@@ -115,9 +289,10 @@
     margin: 0;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.5;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 }
 
@@ -147,11 +322,11 @@
     min-width: 0;
   }
 
-  h6 {
+  :is(h3, h6) {
     margin: 0 0 3px;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   p {
@@ -172,8 +347,8 @@
   background-color: var(--appAccentFillColor);
   color: var(--whiteColor);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .entity-detail__locale-fields {
@@ -193,7 +368,7 @@
     margin: 0 0 6px;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   dd {
@@ -204,31 +379,16 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-}
-
-/* Responsive */
-@media (max-width: 1199px) {
-  .entity-detail__overview {
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  }
-
-  .entity-detail__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+} /* Responsive */
 
 @media (max-width: 767px) {
-  .entity-detail__overview,
   .entity-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .entity-detail__media {
-    min-height: 220px;
-  }
-
-  .entity-detail__facts {
-    grid-template-columns: minmax(0, 1fr);
+  .entity-detail__overview > .entity-detail__media {
+    max-inline-size: none;
+    min-height: 180px;
   }
 }
 
@@ -241,4 +401,83 @@
   .entity-detail__locale-fields {
     padding-inline: 14px;
   }
+}
+
+// Definition grids and tab panels shrink with the card instead of imposing
+// a min-content width from long references, emails or module permissions.
+.app-detail-layout,
+.app-detail-layout__main,
+.app-detail-layout__aside,
+.app-detail-tabs__panel,
+app-detail-page,
+app-detail-tabs,
+app-info-card,
+app-definition-list,
+app-settings-form {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.app-detail-layout .row {
+  margin-inline: 0;
+}
+.app-detail-layout .row > [class*='col-'] {
+  min-inline-size: 0;
+}
+.app-detail-layout :is(dt, dd) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.app-detail-layout__main app-info-card + .row {
+  margin-block-start: 24px;
+}
+
+app-permission-matrix {
+  .mat-expansion-panel-header {
+    block-size: auto;
+    min-block-size: 48px;
+    padding: 12px 16px;
+  }
+  .mat-expansion-panel-body {
+    padding: 0 16px 16px;
+  }
+  .mat-mdc-checkbox {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .mat-internal-form-field {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .mdc-label {
+    margin: 0;
+    padding-block: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+  .permission-matrix--readonly {
+    .mdc-label {
+      color: var(--appTextColor) !important;
+    }
+    .mat-mdc-checkbox {
+      --mat-checkbox-disabled-label-color: var(--appTextColor);
+      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-disabled-unselected-icon-color: var(--appBorderColor);
+      --mdc-checkbox-disabled-selected-checkmark-color: var(--appSurfaceColor);
+    }
+  }
+}
+
+// Keep contact addresses inside their definition column in either direction.
+.app-contact-email {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

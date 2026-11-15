@@ -98,19 +98,19 @@
               <app-info-card [title]="'flashSales.detail.identity' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'flashSales.detail.slug' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'flashSales.detail.slug' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'flashSales.detail.description' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'flashSales.detail.description' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{ current.description ?? dash() }}</bdi>
                     </dd>
@@ -123,19 +123,19 @@
               <app-info-card [title]="'flashSales.detail.window' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'flashSales.columns.startsAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'flashSales.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'flashSales.columns.endsAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'flashSales.columns.endsAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'flashSales.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'flashSales.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
@@ -182,7 +182,7 @@
               >
                 <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="sale_price" let-row>
-                  <bdi dir="ltr" class="flash-sale-list__numeric">{{ row.sale_price | money }}</bdi>
+                  <bdi dir="ltr" class="app-money flash-sale-list__numeric">{{ row.sale_price | money }}</bdi>
                 </ng-template>
 
                 <!-- A null limit means unlimited, which is not the same as zero. -->
@@ -246,7 +246,7 @@
                   } @else {
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         for="sale-product-variant"
                       >
                         {{ 'flashSaleProducts.fields.variant' | translate }}
@@ -269,7 +269,7 @@
                 </div>
                 <div class="col-lg-3 col-md-6">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-price">
+                    <label class="d-block mb-12 fw-medium gray-color" for="sale-product-price">
                       {{ 'flashSaleProducts.fields.salePrice' | translate }}
                     </label>
                     <input
@@ -285,7 +285,7 @@
                 </div>
                 <div class="col-lg-3 col-md-6">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="sale-product-stock">
+                    <label class="d-block mb-12 fw-medium gray-color" for="sale-product-stock">
                       {{ 'flashSaleProducts.fields.stockLimit' | translate }}
                     </label>
                     <input

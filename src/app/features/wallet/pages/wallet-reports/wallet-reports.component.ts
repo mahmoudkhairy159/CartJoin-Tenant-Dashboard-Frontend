@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -65,6 +66,7 @@ const EXPORT_POLL_INTERVAL_MS = 3000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     LocalDateTimePipe,
     ReactiveFormsModule,
     TranslatePipe,

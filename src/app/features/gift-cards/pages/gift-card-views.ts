@@ -102,8 +102,7 @@ export function giftCardTypeLabels(i18n: I18nService): Record<string | number, s
 export function giftCardStatusVariant(status: GiftCardStatus | null): StatusChipVariant {
   return statusTone(status, {
     positive: [GiftCardStatus.ACTIVE],
-    negative: [GiftCardStatus.CANCELLED],
-    pending: [GiftCardStatus.SUSPENDED],
+    negative: [GiftCardStatus.CANCELLED, GiftCardStatus.SUSPENDED],
     inactive: [GiftCardStatus.DEPLETED, GiftCardStatus.EXPIRED],
   });
 }

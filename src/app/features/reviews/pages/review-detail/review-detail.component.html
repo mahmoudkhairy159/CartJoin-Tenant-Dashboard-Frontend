@@ -85,18 +85,18 @@
               <app-info-card [title]="'reviews.detail.summary' | translate" [rows]="detailRows()">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'reviews.columns.product' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'reviews.columns.product' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="product" [id]="review.product_id"
-                        >{{ review.product_name || (('relationships.product' | translate) + ' #' + review.product_id) }}</app-entity-link
+                        >{{ review.product_name || ('#' + review.product_id) }}</app-entity-link
                       >
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'reviews.columns.customer' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'reviews.columns.customer' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="user" [id]="review.user_id"
-                        >{{ review.user_name || (('relationships.customer' | translate) + ' #' + review.user_id) }}</app-entity-link
+                        >{{ review.user_name || ('#' + review.user_id) }}</app-entity-link
                       >
                     </dd>
                   </div>
@@ -110,7 +110,7 @@
 
                 @if (review.images?.length) {
                   <p class="muted-color mt-15 mb-0">
-                    {{ 'reviews.detail.imageCount' | translate: { count: review.images!.length } }}
+                    <app-bidi-translate [key]="'reviews.detail.imageCount'" [params]="{ count: review.images!.length }" />
                   </p>
                 }
               </app-info-card>
@@ -152,7 +152,7 @@
 
                 <form [formGroup]="rejectForm" (ngSubmit)="submitReject()">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="reject-reason">
+                    <label class="d-block mb-12 fw-medium gray-color" for="reject-reason">
                       {{ 'reviews.fields.reason' | translate }}<span>*</span>
                     </label>
                     <textarea
@@ -195,7 +195,7 @@
 
                 <form [formGroup]="respondForm" (ngSubmit)="submitRespond()">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-semibold gray-color" for="respond-body">
+                    <label class="d-block mb-12 fw-medium gray-color" for="respond-body">
                       {{ 'reviews.fields.reply' | translate }}<span>*</span>
                     </label>
                     <textarea

@@ -72,23 +72,23 @@
           <app-info-card [title]="'reviews.questions.detail.title' | translate">
             <ng-container infoCardRow>
               <div>
-                <dt class="fw-semibold">{{ 'reviews.columns.product' | translate }}</dt>
+                <dt class="fw-medium">{{ 'reviews.columns.product' | translate }}</dt>
                 <dd class="gray-color">
                   <app-entity-link type="product" [id]="question.product_id"
-                    >{{ question.product_name || (('relationships.product' | translate) + ' #' + question.product_id) }}</app-entity-link
+                    >{{ question.product_name || ('#' + question.product_id) }}</app-entity-link
                   >
                 </dd>
               </div>
               <div>
-                <dt class="fw-semibold">{{ 'reviews.columns.customer' | translate }}</dt>
+                <dt class="fw-medium">{{ 'reviews.columns.customer' | translate }}</dt>
                 <dd class="gray-color">
                   <app-entity-link type="user" [id]="question.user_id"
-                    >{{ question.user_name || (('relationships.customer' | translate) + ' #' + question.user_id) }}</app-entity-link
+                    >{{ question.user_name || ('#' + question.user_id) }}</app-entity-link
                   >
                 </dd>
               </div>
               <div>
-                <dt class="fw-semibold">{{ 'reviews.columns.submittedAt' | translate }}</dt>
+                <dt class="fw-medium">{{ 'reviews.columns.submittedAt' | translate }}</dt>
                 <dd class="gray-color">
                   <bdi dir="ltr">{{ question.created_at | localDateTime }}</bdi>
                 </dd>
@@ -133,7 +133,7 @@
 
               <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="question-answer">
+                  <label class="d-block mb-12 fw-medium gray-color" for="question-answer">
                     {{ 'reviews.questions.fields.answer' | translate }}<span>*</span>
                   </label>
                   <textarea

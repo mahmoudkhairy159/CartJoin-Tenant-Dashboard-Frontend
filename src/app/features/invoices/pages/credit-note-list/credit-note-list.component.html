@@ -38,11 +38,11 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="credit_note_number" let-row>
-            <bdi dir="ltr" class="fw-semibold">{{ row.credit_note_number }}</bdi>
+            <bdi dir="ltr" class="fw-medium">{{ row.credit_note_number }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="invoice-list__numeric">{{ row.grand_total | money }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-list__numeric">{{ row.grand_total | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="pdf_ready" let-row>

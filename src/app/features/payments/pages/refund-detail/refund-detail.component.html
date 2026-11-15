@@ -12,7 +12,7 @@
   (notFoundAction)="backToList()"
 >
   @if (refund(); as record) {
-    <app-detail-header
+    <app-detail-header class="app-reference-header"
       detailPageHeader
       [title]="record.amount | money"
       icon="ri-arrow-go-back-line"
@@ -75,7 +75,7 @@
                   <bdi dir="auto" class="muted-color">{{ statusText(entry.from_status) }}</bdi>
                   <i class="ri-arrow-right-line" aria-hidden="true"></i>
                 }
-                <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                <bdi dir="auto" class="fw-medium">{{ statusText(entry.to_status) }}</bdi>
                 <span class="muted-color">{{ formatDate(entry.created_at) }}</span>
               </div>
               @if (entry.comment) {
@@ -111,7 +111,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">{{ record.order_number || (('relationships.order' | translate) + ' #' + record.order_id) }}</bdi>
+                      <bdi dir="ltr">{{ record.order_number || ('#' + record.order_id) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -121,7 +121,7 @@
                     {{ 'refunds.columns.amount' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.amount | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ record.amount | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -140,7 +140,7 @@
                   </dt>
                   <!-- Payment has no entity destination here — plain text, never a guessed link. -->
                   <dd>
-                    <bdi dir="ltr">{{ record.payment_reference || (record.payment_id ? ('relationships.payment' | translate) + ' #' + record.payment_id : dash()) }}</bdi>
+                    <bdi dir="ltr">{{ record.payment_reference || (record.payment_id ? ('#' + record.payment_id) : dash()) }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -261,7 +261,7 @@
           } @else if (openAction() === 'settle') {
             <form [formGroup]="settleForm" (ngSubmit)="settle()">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="refund-settle-comment">
+                <label class="d-block mb-12 fw-medium gray-color" for="refund-settle-comment">
                   {{ 'refunds.settle.comment' | translate }}
                 </label>
                 <textarea
@@ -292,7 +292,7 @@
           } @else {
             <form [formGroup]="withdrawForm" (ngSubmit)="withdraw()">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="refund-withdraw-reason">
+                <label class="d-block mb-12 fw-medium gray-color" for="refund-withdraw-reason">
                   {{ 'refunds.withdraw.reason' | translate }}
                 </label>
                 <textarea

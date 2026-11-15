@@ -17,7 +17,7 @@
 .reference__swatches {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
 .reference__swatch {
@@ -48,7 +48,7 @@
 .reference__chip {
   padding: 4px 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 999px;
+  border-radius: 8px;
 }
 
 .reference__template {
@@ -86,7 +86,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--appHeadingColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .reference__config-type {

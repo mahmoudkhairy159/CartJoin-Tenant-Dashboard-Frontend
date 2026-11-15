@@ -90,8 +90,8 @@ export function exportStatusLabels(i18n: I18nService): Record<string | number, s
 export function accountStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
     positive: [LoyaltyAccountStatus.ACTIVE],
-    pending: [LoyaltyAccountStatus.SUSPENDED],
     inactive: [LoyaltyAccountStatus.CLOSED],
+    negative: [LoyaltyAccountStatus.SUSPENDED],
   });
 }
 
@@ -100,11 +100,10 @@ export function adjustmentStatusVariant(status: number | null): StatusChipVarian
   return statusTone(
     status,
     {
-      positive: [LoyaltyAdjustmentStatus.POSTED, LoyaltyAdjustmentStatus.APPROVED],
-      negative: [LoyaltyAdjustmentStatus.REJECTED],
-      pending: [LoyaltyAdjustmentStatus.PENDING],
-      inactive: [LoyaltyAdjustmentStatus.CANCELLED],
-    },
+    positive: [LoyaltyAdjustmentStatus.POSTED, LoyaltyAdjustmentStatus.APPROVED],
+    negative: [LoyaltyAdjustmentStatus.REJECTED, LoyaltyAdjustmentStatus.CANCELLED],
+    pending: [LoyaltyAdjustmentStatus.PENDING],
+  },
     'inactive',
   );
 }
@@ -112,8 +111,8 @@ export function adjustmentStatusVariant(status: number | null): StatusChipVarian
 export function versionStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
     positive: [LoyaltyProgramVersionStatus.ACTIVE],
-    pending: [LoyaltyProgramVersionStatus.DRAFT],
     inactive: [LoyaltyProgramVersionStatus.RETIRED],
+    neutral: [LoyaltyProgramVersionStatus.DRAFT],
   });
 }
 
@@ -136,12 +135,9 @@ export function exportStatusVariant(status: number | null): StatusChipVariant {
 export function programStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
     positive: [LoyaltyProgramStatus.ACTIVE],
-    pending: [LoyaltyProgramStatus.DRAFT, LoyaltyProgramStatus.SCHEDULED],
-    inactive: [
-      LoyaltyProgramStatus.PAUSED,
-      LoyaltyProgramStatus.WINDING_DOWN,
-      LoyaltyProgramStatus.INACTIVE,
-    ],
+    pending: [LoyaltyProgramStatus.SCHEDULED],
+    inactive: [LoyaltyProgramStatus.PAUSED, LoyaltyProgramStatus.WINDING_DOWN, LoyaltyProgramStatus.INACTIVE],
+    neutral: [LoyaltyProgramStatus.DRAFT],
   });
 }
 
@@ -244,7 +240,7 @@ export function accountColumns(
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
       header: i18n.instant('loyalty.accounts.columns.customer'),
-      cell: (row) => row.user?.name || (row.user_id ? `${i18n.instant('relationships.customer')} #${row.user_id}` : dash),
+      cell: (row) => row.user?.name || (row.user_id ? `#${row.user_id}` : dash),
     },
     { key: 'status', header: i18n.instant('loyalty.accounts.columns.status') },
     {

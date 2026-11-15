@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
 import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
 import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
@@ -16,6 +17,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  providers: [CustomizerStateService],
   imports: [
     RouterOutlet,
     SidebarComponent,
@@ -68,7 +70,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       padding: 10px 20px;
       color: var(--blackColor);
       background: var(--whiteColor);
-      border-radius: 5px;
+      border-radius: 8px;
       text-decoration: none;
     }
 
@@ -142,10 +144,16 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       }
     }
 
+    // The tablet and phone header has two 44px rows, an 8px gap and 8px padding.
+    @media only screen and (max-width: 991px) {
+      .main-content {
+        padding-block-start: calc(var(--appTouchTarget) * 2 + var(--appSpace2) * 3 + var(--appSpace8));
+      }
+    }
+
     @media only screen and (max-width: 767px) {
       .main-content {
         padding: {
-          block-start: 145px;
           inline: 15px;
         }
 

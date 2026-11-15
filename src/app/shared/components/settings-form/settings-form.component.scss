@@ -9,7 +9,7 @@
 
 .settings-form__panel-title {
   margin-block-end: 22px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settings-form__tabs,
@@ -36,7 +36,7 @@
 .settings-form__tabs ::ng-deep .mdc-tab__text-label,
 .settings-form__locale-tabs ::ng-deep .mdc-tab__text-label {
   color: var(--paragraphColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
@@ -85,16 +85,16 @@
   and drift away from the text underneath.
 */
 .settings-form__field-label[dir='ltr'] {
-  text-align: left;
+  text-align: start;
 }
 
 .settings-form__field-label[dir='rtl'] {
-  text-align: right;
+  text-align: start;
 }
 
 .settings-form__field--rtl mat-form-field ::ng-deep .mat-mdc-form-field-infix {
   direction: rtl;
-  text-align: right;
+  text-align: start;
 }
 
 .settings-form__file {
@@ -163,4 +163,41 @@
   margin: 6px 0 0;
   color: var(--dangerColor);
   font-size: 12px;
+}
+
+:host,
+.settings-form__tabs,
+.settings-form__locale-tabs,
+.settings-form__panel,
+.settings-form__locale-panel,
+.settings-form__field {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.settings-form__panel > .row {
+  margin-inline: 0;
+  row-gap: 16px;
+}
+.settings-form__panel .row > div {
+  min-inline-size: 0;
+}
+.settings-form__actions {
+  flex-wrap: wrap;
+}
+.settings-form__actions button {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+.settings-form__editor ::ng-deep .ql-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.settings-form__editor ::ng-deep .ql-editor {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.settings-form__tabs ::ng-deep .mat-mdc-tab-body-content,
+.settings-form__locale-tabs ::ng-deep .mat-mdc-tab-body-content {
+  overflow-x: hidden;
 }

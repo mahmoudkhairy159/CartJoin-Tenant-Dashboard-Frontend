@@ -47,7 +47,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="url" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold webhooks__url">
+            <a [routerLink]="detailLink(row)" class="fw-medium webhooks__url">
               <bdi dir="ltr">{{ row.url ?? dash() }}</bdi>
             </a>
           </ng-template>

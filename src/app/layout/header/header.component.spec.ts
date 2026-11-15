@@ -110,14 +110,14 @@ describe('HeaderComponent', () => {
   });
 
   describe('profile trigger', () => {
-    it('is a text button whose visible name is its accessible name', () => {
+    it('keeps an accessible name when the responsive layout hides the profile text', () => {
       signInAsOwner();
       render();
 
       const trigger = host().querySelector('[data-testid="profile-trigger"]') as HTMLButtonElement;
       expect(trigger.hasAttribute('mat-button')).toBe(true);
       expect(trigger.hasAttribute('mat-icon-button')).toBe(false);
-      expect(trigger.hasAttribute('aria-label')).toBe(false);
+      expect(trigger.getAttribute('aria-label')).toBe('Tenant Admin 1');
       expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
       expect(trigger.textContent).toContain('Tenant Admin 1');

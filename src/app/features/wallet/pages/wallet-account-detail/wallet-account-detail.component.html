@@ -108,7 +108,7 @@
               <app-info-card [title]="'wallet.accounts.detail.customer' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'wallet.accounts.columns.customer' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -122,13 +122,13 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'wallet.accounts.fields.email' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'wallet.accounts.fields.email' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ account.user?.email ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'wallet.accounts.columns.lastActivity' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -158,7 +158,7 @@
                 <div class="row">
                   <div class="col-lg-4">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="lifecycle-reason">
+                      <label class="d-block mb-12 fw-medium gray-color" for="lifecycle-reason">
                         {{ 'wallet.lifecycle.fields.reasonCode' | translate }}<span>*</span>
                       </label>
                       <input
@@ -175,7 +175,7 @@
 
                   <div class="col-lg-8">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="lifecycle-note">
+                      <label class="d-block mb-12 fw-medium gray-color" for="lifecycle-note">
                         {{ 'wallet.lifecycle.fields.note' | translate }}
                       </label>
                       <textarea
@@ -233,7 +233,7 @@
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         for="adjustment-direction"
                       >
                         {{ 'wallet.adjustments.fields.direction' | translate }}<span>*</span>
@@ -253,7 +253,7 @@
 
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-amount">
+                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-amount">
                         {{ 'wallet.adjustments.fields.amount' | translate }}<span>*</span>
                       </label>
                       <!-- A text input: the value is a decimal string end to end. -->
@@ -274,7 +274,7 @@
 
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-reason">
                         {{ 'wallet.adjustments.fields.reasonCode' | translate }}<span>*</span>
                       </label>
                       <input
@@ -291,7 +291,7 @@
 
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-note">
+                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-note">
                         {{ 'wallet.adjustments.fields.note' | translate }}<span>*</span>
                       </label>
                       <textarea
@@ -378,7 +378,7 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="balance_after" let-row>
-                  <bdi dir="ltr" class="wallet-list__numeric">{{ row.balance_after | money }}</bdi>
+                  <bdi dir="ltr" class="app-money wallet-list__numeric">{{ row.balance_after | money }}</bdi>
                 </ng-template>
               </app-data-table>
             } @else {

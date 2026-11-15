@@ -54,7 +54,7 @@ export interface CancelInvoiceDialogData {
       <div mat-dialog-content>
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="invoice-cancel-reason">
+            <label class="d-block mb-12 fw-medium gray-color" for="invoice-cancel-reason">
               {{ 'invoices.cancel.reason' | translate }}
             </label>
             <textarea

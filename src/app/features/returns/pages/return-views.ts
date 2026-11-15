@@ -34,7 +34,7 @@ export function returnColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('returns.columns.order'),
-      cell: (row) => (row.order_number || `${i18n.instant('relationships.order')} #${row.order_id}`),
+      cell: (row) => (row.order_number || `#${row.order_id}`),
     },
     { key: 'status', header: i18n.instant('returns.columns.status') },
     {
@@ -72,7 +72,7 @@ export function returnItemColumns(i18n: I18nService): readonly DataTableColumn<R
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('returns.items.item'),
-      cell: (row) => (row.product_name || row.sku || `${i18n.instant('relationships.orderItem')} #${row.order_item_id}`),
+      cell: (row) => (row.product_name || row.sku || `#${row.order_item_id}`),
     },
     {
       key: 'quantity_requested',
@@ -126,10 +126,10 @@ export function returnFilters(i18n: I18nService): readonly FilterDefinition[] {
  */
 export function returnStatusVariant(status: ReturnStatus | null): StatusChipVariant {
   return statusTone(status, {
-    positive: [ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
+    positive: [ReturnStatus.EXCHANGED, ReturnStatus.APPROVED],
     pending: [ReturnStatus.PENDING],
     negative: [ReturnStatus.REJECTED],
-    neutral: [ReturnStatus.RESTOCKED, ReturnStatus.RECEIVED, ReturnStatus.APPROVED],
+    neutral: [ReturnStatus.REFUNDED, ReturnStatus.RESTOCKED, ReturnStatus.RECEIVED],
   });
 }
 

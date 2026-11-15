@@ -68,23 +68,23 @@
               <app-info-card [title]="'giftCards.detail.balance' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.columns.balance' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.columns.balance' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr" class="gift-card-list__numeric">{{
+                      <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
                         current.current_balance | money
                       }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.columns.issued' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.columns.issued' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr" class="gift-card-list__numeric">{{
+                      <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
                         current.initial_balance | money
                       }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.columns.currency' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.columns.currency' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="auto">{{ currencyText(current.currency_id) }}</bdi>
                     </dd>
@@ -101,7 +101,7 @@
                       `masked_code` is all the API ever returns. The full code
                       went to the recipient and cannot be recovered here.
                     -->
-                    <dt class="fw-semibold">{{ 'giftCards.columns.code' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.columns.code' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr" class="gift-card-list__code">{{
                         current.masked_code ?? dash()
@@ -109,17 +109,17 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.detail.publicId' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.detail.publicId' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr" class="gift-card-list__code">{{ current.public_id }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.detail.owner' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.detail.owner' | translate }}</dt>
                     <dd class="gray-color">
                       @if (current.owner_user_id) {
                         <app-entity-link type="user" [id]="current.owner_user_id">
-                          <bdi dir="ltr">{{ current.owner_name || (('relationships.customer' | translate) + ' #' + current.owner_user_id) }}</bdi>
+                          <bdi dir="ltr">{{ current.owner_name || ('#' + current.owner_user_id) }}</bdi>
                         </app-entity-link>
                       } @else {
                         <bdi>{{ dash() }}</bdi>
@@ -127,7 +127,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'giftCards.columns.createdAt' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'giftCards.columns.createdAt' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
@@ -156,7 +156,7 @@
                 <div class="col-lg-3 col-md-6">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="gift-card-adjust-amount"
                     >
                       {{ 'giftCards.adjust.fields.amount' | translate }}
@@ -178,7 +178,7 @@
                 <div class="col-lg-9 col-md-6">
                   <div class="tagus-form-group">
                     <label
-                      class="d-block mb-12 fw-semibold gray-color"
+                      class="d-block mb-12 fw-medium gray-color"
                       for="gift-card-adjust-reason"
                     >
                       {{ 'giftCards.adjust.fields.reason' | translate }}

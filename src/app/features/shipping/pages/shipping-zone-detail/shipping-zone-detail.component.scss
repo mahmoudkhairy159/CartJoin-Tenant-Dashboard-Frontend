@@ -1,7 +1,7 @@
 .shipping-zone-detail__grid {
   display: grid;
   gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .shipping-zone-detail__grid-item {
@@ -32,6 +32,6 @@
 .shipping-zone-detail__region-type {
   color: var(--appMutedTextColor);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }

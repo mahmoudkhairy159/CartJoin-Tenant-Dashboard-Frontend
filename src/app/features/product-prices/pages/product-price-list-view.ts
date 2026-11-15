@@ -26,7 +26,7 @@ export function productPriceColumns(
       reference: (row) => ({ type: 'product', id: row.variant?.product_id }),
       key: 'variant',
       header: i18n.instant('productPrices.columns.variant'),
-      cell: (row) => row.variant?.sku || `${i18n.instant('relationships.variant')} #${row.variant_id}`,
+      cell: (row) => row.variant?.sku || `#${row.variant_id}`,
     },
     { key: 'type', header: i18n.instant('productPrices.columns.type') },
     { key: 'price', header: i18n.instant('productPrices.columns.price'), align: 'end' },

@@ -72,7 +72,7 @@
           <!-- The one moment the secret exists on the client. -->
           @if (revealedSecret(); as secret) {
             <app-alert tone="warning" data-testid="webhook-secret">
-              <p class="fw-semibold mb-8">{{ 'webhooks.secret.title' | translate }}</p>
+              <p class="fw-medium mb-8">{{ 'webhooks.secret.title' | translate }}</p>
               <p class="mb-8">
                 <bdi dir="ltr" class="webhooks__secret">{{ secret }}</bdi>
               </p>
@@ -95,7 +95,7 @@
               <p class="mb-0">
                 {{ 'webhooks.blocked.description' | translate }}
                 @if (webhook.block_reason; as reason) {
-                  <span class="fw-semibold"> {{ reason }}</span>
+                  <span class="fw-medium"> {{ reason }}</span>
                 }
               </p>
             </app-alert>
@@ -111,7 +111,7 @@
               <app-info-card [title]="'webhooks.detail.summary' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'webhooks.columns.lastTriggered' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -119,14 +119,14 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'webhooks.columns.lastStatus' | translate }}</dt>
+                    <dt class="fw-medium">{{ 'webhooks.columns.lastStatus' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ webhook.last_status_code ?? dash() }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <!-- Cleared on the next success, so a streak is current, not historical. -->
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'webhooks.fields.consecutiveFailures' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -134,7 +134,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'webhooks.fields.secretRotatedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -186,7 +186,7 @@
                 (pageChange)="applyDeliveryPage($event)"
               >
                 <ng-template appDataTableCell="event_type" let-row>
-                  <a [routerLink]="deliveryLink(row)" class="fw-semibold">
+                  <a [routerLink]="deliveryLink(row)" class="fw-medium">
                     <bdi dir="ltr">{{ row.event_type ?? dash() }}</bdi>
                   </a>
                 </ng-template>

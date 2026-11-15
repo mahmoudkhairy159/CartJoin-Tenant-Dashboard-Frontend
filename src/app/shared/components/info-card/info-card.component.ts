@@ -21,7 +21,7 @@ export interface InfoCardRow {
       <dl class="tagus-dl app-info-card__rows">
         @for (row of rows(); track $index) {
           <div>
-            <dt class="fw-semibold">{{ row.label }}</dt>
+            <dt class="fw-medium">{{ row.label }}</dt>
             <dd class="gray-color">{{ row.value }}</dd>
           </div>
         }

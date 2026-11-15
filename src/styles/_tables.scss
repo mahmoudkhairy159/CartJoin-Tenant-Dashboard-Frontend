@@ -4,13 +4,12 @@
  * stacked cards instead of horizontal scrolling). Composed from Tagus card
  * tokens (tagus-card radius/shadow, dark-mode card color) only — no new
  * design language.
- */
-
-/*
+ */ /*
  * Leading id column. Every list puts `id` first, so pin it to its content
  * width and give it tabular figures — ids are scanned as a column of numbers,
  * not read as prose.
  */
+
 .tagus-mat-table {
   .mat-column-id {
     width: 1%;
@@ -21,9 +20,8 @@
   td.mat-column-id {
     color: var(--paragraphColor);
     font-weight: 500;
-  }
+  } /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
 
-  /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
   .app-datatable__cell--end {
     text-align: end;
     font-variant-numeric: tabular-nums;
@@ -45,11 +43,17 @@
       }
 
       .tagus-table-card-label {
+        display: block;
         font-size: 13px;
         color: var(--paragraphColor);
         margin-bottom: 2px;
       }
+
       .tagus-table-card-value {
+        display: block;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
         color: var(--blackColor);
         margin-bottom: 10px;
 
@@ -60,18 +64,18 @@
     }
   }
 }
+
 body.dark-theme {
   .tagus-table-cards {
     .tagus-table-card .tagus-table-card-value {
       color: var(--whiteColor);
     }
   }
-}
-
-/*
+} /*
  * products-customers identity cell, lifted out of Tagus's nested table
  * selectors so list/detail screens can share the same chrome.
  */
+
 .user-info {
   gap: 12px;
   padding-inline-end: 15px;
@@ -79,7 +83,7 @@ body.dark-theme {
   color: var(--blackColor);
   font: {
     size: 16px;
-    weight: 600;
+    weight: 500;
     family: var(--headingFontFamily);
   }
 
@@ -97,7 +101,13 @@ body.dark-theme {
     place-items: center;
     color: var(--whiteColor);
     background: var(--appAccentFillColor);
-    font-weight: 700;
+    font-weight: 500;
+  }
+
+  .title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .title h5 {
@@ -108,17 +118,16 @@ body.dark-theme {
     font-size: 14px;
     font-family: var(--fontFamily);
   }
-}
-
-/*
+} /*
  * products-customers in-cell overflow trigger. Tagus also styles this nested
  * under `.tagus-mat-table`; these rules cover the same look when the button
  * sits in a projected cell or stacked mobile card.
  */
+
 .dot-btn {
-  width: 30px;
-  height: 30px !important;
-  line-height: 30px;
+  width: 44px;
+  height: 44px !important;
+  line-height: 44px;
   padding: 0 !important;
   min-width: unset !important;
   display: inline-flex !important;
@@ -141,14 +150,13 @@ body.dark-theme {
 .tagus-card-header-actions {
   flex-wrap: wrap;
   gap: 10px;
-}
-
-/*
+} /*
  * Shared toolbar action buttons (`app-action-button`). Primary = Create
  * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
  * Angular Material M3 paints from `--mat-button-filled-*` (not only the
  * legacy `--mdc-filled-button-*` tokens Tagus mapped), so both are set.
  */
+
 .action-button.mat-mdc-unelevated-button {
   &.action-button--secondary,
   &.gray.small {
@@ -159,7 +167,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appControlBorderColor);
 
     i {
@@ -184,10 +192,10 @@ body.dark-theme {
     --mat-button-filled-label-text-color: var(--whiteColor);
     display: inline-flex !important;
     align-items: center;
-    min-height: var(--appActionButtonMinSize, 38px) !important;
+    min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 
     i {
       position: static;
@@ -200,8 +208,8 @@ body.dark-theme {
     }
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--aareRiverColor);
-      --mat-button-filled-container-color: var(--aareRiverColor);
+      --mdc-filled-button-container-color: var(--appAccentHoverFillColor);
+      --mat-button-filled-container-color: var(--appAccentHoverFillColor);
     }
   }
 
@@ -215,7 +223,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appNegativeColor);
     background-color: transparent !important;
 
@@ -246,11 +254,10 @@ body.dark-theme {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 25px;
-
-  /* Tagus blank-page / not-found composition: the glyph sits in a soft
+  padding: 25px; /* Tagus blank-page / not-found composition: the glyph sits in a soft
      tinted well so the placeholder has a focal point without an
      illustration. */
+
   i {
     display: grid;
     place-items: center;
@@ -276,13 +283,12 @@ body.dark-theme {
   p {
     max-width: 46ch;
   }
-}
-
-/*
+} /*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,
  * personal-info, stats and ui-kit tabs. Logical properties keep the same
  * rules valid in LTR and `.rtl-enabled` mode.
  */
+
 .app-detail-page.is-refreshing {
   .app-detail-header,
   .app-detail-page__body {
@@ -298,7 +304,7 @@ body.dark-theme {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--appContentGap);
+    gap: 20px;
   }
 
   .app-detail-header__person {
@@ -321,9 +327,9 @@ body.dark-theme {
     background-color: var(--appAccentFillColor);
     color: var(--whiteColor);
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
-    text-transform: uppercase;
+    text-transform: none;
 
     img {
       width: 100%;
@@ -332,14 +338,13 @@ body.dark-theme {
     }
 
     &.app-detail-header__avatar--icon {
-      width: 62px;
-      height: 62px;
-      border-radius: 12px;
-      background: var(--appNeutralSoftColor);
-      color: var(--heraBlueColor);
-
+      width: var(--appIconSize);
+      height: var(--appIconSize);
+      border-radius: 0;
+      background: transparent;
+      color: var(--appMutedTextColor);
       i {
-        font-size: 28px;
+        font-size: var(--appIconSize);
         line-height: 1;
       }
     }
@@ -372,7 +377,6 @@ body.dark-theme {
   .app-detail-header__actions {
     justify-content: flex-end;
     flex: 0 1 auto;
-    min-inline-size: 0;
   }
 }
 
@@ -381,7 +385,7 @@ body.dark-theme {
   align-items: center;
   gap: 5px;
   padding: 4px 11px;
-  border-radius: var(--appRadiusPill);
+  border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedFillColor);
   color: var(--appTextColor);
   font-size: 13px;
@@ -405,7 +409,7 @@ body.dark-theme {
   .app-detail-header__status-label {
     color: var(--appTextColor);
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
@@ -429,16 +433,15 @@ body.dark-theme {
     background-color: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 18px;
   }
 }
 
 .app-detail-tabs__panel {
   padding-block-start: 25px;
-}
+} /* pages/profile/stats — shared by detail pages with record metrics. */
 
-/* pages/profile/stats — shared by detail pages with record metrics. */
 .single-stats-box {
   .title {
     margin-inline-start: 18px;
@@ -467,10 +470,9 @@ body.dark-theme {
     i {
       line-height: 1;
     }
-  }
-
-  /* Stat tiles are not actionable: no hover inversion (motion rule). Tone
+  } /* Stat tiles are not actionable: no hover inversion (motion rule). Tone
      is carried by the icon well and the figure, never by pointer state. */
+
   .is-warning .icon,
   .app-stat-card--warning .icon {
     background: var(--appWarningSoftColor);
@@ -491,9 +493,7 @@ body.dark-theme {
 .app-detail-stat-note {
   margin-block-start: 2px;
   font-size: 12.5px;
-}
-
-/*
+} /*
  * Tagus personal-info `.list`: hairline-separated definition rows.
  *
  * Tagus pins the label to a fixed leading column (115px, 150px at >=1600px)
@@ -501,6 +501,7 @@ body.dark-theme {
  * reproduces that without the `span:nth-child(1) { width }` hack, and collapses
  * to stacked rows below the template's mobile breakpoint.
  */
+
 .tagus-dl {
   margin: 0;
 
@@ -544,17 +545,38 @@ body.dark-theme {
       text-decoration: underline;
     }
   }
+} /* Info-card owns the personal-info emphasis for projected custom rows too:
+   quiet muted label, prominent value — the data is the visual primary. */
+
+.app-info-card__rows {
+  > div > dt {
+    color: var(--appMutedTextColor);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  > div > dd {
+    color: var(--appHeadingColor);
+    font-weight: 500;
+  }
+
+  /* Wider label track than the Tagus default so the longest fact labels
+     ("Provider reference") never squeeze values on narrow cards. Declared
+     after .tagus-dl so it wins the cascade tie. */
+  > div {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
 }
 
-/* Info-card owns the personal-info emphasis for projected custom rows too. */
-.app-info-card__rows {
-  dt {
-    font-weight: 600;
-  }
+/* Overview grids read as one balanced row of equal-height cards instead of
+   ragged, content-height boxes (info-card hosts are unstyled inline by
+   default, so the mat-card inside never filled the track). */
+app-info-card {
+  display: block;
+}
 
-  dd {
-    color: var(--appTextColor);
-  }
+app-info-card > mat-card.tagus-card {
+  height: 100%;
 }
 
 @media only screen and (max-width: 767px) {
@@ -572,10 +594,13 @@ body.dark-theme {
     padding-block: 15px;
     font-size: var(--fontSize);
   }
-}
 
-/* Dark theme: surfaces, borders and text roles come from the tokens; only
+  .app-info-card__rows > div {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+} /* Dark theme: surfaces, borders and text roles come from the tokens; only
    the white-on-dark glyph colour of the overflow trigger needs restating. */
+
 body.dark-theme {
   .dot-btn {
     color: var(--whiteColor);
@@ -623,11 +648,6 @@ body.dark-theme {
 
 @media only screen and (max-width: 767px) {
   .app-detail-header {
-    .app-detail-header__actions:not(:empty) {
-      padding-block-start: var(--appContentGap);
-      border-block-start: 1px solid var(--appActionBarBorderColor);
-    }
-
     .app-detail-header__person {
       gap: 14px;
     }
@@ -640,7 +660,7 @@ body.dark-theme {
       &.app-detail-header__avatar--icon {
         width: 52px;
         height: 52px;
-        border-radius: 10px;
+        border-radius: 12px;
       }
     }
 
@@ -657,7 +677,7 @@ body.dark-theme {
     .icon {
       width: 50px;
       height: 50px;
-      border-radius: 5px;
+      border-radius: 8px;
       font-size: 25px;
     }
 
@@ -671,33 +691,162 @@ body.dark-theme {
   }
 }
 
-/* SEO meta lookup: the Open button stretches to the same 48px as the fields
-   beside it, so the row reads as one control group. */
-.seo-meta__lookup {
-  display: flex;
-  align-items: flex-end;
-  gap: 15px;
-  flex-wrap: wrap;
+/* Receipt figures and order references keep a stable scan line in either direction. */
+.app-money,
+.app-order-summary .app-summary-strip__id,
+.app-order-reference,
+.order-list__number,
+.mat-column-order_number app-entity-link {
+  font-family: var(--appFontMono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.app-money__currency {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: 400;
+}
+.app-order-reference,
+.order-list__number {
+  color: var(--appHeadingColor);
+}
+a:hover .app-order-reference,
+a:hover .order-list__number {
+  color: var(--heraBlueColor);
+}
+app-entity-link:has(.app-order-reference, .order-list__number) a,
+.mat-column-order_number app-entity-link a {
+  color: var(--appHeadingColor) !important;
+  font-weight: 400;
+  &:hover {
+    color: var(--heraBlueColor) !important;
+  }
+}
+.mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table,
+.tagus-mat-table .mat-mdc-table {
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    text-align: start !important;
+    padding-block: var(--appSpace3) !important;
+    padding-inline: var(--appSpace4);
+    font-variant-numeric: tabular-nums;
+  }
+  .mat-mdc-header-cell {
+    font-weight: 500 !important;
+    color: var(--appMutedTextColor) !important;
+    background: var(--appRaisedSurfaceColor);
+    border-inline: none !important;
 
-  .seo-meta__lookup-field {
-    flex: 1 1 220px;
-    min-width: 0;
-
-    .tagus-form-group {
-      margin-bottom: 0;
+    &::before,
+    &::after {
+      display: none;
     }
   }
-
-  app-action-button.seo-meta__lookup-btn {
-    flex: 0 0 auto;
-    margin-bottom: 1px;
-
-    .action-button.mat-mdc-unelevated-button,
-    .action-button.mat-mdc-unelevated-button.action-button--secondary {
-      min-height: 48px !important;
-      height: 48px !important;
-      width: auto;
-      min-width: 120px;
+  .mat-mdc-row {
+    height: var(--appTableRowHeight);
+  }
+  .mat-mdc-header-row {
+    height: var(--appTouchTarget);
+  }
+  .mat-sort-header-container {
+    justify-content: flex-start !important;
+  }
+  .mat-sort-header-content {
+    text-align: start;
+  }
+  .app-datatable__cell--end {
+    text-align: end !important;
+    .mat-sort-header-container {
+      justify-content: flex-end !important;
+    }
+    .mat-sort-header-content {
+      text-align: end;
+    }
+    .mat-sort-header-arrow {
+      order: -1;
+      margin-inline: 0 var(--appSpace1);
     }
   }
+}
+
+.app-money app-entity-link,
+.app-order-reference app-entity-link {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+  a {
+    color: var(--appHeadingColor);
+  }
+  a:hover {
+    color: var(--heraBlueColor);
+  }
+}
+
+app-entity-link .app-order-reference {
+  color: inherit;
+}
+.app-order-reference.app-reference--muted {
+  color: var(--appMutedTextColor);
+}
+
+// A detail tab owns vertical flow; wide tables own their horizontal scrolling.
+app-detail-tabs {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  .mat-mdc-tab-group,
+  .mat-mdc-tab-body-wrapper,
+  .mat-mdc-tab-body,
+  .mat-mdc-tab-body-content {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .mat-mdc-tab-body-content {
+    overflow-x: hidden;
+    > * {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :is(
+      app-entity-card,
+      app-detail-section,
+      app-info-card,
+      app-stat-card,
+      app-data-table,
+      .mat-mdc-card,
+      .mat-mdc-card-content,
+      .mat-expansion-panel,
+      .mat-expansion-panel-body
+    ) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :is(dt, dd, p) {
+      overflow-wrap: anywhere;
+    }
+  }
+  .tagus-mat-table {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .tagus-table-card,
+  .tagus-table-card > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+.tagus-mat-table a.app-order-reference { color: var(--appHeadingColor); }
+.tagus-mat-table a.app-order-reference:hover { color: var(--heraBlueColor); }
+.tagus-mat-table .app-reference--muted { color: var(--appMutedTextColor); }
+.app-money { font-size: max(1em, var(--appTextMeta)); }
+
+.user-info .title :is(h5, span[title]) {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

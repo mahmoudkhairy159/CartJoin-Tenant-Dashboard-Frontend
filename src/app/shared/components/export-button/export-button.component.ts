@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,7 +62,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
   selector: 'app-export-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionButtonComponent, TranslatePipe],
+  imports: [BidiTranslateComponent, ActionButtonComponent, TranslatePipe],
   template: `
     <span class="export-button">
       @if (mode() === 'sync') {
@@ -113,7 +114,10 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
             >
               {{ 'export.cooldown.message' | translate }}
               <span data-testid="export-cooldown-remaining">
-                {{ 'export.cooldown.remaining' | translate: { seconds: cooldownRemaining() } }}
+                <app-bidi-translate
+                  key="export.cooldown.remaining"
+                  [params]="{ seconds: cooldownRemaining() }"
+                />
               </span>
             </span>
           }

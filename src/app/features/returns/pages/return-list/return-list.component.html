@@ -20,7 +20,7 @@
   -->
   @if (returnWindowDays(); as days) {
     <app-alert tone="info" data-testid="return-policy-window">
-      {{ 'returns.policy.window' | translate: { days } }}
+      <app-bidi-translate [key]="'returns.policy.window'" [params]="{ days }" />
     </app-alert>
   }
 

@@ -39,7 +39,7 @@
 
         <div class="col-lg-6">
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-amount">
+            <label class="d-block mb-12 fw-medium gray-color" for="rate-quote-amount">
               {{ 'shippingRateQuotes.form.fields.amount' | translate }}
             </label>
             <!-- A text input: the value is a decimal string end to end. -->
@@ -66,7 +66,7 @@
             />
           } @else {
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="rate-quote-shipment">
+              <label class="d-block mb-12 fw-medium gray-color" for="rate-quote-shipment">
                 {{ 'shippingRateQuotes.form.fields.shipment' | translate }}
               </label>
               <input
@@ -86,9 +86,7 @@
           </p>
           @if (shipmentLinkId(); as shipmentId) {
             <p class="mt-8 mb-0" data-testid="rate-quote-shipment-link">
-              <app-entity-link type="shipment" [id]="shipmentId">{{
-                'shippingRateQuotes.form.hints.shipmentLink' | translate: { id: shipmentId }
-              }}</app-entity-link>
+              <app-entity-link type="shipment" [id]="shipmentId"><app-bidi-translate [key]="'shippingRateQuotes.form.hints.shipmentLink'" [params]="{ id: shipmentId }" /></app-entity-link>
             </p>
           }
         </div>

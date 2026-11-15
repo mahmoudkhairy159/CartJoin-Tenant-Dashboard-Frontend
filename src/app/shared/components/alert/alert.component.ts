@@ -103,7 +103,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
     .app-alert__title {
       display: block;
       margin-block-end: 2px;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .app-alert__message :is(p, ul, ol):last-child {

@@ -49,6 +49,22 @@ describe('DataTableComponent', () => {
     fixture.detectChanges();
   });
 
+  it('uses quiet reference typography for unresolved ids on desktop and mobile', () => {
+    fixture.componentRef.setInput('columns', [
+      { key: 'variant_id', header: 'Variant', cell: () => '#42' },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('td.mat-column-variant_id').classList).toContain(
+      'app-reference--muted',
+    );
+    expect(fixture.nativeElement.querySelector('[data-column=variant_id]').classList).toContain(
+      'app-reference--muted',
+    );
+    expect(fixture.nativeElement.querySelector('td.mat-column-variant_id').classList).toContain(
+      'app-order-reference',
+    );
+  });
+
   it('renders configured columns and row values', () => {
     const text = textContent();
 
@@ -90,6 +106,28 @@ describe('DataTableComponent', () => {
     const cell = fixture.nativeElement.querySelector('td.mat-column-id');
     expect(header.classList).toContain('app-datatable__cell--end');
     expect(cell.classList).toContain('app-datatable__cell--end');
+  });
+
+  it('keeps monetary and document reference roles consistent on desktop and mobile', () => {
+    fixture.componentRef.setInput('columns', [
+      { key: 'grand_total', header: 'Total', cell: () => '100.25' },
+      { key: 'order_number', header: 'Order', cell: () => 'ORD-12' },
+      { key: 'count', header: 'Count', cell: () => 12, align: 'end' },
+    ]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('th.mat-column-grand_total.app-datatable__cell--end')).not.toBeNull();
+    expect(host.querySelector('td.mat-column-grand_total.app-money')?.textContent).toContain(
+      '100.25',
+    );
+    expect(host.querySelector('td.mat-column-order_number.app-order-reference')).not.toBeNull();
+    expect(host.querySelector('td.mat-column-count.app-money')).toBeNull();
+    expect(host.querySelector('.tagus-table-card-value.app-money')?.textContent).toContain(
+      '100.25',
+    );
+    expect(
+      host.querySelector('[data-column=order_number].app-order-reference')?.textContent,
+    ).toContain('ORD-12');
   });
 
   it('uses compact cell spacing without sticky column overlays when requested', () => {

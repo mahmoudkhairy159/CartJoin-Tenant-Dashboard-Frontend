@@ -23,6 +23,7 @@ import { MyStoreApiService } from '@features/my-store/services/my-store-api.serv
 import { MyStoreStore } from '@features/my-store/services/my-store.store';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -48,6 +49,7 @@ import { personInitials } from '@shared/utils/person-initials';
     LanguageSwitcherComponent,
     NavSearchComponent,
     NotificationBellComponent,
+    CustomizerTriggerComponent,
   ],
   template: `
     <header
@@ -61,7 +63,7 @@ import { personInitials } from '@shared/utils/person-initials';
       [class.card-border-radius]="!theme.state().cardRounded"
       [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
-      <div class="d-md-flex align-items-center justify-content-space-between">
+      <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">
           <button
             type="button"
@@ -76,55 +78,113 @@ import { personInitials } from '@shared/utils/person-initials';
             <span class="bottom-bar"></span>
           </button>
 
-          <button
-            type="button"
-            mat-icon-button
-            class="menu-btn rounded-circle p-0 border-none position-relative"
-            #appsTrigger="matMenuTrigger"
-            [matMenuTriggerFor]="appsMenu"
-            [attr.aria-label]="'nav.apps' | translate"
-          >
-            <i class="ri-apps-2-line" aria-hidden="true"></i>
-          </button>
-          <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
-            <div class="menu-header d-flex align-items-center justify-content-space-between">
-              <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
-            </div>
-            <div class="menu-body">
-              <div class="d-flex flex-wrap align-items-center">
-                @for (item of appShortcuts(); track item.route) {
-                  <a class="dropdown-item" [routerLink]="item.route">
-                    <i [class]="item.icon" aria-hidden="true"></i>
-                    <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
-                  </a>
-                }
-              </div>
-            </div>
-            <div class="menu-footer">
-              <!-- The launcher shows only the first few pages; the rest are one
-                   search away, so the footer hands focus to the search box. -->
-              <button
-                type="button"
-                class="menu-footer__search fw-medium position-relative"
-                data-testid="apps-menu-search"
-                (click)="focusSearch()"
-              >
-                {{ 'nav.searchAllPages' | translate }}
-                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-              </button>
-            </div>
-          </mat-menu>
-
           <!-- Tagus's search box, wired as a jump-to-page control (no global
                search endpoint exists on the admin guard). -->
           <app-nav-search />
         </div>
 
-        <ul class="header-right-side d-flex align-items-center mt-0 mb-0">
-          <li>
-            <app-language-switcher variant="menu" />
-          </li>
+        <div class="header-secondary-area">
+          <ul class="header-secondary-actions">
+            <li>
+              <button
+                type="button"
+                mat-icon-button
+                class="menu-btn rounded-circle p-0 border-none position-relative"
+                #appsTrigger="matMenuTrigger"
+                [matMenuTriggerFor]="appsMenu"
+                [attr.aria-label]="'nav.apps' | translate"
+              >
+                <i class="ri-apps-2-line" aria-hidden="true"></i>
+              </button>
+              <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
+                <div class="menu-header d-flex align-items-center justify-content-space-between">
+                  <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
+                </div>
+                <div class="menu-body">
+                  <div class="d-flex flex-wrap align-items-center">
+                    @for (item of appShortcuts(); track item.route) {
+                      <a class="dropdown-item" [routerLink]="item.route">
+                        <i [class]="item.icon" aria-hidden="true"></i>
+                        <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
+                      </a>
+                    }
+                  </div>
+                </div>
+                <div class="menu-footer">
+                  <!-- The launcher shows only the first few pages; the rest are one
+                   search away, so the footer hands focus to the search box. -->
+                  <button
+                    type="button"
+                    class="menu-footer__search fw-medium position-relative"
+                    data-testid="apps-menu-search"
+                    (click)="focusSearch()"
+                  >
+                    {{ 'nav.searchAllPages' | translate }}
+                    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </mat-menu>
+            </li>
+            <li>
+              <app-language-switcher variant="menu" />
+            </li>
 
+            <li>
+              <button
+                type="button"
+                mat-icon-button
+                class="btn p-0 border-none rounded-circle position-relative"
+                (click)="theme.toggleAppearance()"
+                [attr.aria-label]="
+                  (theme.state().appearance === 'dark'
+                    ? 'appearance.useLight'
+                    : 'appearance.useDark'
+                  ) | translate
+                "
+              >
+                <i
+                  [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </li>
+
+            <li><app-customizer-trigger /></li>
+          </ul>
+          <div class="header-context">
+            @if (myStore.name(); as storeName) {
+              <div class="header-store-item">
+                <!--
+                The acting store, so the operator can tell which tenant they're
+                in at a glance — the session payload carries only the admin's
+                own identity, never the store's.
+              -->
+                <span
+                  class="store-chip fw-medium"
+                  [title]="storeName"
+                  data-testid="header-store-name"
+                >
+                  <i class="ri-store-2-line" aria-hidden="true"></i>
+                  <bdi>{{ storeName }}</bdi>
+                </span>
+              </div>
+            }
+
+            <div class="header-date-item">
+              <!-- Tagus draws this as a button; it is a label. -->
+              <time
+                class="header-date"
+                [attr.datetime]="isoDate"
+                [attr.aria-label]="fullDate()"
+                data-testid="header-date"
+              >
+                <i class="ri-calendar-line" aria-hidden="true"></i>
+                {{ formattedDate() }}
+              </time>
+            </div>
+          </div>
+        </div>
+        <ul class="header-right-side">
           <li>
             <!--
               Was a hardcoded empty Tagus demo dropdown; now the real
@@ -132,60 +192,14 @@ import { personInitials } from '@shared/utils/person-initials';
             -->
             <app-notification-bell />
           </li>
-
           <li>
-            <button
-              type="button"
-              mat-icon-button
-              class="btn p-0 border-none rounded-circle position-relative"
-              (click)="theme.toggleAppearance()"
-              [attr.aria-label]="
-                (theme.state().appearance === 'dark' ? 'appearance.useLight' : 'appearance.useDark')
-                  | translate
-              "
-            >
-              <i
-                [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
-                aria-hidden="true"
-              ></i>
-            </button>
-          </li>
-
-          @if (myStore.name(); as storeName) {
-            <li class="header-store-item">
-              <!--
-                The acting store, so the operator can tell which tenant they're
-                in at a glance — the session payload carries only the admin's
-                own identity, never the store's.
-              -->
-              <span class="store-chip fw-semibold" data-testid="header-store-name">
-                <i class="ri-store-2-line" aria-hidden="true"></i>
-                {{ storeName }}
-              </span>
-            </li>
-          }
-
-          <li class="header-date-item">
-            <!-- Tagus draws this as a button; it is a label. -->
-            <time
-              class="date-btn header-date main-color fw-semibold position-relative"
-              [attr.datetime]="isoDate"
-              [attr.aria-label]="fullDate()"
-              data-testid="header-date"
-            >
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ formattedDate() }}
-            </time>
-          </li>
-
-          <li>
-            <!-- A text button, not an icon button: the visible role and name
-                 are the accessible name, so no aria-label overrides them. -->
+            <!-- Keep the identity accessible when the phone layout shows only its avatar. -->
             <button
               type="button"
               mat-button
               class="profile-btn header-profile-trigger main-color border-none bg-transparent position-relative"
               data-testid="profile-trigger"
+              [attr.aria-label]="displayName()"
               [matMenuTriggerFor]="profileMenu"
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
@@ -196,8 +210,10 @@ import { personInitials } from '@shared/utils/person-initials';
                 }
               </span>
               <span class="profile-copy">
-                <span class="profile-role">{{ roleName() }}</span>
-                <span class="fw-semibold profile-name">{{ displayName() }}</span>
+                <span class="profile-role" [title]="roleName()">{{ roleName() }}</span>
+                <span class="fw-medium profile-name" [title]="displayName()">{{
+                  displayName()
+                }}</span>
               </span>
             </button>
 
@@ -232,18 +248,25 @@ import { personInitials } from '@shared/utils/person-initials';
     .store-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border: 1px solid var(--appBorderColor);
+      gap: var(--appSpace2);
+      padding: 0;
+      max-inline-size: var(--appHeaderStoreWidth);
+      overflow: hidden;
+      border: 0;
       border-radius: var(--appRadiusPill);
       color: var(--appHeadingColor);
-      font-size: 13px;
+      font-size: var(--appTextSmall);
       white-space: nowrap;
     }
 
+    .store-chip bdi {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .store-chip i {
-      color: var(--appPositiveColor);
-      font-size: 15px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
     }
   `,
 })
@@ -288,12 +311,16 @@ export class HeaderComponent {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
+      numberingSystem: 'latn',
     }).format(this.today),
   );
 
   /** The weekday form, read out in full where the chip shows the short one. */
   readonly fullDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'full' }).format(this.today),
+    new Intl.DateTimeFormat(this.i18n.language(), {
+      dateStyle: 'full',
+      numberingSystem: 'latn',
+    }).format(this.today),
   );
 
   readonly displayName = computed(() => this.session.tenantAdmin()?.name ?? '');

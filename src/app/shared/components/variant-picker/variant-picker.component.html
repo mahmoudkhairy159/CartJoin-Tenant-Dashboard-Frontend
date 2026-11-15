@@ -13,7 +13,7 @@
     @let showOriginal = unresolved() && original?.variant_id === variantControl.value;
     @let originalLabel = original?.variant_name || original?.variant_sku;
     <div class="tagus-form-group">
-      <label class="d-block mb-12 fw-semibold gray-color" [id]="labelId">
+      <label class="d-block mb-12 fw-medium gray-color" [id]="labelId">
         {{ variantLabel() || ('pickers.variant.variant' | translate) }}
       </label>
       <mat-select
@@ -52,7 +52,7 @@
           current value is kept and will still be submitted.
         -->
         <p class="muted-color mt-8 mb-0" [attr.data-testid]="testId() + '-unresolved'">
-          {{ 'pickers.variant.unresolved' | translate: { id: variantControl.value } }}
+          <app-bidi-translate [key]="'pickers.variant.unresolved'" [params]="{ id: variantControl.value }" />
         </p>
       } @else if (productControl.value && variants().length === 0) {
         <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.none' | translate }}</p>

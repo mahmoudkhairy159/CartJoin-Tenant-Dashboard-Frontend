@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,7 +49,7 @@ let nextVariantPickerId = 0;
   selector: 'app-variant-picker',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, MatSelectModule, EntitySelectComponent, EntityLinkComponent],
+  imports: [BidiTranslateComponent, ReactiveFormsModule, TranslatePipe, MatSelectModule, EntitySelectComponent, EntityLinkComponent],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

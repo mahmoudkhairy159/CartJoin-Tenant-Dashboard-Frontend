@@ -37,7 +37,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="question" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-semibold">{{
+            <a [routerLink]="detailLink(row)" class="fw-medium">{{
               row.question || ('reviews.emptyValue' | translate)
             }}</a>
           </ng-template>

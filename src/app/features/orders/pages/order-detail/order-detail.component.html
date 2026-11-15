@@ -12,7 +12,7 @@
   (notFoundAction)="backToList()"
 >
   @if (order(); as record) {
-    <app-detail-header
+    <app-detail-header class="app-reference-header"
       detailPageHeader
       [title]="record.order_number"
       [subtitle]="record.user?.name ?? record.user?.email ?? null"
@@ -83,7 +83,7 @@
           <ng-template appDataTableCell="product" let-item>
             @if (item.product_id) {
               <app-entity-link type="product" [id]="item.product_id">
-                <bdi dir="auto">{{ item.product_name || item.sku || (item.product_id ? ('relationships.product' | translate) + ' #' + item.product_id : dash()) }}</bdi>
+                <bdi dir="auto">{{ item.product_name || item.sku || (item.product_id ? ('#' + item.product_id) : dash()) }}</bdi>
               </app-entity-link>
             } @else {
               <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
@@ -110,7 +110,7 @@
           <div [class.order-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="order-detail__numeric">{{ row.value | money }}</bdi>
+              <bdi dir="ltr" class="app-money order-detail__numeric">{{ row.value | money }}</bdi>
             </dd>
           </div>
         }
@@ -293,7 +293,7 @@
               -->
               @if (isTerminal()) {
                 <app-alert tone="info" data-testid="order-terminal-notice">
-                  {{ 'orders.transitions.terminal' | translate: { status: statusText(record.status) } }}
+                  <app-bidi-translate [key]="'orders.transitions.terminal'" [params]="{ status: statusText(record.status) }" />
                 </app-alert>
               } @else if (availableTransitions().length === 0 && !canCancel()) {
                 <p class="muted-color" data-testid="order-no-actions">
@@ -308,7 +308,7 @@
                       [testId]="'order-transition-' + target"
                       (clicked)="changeStatus(target)"
                     >
-                      {{ 'orders.transitions.moveTo' | translate: { status: statusText(target) } }}
+                      <app-bidi-translate [key]="'orders.transitions.moveTo'" [params]="{ status: statusText(target) }" />
                     </app-action-button>
                   }
                   @if (canCancel()) {
@@ -343,7 +343,7 @@
                               }}</bdi>
                               <i class="ri-arrow-right-line" aria-hidden="true"></i>
                             }
-                            <bdi dir="auto" class="fw-semibold">{{ statusText(entry.to_status) }}</bdi>
+                            <bdi dir="auto" class="fw-medium">{{ statusText(entry.to_status) }}</bdi>
                           </span>
                           <bdi dir="ltr" class="order-detail__timeline-time">{{
                             formatDate(entry.created_at)
@@ -379,7 +379,7 @@
                   }
 
                   <div class="tagus-form-group">
-                    <label class="fw-semibold" for="order-note-body">
+                    <label class="fw-medium" for="order-note-body">
                       {{ 'orders.notes.add' | translate }}
                     </label>
                     <textarea

@@ -14,7 +14,7 @@
   @if (vendor(); as record) {
     <app-detail-header
       detailPageHeader
-      [title]="record.vendor?.name || ('relationships.vendor' | translate) + ' #' + record.vendor_id"
+      [title]="record.vendor?.name || ('#' + record.vendor_id)"
       [imageUrl]="record.vendor?.logo_url ?? null"
     >
       <ng-container detailHeaderChips>
@@ -149,16 +149,14 @@
                       <div class="col-lg-4">
                         <div class="tagus-form-group">
                           <label
-                            class="d-block mb-12 fw-semibold gray-color"
+                            class="d-block mb-12 fw-medium gray-color"
                             for="vendor-commission"
                           >
                             {{ 'tenantVendors.commission.field' | translate }} <span>*</span>
                           </label>
                           <mat-form-field appearance="fill" subscriptSizing="dynamic">
                             <i class="ri-percent-line" aria-hidden="true"></i>
-                            <mat-label>{{
-                              'tenantVendors.commission.field' | translate
-                            }}</mat-label>
+
                             <input
                               matInput
                               id="vendor-commission"

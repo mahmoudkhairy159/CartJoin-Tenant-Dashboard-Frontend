@@ -19,7 +19,7 @@ import { MatButtonModule } from '@angular/material/button';
     <button
       mat-flat-button
       [attr.type]="type()"
-      class="d-block fw-semibold"
+      class="d-block fw-medium"
       [class.tagus]="variant() === 'primary'"
       [class.gray]="variant() === 'secondary'"
       [disabled]="disabled()"

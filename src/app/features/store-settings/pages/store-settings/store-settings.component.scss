@@ -1,7 +1,7 @@
 .settings__grid {
   display: grid;
   gap: 20px 25px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 
 .settings__row {
@@ -23,17 +23,17 @@
   gap: 6px;
   padding: 4px 10px;
   border: 1px solid var(--appWarningColor);
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--appWarningColor);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 // Read-only entries: the platform's terms and the derived columns.
 .settings__readonly {
   display: grid;
   gap: 15px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   margin: 0;
 
   dd {

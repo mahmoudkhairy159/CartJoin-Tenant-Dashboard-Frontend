@@ -50,8 +50,9 @@
           <ng-template appDataTableCell="title" let-row>
             <a
               [routerLink]="detailLink(row)"
-              class="fw-semibold"
+              class="inbox__title"
               [class.inbox__unread]="!row.is_read"
+                [title]="row.title || dash()"
               >{{ row.title || dash() }}</a
             >
           </ng-template>

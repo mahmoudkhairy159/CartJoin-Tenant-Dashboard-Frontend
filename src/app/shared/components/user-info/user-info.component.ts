@@ -18,12 +18,12 @@ import { personInitials } from '@shared/utils/person-initials';
         <span class="user-info__initials" aria-hidden="true">{{ initials() }}</span>
       }
       <div class="title">
-        <h5 class="fw-semibold mb-5">
+        <h5 class="fw-medium mb-5" [title]="name()">
           {{ name() }}
           <ng-content />
         </h5>
         @if (subtitle()) {
-          <span class="d-block muted-color">{{ subtitle() }}</span>
+          <span class="d-block muted-color" [title]="subtitle()">{{ subtitle() }}</span>
         }
       </div>
     </div>

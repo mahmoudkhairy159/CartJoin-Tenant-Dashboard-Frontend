@@ -8,7 +8,7 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogModule } from '@angular/material/dialog';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -53,6 +53,7 @@ export const appConfig: ApplicationConfig = {
       }),
     }),
     importProvidersFrom(MatDialogModule, MatSnackBarModule),
+    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { panelClass: 'app-dialog-panel' } },
     // One translated paginator intl for every mat-paginator in the app.
     { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
     APP_LOCALE_ID,

@@ -55,14 +55,14 @@
             <!-- The table wraps this in the anchor: the column declares a
                  `reference`, so a role without `price_lists.show` reads the
                  name as text instead of following a link it cannot open. -->
-            <span class="fw-semibold"
+            <span class="fw-medium"
               ><bdi dir="auto">{{ row.name }}</bdi></span
             >
           </ng-template>
 
           <!-- `currency_code` is a show-only field; the list has the id. -->
           <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{ row.currency_code || ('relationships.currency' | translate) + ' #' + row.currency_id }}</bdi>
+            <bdi dir="ltr">{{ row.currency_code || ('#' + row.currency_id) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="items_count" let-row>

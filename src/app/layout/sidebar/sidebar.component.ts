@@ -227,6 +227,8 @@ interface NavSection {
      * align to the writing-mode start edge (right in Arabic).
      */
     .logo-text {
+      font-family: var(--appFontDisplay);
+      font-weight: 500;
       flex: 1 1 auto;
       min-width: 0;
       margin: 0 !important;

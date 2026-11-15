@@ -27,10 +27,10 @@ export function cmsPageStatusVariant(status: CmsPageStatus | null | undefined): 
   return statusTone(
     status,
     {
-      positive: [CmsPageStatus.PUBLISHED],
-      pending: [CmsPageStatus.DRAFT],
-      inactive: [CmsPageStatus.ARCHIVED],
-    },
+    positive: [CmsPageStatus.PUBLISHED],
+    inactive: [CmsPageStatus.ARCHIVED],
+    neutral: [CmsPageStatus.DRAFT],
+  },
     'inactive',
   );
 }

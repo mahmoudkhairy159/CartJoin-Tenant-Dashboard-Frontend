@@ -84,7 +84,7 @@
                       [attr.data-testid]="'config-' + entry.key"
                     >
                       <label
-                        class="d-block mb-12 fw-semibold gray-color"
+                        class="d-block mb-12 fw-medium gray-color"
                         [attr.for]="controlId(entry.key)"
                       >
                         {{ labelFor(entry) }}
@@ -103,7 +103,7 @@
                       class="tagus-form-group without-icon settings-form__file"
                       [attr.data-testid]="'config-' + entry.key"
                     >
-                      <label class="d-block mb-12 fw-semibold gray-color">{{
+                      <label class="d-block mb-12 fw-medium gray-color">{{
                         labelFor(entry)
                       }}</label>
                       @if (entry.value) {
@@ -161,7 +161,7 @@
       [class.settings-form__field--rtl]="contentLocale === 'ar'"
     >
       <label
-        class="settings-form__field-label d-block mb-12 fw-semibold gray-color"
+        class="settings-form__field-label d-block mb-12 fw-medium gray-color"
         [attr.for]="controlId(entry.key)"
         [attr.dir]="fieldLabelDirection(entry)"
       >

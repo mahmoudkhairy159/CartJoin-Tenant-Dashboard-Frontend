@@ -26,7 +26,7 @@
 
       <div class="col-lg-4 col-md-6">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-amount">
+          <label class="d-block mb-12 fw-medium gray-color" for="preview-amount">
             {{ 'commissions.fields.amount' | translate }}<span>*</span>
           </label>
           <!-- A text input: the value is a decimal string end to end. -->
@@ -62,7 +62,7 @@
           />
         } @else {
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="preview-product">
+            <label class="d-block mb-12 fw-medium gray-color" for="preview-product">
               {{ 'commissions.fields.productId' | translate }}
             </label>
             <input
@@ -90,7 +90,7 @@
           />
         } @else {
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="preview-category">
+            <label class="d-block mb-12 fw-medium gray-color" for="preview-category">
               {{ 'commissions.fields.categoryId' | translate }}
             </label>
             <input
@@ -110,7 +110,7 @@
 
       <div class="col-lg-3 col-md-6">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-tax">
+          <label class="d-block mb-12 fw-medium gray-color" for="preview-tax">
             {{ 'commissions.fields.taxAmount' | translate }}
           </label>
           <input
@@ -127,7 +127,7 @@
 
       <div class="col-lg-3 col-md-6">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-shipping">
+          <label class="d-block mb-12 fw-medium gray-color" for="preview-shipping">
             {{ 'commissions.fields.shippingShare' | translate }}
           </label>
           <input
@@ -144,7 +144,7 @@
 
       <div class="col-lg-3 col-md-6">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-semibold gray-color" for="preview-quantity">
+          <label class="d-block mb-12 fw-medium gray-color" for="preview-quantity">
             {{ 'commissions.fields.quantity' | translate }}
           </label>
           <input
@@ -189,21 +189,21 @@
     <section class="mt-25" data-testid="commission-preview-result">
       <dl class="commissions-list__metrics">
         <div>
-          <dt class="fw-semibold gray-color">
+          <dt class="fw-medium gray-color">
             {{ 'commissions.columns.commission' | translate }}
           </dt>
           <dd>
-            <bdi dir="ltr">{{ preview.commission_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ preview.commission_amount | money }}</bdi>
           </dd>
         </div>
         <div>
-          <dt class="fw-semibold gray-color">{{ 'commissions.fields.base' | translate }}</dt>
+          <dt class="fw-medium gray-color">{{ 'commissions.fields.base' | translate }}</dt>
           <dd>
-            <bdi dir="ltr">{{ preview.commission_base_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ preview.commission_base_amount | money }}</bdi>
           </dd>
         </div>
         <div>
-          <dt class="fw-semibold gray-color">
+          <dt class="fw-medium gray-color">
             {{ 'commissions.fields.resolutionSource' | translate }}
           </dt>
           <dd>{{ resolutionLabel() }}</dd>
@@ -241,7 +241,7 @@
           />
         } @else {
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-semibold gray-color" for="capture-order">
+            <label class="d-block mb-12 fw-medium gray-color" for="capture-order">
               {{ 'commissions.fields.orderId' | translate }}<span>*</span>
             </label>
             <input
@@ -270,9 +270,7 @@
       </app-action-button>
 
       @if (capturedCount() !== null) {
-        <span class="muted-color" data-testid="capture-result">{{
-          'commissions.capture.result' | translate: { count: capturedCount() }
-        }}</span>
+        <span class="muted-color" data-testid="capture-result"><app-bidi-translate [key]="'commissions.capture.result'" [params]="{ count: capturedCount() }" /></span>
       }
     </div>
   </form>

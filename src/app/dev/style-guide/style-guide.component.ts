@@ -64,8 +64,8 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
           <mat-card-header><h5 class="mb-0">Buttons</h5></mat-card-header>
           <mat-card-content>
             <div class="d-flex align-items-center flex-wrap gap-2">
-              <button mat-flat-button class="tagus fw-semibold">Primary</button>
-              <button mat-flat-button class="gray fw-semibold">Secondary</button>
+              <button mat-flat-button class="tagus fw-medium">Primary</button>
+              <button mat-flat-button class="gray fw-medium">Secondary</button>
               <button class="default-btn">Default button</button>
               <button mat-flat-button class="tagus" (click)="openDialog()">
                 Open confirm dialog
@@ -96,19 +96,19 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
             <div class="row">
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color">Name</label>
+                  <label class="d-block mb-12 fw-medium gray-color">Name</label>
                   <mat-form-field appearance="fill">
                     <i class="ri-user-3-line"></i>
-                    <mat-label>Enter name</mat-label>
+
                     <input matInput />
                   </mat-form-field>
                 </div>
               </div>
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color">Role</label>
+                  <label class="d-block mb-12 fw-medium gray-color">Role</label>
                   <mat-form-field appearance="fill">
-                    <mat-label>Select role</mat-label>
+
                     <mat-select>
                       <mat-option value="admin">Admin</mat-option>
                       <mat-option value="super">Super Admin</mat-option>
@@ -118,9 +118,9 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               </div>
               <div class="col-lg-12">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color">Notes</label>
+                  <label class="d-block mb-12 fw-medium gray-color">Notes</label>
                   <mat-form-field appearance="fill">
-                    <mat-label>Enter notes</mat-label>
+
                     <textarea matInput rows="3"></textarea>
                   </mat-form-field>
                 </div>

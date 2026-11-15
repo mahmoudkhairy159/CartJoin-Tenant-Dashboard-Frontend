@@ -68,7 +68,7 @@
               <app-info-card [title]="'wallet.cases.detail.timeline' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'wallet.cases.columns.detectedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -76,7 +76,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'wallet.cases.fields.lastDetectedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -84,7 +84,7 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">
+                    <dt class="fw-medium">
                       {{ 'wallet.cases.fields.resolvedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
@@ -93,7 +93,7 @@
                   </div>
                   @if (record.resolution_note) {
                     <div>
-                      <dt class="fw-semibold">
+                      <dt class="fw-medium">
                         {{ 'wallet.cases.fields.resolutionNote' | translate }}
                       </dt>
                       <dd class="gray-color">{{ record.resolution_note }}</dd>
@@ -136,7 +136,7 @@
 
               <form [formGroup]="resolveForm" (ngSubmit)="submitResolve()">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="resolution-note">
+                  <label class="d-block mb-12 fw-medium gray-color" for="resolution-note">
                     {{ 'wallet.cases.fields.resolutionNote' | translate }}<span>*</span>
                   </label>
                   <textarea
