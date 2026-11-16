@@ -213,7 +213,9 @@
                     <dt class="reference__config-heading">
                       <bdi dir="auto">{{ row.label ?? row.path }}</bdi>
                       @if (row.type) {
-                        <bdi dir="ltr" class="reference__config-type">{{ row.type }}</bdi>
+                        <bdi dir="ltr" class="reference__config-type">{{
+                          ('referenceData.configTypes.' + row.type) | translate
+                        }}</bdi>
                       }
                     </dt>
                     <dd class="reference__config-value" dir="auto">

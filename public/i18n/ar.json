@@ -7979,6 +7979,13 @@
         "title": "لا توجد دول",
         "description": "لا توجد دولة نشطة منشورة"
       }
+    },
+    "configTypes": {
+      "string": "نص",
+      "number": "رقم",
+      "boolean": "تبديل",
+      "json": "JSON",
+      "file": "ملف"
     }
   },
   "detail": {

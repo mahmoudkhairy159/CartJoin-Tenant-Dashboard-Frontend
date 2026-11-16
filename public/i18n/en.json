@@ -7979,6 +7979,13 @@
         "title": "No countries",
         "description": "No active country is published"
       }
+    },
+    "configTypes": {
+      "string": "Text",
+      "number": "Number",
+      "boolean": "Toggle",
+      "json": "JSON",
+      "file": "File"
     }
   },
   "detail": {
