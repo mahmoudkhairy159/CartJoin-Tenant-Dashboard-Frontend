@@ -196,6 +196,10 @@
             </a>
           </ng-template>
 
+          <ng-template appDataTableCell="period" let-row>
+            <app-date-range [start]="row.period_start" [end]="row.period_end" />
+          </ng-template>
+
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
               enumName="SettlementStatus"

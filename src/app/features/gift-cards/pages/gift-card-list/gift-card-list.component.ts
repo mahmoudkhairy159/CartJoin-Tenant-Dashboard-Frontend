@@ -116,7 +116,7 @@ export class GiftCardListComponent implements OnInit {
 
   /** Rows carry only `currency_id`, so the code comes from the session lookup. */
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
+    this.currencyLookup.codeFor(id) ?? `#${id}`;
 
   readonly columns = translatedComputed(() =>
     giftCardColumns(this.i18n, this.locale, this.currencyCode),

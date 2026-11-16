@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay, map } from 'rxjs';
+import { EMPTY, Observable, expand, reduce, shareReplay } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { Paginated } from '@core/models/paginated.model';
@@ -50,13 +50,21 @@ export class CurrencyLookupService {
    */
   codes(): Observable<ReadonlyMap<number, string>> {
     this.codeMap ??= this.api.listRecords({ isActive: 1, per_page: 100 }).pipe(
-      map((page) => {
-        const map = new Map<number, string>();
+      expand((page) =>
+        page && page.pagination.current_page < page.pagination.last_page
+          ? this.api.listRecords({
+              isActive: 1,
+              per_page: 100,
+              page: page.pagination.current_page + 1,
+            })
+          : EMPTY,
+      ),
+      reduce((codes, page) => {
         for (const item of page?.items ?? []) {
-          map.set(item.id, item.code);
+          codes.set(item.id, item.code);
         }
-        return map as ReadonlyMap<number, string>;
-      }),
+        return codes;
+      }, new Map<number, string>()),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
     return this.codeMap;

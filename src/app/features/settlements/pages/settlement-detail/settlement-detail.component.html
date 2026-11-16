@@ -115,19 +115,11 @@
                   <div>
                     <dt class="fw-medium">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="record.period_start | localDateTime: 'short' : dash()"
-                        >{{ record.period_start | localDateTime: 'short' : dash() }}</bdi
-                      >
-                      –
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="record.period_end | localDateTime: 'short' : dash()"
-                        >{{ record.period_end | localDateTime: 'short' : dash() }}</bdi
-                      >
+                      <app-date-range
+                        [start]="record.period_start"
+                        [end]="record.period_end"
+                        [empty]="dash()"
+                      />
                     </dd>
                   </div>
                   <div>

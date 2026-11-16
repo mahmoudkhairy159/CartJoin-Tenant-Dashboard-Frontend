@@ -170,7 +170,13 @@
                     <i class="ri-calendar-2-line" aria-hidden="true"></i>
                     {{ 'coupons.columns.window' | translate }}
                   </dt>
-                  <dd>{{ windowText(current) }}</dd>
+                  <dd>
+                    <app-date-range
+                      [start]="current.starts_at"
+                      [end]="current.ends_at"
+                      [label]="windowText(current)"
+                    />
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>

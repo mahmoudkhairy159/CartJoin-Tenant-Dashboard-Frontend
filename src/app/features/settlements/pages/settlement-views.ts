@@ -7,6 +7,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatDateRange } from '@shared/utils/date-range';
 import { statusTone } from '@shared/utils/status-tone';
 
 /**
@@ -92,13 +93,13 @@ export function settlementColumns(
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
       cell: (row) => row.vendor_name || `#${row.vendor_id}`,
+      referenceName: (row) => row.vendor_name?.trim() || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     {
       key: 'period',
       header: i18n.instant('settlements.columns.period'),
-      cell: (row) =>
-        `${formatBackendUtcDateTime(row.period_start, locale, 'short', dash)} – ${formatBackendUtcDateTime(row.period_end, locale, 'short', dash)}`,
+      cell: (row) => formatDateRange(row.period_start, row.period_end, locale, dash),
     },
     { key: 'gross_amount', header: i18n.instant('settlements.columns.gross'), align: 'end' },
     {
@@ -142,6 +143,7 @@ export function payoutColumns(
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
       cell: (row) => row.vendor_name || `#${row.vendor_id}`,
+      referenceName: (row) => row.vendor_name?.trim() || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'amount', header: i18n.instant('settlements.payouts.columns.amount'), align: 'end' },
@@ -188,6 +190,7 @@ export function settingColumns(
       key: 'vendor_id',
       header: i18n.instant('settlements.columns.vendor'),
       cell: (row) => row.vendor_name || `#${row.vendor_id}`,
+      referenceName: (row) => row.vendor_name?.trim() || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'cadence', header: i18n.instant('settlements.settings.columns.cadence') },

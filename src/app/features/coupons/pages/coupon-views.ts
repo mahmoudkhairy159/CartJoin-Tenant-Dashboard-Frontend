@@ -13,6 +13,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatDateRange } from '@shared/utils/date-range';
 import { statusTone } from '@shared/utils/status-tone';
 
 /**
@@ -158,17 +159,15 @@ export function usageLabel(i18n: I18nService, coupon: CouponListItem): string {
  */
 export function windowLabel(i18n: I18nService, locale: string, coupon: CouponListItem): string {
   const from = coupon.starts_at
-    ? formatBackendUtcDateTime(coupon.starts_at, locale, 'mediumDate', '')
+    ? formatBackendUtcDateTime(coupon.starts_at, locale, 'd MMM y', '')
     : '';
-  const to = coupon.ends_at
-    ? formatBackendUtcDateTime(coupon.ends_at, locale, 'mediumDate', '')
-    : '';
+  const to = coupon.ends_at ? formatBackendUtcDateTime(coupon.ends_at, locale, 'd MMM y', '') : '';
 
   if (!from && !to) {
     return i18n.instant('coupons.window.always');
   }
   if (from && to) {
-    return i18n.instant('coupons.window.between', { from, to });
+    return formatDateRange(coupon.starts_at, coupon.ends_at, locale);
   }
   return from
     ? i18n.instant('coupons.window.from', { from })

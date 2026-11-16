@@ -145,7 +145,10 @@
       @if (record(); as report) {
         <p class="muted-color mb-15">
           {{ 'reports.coverage' | translate }}
-          <bdi dir="ltr">{{ report.period_start ?? from() }} → {{ report.period_end ?? to() }}</bdi>
+          <app-date-range
+            [start]="report.period_start ?? from()"
+            [end]="report.period_end ?? to()"
+          />
         </p>
       }
 

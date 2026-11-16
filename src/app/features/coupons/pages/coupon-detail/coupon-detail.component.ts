@@ -1,3 +1,4 @@
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { MatMenuModule } from '@angular/material/menu';
 import {
   ChangeDetectionStrategy,
@@ -78,6 +79,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateRangeComponent,
     MatMenuModule,
     MoneyPipe,
     RouterLink,

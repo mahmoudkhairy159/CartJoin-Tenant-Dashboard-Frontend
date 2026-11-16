@@ -101,7 +101,7 @@ export class CommissionDetailComponent {
     if (!record) {
       return this.dash();
     }
-    return this.currencyLookup.nameFor(record.currency_id) ?? `${this.i18n.instant('relationships.currency')} #${record.currency_id}`;
+    return this.currencyLookup.codeFor(record.currency_id) ?? `#${record.currency_id}`;
   });
 
   /**

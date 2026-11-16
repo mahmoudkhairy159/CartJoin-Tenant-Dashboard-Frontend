@@ -111,7 +111,7 @@ export class PayoutListComponent implements OnInit {
   }
 
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
+    this.currencyLookup.codeFor(id) ?? `#${id}`;
 
   private readonly vendorSource: EntitySelectSource = (query) =>
     this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });

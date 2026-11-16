@@ -1,3 +1,4 @@
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -85,6 +86,7 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateRangeComponent,
     BidiTranslateComponent,
     LocalDateTimePipe,
     MoneyPipe,
@@ -253,9 +255,7 @@ export class SettlementDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.columns.currency'),
-        value:
-          this.currencyLookup.nameFor(record.currency_id) ??
-          `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
+        value: this.currencyLookup.codeFor(record.currency_id) ?? `#${record.currency_id}`,
       },
     ];
   });

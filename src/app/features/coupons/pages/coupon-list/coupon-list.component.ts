@@ -1,3 +1,4 @@
+import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -73,6 +74,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateRangeComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

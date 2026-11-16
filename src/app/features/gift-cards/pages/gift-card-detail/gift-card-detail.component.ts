@@ -152,7 +152,7 @@ export class GiftCardDetailComponent {
   }
 
   currencyText(id: number): string {
-    return this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
+    return this.currencyLookup.codeFor(id) ?? `#${id}`;
   }
 
   // ------------------------------------------------------------------

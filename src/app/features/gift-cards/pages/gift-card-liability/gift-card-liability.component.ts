@@ -56,7 +56,7 @@ export class GiftCardLiabilityComponent {
   readonly rows = signal<readonly GiftCardLiabilityRow[]>([]);
 
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
+    this.currencyLookup.codeFor(id) ?? `#${id}`;
 
   readonly columns = translatedComputed(() => liabilityColumns(this.i18n, this.currencyCode));
   readonly agingColumnDefs = translatedComputed(() => agingColumns(this.i18n, this.currencyCode));

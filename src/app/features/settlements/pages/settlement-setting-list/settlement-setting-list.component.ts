@@ -114,7 +114,7 @@ export class SettlementSettingListComponent implements OnInit {
   }
 
   private readonly currencyCode = (id: number): string =>
-    this.currencyLookup.nameFor(id) ?? `${this.i18n.instant('relationships.currency')} #${id}`;
+    this.currencyLookup.codeFor(id) ?? `#${id}`;
 
   readonly columns = translatedComputed(() => settingColumns(this.i18n, this.currencyCode));
   readonly filterDefinitions = translatedComputed(() => settingFilters(this.i18n));

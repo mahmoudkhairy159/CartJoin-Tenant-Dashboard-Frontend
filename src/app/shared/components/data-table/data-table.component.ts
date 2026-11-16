@@ -165,7 +165,7 @@ export class DataTableActionsDirective {}
               <td
                 mat-cell
                 [class.app-money]="isMoneyColumn(column)"
-                [class.app-order-reference]="isReferenceColumn(column)"
+                [class.app-order-reference]="isReferenceColumn(column, row)"
                 [class.app-reference--muted]="isIdFallback(column, row)"
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end' || isNumericColumn(column)"
@@ -234,7 +234,7 @@ export class DataTableActionsDirective {}
                     [attr.data-column]="column.key"
                     class="tagus-table-card-value"
                     [class.app-money]="isMoneyColumn(column)"
-                    [class.app-order-reference]="isReferenceColumn(column)"
+                    [class.app-order-reference]="isReferenceColumn(column, row)"
                     [class.app-reference--muted]="isIdFallback(column, row)"
                   >
                     @if (column.reference?.(row); as reference) {
@@ -574,7 +574,10 @@ export class DataTableComponent<T extends object> {
     );
   };
 
-  readonly isReferenceColumn = (column: DataTableColumn<T>): boolean => {
+  readonly isReferenceColumn = (column: DataTableColumn<T>, row: T): boolean => {
+    // A resolved entity name uses the UI font even when its column is an *_id.
+    const name = column.referenceName?.(row)?.trim();
+    if (name && !/^#\S+$/.test(name)) return false;
     return (
       !!column.reference ||
       /^(?:id|sku|variant_sku|\w+_id|(?:order|invoice|settlement|payout|return|refund|tracking)_number|(?:transaction|transfer)_reference)$/.test(
