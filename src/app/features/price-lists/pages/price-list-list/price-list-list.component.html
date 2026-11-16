@@ -2,7 +2,7 @@
   [title]="'priceLists.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center negotiated-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start negotiated-list__toolbar">
     <app-filter-bar
       class="negotiated-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -62,7 +62,7 @@
 
           <!-- `currency_code` is a show-only field; the list has the id. -->
           <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{ row.currency_code || ('#' + row.currency_id) }}</bdi>
+            <bdi dir="ltr">{{ row.currency_code || '#' + row.currency_id }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="items_count" let-row>

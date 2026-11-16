@@ -115,13 +115,23 @@
                       {{ 'webhooks.columns.lastTriggered' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ formatDate(webhook.last_triggered_at) }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(webhook.last_triggered_at)"
+                        >{{ formatDate(webhook.last_triggered_at) }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'webhooks.columns.lastStatus' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ webhook.last_status_code ?? dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="webhook.last_status_code ?? dash()"
+                        >{{ webhook.last_status_code ?? dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -138,7 +148,12 @@
                       {{ 'webhooks.fields.secretRotatedAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ formatDate(webhook.secret_last_rotated_at) }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(webhook.secret_last_rotated_at)"
+                        >{{ formatDate(webhook.secret_last_rotated_at) }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>
@@ -209,7 +224,12 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="occurred_at" let-row>
-                  <bdi dir="ltr">{{ formatDate(row.occurred_at) }}</bdi>
+                  <bdi
+                    dir="ltr"
+                    class="app-detail-date"
+                    [attr.title]="formatDate(row.occurred_at)"
+                    >{{ formatDate(row.occurred_at) }}</bdi
+                  >
                 </ng-template>
 
                 <ng-template appDataTableCell="actions" let-row>

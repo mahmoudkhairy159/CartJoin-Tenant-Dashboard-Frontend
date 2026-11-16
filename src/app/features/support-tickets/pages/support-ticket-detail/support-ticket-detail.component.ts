@@ -165,10 +165,12 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return [
       {
         label: this.i18n.instant('supportTickets.columns.raisedAt'),
+        format: 'date' as const,
         value: ticket.created_at ?? this.dash(),
       },
       {
         label: this.i18n.instant('supportTickets.fields.reviewedAt'),
+        format: 'date' as const,
         value: ticket.reviewed_at ?? this.dash(),
       },
       {

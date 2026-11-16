@@ -2,7 +2,7 @@
   [title]="'wallet.cases.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center wallet-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start wallet-list__toolbar">
     <!-- Cases are detected by the reconciliation job; there is no create route. -->
     <app-filter-bar
       class="wallet-list__filters"

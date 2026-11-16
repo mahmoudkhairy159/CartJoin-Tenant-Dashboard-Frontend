@@ -185,13 +185,10 @@ export class SettlementDetailComponent {
               ...page,
               items: page.items.map((account) => ({
                 id: account.id,
-                name: [
-                  account.provider,
-                  account.external_account_reference_masked,
-                  '#' + account.id,
-                ]
-                  .filter(Boolean)
-                  .join(' · '),
+                name:
+                  [account.provider, account.external_account_reference_masked]
+                    .filter(Boolean)
+                    .join(' · ') || '#' + account.id,
               })),
             },
         ),
@@ -240,19 +237,18 @@ export class SettlementDetailComponent {
     return [
       {
         label: this.i18n.instant('settlements.columns.gross'),
+        format: 'money' as const,
         value: formatMoney(record.gross_amount, this.locale),
       },
       {
         label: this.i18n.instant('settlements.columns.commission'),
+        format: 'money' as const,
         value: formatMoney(record.commission_amount, this.locale),
-      },
-      {
-        label: this.i18n.instant('settlements.columns.net'),
-        value: formatMoney(record.net_amount, this.locale),
       },
       {
         // What could not be paid this period and rolls into the next one.
         label: this.i18n.instant('settlements.fields.carryForward'),
+        format: 'money' as const,
         value: formatMoney(record.carry_forward_amount, this.locale),
       },
       {

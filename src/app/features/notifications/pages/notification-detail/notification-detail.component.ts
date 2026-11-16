@@ -117,14 +117,17 @@ export class NotificationDetailComponent {
       },
       {
         label: this.i18n.instant('notifications.columns.createdAt'),
+        format: 'date' as const,
         value: this.formatDate(notification.created_at),
       },
       {
         label: this.i18n.instant('notifications.columns.sentAt'),
+        format: 'date' as const,
         value: this.formatDate(notification.sent_at),
       },
       {
         label: this.i18n.instant('notifications.readState.read'),
+        format: 'date' as const,
         value: this.formatDate(notification.read_at),
       },
     ];

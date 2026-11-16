@@ -112,6 +112,21 @@ describe('ChartComponent', () => {
     expect(built.chart?.animations?.speed).toBe(180);
   });
 
+  it('keeps a mixed revenue line visible above narrow order columns', () => {
+    configure();
+    fixture.componentInstance.type.set('line');
+    fixture.componentInstance.series.set([
+      { name: 'Revenue', type: 'line', data: [800000, 1200000] },
+      { name: 'Orders', type: 'column', data: [2, 3] },
+    ]);
+    fixture.detectChanges();
+    expect(options().stroke?.width).toEqual([2, 0]);
+    expect(options().stroke?.curve).toBe('smooth');
+    expect(options().markers?.size).toEqual([3, 0]);
+    expect(options().plotOptions?.bar?.columnWidth).toBe('35%');
+    expect(options().legend?.markers).toMatchObject({ size: 4, strokeWidth: 0 });
+  });
+
   it('limits category ticks and hides overlapping labels without dropping categories', () => {
     configure();
     const categories = Array.from({ length: 24 }, (_, hour) => `${hour}`);

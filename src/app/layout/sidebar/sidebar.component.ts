@@ -103,7 +103,7 @@ interface NavSection {
       </button>
       <div class="sidebar-scroll-area">
         <div class="sidebar-inner">
-          <div class="sidebar-menu">
+          <div class="sidebar-menu" id="app-sidebar-navigation">
             <mat-accordion [displayMode]="'flat'">
               @for (group of navSections(); track group.section) {
                 <span class="sub-title gray-color">{{ group.section | translate }}</span>
@@ -115,6 +115,7 @@ interface NavSection {
                       (closed)="setOpen(node, false)"
                     >
                       <mat-expansion-panel-header
+                        [attr.title]="node.item.label | translate"
                         [attr.aria-label]="node.item.label | translate"
                         [matTooltip]="node.item.label | translate"
                         [matTooltipDisabled]="!collapse.collapsed()"
@@ -133,6 +134,7 @@ interface NavSection {
                   } @else {
                     <a
                       class="sidebar-menu-link"
+                      [attr.title]="node.item.label | translate"
                       [routerLink]="node.item.route"
                       routerLinkActive="active"
                       [routerLinkActiveOptions]="{ exact: true }"
@@ -170,8 +172,15 @@ interface NavSection {
                           (opened)="setOpen(child, true)"
                           (closed)="setOpen(child, false)"
                         >
-                          <mat-expansion-panel-header [attr.aria-label]="child.item.label | translate">
-                            <mat-panel-title>{{ child.item.label | translate }}</mat-panel-title>
+                          <mat-expansion-panel-header
+                            [attr.title]="child.item.label | translate"
+                            [attr.aria-label]="child.item.label | translate"
+                          >
+                            <mat-panel-title
+                              ><span class="title">{{
+                                child.item.label | translate
+                              }}</span></mat-panel-title
+                            >
                           </mat-expansion-panel-header>
                           <ng-container
                             [ngTemplateOutlet]="subMenu"
@@ -182,13 +191,14 @@ interface NavSection {
                     } @else {
                       <a
                         class="sidemenu-link"
+                        [attr.title]="child.item.label | translate"
                         [routerLink]="child.item.route"
                         routerLinkActive="active"
                         [routerLinkActiveOptions]="{ exact: true }"
                         #childActive="routerLinkActive"
                         [attr.aria-current]="childActive.isActive ? 'page' : null"
                       >
-                        {{ child.item.label | translate }}
+                        <span class="title">{{ child.item.label | translate }}</span>
                       </a>
                     }
                   </li>

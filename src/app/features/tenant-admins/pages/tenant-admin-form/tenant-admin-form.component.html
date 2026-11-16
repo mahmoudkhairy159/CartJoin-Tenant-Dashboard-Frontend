@@ -270,11 +270,9 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-medium gray-color"
-                  for="tenant-admin-postal-code"
-                  >{{ 'tenantAdmins.form.fields.postalCode' | translate }}</label
-                >
+                <label class="d-block mb-12 fw-medium gray-color" for="tenant-admin-postal-code">{{
+                  'tenantAdmins.form.fields.postalCode' | translate
+                }}</label>
                 <mat-form-field appearance="fill"
                   ><input id="tenant-admin-postal-code" matInput formControlName="postal_code" />
                   @if (addressError('postal_code'); as error) {
@@ -302,7 +300,7 @@
           </app-action-button>
           <button
             mat-flat-button
-            class="gray"
+            class="action-button app-pressable action-button--secondary small gray"
             type="button"
             [disabled]="busy()"
             (click)="backToList()"

@@ -124,7 +124,10 @@ const ATTRIBUTE_PAGE_SIZE = 200;
 
           <p class="generate-variants__preview" data-testid="generate-variants-preview">
             @if (previewCount(); as count) {
-              <app-bidi-translate [key]="'products.variants.generate.preview'" [params]="{ count }" />
+              <app-bidi-translate
+                [key]="'products.variants.generate.preview'"
+                [params]="{ count }"
+              />
             } @else {
               {{ 'products.variants.generate.previewEmpty' | translate }}
             }
@@ -139,12 +142,17 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="action-button app-pressable action-button--secondary small gray"
+          type="button"
+          (click)="close()"
+        >
           {{ 'actions.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus"
+          class="action-button app-pressable action-button--primary small tagus"
           type="button"
           data-testid="generate-variants-submit"
           [disabled]="!canSubmit() || submitting()"
@@ -224,7 +232,9 @@ export class GenerateVariantsDialogComponent {
   private readonly productsApi = inject(ProductsApiService);
   private readonly destroyRef = inject(DestroyRef);
   readonly data = inject<GenerateVariantsDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject(MatDialogRef<GenerateVariantsDialogComponent, ProductVariant[]>);
+  private readonly dialogRef = inject(
+    MatDialogRef<GenerateVariantsDialogComponent, ProductVariant[]>,
+  );
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -243,9 +253,7 @@ export class GenerateVariantsDialogComponent {
 
   readonly previewCount = computed(() => {
     const matrix = this.matrix();
-    return matrix.length === 0
-      ? 0
-      : matrix.reduce((total, values) => total * values.length, 1);
+    return matrix.length === 0 ? 0 : matrix.reduce((total, values) => total * values.length, 1);
   });
 
   readonly canSubmit = computed(() => this.matrix().length > 0);

@@ -2,7 +2,7 @@
   [title]="'reviews.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center reviews-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start reviews-list__toolbar">
     <!--
       No export button: `reviews.export` is catalogued but no route uses it,
       so there is nothing for one to call.

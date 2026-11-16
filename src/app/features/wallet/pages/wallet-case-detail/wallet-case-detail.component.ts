@@ -138,15 +138,13 @@ export class WalletCaseDetailComponent {
     return [
       {
         label: this.i18n.instant('wallet.cases.fields.expected'),
+        format: 'money' as const,
         value: formatMoney(record.expected_amount, this.locale, null, this.dash()),
       },
       {
         label: this.i18n.instant('wallet.cases.fields.actual'),
+        format: 'money' as const,
         value: formatMoney(record.actual_amount, this.locale, null, this.dash()),
-      },
-      {
-        label: this.i18n.instant('wallet.cases.columns.difference'),
-        value: formatMoney(record.difference_amount, this.locale, null, this.dash()),
       },
     ];
   });

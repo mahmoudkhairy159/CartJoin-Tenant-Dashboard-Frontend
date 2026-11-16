@@ -1,5 +1,8 @@
 .sidebar-area {
-  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
   border-radius: 0 12px 12px 0;
   overflow: hidden;
   position: fixed;
@@ -40,7 +43,10 @@
     cursor: pointer;
     position: absolute;
     visibility: hidden;
-    transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+    transition:
+      color var(--app-motion-duration) var(--app-motion-ease),
+      background-color var(--app-motion-duration) var(--app-motion-ease),
+      border-color var(--app-motion-duration) var(--app-motion-ease);
 
     span {
       height: 1px;
@@ -48,7 +54,10 @@
       margin: 6px 0;
       display: block;
       background: var(--blackColor);
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
     }
 
     &.active {
@@ -116,7 +125,10 @@
       background-color: transparent;
 
       .mat-expansion-panel-header {
-        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+        transition:
+          color var(--app-motion-duration) var(--app-motion-ease),
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          border-color var(--app-motion-duration) var(--app-motion-ease);
         background-color: transparent;
         color: var(--blackColor);
         border-radius: 8px;
@@ -173,14 +185,20 @@
         .mat-expansion-indicator {
           transform: translateY(-50%) !important;
           position: absolute;
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
           inset-inline-end: 15px;
           top: 50%;
 
           svg {
             width: 23px;
             height: 23px;
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             transform: rotate(-90deg);
           }
         }
@@ -250,7 +268,10 @@
           .sidemenu-item {
             .sidemenu-link {
               display: block;
-              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+              transition:
+                color var(--app-motion-duration) var(--app-motion-ease),
+                background-color var(--app-motion-duration) var(--app-motion-ease),
+                border-color var(--app-motion-duration) var(--app-motion-ease);
               position: relative;
               border-radius: 8px;
               color: var(--blackColor);
@@ -271,7 +292,10 @@
                 width: 6px;
                 height: 6px;
                 content: '';
-                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+                transition:
+                  color var(--app-motion-duration) var(--app-motion-ease),
+                  background-color var(--app-motion-duration) var(--app-motion-ease),
+                  border-color var(--app-motion-duration) var(--app-motion-ease);
                 border-radius: 50%;
                 position: absolute;
                 transform: translateY(-50%);
@@ -298,7 +322,10 @@
                 margin-inline-start: 2px;
                 border-radius: 4px;
                 color: var(--heraBlueColor);
-                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+                transition:
+                  color var(--app-motion-duration) var(--app-motion-ease),
+                  background-color var(--app-motion-duration) var(--app-motion-ease),
+                  border-color var(--app-motion-duration) var(--app-motion-ease);
                 background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
               }
             }
@@ -324,7 +351,10 @@
             width: 6px;
             height: 6px;
             content: '';
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             border-radius: 50%;
             position: absolute;
             transform: translateY(-50%);
@@ -335,7 +365,10 @@
             .mat-expansion-panel-header-title,
             .mat-expansion-panel-header-description {
               color: var(--blackColor);
-              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+              transition:
+                color var(--app-motion-duration) var(--app-motion-ease),
+                background-color var(--app-motion-duration) var(--app-motion-ease),
+                border-color var(--app-motion-duration) var(--app-motion-ease);
             }
           }
 
@@ -439,7 +472,10 @@
     }
 
     .sidebar-menu-link {
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
       color: var(--blackColor);
       border-radius: 8px;
       position: relative;
@@ -2788,61 +2824,14 @@
       content: none;
     }
   }
-  .mat-accordion .sidebar-menu-link,
-  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
-  .mat-accordion .sidemenu-link {
-    display: flex !important;
-    align-items: center;
-    min-block-size: var(--appNavRowHeight);
-    block-size: var(--appNavRowHeight) !important;
-    margin-block: 2px;
-    padding-block: 0 !important;
-    padding-inline: 36px 32px !important;
-    border: var(--appHairlineWidth) solid transparent;
-    border-radius: var(--appRadiusControl);
-    font-weight: 400;
-    color: var(--appTextColor) !important;
-    background: transparent;
-    i {
-      inset-inline-start: var(--appSpace2) !important;
-      inset-inline-end: auto !important;
-      inline-size: var(--appIconSize);
-      font-size: var(--appIconSize);
-      margin: 0;
-      text-align: center;
-      color: inherit;
-    }
-    &:hover {
-      background: var(--appHoverSurfaceColor) !important;
-    }
-    &.active,
-    &.mat-expanded {
-      background: var(--appRaisedSurfaceColor) !important;
-      border-color: var(--appHairlineColor);
-      color: var(--appHeadingColor) !important;
-      font-weight: 500;
-    }
-    .mat-expansion-panel-header-title {
-      color: inherit !important;
-      font-weight: inherit;
-    }
-    .mat-expansion-indicator {
-      inset-inline-end: var(--appSpace2) !important;
-      inset-inline-start: auto !important;
-    }
-  }
-  .mat-accordion .mat-expansion-panel-body {
-    padding-block: var(--appSpace1);
-  }
-  .mat-accordion .sidemenu-link::after {
-    inset-inline-start: var(--appSpace4) !important;
-    inset-inline-end: auto !important;
-  }
   @media (min-width: 1200px) {
     &.active:not(:hover),
     &.hide-sidebar:not(:hover) {
-      .mat-accordion .sidebar-menu-link,
-      .mat-accordion .mat-expansion-panel-header {
+      .sidebar-inner {
+        padding-inline: var(--appSpace3);
+      }
+      #app-sidebar-navigation .sidebar-menu-link,
+      #app-sidebar-navigation .mat-expansion-panel-header {
         padding-inline: 0 !important;
         i {
           inset-inline: 0 !important;
@@ -2852,11 +2841,140 @@
     }
   }
 }
-@media (pointer: coarse), (max-width: 575px) {
-  .sidebar-area .mat-accordion .sidebar-menu-link,
-  .sidebar-area .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
-  .sidebar-area .mat-accordion .sidemenu-link {
-    min-block-size: var(--appTouchTarget);
-    block-size: var(--appTouchTarget) !important;
+
+/* One recursive navigation system overrides the port's theme/depth variants. */
+#app-sidebar-navigation {
+  .mat-expansion-panel {
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  .sidebar-menu-link,
+  .mat-expansion-panel-header,
+  .sidemenu-link {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--appNavRowHeight);
+    block-size: var(--appNavRowHeight) !important;
+    margin-block: var(--appSpace1);
+    padding-block: 0 !important;
+    padding-inline: calc(var(--appSpace4) * 2) var(--appSpace2) !important;
+    border: var(--appHairlineWidth) solid transparent;
+    border-radius: var(--appRadiusControl);
+    font-size: var(--appTextBody);
+    font-weight: 400;
+    line-height: var(--appSpace5);
+    color: var(--appTextColor) !important;
+    background: transparent !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: start;
+
+    &:hover {
+      background: var(--appHoverSurfaceColor) !important;
+    }
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: calc(var(--appSpace1) / -2);
+    }
+    &.active {
+      background: var(--appRaisedSurfaceColor) !important;
+      border-color: var(--appHairlineColor);
+      color: var(--appTextColor) !important;
+      font-weight: 500;
+    }
+    i {
+      inset-inline-start: var(--appSpace2) !important;
+      inset-inline-end: auto !important;
+      inline-size: var(--appSpace4);
+      font-size: var(--appSpace4);
+      margin: 0;
+      text-align: center;
+      color: var(--appMutedTextColor);
+    }
+  }
+
+  .mat-expansion-panel-header {
+    padding-inline-end: var(--appSpace6) !important;
+    border-color: transparent !important;
+    border-radius: 0;
+    &.mat-expanded {
+      background: transparent !important;
+      font-weight: 400;
+    }
+    .mat-content,
+    .mat-expansion-panel-header-title {
+      min-inline-size: 0;
+      margin: 0;
+      color: inherit !important;
+      font-weight: inherit;
+    }
+    .mat-expansion-panel-header-title {
+      display: flex;
+    }
+    .mat-expansion-indicator {
+      inset-inline-start: auto !important;
+      inset-inline-end: var(--appSpace1) !important;
+      svg {
+        inline-size: var(--appSpace4);
+        block-size: var(--appSpace4);
+        fill: var(--appMutedTextColor) !important;
+        transform: rotate(-90deg);
+        transition: transform var(--app-motion-duration) var(--app-motion-ease);
+      }
+    }
+    &.mat-expanded .mat-expansion-indicator svg {
+      transform: rotate(0);
+    }
+  }
+
+  .title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mat-expansion-panel-body {
+    padding: 0 !important;
+  }
+  .sidebar-sub-menu {
+    margin-block: 0;
+    margin-inline: var(--appSpace3) 0;
+    padding: 0;
+    border-inline-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    list-style: none;
+  }
+  .sidemenu-link::after,
+  .sidebar-sub-menu .mat-expansion-panel-header::after {
+    inset-inline-start: var(--appSpace4) !important;
+    inset-inline-end: auto !important;
+    inline-size: var(--appSpace1);
+    block-size: var(--appSpace1);
+    background: var(--appMutedTextColor) !important;
+  }
+  .sidemenu-link.active::after {
+    background: var(--appAccentFillColor) !important;
+  }
+}
+
+[dir='rtl']
+  #app-sidebar-navigation
+  .mat-expansion-panel-header:not(.mat-expanded)
+  .mat-expansion-indicator
+  svg {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app-sidebar-navigation .mat-expansion-indicator svg {
+    transition: none;
   }
 }

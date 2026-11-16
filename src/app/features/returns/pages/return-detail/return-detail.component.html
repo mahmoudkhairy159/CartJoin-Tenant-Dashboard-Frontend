@@ -80,7 +80,12 @@
                   {{ shipment.tracking_number ?? shipment.tracking_url }}
                 </a>
               } @else if (shipment.tracking_number) {
-                <bdi dir="ltr">{{ shipment.tracking_number }}</bdi>
+                <bdi
+                  dir="ltr"
+                  class="app-reference-ellipsis"
+                  [attr.title]="shipment.tracking_number"
+                  >{{ shipment.tracking_number }}</bdi
+                >
               }
               <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
             </li>
@@ -114,9 +119,12 @@
                   }
                   <bdi dir="auto" class="fw-medium">{{ entry.to_status_label }}</bdi>
                 </span>
-                <bdi dir="ltr" class="return-detail__timeline-time">{{
-                  formatDate(entry.created_at)
-                }}</bdi>
+                <bdi
+                  dir="ltr"
+                  class="return-detail__timeline-time app-detail-date"
+                  [attr.title]="formatDate(entry.created_at)"
+                  >{{ formatDate(entry.created_at) }}</bdi
+                >
               </div>
               @if (entry.comment) {
                 <p class="return-detail__timeline-comment mb-0">
@@ -141,7 +149,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                      record.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -151,7 +161,12 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">{{ record.order_number || '#' + record.order_id }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="record.order_number || '#' + record.order_id"
+                        >{{ record.order_number || '#' + record.order_id }}</bdi
+                      >
                     </app-entity-link>
                   </dd>
                 </div>
@@ -184,7 +199,9 @@
                     <i class="ri-calendar-line" aria-hidden="true"></i>
                     {{ 'returns.detail.fields.requestedAt' | translate }}
                   </dt>
-                  <dd>{{ formatDate(record.created_at) }}</dd>
+                  <dd class="app-detail-date" [attr.title]="formatDate(record.created_at)">
+                    {{ formatDate(record.created_at) }}
+                  </dd>
                 </div>
                 @if (record.rejection_reason) {
                   <div class="entity-detail__fact">

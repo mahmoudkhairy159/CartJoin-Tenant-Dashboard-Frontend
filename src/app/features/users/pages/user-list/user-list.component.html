@@ -2,7 +2,7 @@
   [title]="'users.list.title' | translate"
   [count]="page()?.pagination?.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center user-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start user-list__toolbar">
     <app-filter-bar
       class="user-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -80,7 +80,9 @@
           </ng-template>
           <ng-template appDataTableCell="email" let-user>
             @if (user.email) {
-              <bdi dir="ltr" class="app-contact-email" [title]="user.email ?? ''">{{ user.email }}</bdi>
+              <bdi dir="ltr" class="app-contact-email" [title]="user.email ?? ''">{{
+                user.email
+              }}</bdi>
             } @else {
               <span class="gray-color">—</span>
             }

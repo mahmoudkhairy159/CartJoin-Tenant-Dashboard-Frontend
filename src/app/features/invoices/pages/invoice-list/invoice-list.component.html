@@ -2,7 +2,7 @@
   [title]="'invoices.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center invoice-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start invoice-list__toolbar">
     <app-filter-bar
       class="invoice-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"

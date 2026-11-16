@@ -82,7 +82,11 @@
                       <i class="ri-image-line" aria-hidden="true"></i>
                     </span>
                   }
-                  <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
+                  @if (!current.image_url) {
+                    <figcaption>{{ 'media.noImage' | translate }}</figcaption>
+                  } @else {
+                    <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
+                  }
                 </figure>
 
                 <dl class="entity-detail__facts">
@@ -92,7 +96,9 @@
                       {{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -155,13 +161,20 @@
                       {{ 'banners.form.fields.startsAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">
-                        {{
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="
                           current.starts_at
                             ? (current.starts_at | localDateTime)
                             : ('banners.always' | translate)
-                        }}
-                      </bdi>
+                        "
+                        >{{
+                          current.starts_at
+                            ? (current.starts_at | localDateTime)
+                            : ('banners.always' | translate)
+                        }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -170,13 +183,20 @@
                       {{ 'banners.form.fields.endsAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">
-                        {{
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="
                           current.ends_at
                             ? (current.ends_at | localDateTime)
                             : ('banners.always' | translate)
-                        }}
-                      </bdi>
+                        "
+                        >{{
+                          current.ends_at
+                            ? (current.ends_at | localDateTime)
+                            : ('banners.always' | translate)
+                        }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -185,7 +205,12 @@
                       {{ 'banners.columns.updatedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </dl>
@@ -194,15 +219,22 @@
 
             <app-entity-card [title]="'banners.detail.media' | translate">
               <figure
-                class="banner-detail__media--mobile"
+                class="entity-detail__media"
                 [class.entity-detail__media--empty]="!current.mobile_image_url"
               >
                 @if (current.mobile_image_url; as url) {
                   <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
                 } @else {
-                  <i class="ri-smartphone-line" aria-hidden="true"></i>
+                  <span class="entity-detail__media-placeholder" aria-hidden="true"
+                    ><i class="ri-smartphone-line" aria-hidden="true"></i
+                  ></span>
                 }
-                <figcaption>{{ 'banners.detail.mobileImage' | translate }}</figcaption>
+                <figcaption>
+                  {{
+                    (current.mobile_image_url ? 'banners.detail.mobileImage' : 'media.noImage')
+                      | translate
+                  }}
+                </figcaption>
               </figure>
             </app-entity-card>
 

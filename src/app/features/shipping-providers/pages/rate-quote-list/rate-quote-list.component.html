@@ -2,7 +2,7 @@
   [title]="'shippingRateQuotes.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center provider-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start provider-list__toolbar">
     <app-filter-bar
       class="provider-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -49,7 +49,10 @@
         >
           <!-- A decimal string, printed as it arrived. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money provider-list__numeric">{{ row.amount | money }} <span class="app-money__currency">{{ row.currency_code }}</span></bdi>
+            <bdi dir="ltr" class="app-money provider-list__numeric"
+              >{{ row.amount | money }}
+              <span class="app-money__currency">{{ row.currency_code }}</span></bdi
+            >
           </ng-template>
 
           <!-- `is_expired` is computed server-side; no expiry means it never expires. -->

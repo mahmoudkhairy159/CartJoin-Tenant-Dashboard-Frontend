@@ -122,6 +122,7 @@ export class WebhookDeliveryDetailComponent {
     return [
       {
         label: this.i18n.instant('webhooks.deliveryColumns.occurredAt'),
+        format: 'date' as const,
         value: this.formatDate(delivery.occurred_at),
       },
       {
@@ -135,14 +136,17 @@ export class WebhookDeliveryDetailComponent {
       },
       {
         label: this.i18n.instant('webhooks.fields.nextRetryAt'),
+        format: 'date' as const,
         value: this.formatDate(delivery.next_retry_at),
       },
       {
         label: this.i18n.instant('webhooks.fields.deliveredAt'),
+        format: 'date' as const,
         value: this.formatDate(delivery.delivered_at),
       },
       {
         label: this.i18n.instant('webhooks.fields.exhaustedAt'),
+        format: 'date' as const,
         value: this.formatDate(delivery.exhausted_at),
       },
     ];

@@ -34,6 +34,7 @@ export interface ChartAxisSpec {
   readonly formatter?: ChartValueFormatter;
   readonly showLabels?: boolean;
   readonly min?: number;
+  readonly decimalsInFloat?: number;
 }
 
 /** Animation timing shared by every chart; motion is off under `prefers-reduced-motion`. */
@@ -179,12 +180,17 @@ export class ChartComponent {
       labels: axisChart ? undefined : [...this.labels()],
       stroke: this.stroke(),
       fill: this.fill(),
-      markers: { size: 0, hover: { size: 5 } },
+      markers: {
+        size: axisChart
+          ? this.axisSeries().map((item) => (item.type === 'column' || type === 'bar' ? 0 : 3))
+          : 0,
+        hover: { sizeOffset: 1 },
+      },
       dataLabels: { enabled: false },
       plotOptions: {
         bar: {
           horizontal: this.horizontal(),
-          columnWidth: '45%',
+          columnWidth: '35%',
           barHeight: '55%',
           borderRadius: 3,
           borderRadiusApplication: 'end',
@@ -228,7 +234,7 @@ export class ChartComponent {
         horizontalAlign: legend === 'top' ? (rtl ? 'right' : 'left') : 'center',
         fontSize: LEGEND_FONT_SIZE,
         labels: { colors: palette.text },
-        markers: { shape: 'circle' },
+        markers: { shape: 'circle', size: 4, strokeWidth: 0 },
         itemMargin: { horizontal: 8, vertical: 4 },
       },
       tooltip: {
@@ -277,7 +283,13 @@ export class ChartComponent {
       opposite: rtl ? !opposite : opposite,
       forceNiceScale: true,
       min: spec?.min ?? 0,
-      labels: { show: spec?.showLabels ?? true, style, formatter: spec?.formatter ?? formatter },
+      decimalsInFloat: spec?.decimalsInFloat,
+      labels: {
+        show: spec?.showLabels ?? true,
+        showDuplicates: false,
+        style,
+        formatter: spec?.formatter ?? formatter,
+      },
     });
     const [first, second] = this.axisSeries();
     const secondary = this.secondaryYAxis();

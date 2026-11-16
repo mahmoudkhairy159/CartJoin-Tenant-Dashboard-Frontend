@@ -2,7 +2,7 @@
   [title]="'cmsPages.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start cms-list__toolbar">
     <!-- No export: the CMS module declares none on this guard. -->
     <app-filter-bar
       class="cms-list__filters"

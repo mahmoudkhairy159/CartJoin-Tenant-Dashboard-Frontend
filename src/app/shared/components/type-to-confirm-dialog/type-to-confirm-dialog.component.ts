@@ -60,7 +60,6 @@ export interface TypeToConfirmDialogData {
             <bdi>{{ data.expectedValue }}</bdi>
           </label>
           <mat-form-field appearance="fill">
-
             <input
               matInput
               cdkFocusInitial
@@ -74,12 +73,17 @@ export interface TypeToConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray app-pressable" type="button" (click)="close(false)">
+        <button
+          mat-flat-button
+          class="action-button app-pressable action-button--secondary small gray"
+          type="button"
+          (click)="close(false)"
+        >
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus app-dialog__destructive app-pressable"
+          class="action-button app-pressable action-button--primary small tagus app-dialog__destructive"
           type="button"
           [disabled]="typed() !== data.expectedValue"
           (click)="close(true)"

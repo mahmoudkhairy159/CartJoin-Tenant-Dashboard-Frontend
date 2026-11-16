@@ -107,7 +107,9 @@
                       >{{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -116,7 +118,12 @@
                       >{{ 'contentBlocks.columns.key' | translate }}
                     </dt>
                     <dd class="cms-detail__value">
-                      <bdi dir="ltr">{{ current.key || dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="current.key || dash()"
+                        >{{ current.key || dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -132,7 +139,12 @@
                       >{{ 'contentBlocks.detail.createdAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -141,7 +153,12 @@
                       >{{ 'contentBlocks.detail.updatedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </dl>

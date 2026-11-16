@@ -115,31 +115,52 @@
                   <div>
                     <dt class="fw-medium">{{ 'settlements.columns.period' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        record.period_start | localDateTime: 'short' : dash()
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.period_start | localDateTime: 'short' : dash()"
+                        >{{ record.period_start | localDateTime: 'short' : dash() }}</bdi
+                      >
                       –
-                      <bdi dir="ltr">{{ record.period_end | localDateTime: 'short' : dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.period_end | localDateTime: 'short' : dash()"
+                        >{{ record.period_end | localDateTime: 'short' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'settlements.fields.closedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.closed_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.closed_at | localDateTime: 'medium' : dash()"
+                        >{{ record.closed_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'settlements.fields.approvedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        record.approved_at | localDateTime: 'medium' : dash()
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.approved_at | localDateTime: 'medium' : dash()"
+                        >{{ record.approved_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'settlements.fields.paidAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.paid_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.paid_at | localDateTime: 'medium' : dash()"
+                        >{{ record.paid_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   @if (record.dispute_reason) {
@@ -164,7 +185,12 @@
                       {{ 'settlements.fields.calculationHash' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.calculation_hash ?? dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="record.calculation_hash ?? dash()"
+                        >{{ record.calculation_hash ?? dash() }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>

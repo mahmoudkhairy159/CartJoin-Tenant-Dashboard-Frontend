@@ -65,7 +65,9 @@
       <h1 class="app-order-reference">{{ record.invoice_number }}</h1>
       <p>
         {{ 'invoices.detail.fields.issuedAt' | translate }}:
-        <bdi>{{ formatDate(record.issued_at) }}</bdi>
+        <bdi class="app-detail-date" [attr.title]="formatDate(record.issued_at)">{{
+          formatDate(record.issued_at)
+        }}</bdi>
       </p>
       <div class="invoice-detail__snapshots">
         <section>
@@ -154,7 +156,9 @@
               @for (entry of billingSnapshot(); track entry.key) {
                 <div class="invoice-detail__snapshot-fact">
                   <dt>
-                    <bdi dir="ltr">{{ entry.key }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="entry.key">{{
+                      entry.key
+                    }}</bdi>
                   </dt>
                   <dd dir="auto">{{ entry.value }}</dd>
                 </div>
@@ -176,7 +180,9 @@
               @for (entry of issuerSnapshot(); track entry.key) {
                 <div class="invoice-detail__snapshot-fact">
                   <dt>
-                    <bdi dir="ltr">{{ entry.key }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="entry.key">{{
+                      entry.key
+                    }}</bdi>
                   </dt>
                   <dd dir="auto">{{ entry.value }}</dd>
                 </div>
@@ -203,7 +209,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                      record.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -212,7 +220,12 @@
                     {{ 'invoices.columns.number' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-reference-ellipsis"
+                      [attr.title]="record.invoice_number"
+                      >{{ record.invoice_number }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -237,19 +250,6 @@
                     } @else {
                       <bdi>{{ dash() }}</bdi>
                     }
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-flag-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.status' | translate }}
-                  </dt>
-                  <dd>
-                    <app-status-chip
-                      enumName="InvoiceStatus"
-                      [value]="record.status ?? 0"
-                      [labelMap]="statusLabels()"
-                    />
                   </dd>
                 </div>
 
@@ -318,7 +318,12 @@
                     {{ 'invoices.detail.fields.issuedAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ formatDate(record.issued_at) }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.issued_at)"
+                      >{{ formatDate(record.issued_at) }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -327,7 +332,12 @@
                     {{ 'invoices.detail.fields.dueAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ formatDate(record.due_at) }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.due_at)"
+                      >{{ formatDate(record.due_at) }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -336,7 +346,12 @@
                     {{ 'invoices.detail.fields.paidAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ formatDate(record.paid_at) }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.paid_at)"
+                      >{{ formatDate(record.paid_at) }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -345,7 +360,12 @@
                     {{ 'invoices.detail.fields.createdAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ formatDate(record.created_at) }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.created_at)"
+                      >{{ formatDate(record.created_at) }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -354,7 +374,12 @@
                     {{ 'invoices.detail.fields.updatedAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ formatDate(record.updated_at) }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.updated_at)"
+                      >{{ formatDate(record.updated_at) }}</bdi
+                    >
                   </dd>
                 </div>
 

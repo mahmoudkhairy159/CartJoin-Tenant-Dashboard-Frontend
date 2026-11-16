@@ -510,10 +510,10 @@ body.dark-theme {
 
   > div {
     display: grid;
-    grid-template-columns: 115px minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 15px;
-    padding-block: 11px;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--appSpace4);
+    padding-block: var(--appSpace3);
     border-block-end: 1px solid var(--appHairlineColor);
     font-size: 14px;
 
@@ -529,11 +529,15 @@ body.dark-theme {
 
   dt {
     margin: 0;
+    color: var(--appMutedTextColor);
+    font-weight: 400;
   }
 
   dd {
     margin: 0;
-    overflow-wrap: anywhere;
+    min-inline-size: 0;
+    overflow-wrap: normal;
+    word-break: normal;
     text-align: start;
   }
 
@@ -555,19 +559,19 @@ body.dark-theme {
   > div > dt {
     color: var(--appMutedTextColor);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   > div > dd {
     color: var(--appHeadingColor);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   /* Wider label track than the Tagus default so the longest fact labels
      ("Provider reference") never squeeze values on narrow cards. Declared
      after .tagus-dl so it wins the cascade tie. */
   > div {
-    grid-template-columns: 132px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
   }
 }
 
@@ -583,25 +587,16 @@ app-info-card > mat-card.tagus-card {
 }
 
 @media only screen and (max-width: 767px) {
-  .tagus-dl > div {
+  .tagus-dl > div,
+  .app-info-card__rows > div {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
-    padding-block: 10px;
-    font-size: 13.5px;
+    padding-block: var(--appSpace3);
+    font-size: var(--appTextBody);
   }
 }
 
-@media only screen and (min-width: 1600px) {
-  .tagus-dl > div {
-    grid-template-columns: 150px minmax(0, 1fr);
-    padding-block: 15px;
-    font-size: var(--fontSize);
-  }
-
-  .app-info-card__rows > div {
-    grid-template-columns: 170px minmax(0, 1fr);
-  }
-} /* Dark theme: surfaces, borders and text roles come from the tokens; only
+/* Dark theme: surfaces, borders and text roles come from the tokens; only
    the white-on-dark glyph colour of the overflow trigger needs restating. */
 
 body.dark-theme {

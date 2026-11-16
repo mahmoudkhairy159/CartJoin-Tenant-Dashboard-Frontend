@@ -2,7 +2,7 @@
   [title]="'vendorPayoutAccounts.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center vendor-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start vendor-list__toolbar">
     <app-filter-bar
       class="vendor-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -47,7 +47,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="vendor" let-row>
-            <bdi dir="auto">{{ row.vendor?.name || ('#' + row.vendor_id) }}</bdi>
+            <bdi dir="auto">{{ row.vendor?.name || '#' + row.vendor_id }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="provider" let-row>

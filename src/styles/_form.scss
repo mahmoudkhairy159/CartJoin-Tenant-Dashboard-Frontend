@@ -1228,7 +1228,75 @@ form,
   min-block-size: var(--appControlMinSize);
 }
 .tagus-form-group > label {
+  font-size: var(--appTextSmall);
+  font-weight: 500;
+  line-height: var(--appSpace5);
+  color: var(--appTextColor);
   margin-block-end: var(--appSpace2) !important;
+}
+
+// External-label fields share the same box whether the value is native,
+// Material-select, an entity autocomplete, or a calendar input.
+.tagus-form-group > .input-control {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  color: var(--appHeadingColor);
+  font: inherit;
+  font-size: var(--appTextBody);
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  }
+  &.mat-mdc-select {
+    display: flex;
+    align-items: center;
+    .mat-mdc-select-trigger {
+      block-size: 100%;
+    }
+    .mat-mdc-select-arrow-wrapper {
+      transform: none;
+      --mat-select-arrow-transform: none;
+    }
+  }
+  &.input-control:is(textarea) {
+    padding-block: var(--appSpace3);
+  }
+}
+.tagus-form-group .mat-mdc-form-field:not(:has(mat-label, textarea)) {
+  .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
+    block-size: var(--appTouchTarget);
+    min-block-size: var(--appTouchTarget);
+    padding-block: 0;
+  }
+  .mat-mdc-form-field-flex {
+    block-size: 100%;
+    align-items: center;
+  }
+  .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
+    display: flex;
+    align-items: center;
+    block-size: calc(var(--appTouchTarget) - 2 * var(--appHairlineWidth));
+    min-block-size: 0;
+    padding-block: 0;
+  }
+  input.mat-mdc-input-element {
+    block-size: 100%;
+    padding-block: 0;
+    line-height: var(--appSpace5);
+  }
+}
+.tagus-form-group .mat-mdc-form-field-subscript-wrapper {
+  min-block-size: 0;
+  &:not(:has(mat-hint, mat-error)) {
+    display: none;
+  }
+}
+.variant-picker__reference {
+  text-align: start;
 }
 @media (max-width: 575px) {
   .app-form-actions > * {

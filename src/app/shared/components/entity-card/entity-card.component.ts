@@ -21,7 +21,7 @@ import { MatCardModule } from '@angular/material/card';
             <span class="gray-color fw-medium">({{ count() }})</span>
           }
         </h5>
-        <div class="d-flex align-items-center tagus-card-header-actions">
+        <div class="d-flex align-items-start tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>
       </mat-card-header>

@@ -85,9 +85,12 @@
                     <dt class="fw-medium">{{ 'shipments.columns.order' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="order" [id]="current.order_id">
-                        <bdi dir="ltr">{{
-                          current.order?.order_number || '#' + current.order_id
-                        }}</bdi>
+                        <bdi
+                          dir="ltr"
+                          class="app-reference-ellipsis"
+                          [attr.title]="current.order?.order_number || '#' + current.order_id"
+                          >{{ current.order?.order_number || '#' + current.order_id }}</bdi
+                        >
                       </app-entity-link>
                     </dd>
                   </div>
@@ -121,13 +124,23 @@
                   <div>
                     <dt class="fw-medium">{{ 'shipments.columns.shippedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ formatDate(current.shipped_at) }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(current.shipped_at)"
+                        >{{ formatDate(current.shipped_at) }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ formatDate(current.delivered_at) }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(current.delivered_at)"
+                        >{{ formatDate(current.delivered_at) }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>
@@ -146,7 +159,12 @@
                   <div>
                     <dt class="fw-medium">{{ 'shipments.columns.tracking' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.tracking_number ?? dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="current.tracking_number ?? dash()"
+                        >{{ current.tracking_number ?? dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -274,7 +292,12 @@
                     <p class="muted-color mb-0">
                       <bdi dir="auto">{{ event.location ?? dash() }}</bdi>
                       <span aria-hidden="true"> · </span>
-                      <bdi dir="ltr">{{ formatDate(event.occurred_at ?? event.created_at) }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(event.occurred_at ?? event.created_at)"
+                        >{{ formatDate(event.occurred_at ?? event.created_at) }}</bdi
+                      >
                     </p>
                   </div>
                 </li>
@@ -397,7 +420,12 @@
                       <bdi dir="auto">{{ label.provider?.name || '#' + label.provider_id }}</bdi>
                     </p>
                     <p class="muted-color mb-0">
-                      <bdi dir="ltr">{{ label.tracking_number ?? dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="label.tracking_number ?? dash()"
+                        >{{ label.tracking_number ?? dash() }}</bdi
+                      >
                     </p>
                   </div>
                   <span class="d-inline-flex align-items-center gap-2">

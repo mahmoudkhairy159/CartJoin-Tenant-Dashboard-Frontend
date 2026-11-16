@@ -262,7 +262,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
                   </span>
                   <button
                     mat-flat-button
-                    class="gray"
+                    class="action-button app-pressable action-button--secondary small gray"
                     type="button"
                     data-testid="import-validation-recheck"
                     (click)="recheckValidation()"
@@ -306,12 +306,17 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="action-button app-pressable action-button--secondary small gray"
+          type="button"
+          (click)="close()"
+        >
           {{ 'export.import.actions.close' | translate }}
         </button>
         <button
           mat-flat-button
-          class="gray"
+          class="action-button app-pressable action-button--secondary small gray"
           type="button"
           data-testid="import-validate"
           [disabled]="!canSubmit() || validationBusy()"
@@ -322,7 +327,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
         </button>
         <button
           mat-flat-button
-          class="tagus"
+          class="action-button app-pressable action-button--primary small tagus"
           type="button"
           data-testid="import-submit"
           [disabled]="!canSubmit() || importing()"

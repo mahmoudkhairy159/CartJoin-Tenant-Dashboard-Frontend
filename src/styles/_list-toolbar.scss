@@ -12,7 +12,8 @@
 
 .tagus-card-header-actions {
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
+  align-items: flex-start;
   justify-content: flex-end;
 }
 
@@ -21,9 +22,9 @@
   flex-wrap: wrap;
   align-items: flex-start !important;
   justify-content: flex-end;
-  gap: var(--appSpace3);
-  min-width: 0;
-  width: 100%;
+  gap: var(--appSpace2) !important;
+  min-inline-size: 0;
+  inline-size: 100%;
 }
 
 // Same order value → document order among Export / Create is preserved.
@@ -38,14 +39,18 @@
 .tagus-card-header-actions > .d-flex > [class*='__actions'] {
   flex-wrap: wrap;
   gap: var(--appSpace2);
+  align-items: flex-start !important;
 }
 
-// Keep the card title top-aligned when the toolbar grows a chip row.
+// The title shares the first 44px control line, independently of search hints.
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
   align-items: flex-start;
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--appTouchTarget);
   flex: 0 1 auto;
   min-inline-size: 0;
   overflow-wrap: anywhere;
@@ -143,13 +148,24 @@
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header:has(app-filter-bar) {
-  flex-direction: column;
-  align-items: stretch;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--appSpace4);
   > .tagus-card-header-actions {
-    inline-size: 100%;
+    flex: 1 1 min(100%, 32rem);
+    min-inline-size: 0;
   }
   .filter-bar {
     gap: var(--appSpace2);
   }
+}
+
+// Only scope markers in a toolbar are controls; table metadata stays compact.
+.tagus-card-header-actions > .d-flex > .badge.text-bg-light {
+  min-block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace3);
+  border-radius: var(--appRadiusControl);
+  border-color: var(--appControlBorderColor);
+  background: var(--appControlSurfaceColor) !important;
 }

@@ -4,35 +4,3 @@
   display: grid;
   gap: 25px;
 }
-
-/* Banner art is wide: let the desktop figure stretch further than the default. */
-.banner-detail__overview {
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-}
-
-.banner-detail__media--mobile {
-  margin: 0;
-  padding: 12px;
-  border: 1px dashed var(--appControlBorderColor);
-  border-radius: 12px;
-  text-align: center;
-
-  img {
-    max-width: 100%;
-    max-height: 130px;
-    border-radius: 6px;
-    object-fit: contain;
-  }
-
-  i {
-    color: var(--heraBlueColor);
-    font-size: 2rem;
-  }
-
-  figcaption {
-    margin-top: 8px;
-    color: var(--paragraphColor);
-    font-size: 12px;
-    font-weight: 500;
-  }
-}

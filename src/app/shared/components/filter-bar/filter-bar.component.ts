@@ -172,7 +172,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
   template: `
     <div class="filter-bar-shell">
       <div class="filter-bar d-flex align-items-start flex-wrap">
-        <div class="filter-bar__group d-flex align-items-center">
+        <div class="filter-bar__group d-flex align-items-start">
           @if (hasPopoverContent()) {
             <button
               type="button"
@@ -450,15 +450,21 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     /* Grow enough to sit Filters + Search on one row, but cap so a
        search-only toolbar (e.g. roles) does not stretch edge-to-edge. */
     .filter-bar {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
       order: 1;
       flex: 1 1 320px;
       max-inline-size: none;
-      min-width: 0;
+      min-inline-size: 0;
       column-gap: var(--appSpace2);
       row-gap: var(--appSpace2);
     }
 
     .filter-bar__group {
+      display: flex;
+      align-items: flex-start;
+      align-self: flex-start;
       flex: 0 0 auto;
       column-gap: 8px;
     }
@@ -467,6 +473,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
        (white surface, 1px border, 8px radius, 44px height) so the toolbar
        reads as a single family. */
     .filter-bar__pill {
+      box-sizing: border-box;
       display: inline-flex;
       align-items: center;
       column-gap: var(--appSpace2);
@@ -544,11 +551,15 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
        exceeding a comfortable control width on wide headers. */
     .filter-bar__search {
       position: relative;
+      display: grid;
+      align-self: flex-start;
+      grid-template-rows: var(--appTouchTarget) auto;
       flex: 1 1 200px;
       width: auto;
       min-inline-size: min(100%, 160px);
       max-inline-size: none;
       margin: 0;
+      padding: 0;
     }
 
     .filter-bar__search.has-hint .filter-bar__search-input {
@@ -565,6 +576,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     }
 
     .filter-bar__search-input {
+      box-sizing: border-box;
       width: 100%;
       height: var(--appTouchTarget);
       padding-inline: calc(var(--appSpace5) * 2) var(--appSpace3);

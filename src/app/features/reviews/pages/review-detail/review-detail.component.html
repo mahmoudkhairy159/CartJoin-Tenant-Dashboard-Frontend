@@ -128,7 +128,12 @@
                   <p class="mb-0">{{ response.body || dash() }}</p>
                   @if (response.created_at) {
                     <p class="muted-color mt-8 mb-0">
-                      <bdi dir="ltr">{{ response.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="response.created_at | localDateTime"
+                        >{{ response.created_at | localDateTime }}</bdi
+                      >
                     </p>
                   }
                 </article>

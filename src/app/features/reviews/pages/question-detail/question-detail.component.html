@@ -90,7 +90,12 @@
               <div>
                 <dt class="fw-medium">{{ 'reviews.columns.submittedAt' | translate }}</dt>
                 <dd class="gray-color">
-                  <bdi dir="ltr">{{ question.created_at | localDateTime }}</bdi>
+                  <bdi
+                    dir="ltr"
+                    class="app-detail-date"
+                    [attr.title]="question.created_at | localDateTime"
+                    >{{ question.created_at | localDateTime }}</bdi
+                  >
                 </dd>
               </div>
             </ng-container>
@@ -106,7 +111,12 @@
                   <p class="mb-0">{{ answer.answer || dash() }}</p>
                   @if (answer.created_at) {
                     <p class="muted-color mt-8 mb-0">
-                      <bdi dir="ltr">{{ answer.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="answer.created_at | localDateTime"
+                        >{{ answer.created_at | localDateTime }}</bdi
+                      >
                     </p>
                   }
                 </article>

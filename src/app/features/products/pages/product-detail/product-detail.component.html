@@ -104,7 +104,9 @@
                       <i class="ri-image-line" aria-hidden="true"></i>
                     </span>
                   }
-                  <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
+                  @if (!current.image_url) {
+                    <figcaption>{{ 'media.noImage' | translate }}</figcaption>
+                  }
                 </figure>
 
                 <dl class="entity-detail__facts">
@@ -114,7 +116,9 @@
                       {{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -179,9 +183,16 @@
                       {{ 'products.detail.publishedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{
-                        current.published_at ? (current.published_at | localDateTime) : '—'
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="
+                          current.published_at ? (current.published_at | localDateTime) : '—'
+                        "
+                        >{{
+                          current.published_at ? (current.published_at | localDateTime) : '—'
+                        }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -190,7 +201,12 @@
                       {{ 'products.columns.createdAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -199,7 +215,12 @@
                       {{ 'products.columns.updatedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </dl>

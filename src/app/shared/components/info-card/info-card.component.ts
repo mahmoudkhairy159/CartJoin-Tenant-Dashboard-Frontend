@@ -5,6 +5,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 export interface InfoCardRow {
   label: string;
   value: string | number;
+  format?: 'reference' | 'date' | 'money';
 }
 
 /**
@@ -22,7 +23,15 @@ export interface InfoCardRow {
         @for (row of rows(); track $index) {
           <div>
             <dt class="fw-medium">{{ row.label }}</dt>
-            <dd class="gray-color">{{ row.value }}</dd>
+            <dd
+              class="gray-color"
+              [class.app-reference-ellipsis]="row.format === 'reference'"
+              [class.app-detail-date]="row.format === 'date'"
+              [class.app-money]="row.format === 'money'"
+              [attr.title]="row.format === 'reference' || row.format === 'date' ? row.value : null"
+            >
+              {{ row.value }}
+            </dd>
           </div>
         }
         <ng-content select="[infoCardRow]" />

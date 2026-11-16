@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -423,7 +423,7 @@ export class DashboardComponent {
   // ------------------------------------------------------------------
 
   /**
-   * Revenue as an area, order volume as columns on the opposite axis.
+   * Revenue as a smooth line, order volume as columns on the opposite axis.
    *
    * Colours are semantic roles resolved inside `app-chart` from the
    * application's own tokens, so the chart follows a theme change and never
@@ -436,12 +436,12 @@ export class DashboardComponent {
   protected readonly revenueSeries = computed<ChartAxisSeries>(() => [
     {
       name: this.i18n.instant('page.dashboard.chart.revenue'),
-      type: 'area',
+      type: 'line',
       data: this.series().map((point) => Number(point.revenue)),
     },
     {
       name: this.i18n.instant('page.dashboard.chart.orders'),
-      type: 'line',
+      type: 'column',
       data: this.series().map((point) => point.orders),
     },
   ]);
@@ -449,22 +449,37 @@ export class DashboardComponent {
     this.series().map((point) => this.bucketLabel(point.bucket)),
   );
   protected readonly revenueColors: readonly ChartColorRole[] = ['primary', 'muted'];
-  /** Revenue keeps its axis unlabelled; the tooltip carries the exact figure. */
+  /** Compact scale ticks; the summary does not supply a currency code. */
   protected readonly revenueAxis: ChartAxisSpec = {
-    formatter: (value) => String(Math.round(value)),
+    formatter: (value) =>
+      new Intl.NumberFormat(this.i18n.language(), {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+        numberingSystem: 'latn',
+      }).format(value),
   };
-  protected readonly revenueCurves: ('straight' | 'stepline')[] = ['straight', 'stepline'];
+  protected readonly revenueCurves: ('smooth' | 'straight')[] = ['smooth', 'straight'];
   protected readonly revenueTickAmount = computed(() =>
     Math.min(6, Math.max(1, this.series().length - 1)),
   );
   protected readonly ordersAxis: ChartAxisSpec = {
-    formatter: (value) => String(Math.round(value)),
+    decimalsInFloat: 0,
+    formatter: (value) =>
+      new Intl.NumberFormat(this.i18n.language(), {
+        maximumFractionDigits: 0,
+        numberingSystem: 'latn',
+      }).format(value),
   };
   /** Revenue from the unparsed string; orders as the plain count. */
   protected readonly revenueTooltip = computed<ChartTooltipFormatter>(() => {
     const revenueLabels = this.series().map((point) => point.revenue);
     return (value, { seriesIndex, dataPointIndex }) =>
-      seriesIndex === 0 ? (revenueLabels[dataPointIndex] ?? '—') : String(value);
+      seriesIndex === 0
+        ? formatMoney(revenueLabels[dataPointIndex], this.i18n.language())
+        : new Intl.NumberFormat(this.i18n.language(), {
+            maximumFractionDigits: 0,
+            numberingSystem: 'latn',
+          }).format(value);
   });
 
   /** The pipeline: one slice per status the period produced, heaviest first. */

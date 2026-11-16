@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 
 /**
  * 404/403 chrome ported from Tagus `common/not-found` hosted in
@@ -15,7 +14,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-error-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, RouterLink],
+  imports: [ActionButtonComponent],
   template: `
     <main class="d-table w-100 pt-50 pb-50" [class.h-100vh]="fullscreen()">
       <div class="d-table-cell">
@@ -23,9 +22,9 @@ import { RouterLink } from '@angular/router';
           <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
           <h4 class="mb-15">{{ title() }}</h4>
           <p class="ms-auto me-auto">{{ message() }}</p>
-          <a mat-raised-button class="tagus mt-8 app-pressable" [routerLink]="actionLink()">
+          <app-action-button variant="primary" class="mt-8" [routerLink]="actionLink()">
             {{ actionLabel() }}
-          </a>
+          </app-action-button>
         </div>
       </div>
     </main>

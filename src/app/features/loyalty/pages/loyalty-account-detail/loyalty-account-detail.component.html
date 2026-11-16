@@ -102,7 +102,12 @@
                       <dt class="fw-medium">{{ 'loyalty.accounts.columns.tier' | translate }}</dt>
                       <dd class="gray-color">
                         <app-entity-link type="loyalty-tier" [id]="tier.public_id">
-                          <bdi dir="auto">{{ tier.code || dash() }}</bdi>
+                          <bdi
+                            dir="auto"
+                            class="app-reference-ellipsis"
+                            [attr.title]="tier.code || dash()"
+                            >{{ tier.code || dash() }}</bdi
+                          >
                         </app-entity-link>
                       </dd>
                     </div>

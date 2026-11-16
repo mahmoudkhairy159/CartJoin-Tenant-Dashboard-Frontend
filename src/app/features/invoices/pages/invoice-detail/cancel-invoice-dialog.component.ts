@@ -77,12 +77,17 @@ export interface CancelInvoiceDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="action-button app-pressable action-button--secondary small gray"
+          type="button"
+          (click)="close()"
+        >
           {{ 'actions.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus"
+          class="action-button app-pressable action-button--primary small tagus"
           type="button"
           data-testid="invoice-cancel-confirm"
           [disabled]="submitting()"

@@ -8,6 +8,8 @@ import {
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 
 interface Crumb {
   readonly label: string;
@@ -30,7 +32,7 @@ interface Crumb {
  * the two won depend on that inheritance. The eight routes with a title and no
  * breadcrumb — auth, the style guide, forbidden, not-found — render no trail.
  *
- * Consecutive crumbs that resolve to the **same key** are collapsed. A feature
+ * Consecutive crumbs that resolve to the same translated label are collapsed. A feature
  * is a parent route naming the feature (`orders.title`) wrapping a child list
  * route naming its screen (`orders.list.title`), and both read "Orders" — so
  * every list screen in the application showed "Dashboard / Orders / Orders"
@@ -44,31 +46,31 @@ interface Crumb {
   imports: [RouterLink, TranslatePipe],
   template: `
     @if (title() !== 'page.dashboard.title') {
-    <header class="page-header">
-      <h1 class="page-header__title">{{ title() | translate }}</h1>
-      @if (hasCrumbs()) {
-      <nav [attr.aria-label]="'nav.breadcrumb' | translate">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item">
-            <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
-          </li>
-          @for (crumb of crumbs(); track crumb.path) {
-            <li
-              class="breadcrumb-item"
-              [class.active]="crumb.active"
-              [attr.aria-current]="crumb.active ? 'page' : null"
-            >
-              @if (crumb.active) {
-                {{ crumb.label | translate }}
-              } @else {
-                <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+      <header class="page-header">
+        <h1 class="page-header__title">{{ title() | translate }}</h1>
+        @if (hasCrumbs()) {
+          <nav [attr.aria-label]="'nav.breadcrumb' | translate">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
+              </li>
+              @for (crumb of crumbs(); track crumb.path) {
+                <li
+                  class="breadcrumb-item"
+                  [class.active]="crumb.active"
+                  [attr.aria-current]="crumb.active ? 'page' : null"
+                >
+                  @if (crumb.active) {
+                    {{ crumb.label | translate }}
+                  } @else {
+                    <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+                  }
+                </li>
               }
-            </li>
-          }
-        </ol>
-      </nav>
-      }
-    </header>
+            </ol>
+          </nav>
+        }
+      </header>
     }
   `,
   styles: `
@@ -94,6 +96,8 @@ interface Crumb {
 
     nav {
       min-inline-size: 0;
+      margin-inline: 0;
+      padding-inline: 0;
     }
 
     .breadcrumb {
@@ -108,6 +112,11 @@ interface Crumb {
       overflow-wrap: anywhere;
     }
 
+    .page-header .breadcrumb-item {
+      margin: 0;
+      padding: 0;
+    }
+
     .breadcrumb-item + .breadcrumb-item::before {
       display: inline-block;
       inline-size: 0.3em;
@@ -120,6 +129,7 @@ interface Crumb {
     }
 
     .breadcrumb a {
+      padding-inline: 0;
       color: var(--heraBlueColor);
     }
 
@@ -131,14 +141,29 @@ interface Crumb {
 export class PageHeaderComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   private readonly crumbsSignal = signal<readonly Crumb[]>([]);
   private readonly titleSignal = signal<string>('page.dashboard.title');
 
-  readonly crumbs = this.crumbsSignal.asReadonly();
+  readonly crumbs = translatedComputed(() => {
+    const result: Crumb[] = [];
+    for (const crumb of this.crumbsSignal()) {
+      const previous = result.at(-1);
+      if (
+        previous &&
+        this.i18n.instant(previous.label).trim() === this.i18n.instant(crumb.label).trim()
+      ) {
+        result[result.length - 1] = crumb;
+      } else {
+        result.push(crumb);
+      }
+    }
+    return result;
+  });
   readonly title = this.titleSignal.asReadonly();
 
-  readonly hasCrumbs = computed(() => this.crumbsSignal().length > 1);
+  readonly hasCrumbs = computed(() => this.crumbs().length > 0);
 
   constructor() {
     this.collect();

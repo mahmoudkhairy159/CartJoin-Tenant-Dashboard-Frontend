@@ -76,7 +76,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                      record.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

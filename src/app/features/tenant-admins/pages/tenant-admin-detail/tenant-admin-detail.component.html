@@ -182,11 +182,21 @@
                   </div>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.createdAt' | translate }}</dt>
-                    <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
+                    <dd
+                      class="app-detail-date"
+                      [attr.title]="currentAdmin.created_at | localDateTime"
+                    >
+                      {{ currentAdmin.created_at | localDateTime }}
+                    </dd>
                   </div>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.updatedAt' | translate }}</dt>
-                    <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
+                    <dd
+                      class="app-detail-date"
+                      [attr.title]="currentAdmin.updated_at | localDateTime"
+                    >
+                      {{ currentAdmin.updated_at | localDateTime }}
+                    </dd>
                   </div>
                 </ng-container>
               </app-info-card>
@@ -212,7 +222,9 @@
                     </div>
                     <div>
                       <dt>{{ 'tenantAdmins.detail.fields.postalCode' | translate }}</dt>
-                      <dd>{{ value(address.postal_code) }}</dd>
+                      <dd class="app-reference-ellipsis" [attr.title]="value(address.postal_code)">
+                        {{ value(address.postal_code) }}
+                      </dd>
                     </div>
                     <!-- The platform resolves the three geography ids to names, so
                    this reads "Egypt / Cairo Governorate / Cairo" rather than
@@ -254,7 +266,14 @@
                 <ng-container infoCardRow>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.lastLoginAt' | translate }}</dt>
-                    <dd>
+                    <dd
+                      class="app-detail-date"
+                      [attr.title]="
+                        currentAdmin.last_login_at
+                          ? (currentAdmin.last_login_at | localDateTime)
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      "
+                    >
                       {{
                         currentAdmin.last_login_at
                           ? (currentAdmin.last_login_at | localDateTime)
@@ -264,7 +283,14 @@
                   </div>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.lastFailedLoginAt' | translate }}</dt>
-                    <dd>
+                    <dd
+                      class="app-detail-date"
+                      [attr.title]="
+                        currentAdmin.last_failed_login_at
+                          ? (currentAdmin.last_failed_login_at | localDateTime)
+                          : ('tenantAdmins.detail.emptyValue' | translate)
+                      "
+                    >
                       {{
                         currentAdmin.last_failed_login_at
                           ? (currentAdmin.last_failed_login_at | localDateTime)
@@ -298,13 +324,13 @@
                     <dd>
                       @if (currentAdmin.created_by; as actor) {
                         @if (auditEntityType(actor.type); as type) {
-                          <app-entity-link [type]="type" [id]="actor.id"
-                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
-                          >
+                          <app-entity-link [type]="type" [id]="actor.id" [name]="actor.name" />
                         } @else {
-                          <bdi dir="auto">{{ actor.name }}</bdi>
+                          <bdi dir="auto" [class.app-reference--muted]="!actor.name">{{
+                            actor.name || '#' + actor.id
+                          }}</bdi>
                         }
-                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
+                        <span class="gray-color"> ({{ actor.type }})</span>
                       } @else {
                         {{ 'tenantAdmins.detail.emptyValue' | translate }}
                       }
@@ -315,13 +341,13 @@
                     <dd>
                       @if (currentAdmin.updated_by; as actor) {
                         @if (auditEntityType(actor.type); as type) {
-                          <app-entity-link [type]="type" [id]="actor.id"
-                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
-                          >
+                          <app-entity-link [type]="type" [id]="actor.id" [name]="actor.name" />
                         } @else {
-                          <bdi dir="auto">{{ actor.name }}</bdi>
+                          <bdi dir="auto" [class.app-reference--muted]="!actor.name">{{
+                            actor.name || '#' + actor.id
+                          }}</bdi>
                         }
-                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
+                        <span class="gray-color"> ({{ actor.type }})</span>
                       } @else {
                         {{ 'tenantAdmins.detail.emptyValue' | translate }}
                       }

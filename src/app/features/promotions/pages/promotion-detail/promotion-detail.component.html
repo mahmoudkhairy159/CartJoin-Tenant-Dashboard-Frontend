@@ -80,7 +80,9 @@
                   <div>
                     <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -113,25 +115,45 @@
                   <div>
                     <dt class="fw-medium">{{ 'promotions.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.starts_at | localDateTime"
+                        >{{ current.starts_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'promotions.detail.endsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.ends_at | localDateTime"
+                        >{{ current.ends_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'promotions.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'promotions.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>

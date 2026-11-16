@@ -37,8 +37,7 @@ import { statusTone } from '@shared/utils/status-tone';
 type LocationLabelFn = (id: number | null | undefined) => string | null;
 
 function locationCell(resolve: LocationLabelFn, dash: string, kind: string) {
-  return (id: number | null | undefined): string =>
-    resolve(id) || (id ? `${kind} #${id}` : dash);
+  return (id: number | null | undefined): string => resolve(id) || (id ? `${kind} #${id}` : dash);
 }
 
 // ---------------------------------------------------------------------------
@@ -68,7 +67,7 @@ export function inventoryLocationColumns(
       reference: (row) => ({ type: 'tenant-branch' as const, id: row.tenant_branch_id }),
       key: 'tenant_branch_id',
       header: i18n.instant('inventory.locations.columns.branch'),
-      cell: (row) => row.tenant_branch_id ? (row.branch_name || `#${row.tenant_branch_id}`) : dash,
+      cell: (row) => (row.tenant_branch_id ? row.branch_name || `#${row.tenant_branch_id}` : dash),
     },
     { key: 'is_active', header: i18n.instant('inventory.locations.columns.status') },
     {
@@ -131,7 +130,7 @@ export function inventoryBalanceColumns(
       key: 'variant_id',
       header: i18n.instant('inventory.balances.columns.variant'),
       cell: (row) => row.variant_sku || row.product_name || `#${row.variant_id}`,
-      align: 'end',
+      align: 'start',
     },
     {
       key: 'location_id',
@@ -306,7 +305,7 @@ export function inventoryMovementColumns(
       key: 'variant_id',
       header: i18n.instant('inventory.movements.columns.variant'),
       cell: (row) => row.variant_sku || row.product_name || `#${row.variant_id}`,
-      align: 'end',
+      align: 'start',
     },
     {
       key: 'location_id',

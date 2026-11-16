@@ -149,6 +149,7 @@ export class ReviewDetailComponent {
       },
       {
         label: this.i18n.instant('reviews.columns.submittedAt'),
+        format: 'date' as const,
         value: review.created_at ?? this.dash(),
       },
     ];

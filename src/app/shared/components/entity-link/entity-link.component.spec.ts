@@ -49,7 +49,8 @@ describe('EntityLinkComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(link.classList.contains('app-entity-link--unnamed')).toBe(false);
-      expect(link.textContent).toContain('Northwind');
+      expect(link.textContent.trim()).toBe('Northwind');
+      expect(link.querySelector('a')?.getAttribute('title')).toBe('Northwind');
     },
   );
 

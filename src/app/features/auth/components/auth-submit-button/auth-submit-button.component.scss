@@ -2,6 +2,7 @@
    auth screen should span the form rather than sit at content width. */
 button {
   width: 100%;
+  justify-content: center;
   margin-top: 0 !important;
   padding: 14px 25px !important;
   font-size: 16px !important;

@@ -65,26 +65,20 @@
                 </dd>
               </div>
               <div>
-                <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
-                <dd>
-                  <app-status-chip
-                    enumName="TenantRolePermissionType"
-                    [value]="currentRole.permission_type"
-                    [labelMap]="permissionTypeLabels()"
-                  />
-                </dd>
-              </div>
-              <div>
                 <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
                 <dd>{{ currentRole.admins_count }}</dd>
               </div>
               <div>
                 <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
-                <dd>{{ currentRole.created_at | localDateTime }}</dd>
+                <dd class="app-detail-date" [attr.title]="currentRole.created_at | localDateTime">
+                  {{ currentRole.created_at | localDateTime }}
+                </dd>
               </div>
               <div>
                 <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
-                <dd>{{ currentRole.updated_at | localDateTime }}</dd>
+                <dd class="app-detail-date" [attr.title]="currentRole.updated_at | localDateTime">
+                  {{ currentRole.updated_at | localDateTime }}
+                </dd>
               </div>
             </ng-container>
 

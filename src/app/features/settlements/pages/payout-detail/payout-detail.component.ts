@@ -166,12 +166,10 @@ export class PayoutDetailComponent {
 
     return [
       {
-        label: this.i18n.instant('settlements.payouts.columns.amount'),
-        value: formatMoney(record.amount, this.locale),
-      },
-      {
         label: this.i18n.instant('settlements.columns.currency'),
-        value: this.currencyLookup.nameFor(record.currency_id) ?? `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
+        value:
+          this.currencyLookup.nameFor(record.currency_id) ??
+          `${this.i18n.instant('relationships.currency')} #${record.currency_id}`,
       },
       // Neither the vendor nor the settlement is a plain row: both link out,
       // so both are projected into the card's template instead.
@@ -181,6 +179,7 @@ export class PayoutDetailComponent {
       },
       {
         label: this.i18n.instant('settlements.payouts.columns.reference'),
+        format: 'reference' as const,
         value: record.transfer_reference ?? this.dash(),
       },
     ];

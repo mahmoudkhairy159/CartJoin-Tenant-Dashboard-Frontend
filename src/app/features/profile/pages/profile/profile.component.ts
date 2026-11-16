@@ -18,6 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SessionStore } from '@core/auth/session.store';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
@@ -50,6 +51,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    ActionButtonComponent,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -179,9 +181,9 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           />
 
           <div class="d-flex flex-wrap align-items-center mt-25">
-            <button mat-raised-button class="tagus fw-medium" type="submit" [disabled]="busy()">
+            <app-action-button variant="primary" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
-            </button>
+            </app-action-button>
             <button
               mat-stroked-button
               color="warn"

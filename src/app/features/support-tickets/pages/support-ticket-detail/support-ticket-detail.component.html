@@ -50,7 +50,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ ticket.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="ticket.id">{{
+                      ticket.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -87,7 +89,9 @@
                     <i class="ri-calendar-line" aria-hidden="true"></i>
                     {{ 'supportTickets.columns.raisedAt' | translate }}
                   </dt>
-                  <dd>{{ formatDate(ticket.created_at) }}</dd>
+                  <dd class="app-detail-date" [attr.title]="formatDate(ticket.created_at)">
+                    {{ formatDate(ticket.created_at) }}
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -111,7 +115,9 @@
                     <i class="ri-calendar-check-line" aria-hidden="true"></i>
                     {{ 'supportTickets.fields.reviewedAt' | translate }}
                   </dt>
-                  <dd>{{ formatDate(ticket.reviewed_at) }}</dd>
+                  <dd class="app-detail-date" [attr.title]="formatDate(ticket.reviewed_at)">
+                    {{ formatDate(ticket.reviewed_at) }}
+                  </dd>
                 </div>
               </dl>
             </app-entity-card>

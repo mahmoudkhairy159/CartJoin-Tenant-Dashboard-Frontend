@@ -90,7 +90,9 @@
                     {{ 'coupons.columns.code' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.code }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.code">{{
+                      current.code
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -176,7 +178,12 @@
                     {{ 'coupons.detail.createdAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="current.created_at | localDateTime"
+                      >{{ current.created_at | localDateTime }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -185,7 +192,12 @@
                     {{ 'coupons.detail.updatedAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="current.updated_at | localDateTime"
+                      >{{ current.updated_at | localDateTime }}</bdi
+                    >
                   </dd>
                 </div>
               </dl>

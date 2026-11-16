@@ -59,7 +59,9 @@
                   <div>
                     <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -74,16 +76,6 @@
                       <bdi dir="ltr">{{ current.sort_order }}</bdi>
                     </dd>
                   </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shippingZones.columns.status' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-status-chip
-                        [value]="current.is_active ? 'true' : 'false'"
-                        [labelMap]="statusLabels()"
-                        [variant]="current.is_active ? 'success' : 'muted'"
-                      />
-                    </dd>
-                  </div>
                 </ng-container>
               </app-info-card>
             </div>
@@ -94,13 +86,23 @@
                   <div>
                     <dt class="fw-medium">{{ 'shippingZones.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'shippingZones.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>
@@ -123,7 +125,12 @@
                       {{ typeLabels()[region.regionable_type] ?? region.regionable_type }}
                     </span>
                     <bdi dir="auto">
-                      {{ region.regionable?.name || (typeLabels()[region.regionable_type] || region.regionable_type) + ' #' + region.regionable_id }}
+                      {{
+                        region.regionable?.name ||
+                          (typeLabels()[region.regionable_type] || region.regionable_type) +
+                            ' #' +
+                            region.regionable_id
+                      }}
                     </bdi>
                   </li>
                 }

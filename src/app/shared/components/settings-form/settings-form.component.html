@@ -133,7 +133,7 @@
     <div class="app-form-actions">
       <button
         mat-flat-button
-        class="tagus"
+        class="action-button app-pressable action-button--primary small tagus"
         type="submit"
         [disabled]="submitting() || !hasDirtyKeys()"
         [attr.aria-busy]="submitting()"
@@ -144,7 +144,7 @@
       </button>
       <button
         mat-flat-button
-        class="gray"
+        class="action-button app-pressable action-button--secondary small gray"
         type="button"
         [disabled]="submitting() || !hasDirtyKeys()"
         (click)="resetToInitial()"

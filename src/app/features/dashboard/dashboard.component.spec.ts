@@ -140,6 +140,24 @@ describe('DashboardComponent', () => {
    * run of zeros rather than an empty array. That is an empty chart, not a
    * chart of nothing.
    */
+  it('uses a smooth revenue line, integer order columns and formatted values', () => {
+    setUp();
+    signInAsOwner();
+    render();
+    expectSummary().flush(envelope(summary()));
+    const component = fixture.componentInstance;
+    expect(component['revenueSeries']().map((series) => series.type)).toEqual(['line', 'column']);
+    expect(component['revenueCurves']).toEqual(['smooth', 'straight']);
+    expect(component['revenueAxis'].formatter?.(800000)).toBe('800K');
+    expect(component['revenueAxis'].formatter?.(1200000)).toBe('1.2M');
+    expect(component['revenueTooltip']()(540, { seriesIndex: 0, dataPointIndex: 1 })).toBe(
+      '540.00',
+    );
+    expect(component['revenueTooltip']()(13000, { seriesIndex: 1, dataPointIndex: 1 })).toBe(
+      '13,000',
+    );
+  });
+
   it('shows an empty state rather than a flat line for a quiet period', () => {
     setUp();
     signInAsOwner();

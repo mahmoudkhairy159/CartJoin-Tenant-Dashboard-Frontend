@@ -30,7 +30,14 @@ export interface ConfirmDialogData {
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [BidiTranslateComponent, MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
+  imports: [
+    BidiTranslateComponent,
+    MatButtonModule,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    TranslatePipe,
+  ],
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
@@ -50,12 +57,18 @@ export interface ConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray app-pressable" type="button" cdkFocusInitial (click)="close(false)">
+        <button
+          mat-flat-button
+          class="action-button app-pressable action-button--secondary small gray"
+          type="button"
+          cdkFocusInitial
+          (click)="close(false)"
+        >
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button
           mat-flat-button
-          class="tagus app-pressable"
+          class="action-button app-pressable action-button--primary small tagus"
           [class.app-dialog__destructive]="data.destructive"
           type="button"
           (click)="close(true)"

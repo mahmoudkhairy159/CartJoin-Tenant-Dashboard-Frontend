@@ -1,4 +1,5 @@
 {
+  "media": { "noImage": "No image" },
   "actions": {
     "more": "More",
     "cancel": "Cancel",

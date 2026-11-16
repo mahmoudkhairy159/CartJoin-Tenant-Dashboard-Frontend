@@ -102,7 +102,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                      record.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -112,17 +114,13 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">{{ record.order_number || '#' + record.order_id }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="record.order_number || '#' + record.order_id"
+                        >{{ record.order_number || '#' + record.order_id }}</bdi
+                      >
                     </app-entity-link>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.amount' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr" class="app-money">{{ record.amount | money }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -141,10 +139,18 @@
                   </dt>
                   <!-- Payment has no entity destination here — plain text, never a guessed link. -->
                   <dd>
-                    <bdi dir="ltr">{{
-                      record.payment_reference ||
+                    <bdi
+                      dir="ltr"
+                      class="app-reference-ellipsis"
+                      [attr.title]="
+                        record.payment_reference ||
                         (record.payment_id ? '#' + record.payment_id : dash())
-                    }}</bdi>
+                      "
+                      >{{
+                        record.payment_reference ||
+                          (record.payment_id ? '#' + record.payment_id : dash())
+                      }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -153,7 +159,12 @@
                     {{ 'refunds.detail.fields.providerRef' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.provider_refund_id ?? dash() }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-reference-ellipsis"
+                      [attr.title]="record.provider_refund_id ?? dash()"
+                      >{{ record.provider_refund_id ?? dash() }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -170,7 +181,9 @@
                     <i class="ri-calendar-check-line" aria-hidden="true"></i>
                     {{ 'refunds.detail.fields.settledAt' | translate }}
                   </dt>
-                  <dd>{{ formatDate(record.settled_at) }}</dd>
+                  <dd class="app-detail-date" [attr.title]="formatDate(record.settled_at)">
+                    {{ formatDate(record.settled_at) }}
+                  </dd>
                 </div>
                 @if (record.failure_reason) {
                   <div class="entity-detail__fact">
@@ -189,7 +202,9 @@
                       <i class="ri-close-circle-line" aria-hidden="true"></i>
                       {{ 'refunds.detail.fields.withdrawnAt' | translate }}
                     </dt>
-                    <dd>{{ formatDate(record.withdrawn_at) }}</dd>
+                    <dd class="app-detail-date" [attr.title]="formatDate(record.withdrawn_at)">
+                      {{ formatDate(record.withdrawn_at) }}
+                    </dd>
                   </div>
                 }
               </dl>

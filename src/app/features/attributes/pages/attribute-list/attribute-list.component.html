@@ -2,7 +2,7 @@
   [title]="'attributes.title' | translate"
   [count]="page()?.pagination?.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center attribute-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start attribute-list__toolbar">
     <app-filter-bar
       class="me-15"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -118,7 +118,10 @@
               />
             }
             @if (row.is_required) {
-              <app-status-chip [value]="'attributes.flags.required' | translate" variant="neutral" />
+              <app-status-chip
+                [value]="'attributes.flags.required' | translate"
+                variant="neutral"
+              />
             }
           </span>
         </ng-template>

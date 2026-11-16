@@ -175,9 +175,12 @@
                       {{ 'settlements.payouts.fields.processingAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        record.processing_at | localDateTime: 'medium' : dash()
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.processing_at | localDateTime: 'medium' : dash()"
+                        >{{ record.processing_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -185,9 +188,12 @@
                       {{ 'settlements.payouts.fields.transferredAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        record.transferred_at | localDateTime: 'medium' : dash()
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.transferred_at | localDateTime: 'medium' : dash()"
+                        >{{ record.transferred_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -195,7 +201,12 @@
                       {{ 'settlements.payouts.fields.heldAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.held_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="record.held_at | localDateTime: 'medium' : dash()"
+                        >{{ record.held_at | localDateTime: 'medium' : dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   @if (record.hold_reason) {

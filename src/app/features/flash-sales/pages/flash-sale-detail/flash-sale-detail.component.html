@@ -106,13 +106,20 @@
                   <div>
                     <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.detail.slug' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.slug ?? dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="current.slug ?? dash()"
+                        >{{ current.slug ?? dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -131,19 +138,34 @@
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.starts_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.starts_at | localDateTime"
+                        >{{ current.starts_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.columns.endsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.ends_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.ends_at | localDateTime"
+                        >{{ current.ends_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>

@@ -3,9 +3,9 @@
   .inbox__toolbar {
     flex: 1 1 auto;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--appSpace2);
     justify-content: flex-end;
-    min-width: 0;
+    min-inline-size: 0;
   }
 
   .inbox__filters {
@@ -17,7 +17,9 @@
   }
 
   // An unread row is the one worth opening.
-  .inbox__title { color: var(--appTextColor); }
+  .inbox__title {
+    color: var(--appTextColor);
+  }
   .inbox__unread {
     position: relative;
     padding-inline-start: calc(var(--appUnreadDotSize) + var(--appSpace2));

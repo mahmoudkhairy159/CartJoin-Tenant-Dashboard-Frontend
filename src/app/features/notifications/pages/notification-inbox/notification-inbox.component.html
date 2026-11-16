@@ -2,7 +2,7 @@
   [title]="'notifications.inbox.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center inbox__toolbar">
+  <div entityCardActions class="d-flex align-items-start inbox__toolbar">
     <app-filter-bar
       class="inbox__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -52,7 +52,7 @@
               [routerLink]="detailLink(row)"
               class="inbox__title"
               [class.inbox__unread]="!row.is_read"
-                [title]="row.title || dash()"
+              [title]="row.title || dash()"
               >{{ row.title || dash() }}</a
             >
           </ng-template>

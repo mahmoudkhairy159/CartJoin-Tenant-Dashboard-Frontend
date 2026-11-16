@@ -19,7 +19,9 @@ import { MatButtonModule } from '@angular/material/button';
     <button
       mat-flat-button
       [attr.type]="type()"
-      class="d-block fw-medium"
+      class="action-button app-pressable small d-block fw-medium"
+      [class.action-button--primary]="variant() === 'primary'"
+      [class.action-button--secondary]="variant() === 'secondary'"
       [class.tagus]="variant() === 'primary'"
       [class.gray]="variant() === 'secondary'"
       [disabled]="disabled()"

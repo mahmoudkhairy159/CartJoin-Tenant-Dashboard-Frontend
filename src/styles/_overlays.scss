@@ -1116,6 +1116,56 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   }
 }
 
+/* Jump-to-page autocomplete: page icon, single-line label and section metadata. */
+.nav-search-panel.mat-mdc-autocomplete-panel {
+  .mat-mdc-option {
+    block-size: calc(var(--appSpace5) * 2);
+    min-block-size: calc(var(--appSpace5) * 2);
+    padding-block: 0;
+  }
+  .mdc-list-item__primary-text {
+    inline-size: 100%;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  .nav-search__hit {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--appSpace5) / 2);
+    min-inline-size: 0;
+    inline-size: 100%;
+
+    > i {
+      display: grid;
+      place-items: center;
+      flex: 0 0 var(--appSpace4);
+      inline-size: var(--appSpace4);
+      block-size: var(--appSpace4);
+      font-size: var(--appSpace4);
+      line-height: 1;
+      color: var(--appMutedTextColor);
+    }
+  }
+  .nav-search__hit-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-search__hit-section {
+    flex: 0 0 auto;
+    max-inline-size: 50%;
+    margin-inline-start: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: end;
+    font-size: var(--appTextMeta);
+    color: var(--appMutedTextColor);
+  }
+}
+
 // Tenant dialogs retain the shared Tagus title/content/actions anatomy.
 .app-dialog-panel {
   --mat-dialog-container-shape: var(--appRadiusCard);
@@ -1173,7 +1223,9 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   }
 }
 
-.app-dialog-panel .app-dialog__destructive {
+.app-dialog-panel .app-dialog__destructive,
+.app-dialog-panel .action-button.app-dialog__destructive,
+.app-dialog-panel .action-button.app-dialog__destructive:hover:not(:disabled) {
   --mdc-filled-button-container-color: var(--appDangerFillColor);
   --mat-button-filled-container-color: var(--appDangerFillColor);
   --mat-button-filled-label-text-color: var(--appOnPrimaryColor);

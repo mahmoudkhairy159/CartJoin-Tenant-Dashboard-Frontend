@@ -101,7 +101,12 @@
                         ></i>
                         <span class="cms-detail__item-body">
                           <span class="cms-detail__item-label">
-                            <bdi dir="auto">{{ item.label || '#' + item.id }}</bdi>
+                            <bdi
+                              dir="auto"
+                              class="app-reference-ellipsis"
+                              [attr.title]="item.label || '#' + item.id"
+                              >{{ item.label || '#' + item.id }}</bdi
+                            >
                           </span>
                           <span class="cms-detail__item-target">
                             {{
@@ -138,7 +143,9 @@
                       >{{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -156,7 +163,12 @@
                       >{{ 'navigationMenus.form.fields.slug' | translate }}
                     </dt>
                     <dd class="cms-detail__value">
-                      <bdi dir="ltr">{{ current.slug || dash() }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="current.slug || dash()"
+                        >{{ current.slug || dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -165,7 +177,12 @@
                       >{{ 'navigationMenus.detail.createdAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -174,7 +191,12 @@
                       >{{ 'navigationMenus.detail.updatedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </dl>
@@ -224,7 +246,12 @@
         <div class="entity-detail__fact">
           <dt>{{ 'navigationMenus.form.fields.slug' | translate }}</dt>
           <dd class="cms-detail__value">
-            <bdi dir="ltr">{{ field(locale, 'slug') || dash() }}</bdi>
+            <bdi
+              dir="ltr"
+              class="app-reference-ellipsis"
+              [attr.title]="field(locale, 'slug') || dash()"
+              >{{ field(locale, 'slug') || dash() }}</bdi
+            >
           </dd>
         </div>
       </dl>

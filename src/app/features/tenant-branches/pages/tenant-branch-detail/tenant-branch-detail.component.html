@@ -178,7 +178,9 @@
                     <dt class="fw-medium">
                       {{ 'tenantBranches.detail.fields.slug' | translate }}
                     </dt>
-                    <dd class="gray-color">{{ currentBranch.slug }}</dd>
+                    <dd class="gray-color app-reference-ellipsis" [attr.title]="currentBranch.slug">
+                      {{ currentBranch.slug }}
+                    </dd>
                   </div>
                 </ng-container>
               </app-info-card>

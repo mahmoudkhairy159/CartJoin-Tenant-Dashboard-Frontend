@@ -215,13 +215,18 @@ const PICKED_ZOOM = 15;
       </div>
 
       <div mat-dialog-actions class="d-flex justify-content-end">
-        <button mat-flat-button type="button" class="gray" (click)="cancel()">
+        <button
+          mat-flat-button
+          type="button"
+          class="action-button app-pressable action-button--secondary small gray"
+          (click)="cancel()"
+        >
           {{ 'actions.cancel' | translate }}
         </button>
         <button
           mat-flat-button
           type="button"
-          class="tagus"
+          class="action-button app-pressable action-button--primary small tagus"
           data-testid="confirm-location"
           [disabled]="!marker() || confirming()"
           (click)="confirm()"

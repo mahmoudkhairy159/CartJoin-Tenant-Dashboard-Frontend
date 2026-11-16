@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -13,9 +14,10 @@ import { provideTranslateStub } from '../../../../testing/translate.stub';
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, VariantPickerComponent],
-  template: '<app-variant-picker [formControl]="control" />',
+  template: '<app-variant-picker [formControl]="control" [existingVariant]="original()" />',
 })
 class HostComponent {
+  readonly original = signal<{ variant_id: number; product_id: number | null } | null>(null);
   readonly control = new FormControl<number | null>(null);
 }
 
@@ -28,6 +30,7 @@ describe('VariantPickerComponent', () => {
       imports: [HostComponent],
       providers: [
         provideNoopAnimations(),
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateStub(),
@@ -112,6 +115,31 @@ describe('VariantPickerComponent', () => {
     expect(picker().variantControl.value).toBe(42);
     expect(picker().unresolved()).toBe(true);
     expect(fixture.componentInstance.control.value).toBe(42);
+  });
+
+  it('links an existing variant to its supplied product even without a name', () => {
+    setUp();
+    fixture.componentInstance.original.set({ variant_id: 21, product_id: 7 });
+    fixture.componentInstance.control.setValue(21);
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector(
+      '.variant-picker__reference a',
+    ) as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/products/7');
+    expect(link.textContent).toContain('#21');
+    http.expectNone((r) => r.url.includes('/variants'));
+  });
+
+  it('keeps an existing variant as text when its product id is missing', () => {
+    setUp();
+    fixture.componentInstance.original.set({ variant_id: 21, product_id: null });
+    fixture.componentInstance.control.setValue(21);
+    fixture.detectChanges();
+    const reference = fixture.nativeElement.querySelector(
+      '.variant-picker__reference',
+    ) as HTMLElement;
+    expect(reference.textContent).toContain('#21');
+    expect(reference.querySelector('a')).toBeNull();
   });
 
   it('empties the options when the product is cleared', () => {

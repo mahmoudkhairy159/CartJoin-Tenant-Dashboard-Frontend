@@ -1,7 +1,7 @@
 /* Composed from the shared list-toolbar and table rules; no new visual system. */
 .attribute-list__toolbar {
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--appSpace2);
 }
 
 .attribute-list__body.is-refreshing {

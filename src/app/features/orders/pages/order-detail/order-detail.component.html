@@ -99,7 +99,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="sku" let-item>
-            <bdi dir="ltr">{{ item.sku ?? dash() }}</bdi>
+            <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="item.sku ?? dash()">{{
+              item.sku ?? dash()
+            }}</bdi>
           </ng-template>
         </app-data-table>
       }
@@ -164,7 +166,9 @@
                     {{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                      record.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -173,7 +177,12 @@
                     {{ 'orders.columns.number' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ record.order_number }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-reference-ellipsis"
+                      [attr.title]="record.order_number"
+                      >{{ record.order_number }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -234,7 +243,12 @@
                       {{ 'orders.detail.fields.coupon' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ record.coupon_code }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="record.coupon_code"
+                        >{{ record.coupon_code }}</bdi
+                      >
                     </dd>
                   </div>
                 }
@@ -247,10 +261,20 @@
                     <dd>
                       @if (record.invoice_id) {
                         <app-entity-link type="invoice" [id]="record.invoice_id">
-                          <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                          <bdi
+                            dir="ltr"
+                            class="app-reference-ellipsis"
+                            [attr.title]="record.invoice_number"
+                            >{{ record.invoice_number }}</bdi
+                          >
                         </app-entity-link>
                       } @else {
-                        <bdi dir="ltr">{{ record.invoice_number }}</bdi>
+                        <bdi
+                          dir="ltr"
+                          class="app-reference-ellipsis"
+                          [attr.title]="record.invoice_number"
+                          >{{ record.invoice_number }}</bdi
+                        >
                       }
                     </dd>
                   </div>
@@ -361,9 +385,12 @@
                               statusText(entry.to_status)
                             }}</bdi>
                           </span>
-                          <bdi dir="ltr" class="order-detail__timeline-time">{{
-                            formatDate(entry.created_at)
-                          }}</bdi>
+                          <bdi
+                            dir="ltr"
+                            class="order-detail__timeline-time app-detail-date"
+                            [attr.title]="formatDate(entry.created_at)"
+                            >{{ formatDate(entry.created_at) }}</bdi
+                          >
                         </div>
                         @if (entry.comment) {
                           <p class="order-detail__timeline-comment mb-0">

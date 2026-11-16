@@ -2,7 +2,7 @@
   [title]="'creditNotes.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center invoice-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start invoice-list__toolbar">
     <app-filter-bar
       class="invoice-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -42,7 +42,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money invoice-list__numeric">{{ row.grand_total | money }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-list__numeric">{{
+              row.grand_total | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="pdf_ready" let-row>

@@ -39,10 +39,10 @@
 
       @if (loading()) {
         <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.loading' | translate }}</p>
-      } @else if (showOriginal && originalLabel) {
-        <p class="muted-color mt-8 mb-0">
+      } @else if (showOriginal) {
+        <p class="variant-picker__reference muted-color mt-8 mb-0">
           <app-entity-link type="product" [id]="original?.product_id">
-            <bdi dir="auto">{{ originalLabel }}</bdi>
+            <bdi dir="auto">{{ originalLabel || '#' + original?.variant_id }}</bdi>
           </app-entity-link>
         </p>
       } @else if (unresolved()) {
@@ -52,7 +52,10 @@
           current value is kept and will still be submitted.
         -->
         <p class="muted-color mt-8 mb-0" [attr.data-testid]="testId() + '-unresolved'">
-          <app-bidi-translate [key]="'pickers.variant.unresolved'" [params]="{ id: variantControl.value }" />
+          <app-bidi-translate
+            [key]="'pickers.variant.unresolved'"
+            [params]="{ id: variantControl.value }"
+          />
         </p>
       } @else if (productControl.value && variants().length === 0) {
         <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.none' | translate }}</p>

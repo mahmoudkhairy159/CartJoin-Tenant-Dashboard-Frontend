@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { PageHeaderComponent } from './page-header.component';
+import { I18nService } from '@core/i18n/i18n.service';
 import { provideTranslateStub } from '../../../testing/translate.stub';
 
 @Component({ standalone: true, template: '' })
@@ -15,11 +16,35 @@ class BlankComponent {}
  * until the app was opened in a browser in Phase 10.
  */
 describe('PageHeaderComponent breadcrumbs', () => {
+  const catalogueVersion = signal(0);
+  let translations: Record<string, string> = {};
+  beforeEach(() => {
+    catalogueVersion.set(0);
+    translations = {};
+  });
   async function renderAt(path: string): Promise<ComponentFixture<PageHeaderComponent>> {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateStub(),
+        {
+          provide: I18nService,
+          useValue: {
+            catalogueVersion,
+            instant: (key: string) => translations[key] ?? key,
+          },
+        },
         provideRouter([
+          {
+            path: 'settlements',
+            data: { breadcrumb: 'settlements.title' },
+            children: [
+              {
+                path: '',
+                component: BlankComponent,
+                data: { breadcrumb: 'settlements.list.title' },
+              },
+            ],
+          },
           {
             path: 'orders',
             data: { title: 'orders.title', breadcrumb: 'orders.title' },
@@ -82,6 +107,24 @@ describe('PageHeaderComponent breadcrumbs', () => {
 
     expect(fixture.componentInstance.crumbs()[0]?.path).toBe('/orders');
   });
+
+  it.each(['Settlements', 'التسويات'])(
+    'collapses distinct keys displaying %s after the catalogue loads',
+    async (label) => {
+      const fixture = await renderAt('/settlements');
+      expect(labels(fixture)).toEqual(['settlements.title', 'settlements.list.title']);
+      translations = { 'settlements.title': label, 'settlements.list.title': label };
+      catalogueVersion.update((version) => version + 1);
+      fixture.detectChanges();
+      expect(labels(fixture)).toEqual(['settlements.list.title']);
+      expect(fixture.componentInstance.crumbs()[0]).toEqual({
+        label: 'settlements.list.title',
+        path: '/settlements',
+        active: true,
+      });
+      expect(fixture.nativeElement.querySelectorAll('.breadcrumb-item')).toHaveLength(2);
+    },
+  );
 
   it('keeps a child whose label differs from its parent', async () => {
     const fixture = await renderAt('/orders/new');

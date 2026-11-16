@@ -80,20 +80,8 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           }
         </label>
       }
-      <mat-form-field
-        appearance="fill"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
-      >
-        <!-- Form mode: floating label only — a matching input placeholder stacks
-             on top of the value when MatAutocomplete briefly writes a non-string
-             selection. floatLabel is driven off the text signal because the
-             value arrives through a value binding: MatInput recomputes its empty
-             state from user events only, so a programmatic write (restoring a
-             filter from the URL, resolving a label by id) would otherwise leave
-             the label sitting on top of the value.
-             Compact / filter-bar mode: no mat-label (41px fields have no room to
-             float one). Placeholder shows only while empty, matching mat-select. -->
+      <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+        <!-- One external label in forms; compact filters use the accessible label. -->
 
         <input
           matInput
@@ -182,8 +170,14 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     }
 
     .entity-select__chevron {
+      position: static;
+      inset: auto;
+      display: grid;
+      place-items: center;
+      inline-size: var(--appSpace5);
+      block-size: var(--appSpace5);
       color: var(--paragraphColor);
-      font-size: 18px;
+      font-size: var(--appSpace5);
       line-height: 1;
       cursor: pointer;
     }

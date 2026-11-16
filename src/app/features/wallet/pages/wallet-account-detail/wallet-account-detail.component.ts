@@ -207,16 +207,13 @@ export class WalletAccountDetailComponent {
     return [
       {
         label: this.i18n.instant('wallet.accounts.columns.posted'),
+        format: 'money' as const,
         value: formatMoney(account.posted_balance, this.locale, account.currency?.code),
       },
       {
         label: this.i18n.instant('wallet.accounts.columns.held'),
+        format: 'money' as const,
         value: formatMoney(account.held_balance, this.locale, account.currency?.code),
-      },
-      {
-        // Server-computed; never re-derived from the other two.
-        label: this.i18n.instant('wallet.accounts.columns.available'),
-        value: formatMoney(account.available_balance, this.locale, account.currency?.code),
       },
       {
         label: this.i18n.instant('wallet.accounts.columns.currency'),

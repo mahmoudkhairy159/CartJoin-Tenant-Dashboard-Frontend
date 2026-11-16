@@ -84,7 +84,7 @@ let nextEntityMultiPickerId = 0;
   styles: `
     .entity-multi-picker {
       display: grid;
-      gap: 10px;
+      gap: var(--appSpace2);
     }
 
     .entity-multi-picker__hint {

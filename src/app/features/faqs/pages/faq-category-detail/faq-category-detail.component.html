@@ -86,7 +86,9 @@
                     >{{ 'table.columns.id' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
+                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                      current.id
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -95,7 +97,12 @@
                     >{{ 'faqCategories.columns.slug' | translate }}
                   </dt>
                   <dd class="faq-detail__value">
-                    <bdi dir="ltr">{{ current.slug || dash() }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-reference-ellipsis"
+                      [attr.title]="current.slug || dash()"
+                      >{{ current.slug || dash() }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -122,7 +129,12 @@
                     >{{ 'faqCategories.detail.createdAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="current.created_at | localDateTime"
+                      >{{ current.created_at | localDateTime }}</bdi
+                    >
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -131,7 +143,12 @@
                     >{{ 'faqCategories.detail.updatedAt' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="current.updated_at | localDateTime"
+                      >{{ current.updated_at | localDateTime }}</bdi
+                    >
                   </dd>
                 </div>
               </dl>
@@ -180,7 +197,12 @@
         <div class="entity-detail__fact">
           <dt>{{ 'faqCategories.columns.slug' | translate }}</dt>
           <dd class="faq-detail__value">
-            <bdi dir="ltr">{{ field(locale, 'slug') || dash() }}</bdi>
+            <bdi
+              dir="ltr"
+              class="app-reference-ellipsis"
+              [attr.title]="field(locale, 'slug') || dash()"
+              >{{ field(locale, 'slug') || dash() }}</bdi
+            >
           </dd>
         </div>
       </dl>

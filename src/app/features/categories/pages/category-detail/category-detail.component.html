@@ -76,31 +76,40 @@
               <div class="category-detail__overview">
                 <div class="category-detail__media-grid">
                   <figure
-                    class="category-detail__media-item"
-                    [class.category-detail__media-item--empty]="!current.image_url"
+                    class="entity-detail__media"
+                    [class.entity-detail__media--empty]="!current.image_url"
                   >
                     @if (current.image_url; as url) {
                       <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
                     } @else {
-                      <span class="category-detail__media-placeholder" aria-hidden="true">
+                      <span class="entity-detail__media-placeholder" aria-hidden="true">
                         <i class="ri-image-line" aria-hidden="true"></i>
                       </span>
                     }
-                    <figcaption>{{ 'categories.detail.image' | translate }}</figcaption>
+                    <figcaption>
+                      {{
+                        (current.image_url ? 'categories.detail.image' : 'media.noImage')
+                          | translate
+                      }}
+                    </figcaption>
                   </figure>
 
                   <figure
-                    class="category-detail__media-item"
-                    [class.category-detail__media-item--empty]="!current.icon_url"
+                    class="entity-detail__media"
+                    [class.entity-detail__media--empty]="!current.icon_url"
                   >
                     @if (current.icon_url; as url) {
                       <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
                     } @else {
-                      <span class="category-detail__media-placeholder" aria-hidden="true">
+                      <span class="entity-detail__media-placeholder" aria-hidden="true">
                         <i class="ri-shapes-line" aria-hidden="true"></i>
                       </span>
                     }
-                    <figcaption>{{ 'categories.detail.icon' | translate }}</figcaption>
+                    <figcaption>
+                      {{
+                        (current.icon_url ? 'categories.detail.icon' : 'media.noImage') | translate
+                      }}
+                    </figcaption>
                   </figure>
                 </div>
 
@@ -111,7 +120,9 @@
                       >{{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
+                        current.id
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="category-detail__fact">
@@ -153,7 +164,12 @@
                       >{{ 'categories.columns.createdAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                   <div class="category-detail__fact">
@@ -162,7 +178,12 @@
                       >{{ 'categories.columns.updatedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.updated_at | localDateTime"
+                        >{{ current.updated_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </dl>

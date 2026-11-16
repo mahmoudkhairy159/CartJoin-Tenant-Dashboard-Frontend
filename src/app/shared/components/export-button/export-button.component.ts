@@ -148,7 +148,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
           }
           @case ('ready') {
             <app-action-button
-              variant="primary"
+              variant="secondary"
               icon="ri-download-2-line"
               testId="export-download"
               [disabled]="downloading()"

@@ -68,14 +68,6 @@
               <app-info-card [title]="'giftCards.detail.balance' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-medium">{{ 'giftCards.columns.balance' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
-                        current.current_balance | money
-                      }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
                     <dt class="fw-medium">{{ 'giftCards.columns.issued' | translate }}</dt>
                     <dd class="gray-color">
                       <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
@@ -86,7 +78,12 @@
                   <div>
                     <dt class="fw-medium">{{ 'giftCards.columns.currency' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="auto">{{ currencyText(current.currency_id) }}</bdi>
+                      <bdi
+                        dir="auto"
+                        class="app-reference-ellipsis"
+                        [attr.title]="currencyText(current.currency_id)"
+                        >{{ currencyText(current.currency_id) }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>
@@ -103,15 +100,23 @@
                     -->
                     <dt class="fw-medium">{{ 'giftCards.columns.code' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr" class="gift-card-list__code">{{
-                        current.masked_code ?? dash()
-                      }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="gift-card-list__code app-reference-ellipsis"
+                        [attr.title]="current.masked_code ?? dash()"
+                        >{{ current.masked_code ?? dash() }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'giftCards.detail.publicId' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr" class="gift-card-list__code">{{ current.public_id }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="gift-card-list__code app-reference-ellipsis"
+                        [attr.title]="current.public_id"
+                        >{{ current.public_id }}</bdi
+                      >
                     </dd>
                   </div>
                   <div>
@@ -131,7 +136,12 @@
                   <div>
                     <dt class="fw-medium">{{ 'giftCards.columns.createdAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="current.created_at | localDateTime"
+                        >{{ current.created_at | localDateTime }}</bdi
+                      >
                     </dd>
                   </div>
                 </ng-container>
