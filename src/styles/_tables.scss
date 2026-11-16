@@ -26,6 +26,21 @@
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
+
+  /*
+   * Action text-buttons inside table cells are dense: full-size Material
+   * text buttons (~100px each) bloat Actions columns — three of them add
+   * 300px+ and push every wide table into horizontal scroll. Labels keep
+   * their readable size; only the dead padding around them shrinks.
+   */
+  .mat-mdc-button-base.mat-mdc-button {
+    min-inline-size: 0;
+    // !important: the legacy .mdc-button padding rule below (ui-kit) is also
+    // !important and would otherwise keep table action buttons fat.
+    padding-inline: 8px !important;
+    --mdc-text-button-container-horizontal-padding: 8px;
+    --mdc-text-button-container-height: 36px;
+  }
 }
 
 @media only screen and (max-width: 767px) {

@@ -151,42 +151,35 @@
 
             <ul class="gateway-form__rows" formArrayName="config">
               @for (row of configRows.controls; track row; let index = $index) {
-                <li [formGroupName]="index" [attr.data-testid]="'gateway-config-' + index">
-                  <div class="row">
-                    <div class="col-lg-5">
-                      <input
-                        class="input-control"
-                        type="text"
-                        dir="ltr"
-                        formControlName="key"
-                        [attr.data-testid]="'gateway-config-key-' + index"
-                        [attr.placeholder]="'paymentGateways.form.credentials.key' | translate"
-                        [attr.aria-label]="'paymentGateways.form.credentials.key' | translate"
-                      />
-                    </div>
-                    <div class="col-lg-5">
-                      <input
-                        class="input-control"
-                        type="password"
-                        autocomplete="off"
-                        dir="ltr"
-                        formControlName="value"
-                        [attr.data-testid]="'gateway-config-value-' + index"
-                        [attr.placeholder]="'paymentGateways.form.credentials.value' | translate"
-                        [attr.aria-label]="'paymentGateways.form.credentials.value' | translate"
-                      />
-                    </div>
-                    <div class="col-lg-2 d-flex align-items-center">
-                      <button
-                        type="button"
-                        mat-button
-                        [attr.data-testid]="'gateway-config-remove-' + index"
-                        (click)="removeConfigRow(index)"
-                      >
-                        {{ 'actions.remove' | translate }}
-                      </button>
-                    </div>
-                  </div>
+                <li class="gateway-form__row" [formGroupName]="index" [attr.data-testid]="'gateway-config-' + index">
+                  <input
+                    class="input-control gateway-form__input"
+                    type="text"
+                    dir="ltr"
+                    formControlName="key"
+                    [attr.data-testid]="'gateway-config-key-' + index"
+                    [attr.placeholder]="'paymentGateways.form.credentials.key' | translate"
+                    [attr.aria-label]="'paymentGateways.form.credentials.key' | translate"
+                  />
+                  <input
+                    class="input-control gateway-form__input"
+                    type="password"
+                    autocomplete="off"
+                    dir="ltr"
+                    formControlName="value"
+                    [attr.data-testid]="'gateway-config-value-' + index"
+                    [attr.placeholder]="'paymentGateways.form.credentials.value' | translate"
+                    [attr.aria-label]="'paymentGateways.form.credentials.value' | translate"
+                  />
+                  <button
+                    type="button"
+                    mat-button
+                    class="gateway-form__remove"
+                    [attr.data-testid]="'gateway-config-remove-' + index"
+                    (click)="removeConfigRow(index)"
+                  >
+                    {{ 'actions.remove' | translate }}
+                  </button>
                 </li>
               }
             </ul>

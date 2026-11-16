@@ -2,7 +2,28 @@
   list-style: none;
   margin: 0 0 var(--appSpace4);
   padding: 0;
+
+  > li + li {
+    margin-block-start: var(--appSpace3);
+  }
 }
-.gateway-form__rows > li + li {
-  margin-block-start: var(--appSpace3);
+
+/* Key / value / remove on one grid line; the inputs own the space and the
+   button hugs its content. Full-width inputs: these bare `.input-control`s
+   sit outside `.tagus-form-group`, which is where the shared 100% sizing
+   normally comes from. */
+.gateway-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--appSpace3);
+  align-items: center;
+}
+
+.gateway-form__input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.gateway-form__remove {
+  color: var(--appNegativeColor);
 }

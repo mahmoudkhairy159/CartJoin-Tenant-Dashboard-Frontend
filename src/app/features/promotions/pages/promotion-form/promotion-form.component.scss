@@ -1,6 +1,6 @@
 .promotion-form__entry {
-  padding: 15px;
-  margin-bottom: 15px;
+  padding: var(--appSpace4);
+  margin-bottom: var(--appSpace4);
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
 }
@@ -8,13 +8,35 @@
 .promotion-form__entry-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--appSpace3);
+  margin-bottom: var(--appSpace3);
+
+  .flex-grow-1 {
+    min-inline-size: 0;
+    flex: 1 1 260px;
+  }
+
+  // Bare .input-control sits outside .tagus-form-group, which is where the
+  // shared 100% sizing normally comes from — without this the Condition
+  // input renders at its natural ~150px width.
+  .input-control {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  mat-button,
+  button.mat-mdc-button {
+    flex: 0 0 auto;
+    margin-block-end: 2px;
+  }
 }
 
 .promotion-form__payload {
-  font-family: monospace;
-  font-size: 13px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 96px;
+  font-family: var(--appFontMono);
+  font-size: var(--appTextSmall);
 }

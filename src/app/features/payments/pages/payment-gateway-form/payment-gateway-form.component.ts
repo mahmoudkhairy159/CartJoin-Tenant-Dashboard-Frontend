@@ -86,6 +86,7 @@ type ConfigGroup = FormGroup<{
     LoadingBlockComponent,
   ],
   templateUrl: './payment-gateway-form.component.html',
+  styleUrl: './payment-gateway-form.component.scss',
 })
 export class PaymentGatewayFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
