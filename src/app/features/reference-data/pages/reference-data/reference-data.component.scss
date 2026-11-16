@@ -87,9 +87,18 @@
   gap: 8px;
   color: var(--appHeadingColor);
   font-weight: 500;
+
+  // The title shrinks and wraps; the type badge never does — a squeezed
+  // pill in the RTL column wrapped one Arabic letter per line.
+  bdi:not(.reference__config-type) {
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
 }
 
 .reference__config-type {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 2px 8px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusPill);
