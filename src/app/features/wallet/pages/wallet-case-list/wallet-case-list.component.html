@@ -47,17 +47,17 @@
 
           <ng-template appDataTableCell="severity" let-row>
             <app-status-chip
+              enumName="WalletReconciliationSeverity"
               [value]="chip(row.severity)"
               [labelMap]="severityLabelMap()"
-              [variant]="severityVariantOf(chip(row.severity))"
             />
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="WalletReconciliationStatus"
               [value]="chip(row.status)"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(chip(row.status))"
             />
           </ng-template>
 

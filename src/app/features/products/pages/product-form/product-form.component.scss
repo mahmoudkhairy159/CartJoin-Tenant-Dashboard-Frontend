@@ -1,131 +1,43 @@
 .product-form__form {
   display: grid;
-  gap: 20px;
+  gap: var(--appSpace6);
 }
-
-.product-form__static-field {
-  min-height: 46px;
-  padding: 12px 16px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  color: var(--appHeadingColor);
-  overflow-wrap: anywhere;
-}
-
-.product-form__hint {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 0.8125rem;
-}
-
-/* --- Cover image + gallery (multipart uploads riding on the write) --- */
-
-.product-form__media {
-  min-width: 0;
-}
-
-.product-form__image-box {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.product-form__image-preview {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  background-color: var(--appMutedSurfaceColor);
-}
-
-.product-form__image-input {
-  /* The styled label is the accessible control surface. */
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.product-form__image-clear {
-  margin-block-start: 4px;
-}
-
-.product-form__gallery {
+.product-form__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 88px), 1fr));
-  gap: 10px;
-  margin-block-end: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--appSpace4);
+  align-items: start;
 }
-
-.product-form__gallery-item {
-  position: relative;
+.product-form__cell,
+.product-form__media {
+  min-inline-size: 0;
+}
+.product-form__cell .tagus-form-group {
   margin: 0;
-
-  img {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px;
-    background-color: var(--appMutedSurfaceColor);
+}
+.product-form__hint {
+  margin: var(--appSpace2) 0 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  line-height: 1.6;
+}
+.product-form__media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--appSpace6);
+}
+.product-form__media h6 {
+  margin-block: 0 var(--appSpace3);
+  font: 500 var(--appTextBody)/1.5 var(--fontFamily);
+}
+@media (max-width: 991px) {
+  .product-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-.product-form__gallery-remove {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: var(--appOnPrimaryColor);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
-  }
-}
-
-.product-form__gallery-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 22px 14px;
-  border: 1px dashed var(--appBorderColor);
-  border-radius: 8px;
-  background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
-  color: var(--paragraphColor);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--heraBlueColor) 45%, var(--appBorderColor));
-  }
-
-  i {
-    font-size: 20px;
-    color: var(--heraBlueColor);
-  }
-
-  &--full {
-    opacity: 0.5;
-    pointer-events: none;
+@media (max-width: 575px) {
+  .product-form__grid,
+  .product-form__media-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

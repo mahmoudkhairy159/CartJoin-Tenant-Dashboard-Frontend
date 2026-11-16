@@ -14,11 +14,16 @@
   @if (vendor(); as record) {
     <app-detail-header
       detailPageHeader
-      [title]="record.vendor?.name || ('#' + record.vendor_id)"
+      [title]="record.vendor?.name || '#' + record.vendor_id"
       [imageUrl]="record.vendor?.logo_url ?? null"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="statusLabel()" [variant]="statusVariant(record.status)" />
+        <app-status-chip
+          enumName="TenantVendorStatus"
+          [value]="record.status"
+          [displayLabel]="statusLabel()"
+          [variant]="statusVariant(record.status)"
+        />
       </ng-container>
     </app-detail-header>
   }
@@ -148,10 +153,7 @@
                     <div class="row align-items-end">
                       <div class="col-lg-4">
                         <div class="tagus-form-group">
-                          <label
-                            class="d-block mb-12 fw-medium gray-color"
-                            for="vendor-commission"
-                          >
+                          <label class="d-block mb-12 fw-medium gray-color" for="vendor-commission">
                             {{ 'tenantVendors.commission.field' | translate }} <span>*</span>
                           </label>
                           <mat-form-field appearance="fill" subscriptSizing="dynamic">

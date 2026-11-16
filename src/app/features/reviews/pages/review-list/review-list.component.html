@@ -54,9 +54,9 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="ReviewStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 

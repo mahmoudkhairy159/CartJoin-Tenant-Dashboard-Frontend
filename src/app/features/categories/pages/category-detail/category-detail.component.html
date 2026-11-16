@@ -26,42 +26,44 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'categories.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
+      </ng-container>
+      <ng-template detailHeaderMenu>
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="permissions.update"
-          variant="secondary"
-          icon="ri-toggle-line"
           [disabled]="togglingId() !== null"
-          (clicked)="toggleActive(current)"
+          (click)="toggleActive(current)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{
             (current.is_active === 1
               ? 'categories.actions.deactivate'
               : 'categories.actions.activate'
             ) | translate
           }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          (clicked)="confirmDelete(current)"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'categories.actions.delete' | translate }}
-        </app-action-button>
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
+        </button>
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
           {{ 'categories.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

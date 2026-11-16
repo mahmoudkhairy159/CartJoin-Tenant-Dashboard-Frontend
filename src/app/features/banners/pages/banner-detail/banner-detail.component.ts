@@ -1,3 +1,4 @@
+import { MatMenuModule } from '@angular/material/menu';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -21,7 +22,10 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Banner } from '@domain/models/banner.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -39,12 +43,14 @@ import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
     DetailTabsComponent,
     DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     EntityCardComponent,
     HasPermissionDirective,

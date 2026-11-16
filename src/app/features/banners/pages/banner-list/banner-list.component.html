@@ -71,7 +71,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>
-            <app-status-chip [value]="placementLabel(row)" variant="neutral" />
+            <app-status-chip
+              enumName="BannerPlacement"
+              [value]="row.placement"
+              [labelMap]="placementLabels()"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="link_url" let-row>

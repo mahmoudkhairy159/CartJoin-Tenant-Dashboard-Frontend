@@ -48,13 +48,15 @@
               @if (row.vendor?.logo_url; as logo) {
                 <img [src]="logo" alt="" class="vendor-list__logo" loading="lazy" />
               }
-              <bdi dir="auto">{{ row.vendor?.name || ('#' + row.vendor_id) }}</bdi>
+              <bdi dir="auto">{{ row.vendor?.name || '#' + row.vendor_id }}</bdi>
             </span>
           </ng-template>
 
           <ng-template appDataTableCell="contact" let-row>
             @if (row.vendor?.email) {
-              <bdi dir="ltr" class="app-contact-email" [title]="row.vendor.email ?? ''">{{ row.vendor.email }}</bdi>
+              <bdi dir="ltr" class="app-contact-email" [title]="row.vendor.email ?? ''">{{
+                row.vendor.email
+              }}</bdi>
             } @else if (row.vendor?.phone) {
               <bdi dir="ltr">{{ row.vendor.phone }}</bdi>
             } @else {
@@ -65,9 +67,9 @@
           <!-- A bare integer on this resource, not the `{ value, label }` object. -->
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="TenantVendorStatus"
               [value]="row.status"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 

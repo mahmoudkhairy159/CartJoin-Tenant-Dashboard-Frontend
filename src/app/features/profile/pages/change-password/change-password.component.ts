@@ -1,3 +1,5 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,6 +27,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    ActionButtonComponent,
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -45,18 +49,9 @@ import {
           <h5 class="fw-medium mb-8">{{ 'profile.changePassword.title' | translate }}</h5>
 
           @if (message(); as summary) {
-            <div
-              class="alert"
-              [class.alert-success]="succeeded()"
-              [class.alert-danger]="!succeeded()"
-              role="alert"
-            >
-              <i
-                [class]="succeeded() ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'"
-                aria-hidden="true"
-              ></i>
-              {{ summary | translate }}
-            </div>
+            <app-alert [autofocus]="false" [tone]="succeeded() ? 'success' : 'danger'">{{
+              summary | translate
+            }}</app-alert>
           }
 
           <div class="row mt-20">
@@ -99,18 +94,12 @@ import {
             </div>
           </div>
 
-          <button
-            mat-raised-button
-            class="tagus fw-medium"
-            type="submit"
-            [disabled]="busy()"
-            [attr.aria-busy]="busy()"
-          >
+          <app-action-button type="submit" variant="primary" [loading]="busy()">
             {{
               (busy() ? 'profile.changePassword.submitting' : 'profile.changePassword.submit')
                 | translate
             }}
-          </button>
+          </app-action-button>
         </form>
       </mat-card-content>
     </mat-card>

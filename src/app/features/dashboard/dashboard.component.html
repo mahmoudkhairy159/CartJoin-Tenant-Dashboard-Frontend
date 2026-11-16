@@ -354,11 +354,15 @@
           <ng-template appDataTableCell="status" let-row>
             <span class="dashboard-chips">
               <app-status-chip
-                [value]="statusLabel(row.status)"
+                enumName="OrderStatus"
+                [value]="row.status"
+                [displayLabel]="statusLabel(row.status)"
                 [variant]="statusVariant(row.status)"
               />
               <app-status-chip
-                [value]="'orders.paymentStatuses.' + row.payment_status | translate"
+                enumName="OrderPaymentStatus"
+                [value]="row.payment_status"
+                [displayLabel]="'orders.paymentStatuses.' + row.payment_status | translate"
                 [variant]="paymentVariant(row.payment_status)"
               />
             </span>

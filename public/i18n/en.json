@@ -1,5 +1,6 @@
 {
   "actions": {
+    "more": "More",
     "cancel": "Cancel",
     "dismiss": "Dismiss",
     "retry": "Try again",
@@ -1622,7 +1623,7 @@
     },
     "tree": {
       "title": "Category tree",
-      "breadcrumb": "Tree",
+      "breadcrumb": "Category tree",
       "loading": "Loading tree",
       "expand": "Expand {{name}}",
       "collapse": "Collapse {{name}}",
@@ -2020,7 +2021,8 @@
       },
       "image": {
         "title": "Cover image",
-        "remove": "Remove"
+        "remove": "Remove",
+        "replace": "Replace image"
       },
       "gallery": {
         "title": "Gallery",

@@ -96,17 +96,10 @@ describe('HeaderComponent', () => {
     });
   });
 
-  describe('date chip', () => {
-    it('is a <time> with a machine-readable datetime and the full date as its label', () => {
-      signInAsOwner();
-      render();
-
-      const chip = host().querySelector('[data-testid="header-date"]') as HTMLElement;
-      expect(chip.tagName).toBe('TIME');
-      expect(chip.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(chip.getAttribute('aria-label')).toBe(fixture.componentInstance.fullDate());
-      expect(chip.getAttribute('aria-label')).not.toBe('');
-    });
+  it('does not render the removed header date', () => {
+    signInAsOwner();
+    render();
+    expect(host().querySelector('[data-testid="header-date"]')).toBeNull();
   });
 
   describe('profile trigger', () => {

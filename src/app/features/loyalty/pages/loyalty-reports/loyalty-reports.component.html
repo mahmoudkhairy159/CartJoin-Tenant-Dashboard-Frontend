@@ -37,7 +37,10 @@
           @for (bucket of aging()?.buckets ?? []; track bucket.days) {
             <div>
               <dt class="fw-medium gray-color">
-                <app-bidi-translate [key]="'loyalty.reports.aging.bucket'" [params]="{ days: bucket.days }" />
+                <app-bidi-translate
+                  [key]="'loyalty.reports.aging.bucket'"
+                  [params]="{ days: bucket.days }"
+                />
               </dt>
               <dd>
                 <bdi dir="ltr">{{ bucket.points }}</bdi>
@@ -79,7 +82,10 @@
 
       @if (reconciliation(); as mismatches) {
         <p class="mb-15" data-testid="loyalty-reconciliation-result">
-          <app-bidi-translate [key]="'loyalty.reports.reconciliation.result'" [params]="{ count: mismatches }" />
+          <app-bidi-translate
+            [key]="'loyalty.reports.reconciliation.result'"
+            [params]="{ count: mismatches }"
+          />
         </p>
       }
 
@@ -107,7 +113,11 @@
     </app-alert>
   }
 
-  <form [formGroup]="exportForm" (ngSubmit)="startExport()">
+  <form
+    class="app-report-filters app-report-export"
+    [formGroup]="exportForm"
+    (ngSubmit)="startExport()"
+  >
     <div class="row">
       <div class="col-lg-4">
         <div class="tagus-form-group">
@@ -133,28 +143,34 @@
       </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-3">
+    <div class="app-report-export__actions">
       <app-action-button
         type="submit"
-        variant="primary"
+        variant="secondary"
         icon="ri-download-2-line"
         testId="start-loyalty-export"
         [disabled]="exportBusy()"
       >
         {{ 'loyalty.reports.export.action' | translate }}
       </app-action-button>
+    </div>
 
+    <div class="app-report-export__status d-flex flex-wrap align-items-center gap-3">
       @if (exportState(); as job) {
         @if (exportStatusChipValue(); as statusValue) {
           <app-status-chip
+            enumName="LoyaltyExportStatus"
             [value]="statusValue"
             [labelMap]="exportStatusLabelMap()"
-            [variant]="exportVariant(statusValue)"
           />
         }
 
         @if (job.row_count !== null && job.row_count !== undefined) {
-          <span class="muted-color"><app-bidi-translate [key]="'loyalty.reports.export.rows'" [params]="{ count: job.row_count }" /></span>
+          <span class="muted-color"
+            ><app-bidi-translate
+              [key]="'loyalty.reports.export.rows'"
+              [params]="{ count: job.row_count }"
+          /></span>
         }
 
         <!-- `download_available` already means completed *and* not expired. -->

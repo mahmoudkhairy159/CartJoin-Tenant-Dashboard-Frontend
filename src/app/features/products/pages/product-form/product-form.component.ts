@@ -1,3 +1,4 @@
+import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +62,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImageUploadComponent,
     ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
@@ -107,6 +109,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   /** Cover image preview (object URL) + raw file, mirrored like the vendor form. */
   readonly selectedImagePreview = signal<string | null>(null);
   private selectedImageFile: File | null = null;
+  readonly currentImageUrl = signal<string | null>(null);
+  readonly coverRemoved = signal(false);
+  readonly coverPreviews = computed(() => {
+    const url =
+      this.selectedImagePreview() ?? (this.coverRemoved() ? null : this.currentImageUrl());
+    return url ? [{ url }] : [];
+  });
 
   /** Gallery additions queued for this save: `file -> preview URL`. */
   readonly galleryPreviews = signal<{ file: File; url: string }[]>([]);
@@ -175,6 +184,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.clearCoverPreview();
+      this.galleryPreviews().forEach(({ url }) => URL.revokeObjectURL(url));
+    });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -182,7 +195,11 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.formSnapshot() !== this.initialFormSnapshot;
+    return (
+      this.formSnapshot() !== this.initialFormSnapshot ||
+      this.hasPendingFiles() ||
+      this.coverRemoved()
+    );
   }
 
   reload(): void {
@@ -226,9 +243,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
-  onImageSelected(input: HTMLInputElement): void {
-    const file = input.files?.[0] ?? null;
-    input.value = '';
+  onCoverFiles(files: readonly File[]): void {
+    const file = files[0];
     if (!file) {
       return;
     }
@@ -238,17 +254,17 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
     this.clearCoverPreview();
     this.selectedImageFile = file;
+    this.coverRemoved.set(false);
     this.selectedImagePreview.set(URL.createObjectURL(file));
   }
 
   clearSelectedImage(): void {
     this.clearCoverPreview();
     this.selectedImageFile = null;
+    this.coverRemoved.set(!!this.currentImageUrl());
   }
 
-  onGallerySelected(input: HTMLInputElement): void {
-    const files = Array.from(input.files ?? []);
-    input.value = '';
+  onGalleryFiles(files: readonly File[]): void {
     for (const file of files) {
       if (this.galleryPreviews().length >= this.maxImages) {
         this.toast.error('products.form.errors.tooManyImages');
@@ -258,7 +274,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.toast.error('products.form.errors.imageInvalid');
         continue;
       }
-      this.galleryPreviews.update((entries) => [...entries, { file, url: URL.createObjectURL(file) }]);
+      this.galleryPreviews.update((entries) => [
+        ...entries,
+        { file, url: URL.createObjectURL(file) },
+      ]);
     }
   }
 
@@ -292,7 +311,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const value = this.form.getRawValue() as ProductFormValue;
-    const files = { image: this.selectedImageFile ?? undefined, images: this.galleryPreviews().map((e) => e.file) };
+    const files = {
+      image: this.selectedImageFile ?? (this.coverRemoved() ? null : undefined),
+      images: this.galleryPreviews().map((e) => e.file),
+    };
     const id = this.recordId();
     const writeOptions = formWriteOptions();
     const request =
@@ -303,8 +325,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
+        this.galleryPreviews().forEach(({ url }) => URL.revokeObjectURL(url));
         this.galleryPreviews.set([]);
         this.clearSelectedImage();
+        this.coverRemoved.set(false);
         this.rememberCleanForm();
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         void this.router.navigate(['/products']);
@@ -349,6 +373,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Binds from `translations`, never the active-locale projections. */
   private patch(record: Product): void {
+    this.clearCoverPreview();
+    this.selectedImageFile = null;
+    this.currentImageUrl.set(record.image_url ?? null);
+    this.coverRemoved.set(false);
     this.form.reset({
       en: {
         name: translationField(record.translations, 'en', 'name'),
@@ -372,6 +400,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         ]),
       ),
     );
-    this.form.markAsPristine();
+    this.rememberCleanForm();
   }
 }

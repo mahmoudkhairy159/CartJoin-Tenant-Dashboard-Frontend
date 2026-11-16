@@ -1,3 +1,4 @@
+import { MatMenuModule } from '@angular/material/menu';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
@@ -40,7 +41,10 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -84,6 +88,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
     VariantPickerComponent,
     MoneyPipe,
     ReactiveFormsModule,
@@ -94,6 +99,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

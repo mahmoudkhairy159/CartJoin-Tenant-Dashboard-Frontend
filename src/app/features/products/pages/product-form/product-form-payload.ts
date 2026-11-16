@@ -22,7 +22,7 @@ export interface ProductFormValue {
  */
 export interface ProductFormFiles {
   /** Cover image — replaces `products.image` on update. */
-  image?: File;
+  image?: File | null;
   /** Gallery additions — appended to `product_images` on create/update. */
   images?: File[];
 }
@@ -45,7 +45,7 @@ export function toProductCreatePayload(
   if (value.categories.length > 0) {
     payload.categories = [...value.categories];
   }
-  if (files.image) {
+  if (files.image !== undefined) {
     payload.image = files.image;
   }
   if (files.images && files.images.length > 0) {
@@ -71,7 +71,7 @@ export function toProductUpdatePayload(
   applyOptionalFields(payload, value);
   // Always sent on update so clearing the last category actually clears it.
   payload.categories = [...value.categories];
-  if (files.image) {
+  if (files.image !== undefined) {
     payload.image = files.image;
   }
   if (files.images && files.images.length > 0) {

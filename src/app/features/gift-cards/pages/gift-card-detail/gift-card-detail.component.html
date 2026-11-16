@@ -21,9 +21,9 @@
       <ng-container detailHeaderChips>
         <span class="muted-color">{{ typeLabels()[current.type_id ?? 0] ?? current.type_id }}</span>
         <app-status-chip
+          enumName="GiftCardStatus"
           [value]="current.status_id ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status_id)"
         />
       </ng-container>
 
@@ -119,7 +119,9 @@
                     <dd class="gray-color">
                       @if (current.owner_user_id) {
                         <app-entity-link type="user" [id]="current.owner_user_id">
-                          <bdi dir="ltr">{{ current.owner_name || ('#' + current.owner_user_id) }}</bdi>
+                          <bdi dir="ltr">{{
+                            current.owner_name || '#' + current.owner_user_id
+                          }}</bdi>
                         </app-entity-link>
                       } @else {
                         <bdi>{{ dash() }}</bdi>
@@ -155,10 +157,7 @@
               <div class="row">
                 <div class="col-lg-3 col-md-6">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      for="gift-card-adjust-amount"
-                    >
+                    <label class="d-block mb-12 fw-medium gray-color" for="gift-card-adjust-amount">
                       {{ 'giftCards.adjust.fields.amount' | translate }}
                     </label>
                     <input
@@ -177,10 +176,7 @@
                 </div>
                 <div class="col-lg-9 col-md-6">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      for="gift-card-adjust-reason"
-                    >
+                    <label class="d-block mb-12 fw-medium gray-color" for="gift-card-adjust-reason">
                       {{ 'giftCards.adjust.fields.reason' | translate }}
                     </label>
                     <input

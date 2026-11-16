@@ -20,43 +20,48 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="PromotionStatus"
           [value]="current.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status)"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'promotion-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'promotions.actions.edit' | translate }}
         </app-action-button>
-        @if (canActivate(current.status)) {
-          <app-action-button
-            *appHasPermission="permissions.update"
-            variant="primary"
-            icon="ri-play-circle-line"
-            [testId]="'promotion-activate-' + current.id"
-            (clicked)="confirmActivate(current)"
-          >
-            {{ 'promotions.actions.activate' | translate }}
-          </app-action-button>
-        }
-        <app-action-button
-          *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'promotion-delete-' + current.id"
-          (clicked)="confirmDelete(current)"
-        >
-          {{ 'promotions.actions.delete' | translate }}
-        </app-action-button>
       </ng-container>
+      <ng-template detailHeaderMenu>
+        @if (canActivate(current.status)) {
+          <button
+            mat-menu-item
+            type="button"
+            *appHasPermission="permissions.update"
+            [attr.data-testid]="'promotion-activate-' + current.id"
+            (click)="confirmActivate(current)"
+          >
+            <i class="ri-play-circle-line" aria-hidden="true"></i>
+            {{ 'promotions.actions.activate' | translate }}
+          </button>
+        }
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
+          *appHasPermission="permissions.destroy"
+          [attr.data-testid]="'promotion-delete-' + current.id"
+          (click)="confirmDelete(current)"
+        >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
+          {{ 'promotions.actions.delete' | translate }}
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

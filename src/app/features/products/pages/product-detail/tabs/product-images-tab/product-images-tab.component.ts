@@ -1,3 +1,5 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -51,7 +53,15 @@ const MAX_BYTES = 5 * 1024 * 1024;
   selector: 'app-product-images-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BidiTranslateComponent, TranslatePipe, HasPermissionDirective, ActionButtonComponent, EmptyStateComponent],
+  imports: [
+    AlertComponent,
+    ImageUploadComponent,
+    BidiTranslateComponent,
+    TranslatePipe,
+    HasPermissionDirective,
+    ActionButtonComponent,
+    EmptyStateComponent,
+  ],
   template: `
     <div class="product-images__header">
       <div class="product-images__summary">
@@ -60,36 +70,22 @@ const MAX_BYTES = 5 * 1024 * 1024;
       </div>
     </div>
 
-    <div
-      class="product-images__dropzone"
+    <app-image-upload
       *appHasPermission="permissions.update"
-      [class.is-busy]="busy()"
-      [class.is-dragging]="dragging()"
-      (dragover)="onDragOver($event)"
-      (dragleave)="onDragLeave($event)"
-      (drop)="onDrop($event)"
-    >
-      <label class="product-images__dropzone-label">
-        <input
-          type="file"
-          accept="image/*"
-          data-testid="product-image-input"
-          [disabled]="busy()"
-          (change)="onFile($event)"
-        />
-        <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-        <span class="product-images__dropzone-prompt">
-          {{ 'products.images.actions.upload' | translate }}
-        </span>
-        <span class="product-images__dropzone-hint">{{ 'products.images.hint' | translate }}</span>
-      </label>
-    </div>
+      [disabled]="busy()"
+      accept="image/*"
+      testId="product-image-input"
+      [label]="'products.images.actions.upload' | translate"
+      [replaceLabel]="'products.form.image.replace' | translate"
+      [removeLabel]="'products.form.image.remove' | translate"
+      [hint]="'products.images.hint' | translate"
+      (filesSelected)="onFiles($event)"
+    />
 
     @if (uploadError(); as message) {
-      <p class="product-images__error" role="alert" data-testid="product-image-error">
-        <i class="ri-error-warning-line" aria-hidden="true"></i>
-        {{ message | translate }}
-      </p>
+      <app-alert tone="danger" data-testid="product-image-error">{{
+        message | translate
+      }}</app-alert>
     }
 
     @if (images().length === 0) {
@@ -212,80 +208,6 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .product-images__summary p {
       margin: 0;
       color: var(--appTextColor);
-      font-size: 13px;
-    }
-
-    /* Same dashed-dropzone language as the import dialog, so "drop a file here"
-       reads consistently across the app rather than inventing a second motif. */
-    .product-images__dropzone {
-      position: relative;
-      margin-block-end: 20px;
-      border: 1px dashed var(--appControlBorderColor);
-      border-radius: var(--appRadiusCard);
-      background-color: var(--appTintSurfaceColor);
-      transition:
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-    }
-
-    .product-images__dropzone.is-dragging {
-      border-color: var(--heraBlueColor);
-      background-color: var(--appTintFillColor);
-    }
-
-    .product-images__dropzone.is-busy {
-      opacity: 0.6;
-      pointer-events: none;
-    }
-
-    .product-images__dropzone-label {
-      display: grid;
-      justify-items: center;
-      gap: 4px;
-      padding: 28px 20px;
-      cursor: pointer;
-    }
-
-    .product-images__dropzone-label input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-    }
-
-    .product-images__dropzone-label i {
-      color: var(--heraBlueColor);
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .product-images__dropzone-prompt {
-      color: var(--appHeadingColor);
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .product-images__dropzone-hint {
-      color: var(--appTextColor);
-      font-size: 12px;
-    }
-
-    .product-images__dropzone-label:focus-within {
-      outline: 2px solid var(--heraBlueColor);
-      outline-offset: 2px;
-      border-radius: var(--appRadiusCard);
-    }
-
-    .product-images__error {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0 0 20px;
-      padding: 10px 14px;
-      border-radius: var(--appRadiusCard);
-      background-color: var(--appNegativeSoftColor);
-      color: var(--appNegativeColor);
       font-size: 13px;
     }
 
@@ -505,7 +427,6 @@ export class ProductImagesTabComponent {
   readonly permissions = PRODUCT_PERMISSIONS;
   readonly images = signal<readonly ProductImage[]>([]);
   readonly busy = signal(false);
-  readonly dragging = signal(false);
   readonly uploadError = signal<string | null>(null);
 
   readonly count = computed(() => this.images().length);
@@ -521,29 +442,8 @@ export class ProductImagesTabComponent {
     effect(() => this.images.set([...this.initialImages()]));
   }
 
-  onFile(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    this.upload(file ?? null);
-  }
-
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    if (!this.busy()) {
-      this.dragging.set(true);
-    }
-  }
-
-  onDragLeave(event: DragEvent): void {
-    event.preventDefault();
-    this.dragging.set(false);
-  }
-
-  onDrop(event: DragEvent): void {
-    event.preventDefault();
-    this.dragging.set(false);
-    this.upload(event.dataTransfer?.files?.[0] ?? null);
+  onFiles(files: readonly File[]): void {
+    this.upload(files[0] ?? null);
   }
 
   showPreview(index: number): void {

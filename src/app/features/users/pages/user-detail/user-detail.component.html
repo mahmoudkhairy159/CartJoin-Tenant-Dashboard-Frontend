@@ -39,38 +39,43 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="updatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-user-' + currentUser.id"
           [routerLink]="['/users', currentUser.id, 'edit']"
         >
           {{ 'users.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           No restore button: `restore-account` is a platform-admin route and
           does not exist on this guard. A customer who deleted their own account
           still shows the date below, so the state is visible even though the
           store cannot reverse it.
         -->
-        <app-action-button
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="updatePermission"
-          variant="secondary"
-          icon="ri-toggle-line"
-          [testId]="'toggle-user-active-' + currentUser.id"
-          (clicked)="confirmToggleActive(currentUser)"
+          [attr.data-testid]="'toggle-user-active-' + currentUser.id"
+          (click)="confirmToggleActive(currentUser)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{ 'users.actions.toggleActive' | translate }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="destroyPermission"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'delete-user-' + currentUser.id"
-          (clicked)="confirmDelete(currentUser)"
+          [attr.data-testid]="'delete-user-' + currentUser.id"
+          (click)="confirmDelete(currentUser)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'users.actions.delete' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -96,7 +101,9 @@
                     <dt>{{ 'users.detail.fields.email' | translate }}</dt>
                     <dd>
                       @if (currentUser.email) {
-                        <bdi dir="ltr" class="app-contact-email" [title]="currentUser.email">{{ currentUser.email }}</bdi>
+                        <bdi dir="ltr" class="app-contact-email" [title]="currentUser.email">{{
+                          currentUser.email
+                        }}</bdi>
                       } @else {
                         {{ 'users.detail.emptyValue' | translate }}
                       }

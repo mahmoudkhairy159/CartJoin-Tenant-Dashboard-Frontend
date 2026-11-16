@@ -86,11 +86,15 @@
         </ng-template>
 
         <ng-template appDataTableCell="type" let-row>
-          <app-status-chip [value]="row.type" [labelMap]="typeLabels()" />
+          <app-status-chip enumName="ProductType" [value]="row.type" [labelMap]="typeLabels()" />
         </ng-template>
 
         <ng-template appDataTableCell="status" let-row>
-          <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+          <app-status-chip
+            enumName="ProductStatus"
+            [value]="row.status"
+            [labelMap]="statusLabels()"
+          />
         </ng-template>
 
         <ng-template appDataTableCell="actions" let-row>

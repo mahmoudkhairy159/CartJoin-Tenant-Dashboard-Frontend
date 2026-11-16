@@ -11,44 +11,44 @@
 // drops Create/Export onto a second line (roles and other search-only lists).
 
 .tagus-card-header-actions {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
 }
 
 .tagus-card-header-actions > .d-flex {
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 10px;
-    min-width: 0;
-    width: 100%;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start !important;
+  justify-content: flex-end;
+  gap: var(--appSpace3);
+  min-width: 0;
+  width: 100%;
 }
 
 // Same order value → document order among Export / Create is preserved.
 .tagus-card-header-actions > .d-flex > [class*='__actions-group'],
 .tagus-card-header-actions > .d-flex > app-action-button,
 .tagus-card-header-actions > .d-flex > app-export-button {
-    order: 2;
-    flex: 0 0 auto;
+  order: 2;
+  flex: 0 0 auto;
 }
 
 .tagus-card-header-actions > .d-flex > [class*='__actions-group'],
 .tagus-card-header-actions > .d-flex > [class*='__actions'] {
-    flex-wrap: wrap;
-    gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
 }
 
 // Keep the card title top-aligned when the toolbar grows a chip row.
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
-    align-items: flex-start;
+  align-items: flex-start;
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
-    flex: 0 1 auto;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 // Scope / meta markers ("All tenants", an enum label beside a code). Tagus's
@@ -57,30 +57,30 @@
 // chip the status-chip uses, so every `badge text-bg-light` in a list toolbar
 // or table cell reads as descriptive metadata, in both themes.
 .badge.text-bg-light {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 11px;
-    border: 1px solid var(--appBorderColor);
-    border-radius: var(--appRadiusBadge);
-    background-color: var(--appMutedSoftColor) !important;
-    color: var(--appTextColor) !important;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.35;
-    white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusBadge);
+  background-color: var(--appMutedSoftColor) !important;
+  color: var(--appTextColor) !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
 
-    i {
-        font-size: 14px;
-        line-height: 1;
-    }
+  i {
+    font-size: 14px;
+    line-height: 1;
+  }
 }
 
 // `app-list-page`'s own body wrapper (see shared/components/list-page). Kept
 // `position: relative` like every per-feature `.<feature>__body` it replaces,
 // defensively, for any absolutely-positioned overlay a future list adds.
 .app-list-page__body {
-    position: relative;
+  position: relative;
 }
 
 // Every list body dims while a refetch is in flight so the stale page stays
@@ -88,31 +88,68 @@
 // `.<feature>__body.is-refreshing` copies.
 .app-list-body,
 [class*='__body'] {
-    &.is-refreshing {
-        opacity: 0.65;
-        pointer-events: none;
-        transition: opacity var(--app-motion-duration) var(--app-motion-ease);
-    }
+  &.is-refreshing {
+    opacity: 0.65;
+    pointer-events: none;
+    transition: opacity var(--app-motion-duration) var(--app-motion-ease);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .app-list-body.is-refreshing,
-    [class*='__body'].is-refreshing {
-        transition: none;
-    }
+  .app-list-body.is-refreshing,
+  [class*='__body'].is-refreshing {
+    transition: none;
+  }
 }
 
 @media (max-width: 767px) {
-    .tagus-card-header-actions {
-        flex-basis: 100%;
-    }
+  .tagus-card-header-actions {
+    flex-basis: 100%;
+  }
 
-    .tagus-card-header-actions > .d-flex {
-        justify-content: flex-start;
-    }
+  .tagus-card-header-actions > .d-flex {
+    justify-content: flex-start;
+  }
 
-    .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
-        width: 100%;
-        justify-content: flex-end;
-    }
+  .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+// All list toolbars, including canonical lists mounted inside detail tabs.
+.tagus-card-header-actions > .d-flex > :is(app-action-button, app-export-button),
+.tagus-card-header-actions [class*='__actions-group'] {
+  --appActionButtonMinSize: var(--appTouchTarget);
+}
+.tagus-card-header-actions > .d-flex > .filter-bar {
+  margin-inline-end: auto;
+}
+.app-detail-tabs__panel .tagus-card-header-actions {
+  min-inline-size: 0;
+}
+@media (max-width: 575px) {
+  .tagus-card-header-actions > .d-flex {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tagus-card-header-actions > .d-flex > .filter-bar {
+    flex: 1 1 auto;
+    inline-size: 100%;
+  }
+  .tagus-card-header-actions [class*='__actions-group'] {
+    justify-content: flex-start;
+  }
+}
+
+.mat-mdc-card.tagus-card > .mat-mdc-card-header:has(app-filter-bar) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--appSpace4);
+  > .tagus-card-header-actions {
+    inline-size: 100%;
+  }
+  .filter-bar {
+    gap: var(--appSpace2);
+  }
 }

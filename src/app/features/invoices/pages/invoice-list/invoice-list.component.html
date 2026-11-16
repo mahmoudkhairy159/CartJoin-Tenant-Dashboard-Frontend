@@ -62,14 +62,16 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="InvoiceStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money invoice-list__numeric">{{ row.grand_total | money }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-list__numeric">{{
+              row.grand_total | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="pdf_ready" let-row>

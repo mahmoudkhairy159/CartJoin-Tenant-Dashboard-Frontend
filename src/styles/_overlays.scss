@@ -1190,3 +1190,99 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
     color: var(--heraBlueColor);
   }
 }
+
+// Quiet, bounded launcher. MatMenuItem supplies keyboard navigation and focus.
+.app-launcher.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  min-inline-size: 0;
+  inline-size: min(344px, calc(100vw - 24px));
+  max-inline-size: min(344px, calc(100vw - 24px));
+  max-block-size: min(560px, calc(100dvh - 96px));
+  overflow-y: auto;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appElevatedSurfaceColor);
+  .menu-header {
+    background: transparent;
+    padding: var(--appSpace3) var(--appSpace4);
+  }
+  .menu-header h5 {
+    color: var(--appMutedTextColor);
+    font: 400 var(--appTextMeta) var(--fontFamily);
+  }
+  .menu-body {
+    padding: var(--appSpace2);
+  }
+  .menu-body > div {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--appSpace2);
+  }
+  .dropdown-item {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 100px;
+    padding: var(--appSpace2);
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor);
+    margin: 0;
+    .mat-mdc-menu-item-text {
+      display: grid;
+      justify-items: center;
+      gap: var(--appSpace2);
+      min-inline-size: 0;
+    }
+    i {
+      color: var(--appMutedTextColor);
+      font-size: var(--appSpace5);
+      margin: 0;
+      background: transparent;
+    }
+    span.d-block {
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font: 400 var(--appTextMeta)/1.5 var(--fontFamily);
+      white-space: normal;
+    }
+    &:hover,
+    &:focus-visible {
+      background: var(--appHoverSurfaceColor);
+      i {
+        color: var(--heraBlueColor);
+      }
+    }
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: calc(-1 * var(--appFocusRingWidth));
+    }
+  }
+  .menu-footer {
+    border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+    padding: var(--appSpace2);
+  }
+}
+
+.app-detail-actions-menu.mat-mdc-menu-panel {
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appElevatedSurfaceColor);
+  max-inline-size: min(320px, calc(100vw - 24px));
+  .mat-mdc-menu-item {
+    min-block-size: var(--appTouchTarget);
+    font: 400 var(--appTextBody) var(--fontFamily);
+    color: var(--appHeadingColor);
+  }
+  .mat-mdc-menu-item i {
+    color: var(--appMutedTextColor);
+    margin-inline-end: var(--appSpace2);
+    font-size: var(--appSpace4);
+  }
+  .app-menu-danger,
+  .app-menu-danger i {
+    color: var(--appNegativeColor);
+  }
+}

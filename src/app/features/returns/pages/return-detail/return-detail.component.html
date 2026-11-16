@@ -15,9 +15,9 @@
     <app-detail-header detailPageHeader [title]="record.return_number" icon="ri-arrow-go-back-line">
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="ReturnStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -151,7 +151,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">{{ record.order_number || ('#' + record.order_id) }}</bdi>
+                      <bdi dir="ltr">{{ record.order_number || '#' + record.order_id }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -163,7 +163,7 @@
                   <dd>
                     @if (record.user_id) {
                       <app-entity-link type="user" [id]="record.user_id">
-                        <bdi dir="ltr">{{ record.user_name || ('#' + record.user_id) }}</bdi>
+                        <bdi dir="ltr">{{ record.user_name || '#' + record.user_id }}</bdi>
                       </app-entity-link>
                     } @else {
                       <bdi>{{ dash() }}</bdi>
@@ -273,7 +273,10 @@
           -->
           @if (isTerminal()) {
             <app-alert tone="info" data-testid="return-terminal-notice">
-              <app-bidi-translate [key]="'returns.transitions.terminal'" [params]="{ status: statusLabels()[record.status ?? 0] }" />
+              <app-bidi-translate
+                [key]="'returns.transitions.terminal'"
+                [params]="{ status: statusLabels()[record.status ?? 0] }"
+              />
             </app-alert>
           } @else if (!hasAnyAction()) {
             <p class="muted-color" data-testid="return-no-actions">

@@ -29,41 +29,47 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="faq-category-edit"
           [routerLink]="editLink(current)"
         >
           {{ 'faqCategories.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
+      </ng-container>
+      <ng-template detailHeaderMenu>
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="permissions.update"
-          variant="secondary"
-          icon="ri-toggle-line"
-          testId="faq-category-toggle"
+          data-testid="faq-category-toggle"
           [disabled]="togglingId() !== null"
-          (clicked)="toggleActive(current)"
+          (click)="toggleActive(current)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{
             (current.is_active === 1
               ? 'faqCategories.actions.deactivate'
               : 'faqCategories.actions.activate'
             ) | translate
           }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          testId="faq-category-delete"
-          (clicked)="confirmDelete(current)"
+          data-testid="faq-category-delete"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'faqCategories.actions.delete' | translate }}
-        </app-action-button>
-        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+        </button>
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
           {{ 'faqCategories.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

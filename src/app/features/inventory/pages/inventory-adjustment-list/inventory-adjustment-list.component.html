@@ -70,7 +70,9 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
-              [value]="row.status.label"
+              enumName="InventoryAdjustmentStatus"
+              [value]="row.status.value"
+              [displayLabel]="row.status.label"
               [variant]="statusVariant(row.status.value)"
             />
           </ng-template>

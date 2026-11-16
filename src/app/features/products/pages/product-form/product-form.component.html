@@ -28,8 +28,8 @@
           }}</app-alert>
         }
 
-        <div class="row">
-          <div class="col-lg-6">
+        <div class="product-form__grid">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="product-sku">
                 {{ 'products.form.fields.sku' | translate }}
@@ -50,7 +50,7 @@
             }
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="product-type">
                 {{ 'products.form.fields.type' | translate }}
@@ -65,7 +65,7 @@
             </div>
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="product-status">
                 {{ 'products.form.fields.status' | translate }}
@@ -81,7 +81,7 @@
             <p class="product-form__hint">{{ 'products.form.hints.status' | translate }}</p>
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="product-weight-unit">
                 {{ 'products.form.fields.weightUnit' | translate }}
@@ -115,85 +115,37 @@
           [fields]="translatableFields()"
         />
 
-
-        <div class="row">
-          <div class="col-lg-6">
-            <section class="product-form__media" data-testid="product-cover">
-              <h6 class="mb-15">{{ 'products.form.image.title' | translate }}</h6>
-              <div class="product-form__image-box">
-                @if (selectedImagePreview(); as preview) {
-                  <img [src]="preview" alt="" class="product-form__image-preview" />
-                }
-                <input
-                  #imageInput
-                  type="file"
-                  accept="image/jpeg,image/png,image/jpg,image/webp"
-                  class="product-form__image-input"
-                  id="product-image"
-                  data-testid="product-image"
-                  (change)="onImageSelected(imageInput)"
-                />
-                <label for="product-image" class="d-block mb-12 fw-medium gray-color">
-                  {{ 'products.form.fields.image' | translate }}
-                </label>
-                @if (selectedImagePreview()) {
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    class="product-form__image-clear"
-                    data-testid="product-image-clear"
-                    (click)="clearSelectedImage()"
-                  >
-                    {{ 'products.form.image.remove' | translate }}
-                  </button>
-                }
-                <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.image' | translate }}</p>
-              </div>
-            </section>
-          </div>
-
-          <div class="col-lg-6">
-            <section class="product-form__media" data-testid="product-gallery">
-              <h6 class="mb-15">{{ 'products.form.gallery.title' | translate }}</h6>
-              @if (galleryPreviews().length > 0) {
-                <div class="product-form__gallery">
-                  @for (entry of galleryPreviews(); track entry.url; let i = $index) {
-                    <figure class="product-form__gallery-item">
-                      <img [src]="entry.url" alt="" />
-                      <button
-                        type="button"
-                        class="product-form__gallery-remove"
-                        [attr.aria-label]="'products.form.gallery.remove' | translate"
-                        (click)="removeGalleryImage(i)"
-                      >
-                        <i class="ri-close-line" aria-hidden="true"></i>
-                      </button>
-                    </figure>
-                  }
-                </div>
-              }
-              <input
-                #galleryInput
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/jpg,image/webp"
-                class="product-form__image-input"
-                id="product-gallery"
-                data-testid="product-gallery-input"
-                [disabled]="galleryFull()"
-                (change)="onGallerySelected(galleryInput)"
-              />
-              <label
-                for="product-gallery"
-                class="product-form__gallery-dropzone"
-                [class.product-form__gallery-dropzone--full]="galleryFull()"
-              >
-                <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-                {{ 'products.form.gallery.add' | translate }}
-              </label>
-              <p class="muted-color mt-8 mb-0">{{ 'products.form.hints.gallery' | translate }}</p>
-            </section>
-          </div>
+        <div class="product-form__media-grid">
+          <section class="product-form__media" data-testid="product-cover">
+            <h6>{{ 'products.form.image.title' | translate }}</h6>
+            <app-image-upload
+              [previews]="coverPreviews()"
+              [disabled]="busy()"
+              testId="product-image"
+              [label]="'products.form.fields.image' | translate"
+              [replaceLabel]="'products.form.image.replace' | translate"
+              [removeLabel]="'products.form.image.remove' | translate"
+              [hint]="'products.form.hints.image' | translate"
+              (filesSelected)="onCoverFiles($event)"
+              (removed)="clearSelectedImage()"
+            />
+          </section>
+          <section class="product-form__media" data-testid="product-gallery">
+            <h6>{{ 'products.form.gallery.title' | translate }}</h6>
+            <app-image-upload
+              [multiple]="true"
+              [previews]="galleryPreviews()"
+              [disabled]="busy()"
+              [selectionDisabled]="galleryFull()"
+              testId="product-gallery-input"
+              [label]="'products.form.gallery.add' | translate"
+              [replaceLabel]="'products.form.image.replace' | translate"
+              [removeLabel]="'products.form.gallery.remove' | translate"
+              [hint]="'products.form.hints.gallery' | translate"
+              (filesSelected)="onGalleryFiles($event)"
+              (removed)="removeGalleryImage($event)"
+            />
+          </section>
         </div>
 
         <div class="app-form-actions">

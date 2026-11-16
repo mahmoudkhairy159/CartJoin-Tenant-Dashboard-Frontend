@@ -21,9 +21,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="InvoiceStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -63,10 +63,37 @@
   @if (invoice(); as record) {
     <section class="invoice-print-header">
       <h1 class="app-order-reference">{{ record.invoice_number }}</h1>
-      <p>{{ 'invoices.detail.fields.issuedAt' | translate }}: <bdi>{{ formatDate(record.issued_at) }}</bdi></p>
+      <p>
+        {{ 'invoices.detail.fields.issuedAt' | translate }}:
+        <bdi>{{ formatDate(record.issued_at) }}</bdi>
+      </p>
       <div class="invoice-detail__snapshots">
-        <section><h2>{{ 'invoices.detail.snapshots.issuer' | translate }}</h2><dl>@for (entry of issuerSnapshot(); track entry.key) { <div><dt>{{ entry.key }}</dt><dd><bdi>{{ entry.value }}</bdi></dd></div> }</dl></section>
-        <section><h2>{{ 'invoices.detail.snapshots.billing' | translate }}</h2><dl>@for (entry of billingSnapshot(); track entry.key) { <div><dt>{{ entry.key }}</dt><dd><bdi>{{ entry.value }}</bdi></dd></div> }</dl></section>
+        <section>
+          <h2>{{ 'invoices.detail.snapshots.issuer' | translate }}</h2>
+          <dl>
+            @for (entry of issuerSnapshot(); track entry.key) {
+              <div>
+                <dt>{{ entry.key }}</dt>
+                <dd>
+                  <bdi>{{ entry.value }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+        <section>
+          <h2>{{ 'invoices.detail.snapshots.billing' | translate }}</h2>
+          <dl>
+            @for (entry of billingSnapshot(); track entry.key) {
+              <div>
+                <dt>{{ entry.key }}</dt>
+                <dd>
+                  <bdi>{{ entry.value }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
       </div>
     </section>
     <ng-template #itemsContent>
@@ -205,7 +232,7 @@
                   <dd>
                     @if (record.user_id) {
                       <app-entity-link type="user" [id]="record.user_id">
-                        <bdi dir="ltr">{{ record.user_name || ('#' + record.user_id) }}</bdi>
+                        <bdi dir="ltr">{{ record.user_name || '#' + record.user_id }}</bdi>
                       </app-entity-link>
                     } @else {
                       <bdi>{{ dash() }}</bdi>
@@ -219,9 +246,9 @@
                   </dt>
                   <dd>
                     <app-status-chip
+                      enumName="InvoiceStatus"
                       [value]="record.status ?? 0"
                       [labelMap]="statusLabels()"
-                      [variant]="statusVariant(record.status)"
                     />
                   </dd>
                 </div>
@@ -351,10 +378,7 @@
             @if (orders().length > 0 || items().length > 0) {
               <mat-accordion class="invoice-detail__overview-sections" multi>
                 @if (items().length > 0) {
-                  <mat-expansion-panel
-                    expanded
-                    data-testid="invoice-overview-items"
-                  >
+                  <mat-expansion-panel expanded data-testid="invoice-overview-items">
                     <mat-expansion-panel-header>
                       <mat-panel-title>
                         <i class="ri-list-check-2" aria-hidden="true"></i>
@@ -367,10 +391,7 @@
                 }
 
                 @if (orders().length > 0) {
-                  <mat-expansion-panel
-                    expanded
-                    data-testid="invoice-overview-orders"
-                  >
+                  <mat-expansion-panel expanded data-testid="invoice-overview-orders">
                     <mat-expansion-panel-header>
                       <mat-panel-title>
                         <i class="ri-shopping-bag-line" aria-hidden="true"></i>

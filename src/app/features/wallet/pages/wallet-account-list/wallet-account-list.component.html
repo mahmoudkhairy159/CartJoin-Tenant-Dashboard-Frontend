@@ -40,26 +40,30 @@
         >
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="WalletAccountStatus"
               [value]="chip(row.status)"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(chip(row.status))"
             />
           </ng-template>
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="posted_balance" let-row>
-            <bdi dir="ltr" class="app-money wallet-list__numeric">{{ row.posted_balance | money }} <span class="app-money__currency">{{ row.currency?.code }}</span></bdi>
+            <bdi dir="ltr" class="app-money wallet-list__numeric"
+              >{{ row.posted_balance | money }}
+              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
+            >
           </ng-template>
 
           <ng-template appDataTableCell="held_balance" let-row>
-            <bdi dir="ltr" class="app-money wallet-list__numeric">{{ row.held_balance | money }} <span class="app-money__currency">{{ row.currency?.code }}</span></bdi>
+            <bdi dir="ltr" class="app-money wallet-list__numeric"
+              >{{ row.held_balance | money }}
+              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
+            >
           </ng-template>
 
           <!-- Computed server-side as posted minus held; never re-derived here. -->
           <ng-template appDataTableCell="available_balance" let-row>
-            <bdi dir="ltr" class="wallet-list__numeric fw-medium">{{
-              row.available_balance
-            }}</bdi>
+            <bdi dir="ltr" class="wallet-list__numeric fw-medium">{{ row.available_balance }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

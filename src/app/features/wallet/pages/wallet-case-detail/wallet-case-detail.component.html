@@ -20,14 +20,14 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="WalletReconciliationSeverity"
           [value]="chip(record.severity)"
           [labelMap]="severityLabelMap()"
-          [variant]="severityVariantOf(chip(record.severity))"
         />
         <app-status-chip
+          enumName="WalletReconciliationStatus"
           [value]="chip(record.status)"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(chip(record.status))"
         />
       </ng-container>
 

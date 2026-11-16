@@ -1,3 +1,4 @@
+import { MatMenuModule } from '@angular/material/menu';
 import { auditEntityType } from '@shared/utils/entity-destinations';
 import {
   DetailTabsComponent,
@@ -24,7 +25,10 @@ import { ApiError } from '@core/models/api-error.model';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -41,6 +45,7 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,
@@ -50,6 +55,7 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
     HasPermissionDirective,
     ActionButtonComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     InfoCardComponent,
     LocalDateTimePipe,

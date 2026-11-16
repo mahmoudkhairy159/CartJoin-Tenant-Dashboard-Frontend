@@ -1,3 +1,4 @@
+import { MatMenuModule } from '@angular/material/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -22,7 +23,10 @@ import {
   NavigationMenuTranslation,
 } from '@domain/models/cms.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -64,11 +68,13 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
     NgTemplateOutlet,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

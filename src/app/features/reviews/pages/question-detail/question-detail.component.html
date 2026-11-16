@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="ProductQuestionStatus"
           [value]="question.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(question.status)"
         />
       </ng-container>
 
@@ -74,17 +74,17 @@
               <div>
                 <dt class="fw-medium">{{ 'reviews.columns.product' | translate }}</dt>
                 <dd class="gray-color">
-                  <app-entity-link type="product" [id]="question.product_id"
-                    >{{ question.product_name || ('#' + question.product_id) }}</app-entity-link
-                  >
+                  <app-entity-link type="product" [id]="question.product_id">{{
+                    question.product_name || '#' + question.product_id
+                  }}</app-entity-link>
                 </dd>
               </div>
               <div>
                 <dt class="fw-medium">{{ 'reviews.columns.customer' | translate }}</dt>
                 <dd class="gray-color">
-                  <app-entity-link type="user" [id]="question.user_id"
-                    >{{ question.user_name || ('#' + question.user_id) }}</app-entity-link
-                  >
+                  <app-entity-link type="user" [id]="question.user_id">{{
+                    question.user_name || '#' + question.user_id
+                  }}</app-entity-link>
                 </dd>
               </div>
               <div>

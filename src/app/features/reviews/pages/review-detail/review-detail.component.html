@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="ReviewStatus"
           [value]="review.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(review.status)"
         />
       </ng-container>
 
@@ -87,17 +87,17 @@
                   <div>
                     <dt class="fw-medium">{{ 'reviews.columns.product' | translate }}</dt>
                     <dd class="gray-color">
-                      <app-entity-link type="product" [id]="review.product_id"
-                        >{{ review.product_name || ('#' + review.product_id) }}</app-entity-link
-                      >
+                      <app-entity-link type="product" [id]="review.product_id">{{
+                        review.product_name || '#' + review.product_id
+                      }}</app-entity-link>
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'reviews.columns.customer' | translate }}</dt>
                     <dd class="gray-color">
-                      <app-entity-link type="user" [id]="review.user_id"
-                        >{{ review.user_name || ('#' + review.user_id) }}</app-entity-link
-                      >
+                      <app-entity-link type="user" [id]="review.user_id">{{
+                        review.user_name || '#' + review.user_id
+                      }}</app-entity-link>
                     </dd>
                   </div>
                 </ng-container>
@@ -110,7 +110,10 @@
 
                 @if (review.images?.length) {
                   <p class="muted-color mt-15 mb-0">
-                    <app-bidi-translate [key]="'reviews.detail.imageCount'" [params]="{ count: review.images!.length }" />
+                    <app-bidi-translate
+                      [key]="'reviews.detail.imageCount'"
+                      [params]="{ count: review.images!.length }"
+                    />
                   </p>
                 }
               </app-info-card>

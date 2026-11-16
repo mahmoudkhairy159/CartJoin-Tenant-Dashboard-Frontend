@@ -1,22 +1,21 @@
-/* Tagus common/header: muted circular actions, pill search, avatar and menu
- * chrome. Shared geometry replaces the original per-breakpoint control sizes. */
+/* A bounded search region and non-overlapping action boxes at every width. */
 .header-area {
-  --header-sidebar-offset: 285px;
-  --header-edge: 25px;
+  --header-sidebar-offset: 284px;
+  --header-edge: 24px;
   position: fixed;
   inset-block-start: 0;
   inset-inline-start: var(--header-sidebar-offset);
   inset-inline-end: var(--header-edge);
   z-index: 22;
-  padding: 20px 25px;
-  color: var(--blackColor);
-
+  padding: var(--appSpace4) var(--appSpace5);
+  color: var(--appHeadingColor);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
   &.rtl-enabled {
     direction: rtl;
   }
   &.active,
   &.hide-sidebar {
-    --header-sidebar-offset: 85px;
+    --header-sidebar-offset: 84px;
   }
   &.right-sidebar {
     inset-inline-start: var(--header-edge);
@@ -25,34 +24,16 @@
   &.hide-sidebar .burger-menu {
     display: none;
   }
-  &.card-borderd-theme {
-    box-shadow: var(--borderBoxShadow) !important;
+  &.dark-header,
+  &.component-dark-theme {
+    background: var(--appSurfaceColor) !important;
   }
   &.card-border-radius {
     border-radius: 0 !important;
   }
-  &.dark-header,
-  &.component-dark-theme {
-    background-color: var(--appSurfaceColor) !important;
-    &.card-borderd-theme {
-      box-shadow: var(--borderWhiteBoxShadow) !important;
-    }
-  }
 
-  // A search slot may shrink, but never beneath its two 44px controls.
-  .header-toolbar {
-    display: grid;
-    grid-template-columns:
-      minmax(calc(var(--appTouchTarget) * 2 + var(--appSpace2)), 1fr)
-      auto auto;
-    align-items: center;
-    gap: var(--appSpace2);
-    min-inline-size: 0;
-  }
+  .header-toolbar,
   .header-left-side,
-  .header-secondary-area,
-  .header-context,
-  .header-secondary-actions,
   .header-right-side {
     display: flex;
     align-items: center;
@@ -60,9 +41,11 @@
     min-inline-size: 0;
     gap: var(--appSpace2);
   }
-  .header-secondary-actions,
+  .header-left-side {
+    flex: 1 1 0;
+  }
   .header-right-side {
-    flex: none;
+    flex: 0 0 auto;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -72,43 +55,38 @@
       flex: none;
       min-inline-size: 0;
     }
-  }
-  .header-right-side > li:last-child {
-    padding-inline-start: var(--appSpace2);
-    border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
-  }
-  .header-context:empty {
-    display: none;
+    > li:last-child {
+      padding-inline-start: var(--appSpace2);
+      border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
+    }
   }
   app-language-switcher,
   app-notification-bell,
   app-customizer-trigger {
     display: flex;
     flex: none;
-    inline-size: var(--appTouchTarget);
-    min-inline-size: var(--appTouchTarget);
   }
-
   .burger-menu,
   .menu-btn,
-  .header-toolbar .btn {
-    --mdc-icon-button-state-layer-size: 44px;
-    --mat-icon-button-state-layer-size: 44px;
-    --mat-icon-button-touch-target-size: 44px;
+  .header-right-side .btn {
+    --mdc-icon-button-state-layer-size: var(--appTouchTarget);
+    --mat-icon-button-touch-target-size: var(--appTouchTarget);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 44px;
-    height: 44px;
+    inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
     padding: 0;
     border: 0;
-    border-radius: var(--appRadiusControl);
+    border-radius: var(--appRadiusControl) !important;
     background: transparent;
-    color: var(--blackColor);
+    color: var(--appTextColor);
     cursor: pointer;
-    font-size: 18px;
+    font-size: var(--appIconSize);
     i {
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
       line-height: 1;
     }
   }
@@ -118,43 +96,23 @@
     transition:
       background-color var(--app-motion-duration) var(--app-motion-ease),
       color var(--app-motion-duration) var(--app-motion-ease);
-    &:focus-visible {
-      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-      outline-offset: 2px;
-    }
   }
   button:hover {
-    background-color: var(--appNeutralSoftColor);
+    background-color: var(--appHoverSurfaceColor);
   }
   .burger-menu {
     flex-direction: column;
-    gap: 5px;
-    background: transparent;
+    gap: var(--appSpace1);
     span {
       display: block;
-      height: 1px;
-      width: 25px;
+      block-size: var(--appHairlineWidth);
+      inline-size: var(--appSpace5);
       background: currentColor;
-      transition:
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        opacity var(--app-motion-duration) var(--app-motion-ease);
-    }
-    &.active {
-      .top-bar {
-        transform: translateY(6px) rotate(45deg);
-      }
-      .middle-bar {
-        opacity: 0;
-      }
-      .bottom-bar {
-        transform: translateY(-6px) rotate(-45deg);
-      }
     }
   }
-
   app-nav-search {
-    flex: 1;
-    min-inline-size: var(--appTouchTarget);
+    flex: 1 1 var(--appHeaderSearchWidth);
+    min-inline-size: 120px;
     max-inline-size: var(--appHeaderSearchWidth);
   }
   .search-box {
@@ -162,14 +120,14 @@
     inline-size: 100%;
     margin: 0;
     .input-search {
-      height: 44px;
-      width: 100%;
-      min-width: 0;
-      padding-inline: 16px 44px;
-      border: 0;
-      border-radius: var(--appRadiusPill);
+      block-size: var(--appTouchTarget);
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding-inline: var(--appSpace3) var(--appTouchTarget);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
       background: var(--appMutedSurfaceColor);
-      color: var(--blackColor);
+      color: var(--appHeadingColor);
       text-overflow: ellipsis;
       &::placeholder {
         color: var(--appMutedTextColor);
@@ -179,211 +137,174 @@
       position: absolute;
       inset-block-start: 0;
       inset-inline-end: 0;
-      width: 44px;
-      height: 44px;
+      inline-size: var(--appTouchTarget);
+      block-size: var(--appTouchTarget);
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--appRadiusControl);
       background: transparent;
-      color: var(--heraBlueColor);
-      font-size: 20px;
-      cursor: pointer;
-    }
-  }
-
-  .tenant-scope {
-    display: flex;
-    align-items: stretch;
-    .tenant-scope-btn,
-    .tenant-scope-clear {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 44px;
-      border: 0;
-      background: var(--appMutedSurfaceColor);
-      color: var(--blackColor);
-      cursor: pointer;
-      font-family: inherit;
-      &:hover {
-        background: var(--appNeutralSoftColor);
-      }
-    }
-    .tenant-scope-btn {
-      gap: 8px;
-      max-width: 200px;
-      padding-inline: 16px 12px;
-      border-radius: var(--appRadiusPill);
-      font-size: 14px;
-      text-align: start;
-    }
-    .tenant-scope-icon,
-    .tenant-scope-chevron {
-      flex: none;
-      font-size: 18px;
-      line-height: 1;
-    }
-    .tenant-scope-icon,
-    .tenant-scope-chevron {
       color: var(--appMutedTextColor);
-    }
-    .tenant-scope-label {
-      color: var(--appHeadingColor);
-    }
-    .tenant-scope-chevron {
-      transition: transform var(--app-motion-duration) var(--app-motion-ease);
-      &.is-open {
-        transform: rotate(180deg);
-      }
-    }
-    .tenant-scope-avatar {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 22px;
-      height: 22px;
-      overflow: hidden;
-      border-radius: 50%;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
-      font-size: 11px;
-      font-weight: 500;
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-    }
-    .tenant-scope-label {
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .tenant-scope-clear {
-      width: 44px;
-      padding: 0;
-      border-inline-start: 1px solid var(--appBorderColor);
-      border-start-end-radius: var(--appRadiusPill);
-      border-end-end-radius: var(--appRadiusPill);
-      font-size: 16px;
-      &:hover {
-        color: var(--dangerColor);
-      }
-    }
-    &.is-scoped .tenant-scope-btn {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
+      font-size: var(--appIconSize);
+      cursor: pointer;
     }
   }
-
-  .profile-btn.mat-mdc-button {
+  .language-trigger {
+    min-inline-size: 64px;
+    block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace2);
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor) !important;
+    font-weight: 500;
+    i {
+      font-size: var(--appIconSize);
+    }
+  }
+  .mdc-button__label {
     display: flex;
     align-items: center;
-    gap: 8px;
-    block-size: var(--appTouchTarget) !important;
-    min-block-size: var(--appTouchTarget);
-    min-inline-size: var(--appTouchTarget);
-    max-inline-size: 220px;
-    padding: 0 var(--appSpace1) !important;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+  }
+  // Header controls must not inherit the ui-kit's full-size action padding.
+  .store-chip,
+  .language-trigger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: var(--appTouchTarget) !important;
+    padding: 0 var(--appSpace2) !important;
+    font-size: var(--appTextSmall) !important;
+  }
+  .store-chip {
+    color: var(--appHeadingColor) !important;
+    border-radius: var(--appRadiusControl);
+    font-weight: 400;
+    min-inline-size: 0;
+    inline-size: var(--appHeaderStoreWidth);
+    max-inline-size: var(--appHeaderStoreWidth);
+    block-size: var(--appTouchTarget);
     .mdc-button__label {
+      inline-size: 100%;
       display: flex;
       align-items: center;
       gap: var(--appSpace2);
-      min-inline-size: 0;
     }
-    border-radius: var(--appRadiusPill);
+    i {
+      position: static;
+      margin: 0;
+      flex: none;
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
+      color: var(--appMutedTextColor);
+    }
+  }
+  .store-chip__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace2);
+    block-size: var(--appTouchTarget);
+    max-inline-size: 208px;
+    padding: 0;
+    border-radius: var(--appRadiusControl);
     background: transparent;
-    font-family: inherit;
+    font-family: var(--fontFamily);
     text-align: start;
     cursor: pointer;
     .profile-avatar {
       display: grid;
       place-items: center;
       flex: none;
-      width: 36px;
-      height: 36px;
+      inline-size: var(--appNavRowHeight);
+      block-size: var(--appNavRowHeight);
       overflow: hidden;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
-      font-size: 14px;
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
+      font-size: var(--appTextSmall);
       font-weight: 500;
       img {
-        width: 100%;
-        height: 100%;
+        inline-size: 100%;
+        block-size: 100%;
         object-fit: cover;
       }
     }
     .profile-copy {
       display: flex;
       flex-direction: column;
-      min-width: 0;
+      min-inline-size: 0;
     }
     .profile-name,
     .profile-role {
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
+      font-family: var(--fontFamily);
     }
     .profile-name {
-      color: var(--blackColor);
-      font-family: var(--fontFamily);
+      color: var(--appHeadingColor);
+      font-size: var(--appTextSmall);
       font-weight: 500;
-      font-size: 14px;
-      line-height: 20px;
+      line-height: 1.5;
     }
     .profile-role {
       color: var(--appMutedTextColor);
-      font-size: 12px;
-      line-height: 16px;
+      font-size: var(--appTextSmall);
+      line-height: 1.5;
     }
     .profile-chevron {
       flex: none;
-      font-size: 18px;
-      color: var(--paragraphColor);
+      font-size: var(--appIconSize);
+      color: var(--appMutedTextColor);
     }
   }
 }
-
 @media (min-width: 1200px) and (max-width: 1399px) {
   .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 265px;
+    --header-sidebar-offset: 264px;
   }
 }
 @media (min-width: 1600px) {
   .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 325px;
+    --header-sidebar-offset: 324px;
   }
 }
-.header-area {
-  .header-date {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--appSpace2);
-    color: var(--appMutedTextColor);
-    font-size: var(--appTextMeta);
-    white-space: nowrap;
-  }
-  .header-store-item {
-    min-inline-size: 0;
-    max-inline-size: var(--appHeaderStoreWidth);
-    .store-chip {
-      max-inline-size: 100%;
-    }
-  }
-  .header-date-item {
-    flex: none;
+@media (max-width: 1535px) {
+  .header-area .profile-btn {
+    max-inline-size: 160px;
   }
 }
-@media (max-width: 1599px) {
+@media (max-width: 1399px) {
   .header-area {
-    .header-date-item {
-      display: none;
+    app-nav-search {
+      flex: none;
+      min-inline-size: var(--appTouchTarget);
+      inline-size: var(--appTouchTarget);
     }
-    .header-store-item {
-      max-inline-size: var(--appSummaryColumn);
+    .search-box:not(:focus-within) {
+      .input-search {
+        padding: 0;
+        color: transparent;
+        cursor: text;
+        &::placeholder {
+          color: transparent;
+        }
+      }
+      button {
+        pointer-events: none;
+      }
     }
-    .profile-btn.mat-mdc-button {
-      max-inline-size: 170px;
+    .search-box:focus-within {
+      position: absolute !important;
+      inset-inline: var(--appSpace5);
+      inset-block-start: var(--appSpace4);
+      inline-size: auto;
+      z-index: 2;
+      background: var(--appSurfaceColor);
     }
   }
 }
@@ -401,78 +322,64 @@
 }
 @media (max-width: 991px) {
   .header-area {
-    .profile-btn.mat-mdc-button {
-      inline-size: var(--appTouchTarget);
-      min-inline-size: var(--appTouchTarget);
-      max-inline-size: var(--appTouchTarget);
-      justify-content: center;
-      padding: 0 !important;
-      .profile-copy,
-      .profile-chevron {
-        display: none;
-      }
-    }
+    --appHeaderStoreWidth: 160px;
+    position: relative;
+    inset: auto;
+    margin-block-end: var(--appSpace6);
   }
-}
-// Reserve separate rows before the action groups can crowd the tablet search slot.
-@media (max-width: 991px) {
-  .header-area {
-    padding: var(--appSpace2);
-    .header-toolbar {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--appSpace2);
-    }
-    .header-left-side {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .header-right-side {
-      display: grid;
-      grid-template-columns: repeat(2, var(--appTouchTarget));
-      grid-column: 2;
-      grid-row: 1;
-      > li:last-child {
-        padding: 0;
-        border: 0;
-      }
-    }
-    .header-secondary-area {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-    .header-secondary-actions {
-      display: grid;
-      grid-template-columns: repeat(4, var(--appTouchTarget));
-    }
-    .header-secondary-actions > li,
-    .header-right-side > li {
-      inline-size: var(--appTouchTarget);
-      min-block-size: var(--appTouchTarget);
-    }
-    .header-context {
-      justify-content: flex-end;
-    }
-    .header-store-item {
-      max-inline-size: 100%;
-    }
-    .header-store-item .store-chip {
-      inline-size: 100%;
-    }
+  .header-area .profile-btn {
+    min-inline-size: var(--appTouchTarget);
+    justify-content: center;
+  }
+  .header-area .profile-btn .profile-copy,
+  .header-area .profile-btn .profile-chevron {
+    display: none;
   }
 }
 @media (max-width: 767px) {
   .header-area {
-    --header-edge: 15px;
+    padding: var(--appSpace2) var(--appSpace2) calc(var(--appTouchTarget) + var(--appSpace6));
+    .header-toolbar {
+      gap: var(--appSpace1);
+    }
+    .header-left-side,
+    .header-right-side {
+      gap: 0;
+    }
+    .header-right-side > li:last-child {
+      padding: 0;
+      border: 0;
+    }
+    .language-trigger {
+      min-inline-size: var(--appTouchTarget);
+      padding: 0;
+      i {
+        display: none;
+      }
+    }
+    .header-apps-item {
+      position: absolute;
+      inset-inline-start: var(--appSpace2);
+      inset-block-end: var(--appSpace2);
+    }
+    .header-store-item {
+      position: absolute;
+      inset-inline: calc(var(--appTouchTarget) + var(--appSpace4)) var(--appSpace2);
+      inset-block-end: var(--appSpace2);
+    }
+    .store-chip {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+    .search-box:focus-within {
+      inset-inline: var(--appSpace2);
+      inset-block-start: var(--appSpace2);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .header-area,
-  .header-area *,
-  .header-area *::before,
-  .header-area *::after {
-    transition: none !important;
-    animation: none !important;
+  .header-area button,
+  .header-area .input-search {
+    transition: none;
   }
 }

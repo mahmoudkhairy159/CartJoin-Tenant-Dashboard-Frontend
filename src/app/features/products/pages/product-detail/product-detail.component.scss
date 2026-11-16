@@ -2,17 +2,17 @@
 
 .product-detail__content {
   display: grid;
-  gap: 25px;
+  gap: var(--appSpace6);
 }
 
 .product-detail__featured {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--appSpace2);
   padding: 4px 12px;
-  border-radius: var(--appRadiusCard);
-  background: var(--appWarningSoftColor);
-  color: var(--appWarningColor);
+  border-radius: var(--appRadiusBadge);
+  background: var(--appRaisedSurfaceColor);
+  color: var(--appTextColor);
   font-size: 0.8125rem;
   font-weight: 500;
 }

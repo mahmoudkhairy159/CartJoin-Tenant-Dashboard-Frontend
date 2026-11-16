@@ -8,16 +8,12 @@
     -->
     @if (record(); as page) {
       <app-status-chip
+        enumName="CmsPageStatus"
         [value]="page.status ?? 0"
         [labelMap]="statusLabels()"
-        [variant]="statusVariant(page.status)"
       />
     } @else {
-      <app-status-chip
-        [value]="draftStatus"
-        [labelMap]="statusLabels()"
-        [variant]="statusVariant(draftStatus)"
-      />
+      <app-status-chip enumName="CmsPageStatus" [value]="draftStatus" [labelMap]="statusLabels()" />
     }
   </mat-card-header>
 

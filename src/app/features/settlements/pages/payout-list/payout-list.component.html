@@ -50,9 +50,9 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="PayoutStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 

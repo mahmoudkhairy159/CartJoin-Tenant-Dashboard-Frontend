@@ -539,100 +539,36 @@ a {
   }
 }
 
-// Alerts
+// Shared legacy alert hooks use the same recipe as app-alert.
 .alert {
-  --alert-bg: transparent;
-  --alert-padding-x: 1rem;
-  --alert-padding-y: 1rem;
-  --alert-margin-bottom: 1rem;
-  --alert-color: inherit;
-  --alert-border-color: transparent;
-  --alert-border: var(--border-width) solid var(--alert-border-color);
-  --alert-border-radius: var(--appRadiusControl);
-  --alert-link-color: inherit;
-  position: relative;
-  padding: var(--alert-padding-y) var(--alert-padding-x);
-  margin-bottom: var(--alert-margin-bottom);
-  color: var(--alert-color);
-  background-color: var(--alert-bg);
-  border: var(--alert-border);
-  border-radius: var(--alert-border-radius);
-  --tagus-text: var(--heraBlueColor);
-  --primary-text: var(--appLinkColor);
-  --secondary-text: var(--appMutedTextColor);
-  --success-text: var(--appPositiveColor);
-  --info-text: var(--appInfoColor);
-  --warning-text: var(--appWarningColor);
-  --danger-text: var(--appNegativeColor);
-  --light-text: var(--appMutedTextColor);
-  --dark-text: var(--appTextColor);
-  --tagus-bg-subtle: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
-  --primary-bg-subtle: var(--appNeutralSoftColor);
-  --secondary-bg-subtle: var(--appMutedSurfaceColor);
-  --success-bg-subtle: var(--appPositiveSoftColor);
-  --info-bg-subtle: var(--appInfoSoftColor);
-  --warning-bg-subtle: var(--appWarningSoftColor);
-  --danger-bg-subtle: var(--appNegativeSoftColor);
-  --light-bg-subtle: var(--appMutedSurfaceColor);
-  --dark-bg-subtle: var(--appControlBorderColor);
-  --tagus-border-subtle: color-mix(in srgb, var(--appAccentFillColor) 20%, transparent);
-  --primary-border-subtle: var(--appNeutralSoftColor);
-  --secondary-border-subtle: var(--appBorderColor);
-  --success-border-subtle: var(--appPositiveSoftColor);
-  --info-border-subtle: var(--appInfoSoftColor);
-  --warning-border-subtle: var(--appWarningSoftColor);
-  --danger-border-subtle: var(--appNegativeSoftColor);
-  --light-border-subtle: var(--appBorderColor);
-  --dark-border-subtle: var(--appControlBorderColor);
-  --tagus-text: var(--heraBlueColor);
-  --primary-text: var(--appLinkColor);
-  --secondary-text: var(--appMutedTextColor);
-  --success-text: var(--appPositiveColor);
-  --info-text: var(--appInfoColor);
-  --warning-text: var(--appWarningColor);
-  --danger-text: var(--appNegativeColor);
-  --light-text: var(--appMutedTextColor);
-  --dark-text: var(--appTextColor);
-  --border-width: 1px;
-  --border-style: solid;
-  --border-color: var(--appBorderColor);
-  --border-color-translucent: color-mix(in srgb, var(--appShadowBaseColor) 17.5%, transparent);
-  --border-radius: var(--appRadiusControl);
-  --border-radius-sm: var(--appRadiusBadge);
-  --border-radius-lg: var(--appRadiusCard);
-  --border-radius-xl: var(--appRadiusCard);
-  --border-radius-2xl: var(--appRadiusCard);
-  --border-radius-pill: var(--appRadiusControl);
-
+  display: flex;
+  align-items: flex-start;
+  gap: var(--appSpace3);
+  padding: var(--appSpace3) var(--appSpace4);
+  margin-block-end: var(--appSpace5);
+  background: var(--appRaisedSurfaceColor);
+  color: var(--appTextColor);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  font-size: var(--appTextBody);
+  line-height: 1.6;
   i {
-    font-size: 20px;
-    margin-inline-end: 5px;
+    flex: none;
+    font-size: var(--appSpace4);
+    color: var(--appEnumBlue);
   }
-
   button {
     cursor: pointer;
   }
-}
-
-.alert-success {
-  --alert-color: var(--success-text);
-  --alert-bg: var(--success-bg-subtle);
-  --alert-border-color: var(--success-border-subtle);
-  --alert-link-color: var(--success-text);
-}
-
-.alert-danger {
-  --alert-color: var(--danger-text);
-  --alert-bg: var(--danger-bg-subtle);
-  --alert-border-color: var(--danger-border-subtle);
-  --alert-link-color: var(--danger-text);
-}
-
-.alert-warning {
-  --alert-color: var(--warning-text);
-  --alert-bg: var(--warning-bg-subtle);
-  --alert-border-color: var(--warning-border-subtle);
-  --alert-link-color: var(--warning-text);
+  &.alert-success i {
+    color: var(--appPositiveColor);
+  }
+  &.alert-danger i {
+    color: var(--appNegativeColor);
+  }
+  &.alert-warning i {
+    color: var(--appWarningColor);
+  }
 }
 
 // Badge

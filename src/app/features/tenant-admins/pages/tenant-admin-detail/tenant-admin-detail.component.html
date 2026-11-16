@@ -45,13 +45,15 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="updatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-tenant-admin-' + currentAdmin.id"
           [routerLink]="['/tenant-admins', currentAdmin.id, 'edit']"
         >
           {{ 'tenantAdmins.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           A self-closed account shows no reinstate action: `restore-account`
           exists on the platform-admin guard only, so offering it here would be
@@ -62,36 +64,40 @@
             {{ 'tenantAdmins.lifecycle.selfClosedNotice' | translate }}
           </p>
         } @else if (currentAdmin.is_active === 1) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="destroyPermission"
-            variant="secondary"
-            icon="ri-user-unfollow-line"
-            [testId]="'deactivate-tenant-admin-' + currentAdmin.id"
-            (clicked)="confirmDeactivate(currentAdmin)"
+            [attr.data-testid]="'deactivate-tenant-admin-' + currentAdmin.id"
+            (click)="confirmDeactivate(currentAdmin)"
           >
+            <i class="ri-user-unfollow-line" aria-hidden="true"></i>
             {{ 'tenantAdmins.actions.deactivate' | translate }}
-          </app-action-button>
+          </button>
         } @else {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="destroyPermission"
-            variant="secondary"
-            icon="ri-user-add-line"
-            [testId]="'activate-tenant-admin-' + currentAdmin.id"
-            (clicked)="confirmActivate(currentAdmin)"
+            [attr.data-testid]="'activate-tenant-admin-' + currentAdmin.id"
+            (click)="confirmActivate(currentAdmin)"
           >
+            <i class="ri-user-add-line" aria-hidden="true"></i>
             {{ 'tenantAdmins.actions.activate' | translate }}
-          </app-action-button>
+          </button>
         }
-        <app-action-button
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="destroyPermission"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'delete-tenant-admin-' + currentAdmin.id"
-          (clicked)="confirmDelete(currentAdmin)"
+          [attr.data-testid]="'delete-tenant-admin-' + currentAdmin.id"
+          (click)="confirmDelete(currentAdmin)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'tenantAdmins.actions.delete' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -107,7 +113,9 @@
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.email' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr" class="app-contact-email" [title]="currentAdmin.email">{{ currentAdmin.email }}</bdi>
+                      <bdi dir="ltr" class="app-contact-email" [title]="currentAdmin.email">{{
+                        currentAdmin.email
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>

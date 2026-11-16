@@ -25,36 +25,41 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'tax-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'taxes.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
+      </ng-container>
+      <ng-template detailHeaderMenu>
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="permissions.update"
-          variant="secondary"
-          icon="ri-toggle-line"
-          [testId]="'tax-toggle-' + current.id"
+          [attr.data-testid]="'tax-toggle-' + current.id"
           [disabled]="togglingId() !== null"
-          (clicked)="toggleActive(current)"
+          (click)="toggleActive(current)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{
             (current.is_active === 1 ? 'taxes.actions.deactivate' : 'taxes.actions.activate')
               | translate
           }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'tax-delete-' + current.id"
-          (clicked)="confirmDelete(current)"
+          [attr.data-testid]="'tax-delete-' + current.id"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'taxes.actions.delete' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

@@ -12,17 +12,18 @@
   (notFoundAction)="backToList()"
 >
   @if (shipment(); as current) {
-    <app-detail-header class="app-reference-header"
+    <app-detail-header
+      class="app-reference-header"
       detailPageHeader
-      [title]="current.order?.order_number || ('#' + current.order_id)"
+      [title]="current.order?.order_number || '#' + current.order_id"
       [subtitle]="current.carrier"
       icon="ri-truck-line"
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="ShipmentStatus"
           [value]="current.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status)"
         />
       </ng-container>
 
@@ -85,7 +86,7 @@
                     <dd class="gray-color">
                       <app-entity-link type="order" [id]="current.order_id">
                         <bdi dir="ltr">{{
-                          current.order?.order_number || ('#' + current.order_id)
+                          current.order?.order_number || '#' + current.order_id
                         }}</bdi>
                       </app-entity-link>
                     </dd>
@@ -96,7 +97,10 @@
                       @if (current.shipping_method_id) {
                         <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
                           <bdi dir="auto">{{
-                            current.shipping_method?.name || ('shippingMethods.title' | translate) + ' #' + current.shipping_method_id
+                            current.shipping_method?.name ||
+                              ('shippingMethods.title' | translate) +
+                                ' #' +
+                                current.shipping_method_id
                           }}</bdi>
                         </app-entity-link>
                       } @else {
@@ -172,7 +176,11 @@
             <h6 class="mb-8">{{ 'shipments.tracking.title' | translate }}</h6>
             <p class="muted-color mb-15">{{ 'shipments.tracking.description' | translate }}</p>
 
-            <form class="shipment-detail__tracking-form" [formGroup]="trackingForm" (ngSubmit)="saveTracking()">
+            <form
+              class="shipment-detail__tracking-form"
+              [formGroup]="trackingForm"
+              (ngSubmit)="saveTracking()"
+            >
               @if (trackingError(); as message) {
                 <p class="shipment-detail__error" data-testid="shipment-tracking-error">
                   {{ message | translate }}
@@ -255,9 +263,9 @@
               @for (event of current.events; track event.id) {
                 <li class="shipment-detail__event">
                   <app-status-chip
+                    enumName="ShipmentStatus"
                     [value]="event.status ?? 0"
                     [labelMap]="statusLabels()"
-                    [variant]="statusVariant(event.status)"
                   />
                   <div class="shipment-detail__event-body">
                     <p class="mb-0">
@@ -284,7 +292,11 @@
             -->
             <p class="muted-color mb-15">{{ 'shipments.events.description' | translate }}</p>
 
-            <form class="shipment-detail__event-form" [formGroup]="eventForm" (ngSubmit)="addEvent()">
+            <form
+              class="shipment-detail__event-form"
+              [formGroup]="eventForm"
+              (ngSubmit)="addEvent()"
+            >
               @if (eventError(); as message) {
                 <p class="shipment-detail__error" data-testid="shipment-event-error">
                   {{ message | translate }}
@@ -311,10 +323,7 @@
                 </div>
                 <div class="col-lg-3">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      for="shipment-event-location"
-                    >
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-event-location">
                       {{ 'shipments.events.location' | translate }}
                     </label>
                     <input
@@ -385,7 +394,7 @@
                 <li class="shipment-detail__label">
                   <div>
                     <p class="mb-0 fw-medium">
-                      <bdi dir="auto">{{ label.provider?.name || ('#' + label.provider_id) }}</bdi>
+                      <bdi dir="auto">{{ label.provider?.name || '#' + label.provider_id }}</bdi>
                     </p>
                     <p class="muted-color mb-0">
                       <bdi dir="ltr">{{ label.tracking_number ?? dash() }}</bdi>
@@ -443,10 +452,7 @@
                 </div>
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      for="shipment-label-tracking"
-                    >
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-tracking">
                       {{ 'shipments.columns.tracking' | translate }}
                     </label>
                     <input
@@ -493,7 +499,9 @@
                     @if (selectedLabelFile(); as file) {
                       <p class="app-dialog__chosen" data-testid="shipment-label-file-name">
                         <span class="app-dialog__chosen-name">{{ file.name }}</span>
-                        <span class="app-dialog__chosen-size">{{ readableLabelSize(file.size) }}</span>
+                        <span class="app-dialog__chosen-size">{{
+                          readableLabelSize(file.size)
+                        }}</span>
                         <button
                           type="button"
                           class="app-dialog__remove"

@@ -198,15 +198,17 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="SettlementStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="app-money settlements-list__numeric">{{ row.gross_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money settlements-list__numeric">{{
+              row.gross_amount | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>

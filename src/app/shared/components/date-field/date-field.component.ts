@@ -120,6 +120,10 @@ let nextDateFieldErrorId = 0;
     </div>
   `,
   styles: `
+    .date-field--compact {
+      margin-block-end: 0;
+    }
+
     /* Read-only by design — the calendar is the only way to set a value. */
     .date-field__input {
       cursor: pointer;

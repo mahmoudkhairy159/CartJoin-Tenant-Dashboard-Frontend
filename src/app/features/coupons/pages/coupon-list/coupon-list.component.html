@@ -70,9 +70,9 @@
 
           <ng-template appDataTableCell="type" let-row>
             <app-status-chip
+              enumName="CouponType"
               [value]="row.type ?? ''"
               [labelMap]="typeLabels()"
-              [variant]="typeVariant(row.type)"
             />
           </ng-template>
 

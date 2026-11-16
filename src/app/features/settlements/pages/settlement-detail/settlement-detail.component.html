@@ -12,7 +12,8 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as record) {
-    <app-detail-header class="app-reference-header"
+    <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="record.settlement_number ?? '#' + record.id"
       [subtitle]="record.net_amount | money"
@@ -20,9 +21,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="SettlementStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -107,10 +108,7 @@
                     <dt class="fw-medium">{{ 'relationships.vendor' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">
-                        <bdi dir="auto">{{
-                          record.vendor_name ||
-                            ('#' + record.vendor_id)
-                        }}</bdi>
+                        <bdi dir="auto">{{ record.vendor_name || '#' + record.vendor_id }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>
@@ -176,7 +174,10 @@
 
           @if (createdPayoutId(); as payoutId) {
             <p class="mt-25 mb-0" data-testid="settlement-payout-created">
-              <app-bidi-translate [key]="'settlements.approve.payoutCreated'" [params]="{ id: payoutId }" />
+              <app-bidi-translate
+                [key]="'settlements.approve.payoutCreated'"
+                [params]="{ id: payoutId }"
+              />
               <!--
                 Approving answers the created payout, so the pointer is that
                 record rather than the statement-filtered list. A role without

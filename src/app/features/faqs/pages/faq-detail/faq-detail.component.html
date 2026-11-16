@@ -29,39 +29,45 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="faq-edit"
           [routerLink]="editLink(current)"
         >
           {{ 'faqs.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
+      </ng-container>
+      <ng-template detailHeaderMenu>
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="permissions.update"
-          variant="secondary"
-          icon="ri-toggle-line"
-          testId="faq-toggle"
+          data-testid="faq-toggle"
           [disabled]="togglingId() !== null"
-          (clicked)="toggleActive(current)"
+          (click)="toggleActive(current)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{
             (current.is_active === 1 ? 'faqs.actions.deactivate' : 'faqs.actions.activate')
               | translate
           }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          testId="faq-delete"
-          (clicked)="confirmDelete(current)"
+          data-testid="faq-delete"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'faqs.actions.delete' | translate }}
-        </app-action-button>
-        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+        </button>
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
           {{ 'faqs.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -109,7 +115,9 @@
                     <dd class="faq-detail__value">
                       @if (current.faq_category_id !== null) {
                         <app-entity-link type="faq-category" [id]="current.faq_category_id">
-                          <bdi dir="ltr">{{ current.faq_category?.name || ('#' + current.faq_category_id) }}</bdi>
+                          <bdi dir="ltr">{{
+                            current.faq_category?.name || '#' + current.faq_category_id
+                          }}</bdi>
                         </app-entity-link>
                       } @else {
                         <bdi>{{ dash() }}</bdi>

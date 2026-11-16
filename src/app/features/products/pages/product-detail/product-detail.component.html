@@ -15,12 +15,15 @@
     <app-detail-header
       detailPageHeader
       [title]="current.name ?? '#' + current.id"
-      [subtitle]="current.sku ?? ('products.detail.noSku' | translate)"
       icon="ri-shopping-bag-3-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" />
-        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+        <app-status-chip enumName="ProductType" [value]="current.type" [labelMap]="typeLabels()" />
+        <app-status-chip
+          enumName="ProductStatus"
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+        />
         @if (current.is_featured) {
           <span class="product-detail__featured">
             <i class="ri-star-fill" aria-hidden="true"></i>
@@ -32,12 +35,14 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'products.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           Publishing is gated on `catalog.products.update`, not on
           `catalog.products.publish`: the catalogue lists that key but the routes
@@ -45,36 +50,35 @@
           the backend would actually let through.
         -->
         @if (isPublished(current)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.update"
-            variant="secondary"
-            icon="ri-eye-off-line"
-            testId="unpublish-product"
+            data-testid="unpublish-product"
             [disabled]="publishing()"
-            (clicked)="confirmUnpublish(current)"
+            (click)="confirmUnpublish(current)"
           >
+            <i class="ri-eye-off-line" aria-hidden="true"></i>
             {{ 'products.actions.unpublish' | translate }}
-          </app-action-button>
+          </button>
         } @else {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.update"
-            variant="primary"
-            icon="ri-eye-line"
-            testId="publish-product"
+            data-testid="publish-product"
             [disabled]="publishing()"
-            (clicked)="confirmPublish(current)"
+            (click)="confirmPublish(current)"
           >
+            <i class="ri-eye-line" aria-hidden="true"></i>
             {{ 'products.actions.publish' | translate }}
-          </app-action-button>
+          </button>
         }
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
           {{ 'products.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -133,10 +137,13 @@
                     </dt>
                     <dd>
                       @if (current.vendor_id ?? current.vendor?.id; as vendorId) {
-                        <app-entity-link type="tenant-vendor" [id]="current.vendor?.tenant_vendor_id">
+                        <app-entity-link
+                          type="tenant-vendor"
+                          [id]="current.vendor?.tenant_vendor_id"
+                        >
                           <bdi dir="auto">{{
                             current.vendor?.name ||
-                              (('products.detail.vendor' | translate) + ' #' + vendorId)
+                              ('products.detail.vendor' | translate) + ' #' + vendorId
                           }}</bdi>
                         </app-entity-link>
                       } @else {
@@ -150,7 +157,9 @@
                       {{ 'products.columns.sku' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.sku ?? '—' }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [title]="current.sku ?? ''">{{
+                        current.sku ?? '—'
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -159,7 +168,9 @@
                       {{ 'products.form.fields.slug' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.slug ?? '—' }}</bdi>
+                      <bdi dir="ltr" class="app-reference-ellipsis" [title]="current.slug ?? ''">{{
+                        current.slug ?? '—'
+                      }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">
@@ -202,7 +213,13 @@
                     <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
                     <div>
                       <h6>{{ 'products.form.locales.en' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
+                      <p
+                        class="app-reference-ellipsis"
+                        dir="auto"
+                        [title]="translation(current, 'en', 'slug')"
+                      >
+                        {{ translation(current, 'en', 'slug') }}
+                      </p>
                     </div>
                   </header>
                   <dl class="entity-detail__locale-fields">
@@ -222,7 +239,13 @@
                     <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
                     <div>
                       <h6>{{ 'products.form.locales.ar' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
+                      <p
+                        class="app-reference-ellipsis"
+                        dir="auto"
+                        [title]="translation(current, 'ar', 'slug')"
+                      >
+                        {{ translation(current, 'ar', 'slug') }}
+                      </p>
                     </div>
                   </header>
                   <dl class="entity-detail__locale-fields">

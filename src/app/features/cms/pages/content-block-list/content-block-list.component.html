@@ -64,9 +64,9 @@
 
           <ng-template appDataTableCell="type" let-row>
             <app-status-chip
+              enumName="ContentBlockType"
               [value]="row.type ?? 0"
               [labelMap]="typeLabels()"
-              [variant]="typeVariant(row.type)"
             />
           </ng-template>
 

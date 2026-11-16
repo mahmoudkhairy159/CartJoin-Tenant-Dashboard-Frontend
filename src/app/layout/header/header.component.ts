@@ -31,7 +31,7 @@ import { personInitials } from '@shared/utils/person-initials';
 
 /**
  * Tagus `common/header/header.component.html` — burger, apps launcher, search
- * pill, circular icon buttons, date chip and stacked profile trigger. Demo
+ * field, launcher, store label and profile trigger. Demo
  * photography, flag assets and fake email/notification rows are not ported;
  * the dropdown chrome is Tagus's `.menu-dropdown`, filled with real routes or
  * an empty state. Dark mode uses Tagus's `component-dark-theme` class on the
@@ -83,108 +83,94 @@ import { personInitials } from '@shared/utils/person-initials';
           <app-nav-search />
         </div>
 
-        <div class="header-secondary-area">
-          <ul class="header-secondary-actions">
-            <li>
-              <button
-                type="button"
-                mat-icon-button
-                class="menu-btn rounded-circle p-0 border-none position-relative"
-                #appsTrigger="matMenuTrigger"
-                [matMenuTriggerFor]="appsMenu"
-                [attr.aria-label]="'nav.apps' | translate"
-              >
-                <i class="ri-apps-2-line" aria-hidden="true"></i>
-              </button>
-              <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
-                <div class="menu-header d-flex align-items-center justify-content-space-between">
-                  <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
+        <ul class="header-right-side">
+          <li class="header-apps-item">
+            <button
+              type="button"
+              mat-icon-button
+              class="menu-btn rounded-circle p-0 border-none position-relative"
+              #appsTrigger="matMenuTrigger"
+              [matMenuTriggerFor]="appsMenu"
+              [attr.aria-label]="'nav.apps' | translate"
+            >
+              <i class="ri-apps-2-line" aria-hidden="true"></i>
+            </button>
+            <mat-menu class="menu-dropdown app-launcher" #appsMenu="matMenu" xPosition="after">
+              <div class="menu-header d-flex align-items-center justify-content-space-between">
+                <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
+              </div>
+              <div class="menu-body">
+                <div class="d-flex flex-wrap align-items-center">
+                  @for (item of appShortcuts(); track item.route) {
+                    <a
+                      mat-menu-item
+                      class="dropdown-item"
+                      [title]="item.label | translate"
+                      [routerLink]="item.route"
+                    >
+                      <i [class]="item.icon" aria-hidden="true"></i>
+                      <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
+                    </a>
+                  }
                 </div>
-                <div class="menu-body">
-                  <div class="d-flex flex-wrap align-items-center">
-                    @for (item of appShortcuts(); track item.route) {
-                      <a class="dropdown-item" [routerLink]="item.route">
-                        <i [class]="item.icon" aria-hidden="true"></i>
-                        <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
-                      </a>
-                    }
-                  </div>
-                </div>
-                <div class="menu-footer">
-                  <!-- The launcher shows only the first few pages; the rest are one
+              </div>
+              <div class="menu-footer">
+                <!-- The launcher shows only the first few pages; the rest are one
                    search away, so the footer hands focus to the search box. -->
-                  <button
-                    type="button"
-                    class="menu-footer__search fw-medium position-relative"
-                    data-testid="apps-menu-search"
-                    (click)="focusSearch()"
-                  >
-                    {{ 'nav.searchAllPages' | translate }}
-                    <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </mat-menu>
-            </li>
-            <li>
-              <app-language-switcher variant="menu" />
-            </li>
+                <button
+                  type="button"
+                  class="menu-footer__search fw-medium position-relative"
+                  data-testid="apps-menu-search"
+                  (click)="focusSearch()"
+                >
+                  {{ 'nav.searchAllPages' | translate }}
+                  <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+                </button>
+              </div>
+            </mat-menu>
+          </li>
+          <li>
+            <app-language-switcher variant="menu" />
+          </li>
 
-            <li>
-              <button
-                type="button"
-                mat-icon-button
-                class="btn p-0 border-none rounded-circle position-relative"
-                (click)="theme.toggleAppearance()"
-                [attr.aria-label]="
-                  (theme.state().appearance === 'dark'
-                    ? 'appearance.useLight'
-                    : 'appearance.useDark'
-                  ) | translate
-                "
-              >
-                <i
-                  [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
-                  aria-hidden="true"
-                ></i>
-              </button>
-            </li>
+          <li>
+            <button
+              type="button"
+              mat-icon-button
+              class="btn p-0 border-none rounded-circle position-relative"
+              (click)="theme.toggleAppearance()"
+              [attr.aria-label]="
+                (theme.state().appearance === 'dark' ? 'appearance.useLight' : 'appearance.useDark')
+                  | translate
+              "
+            >
+              <i
+                [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </li>
 
-            <li><app-customizer-trigger /></li>
-          </ul>
-          <div class="header-context">
-            @if (myStore.name(); as storeName) {
-              <div class="header-store-item">
-                <!--
+          <li><app-customizer-trigger /></li>
+
+          @if (myStore.name(); as storeName) {
+            <li class="header-store-item">
+              <!--
                 The acting store, so the operator can tell which tenant they're
                 in at a glance — the session payload carries only the admin's
                 own identity, never the store's.
               -->
-                <span
-                  class="store-chip fw-medium"
-                  [title]="storeName"
-                  data-testid="header-store-name"
-                >
-                  <i class="ri-store-2-line" aria-hidden="true"></i>
-                  <bdi>{{ storeName }}</bdi>
-                </span>
-              </div>
-            }
-
-            <div class="header-date-item">
-              <!-- Tagus draws this as a button; it is a label. -->
-              <time
-                class="header-date"
-                [attr.datetime]="isoDate"
-                [attr.aria-label]="fullDate()"
-                data-testid="header-date"
+              <span
+                class="store-chip fw-medium"
+                [title]="storeName"
+                data-testid="header-store-name"
               >
-                <i class="ri-calendar-line" aria-hidden="true"></i>
-                {{ formattedDate() }}
-              </time>
-            </div>
-          </div>
-        </div>
-        <ul class="header-right-side">
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                <bdi class="store-chip__label">{{ storeName }}</bdi>
+              </span>
+            </li>
+          }
+
           <li>
             <!--
               Was a hardcoded empty Tagus demo dropdown; now the real
@@ -210,11 +196,10 @@ import { personInitials } from '@shared/utils/person-initials';
                 }
               </span>
               <span class="profile-copy">
-                <span class="profile-role" [title]="roleName()">{{ roleName() }}</span>
-                <span class="fw-medium profile-name" [title]="displayName()">{{
-                  displayName()
-                }}</span>
+                <bdi class="profile-name" [title]="displayName()">{{ displayName() }}</bdi>
+                <bdi class="profile-role" [title]="roleName()">{{ roleName() }}</bdi>
               </span>
+              <i class="ri-arrow-down-s-line profile-chevron" aria-hidden="true"></i>
             </button>
 
             <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">
@@ -249,11 +234,12 @@ import { personInitials } from '@shared/utils/person-initials';
       display: inline-flex;
       align-items: center;
       gap: var(--appSpace2);
-      padding: 0;
+      padding-inline: var(--appSpace2);
+      block-size: var(--appTouchTarget);
       max-inline-size: var(--appHeaderStoreWidth);
       overflow: hidden;
-      border: 0;
-      border-radius: var(--appRadiusPill);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
       color: var(--appHeadingColor);
       font-size: var(--appTextSmall);
       white-space: nowrap;
@@ -280,7 +266,6 @@ export class HeaderComponent {
   private readonly permissions = inject(PermissionService);
   private readonly myStoreApi = inject(MyStoreApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly today = new Date();
   private readonly appsTrigger = viewChild.required<MatMenuTrigger>('appsTrigger');
   private readonly navSearch = viewChild.required(NavSearchComponent);
 
@@ -297,31 +282,6 @@ export class HeaderComponent {
         .subscribe();
     }
   }
-
-  /** Machine-readable `datetime` for the header's date chip (`YYYY-MM-DD`). */
-  readonly isoDate = toIsoDate(this.today);
-
-  /**
-   * `Intl` rather than `DatePipe`: Angular ships only `en` locale data, so the
-   * pipe printed an English month under Arabic unless locale data is
-   * registered per locale. The platform formatter needs no registration.
-   */
-  readonly formattedDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-      numberingSystem: 'latn',
-    }).format(this.today),
-  );
-
-  /** The weekday form, read out in full where the chip shows the short one. */
-  readonly fullDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), {
-      dateStyle: 'full',
-      numberingSystem: 'latn',
-    }).format(this.today),
-  );
 
   readonly displayName = computed(() => this.session.tenantAdmin()?.name ?? '');
   readonly imageUrl = computed(() => this.session.tenantAdmin()?.image_url ?? null);
@@ -348,12 +308,6 @@ export class HeaderComponent {
 }
 
 export const APP_SHORTCUT_LIMIT = 8;
-
-function toIsoDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 function flattenNav(items: readonly NavItem[]): readonly NavItem[] {
   return items.flatMap((item) => (item.children?.length ? flattenNav(item.children) : [item]));

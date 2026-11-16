@@ -29,41 +29,47 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="navigation-menu-edit"
           [routerLink]="editLink(current)"
         >
           {{ 'navigationMenus.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
+      </ng-container>
+      <ng-template detailHeaderMenu>
+        <button
+          mat-menu-item
+          type="button"
           *appHasPermission="permissions.update"
-          variant="secondary"
-          icon="ri-toggle-line"
-          testId="navigation-menu-toggle"
+          data-testid="navigation-menu-toggle"
           [disabled]="togglingId() !== null"
-          (clicked)="toggleActive(current)"
+          (click)="toggleActive(current)"
         >
+          <i class="ri-toggle-line" aria-hidden="true"></i>
           {{
             (current.is_active === 1
               ? 'navigationMenus.actions.deactivate'
               : 'navigationMenus.actions.activate'
             ) | translate
           }}
-        </app-action-button>
-        <app-action-button
+        </button>
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          testId="navigation-menu-delete"
-          (clicked)="confirmDelete(current)"
+          data-testid="navigation-menu-delete"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'navigationMenus.actions.delete' | translate }}
-        </app-action-button>
-        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+        </button>
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
           {{ 'navigationMenus.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

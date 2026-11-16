@@ -21,9 +21,9 @@
       <ng-container detailHeaderChips>
         @if (account.status_id !== null && account.status_id !== undefined) {
           <app-status-chip
+            enumName="LoyaltyAccountStatus"
             [value]="account.status_id"
             [labelMap]="statusLabels()"
-            [variant]="statusVariant(account.status_id)"
           />
         } @else {
           <!-- The hand-built payload also carries the key string. -->
@@ -92,7 +92,7 @@
                       <dt class="fw-medium">{{ 'relationships.customer' | translate }}</dt>
                       <dd class="gray-color">
                         <app-entity-link type="user" [id]="customer.id">
-                          <bdi dir="auto">{{ customer.name || ('#' + customer.id) }}</bdi>
+                          <bdi dir="auto">{{ customer.name || '#' + customer.id }}</bdi>
                         </app-entity-link>
                       </dd>
                     </div>

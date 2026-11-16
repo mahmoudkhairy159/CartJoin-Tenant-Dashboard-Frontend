@@ -37,7 +37,12 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip [value]="row.type.label" [variant]="movementVariant(row.type.value)" />
+            <app-status-chip
+              enumName="InventoryMovementType"
+              [value]="row.type.value"
+              [displayLabel]="row.type.label"
+              [variant]="movementVariant(row.type.value)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="quantity" let-row>

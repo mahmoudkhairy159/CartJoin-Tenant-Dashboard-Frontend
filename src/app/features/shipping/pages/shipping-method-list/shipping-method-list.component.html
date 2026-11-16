@@ -56,9 +56,9 @@
           <!-- The backend already resolved the label in the request's locale. -->
           <ng-template appDataTableCell="type" let-row>
             <app-status-chip
+              enumName="ShippingMethodType"
               [value]="row.type ?? 0"
               [labelMap]="typeLabels()"
-              [variant]="typeVariant(row.type)"
             />
           </ng-template>
 

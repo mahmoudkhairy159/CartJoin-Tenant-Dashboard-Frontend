@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: var(--appSpace2) var(--appSpace3);
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   background: var(--appRaisedSurfaceColor);
@@ -35,13 +35,13 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  inline-size: var(--appTouchTarget);
+  block-size: var(--appTouchTarget);
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--appRadiusBadge);
   background: transparent;
-  color: var(--heraBlueColor);
+  color: var(--appMutedTextColor);
   cursor: pointer;
   font-size: 20px;
   line-height: 1;
@@ -65,9 +65,13 @@
   transform: rotate(90deg);
 }
 
+:host-context([dir='rtl']) .category-tree-node__chevron {
+  transform: rotate(180deg);
+}
+
 /* RTL: the chevron's resting direction flips with the document. */
 :host-context([dir='rtl']) .category-tree-node__chevron--open {
-  transform: rotate(-90deg);
+  transform: rotate(90deg);
 }
 
 .category-tree-node__label {
@@ -79,14 +83,14 @@
   overflow-wrap: anywhere;
 
   &:hover {
-    color: var(--heraBlueColor);
+    color: var(--appMutedTextColor);
   }
 }
 
 .category-tree-node__meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--appSpace2);
   flex: 0 0 auto;
 }
 
@@ -106,15 +110,40 @@
 
 .category-tree-node__children {
   /* One depth step; logical property so RTL mirrors. */
-  margin: 6px 0 6px;
-  padding: 0 0 0 24px;
-  padding-inline-start: 24px;
-  padding-inline-end: 0;
+  display: grid;
+  gap: var(--appSpace2);
+  margin-block: var(--appSpace2);
+  margin-inline: var(--appSpace5) 0;
+  padding: 0;
+  padding-inline-start: var(--appSpace4);
+  border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
   list-style: none;
 }
 
 @media (max-width: 767px) {
   .category-tree-node__slug {
     display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .category-tree-node__row {
+    flex-wrap: wrap;
+  }
+  .category-tree-node__label {
+    flex-basis: calc(100% - 56px);
+  }
+  .category-tree-node__meta {
+    margin-inline-start: calc(var(--appTouchTarget) + var(--appSpace2));
+  }
+  .category-tree-node__children {
+    margin-inline-start: var(--appSpace2);
+    padding-inline-start: var(--appSpace2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-tree-node__row,
+  .category-tree-node__chevron {
+    transition: none;
   }
 }

@@ -20,6 +20,7 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="TenantRolePermissionType"
           [value]="currentRole.permission_type"
           [labelMap]="permissionTypeLabels()"
         />
@@ -67,6 +68,7 @@
                 <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
                 <dd>
                   <app-status-chip
+                    enumName="TenantRolePermissionType"
                     [value]="currentRole.permission_type"
                     [labelMap]="permissionTypeLabels()"
                   />

@@ -1,3 +1,4 @@
+import { MatMenuModule } from '@angular/material/menu';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,7 +27,10 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -74,6 +78,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
     MoneyPipe,
     RouterLink,
     TranslatePipe,
@@ -81,6 +86,7 @@ import {
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

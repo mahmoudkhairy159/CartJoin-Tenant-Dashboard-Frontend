@@ -212,7 +212,7 @@
     width: 100%;
     height: 100%;
     max-height: 320px;
-    padding: 22px;
+    padding: var(--appSpace6);
     object-fit: contain;
   }
 
@@ -231,21 +231,21 @@
 }
 
 .entity-detail__media--empty {
-  border-style: dashed;
-  border-color: var(--appControlBorderColor);
+  border-style: solid;
+  border-color: var(--appBorderColor);
 }
 
 .entity-detail__media-placeholder {
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
+  inline-size: var(--appSpace8);
+  block-size: var(--appSpace8);
   border-radius: 12px;
-  background: var(--appNeutralSoftColor);
-  color: var(--heraBlueColor);
+  background: transparent;
+  color: var(--appMutedTextColor);
 
   i {
-    font-size: 42px;
+    font-size: var(--appSpace8);
     line-height: 1;
   }
 }
@@ -272,15 +272,15 @@
   dt {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--appSpace2);
     margin: 0;
     color: var(--appTextColor);
-    font-size: 12.5px;
+    font-size: var(--appTextMeta);
     font-weight: 500;
 
     i {
-      color: var(--heraBlueColor);
-      font-size: 17px;
+      color: var(--appMutedTextColor);
+      font-size: var(--appSpace4);
       line-height: 1;
     }
   }
@@ -313,8 +313,8 @@
 .entity-detail__locale-header {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 16px 18px;
+  gap: var(--appSpace3);
+  padding: var(--appSpace4);
   border-block-end: 1px solid var(--appBorderColor);
   background-color: var(--appTintSurfaceColor);
 
@@ -332,7 +332,7 @@
   p {
     margin: 0;
     color: var(--appTextColor);
-    font-size: 12.5px;
+    font-size: var(--appTextMeta);
     overflow-wrap: anywhere;
   }
 }
@@ -344,8 +344,8 @@
   width: 40px;
   height: 40px;
   border-radius: var(--appRadiusCard);
-  background-color: var(--appAccentFillColor);
-  color: var(--whiteColor);
+  background-color: var(--appRaisedSurfaceColor);
+  color: var(--appTextColor);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
@@ -367,7 +367,7 @@
   dt {
     margin: 0 0 6px;
     color: var(--appTextColor);
-    font-size: 12.5px;
+    font-size: var(--appTextMeta);
     font-weight: 500;
   }
 
@@ -480,4 +480,31 @@ app-permission-matrix {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.app-reference-ellipsis {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--appFontMono);
+  unicode-bidi: isolate;
+}
+.entity-detail__fact app-entity-link {
+  display: block;
+}
+.entity-detail__fact app-entity-link:not(.app-entity-link--unnamed) :is(a, span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-detail-header__more {
+  min-block-size: var(--appTouchTarget);
+  border-radius: var(--appRadiusControl) !important;
+}
+.app-detail-header__more i {
+  margin-inline-start: var(--appSpace2);
+  color: var(--appMutedTextColor);
 }

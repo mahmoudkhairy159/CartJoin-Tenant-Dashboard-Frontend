@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="TenantWebhookDeliveryStatus"
           [value]="delivery.status ?? ''"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(delivery.status)"
         />
         @if (delivery.http_status_code !== null) {
           <app-status-chip
@@ -113,7 +113,10 @@
                 <article class="webhooks__attempt">
                   <div class="webhooks__attempt-header">
                     <span class="fw-medium">
-                      <app-bidi-translate [key]="'webhooks.delivery.attemptNumber'" [params]="{ number: attempt.attempt_number }" />
+                      <app-bidi-translate
+                        [key]="'webhooks.delivery.attemptNumber'"
+                        [params]="{ number: attempt.attempt_number }"
+                      />
                     </span>
                     <span class="muted-color">
                       {{ triggerLabels()[attempt.trigger ?? ''] ?? attempt.trigger ?? dash() }}

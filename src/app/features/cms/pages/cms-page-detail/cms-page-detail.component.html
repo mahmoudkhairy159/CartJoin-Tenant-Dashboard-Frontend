@@ -20,72 +20,79 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="CmsPageStatus"
           [value]="current.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status)"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="cms-page-edit"
           [routerLink]="editLink(current)"
         >
           {{ 'cmsPages.actions.edit' | translate }}
         </app-action-button>
-
+      </ng-container>
+      <ng-template detailHeaderMenu>
         <!-- Publishing is its own key, and only legal moves are offered. -->
         @if (canPublish(current)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.publish"
-            variant="primary"
-            icon="ri-send-plane-line"
-            testId="cms-page-publish"
-            (clicked)="publish(current)"
+            data-testid="cms-page-publish"
+            (click)="publish(current)"
           >
+            <i class="ri-send-plane-line" aria-hidden="true"></i>
             {{ 'cmsPages.publish.action' | translate }}
-          </app-action-button>
+          </button>
         }
         @if (canArchive(current)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.publish"
-            variant="secondary"
-            icon="ri-archive-line"
-            testId="cms-page-archive"
-            (clicked)="archive(current)"
+            data-testid="cms-page-archive"
+            (click)="archive(current)"
           >
+            <i class="ri-archive-line" aria-hidden="true"></i>
             {{ 'cmsPages.archive.action' | translate }}
-          </app-action-button>
+          </button>
         }
         @if (canRestore(current)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.publish"
-            variant="secondary"
-            icon="ri-arrow-go-back-line"
-            testId="cms-page-restore"
-            (clicked)="restoreToDraft(current)"
+            data-testid="cms-page-restore"
+            (click)="restoreToDraft(current)"
           >
+            <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
             {{ 'cmsPages.restore.action' | translate }}
-          </app-action-button>
+          </button>
         }
 
-        <app-action-button
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          testId="cms-page-delete"
-          (clicked)="confirmDelete(current)"
+          data-testid="cms-page-delete"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'cmsPages.actions.delete' | translate }}
-        </app-action-button>
+        </button>
 
-        <app-action-button variant="secondary" icon="ri-arrow-left-line" (clicked)="backToList()">
+        <button mat-menu-item type="button" (click)="backToList()">
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>
           {{ 'cmsPages.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 

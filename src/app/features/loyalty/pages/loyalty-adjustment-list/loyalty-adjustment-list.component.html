@@ -60,9 +60,9 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="LoyaltyAdjustmentStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 
@@ -81,9 +81,7 @@
                     #rowMenuTrigger="matMenuTrigger"
                     [class.is-open]="rowMenuTrigger.menuOpen"
                     [attr.data-testid]="'loyalty-adjustment-row-menu-' + row.public_id"
-                    [attr.aria-label]="
-                      'loyalty.adjustments.actionsFor' | translate: { id: row.id }
-                    "
+                    [attr.aria-label]="'loyalty.adjustments.actionsFor' | translate: { id: row.id }"
                     [matMenuTriggerFor]="rowActionsMenu"
                   >
                     <i class="ri-more-2-fill" aria-hidden="true"></i>
@@ -143,7 +141,13 @@
     <section #decisionFormHost class="mt-25" data-testid="loyalty-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
-        <app-bidi-translate [key]="'loyalty.adjustments.decision.description'" [params]="{ points: points(pending.row.points), customer: pending.row.loyalty_account?.user?.name ?? '', }" />
+        <app-bidi-translate
+          [key]="'loyalty.adjustments.decision.description'"
+          [params]="{
+            points: points(pending.row.points),
+            customer: pending.row.loyalty_account?.user?.name ?? '',
+          }"
+        />
       </p>
 
       @if (decisionError(); as summary) {

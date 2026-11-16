@@ -12,7 +12,8 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as record) {
-    <app-detail-header class="app-reference-header"
+    <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="record.payout_number ?? '#' + record.id"
       [subtitle]="record.amount | money"
@@ -20,9 +21,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="PayoutStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -147,7 +148,7 @@
                     </dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant-vendor" [id]="record.tenant_vendor_id">{{
-                        record.vendor_name || ('#' + record.vendor_id)
+                        record.vendor_name || '#' + record.vendor_id
                       }}</app-entity-link>
                     </dd>
                   </div>
@@ -157,7 +158,8 @@
                     </dt>
                     <dd class="gray-color">
                       <app-entity-link type="settlement" [id]="record.settlement_id">{{
-                        record.settlement_number || (record.settlement_id !== null ? ('#' + record.settlement_id) : dash())
+                        record.settlement_number ||
+                          (record.settlement_id !== null ? '#' + record.settlement_id : dash())
                       }}</app-entity-link>
                     </dd>
                   </div>
@@ -173,7 +175,9 @@
                       {{ 'settlements.payouts.fields.processingAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.processing_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi dir="ltr">{{
+                        record.processing_at | localDateTime: 'medium' : dash()
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>
@@ -181,7 +185,9 @@
                       {{ 'settlements.payouts.fields.transferredAt' | translate }}
                     </dt>
                     <dd class="gray-color">
-                      <bdi dir="ltr">{{ record.transferred_at | localDateTime: 'medium' : dash() }}</bdi>
+                      <bdi dir="ltr">{{
+                        record.transferred_at | localDateTime: 'medium' : dash()
+                      }}</bdi>
                     </dd>
                   </div>
                   <div>

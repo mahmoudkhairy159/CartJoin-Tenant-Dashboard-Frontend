@@ -49,18 +49,24 @@
 
           <!-- Decimal strings, rendered exactly as received. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payment-list__numeric">{{ row.amount | money }} <span class="app-money__currency">{{ row.currency?.code }}</span></bdi>
+            <bdi dir="ltr" class="app-money payment-list__numeric"
+              >{{ row.amount | money }}
+              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
+            >
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
-            <bdi dir="ltr" class="app-money payment-list__numeric">{{ row.refunded_amount | money }} <span class="app-money__currency">{{ row.currency?.code }}</span></bdi>
+            <bdi dir="ltr" class="app-money payment-list__numeric"
+              >{{ row.refunded_amount | money }}
+              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
+            >
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="PaymentPaymentStatus"
               [value]="row.status ?? ''"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 

@@ -52,18 +52,18 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="OrderStatus"
               [value]="row.status"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 
           <ng-template appDataTableCell="payment_status" let-row>
             @if (row.payment_status) {
               <app-status-chip
+                enumName="OrderPaymentStatus"
                 [value]="row.payment_status"
                 [labelMap]="paymentLabels()"
-                [variant]="paymentVariant(row.payment_status)"
               />
             } @else {
               <bdi>{{ dash() }}</bdi>
@@ -73,9 +73,9 @@
           <ng-template appDataTableCell="shipping_status" let-row>
             @if (row.shipping_status) {
               <app-status-chip
+                enumName="ShippingStatus"
                 [value]="row.shipping_status"
                 [labelMap]="shippingLabels()"
-                [variant]="shippingVariant(row.shipping_status)"
               />
             } @else {
               <bdi>{{ dash() }}</bdi>

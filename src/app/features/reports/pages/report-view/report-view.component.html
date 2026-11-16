@@ -1,5 +1,5 @@
 <app-entity-card [title]="'reports.title' | translate">
-  <div class="report-view__toolbar">
+  <div class="app-report-filters report-view__toolbar">
     <div class="tagus-form-group report-view__type">
       <label id="report-type-label" class="d-block mb-12 fw-medium gray-color" for="report-type">
         {{ 'reports.fields.type' | translate }}
@@ -18,8 +18,8 @@
       </mat-select>
     </div>
 
-    <div class="report-view__period">
-      <span id="report-period-label" class="d-block mb-12 fw-medium gray-color">
+    <div class="tagus-form-group report-view__period">
+      <span id="report-period-label" class="app-field-label">
         {{ 'reports.fields.period' | translate }}
       </span>
       <div
@@ -43,17 +43,21 @@
       </div>
     </div>
 
-    <div class="report-view__dates">
+    <div class="report-view__filter">
       <app-date-field
         [compact]="true"
+        appearance="fill"
         [ngModel]="from()"
         (ngModelChange)="setFrom($event)"
         inputId="report-from"
         testId="report-from"
         [label]="'reports.fields.from' | translate"
       />
+    </div>
+    <div class="report-view__filter">
       <app-date-field
         [compact]="true"
+        appearance="fill"
         [ngModel]="to()"
         (ngModelChange)="setTo($event)"
         inputId="report-to"
@@ -65,7 +69,7 @@
     <app-action-button
       *appHasPermission="permissions.export"
       class="report-view__export"
-      variant="primary"
+      variant="secondary"
       icon="ri-download-2-line"
       testId="export-report"
       [disabled]="exporting()"

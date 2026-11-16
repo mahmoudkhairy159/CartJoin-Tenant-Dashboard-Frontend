@@ -12,7 +12,8 @@
   (notFoundAction)="backToList()"
 >
   @if (order(); as record) {
-    <app-detail-header class="app-reference-header"
+    <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="record.order_number"
       [subtitle]="record.user?.name ?? record.user?.email ?? null"
@@ -21,22 +22,22 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="OrderStatus"
           [value]="record.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
         @if (record.payment_status) {
           <app-status-chip
+            enumName="OrderPaymentStatus"
             [value]="record.payment_status"
             [labelMap]="paymentLabels()"
-            [variant]="paymentVariant(record.payment_status)"
           />
         }
         @if (record.shipping_status) {
           <app-status-chip
+            enumName="ShippingStatus"
             [value]="record.shipping_status"
             [labelMap]="shippingLabels()"
-            [variant]="shippingVariant(record.shipping_status)"
           />
         }
       </ng-container>
@@ -83,7 +84,11 @@
           <ng-template appDataTableCell="product" let-item>
             @if (item.product_id) {
               <app-entity-link type="product" [id]="item.product_id">
-                <bdi dir="auto">{{ item.product_name || item.sku || (item.product_id ? ('#' + item.product_id) : dash()) }}</bdi>
+                <bdi dir="auto">{{
+                  item.product_name ||
+                    item.sku ||
+                    (item.product_id ? '#' + item.product_id : dash())
+                }}</bdi>
               </app-entity-link>
             } @else {
               <bdi dir="auto">{{ item.product_name ?? dash() }}</bdi>
@@ -293,7 +298,10 @@
               -->
               @if (isTerminal()) {
                 <app-alert tone="info" data-testid="order-terminal-notice">
-                  <app-bidi-translate [key]="'orders.transitions.terminal'" [params]="{ status: statusText(record.status) }" />
+                  <app-bidi-translate
+                    [key]="'orders.transitions.terminal'"
+                    [params]="{ status: statusText(record.status) }"
+                  />
                 </app-alert>
               } @else if (availableTransitions().length === 0 && !canCancel()) {
                 <p class="muted-color" data-testid="order-no-actions">
@@ -308,7 +316,10 @@
                       [testId]="'order-transition-' + target"
                       (clicked)="changeStatus(target)"
                     >
-                      <app-bidi-translate [key]="'orders.transitions.moveTo'" [params]="{ status: statusText(target) }" />
+                      <app-bidi-translate
+                        [key]="'orders.transitions.moveTo'"
+                        [params]="{ status: statusText(target) }"
+                      />
                     </app-action-button>
                   }
                   @if (canCancel()) {
@@ -333,7 +344,10 @@
                 } @else {
                   <ol class="order-detail__timeline">
                     @for (entry of history(); track entry.id) {
-                      <li class="order-detail__timeline-entry" [attr.data-testid]="'order-history-' + entry.id">
+                      <li
+                        class="order-detail__timeline-entry"
+                        [attr.data-testid]="'order-history-' + entry.id"
+                      >
                         <span class="order-detail__timeline-dot" aria-hidden="true"></span>
                         <div class="order-detail__timeline-head">
                           <span class="d-flex align-items-center gap-2 flex-wrap">
@@ -343,7 +357,9 @@
                               }}</bdi>
                               <i class="ri-arrow-right-line" aria-hidden="true"></i>
                             }
-                            <bdi dir="auto" class="fw-medium">{{ statusText(entry.to_status) }}</bdi>
+                            <bdi dir="auto" class="fw-medium">{{
+                              statusText(entry.to_status)
+                            }}</bdi>
                           </span>
                           <bdi dir="ltr" class="order-detail__timeline-time">{{
                             formatDate(entry.created_at)
@@ -390,7 +406,9 @@
                       maxlength="5000"
                       formControlName="body"
                       data-testid="order-note-body"
-                      [attr.aria-invalid]="noteError() === 'orders.notes.errors.required' ? 'true' : null"
+                      [attr.aria-invalid]="
+                        noteError() === 'orders.notes.errors.required' ? 'true' : null
+                      "
                       [attr.aria-describedby]="noteError() ? 'order-note-error' : null"
                     ></textarea>
                   </div>
@@ -431,7 +449,10 @@
                             class="order-detail__note-tag"
                             [class.order-detail__note-tag--internal]="internal"
                           >
-                            <i [class]="internal ? 'ri-lock-line' : 'ri-eye-line'" aria-hidden="true"></i>
+                            <i
+                              [class]="internal ? 'ri-lock-line' : 'ri-eye-line'"
+                              aria-hidden="true"
+                            ></i>
                             {{
                               (internal ? 'orders.notes.internal' : 'orders.notes.customerVisible')
                                 | translate

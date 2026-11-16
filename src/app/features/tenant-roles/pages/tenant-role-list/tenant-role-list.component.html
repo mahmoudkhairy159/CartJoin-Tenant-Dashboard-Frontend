@@ -48,7 +48,11 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="permissionType" let-role>
-            <app-status-chip [value]="role.permission_type" [labelMap]="permissionTypeLabels()" />
+            <app-status-chip
+              enumName="TenantRolePermissionType"
+              [value]="role.permission_type"
+              [labelMap]="permissionTypeLabels()"
+            />
           </ng-template>
           <ng-template appDataTableCell="actions" let-role>
             <button

@@ -131,7 +131,7 @@ export interface ProductCreatePayload {
    * cover column, `images[]` appends gallery rows — both handled server-side
    * by ProductService/ProductMediaInputHandler on store and update.
    */
-  image?: File;
+  image?: File | null;
   images?: File[];
   weight?: number | null;
   weight_unit?: WeightUnit;

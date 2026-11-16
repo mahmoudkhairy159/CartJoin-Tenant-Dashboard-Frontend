@@ -1,5 +1,6 @@
 {
   "actions": {
+    "more": "المزيد",
     "cancel": "إلغاء",
     "dismiss": "إغلاق",
     "retry": "أعد المحاولة",
@@ -1622,7 +1623,7 @@
     },
     "tree": {
       "title": "شجرة التصنيفات",
-      "breadcrumb": "الشجرة",
+      "breadcrumb": "شجرة التصنيفات",
       "loading": "جارٍ تحميل الشجرة",
       "expand": "توسيع {{name}}",
       "collapse": "طي {{name}}",
@@ -2020,7 +2021,8 @@
       },
       "image": {
         "title": "صورة الغلاف",
-        "remove": "إزالة"
+        "remove": "إزالة",
+        "replace": "استبدال الصورة"
       },
       "gallery": {
         "title": "معرض الصور",

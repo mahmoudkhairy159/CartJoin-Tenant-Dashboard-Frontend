@@ -19,7 +19,11 @@
       icon="ri-history-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="eventLabel()" [variant]="eventVariant(log.event)" />
+        <app-status-chip
+          [value]="log.event ?? ''"
+          [displayLabel]="eventLabel()"
+          [variant]="eventVariant(log.event)"
+        />
       </ng-container>
 
       <ng-container detailHeaderActions>

@@ -19,7 +19,12 @@
       icon="ri-stack-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="record.status.label" [variant]="statusVariant(record.status.value)" />
+        <app-status-chip
+          enumName="InventoryAdjustmentStatus"
+          [value]="record.status.value"
+          [displayLabel]="record.status.label"
+          [variant]="statusVariant(record.status.value)"
+        />
       </ng-container>
     </app-detail-header>
   }
@@ -50,7 +55,6 @@
           [rowClass]="lineRowClass"
           [tableLabel]="'inventory.adjustments.detail.lines.title' | translate"
         >
-
           <ng-template appDataTableCell="quantity_change" let-line>
             <bdi dir="ltr" class="adjustment-detail__numeric">
               {{ line.quantity_change > 0 ? '+' : '' }}{{ line.quantity_change }}

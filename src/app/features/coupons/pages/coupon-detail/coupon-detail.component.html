@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="CouponType"
           [value]="current.type ?? ''"
           [labelMap]="typeLabels()"
-          [variant]="typeVariant(current.type)"
         />
         <app-status-chip
           [value]="current.is_active === 1 ? 'true' : 'false'"
@@ -34,23 +34,42 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'coupon-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'coupons.actions.edit' | translate }}
         </app-action-button>
-        <app-action-button
-          *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'coupon-delete-' + current.id"
-          (clicked)="confirmDelete(current)"
-        >
-          {{ 'coupons.actions.delete' | translate }}
-        </app-action-button>
       </ng-container>
+      <ng-template detailHeaderMenu>
+        <a
+          mat-menu-item
+          *appHasPermission="permissions.redemptions"
+          [routerLink]="[]"
+          [queryParams]="{ tab: 'redemptions' }"
+        >
+          <i class="ri-history-line" aria-hidden="true"></i
+          >{{ 'couponRedemptions.title' | translate }}
+        </a>
+
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
+          *appHasPermission="permissions.destroy"
+          [attr.data-testid]="'coupon-delete-' + current.id"
+          (click)="confirmDelete(current)"
+        >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
+          {{ 'coupons.actions.delete' | translate }}
+        </button>
+
+        <a mat-menu-item routerLink="/coupons"
+          ><i class="ri-arrow-go-back-line" aria-hidden="true"></i
+          >{{ 'coupons.actions.backToList' | translate }}</a
+        >
+      </ng-template>
     </app-detail-header>
   }
 
@@ -180,11 +199,29 @@
                     {{ 'coupons.detail.products' | translate }}
                   </dt>
                   <dd>
-                    @for (related of current.restricted_products ?? []; track related.id; let last = $last) {
-                      <app-entity-link type="product" [id]="related.id"><bdi dir="auto">{{ related.name || ('#' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                    @for (
+                      related of current.restricted_products ?? [];
+                      track related.id;
+                      let last = $last
+                    ) {
+                      <app-entity-link type="product" [id]="related.id"
+                        ><bdi dir="auto">{{
+                          related.name || '#' + related.id
+                        }}</bdi></app-entity-link
+                      >
+                      @if (!last) {
+                        ,
+                      }
                     } @empty {
                       @for (id of current.product_ids ?? []; track id; let last = $last) {
-                        <app-entity-link type="product" [id]="id"><bdi class="app-order-reference app-reference--muted">#{{ id }}</bdi></app-entity-link>@if (!last) {, }
+                        <app-entity-link type="product" [id]="id"
+                          ><bdi class="app-order-reference app-reference--muted"
+                            >#{{ id }}</bdi
+                          ></app-entity-link
+                        >
+                        @if (!last) {
+                          ,
+                        }
                       } @empty {
                         {{ 'coupons.detail.allProducts' | translate }}
                       }
@@ -197,11 +234,29 @@
                     {{ 'coupons.detail.categories' | translate }}
                   </dt>
                   <dd>
-                    @for (related of current.restricted_categories ?? []; track related.id; let last = $last) {
-                      <app-entity-link type="category" [id]="related.id"><bdi dir="auto">{{ related.name || ('#' + related.id) }}</bdi></app-entity-link>@if (!last) {, }
+                    @for (
+                      related of current.restricted_categories ?? [];
+                      track related.id;
+                      let last = $last
+                    ) {
+                      <app-entity-link type="category" [id]="related.id"
+                        ><bdi dir="auto">{{
+                          related.name || '#' + related.id
+                        }}</bdi></app-entity-link
+                      >
+                      @if (!last) {
+                        ,
+                      }
                     } @empty {
                       @for (id of current.category_ids ?? []; track id; let last = $last) {
-                        <app-entity-link type="category" [id]="id"><bdi class="app-order-reference app-reference--muted">#{{ id }}</bdi></app-entity-link>@if (!last) {, }
+                        <app-entity-link type="category" [id]="id"
+                          ><bdi class="app-order-reference app-reference--muted"
+                            >#{{ id }}</bdi
+                          ></app-entity-link
+                        >
+                        @if (!last) {
+                          ,
+                        }
                       } @empty {
                         {{ 'coupons.detail.allCategories' | translate }}
                       }
@@ -260,9 +315,9 @@
 
                 <ng-template appDataTableCell="status" let-row>
                   <app-status-chip
+                    enumName="CouponRedemptionStatus"
                     [value]="row.status ?? ''"
                     [labelMap]="redemptionStatusLabelMap()"
-                    [variant]="redemptionVariant(row.status)"
                   />
                 </ng-template>
               </app-data-table>

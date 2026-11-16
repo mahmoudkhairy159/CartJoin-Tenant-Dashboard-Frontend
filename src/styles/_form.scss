@@ -1236,3 +1236,123 @@ form,
     min-inline-size: 0;
   }
 }
+
+.tagus-form-group input[readonly]:not(.date-field__input):not([matStartDate]):not([matEndDate]) {
+  background: var(--appRaisedSurfaceColor);
+  color: var(--appTextColor);
+}
+
+// Reports use external labels and one control row, including the calendar.
+// Keep these overrides scoped so other forms retain their own hint spacing.
+.app-report-filters {
+  .tagus-form-group {
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .tagus-form-group > label,
+  .tagus-form-group > .app-field-label {
+    display: block;
+    margin: 0 !important;
+    margin-block-end: var(--appSpace2) !important;
+    color: var(--appTextColor) !important;
+    font-size: var(--appTextSmall);
+    font-weight: 500;
+    line-height: var(--appSpace5);
+  }
+  .tagus-form-group > .input-control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--appTouchTarget);
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    font-size: var(--appTextBody);
+  }
+  .mat-mdc-select-trigger {
+    block-size: 100%;
+  }
+  .mat-mdc-select-arrow-wrapper {
+    --mat-select-arrow-transform: none;
+    transform: none;
+    block-size: var(--appSpace5);
+    margin-inline-start: var(--appSpace2);
+  }
+  .mat-mdc-select-value {
+    text-align: start;
+  }
+  .mat-mdc-form-field .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
+    box-sizing: border-box;
+    block-size: var(--appTouchTarget);
+    min-block-size: var(--appTouchTarget);
+    padding-block: 0;
+  }
+  .mat-mdc-form-field-flex {
+    block-size: 100%;
+    align-items: center;
+  }
+  .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
+    display: flex;
+    align-items: center;
+    block-size: calc(var(--appTouchTarget) - 2 * var(--appHairlineWidth));
+    min-block-size: 0;
+    padding-block: 0;
+  }
+  input.mat-mdc-input-element {
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: var(--appSpace5);
+    font-size: var(--appTextBody) !important;
+  }
+  .date-field .mat-mdc-form-field-icon-suffix {
+    padding-inline: 0 !important;
+  }
+  .mat-mdc-form-field-subscript-wrapper:not(:has(mat-hint, mat-error)) {
+    display: none;
+    min-block-size: 0;
+  }
+}
+
+.app-report-export {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--appSpace4);
+  > .row {
+    margin: 0;
+  }
+  > .row > div {
+    inline-size: 100%;
+    padding: 0;
+  }
+  .tagus-form-group {
+    margin-block-end: 0;
+  }
+  .app-report-export__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .app-report-export__status {
+    grid-column: 1 / -1;
+    &:empty {
+      display: none !important;
+    }
+  }
+  > app-alert {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 575px) {
+  .app-report-export {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-report-export .app-report-export__actions {
+    justify-content: flex-start;
+  }
+}

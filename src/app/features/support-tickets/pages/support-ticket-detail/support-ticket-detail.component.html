@@ -20,14 +20,14 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="SupportTicketStatus"
           [value]="ticket.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(ticket.status)"
         />
         <app-status-chip
+          enumName="SupportTicketPriority"
           [value]="ticket.priority ?? 0"
           [labelMap]="priorityLabels()"
-          [variant]="priorityVariant(ticket.priority)"
         />
       </ng-container>
     </app-detail-header>

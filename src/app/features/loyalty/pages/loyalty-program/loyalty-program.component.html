@@ -103,9 +103,9 @@
                   <dd class="gray-color">
                     @if (current.status_id !== null) {
                       <app-status-chip
+                        enumName="LoyaltyProgramStatus"
                         [value]="current.status_id"
                         [labelMap]="programStatusLabelMap()"
-                        [variant]="programVariant(current.status_id)"
                       />
                     } @else {
                       <!-- The hand-built payload sends the key string too. -->
@@ -223,10 +223,7 @@
                 @if (windDownNeedsReplacement()) {
                   <div class="col-lg-4">
                     <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        for="wind-down-replacement"
-                      >
+                      <label class="d-block mb-12 fw-medium gray-color" for="wind-down-replacement">
                         {{ 'loyalty.program.windDown.replacement' | translate }}
                       </label>
                       <input
@@ -363,9 +360,9 @@
             >
               <ng-template appDataTableCell="status" let-row>
                 <app-status-chip
+                  enumName="LoyaltyProgramVersionStatus"
                   [value]="row.status ?? 0"
                   [labelMap]="versionStatusLabelMap()"
-                  [variant]="versionVariant(row.status)"
                 />
               </ng-template>
 

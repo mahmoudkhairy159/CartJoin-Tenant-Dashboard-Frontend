@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="WalletAccountStatus"
           [value]="chip(account.status)"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(chip(account.status))"
         />
       </ng-container>
 
@@ -232,10 +232,7 @@
                 <div class="row">
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        for="adjustment-direction"
-                      >
+                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-direction">
                         {{ 'wallet.adjustments.fields.direction' | translate }}<span>*</span>
                       </label>
                       <mat-select
@@ -355,9 +352,9 @@
               >
                 <ng-template appDataTableCell="entry_type" let-row>
                   <app-status-chip
+                    enumName="WalletLedgerEntryType"
                     [value]="chip(row.entry_type)"
                     [labelMap]="entryTypeLabelMap()"
-                    [variant]="entryTypeChipVariant(chip(row.entry_type))"
                   />
                 </ng-template>
 
@@ -378,7 +375,9 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="balance_after" let-row>
-                  <bdi dir="ltr" class="app-money wallet-list__numeric">{{ row.balance_after | money }}</bdi>
+                  <bdi dir="ltr" class="app-money wallet-list__numeric">{{
+                    row.balance_after | money
+                  }}</bdi>
                 </ng-template>
               </app-data-table>
             } @else {

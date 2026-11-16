@@ -20,9 +20,9 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="ShippingMethodType"
           [value]="current.type ?? 0"
           [labelMap]="typeLabels()"
-          [variant]="typeVariant(current.type)"
         />
         <app-status-chip
           [value]="current.is_active ? 'true' : 'false'"
@@ -77,7 +77,8 @@
                     <dd class="gray-color">
                       <app-entity-link type="shipping-zone" [id]="current.shipping_zone_id">
                         <bdi dir="auto">{{
-                          current.shipping_zone?.name || ('shippingZones.title' | translate) + ' #' + current.shipping_zone_id
+                          current.shipping_zone?.name ||
+                            ('shippingZones.title' | translate) + ' #' + current.shipping_zone_id
                         }}</bdi>
                       </app-entity-link>
                     </dd>

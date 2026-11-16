@@ -1,4 +1,12 @@
 :root {
+  --appEnumGreen: #3e6b4a;
+  --appEnumRose: #9d3556;
+  --appEnumAmber: #885b22;
+  --appEnumGrey: #625e58;
+  --appEnumBlue: #3e648d;
+  --appEnumTeal: #326d6b;
+  --appEnumViolet: #72538e;
+  --appEnumClay: #925542;
   --appControlMinSize: 44px;
   --appControlPaddingBlock: 10px;
   --appControlPaddingInline: 12px;
@@ -181,6 +189,14 @@ $app-bp-wide: 1600px;
 body.dark-theme,
 .dark-header,
 .dark-sidebar {
+  --appEnumGreen: #8fb89a;
+  --appEnumRose: #d997aa;
+  --appEnumAmber: #d7b477;
+  --appEnumGrey: #b9b4aa;
+  --appEnumBlue: #96b5d4;
+  --appEnumTeal: #87bdb8;
+  --appEnumViolet: #b9a3cc;
+  --appEnumClay: #cda18c;
   --appCanvasColor: #0b0b0c;
   --appMaterialOnPrimaryColor: #0b0b0c;
   --appMaterialOnErrorColor: var(--appNeutral950);

@@ -20,68 +20,74 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="FlashSaleStatus"
           [value]="current.status"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(current.status)"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'flash-sale-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'flashSales.actions.edit' | translate }}
         </app-action-button>
-
+      </ng-container>
+      <ng-template detailHeaderMenu>
         <!-- Three verbs, three keys, each offered only from its own state. -->
         @if (canActivate(current.status)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.activate"
-            variant="primary"
-            icon="ri-play-circle-line"
-            [testId]="'flash-sale-activate-' + current.id"
-            (clicked)="confirmActivate(current)"
+            [attr.data-testid]="'flash-sale-activate-' + current.id"
+            (click)="confirmActivate(current)"
           >
+            <i class="ri-play-circle-line" aria-hidden="true"></i>
             {{ 'flashSales.actions.activate' | translate }}
-          </app-action-button>
+          </button>
         }
         @if (canEnd(current.status)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.end"
-            variant="secondary"
-            icon="ri-stop-circle-line"
-            [testId]="'flash-sale-end-' + current.id"
-            (clicked)="confirmEnd(current)"
+            [attr.data-testid]="'flash-sale-end-' + current.id"
+            (click)="confirmEnd(current)"
           >
+            <i class="ri-stop-circle-line" aria-hidden="true"></i>
             {{ 'flashSales.actions.end' | translate }}
-          </app-action-button>
+          </button>
         }
         @if (canCancel(current.status)) {
-          <app-action-button
+          <button
+            mat-menu-item
+            type="button"
             *appHasPermission="permissions.cancel"
-            variant="secondary"
-            icon="ri-close-circle-line"
-            [testId]="'flash-sale-cancel-' + current.id"
-            (clicked)="confirmCancel(current)"
+            [attr.data-testid]="'flash-sale-cancel-' + current.id"
+            (click)="confirmCancel(current)"
           >
+            <i class="ri-close-circle-line" aria-hidden="true"></i>
             {{ 'flashSales.actions.cancel' | translate }}
-          </app-action-button>
+          </button>
         }
 
-        <app-action-button
+        <button
+          mat-menu-item
+          class="app-menu-danger"
+          type="button"
           *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          [testId]="'flash-sale-delete-' + current.id"
-          (clicked)="confirmDelete(current)"
+          [attr.data-testid]="'flash-sale-delete-' + current.id"
+          (click)="confirmDelete(current)"
         >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'flashSales.actions.delete' | translate }}
-        </app-action-button>
-      </ng-container>
+        </button>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -182,7 +188,9 @@
               >
                 <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="sale_price" let-row>
-                  <bdi dir="ltr" class="app-money flash-sale-list__numeric">{{ row.sale_price | money }}</bdi>
+                  <bdi dir="ltr" class="app-money flash-sale-list__numeric">{{
+                    row.sale_price | money
+                  }}</bdi>
                 </ng-template>
 
                 <!-- A null limit means unlimited, which is not the same as zero. -->
@@ -245,10 +253,7 @@
                     />
                   } @else {
                     <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        for="sale-product-variant"
-                      >
+                      <label class="d-block mb-12 fw-medium gray-color" for="sale-product-variant">
                         {{ 'flashSaleProducts.fields.variant' | translate }}
                       </label>
                       <input

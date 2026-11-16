@@ -46,26 +46,33 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="id" let-row>
-            <bdi dir="ltr" class="app-reference--muted app-order-reference support-list__numeric">#{{ row.id }}</bdi>
+            <bdi dir="ltr" class="app-reference--muted app-order-reference support-list__numeric"
+              >#{{ row.id }}</bdi
+            >
           </ng-template>
 
           <ng-template appDataTableCell="subject" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-medium app-order-reference" [title]="row.subject || dash()">{{ row.subject || dash() }}</a>
+            <a
+              [routerLink]="detailLink(row)"
+              class="fw-medium app-order-reference"
+              [title]="row.subject || dash()"
+              >{{ row.subject || dash() }}</a
+            >
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="SupportTicketStatus"
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status)"
             />
           </ng-template>
 
           <ng-template appDataTableCell="priority" let-row>
             <app-status-chip
+              enumName="SupportTicketPriority"
               [value]="row.priority ?? 0"
               [labelMap]="priorityLabels()"
-              [variant]="priorityVariant(row.priority)"
             />
           </ng-template>
 

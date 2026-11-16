@@ -56,12 +56,13 @@ import {
       min-inline-size: 0;
       max-inline-size: 100%;
       vertical-align: bottom;
-      font-family: var(--appFontMono);
+      font-family: var(--fontFamily);
       font-size: max(1em, var(--appTextMeta));
       font-variant-numeric: tabular-nums;
       --reference-color: var(--appHeadingColor);
     }
     :host(.app-entity-link--unnamed) {
+      font-family: var(--appFontMono);
       --reference-color: var(--appMutedTextColor);
     }
     .app-entity-link,
@@ -79,7 +80,9 @@ import {
     }
     .app-entity-link:hover,
     .app-entity-link:focus-visible {
-      color: var(--heraBlueColor);
+      color: var(--appHeadingColor);
+      text-decoration: underline;
+      text-underline-offset: var(--appSpace1);
     }
     @media (prefers-reduced-motion: reduce) {
       .app-entity-link {

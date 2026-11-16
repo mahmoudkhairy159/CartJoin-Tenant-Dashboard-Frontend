@@ -1,7 +1,24 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  TemplateRef,
+  contentChild,
+  inject,
+  input,
+} from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+
+@Directive({ selector: 'ng-template[detailHeaderMenu]', standalone: true })
+export class DetailHeaderMenuDirective {
+  readonly template = inject(TemplateRef<unknown>);
+}
 
 /**
  * Tagus profile/products-customers identity composition scaled for a detail
@@ -11,7 +28,14 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, EntityLinkComponent],
+  imports: [
+    MatCardModule,
+    EntityLinkComponent,
+    MatMenuModule,
+    MatButtonModule,
+    NgTemplateOutlet,
+    TranslatePipe,
+  ],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -69,6 +93,21 @@ import { MatCardModule } from '@angular/material/card';
 
           <div class="app-detail-header__actions">
             <ng-content select="[detailHeaderActions]" />
+            @if (menu(); as overflow) {
+              <button
+                type="button"
+                mat-stroked-button
+                class="app-detail-header__more"
+                [matMenuTriggerFor]="moreMenu"
+                data-testid="detail-more"
+              >
+                {{ 'actions.more' | translate }}
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+              </button>
+              <mat-menu #moreMenu="matMenu" class="app-detail-actions-menu" xPosition="before">
+                <ng-container [ngTemplateOutlet]="overflow.template" />
+              </mat-menu>
+            }
           </div>
         </div>
       </mat-card-content>
@@ -76,6 +115,7 @@ import { MatCardModule } from '@angular/material/card';
   `,
 })
 export class DetailHeaderComponent {
+  readonly menu = contentChild(DetailHeaderMenuDirective);
   readonly isIdReference = (value: string): boolean => /^#\S+$/.test(value);
   readonly title = input.required<string>();
   readonly subtitleReference = input<EntityReference | null>(null);

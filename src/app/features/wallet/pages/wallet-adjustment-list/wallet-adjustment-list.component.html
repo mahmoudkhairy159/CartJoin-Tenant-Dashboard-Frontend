@@ -49,9 +49,9 @@
 
           <ng-template appDataTableCell="direction" let-row>
             <app-status-chip
+              enumName="WalletAdjustmentDirection"
               [value]="chip(row.direction)"
               [labelMap]="directionLabelMap()"
-              [variant]="directionChipVariant(chip(row.direction))"
             />
           </ng-template>
 
@@ -64,9 +64,9 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="WalletAdjustmentStatus"
               [value]="chip(row.status)"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(chip(row.status))"
             />
           </ng-template>
 
@@ -118,7 +118,13 @@
     <section #decisionFormHost class="mt-25" data-testid="wallet-decision-form">
       <h6 class="mb-8">{{ decisionTitleKey() | translate }}</h6>
       <p class="muted-color mb-15">
-        <app-bidi-translate [key]="'wallet.adjustments.decision.description'" [params]="{ amount: pending.row.amount, customer: pending.row.wallet_account?.user?.name ?? '', }" />
+        <app-bidi-translate
+          [key]="'wallet.adjustments.decision.description'"
+          [params]="{
+            amount: pending.row.amount,
+            customer: pending.row.wallet_account?.user?.name ?? '',
+          }"
+        />
       </p>
 
       @if (decisionError(); as summary) {

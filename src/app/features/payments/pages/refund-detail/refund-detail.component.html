@@ -12,16 +12,17 @@
   (notFoundAction)="backToList()"
 >
   @if (refund(); as record) {
-    <app-detail-header class="app-reference-header"
+    <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="record.amount | money"
       icon="ri-arrow-go-back-line"
     >
       <ng-container detailHeaderChips>
         <app-status-chip
+          enumName="RefundStatus"
           [value]="record.status ?? 0"
           [labelMap]="statusLabels()"
-          [variant]="statusVariant(record.status)"
         />
       </ng-container>
 
@@ -111,7 +112,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="record.order_id">
-                      <bdi dir="ltr">{{ record.order_number || ('#' + record.order_id) }}</bdi>
+                      <bdi dir="ltr">{{ record.order_number || '#' + record.order_id }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -140,7 +141,10 @@
                   </dt>
                   <!-- Payment has no entity destination here — plain text, never a guessed link. -->
                   <dd>
-                    <bdi dir="ltr">{{ record.payment_reference || (record.payment_id ? ('#' + record.payment_id) : dash()) }}</bdi>
+                    <bdi dir="ltr">{{
+                      record.payment_reference ||
+                        (record.payment_id ? '#' + record.payment_id : dash())
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

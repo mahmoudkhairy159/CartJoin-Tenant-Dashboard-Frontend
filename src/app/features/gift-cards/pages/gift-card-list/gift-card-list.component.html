@@ -70,19 +70,23 @@
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
+              enumName="GiftCardStatus"
               [value]="row.status_id ?? 0"
               [labelMap]="statusLabels()"
-              [variant]="statusVariant(row.status_id)"
             />
           </ng-template>
 
           <!-- Decimal strings, printed as they arrived — never parsed. -->
           <ng-template appDataTableCell="current_balance" let-row>
-            <bdi dir="ltr" class="app-money gift-card-list__numeric">{{ row.current_balance | money }}</bdi>
+            <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
+              row.current_balance | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="initial_balance" let-row>
-            <bdi dir="ltr" class="app-money gift-card-list__numeric">{{ row.initial_balance | money }}</bdi>
+            <bdi dir="ltr" class="app-money gift-card-list__numeric">{{
+              row.initial_balance | money
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency_id" let-row>
@@ -100,9 +104,7 @@
                 class="dot-btn"
                 [routerLink]="detailLink(row)"
                 [attr.data-testid]="'gift-card-view-' + row.public_id"
-                [attr.aria-label]="
-                  'giftCards.list.viewCard' | translate: { code: row.public_id }
-                "
+                [attr.aria-label]="'giftCards.list.viewCard' | translate: { code: row.public_id }"
               >
                 <i class="ri-eye-line" aria-hidden="true"></i>
               </a>
