@@ -185,44 +185,15 @@
                       >{{ 'cmsPages.columns.publishedAt' | translate }}
                     </dt>
                     <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.published_at | localDateTime"
-                        >{{ current.published_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i
-                      >{{ 'cmsPages.detail.createdAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i
-                      >{{ 'cmsPages.detail.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.published_at" />
                     </dd>
                   </div>
                 </dl>
               </app-entity-card>
+              <app-lifecycle-card
+                [createdAt]="current.created_at"
+                [updatedAt]="current.updated_at"
+              />
 
               <app-entity-card [title]="'cmsPages.detail.seo' | translate">
                 <dl class="entity-detail__facts">

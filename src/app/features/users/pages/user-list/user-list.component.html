@@ -101,16 +101,12 @@
             />
           </ng-template>
           <ng-template appDataTableCell="actions" let-user>
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              [attr.data-testid]="'user-row-menu-' + user.id"
-              [attr.aria-label]="'users.list.actionsFor' | translate: { name: user.name }"
-              [matMenuTriggerFor]="userActions"
-            >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
+            <app-row-action
+              [testId]="'user-row-menu-' + user.id"
+              [label]="'users.list.actionsFor' | translate: { name: user.name }"
+              [menu]="userActions"
+              icon="ri-more-2-fill"
+            />
             <mat-menu #userActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
               <a
                 *appHasPermission="showPermission"

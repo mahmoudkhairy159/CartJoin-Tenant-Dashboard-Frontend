@@ -62,6 +62,8 @@
               >
                 @for (type of locationTypes; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>
@@ -113,6 +115,7 @@
               [label]="'inventory.locations.form.fields.branch' | translate"
               [placeholder]="'filters.selectPlaceholder' | translate"
               [source]="branchSource"
+              createRoute="/tenant-branches/new"
             />
           </div>
 

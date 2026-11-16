@@ -1,5 +1,7 @@
 {
-  "media": { "noImage": "لا توجد صورة" },
+  "media": {
+    "noImage": "لا توجد صورة"
+  },
   "actions": {
     "more": "المزيد",
     "cancel": "إلغاء",
@@ -8,7 +10,9 @@
     "skipToContent": "تخطَّ إلى المحتوى الرئيسي",
     "save": "حفظ",
     "close": "إغلاق",
-    "remove": "إزالة"
+    "remove": "إزالة",
+    "create": "إنشاء",
+    "edit": "تعديل"
   },
   "app": {
     "title": "متجر كارت جوين"
@@ -120,7 +124,8 @@
     "close": "إغلاق الحوار"
   },
   "entitySelect": {
-    "noMatches": "لا توجد نتائج"
+    "noMatches": "لا توجد نتائج",
+    "empty": "لا توجد خيارات بعد"
   },
   "errors": {
     "forbidden": {
@@ -670,7 +675,8 @@
       "none": "لا توجد متغيّرات لهذا المنتج",
       "pickProduct": "اختر منتجًا لتحديد أحد متغيّراته",
       "unresolved": "المتغيّر الحالي رقم {{id}}. اختر منتجًا لتغييره"
-    }
+    },
+    "primary": "أساسي"
   },
   "profile": {
     "actions": {
@@ -767,7 +773,12 @@
     "variant": "معرّف المتغير",
     "salePrice": "سعر العرض",
     "stockLimit": "حد المخزون",
-    "soldCount": "المباع"
+    "soldCount": "المباع",
+    "groups": {
+      "activity": "النشاط",
+      "catalogue": "الكتالوج",
+      "other": "المزيد"
+    }
   },
   "settingsForm": {
     "actions": {
@@ -2226,7 +2237,8 @@
         "valueAr": "القيمة (عربي)",
         "colour": "اللون",
         "remove": "إزالة القيمة"
-      }
+      },
+      "noGroups": "لا توجد مجموعات سمات بعد"
     },
     "delete": {
       "title": "حذف هذه الخاصية؟",
@@ -3393,6 +3405,9 @@
       "markReceived": "تسجيل ما وصل",
       "restock": "إعادة إلى المخزون",
       "refund": "تنفيذ الاسترداد"
+    },
+    "handling": {
+      "nextSteps": "الخطوات التالية"
     }
   },
   "payments": {
@@ -7965,5 +7980,10 @@
         "description": "لا توجد دولة نشطة منشورة"
       }
     }
+  },
+  "detail": {
+    "lifecycle": "السجل الزمني",
+    "createdAt": "تم الإنشاء",
+    "updatedAt": "آخر تحديث"
   }
 }

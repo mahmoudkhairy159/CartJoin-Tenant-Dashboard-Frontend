@@ -108,11 +108,7 @@ export function categorySortDefinition(i18n: I18nService): FilterBarSortDefiniti
 
 /** Builds the parent filter's picker from the category dropdown feed. */
 export function categoryParentFilterSource(api: CategoriesApiService): EntitySelectSource {
-  return (query) =>
-    api.dropdown({
-      search: query.search,
-      per_page: query.per_page,
-    });
+  return api.pickerSource;
 }
 
 function statusOptions(i18n: I18nService): readonly FilterOption[] {

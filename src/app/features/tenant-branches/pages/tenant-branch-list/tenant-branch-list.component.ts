@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,6 +63,7 @@ import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

@@ -14,7 +14,7 @@
   @if (record(); as record) {
     <app-detail-header
       detailPageHeader
-      [title]="'commissions.detail.title' | translate"
+      [title]="'#' + record.id"
       [subtitle]="record.commission_amount | money"
       icon="ri-percent-line"
     >

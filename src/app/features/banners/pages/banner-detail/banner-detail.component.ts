@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import {
   DetailTabsComponent,
@@ -43,6 +44,7 @@ import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     MatMenuModule,
     DetailTabsComponent,
     DetailTabContentDirective,

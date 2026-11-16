@@ -84,6 +84,7 @@
         [status]="status()"
         [title]="card.labelKey | translate"
         [divider]="false"
+        [showHeading]="false"
         [skeletonRows]="2"
         [errorMessage]="errorMessage()"
         (retry)="retry()"
@@ -112,334 +113,311 @@
   }
 </div>
 
-<!-- ------------------------------------------------- Trend and the pipeline -->
-<div class="row">
-  <div class="col-lg-8">
-    <app-dashboard-tile
-      widgetKey="revenue-trend"
-      [status]="status()"
-      [title]="'page.dashboard.chart.title' | translate"
-      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
-      [skeletonRows]="6"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-    >
-      @if (hasSeries()) {
-        <app-chart
-          data-testid="dashboard-revenue-chart"
-          type="line"
-          [height]="320"
-          [series]="revenueSeries()"
-          [categories]="revenueCategories()"
-          [tickAmount]="revenueTickAmount()"
-          [strokeCurve]="revenueCurves"
-          [colors]="revenueColors"
-          [yAxis]="revenueAxis"
-          [secondaryYAxis]="ordersAxis"
-          [tooltipFormatter]="revenueTooltip()"
-          legend="top"
-        />
-      } @else {
-        <!-- A gap-filled series of zeros is a quiet period, not a broken chart. -->
-        <app-empty-state
-          data-testid="dashboard-revenue-empty"
-          icon="ri-line-chart-line"
-          [title]="'page.dashboard.chart.empty.title' | translate"
-          [description]="'page.dashboard.chart.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
+<div class="dashboard-grid">
+  <app-dashboard-tile
+    class="dashboard-grid__revenue-trend"
+    widgetKey="revenue-trend"
+    [status]="status()"
+    [title]="'page.dashboard.chart.title' | translate"
+    [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+    [skeletonRows]="6"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+  >
+    @if (hasSeries()) {
+      <app-chart
+        data-testid="dashboard-revenue-chart"
+        type="line"
+        [height]="320"
+        [series]="revenueSeries()"
+        [categories]="revenueCategories()"
+        [tickAmount]="revenueTickAmount()"
+        [strokeCurve]="revenueCurves"
+        [colors]="revenueColors"
+        [yAxis]="revenueAxis"
+        [secondaryYAxis]="ordersAxis"
+        [tooltipFormatter]="revenueTooltip()"
+        legend="top"
+      />
+    } @else {
+      <!-- A gap-filled series of zeros is a quiet period, not a broken chart. -->
+      <app-empty-state
+        data-testid="dashboard-revenue-empty"
+        icon="ri-line-chart-line"
+        [title]="'page.dashboard.chart.empty.title' | translate"
+        [description]="'page.dashboard.chart.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
+  <app-dashboard-tile
+    class="dashboard-grid__order-pipeline"
+    widgetKey="order-pipeline"
+    [status]="status()"
+    [title]="'page.dashboard.pipeline.title' | translate"
+    [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+    [skeletonRows]="6"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+  >
+    @if (statusSlices().length > 0) {
+      <ul class="dashboard-ranked" data-testid="dashboard-pipeline-list">
+        @for (slice of rankedStatuses(); track slice.status) {
+          <li class="dashboard-ranked__item">
+            <span>{{ statusLabel(slice.status) }}</span>
+            <bdi class="dashboard-ranked__value" dir="ltr">{{ slice.count }}</bdi>
+            <div class="dashboard-ranked__bar" aria-hidden="true">
+              <span
+                [style.inline-size.%]="statusTotal() ? (slice.count / statusTotal()) * 100 : 0"
+              ></span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        data-testid="dashboard-pipeline-empty"
+        icon="ri-pie-chart-2-line"
+        [title]="'page.dashboard.pipeline.empty.title' | translate"
+        [description]="'page.dashboard.pipeline.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
+  <app-dashboard-tile
+    class="dashboard-grid__attention"
+    widgetKey="attention"
+    [status]="status()"
+    [title]="'page.dashboard.attention.title' | translate"
+    [subtitle]="'page.dashboard.attention.subtitle' | translate"
+    [skeletonRows]="3"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+  >
+    @if (attention().length > 0) {
+      <ul class="dashboard-attention" data-testid="dashboard-attention">
+        @for (item of attention(); track item.id) {
+          <li
+            class="dashboard-attention__item"
+            [class.is-danger]="item.tone === 'danger'"
+            [class.is-warning]="item.tone === 'warning'"
+            [attr.data-testid]="'dashboard-attention-' + item.id"
+          >
+            <span class="dashboard-attention__icon">
+              <i [class]="item.icon" aria-hidden="true"></i>
+            </span>
+            <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
+            <bdi dir="ltr" class="dashboard-attention__count">{{ item.count }}</bdi>
+            @if (can(item.permission)) {
+              <a
+                class="dashboard-attention__link"
+                [attr.data-testid]="'dashboard-link-' + item.id"
+                [attr.aria-label]="item.labelKey | translate"
+                [routerLink]="item.link"
+              >
+                <i class="ri-arrow-right-s-line dashboard-arrow" aria-hidden="true"></i>
+              </a>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <!-- An empty queue is the good outcome, and says more than five zeros. -->
+      <app-empty-state
+        data-testid="dashboard-attention-empty"
+        icon="ri-checkbox-circle-line"
+        [title]="'page.dashboard.attention.empty.title' | translate"
+        [description]="'page.dashboard.attention.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
+  <app-dashboard-tile
+    class="dashboard-grid__top-products"
+    widgetKey="top-products"
+    [status]="status()"
+    [title]="'page.dashboard.topProducts.title' | translate"
+    [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
+    [skeletonRows]="5"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+    [flush]="true"
+  >
+    <!-- Gated on the catalogue's own key, not on `dashboard.show`. -->
+    @if (can(permissionKeys.products)) {
+      <a
+        tileActions
+        class="dashboard-tile__action"
+        data-testid="dashboard-link-all-products"
+        [routerLink]="productsLink"
+      >
+        {{ 'page.dashboard.topProducts.viewAll' | translate }}
+        <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+      </a>
+    }
 
-  <div class="col-lg-4">
-    <app-dashboard-tile
-      widgetKey="order-pipeline"
-      [status]="status()"
-      [title]="'page.dashboard.pipeline.title' | translate"
-      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
-      [skeletonRows]="6"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-    >
-      @if (statusSlices().length > 0) {
-        <ul class="dashboard-ranked" data-testid="dashboard-pipeline-list">
-          @for (slice of rankedStatuses(); track slice.status) {
-            <li class="dashboard-ranked__item">
-              <span>{{ statusLabel(slice.status) }}</span>
-              <bdi class="dashboard-ranked__value" dir="ltr">{{ slice.count }}</bdi>
-              <div class="dashboard-ranked__bar" aria-hidden="true">
-                <span
-                  [style.inline-size.%]="statusTotal() ? (slice.count / statusTotal()) * 100 : 0"
-                ></span>
-              </div>
-            </li>
-          }
-        </ul>
-      } @else {
-        <app-empty-state
-          data-testid="dashboard-pipeline-empty"
-          icon="ri-pie-chart-2-line"
-          [title]="'page.dashboard.pipeline.empty.title' | translate"
-          [description]="'page.dashboard.pipeline.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
-</div>
-
-<!-- -------------------------------------------------------- Needs attention -->
-<div class="row">
-  <div class="col-lg-4">
-    <app-dashboard-tile
-      widgetKey="attention"
-      [status]="status()"
-      [title]="'page.dashboard.attention.title' | translate"
-      [subtitle]="'page.dashboard.attention.subtitle' | translate"
-      [skeletonRows]="3"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-    >
-      @if (attention().length > 0) {
-        <ul class="dashboard-attention" data-testid="dashboard-attention">
-          @for (item of attention(); track item.id) {
-            <li
-              class="dashboard-attention__item"
-              [class.is-danger]="item.tone === 'danger'"
-              [class.is-warning]="item.tone === 'warning'"
-              [attr.data-testid]="'dashboard-attention-' + item.id"
-            >
-              <span class="dashboard-attention__icon">
-                <i [class]="item.icon" aria-hidden="true"></i>
-              </span>
-              <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
-              <bdi dir="ltr" class="dashboard-attention__count">{{ item.count }}</bdi>
-              @if (can(item.permission)) {
-                <a
-                  class="dashboard-attention__link"
-                  [attr.data-testid]="'dashboard-link-' + item.id"
-                  [attr.aria-label]="item.labelKey | translate"
-                  [routerLink]="item.link"
-                >
-                  <i class="ri-arrow-right-s-line dashboard-arrow" aria-hidden="true"></i>
-                </a>
-              }
-            </li>
-          }
-        </ul>
-      } @else {
-        <!-- An empty queue is the good outcome, and says more than five zeros. -->
-        <app-empty-state
-          data-testid="dashboard-attention-empty"
-          icon="ri-checkbox-circle-line"
-          [title]="'page.dashboard.attention.empty.title' | translate"
-          [description]="'page.dashboard.attention.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
-
-  <!-- ------------------------------------------------------- Top products -->
-  <div class="col-lg-8">
-    <app-dashboard-tile
-      widgetKey="top-products"
-      [status]="status()"
-      [title]="'page.dashboard.topProducts.title' | translate"
-      [subtitle]="'page.dashboard.widgets.period.' + period() | translate"
-      [skeletonRows]="5"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-      [flush]="true"
-    >
-      <!-- Gated on the catalogue's own key, not on `dashboard.show`. -->
-      @if (can(permissionKeys.products)) {
-        <a
-          tileActions
-          class="dashboard-tile__action"
-          data-testid="dashboard-link-all-products"
-          [routerLink]="productsLink"
-        >
-          {{ 'page.dashboard.topProducts.viewAll' | translate }}
-          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
-        </a>
-      }
-
-      @if (topProducts().length > 0) {
-        <!--
+    @if (topProducts().length > 0) {
+      <!--
           The shared table, so a five-row extract stacks into readable cards on
           a phone instead of scrolling sideways as the hand-written one did.
           No pager and no sort: `[rows]` is the complete extract.
         -->
-        <ol
-          class="dashboard-ranked dashboard-ranked--products"
-          data-testid="dashboard-top-products"
-        >
-          @for (product of topProducts(); track product.product_id) {
-            <li class="dashboard-ranked__item">
-              <span
-                ><app-entity-link
-                  type="product"
-                  [id]="product.product_id"
-                  [name]="product.name || product.sku || null"
-                /><bdi class="dashboard-meta app-order-reference" dir="ltr">{{
-                  product.sku
-                }}</bdi></span
-              >
-              <span class="dashboard-ranked__value"
-                ><bdi dir="ltr" class="app-money">{{ product.revenue }}</bdi
-                ><span class="dashboard-meta"
-                  >{{ 'page.dashboard.topProducts.units' | translate }}:
-                  <bdi>{{ product.quantity }}</bdi></span
-                ></span
-              >
-              <div class="dashboard-ranked__bar" aria-hidden="true">
-                <span [style.inline-size.%]="(product.quantity / topProductMaximum()) * 100"></span>
-              </div>
-            </li>
-          }
-        </ol>
-      } @else {
-        <app-empty-state
-          data-testid="dashboard-top-products-empty"
-          icon="ri-price-tag-3-line"
-          [title]="'page.dashboard.topProducts.empty.title' | translate"
-          [description]="'page.dashboard.topProducts.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
-</div>
+      <ol class="dashboard-ranked dashboard-ranked--products" data-testid="dashboard-top-products">
+        @for (product of topProducts(); track product.product_id) {
+          <li class="dashboard-ranked__item">
+            <span
+              ><app-entity-link
+                type="product"
+                [id]="product.product_id"
+                [name]="product.name || product.sku || null"
+              /><bdi class="dashboard-meta app-order-reference" dir="ltr">{{
+                product.sku
+              }}</bdi></span
+            >
+            <span class="dashboard-ranked__value"
+              ><bdi dir="ltr" class="app-money">{{ product.revenue }}</bdi
+              ><span class="dashboard-meta"
+                >{{ 'page.dashboard.topProducts.units' | translate }}:
+                <bdi>{{ product.quantity }}</bdi></span
+              ></span
+            >
+            <div class="dashboard-ranked__bar" aria-hidden="true">
+              <span [style.inline-size.%]="(product.quantity / topProductMaximum()) * 100"></span>
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <app-empty-state
+        data-testid="dashboard-top-products-empty"
+        icon="ri-price-tag-3-line"
+        [title]="'page.dashboard.topProducts.empty.title' | translate"
+        [description]="'page.dashboard.topProducts.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
+  <app-dashboard-tile
+    class="dashboard-grid__low-stock"
+    widgetKey="low-stock"
+    [status]="status()"
+    [title]="'page.dashboard.lowStock.title' | translate"
+    [subtitle]="'page.dashboard.widgets.currentState' | translate"
+    [skeletonRows]="5"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+  >
+    @if (can(permissionKeys.inventoryBalances)) {
+      <a
+        tileActions
+        class="dashboard-tile__action"
+        data-testid="dashboard-link-all-low-stock"
+        [routerLink]="inventoryBalancesLink"
+      >
+        {{ 'page.dashboard.lowStock.viewAll' | translate }}
+        <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+      </a>
+    }
 
-<!-- ------------------------------------------- Recent orders and low stock -->
-<div class="row">
-  <div class="col-lg-8">
-    <app-dashboard-tile
-      widgetKey="recent-orders"
-      [status]="status()"
-      [title]="'page.dashboard.recentOrders.title' | translate"
-      [subtitle]="'page.dashboard.widgets.currentState' | translate"
-      [skeletonRows]="6"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-      [flush]="true"
-    >
-      @if (can(permissionKeys.orders)) {
-        <a
-          tileActions
-          class="dashboard-tile__action"
-          data-testid="dashboard-link-all-orders"
-          [routerLink]="ordersLink"
-        >
-          {{ 'page.dashboard.recentOrders.viewAll' | translate }}
-          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
-        </a>
-      }
-
-      @if (recentOrders().length > 0) {
-        <app-data-table
-          data-testid="dashboard-recent-orders"
-          [rows]="recentOrders()"
-          [columns]="recentOrderColumns()"
-          [compact]="true"
-          [tableLabel]="'page.dashboard.recentOrders.title' | translate"
-        >
-          <ng-template appDataTableCell="order_number" let-row>
-            <bdi dir="ltr">{{ row.order_number }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="created_at" let-row>
-            <bdi dir="ltr" class="dashboard-meta">{{ orderDate(row.created_at) }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="customer_name" let-row>
-            <bdi dir="auto">{{ row.customer_name || emptyValue() }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="status" let-row>
-            <span class="dashboard-chips">
-              <app-status-chip
-                enumName="OrderStatus"
-                [value]="row.status"
-                [displayLabel]="statusLabel(row.status)"
-                [variant]="statusVariant(row.status)"
-              />
-              <app-status-chip
-                enumName="OrderPaymentStatus"
-                [value]="row.payment_status"
-                [displayLabel]="'orders.paymentStatuses.' + row.payment_status | translate"
-                [variant]="paymentVariant(row.payment_status)"
-              />
+    @if (lowStockItems().length > 0) {
+      <ul class="dashboard-stock" data-testid="dashboard-low-stock">
+        @for (item of lowStockItems(); track item.variant_id) {
+          <li class="dashboard-stock__item">
+            <span class="dashboard-stock__name">
+              <app-entity-link type="product" [id]="item.product_id">
+                {{ item.product_name || item.sku || emptyValue() }}
+              </app-entity-link>
+              @if (item.location_code) {
+                <span class="dashboard-meta">{{ item.location_code }}</span>
+              }
             </span>
-          </ng-template>
-          <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money fw-medium">{{ row.grand_total | money }}</bdi>
-          </ng-template>
-        </app-data-table>
-      } @else {
-        <app-empty-state
-          data-testid="dashboard-recent-orders-empty"
-          icon="ri-shopping-bag-3-line"
-          [title]="'page.dashboard.recentOrders.empty.title' | translate"
-          [description]="'page.dashboard.recentOrders.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
-
-  <div class="col-lg-4">
-    <app-dashboard-tile
-      widgetKey="low-stock"
-      [status]="status()"
-      [title]="'page.dashboard.lowStock.title' | translate"
-      [subtitle]="'page.dashboard.widgets.currentState' | translate"
-      [skeletonRows]="5"
-      [errorMessage]="errorMessage()"
-      (retry)="retry()"
-    >
-      @if (can(permissionKeys.inventoryBalances)) {
-        <a
-          tileActions
-          class="dashboard-tile__action"
-          data-testid="dashboard-link-all-low-stock"
-          [routerLink]="inventoryBalancesLink"
-        >
-          {{ 'page.dashboard.lowStock.viewAll' | translate }}
-          <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
-        </a>
-      }
-
-      @if (lowStockItems().length > 0) {
-        <ul class="dashboard-stock" data-testid="dashboard-low-stock">
-          @for (item of lowStockItems(); track item.variant_id) {
-            <li class="dashboard-stock__item">
-              <span class="dashboard-stock__name">
-                <app-entity-link type="product" [id]="item.product_id">
-                  {{ item.product_name || item.sku || emptyValue() }}
-                </app-entity-link>
-                @if (item.location_code) {
-                  <span class="dashboard-meta">{{ item.location_code }}</span>
-                }
+            <span class="dashboard-stock__counts">
+              <bdi dir="ltr" class="dashboard-stock__available">{{ item.available }}</bdi>
+              <span class="dashboard-meta">
+                <app-bidi-translate
+                  [key]="'page.dashboard.lowStock.threshold'"
+                  [params]="{ count: item.threshold }"
+                />
               </span>
-              <span class="dashboard-stock__counts">
-                <bdi dir="ltr" class="dashboard-stock__available">{{ item.available }}</bdi>
-                <span class="dashboard-meta">
-                  <app-bidi-translate
-                    [key]="'page.dashboard.lowStock.threshold'"
-                    [params]="{ count: item.threshold }"
-                  />
-                </span>
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <app-empty-state
-          data-testid="dashboard-low-stock-empty"
-          icon="ri-checkbox-circle-line"
-          [title]="'page.dashboard.lowStock.empty.title' | translate"
-          [description]="'page.dashboard.lowStock.empty.description' | translate"
-        />
-      }
-    </app-dashboard-tile>
-  </div>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        data-testid="dashboard-low-stock-empty"
+        icon="ri-checkbox-circle-line"
+        [title]="'page.dashboard.lowStock.empty.title' | translate"
+        [description]="'page.dashboard.lowStock.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
+  <app-dashboard-tile
+    class="dashboard-grid__recent-orders"
+    widgetKey="recent-orders"
+    [status]="status()"
+    [title]="'page.dashboard.recentOrders.title' | translate"
+    [subtitle]="'page.dashboard.widgets.currentState' | translate"
+    [skeletonRows]="6"
+    [errorMessage]="errorMessage()"
+    (retry)="retry()"
+    [flush]="true"
+  >
+    @if (can(permissionKeys.orders)) {
+      <a
+        tileActions
+        class="dashboard-tile__action"
+        data-testid="dashboard-link-all-orders"
+        [routerLink]="ordersLink"
+      >
+        {{ 'page.dashboard.recentOrders.viewAll' | translate }}
+        <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+      </a>
+    }
+
+    @if (recentOrders().length > 0) {
+      <app-data-table
+        data-testid="dashboard-recent-orders"
+        [rows]="recentOrders()"
+        [columns]="recentOrderColumns()"
+        [compact]="true"
+        [tableLabel]="'page.dashboard.recentOrders.title' | translate"
+      >
+        <ng-template appDataTableCell="order_number" let-row>
+          <bdi dir="ltr">{{ row.order_number }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="created_at" let-row>
+          <bdi dir="ltr" class="dashboard-meta">{{ orderDate(row.created_at) }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="customer_name" let-row>
+          <bdi dir="auto">{{ row.customer_name || emptyValue() }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="status" let-row>
+          <span class="dashboard-chips">
+            <app-status-chip
+              enumName="OrderStatus"
+              [value]="row.status"
+              [displayLabel]="statusLabel(row.status)"
+              [variant]="statusVariant(row.status)"
+            />
+            <app-status-chip
+              enumName="OrderPaymentStatus"
+              [value]="row.payment_status"
+              [displayLabel]="'orders.paymentStatuses.' + row.payment_status | translate"
+              [variant]="paymentVariant(row.payment_status)"
+            />
+          </span>
+        </ng-template>
+        <ng-template appDataTableCell="grand_total" let-row>
+          <bdi dir="ltr" class="app-money fw-medium">{{ row.grand_total | money }}</bdi>
+        </ng-template>
+      </app-data-table>
+    } @else {
+      <app-empty-state
+        data-testid="dashboard-recent-orders-empty"
+        icon="ri-shopping-bag-3-line"
+        [title]="'page.dashboard.recentOrders.empty.title' | translate"
+        [description]="'page.dashboard.recentOrders.empty.description' | translate"
+      />
+    }
+  </app-dashboard-tile>
 </div>
-
 <!-- ------------------------------------------------------- Store at a glance -->
 <div class="row dashboard-kpis">
   @for (card of stateCards(); track card.id) {
@@ -449,6 +427,7 @@
         [status]="status()"
         [title]="card.labelKey | translate"
         [divider]="false"
+        [showHeading]="false"
         [skeletonRows]="2"
         [errorMessage]="errorMessage()"
         (retry)="retry()"

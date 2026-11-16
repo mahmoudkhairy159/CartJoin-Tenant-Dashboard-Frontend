@@ -51,6 +51,8 @@
               >
                 @for (option of resetOptions; track option) {
                   <mat-option [value]="option">{{ resetLabels()[option] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
               <p class="muted-color mt-8 mb-0">

@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { LOCALE_ID, ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -54,6 +55,7 @@ import { USER_SORTABLE_COLUMNS, userColumns } from './user-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

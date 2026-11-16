@@ -87,6 +87,8 @@ export interface MorphActorSelectOption {
             <mat-option [value]="null">{{ clearLabel() }}</mat-option>
             @for (option of options(); track option.kind) {
               <mat-option [value]="classFor(option.kind)">{{ option.label }}</mat-option>
+            } @empty {
+              <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
             }
           </mat-select>
         </mat-form-field>

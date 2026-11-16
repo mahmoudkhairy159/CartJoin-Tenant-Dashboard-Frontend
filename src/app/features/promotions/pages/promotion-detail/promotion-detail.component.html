@@ -115,49 +115,21 @@
                   <div>
                     <dt class="fw-medium">{{ 'promotions.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.starts_at | localDateTime"
-                        >{{ current.starts_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.starts_at" />
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'promotions.detail.endsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.ends_at | localDateTime"
-                        >{{ current.ends_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'promotions.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'promotions.detail.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.ends_at" />
                     </dd>
                   </div>
                 </ng-container>
               </app-info-card>
+              <app-lifecycle-card
+                [createdAt]="current.created_at"
+                [updatedAt]="current.updated_at"
+              />
             </div>
           </div>
 

@@ -233,21 +233,15 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'settlement-row-menu-' + row.id"
-                [attr.aria-label]="
+              <app-row-action
+                [testId]="'settlement-row-menu-' + row.id"
+                [label]="
                   'settlements.list.actionsFor'
                     | translate: { name: row.settlement_number ?? '#' + row.id }
                 "
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
                   mat-menu-item

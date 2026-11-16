@@ -21,16 +21,18 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
-        <app-action-button
+      <ng-container detailHeaderActions
+        ><app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'shipping-zone-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'shippingZones.actions.edit' | translate }}
-        </app-action-button>
+        </app-action-button></ng-container
+      >
+      <ng-template detailHeaderMenu>
         <app-action-button
           *appHasPermission="permissions.destroy"
           variant="danger"
@@ -40,7 +42,7 @@
         >
           {{ 'shippingZones.actions.delete' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -64,12 +66,7 @@
                       }}</bdi>
                     </dd>
                   </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shippingZones.columns.name' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="auto">{{ current.name }}</bdi>
-                    </dd>
-                  </div>
+
                   <div>
                     <dt class="fw-medium">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
                     <dd class="gray-color">
@@ -81,32 +78,10 @@
             </div>
 
             <div class="shipping-zone-detail__grid-item">
-              <app-info-card [title]="'shippingZones.detail.timestamps' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-medium">{{ 'shippingZones.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shippingZones.detail.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
+              <app-lifecycle-card
+                [createdAt]="current.created_at"
+                [updatedAt]="current.updated_at"
+              />
             </div>
           </div>
 

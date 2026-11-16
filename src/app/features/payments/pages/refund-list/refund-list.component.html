@@ -57,14 +57,12 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="refund-list__actions d-inline-flex align-items-center">
-              <a
-                class="dot-btn"
-                [attr.data-testid]="'view-refund-' + row.id"
-                [routerLink]="detailLink(row)"
-                [attr.aria-label]="'refunds.list.viewRefund' | translate: { id: row.id }"
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [testId]="'view-refund-' + row.id"
+                [link]="detailLink(row)"
+                [label]="'refunds.list.viewRefund' | translate: { id: row.id }"
+                icon="ri-eye-line"
+              />
             </span>
           </ng-template>
         </app-data-table>

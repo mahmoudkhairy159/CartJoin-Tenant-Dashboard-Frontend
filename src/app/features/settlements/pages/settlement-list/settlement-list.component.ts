@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import {
   ChangeDetectionStrategy,
@@ -81,6 +82,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     DateRangeComponent,
     MoneyPipe,
     ReactiveFormsModule,
@@ -150,8 +152,7 @@ export class SettlementListComponent implements OnInit {
   private readonly currencyCode = (id: number): string =>
     this.currencyLookup.codeFor(id) ?? `#${id}`;
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

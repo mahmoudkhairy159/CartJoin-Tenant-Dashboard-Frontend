@@ -37,7 +37,10 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -95,6 +98,7 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
@@ -155,8 +159,7 @@ export class SettlementDetailComponent {
   readonly canDispute = computed(() => canDisputeSettlement(this.record()?.status ?? null));
   readonly canResolve = computed(() => canResolveSettlementDispute(this.record()?.status ?? null));
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

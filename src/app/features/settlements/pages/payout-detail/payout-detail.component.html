@@ -27,7 +27,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           Only the legal move out of the current status: every refusal is a
           409 the operator could not have foreseen.
@@ -110,7 +111,7 @@
             {{ 'settlements.payouts.cancel.action' | translate }}
           </app-action-button>
         }
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 

@@ -23,12 +23,6 @@
 
 /* Fact tiles inherit the shared entity-detail composition; the invoice adds
    an auto-fill grid so the ~16 facts wrap at any width. */
-.invoice-detail__facts {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-}
-
 .invoice-detail__amount {
   font-weight: 500;
 }
@@ -133,10 +127,6 @@
 }
 
 @media (max-width: 767px) {
-  .invoice-detail__facts {
-    grid-template-columns: 1fr;
-  }
-
   .invoice-detail__snapshot-fact {
     grid-template-columns: 1fr;
   }

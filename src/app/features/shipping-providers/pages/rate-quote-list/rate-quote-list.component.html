@@ -70,20 +70,12 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'rate-quote-row-menu-' + row.id"
-                [attr.aria-label]="
-                  'shippingRateQuotes.list.actionsFor' | translate: { amount: row.amount }
-                "
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'rate-quote-row-menu-' + row.id"
+                [label]="'shippingRateQuotes.list.actionsFor' | translate: { amount: row.amount }"
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <!-- There is no update route, so there is nothing to edit. -->
                 <button

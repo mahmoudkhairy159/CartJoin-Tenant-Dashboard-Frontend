@@ -2307,3 +2307,38 @@ blockquote {
     font-size: 14px !important;
   }
 }
+
+// Material's outlined border is included in the common 44px control box.
+body .mat-mdc-button-base:not(.mat-mdc-menu-item),
+body .action-button.mat-mdc-button-base {
+  box-sizing: border-box;
+  block-size: var(--appTouchTarget) !important;
+  min-block-size: var(--appTouchTarget) !important;
+  max-block-size: var(--appTouchTarget);
+  padding-block: 0 !important;
+  border-radius: var(--appRadiusControl);
+  font-weight: 500;
+}
+body .mat-mdc-icon-button {
+  inline-size: var(--appTouchTarget);
+  min-inline-size: var(--appTouchTarget);
+  --mat-icon-button-state-layer-size: var(--appTouchTarget);
+  --mdc-icon-button-state-layer-size: var(--appTouchTarget);
+  display: inline-grid;
+  place-items: center;
+}
+
+.dashboard-tile .app-inline-state {
+  min-block-size: 0;
+  padding: var(--appSpace4);
+}
+
+body .action-button.action-button--text {
+  background: transparent !important;
+  color: var(--appTextColor) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body .action-button.action-button--text:hover {
+  background: var(--appHoverSurfaceColor) !important;
+}

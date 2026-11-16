@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ const ATTRIBUTE_FILTER_SPEC: FilterSpec<AttributeFilters> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     TranslatePipe,
     MatButtonModule,
     MatMenuModule,

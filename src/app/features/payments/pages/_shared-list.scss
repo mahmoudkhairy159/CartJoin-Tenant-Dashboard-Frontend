@@ -32,7 +32,7 @@
     .input-control {
       width: 100%;
       min-width: 0;
-      min-height: 42px;
+      min-block-size: var(--appTouchTarget);
       line-height: 1.45;
     }
   }

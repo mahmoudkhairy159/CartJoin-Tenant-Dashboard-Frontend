@@ -62,20 +62,12 @@
 
           <ng-template appDataTableCell="actions" let-branch>
             <span class="branches-list__actions d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #branchMenuTrigger="matMenuTrigger"
-                [class.is-open]="branchMenuTrigger.menuOpen"
-                [attr.data-testid]="'branch-row-menu-' + branch.id"
-                [attr.aria-label]="
-                  'tenantBranches.list.actionsFor' | translate: { name: branch.name }
-                "
-                [matMenuTriggerFor]="branchActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'branch-row-menu-' + branch.id"
+                [label]="'tenantBranches.list.actionsFor' | translate: { name: branch.name }"
+                [menu]="branchActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu
                 #branchActionsMenu="matMenu"
                 class="dotMenu two monthMenu"

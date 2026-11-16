@@ -1,3 +1,4 @@
+import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 /**
  * Customer accounts, from `Modules/User/routes/tenant-api.php`.
  *
@@ -41,6 +42,11 @@ export interface UserWriteOptions {
 
 @Injectable({ providedIn: 'root' })
 export class UsersApiService extends CrudApiService<User, number> {
+  readonly pickerSource = withEntityDetails(
+    (query) => this.listDropdown(query.search),
+    (id, context) => this.show(id, { context }),
+  );
+
   constructor(api: ApiClient) {
     super(api, 'users', {
       // POST /users/{id}/toggle-is-active — Users is the one POST toggle

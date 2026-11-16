@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -64,6 +65,7 @@ const MEMBERS_PAGE_SIZE = 25;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -158,8 +160,7 @@ export class UserGroupDetailComponent {
    * `tenantPermission`, so this picker works for a role that can manage members
    * without being able to open the customer list.
    */
-  readonly customerSource = (query: { search?: string; per_page: number }) =>
-    this.users.listDropdown(query.search) as never;
+  readonly customerSource = this.users.pickerSource;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

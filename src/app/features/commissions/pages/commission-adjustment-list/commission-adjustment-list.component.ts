@@ -198,8 +198,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
   private readonly currencyCode = (id: number): string =>
     this.currencyLookup.codeFor(id) ?? `#${id}`;
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

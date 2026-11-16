@@ -144,6 +144,8 @@
               >
                 @for (value of writableTypes; track value) {
                   <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>

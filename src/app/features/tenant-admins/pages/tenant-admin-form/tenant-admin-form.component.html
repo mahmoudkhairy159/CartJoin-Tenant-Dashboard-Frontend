@@ -59,9 +59,11 @@
             } @else {
               <app-entity-select
                 formControlName="role_id"
+                [selectedOption]="selected_role_id()"
                 [label]="'tenantAdmins.form.fields.role' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="roleSource"
+                createRoute="/tenant-roles/new"
                 [required]="true"
               />
             }

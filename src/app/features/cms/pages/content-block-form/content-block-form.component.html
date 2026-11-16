@@ -67,6 +67,8 @@
               >
                 @for (type of types; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
               <p class="muted-color mt-8 mb-0">{{ 'contentBlocks.form.hints.type' | translate }}</p>

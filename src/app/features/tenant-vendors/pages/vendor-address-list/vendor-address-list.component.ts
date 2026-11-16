@@ -94,9 +94,7 @@ export class VendorAddressListComponent implements OnInit {
   readonly pageSizeOptions = TENANT_VENDOR_PAGE_SIZE_OPTIONS;
 
   readonly filterDefinitions = translatedComputed(() =>
-    vendorAddressFilters(this.i18n, (query) =>
-      this.api.vendorOptionsSource({ search: query.search, per_page: query.per_page }),
-    ),
+    vendorAddressFilters(this.i18n, this.api.pickerSource),
   );
 
   ngOnInit(): void {

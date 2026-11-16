@@ -68,6 +68,8 @@
               <mat-option [value]="value">{{
                 'wallet.reports.export.types.' + value | translate
               }}</mat-option>
+            } @empty {
+              <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
             }
           </mat-select>
         </div>

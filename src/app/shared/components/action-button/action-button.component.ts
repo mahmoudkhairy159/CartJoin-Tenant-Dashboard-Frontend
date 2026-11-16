@@ -5,7 +5,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 
 /** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete and other destructive actions. */
-export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
 
 /**
  * Shared Tagus toolbar action control. Primary matches products-list Create
@@ -115,6 +115,8 @@ export class ActionButtonComponent {
     switch (this.variant()) {
       case 'primary':
         return `${base} action-button--primary default-btn tagus small`;
+      case 'text':
+        return `${base} action-button--text`;
       case 'danger':
         return `${base} action-button--danger small`;
       default:

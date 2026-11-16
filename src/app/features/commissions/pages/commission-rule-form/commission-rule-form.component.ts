@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -106,6 +107,9 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
+  readonly selected_vendor_id = signal<DropdownOption | null>(null);
+  readonly selected_category_id = signal<DropdownOption | null>(null);
+  readonly selected_product_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
   private readonly recordId = signal<number | null>(null);
@@ -131,14 +135,11 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
     ),
   );
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
-  readonly categorySource: EntitySelectSource = (query) =>
-    this.categories.dropdownSource({ search: query.search, per_page: query.per_page });
+  readonly categorySource: EntitySelectSource = this.categories.pickerSource;
 
-  readonly productSource: EntitySelectSource = (query) =>
-    this.products.dropdown({ search: query.search, per_page: query.per_page });
+  readonly productSource: EntitySelectSource = this.products.pickerSource;
 
   readonly form = this.fb.group({
     type: this.fb.control<CommissionRuleType>(CommissionRuleType.PERCENTAGE, Validators.required),
@@ -272,6 +273,21 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(rule: CommissionRule): void {
+    this.selected_vendor_id.set(
+      rule.vendor_id != null && rule.vendor_name
+        ? { id: rule.vendor_id!, name: rule.vendor_name! }
+        : null,
+    );
+    this.selected_category_id.set(
+      rule.category_id != null && rule.category_name
+        ? { id: rule.category_id!, name: rule.category_name! }
+        : null,
+    );
+    this.selected_product_id.set(
+      rule.product_id != null && rule.product_name
+        ? { id: rule.product_id!, name: rule.product_name! }
+        : null,
+    );
     this.scopeKind.set(ruleScopeKind(rule));
     this.form.patchValue({
       type: (rule.type as CommissionRuleType) ?? CommissionRuleType.PERCENTAGE,

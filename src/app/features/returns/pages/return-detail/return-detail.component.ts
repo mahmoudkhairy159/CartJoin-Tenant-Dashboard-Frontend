@@ -1,3 +1,5 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
+import { StatusTimelineComponent } from '@shared/components/status-timeline/status-timeline.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -17,7 +19,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSelectModule } from '@angular/material/select';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -96,12 +97,13 @@ type InspectionGroup = FormGroup<{
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
+    StatusTimelineComponent,
     BidiTranslateComponent,
     NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MatCheckboxModule,
-    MatExpansionModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -174,6 +176,15 @@ export class ReturnDetailComponent {
 
   readonly items = computed(() => this.orderReturn()?.items ?? []);
   readonly shipments = computed(() => this.orderReturn()?.shipments ?? []);
+  readonly timelineEntries = computed(() =>
+    this.history().map((entry) => ({
+      id: entry.id,
+      from: entry.from_status,
+      to: entry.to_status ?? '',
+      at: entry.created_at,
+      note: entry.comment,
+    })),
+  );
   readonly history = computed(() => [...(this.orderReturn()?.status_history ?? [])].reverse());
 
   readonly currentStatus = computed(() => this.orderReturn()?.status ?? null);

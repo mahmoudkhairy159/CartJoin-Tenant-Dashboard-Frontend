@@ -78,16 +78,13 @@
           <ng-template appDataTableCell="has_proof" let-row>
             @if (row.has_proof) {
               @if (canConfirmCapture()) {
-                <button
-                  type="button"
-                  class="dot-btn"
-                  [attr.data-testid]="'payment-proof-' + row.id"
+                <app-row-action
+                  [testId]="'payment-proof-' + row.id"
                   [disabled]="busyId() !== null"
-                  [attr.aria-label]="'payments.actions.viewProof' | translate"
-                  (click)="openProof(row)"
-                >
-                  <i class="ri-file-text-line" aria-hidden="true"></i>
-                </button>
+                  [label]="'payments.actions.viewProof' | translate"
+                  (clicked)="openProof(row)"
+                  icon="ri-file-text-line"
+                />
               } @else {
                 <bdi>{{ 'payments.proof.attached' | translate }}</bdi>
               }

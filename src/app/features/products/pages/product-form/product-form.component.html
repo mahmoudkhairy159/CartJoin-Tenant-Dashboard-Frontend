@@ -21,14 +21,14 @@
         (retry)="reload()"
       />
     } @else {
-      <form class="product-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <form class="app-form-stack" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="product-form__summary">{{
             summary | translate
           }}</app-alert>
         }
 
-        <div class="product-form__grid">
+        <div class="app-form-grid">
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="product-sku">
@@ -44,9 +44,9 @@
                 />
               </mat-form-field>
             </div>
-            <p class="product-form__hint">{{ 'products.form.hints.sku' | translate }}</p>
+            <p class="app-field-hint">{{ 'products.form.hints.sku' | translate }}</p>
             @if (controlError('sku'); as error) {
-              <p class="product-form__summary">{{ error | translate }}</p>
+              <p class="app-field-error" role="alert">{{ error | translate }}</p>
             }
           </div>
 
@@ -59,6 +59,8 @@
                 <mat-select id="product-type" formControlName="type">
                   @for (option of typeOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
@@ -74,11 +76,13 @@
                 <mat-select id="product-status" formControlName="status">
                   @for (option of statusOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
             </div>
-            <p class="product-form__hint">{{ 'products.form.hints.status' | translate }}</p>
+            <p class="app-field-hint">{{ 'products.form.hints.status' | translate }}</p>
           </div>
 
           <div class="product-form__cell">
@@ -90,6 +94,8 @@
                 <mat-select id="product-weight-unit" formControlName="weight_unit">
                   @for (option of weightUnitOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
@@ -104,8 +110,12 @@
               [label]="'products.form.fields.categories' | translate"
               [placeholder]="'products.form.placeholders.categories' | translate"
               [source]="categorySource"
+              createRoute="/categories/new"
+              [labels]="categoryLabels()"
+              [primaryId]="primaryCategoryId()"
+              [primaryLabel]="'pickers.primary' | translate"
+              [hint]="'products.form.hints.categories' | translate"
             />
-            <p class="product-form__hint">{{ 'products.form.hints.categories' | translate }}</p>
           </div>
         </div>
 
@@ -115,7 +125,7 @@
           [fields]="translatableFields()"
         />
 
-        <div class="product-form__media-grid">
+        <div class="app-form-media">
           <section class="product-form__media" data-testid="product-cover">
             <h6>{{ 'products.form.image.title' | translate }}</h6>
             <app-image-upload

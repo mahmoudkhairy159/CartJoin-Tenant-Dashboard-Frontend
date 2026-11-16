@@ -199,23 +199,10 @@
                       >
                     </dd>
                   </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i>
-                      {{ 'banners.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
                 </dl>
               </div>
             </app-entity-card>
+            <app-lifecycle-card [updatedAt]="current.updated_at" />
 
             <app-entity-card [title]="'banners.detail.media' | translate">
               <figure

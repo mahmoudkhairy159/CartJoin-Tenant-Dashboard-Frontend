@@ -14,8 +14,7 @@
   @if (record(); as account) {
     <app-detail-header
       detailPageHeader
-      [title]="'loyalty.accounts.detail.title' | translate"
-      [subtitle]="account.public_id ?? dash()"
+      [title]="account.public_id || dash()"
       icon="ri-user-star-line"
     >
       <ng-container detailHeaderChips>
@@ -31,7 +30,8 @@
         }
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!-- Each verb is offered only from a state that accepts it. -->
         @if (canSuspend(account.status_id ?? null)) {
           <app-action-button
@@ -64,7 +64,7 @@
         >
           {{ 'loyalty.adjustments.actions.propose' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 

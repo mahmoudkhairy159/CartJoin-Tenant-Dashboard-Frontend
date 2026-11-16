@@ -4,12 +4,6 @@
   gap: 16px;
 }
 
-.coupon-detail__facts {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-}
-
 .coupon-detail__redemptions-toolbar {
   display: flex;
   justify-content: flex-end;
@@ -17,7 +11,4 @@
 }
 
 @media (max-width: 767px) {
-  .coupon-detail__facts {
-    grid-template-columns: 1fr;
-  }
 }

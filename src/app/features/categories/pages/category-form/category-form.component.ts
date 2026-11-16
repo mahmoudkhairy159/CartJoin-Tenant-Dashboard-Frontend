@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -97,6 +98,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
+  readonly selected_parent_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly recordId = signal<number | null>(null);
@@ -151,22 +153,25 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
    * not blocked server-side). The dropdown endpoint filters by tenant; the
    * subtree exclusion is applied on top from the tree.
    */
-  readonly parentSource = (query: { search?: string; per_page: number }) =>
-    this.api
-      .dropdown({
-        search: query.search,
-        per_page: query.per_page,
-      })
-      .pipe(
-        map((page) =>
-          page
-            ? {
-                ...page,
-                items: page.items.filter((item) => !this.excludedParentIds()?.has(item.id)),
-              }
-            : page,
+  readonly parentSource = Object.assign(
+    (query: { search?: string; per_page: number }) =>
+      this.api
+        .dropdown({
+          search: query.search,
+          per_page: query.per_page,
+        })
+        .pipe(
+          map((page) =>
+            page
+              ? {
+                  ...page,
+                  items: page.items.filter((item) => !this.excludedParentIds()?.has(item.id)),
+                }
+              : page,
+          ),
         ),
-      );
+    { resolve: this.api.pickerSource.resolve },
+  );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('categories.form.locales.en'), dir: 'ltr' },
@@ -414,6 +419,11 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Category): void {
+    this.selected_parent_id.set(
+      record.parent?.id != null && record.parent?.name
+        ? { id: record.parent?.id!, name: record.parent?.name! }
+        : null,
+    );
     this.record.set(record);
     this.form.reset({
       parent_id: record.parent_id,

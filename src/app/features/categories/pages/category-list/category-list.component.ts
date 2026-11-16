@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
@@ -61,6 +62,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

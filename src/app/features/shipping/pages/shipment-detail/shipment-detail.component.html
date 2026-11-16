@@ -340,6 +340,8 @@
                     >
                       @for (value of statuses; track value) {
                         <mat-option [value]="value">{{ statusText(value) }}</mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                   </div>
@@ -430,27 +432,22 @@
                   </div>
                   <span class="d-inline-flex align-items-center gap-2">
                     @if (label.label_url) {
-                      <a
-                        class="dot-btn"
+                      <app-row-action
                         [href]="label.label_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        [attr.data-testid]="'shipment-label-open-' + label.id"
-                        [attr.aria-label]="'shipmentLabels.actions.open' | translate"
-                      >
-                        <i class="ri-external-link-line" aria-hidden="true"></i>
-                      </a>
+                        [testId]="'shipment-label-open-' + label.id"
+                        [label]="'shipmentLabels.actions.open' | translate"
+                        icon="ri-external-link-line"
+                      />
                     }
-                    <button
+                    <app-row-action
                       *appHasPermission="labelPermissions.destroy"
-                      type="button"
-                      class="dot-btn dot-btn--danger"
-                      [attr.data-testid]="'shipment-label-delete-' + label.id"
-                      [attr.aria-label]="'shipmentLabels.actions.delete' | translate"
-                      (click)="confirmDeleteLabel(label)"
-                    >
-                      <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                    </button>
+                      [testId]="'shipment-label-delete-' + label.id"
+                      [label]="'shipmentLabels.actions.delete' | translate"
+                      (clicked)="confirmDeleteLabel(label)"
+                      icon="ri-delete-bin-line"
+                    />
                   </span>
                 </li>
               }

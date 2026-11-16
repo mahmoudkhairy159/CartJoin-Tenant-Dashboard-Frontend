@@ -120,11 +120,10 @@ export class CommissionPreviewComponent {
   readonly sourceLabels = translatedComputed(() => resolutionSourceLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('commissions.emptyValue'));
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
-  readonly categorySource: EntitySelectSource = (query) => this.categories.dropdownSource(query);
-  readonly productSource: EntitySelectSource = (query) => this.products.dropdown(query);
+  readonly categorySource: EntitySelectSource = this.categories.pickerSource;
+  readonly productSource: EntitySelectSource = this.products.pickerSource;
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

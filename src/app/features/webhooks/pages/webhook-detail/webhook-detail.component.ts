@@ -34,7 +34,10 @@ import {
   DataTableColumn,
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -93,6 +96,7 @@ const DELIVERY_PAGE_SIZE = 15;
     DataTableCellDirective,
     DataTableComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

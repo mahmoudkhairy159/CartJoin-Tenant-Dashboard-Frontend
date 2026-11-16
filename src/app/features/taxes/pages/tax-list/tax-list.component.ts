@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -53,6 +54,7 @@ import { taxColumns, taxFilters, taxSortDefinition, taxStatusLabels } from '../t
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import {
   ChangeDetectionStrategy,
@@ -74,6 +75,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     DateRangeComponent,
     RouterLink,
     TranslatePipe,

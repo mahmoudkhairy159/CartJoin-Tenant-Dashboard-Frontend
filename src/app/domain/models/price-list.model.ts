@@ -38,6 +38,7 @@ export interface PriceListItem {
   price_list_id: number;
   variant_id: number;
   product_id?: number | null;
+  product_name?: string | null;
   variant_sku?: string | null;
   variant_name?: string | null;
   price: string;

@@ -14,7 +14,7 @@
   @if (record(); as review) {
     <app-detail-header
       detailPageHeader
-      [title]="review.title || ('reviews.detail.title' | translate)"
+      [title]="review.title || '#' + review.id"
       [subtitle]="stars(review.rating)"
       icon="ri-star-line"
     >
@@ -26,7 +26,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!-- Three verbs, three keys; moderation only while pending. -->
         @if (canModerate()) {
           <app-action-button
@@ -68,7 +69,7 @@
         >
           {{ 'reviews.actions.backToList' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -128,12 +129,7 @@
                   <p class="mb-0">{{ response.body || dash() }}</p>
                   @if (response.created_at) {
                     <p class="muted-color mt-8 mb-0">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="response.created_at | localDateTime"
-                        >{{ response.created_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="response.created_at" />
                     </p>
                   }
                 </article>

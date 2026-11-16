@@ -18,17 +18,19 @@
       [subtitle]="currentBranch.slug"
       icon="ri-map-pin-line"
     >
-      <ng-container detailHeaderActions>
-        <app-action-button
+      <ng-container detailHeaderActions
+        ><app-action-button
           *appHasPermission="branchesUpdatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-branch-' + currentBranch.id"
           [routerLink]="['/tenant-branches', currentBranch.id, 'edit']"
           [queryParams]="scopeQueryParams()"
         >
           {{ 'tenantBranches.actions.edit' | translate }}
-        </app-action-button>
+        </app-action-button></ng-container
+      >
+      <ng-template detailHeaderMenu>
         <app-action-button
           *appHasPermission="branchesDestroyPermission"
           variant="danger"
@@ -38,7 +40,7 @@
         >
           {{ 'tenantBranches.actions.delete' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 

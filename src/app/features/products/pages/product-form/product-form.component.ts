@@ -7,7 +7,6 @@ import {
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -85,7 +84,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ProductsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
-  private readonly categoryPicker = viewChild(EntityMultiPickerComponent);
+  readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
+  readonly primaryCategoryId = signal<number | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -128,8 +128,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   galleryFull = computed(() => this.galleryPreviews().length >= this.maxImages);
 
   /** Categories belong to the acting store, so the feed needs no owner. */
-  readonly categorySource = (query: { search?: string }) =>
-    this.categoriesApi.dropdownSource({ search: query.search });
+  readonly categorySource = this.categoriesApi.pickerSource;
 
   readonly form = this.fb.group({
     en: this.fb.group({
@@ -392,13 +391,17 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       weight_unit: WeightUnit.KG,
       categories: (record.categories ?? []).map((category) => category.id),
     });
-    this.categoryPicker()?.labelEntries(
+    this.categoryLabels.set(
       Object.fromEntries(
         (record.categories ?? []).map((category) => [
           category.id,
           category.name ?? `#${category.id}`,
         ]),
       ),
+    );
+    this.primaryCategoryId.set(
+      record.categories?.find((category) => category.primary || category.pivot?.is_primary)?.id ??
+        null,
     );
     this.rememberCleanForm();
   }

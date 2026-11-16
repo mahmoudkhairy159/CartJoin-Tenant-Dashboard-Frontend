@@ -121,8 +121,7 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
 
   readonly cadenceLabelMap = translatedComputed(() => cadenceLabels(this.i18n));
 
-  readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
   readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

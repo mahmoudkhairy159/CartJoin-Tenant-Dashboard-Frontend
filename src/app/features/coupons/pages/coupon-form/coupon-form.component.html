@@ -71,6 +71,8 @@
               >
                 @for (type of types; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>
@@ -300,6 +302,7 @@
                 [label]="'coupons.form.restrictions.addProduct' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="productSource"
+                createRoute="/products/new"
                 (selectedOptionChange)="addProduct($event)"
               />
 
@@ -307,7 +310,9 @@
                 <ul class="coupon-form__chips" data-testid="coupon-products">
                   @for (entry of products(); track entry.id; let index = $index) {
                     <li class="coupon-form__chip">
-                      <app-entity-link type="product" [id]="entry.id"><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link>
+                      <app-entity-link type="product" [id]="entry.id"
+                        ><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link
+                      >
                       <button
                         type="button"
                         class="coupon-form__chip-remove"
@@ -334,6 +339,7 @@
                 [label]="'coupons.form.restrictions.addCategory' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="categorySource"
+                createRoute="/categories/new"
                 (selectedOptionChange)="addCategory($event)"
               />
 
@@ -341,7 +347,9 @@
                 <ul class="coupon-form__chips" data-testid="coupon-categories">
                   @for (entry of categories(); track entry.id; let index = $index) {
                     <li class="coupon-form__chip">
-                      <app-entity-link type="category" [id]="entry.id"><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link>
+                      <app-entity-link type="category" [id]="entry.id"
+                        ><bdi dir="auto">{{ entry.label }}</bdi></app-entity-link
+                      >
                       <button
                         type="button"
                         class="coupon-form__chip-remove"

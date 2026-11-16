@@ -116,6 +116,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly addressType = TenantAdminAddressType;
   readonly createRolePermission = TENANT_ROLE_PERMISSIONS.create;
   readonly validateAvatar = validateTenantAdminAvatar;
+  readonly selected_role_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly adminId = signal<number | null>(null);
@@ -346,6 +347,11 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patchAdmin(admin: TenantAdmin): void {
+    this.selected_role_id.set(
+      admin.role?.id != null && admin.role?.name
+        ? { id: admin.role?.id!, name: admin.role?.name! }
+        : null,
+    );
     this.patching = true;
     this.form.reset({
       role_id: admin.role_id,

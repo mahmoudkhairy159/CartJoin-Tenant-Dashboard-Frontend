@@ -47,6 +47,7 @@
                 [label]="'shippingMethods.form.fields.zone' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="zoneSource"
+                createRoute="/shipping-zones/new"
                 [required]="true"
               />
               <p class="muted-color mt-8 mb-0">
@@ -103,6 +104,8 @@
               >
                 @for (type of types; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>

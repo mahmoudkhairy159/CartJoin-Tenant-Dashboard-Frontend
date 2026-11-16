@@ -29,15 +29,17 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
         [class.dashboard-tile--flush]="flush()"
         [attr.data-testid]="'dashboard-widget-' + widgetKey()"
       >
-        <mat-card-header [class.border-bottom]="divider()">
-          <div class="dashboard-tile__heading">
-            <h5 class="mb-0">{{ title() }}</h5>
-            @if (subtitle(); as copy) {
-              <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
-            }
-          </div>
-          <ng-content select="[tileActions]" />
-        </mat-card-header>
+        @if (showHeading()) {
+          <mat-card-header [class.border-bottom]="divider()">
+            <div class="dashboard-tile__heading">
+              <h5 class="mb-0">{{ title() }}</h5>
+              @if (subtitle(); as copy) {
+                <span class="dashboard-tile__subtitle gray-color">{{ copy }}</span>
+              }
+            </div>
+            <ng-content select="[tileActions]" />
+          </mat-card-header>
+        }
 
         <mat-card-content>
           @switch (status()) {
@@ -76,11 +78,13 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
   styles: `
     :host {
       display: block;
-      min-width: 0;
+      min-inline-size: 0;
+      block-size: 100%;
     }
 
     .dashboard-tile {
-      height: calc(100% - 25px);
+      height: 100%;
+      margin-block-end: 0 !important;
     }
 
     .dashboard-tile__heading {
@@ -117,6 +121,7 @@ export class DashboardTileComponent {
   readonly skeletonRows = input(3);
   /** Draw the Tagus header rule under the title. */
   readonly divider = input(true);
+  readonly showHeading = input(true);
   /** Remove the content padding so an embedded table meets the card edge. */
   readonly flush = input(false);
   readonly retry = output<void>();

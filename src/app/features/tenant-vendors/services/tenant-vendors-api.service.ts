@@ -1,3 +1,4 @@
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select-options.service';
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
@@ -77,6 +78,19 @@ export class TenantVendorsApiService {
   private readonly vendorsPath = 'tenant-vendors';
   private readonly addressesPath = 'vendor-addresses';
   private readonly payoutAccountsPath = 'vendor-payout-accounts';
+
+  readonly pickerSource: EntitySelectSource = Object.assign(
+    (query: { search?: string; per_page: number }) => this.vendorOptionsSource(query),
+    {
+      resolve: (id: number) =>
+        this.listVendors({ vendorId: id, per_page: 1 }).pipe(
+          map((page) => {
+            const record = page?.items.find((item) => item.vendor_id === id);
+            return record?.vendor?.name ? { id, name: record.vendor.name } : undefined;
+          }),
+        ),
+    },
+  );
 
   // ------------------------------------------------------------------
   // Vendor associations

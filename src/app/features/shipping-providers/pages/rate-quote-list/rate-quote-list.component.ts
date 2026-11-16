@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,6 +59,7 @@ import { expiryLabels, rateQuoteColumns, rateQuoteFilters } from '../shipping-pr
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     MoneyPipe,
     TranslatePipe,
     MatButtonModule,

@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -79,6 +80,8 @@ export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly permissionsMap = PRICE_LIST_PERMISSIONS;
 
+  readonly selected_currency_id = signal<DropdownOption | null>(null);
+  readonly selected_user_group_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
   readonly listId = signal<number | null>(null);
@@ -216,6 +219,16 @@ export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(list: PriceList): void {
+    this.selected_currency_id.set(
+      list.currency_id != null && list.currency_code
+        ? { id: list.currency_id!, name: list.currency_code! }
+        : null,
+    );
+    this.selected_user_group_id.set(
+      list.user_group_id != null && list.user_group_name
+        ? { id: list.user_group_id!, name: list.user_group_name! }
+        : null,
+    );
     this.form.patchValue({
       name: list.name,
       currency_id: list.currency_id,

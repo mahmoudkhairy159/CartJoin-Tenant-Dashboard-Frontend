@@ -1,3 +1,6 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -56,7 +59,6 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -88,6 +90,9 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
+    RelativeDateComponent,
+    RowActionComponent,
     MatMenuModule,
     VariantPickerComponent,
     MoneyPipe,
@@ -108,7 +113,6 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
     HasPermissionDirective,
     InfoCardComponent,
     LoadingBlockComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './flash-sale-detail.component.html',

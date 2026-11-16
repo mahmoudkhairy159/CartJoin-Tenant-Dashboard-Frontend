@@ -73,20 +73,12 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'settlement-setting-row-menu-' + row.vendor_id"
-                [attr.aria-label]="
-                  'settlements.settings.actionsFor' | translate: { vendor: row.vendor_id }
-                "
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'settlement-setting-row-menu-' + row.vendor_id"
+                [label]="'settlements.settings.actionsFor' | translate: { vendor: row.vendor_id }"
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
                   *appHasPermission="permissions.update"

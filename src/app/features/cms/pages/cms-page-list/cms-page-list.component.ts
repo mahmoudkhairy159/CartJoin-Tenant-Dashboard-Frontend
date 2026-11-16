@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -72,6 +73,7 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

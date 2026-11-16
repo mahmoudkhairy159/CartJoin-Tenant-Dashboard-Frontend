@@ -202,6 +202,8 @@
                     >
                       @for (value of dispositions; track value) {
                         <mat-option [value]="value">{{ dispositionLabelMap()[value] }}</mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                   </div>

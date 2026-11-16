@@ -14,10 +14,17 @@ import { provideTranslateStub } from '../../../../testing/translate.stub';
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, VariantPickerComponent],
-  template: '<app-variant-picker [formControl]="control" [existingVariant]="original()" />',
+  template:
+    '<app-variant-picker [formControl]="control" [existingVariant]="original()" [compact]="compact()" />',
 })
 class HostComponent {
-  readonly original = signal<{ variant_id: number; product_id: number | null } | null>(null);
+  readonly compact = signal(false);
+  readonly original = signal<{
+    variant_id: number;
+    product_id: number | null;
+    variant_sku?: string;
+    variant_name?: null;
+  } | null>(null);
   readonly control = new FormControl<number | null>(null);
 }
 
@@ -58,6 +65,49 @@ describe('VariantPickerComponent', () => {
   });
 
   /** The whole reason this control exists: variants are reached through a product. */
+  it('renders a compact product link from its ID when the price item has no product name', async () => {
+    setUp();
+    fixture.componentInstance.compact.set(true);
+    fixture.componentInstance.original.set({
+      product_id: 22,
+      variant_id: 77,
+      variant_sku: 'CHAIR-22',
+      variant_name: null,
+    });
+    fixture.componentInstance.control.setValue(77);
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+    http
+      .match((request) => request.url.endsWith('/list-dropdown'))
+      .forEach((request) =>
+        request.flush(
+          envelope({
+            data: [{ id: 1, name: 'First-page product' }],
+            pagination: { total: 30, per_page: 10, current_page: 1, last_page: 3, from: 1, to: 10 },
+          }),
+        ),
+      );
+    http.expectOne(apiUrl('/product/products/22')).flush(envelope({ id: 22, name: 'Oak chair' }));
+    http
+      .expectOne(apiUrl('/product/products/22/variants'))
+      .flush(envelope([{ ...variant(), id: 77, product_id: 22, sku: 'CHAIR-22' }]));
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector(
+      '.variant-picker__product a',
+    ) as HTMLAnchorElement;
+    expect(link?.textContent).toContain('Oak chair');
+    expect(link?.getAttribute('href')).toBe('/products/22');
+    expect(fixture.nativeElement.querySelector('mat-select')?.textContent).toContain('CHAIR-22');
+    expect(fixture.componentInstance.control.value).toBe(77);
+    expect(fixture.componentInstance.control.pristine).toBe(true);
+    expect(picker().productControl.value).toBe(22);
+  });
+
   it('loads variants only after a product is picked', () => {
     setUp();
 
@@ -117,17 +167,20 @@ describe('VariantPickerComponent', () => {
     expect(fixture.componentInstance.control.value).toBe(42);
   });
 
-  it('links an existing variant to its supplied product even without a name', () => {
+  it('loads the supplied product variants without changing the stored variant', () => {
     setUp();
     fixture.componentInstance.original.set({ variant_id: 21, product_id: 7 });
     fixture.componentInstance.control.setValue(21);
     fixture.detectChanges();
-    const link = fixture.nativeElement.querySelector(
-      '.variant-picker__reference a',
-    ) as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('/products/7');
-    expect(link.textContent).toContain('#21');
-    http.expectNone((r) => r.url.includes('/variants'));
+    expect(picker().productControl.value).toBe(7);
+    http
+      .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
+      .flush(envelope([{ ...variant(), id: 21 }]));
+    fixture.detectChanges();
+    expect(picker().variantControl.value).toBe(21);
+    expect(fixture.componentInstance.control.value).toBe(21);
+    expect(fixture.componentInstance.control.dirty).toBe(false);
+    expect(picker().variants()[0]?.sku).toBe('SKU-A');
   });
 
   it('keeps an existing variant as text when its product id is missing', () => {

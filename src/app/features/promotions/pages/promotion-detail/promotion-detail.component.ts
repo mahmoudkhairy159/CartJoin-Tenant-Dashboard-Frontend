@@ -1,3 +1,5 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -25,7 +27,6 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PromotionsApiService } from '../../services/promotions-api.service';
@@ -44,6 +45,8 @@ import { promotionStatusLabels, promotionStatusVariant } from '../promotion-view
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
+    RelativeDateComponent,
     MatMenuModule,
     RouterLink,
     TranslatePipe,
@@ -56,7 +59,6 @@ import { promotionStatusLabels, promotionStatusVariant } from '../promotion-view
     HasPermissionDirective,
     InfoCardComponent,
     JsonViewerComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './promotion-detail.component.html',

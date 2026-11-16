@@ -74,18 +74,12 @@
             @if (canDecide(row)) {
               <ng-container *appHasPermission="permissions.accountsApprove">
                 <span class="d-inline-flex align-items-center">
-                  <button
-                    type="button"
-                    mat-button
-                    class="dot-btn"
-                    #rowMenuTrigger="matMenuTrigger"
-                    [class.is-open]="rowMenuTrigger.menuOpen"
-                    [attr.data-testid]="'loyalty-adjustment-row-menu-' + row.public_id"
-                    [attr.aria-label]="'loyalty.adjustments.actionsFor' | translate: { id: row.id }"
-                    [matMenuTriggerFor]="rowActionsMenu"
-                  >
-                    <i class="ri-more-2-fill" aria-hidden="true"></i>
-                  </button>
+                  <app-row-action
+                    [testId]="'loyalty-adjustment-row-menu-' + row.public_id"
+                    [label]="'loyalty.adjustments.actionsFor' | translate: { id: row.id }"
+                    [menu]="rowActionsMenu"
+                    icon="ri-more-2-fill"
+                  />
                   <mat-menu
                     #rowActionsMenu="matMenu"
                     class="dotMenu two monthMenu"

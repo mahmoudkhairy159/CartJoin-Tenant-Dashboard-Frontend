@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +88,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

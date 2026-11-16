@@ -1,3 +1,5 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
+import { StatusTimelineComponent } from '@shared/components/status-timeline/status-timeline.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -13,7 +15,6 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
@@ -85,13 +86,14 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
+    StatusTimelineComponent,
     BidiTranslateComponent,
     NgTemplateOutlet,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatCheckboxModule,
-    MatExpansionModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,
@@ -169,6 +171,15 @@ export class OrderDetailComponent {
   });
 
   /** Newest first: the most recent change is the one being acted on. */
+  readonly timelineEntries = computed(() =>
+    this.history().map((entry) => ({
+      id: entry.id,
+      from: entry.from_status,
+      to: entry.to_status ?? '',
+      at: entry.created_at,
+      note: entry.comment,
+    })),
+  );
   readonly history = computed(() => [...(this.order()?.status_history ?? [])].reverse());
 
   readonly totals = computed(() => {

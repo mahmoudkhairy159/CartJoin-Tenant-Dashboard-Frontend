@@ -1077,8 +1077,8 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
         --mdc-outlined-button-container-height: 40px;
         --mat-button-filled-container-height: 40px;
         --mat-button-outlined-container-height: 40px;
-        min-block-size: 40px;
-        block-size: 40px;
+        min-block-size: var(--appTouchTarget);
+        block-size: var(--appTouchTarget);
         margin: 0 !important;
         padding-block: 0 !important;
         font-weight: 500;
@@ -1213,8 +1213,8 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
       margin: 0;
       border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
       button {
-        min-block-size: 40px;
-        block-size: 40px;
+        min-block-size: var(--appTouchTarget);
+        block-size: var(--appTouchTarget);
         margin: 0 !important;
         padding-block: 0 !important;
         font-weight: 500;
@@ -1243,78 +1243,114 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   }
 }
 
-// Quiet, bounded launcher. MatMenuItem supplies keyboard navigation and focus.
-.app-launcher.mat-mdc-menu-panel.mat-mdc-menu-panel {
+// Admin launcher surface with fixed, fully contained tile geometry.
+.apps-launcher.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  box-sizing: border-box;
+  inline-size: min(352px, calc(100vw - 24px));
   min-inline-size: 0;
-  inline-size: min(344px, calc(100vw - 24px));
-  max-inline-size: min(344px, calc(100vw - 24px));
-  max-block-size: min(560px, calc(100dvh - 96px));
-  overflow-y: auto;
+  max-inline-size: min(352px, calc(100vw - 24px));
   border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
   background: var(--appElevatedSurfaceColor);
-  .menu-header {
-    background: transparent;
+  .mat-mdc-menu-content {
+    padding: 0;
+  }
+  .apps-launcher__header {
     padding: var(--appSpace3) var(--appSpace4);
   }
-  .menu-header h5 {
+  h5 {
     color: var(--appMutedTextColor);
-    font: 400 var(--appTextMeta) var(--fontFamily);
+    font: 400 var(--appTextMeta)/1.5 var(--fontFamily);
   }
-  .menu-body {
+  .apps-launcher__search {
+    padding: 0 var(--appSpace4) var(--appSpace2);
+  }
+  input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    font: inherit;
+  }
+  .apps-launcher__body {
+    max-block-size: min(480px, 60dvh);
+    overflow-y: auto;
     padding: var(--appSpace2);
   }
-  .menu-body > div {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .apps-launcher__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 96px);
+    justify-content: center;
     gap: var(--appSpace2);
   }
-  .dropdown-item {
-    display: flex;
-    justify-content: center;
-    text-align: center;
-    inline-size: 100%;
-    min-inline-size: 0;
-    block-size: 100px;
+  .apps-launcher__tile.mat-mdc-menu-item {
+    box-sizing: border-box;
+    inline-size: 96px;
+    block-size: 96px;
+    min-block-size: 96px;
     padding: var(--appSpace2);
+    margin: 0;
     border-radius: var(--appRadiusControl);
     color: var(--appTextColor);
-    margin: 0;
+    text-align: center;
     .mat-mdc-menu-item-text {
       display: grid;
       justify-items: center;
+      align-content: center;
       gap: var(--appSpace2);
+      inline-size: 100%;
       min-inline-size: 0;
     }
     i {
+      display: block;
+      inline-size: var(--appSpace5);
+      block-size: var(--appSpace5);
       color: var(--appMutedTextColor);
       font-size: var(--appSpace5);
-      margin: 0;
-      background: transparent;
+      line-height: 1;
     }
     span.d-block {
       display: -webkit-box !important;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      font: 400 var(--appTextMeta)/1.5 var(--fontFamily);
+      overflow-wrap: normal;
+      word-break: normal;
       white-space: normal;
+      font: 400 var(--appTextMeta)/1.5 var(--fontFamily);
     }
-    &:hover,
-    &:focus-visible {
+    &:hover {
       background: var(--appHoverSurfaceColor);
-      i {
-        color: var(--heraBlueColor);
-      }
-    }
-    &:focus-visible {
-      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-      outline-offset: calc(-1 * var(--appFocusRingWidth));
     }
   }
-  .menu-footer {
+  input:focus-visible,
+  a:focus-visible,
+  button:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: calc(-1 * var(--appFocusRingWidth));
+  }
+  .apps-launcher__footer {
     border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
     padding: var(--appSpace2);
+  }
+  .apps-launcher__find {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace2);
+    background: none;
+    border: 0;
+    border-radius: var(--appRadiusControl);
+    color: var(--appTextColor);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
   }
 }
 
@@ -1336,5 +1372,43 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   .app-menu-danger,
   .app-menu-danger i {
     color: var(--appNegativeColor);
+  }
+}
+
+.app-entity-select-panel .app-select-create {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace4);
+  color: var(--appTextColor);
+}
+.app-dialog-panel :is(mat-dialog-actions, [mat-dialog-actions]) {
+  margin-block-start: var(--appSpace6);
+}
+
+// Projected header actions retain handlers and permissions inside one neutral menu.
+.app-detail-actions-menu .app-detail-header__overflow-body {
+  display: grid;
+  gap: var(--appSpace1);
+}
+.app-detail-actions-menu app-action-button {
+  display: flex;
+}
+body .app-detail-actions-menu .action-button.mat-mdc-button-base {
+  justify-content: flex-start;
+  inline-size: 100%;
+  padding-inline: var(--appSpace3) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--appHeadingColor) !important;
+  text-align: start;
+  font-weight: 400;
+  &:hover,
+  &:focus-visible {
+    background: var(--appHoverSurfaceColor) !important;
+  }
+  &.action-button--danger {
+    color: var(--appNegativeColor) !important;
   }
 }

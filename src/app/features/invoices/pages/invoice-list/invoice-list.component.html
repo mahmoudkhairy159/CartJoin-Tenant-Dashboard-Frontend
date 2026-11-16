@@ -89,29 +89,20 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="invoice-list__actions d-inline-flex align-items-center gap-1">
-              <a
-                class="dot-btn"
-                [attr.data-testid]="'view-invoice-' + row.id"
-                [routerLink]="detailLink(row)"
-                [attr.aria-label]="
-                  'invoices.list.viewInvoice' | translate: { number: row.invoice_number }
-                "
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [testId]="'view-invoice-' + row.id"
+                [link]="detailLink(row)"
+                [label]="'invoices.list.viewInvoice' | translate: { number: row.invoice_number }"
+                icon="ri-eye-line"
+              />
               @if (row.pdf_ready) {
-                <button
-                  type="button"
-                  class="dot-btn"
-                  [attr.data-testid]="'invoice-pdf-' + row.id"
+                <app-row-action
+                  [testId]="'invoice-pdf-' + row.id"
                   [disabled]="pdfBusyId() !== null"
-                  [attr.aria-label]="
-                    'invoices.list.downloadPdf' | translate: { number: row.invoice_number }
-                  "
-                  (click)="downloadPdf(row)"
-                >
-                  <i class="ri-file-pdf-line" aria-hidden="true"></i>
-                </button>
+                  [label]="'invoices.list.downloadPdf' | translate: { number: row.invoice_number }"
+                  (clicked)="downloadPdf(row)"
+                  icon="ri-file-pdf-line"
+                />
               }
             </span>
           </ng-template>

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,13 +34,18 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
   selector: 'app-stat-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule],
+  imports: [MatCardModule, NgTemplateOutlet],
   template: `
-    <mat-card
-      class="tagus-card app-stat-card"
-      [class.mb-25]="!flat()"
-      [class.app-stat-card--flat]="flat()"
-    >
+    @if (flat()) {
+      <div class="app-stat-card app-stat-card--flat">
+        <ng-container [ngTemplateOutlet]="content" />
+      </div>
+    } @else {
+      <mat-card class="tagus-card app-stat-card mb-25"
+        ><ng-container [ngTemplateOutlet]="content"
+      /></mat-card>
+    }
+    <ng-template #content>
       <span class="app-stat-card__label">{{ label() }}</span>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
         <bdi [attr.dir]="valueDir()"
@@ -53,7 +59,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         <span class="app-stat-card__hint">{{ hint() }}</span>
       }
       <div class="app-stat-card__action"><ng-content /></div>
-    </mat-card>
+    </ng-template>
   `,
   styles: `
     :host {
@@ -92,7 +98,8 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       margin-block-start: auto;
     }
     .app-stat-card--flat {
-      min-block-size: calc(var(--appStatMinHeight) - var(--appHairlineWidth) * 2);
+      min-block-size: 0;
+      padding: 0 !important;
       box-shadow: none;
       border: 0 !important;
       margin: 0;

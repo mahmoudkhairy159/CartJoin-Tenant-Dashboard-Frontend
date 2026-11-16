@@ -257,19 +257,20 @@ body.dark-theme {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 25px; /* Tagus blank-page / not-found composition: the glyph sits in a soft
+  padding: var(
+    --appSpace4
+  ); /* Tagus blank-page / not-found composition: the glyph sits in a soft
      tinted well so the placeholder has a focal point without an
      illustration. */
 
   i {
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background-color: var(--appNeutralSoftColor);
-    color: var(--heraBlueColor);
-    font-size: 1.75rem;
+    inline-size: var(--appSpace5);
+    block-size: var(--appSpace5);
+    background: transparent;
+    color: var(--appMutedTextColor);
+    font-size: var(--appSpace5);
     line-height: 1;
   }
 
@@ -855,4 +856,105 @@ app-detail-tabs {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+body .tagus-mat-table .dot-btn,
+body .dot-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--appTouchTarget);
+  min-inline-size: var(--appTouchTarget) !important;
+  block-size: var(--appTouchTarget) !important;
+  min-block-size: var(--appTouchTarget);
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: var(--appRadiusControl) !important;
+  background: transparent !important;
+  color: var(--appMutedTextColor) !important;
+  &:hover {
+    background: var(--appHoverSurfaceColor) !important;
+    color: var(--appHeadingColor) !important;
+  }
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  }
+}
+.app-editable-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.app-editable-table {
+  inline-size: 100%;
+  min-inline-size: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.app-editable-table th {
+  white-space: nowrap;
+  padding: var(--appSpace2) var(--appSpace3);
+  text-align: start;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextMeta);
+  font-weight: 500;
+}
+.app-editable-table td {
+  box-sizing: border-box;
+  height: var(--appTableRowHeight);
+  padding: var(--appSpace1) var(--appSpace3);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+.app-editable-table .tagus-form-group {
+  margin: 0;
+}
+.app-editable-table .input-control {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace2);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  color: var(--appTextColor);
+}
+.app-editable-table__money {
+  text-align: end;
+  font-family: var(--appFontMono);
+}
+.app-editable-table__quantity {
+  inline-size: calc(var(--appSpace4) * 9);
+  text-align: end;
+}
+.app-editable-table__actions {
+  inline-size: 112px;
+  text-align: end;
+  white-space: nowrap;
+}
+.app-editable-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace3);
+  margin-block-start: var(--appSpace3);
+}
+
+// Wide data remains in a horizontally scrollable card at narrow widths.
+body .tagus-mat-table > table.mat-mdc-table {
+  display: table !important;
+  min-inline-size: 640px;
+  inline-size: 100%;
+}
+body .tagus-mat-table > .tagus-table-cards {
+  display: none !important;
+}
+body .tagus-mat-table .mat-mdc-row {
+  height: var(--appTableRowHeight);
+}
+
+.app-editable-table th.app-editable-table__money,
+.app-editable-table th.app-editable-table__quantity {
+  inline-size: calc(var(--appSpace4) * 9);
+  text-align: end;
 }

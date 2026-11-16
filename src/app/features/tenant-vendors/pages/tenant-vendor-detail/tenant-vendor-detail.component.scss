@@ -12,12 +12,6 @@
   gap: 16px;
 }
 
-.vendor-detail__facts {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-}
-
 .vendor-detail__logo {
   width: 34px;
   height: 34px;

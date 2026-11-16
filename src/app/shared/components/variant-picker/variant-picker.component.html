@@ -1,32 +1,70 @@
-<div class="app-form-grid variant-picker">
+<div
+  class="variant-picker"
+  [class.app-form-grid]="!compact()"
+  [class.variant-picker--compact]="compact()"
+>
   <div>
-    <app-entity-select
-      [formControl]="productControl"
-      [label]="productLabel() || ('pickers.variant.product' | translate)"
-      [placeholder]="'filters.selectPlaceholder' | translate"
-      [source]="productSource"
-    />
+    @if (compact() && productName() && !choosingProduct()) {
+      <div class="variant-picker__product">
+        <app-entity-link type="product" [id]="productControl.value" [name]="productName()" />
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'actions.edit' | translate"
+          [title]="'actions.edit' | translate"
+          (click)="choosingProduct.set(true)"
+        >
+          <i class="ri-pencil-line" aria-hidden="true"></i>
+        </button>
+      </div>
+    } @else {
+      <app-entity-select
+        [formControl]="productControl"
+        [label]="productLabel() || ('pickers.variant.product' | translate)"
+        [placeholder]="'filters.selectPlaceholder' | translate"
+        [source]="productSource"
+        [compact]="compact()"
+        [selectedOption]="selectedProduct()"
+        (selectedOptionChange)="selectedProduct.set($event); choosingProduct.set(false)"
+      />
+    }
   </div>
 
   <div>
     @let original = existingVariant();
     @let showOriginal = unresolved() && original?.variant_id === variantControl.value;
-    @let originalLabel = original?.variant_name || original?.variant_sku;
+    @let originalLabel = original?.variant_sku || original?.variant_name;
     <div class="tagus-form-group">
-      <label class="d-block mb-12 fw-medium gray-color" [id]="labelId">
-        {{ variantLabel() || ('pickers.variant.variant' | translate) }}
-      </label>
+      @if (!compact()) {
+        <label class="d-block mb-12 fw-medium gray-color" [id]="labelId">
+          {{ variantLabel() || ('pickers.variant.variant' | translate) }}
+        </label>
+      }
       <mat-select
         class="input-control"
         [formControl]="variantControl"
         [attr.data-testid]="testId()"
-        [aria-labelledby]="labelId"
+        [aria-labelledby]="compact() ? '' : labelId"
+        [aria-label]="variantLabel() || ('pickers.variant.variant' | translate)"
+        [title]="selectedVariantLabel()"
         [attr.aria-invalid]="!!error()"
         [aria-describedby]="error() ? errorId : ''"
         (blur)="markTouched()"
       >
-        @if (showOriginal && originalLabel) {
-          <mat-option [value]="original?.variant_id">{{ originalLabel }}</mat-option>
+        @if (showOriginal) {
+          <mat-option [value]="original?.variant_id">{{
+            originalLabel || '#' + original?.variant_id
+          }}</mat-option>
+        }
+        @if (!variants().length && !showOriginal) {
+          <mat-option disabled>{{
+            (loading()
+              ? 'pickers.variant.loading'
+              : productControl.value
+                ? 'pickers.variant.none'
+                : 'pickers.variant.pickProduct'
+            ) | translate
+          }}</mat-option>
         }
         @for (variant of variants(); track variant.id) {
           <mat-option [value]="variant.id">{{ label(variant) }}</mat-option>
@@ -37,30 +75,32 @@
         <p class="app-field-error" [id]="errorId" role="alert">{{ message | translate }}</p>
       }
 
-      @if (loading()) {
-        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.loading' | translate }}</p>
-      } @else if (showOriginal) {
-        <p class="variant-picker__reference muted-color mt-8 mb-0">
-          <app-entity-link type="product" [id]="original?.product_id">
-            <bdi dir="auto">{{ originalLabel || '#' + original?.variant_id }}</bdi>
-          </app-entity-link>
-        </p>
-      } @else if (unresolved()) {
-        <!--
+      @if (!compact()) {
+        @if (loading()) {
+          <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.loading' | translate }}</p>
+        } @else if (showOriginal) {
+          <p class="variant-picker__reference muted-color mt-8 mb-0">
+            <app-entity-link type="product" [id]="original?.product_id">
+              <bdi dir="auto">{{ originalLabel || '#' + original?.variant_id }}</bdi>
+            </app-entity-link>
+          </p>
+        } @else if (unresolved()) {
+          <!--
           A variant id arrived from the form but the product it belongs to is
           not known — no endpoint maps a variant back to its product. The
           current value is kept and will still be submitted.
         -->
-        <p class="muted-color mt-8 mb-0" [attr.data-testid]="testId() + '-unresolved'">
-          <app-bidi-translate
-            [key]="'pickers.variant.unresolved'"
-            [params]="{ id: variantControl.value }"
-          />
-        </p>
-      } @else if (productControl.value && variants().length === 0) {
-        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.none' | translate }}</p>
-      } @else if (!productControl.value) {
-        <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.pickProduct' | translate }}</p>
+          <p class="muted-color mt-8 mb-0" [attr.data-testid]="testId() + '-unresolved'">
+            <app-bidi-translate
+              [key]="'pickers.variant.unresolved'"
+              [params]="{ id: variantControl.value }"
+            />
+          </p>
+        } @else if (productControl.value && variants().length === 0) {
+          <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.none' | translate }}</p>
+        } @else if (!productControl.value) {
+          <p class="muted-color mt-8 mb-0">{{ 'pickers.variant.pickProduct' | translate }}</p>
+        }
       }
     </div>
   </div>

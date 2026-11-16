@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -33,7 +34,6 @@ import {
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
@@ -64,6 +64,7 @@ import { FAQ_OVERVIEW_TAB, faqLocaleDirection, faqLocaleTabs } from '../faq-deta
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     MatMenuModule,
     NgTemplateOutlet,
     RouterLink,
@@ -78,7 +79,6 @@ import { FAQ_OVERVIEW_TAB, faqLocaleDirection, faqLocaleTabs } from '../faq-deta
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './faq-detail.component.html',

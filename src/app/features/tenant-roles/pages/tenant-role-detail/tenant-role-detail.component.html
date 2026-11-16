@@ -25,16 +25,18 @@
           [labelMap]="permissionTypeLabels()"
         />
       </ng-container>
-      <ng-container detailHeaderActions>
-        <app-action-button
+      <ng-container detailHeaderActions
+        ><app-action-button
           *appHasPermission="updatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-tenant-role-' + currentRole.id"
           [routerLink]="['/tenant-roles', currentRole.id, 'edit']"
         >
           {{ 'tenantRoles.actions.edit' | translate }}
-        </app-action-button>
+        </app-action-button></ng-container
+      >
+      <ng-template detailHeaderMenu>
         <app-action-button
           *appHasPermission="destroyPermission"
           variant="danger"
@@ -44,7 +46,7 @@
         >
           {{ 'tenantRoles.actions.delete' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -55,10 +57,6 @@
           <app-info-card [title]="currentRole.name">
             <ng-container infoCardRow>
               <div>
-                <dt>{{ 'tenantRoles.detail.fields.name' | translate }}</dt>
-                <dd>{{ currentRole.name }}</dd>
-              </div>
-              <div>
                 <dt>{{ 'tenantRoles.detail.fields.description' | translate }}</dt>
                 <dd>
                   {{ currentRole.description ?? ('tenantRoles.list.noDescription' | translate) }}
@@ -67,18 +65,6 @@
               <div>
                 <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
                 <dd>{{ currentRole.admins_count }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
-                <dd class="app-detail-date" [attr.title]="currentRole.created_at | localDateTime">
-                  {{ currentRole.created_at | localDateTime }}
-                </dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
-                <dd class="app-detail-date" [attr.title]="currentRole.updated_at | localDateTime">
-                  {{ currentRole.updated_at | localDateTime }}
-                </dd>
               </div>
             </ng-container>
 
@@ -128,6 +114,10 @@
               }
             </section>
           </app-info-card>
+          <app-lifecycle-card
+            [createdAt]="currentRole.created_at"
+            [updatedAt]="currentRole.updated_at"
+          />
         </div>
       </ng-template>
     </app-detail-tabs>

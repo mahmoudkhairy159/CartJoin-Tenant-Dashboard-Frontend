@@ -75,16 +75,12 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="return-list__actions d-inline-flex align-items-center">
-              <a
-                class="dot-btn"
-                [attr.data-testid]="'view-return-' + row.id"
-                [routerLink]="detailLink(row)"
-                [attr.aria-label]="
-                  'returns.list.viewReturn' | translate: { number: row.return_number }
-                "
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [testId]="'view-return-' + row.id"
+                [link]="detailLink(row)"
+                [label]="'returns.list.viewReturn' | translate: { number: row.return_number }"
+                icon="ri-eye-line"
+              />
             </span>
           </ng-template>
         </app-data-table>

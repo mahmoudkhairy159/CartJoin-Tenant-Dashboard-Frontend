@@ -40,9 +40,11 @@
           <div class="col-lg-6">
             <app-entity-select
               formControlName="parent_id"
+              [selectedOption]="selected_parent_id()"
               [label]="'categories.form.fields.parent' | translate"
               [placeholder]="'categories.form.placeholders.parent' | translate"
               [source]="parentSource"
+              createRoute="/categories/new"
             />
             <p class="category-form__hint">{{ 'categories.form.hints.parent' | translate }}</p>
           </div>

@@ -1,3 +1,4 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { MatMenuModule } from '@angular/material/menu';
 import {
   DetailTabsComponent,
@@ -29,7 +30,6 @@ import {
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
@@ -43,6 +43,7 @@ import { taxStatusLabels } from '../tax-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
     MatMenuModule,
     DetailTabsComponent,
     DetailTabContentDirective,
@@ -54,7 +55,6 @@ import { taxStatusLabels } from '../tax-list-view';
     DetailPageComponent,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './tax-detail.component.html',

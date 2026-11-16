@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -25,12 +26,14 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { TenantRole } from '@domain/models/tenant-role.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantPermissionsApiService } from '../../services/tenant-permissions-api.service';
@@ -42,6 +45,7 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     RouterLink,
@@ -49,9 +53,9 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
     HasPermissionDirective,
     ActionButtonComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     EmptyStateComponent,
     StatusChipComponent,
   ],

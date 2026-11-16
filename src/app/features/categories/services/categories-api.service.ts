@@ -1,3 +1,4 @@
+import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -23,6 +24,11 @@ import { categoryListParams } from './category-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class CategoriesApiService extends CrudApiService<Category, number, Category> {
+  readonly pickerSource = withEntityDetails(
+    (query) => this.dropdown(query),
+    (id, context) => this.show(id, { context }),
+  );
+
   constructor(api: ApiClient) {
     // PATCH for `toggle-is-active` (route file line 19 — same irregularity as
     // Brands and Taxes; Tenants and Vendors use PUT).

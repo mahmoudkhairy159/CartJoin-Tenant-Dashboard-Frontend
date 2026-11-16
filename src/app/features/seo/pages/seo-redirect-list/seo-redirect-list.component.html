@@ -106,6 +106,8 @@
               >
                 @for (value of redirectTypes; track value) {
                   <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
               <p class="muted-color mt-8 mb-0">
@@ -201,18 +203,12 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'seo-redirect-row-menu-' + row.id"
-                [attr.aria-label]="'seo.redirects.actionsFor' | translate: { path: row.from_path }"
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'seo-redirect-row-menu-' + row.id"
+                [label]="'seo.redirects.actionsFor' | translate: { path: row.from_path }"
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <!--
                   Still no `*appHasPermission`: `seo.redirects.manage` gates the

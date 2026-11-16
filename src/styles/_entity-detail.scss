@@ -144,6 +144,7 @@
   }
 }
 
+.app-info-card__rows,
 .app-info-card__rows > dl {
   margin: 0;
 
@@ -173,6 +174,7 @@
 }
 
 @media (max-width: 767px) {
+  .app-info-card__rows > div,
   .app-info-card__rows > dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -238,48 +240,37 @@
 
 .entity-detail__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 12px;
+  gap: 0;
   margin: 0;
 }
-
 .entity-detail__fact {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background-color: var(--appTintFillColor);
-
-  dt {
-    display: flex;
-    align-items: center;
-    gap: var(--appSpace2);
-    margin: 0;
-    color: var(--appTextColor);
-    font-size: var(--appTextMeta);
-    font-weight: 500;
-
-    i {
-      color: var(--appMutedTextColor);
-      font-size: var(--appSpace4);
-      line-height: 1;
-    }
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: var(--appSpace3) var(--appSpace4);
+  padding-block: var(--appSpace3);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+  &:last-child {
+    border-block-end: 0;
   }
-
+  dt {
+    margin: 0;
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextMeta);
+    font-weight: 400;
+  }
+  dt > i {
+    display: none;
+  }
   dd {
     margin: 0;
-    color: var(--appHeadingColor);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
     min-inline-size: 0;
-    overflow-wrap: normal;
-    word-break: normal;
+    color: var(--appHeadingColor);
+    font-size: var(--appTextBody);
+    font-weight: 400;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -520,4 +511,91 @@ app-permission-matrix {
   margin-inline-start: var(--appSpace2);
   color: var(--appMutedTextColor) !important;
   font-size: var(--appSpace4);
+}
+
+.app-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: var(--appSpace6);
+  align-items: start;
+}
+.app-detail-columns__main,
+.app-detail-columns__aside {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--appSpace6);
+  align-content: start;
+}
+.app-detail-columns .tagus-card {
+  margin-block-end: 0 !important;
+}
+
+.entity-detail__fact dt > i {
+  display: none;
+}
+.app-detail-tabs {
+  min-inline-size: 0;
+}
+.app-detail-tabs > .mat-mdc-tab-group > .mat-mdc-tab-header {
+  margin-block-end: var(--appSpace6);
+}
+.app-detail-tabs--single > .mat-mdc-tab-header {
+  display: none;
+}
+.app-detail-tabs__panel {
+  padding-inline: 0;
+}
+.app-detail-tabs__mobile-select {
+  display: none;
+}
+.app-detail-tabs__subnav {
+  margin-block-end: var(--appSpace4);
+}
+.app-detail-date {
+  font-family: var(--fontFamily);
+  white-space: nowrap;
+}
+.app-note-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--appSpace3);
+}
+@media (max-width: 991px) {
+  .app-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 575px) {
+  .entity-detail__fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--appSpace1);
+  }
+  .app-detail-tabs__subnav {
+    display: none;
+  }
+  .app-detail-tabs__mobile-select {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    margin-block-end: var(--appSpace4);
+    font: inherit;
+  }
+}
+
+#app-main-content:has(app-detail-header) app-page-header .page-header__title {
+  display: none;
+}
+#app-main-content:has(app-detail-header) app-page-header .page-header {
+  border: 0;
+  padding-block-end: 0;
+  margin-block-end: var(--appSpace4);
+}
+
+.app-detail-columns.app-detail-columns--single {
+  grid-template-columns: minmax(0, 1fr);
 }

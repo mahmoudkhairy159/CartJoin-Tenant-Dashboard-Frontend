@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -101,6 +102,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
+  readonly selected_faq_category_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
   private readonly recordId = signal<number | null>(null);
@@ -227,6 +229,11 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(faq: Faq): void {
+    this.selected_faq_category_id.set(
+      faq.faq_category?.id != null && faq.faq_category?.name
+        ? { id: faq.faq_category?.id!, name: faq.faq_category?.name! }
+        : null,
+    );
     const en = faqTranslation(faq.translations, 'en');
     const ar = faqTranslation(faq.translations, 'ar');
 

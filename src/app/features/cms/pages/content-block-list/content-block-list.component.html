@@ -80,18 +80,12 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'content-block-row-menu-' + row.id"
-                [attr.aria-label]="'contentBlocks.list.actionsFor' | translate: { key: row.key }"
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'content-block-row-menu-' + row.id"
+                [label]="'contentBlocks.list.actionsFor' | translate: { key: row.key }"
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
                   mat-menu-item

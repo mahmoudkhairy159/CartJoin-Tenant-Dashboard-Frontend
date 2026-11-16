@@ -73,16 +73,12 @@
             />
           </ng-template>
           <ng-template appDataTableCell="actions" let-admin>
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              [attr.data-testid]="'tenant-admin-row-menu-' + admin.id"
-              [attr.aria-label]="'tenantAdmins.list.actionsFor' | translate: { name: admin.name }"
-              [matMenuTriggerFor]="adminActions"
-            >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
+            <app-row-action
+              [testId]="'tenant-admin-row-menu-' + admin.id"
+              [label]="'tenantAdmins.list.actionsFor' | translate: { name: admin.name }"
+              [menu]="adminActions"
+              icon="ri-more-2-fill"
+            />
             <mat-menu #adminActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
               <a
                 *appHasPermission="showPermission"

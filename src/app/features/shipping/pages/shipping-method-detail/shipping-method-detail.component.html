@@ -31,16 +31,18 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
-        <app-action-button
+      <ng-container detailHeaderActions
+        ><app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'shipping-method-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'shippingMethods.actions.edit' | translate }}
-        </app-action-button>
+        </app-action-button></ng-container
+      >
+      <ng-template detailHeaderMenu>
         <app-action-button
           *appHasPermission="permissions.destroy"
           variant="danger"
@@ -50,7 +52,7 @@
         >
           {{ 'shippingMethods.actions.delete' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -126,34 +128,12 @@
                       }}</bdi>
                     </dd>
                   </div>
-                  <div>
-                    <dt class="fw-medium">
-                      {{ 'shippingMethods.detail.createdAt' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">
-                      {{ 'shippingMethods.detail.updatedAt' | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
                 </ng-container>
               </app-info-card>
+              <app-lifecycle-card
+                [createdAt]="current.created_at"
+                [updatedAt]="current.updated_at"
+              />
             </div>
           </div>
         </div>

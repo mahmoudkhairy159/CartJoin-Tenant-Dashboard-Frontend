@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -19,6 +19,7 @@ import { EntityMultiPickerComponent } from './entity-multi-picker.component';
       placeholder="Search categories"
       hint="Pick at least one"
       [source]="source"
+      [labels]="labels()"
     />
   `,
 })
@@ -27,6 +28,7 @@ class MultiPickerHostComponent {
     nonNullable: true,
     validators: [Validators.required],
   });
+  readonly labels = signal<Readonly<Record<number, string>>>({});
   readonly source: EntitySelectSource = () => of(undefined);
 }
 
@@ -43,6 +45,20 @@ describe('EntityMultiPickerComponent', () => {
     fixture = TestBed.createComponent(MultiPickerHostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('applies labels arriving after the selected ids and preserves them through form writes', () => {
+    host.control.setValue([17]);
+    fixture.detectChanges();
+    host.labels.set({ 17: 'Furniture' });
+    fixture.detectChanges();
+    expect(query('.entity-multi-picker__chips')?.textContent).toContain('Furniture');
+    expect(query('.entity-multi-picker__chips')?.textContent).not.toContain('#17');
+    host.control.setValue([17]);
+    fixture.detectChanges();
+    expect(query('.entity-multi-picker__chips')?.textContent).toContain('Furniture');
+    expect(host.control.value).toEqual([17]);
+    expect(host.control.dirty).toBe(false);
   });
 
   it('describes the search input by the hint, and by the error only once touched and invalid', () => {

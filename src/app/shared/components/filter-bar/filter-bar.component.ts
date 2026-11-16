@@ -245,7 +245,11 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               >
                 <i class="ri-information-line"></i>
               </span>
-              <p class="filter-bar__search-hint" [attr.id]="searchHintId">
+              <p
+                class="filter-bar__search-hint"
+                [attr.id]="searchHintId"
+                [title]="hint | translate"
+              >
                 {{ hint | translate }}
               </p>
             }
@@ -370,6 +374,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                       }}</mat-option>
                       @for (option of filter.options; track option.value) {
                         <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                   </mat-form-field>
@@ -396,6 +402,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                     <mat-option value="">{{ sortDefinition.noneLabel }}</mat-option>
                     @for (option of sortDefinition.options; track option.value) {
                       <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    } @empty {
+                      <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                     }
                   </mat-select>
                 </mat-form-field>
@@ -566,13 +574,20 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       padding-inline-end: calc(var(--appSpace5) * 2);
     }
 
+    .filter-bar__search.has-hint {
+      margin-block-end: var(--appSpace6);
+    }
     .filter-bar__search-hint {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       margin: var(--appSpace1) 0 0;
       color: var(--appMutedTextColor);
       font-size: var(--appTextMeta);
       line-height: 1.5;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     .filter-bar__search-input {

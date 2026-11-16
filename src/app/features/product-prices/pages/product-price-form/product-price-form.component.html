@@ -64,16 +64,21 @@
               >
                 @for (type of priceTypes; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
               @if (typeError) {
-                <p class="app-field-error" id="price-type-error" role="alert">{{ typeError | translate }}</p>
+                <p class="app-field-error" id="price-type-error" role="alert">
+                  {{ typeError | translate }}
+                </p>
               }
             </div>
           </div>
 
           <div>
-            @let priceError = fieldError(form.controls.price, { pattern: 'validation.moneyFormat' });
+            @let priceError =
+              fieldError(form.controls.price, { pattern: 'validation.moneyFormat' });
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-medium gray-color" for="price-amount">
                 {{ 'productPrices.form.fields.price' | translate }}
@@ -92,13 +97,17 @@
                 data-testid="product-price-amount"
                 required
                 [attr.aria-invalid]="!!priceError"
-                [attr.aria-describedby]="priceError ? 'price-amount-hint price-amount-error' : 'price-amount-hint'"
+                [attr.aria-describedby]="
+                  priceError ? 'price-amount-hint price-amount-error' : 'price-amount-hint'
+                "
               />
               <p class="muted-color mt-8 mb-0" id="price-amount-hint">
                 {{ 'productPrices.form.fields.priceHint' | translate }}
               </p>
               @if (priceError) {
-                <p class="app-field-error" id="price-amount-error" role="alert">{{ priceError | translate }}</p>
+                <p class="app-field-error" id="price-amount-error" role="alert">
+                  {{ priceError | translate }}
+                </p>
               }
             </div>
           </div>
@@ -120,13 +129,17 @@
                 data-testid="product-price-min-quantity"
                 required
                 [attr.aria-invalid]="!!quantityError"
-                [attr.aria-describedby]="quantityError ? 'price-quantity-hint price-quantity-error' : 'price-quantity-hint'"
+                [attr.aria-describedby]="
+                  quantityError ? 'price-quantity-hint price-quantity-error' : 'price-quantity-hint'
+                "
               />
               <p class="muted-color mt-8 mb-0" id="price-quantity-hint">
                 {{ 'productPrices.form.fields.minQuantityHint' | translate }}
               </p>
               @if (quantityError) {
-                <p class="app-field-error" id="price-quantity-error" role="alert">{{ quantityError | translate }}</p>
+                <p class="app-field-error" id="price-quantity-error" role="alert">
+                  {{ quantityError | translate }}
+                </p>
               }
             </div>
           </div>

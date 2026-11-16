@@ -55,16 +55,12 @@
             />
           </ng-template>
           <ng-template appDataTableCell="actions" let-role>
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              [attr.data-testid]="'tenant-role-row-menu-' + role.id"
-              [attr.aria-label]="'tenantRoles.list.actionsFor' | translate: { name: role.name }"
-              [matMenuTriggerFor]="roleActions"
-            >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
+            <app-row-action
+              [testId]="'tenant-role-row-menu-' + role.id"
+              [label]="'tenantRoles.list.actionsFor' | translate: { name: role.name }"
+              [menu]="roleActions"
+              icon="ri-more-2-fill"
+            />
             <mat-menu #roleActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
               <a
                 *appHasPermission="showPermission"

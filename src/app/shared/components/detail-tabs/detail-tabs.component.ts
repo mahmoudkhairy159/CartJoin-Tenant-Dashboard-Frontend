@@ -13,7 +13,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatCardModule } from '@angular/material/card';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -30,6 +29,12 @@ export interface DetailTabDescriptor {
   icon: string;
   permission?: PermissionKey;
   count?: number | null;
+}
+
+export interface DetailTabGroup {
+  id: string;
+  labelKey: string;
+  tabIds: readonly string[];
 }
 
 /** Associates one projected lazy template with a stable tab id. */
@@ -51,11 +56,75 @@ export class DetailTabContentDirective {
   selector: 'app-detail-tabs',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, MatCardModule, MatTabsModule, TranslatePipe, RelatedListComponent],
+  imports: [NgTemplateOutlet, MatTabsModule, TranslatePipe, RelatedListComponent],
   template: `
-    <mat-card class="mb-25 tagus-card app-detail-tabs">
-      <mat-card-content>
+    <section class="mb-25 app-detail-tabs">
+      @if (effectiveGroups().length) {
         <mat-tab-group
+          class="app-detail-tabs__groups"
+          [class.app-detail-tabs--single]="visibleTabs().length < 2"
+          mat-stretch-tabs="false"
+          mat-align-tabs="start"
+          [attr.data-testid]="testId()"
+          [selectedIndex]="selectedGroupIndex()"
+          (selectedIndexChange)="selectGroup($event)"
+        >
+          @for (group of visibleGroups(); track group.id) {
+            <mat-tab [label]="group.labelKey | translate">
+              <ng-template matTabContent>
+                @if (group.tabs.length > 1 || group.id !== 'overview') {
+                  <nav
+                    mat-tab-nav-bar
+                    [tabPanel]="groupPanel"
+                    class="app-detail-tabs__subnav"
+                    [attr.aria-label]="group.labelKey | translate"
+                    mat-stretch-tabs="false"
+                  >
+                    @for (tab of group.tabs; track tab.id) {
+                      <a
+                        mat-tab-link
+                        tabindex="0"
+                        [active]="tab.id === selectedTabId()"
+                        (click)="selectId(tab.id)"
+                        (keydown.enter)="selectId(tab.id)"
+                        (keydown.space)="$event.preventDefault(); selectId(tab.id)"
+                      >
+                        {{ tab.labelKey | translate }}
+                        @if (tab.count !== null && tab.count !== undefined) {
+                          <span class="app-detail-tabs__count">{{ tab.count }}</span>
+                        }
+                      </a>
+                    }
+                  </nav>
+                  <select
+                    class="app-detail-tabs__mobile-select"
+                    [attr.aria-label]="group.labelKey | translate"
+                    [value]="selectedTabId()"
+                    (change)="selectId($any($event.target).value)"
+                  >
+                    @for (tab of group.tabs; track tab.id) {
+                      <option [value]="tab.id">{{ tab.labelKey | translate }}</option>
+                    }
+                  </select>
+                }
+                <mat-tab-nav-panel #groupPanel>
+                  @for (tab of group.tabs; track tab.id) {
+                    @if (tab.id === selectedTabId()) {
+                      @if (templateFor(tab.id); as template) {
+                        <ng-container [ngTemplateOutlet]="template" />
+                      } @else if (relatedFor(tab.id); as related) {
+                        <app-related-list [tab]="related" />
+                      }
+                    }
+                  }
+                </mat-tab-nav-panel>
+              </ng-template>
+            </mat-tab>
+          }
+        </mat-tab-group>
+      } @else {
+        <mat-tab-group
+          [class.app-detail-tabs--single]="visibleTabs().length < 2"
           mat-stretch-tabs="false"
           mat-align-tabs="start"
           [attr.data-testid]="testId()"
@@ -82,8 +151,8 @@ export class DetailTabContentDirective {
             </mat-tab>
           }
         </mat-tab-group>
-      </mat-card-content>
-    </mat-card>
+      }
+    </section>
   `,
 })
 export class DetailTabsComponent {
@@ -95,6 +164,47 @@ export class DetailTabsComponent {
   private readonly contentTemplates = contentChildren(DetailTabContentDirective);
 
   readonly tabs = input.required<readonly DetailTabDescriptor[]>();
+  /** Opt in for dense relationship catalogues; stable URL ids never change. */
+  readonly groups = input<readonly DetailTabGroup[]>([]);
+  readonly effectiveGroups = computed<readonly DetailTabGroup[]>(() =>
+    this.groups().length
+      ? this.groups()
+      : this.allTabs().length > 6
+        ? [
+            { id: 'overview', labelKey: 'relationships.overview', tabIds: ['overview'] },
+            {
+              id: 'activity',
+              labelKey: 'relationships.groups.activity',
+              tabIds: [
+                'orders',
+                'payments',
+                'refunds',
+                'returns',
+                'shipments',
+                'invoices',
+                'history',
+                'activity',
+                'audit-logs',
+              ],
+            },
+            {
+              id: 'catalogue',
+              labelKey: 'relationships.groups.catalogue',
+              tabIds: [
+                'products',
+                'variants',
+                'categories',
+                'brands',
+                'prices',
+                'price-lists',
+                'inventory',
+                'reviews',
+                'questions',
+              ],
+            },
+          ]
+        : [],
+  );
   readonly relatedTabs = input<readonly RelatedListTab[]>([]);
   readonly allTabs = computed<readonly DetailTabDescriptor[]>(() => [
     ...this.tabs(),
@@ -121,6 +231,48 @@ export class DetailTabsComponent {
     const index = this.visibleTabs().findIndex((tab) => tab.id === this.selectedTabId());
     return Math.max(index, 0);
   });
+
+  readonly visibleGroups = computed(() => {
+    const tabs = this.visibleTabs();
+    const groups = this.effectiveGroups()
+      .map((group) => ({
+        ...group,
+        tabs: tabs.filter((tab) => group.tabIds.includes(tab.id)),
+      }))
+      .filter((group) => group.tabs.length > 0);
+    // Future tabs remain reachable even before their group is configured.
+    const other = tabs.filter((tab) => !groups.some((group) => group.tabIds.includes(tab.id)));
+    return other.length
+      ? [
+          ...groups,
+          {
+            id: 'other',
+            labelKey: 'relationships.groups.other',
+            tabIds: other.map((tab) => tab.id),
+            tabs: other,
+          },
+        ]
+      : groups;
+  });
+  readonly selectedGroupIndex = computed(() =>
+    Math.max(
+      0,
+      this.visibleGroups().findIndex((group) =>
+        group.tabs.some((tab) => tab.id === this.selectedTabId()),
+      ),
+    ),
+  );
+
+  selectGroup(index: number): void {
+    if (index === this.selectedGroupIndex()) return;
+    const tab = this.visibleGroups()[index]?.tabs[0];
+    if (tab) this.selectId(tab.id);
+  }
+
+  selectId(id: string): void {
+    const index = this.visibleTabs().findIndex((tab) => tab.id === id);
+    if (index >= 0) this.selectTab(index);
+  }
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {

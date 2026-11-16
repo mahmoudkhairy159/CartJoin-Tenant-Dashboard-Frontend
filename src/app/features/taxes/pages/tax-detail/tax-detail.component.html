@@ -131,23 +131,13 @@
                   <div>
                     <dt class="fw-medium">{{ 'taxes.detail.createdAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.created_at" />
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'taxes.detail.updatedAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.updated_at" />
                     </dd>
                   </div>
                 </ng-container>

@@ -4,14 +4,5 @@
   gap: 16px;
 }
 
-.commission-detail__facts {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-}
-
 @media (max-width: 767px) {
-  .commission-detail__facts {
-    grid-template-columns: 1fr;
-  }
 }

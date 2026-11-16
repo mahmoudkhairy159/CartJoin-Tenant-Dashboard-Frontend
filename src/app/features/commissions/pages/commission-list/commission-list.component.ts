@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -63,6 +64,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     MoneyPipe,
     RouterLink,
     TranslatePipe,
@@ -118,8 +120,7 @@ export class CommissionListComponent implements OnInit {
   private readonly currencyCode = (id: number): string =>
     this.currencyLookup.codeFor(id) ?? `#${id}`;
 
-  private readonly vendorSource: EntitySelectSource = (query) =>
-    this.vendors.vendorOptionsSource({ search: query.search, per_page: query.per_page });
+  private readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
 
   private readonly currencySource: EntitySelectSource = (query) =>
     this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });

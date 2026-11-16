@@ -27,7 +27,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           Only the legal move is offered: a refused transition is a 409, and
           approving additionally needs a positive net amount.
@@ -74,7 +75,7 @@
         >
           {{ 'settlements.adjust.action' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 

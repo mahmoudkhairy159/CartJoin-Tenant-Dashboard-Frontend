@@ -62,6 +62,8 @@
               >
                 @for (value of cadences; track value) {
                   <mat-option [value]="value">{{ cadenceLabelMap()[value] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>

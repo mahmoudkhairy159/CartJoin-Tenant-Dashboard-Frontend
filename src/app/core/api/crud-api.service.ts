@@ -72,8 +72,8 @@ export abstract class CrudApiService<
     });
   }
 
-  show(id: TId): Observable<TResource | undefined> {
-    return this.api.get<TResource>(`${this.resourcePath}/${id}`);
+  show(id: TId, options: { context?: HttpContext } = {}): Observable<TResource | undefined> {
+    return this.api.get<TResource>(`${this.resourcePath}/${id}`, options);
   }
 
   create(payload: Partial<TResource> | FormData): Observable<TResource | undefined> {

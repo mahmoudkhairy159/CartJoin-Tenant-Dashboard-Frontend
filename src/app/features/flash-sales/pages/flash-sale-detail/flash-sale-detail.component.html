@@ -138,38 +138,18 @@
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.columns.startsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.starts_at | localDateTime"
-                        >{{ current.starts_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.starts_at" />
                     </dd>
                   </div>
                   <div>
                     <dt class="fw-medium">{{ 'flashSales.columns.endsAt' | translate }}</dt>
                     <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.ends_at | localDateTime"
-                        >{{ current.ends_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'flashSales.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
+                      <app-relative-date [value]="current.ends_at" />
                     </dd>
                   </div>
                 </ng-container>
               </app-info-card>
+              <app-lifecycle-card [createdAt]="current.created_at" />
             </div>
           </div>
 
@@ -229,16 +209,13 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="actions" let-row>
-                  <button
+                  <app-row-action
                     *appHasPermission="permissions.update"
-                    type="button"
-                    class="dot-btn flash-sale-detail__remove"
-                    [attr.data-testid]="'flash-sale-product-remove-' + row.variant_id"
-                    [attr.aria-label]="'flashSaleProducts.actions.remove' | translate"
-                    (click)="confirmRemoveProduct(row)"
-                  >
-                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  </button>
+                    [testId]="'flash-sale-product-remove-' + row.variant_id"
+                    [label]="'flashSaleProducts.actions.remove' | translate"
+                    (clicked)="confirmRemoveProduct(row)"
+                    icon="ri-delete-bin-line"
+                  />
                 </ng-template>
               </app-data-table>
             } @else {

@@ -1,3 +1,4 @@
+import { EntitySelectOptionsService } from '../entity-select/entity-select-options.service';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -5,8 +6,11 @@ import {
   DestroyRef,
   OnInit,
   computed,
+  effect,
+  untracked,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,6 +21,7 @@ import {
   EntitySelectComponent,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
+import { Subscription, of, forkJoin, catchError } from 'rxjs';
 import { fieldError } from '@shared/forms/form-errors';
 
 let nextEntityMultiPickerId = 0;
@@ -45,27 +50,23 @@ let nextEntityMultiPickerId = 0;
       <app-entity-select
         [label]="label()"
         [placeholder]="placeholder()"
-        [source]="source()"
+        [source]="pickerSource"
+        [emptyLabel]="emptyLabel()"
+        [createRoute]="createRoute()"
+        [createLabel]="createLabel()"
         [describedBy]="describedByIds()"
         [invalid]="!!errorMessage()"
         (selectedOptionChange)="onSelected($event)"
       />
 
-      @if (hint()) {
-        <p class="entity-multi-picker__hint" [id]="hintId">{{ hint() }}</p>
-      }
-
-      @if (errorMessage(); as message) {
-        <p class="entity-multi-picker__error mat-mdc-form-field-error" role="alert" [id]="errorId">
-          {{ message | translate }}
-        </p>
-      }
-
       @if (entries().length > 0) {
         <div class="entity-multi-picker__chips" role="list" [attr.aria-label]="label()">
-          @for (entry of entries(); track entry.id) {
+          @for (entry of displayEntries(); track entry.id; let first = $first) {
             <span class="entity-multi-picker__chip" role="listitem">
-              <bdi dir="auto">{{ entry.name }}</bdi>
+              <bdi dir="auto" [title]="entry.name">{{ entry.name }}</bdi>
+              @if (primaryLabel() && (primaryId() ? entry.id === primaryId() : first)) {
+                <span class="entity-multi-picker__primary">{{ primaryLabel() }}</span>
+              }
               <button
                 type="button"
                 class="entity-multi-picker__remove"
@@ -78,6 +79,15 @@ let nextEntityMultiPickerId = 0;
             </span>
           }
         </div>
+      }
+      @if (hint()) {
+        <p class="entity-multi-picker__hint" [id]="hintId">{{ hint() }}</p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p class="entity-multi-picker__error mat-mdc-form-field-error" role="alert" [id]="errorId">
+          {{ message | translate }}
+        </p>
       }
     </div>
   `,
@@ -109,12 +119,17 @@ let nextEntityMultiPickerId = 0;
     .entity-multi-picker__chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--appSpace2);
       max-width: 100%;
-      padding: 4px 6px 4px 12px;
+      padding-block: 0;
+      padding-inline: var(--appSpace3) var(--appSpace1);
       border: 1px solid var(--appBorderColor);
       border-radius: var(--appRadiusBadge);
       background-color: var(--appMutedSurfaceColor);
+      /* Explicit ink: the chip has none of its own, and an ancestor context
+         (a validation error on the host form) used to bleed its colour in —
+         dark-red text on the dark chip (axe-unreadable, <3:1). */
+      color: var(--appTextColor);
       font-size: 0.8125rem;
 
       bdi {
@@ -128,8 +143,8 @@ let nextEntityMultiPickerId = 0;
     .entity-multi-picker__remove {
       display: grid;
       place-items: center;
-      width: 20px;
-      height: 20px;
+      inline-size: var(--appTouchTarget);
+      block-size: var(--appTouchTarget);
       padding: 0;
       color: var(--paragraphColor);
       background: none;
@@ -149,6 +164,11 @@ let nextEntityMultiPickerId = 0;
       }
     }
 
+    .entity-multi-picker__primary {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextMeta);
+    }
+
     .entity-multi-picker.is-disabled {
       opacity: 0.6;
       pointer-events: none;
@@ -161,6 +181,7 @@ let nextEntityMultiPickerId = 0;
   `,
 })
 export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit {
+  private readonly labelOptions = inject(EntitySelectOptionsService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
@@ -171,8 +192,27 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
   readonly placeholder = input('');
   /** Optional helper text under the search input; empty renders nothing. */
   readonly hint = input('');
+  readonly labels = input<Readonly<Record<number, string>>>({});
+  readonly primaryLabel = input('');
+  readonly primaryId = input<number | null>(null);
+  readonly emptyLabel = input('');
+  readonly createRoute = input<string | null>(null);
+  readonly createLabel = input('');
+  private resolveSubscription: Subscription | null = null;
+  private readonly knownLabels = signal<Readonly<Record<number, string>>>({});
+  readonly pickerSource: EntitySelectSource = Object.assign(
+    (query: { search?: string; per_page: number }) => this.source()(query),
+    { resolve: (id: number) => this.labelOptions.resolve(this.source(), id) },
+  );
+  readonly selectedOptionChange = output<readonly number[]>();
 
   readonly entries = signal<readonly { id: number; name: string }[]>([]);
+  readonly displayEntries = computed(() =>
+    this.entries().map((entry) => ({
+      ...entry,
+      name: this.labels()[entry.id] ?? this.knownLabels()[entry.id] ?? entry.name,
+    })),
+  );
   readonly disabled = signal(false);
 
   private readonly instanceId = nextEntityMultiPickerId++;
@@ -203,6 +243,40 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
     }
+    effect(() => {
+      const entries = this.entries();
+      const labels = this.labels();
+      const source = this.source();
+      untracked(() => {
+        this.resolveSubscription?.unsubscribe();
+        if (
+          !entries.some(
+            (entry) =>
+              !labels[entry.id] && !this.knownLabels()[entry.id] && entry.name === `#${entry.id}`,
+          )
+        )
+          return;
+        const missing = entries.filter(
+          (entry) =>
+            !labels[entry.id] && !this.knownLabels()[entry.id] && entry.name === `#${entry.id}`,
+        );
+        this.resolveSubscription = forkJoin(
+          missing.map((entry) =>
+            this.labelOptions.resolve(source, entry.id).pipe(catchError(() => of(undefined))),
+          ),
+        ).subscribe({
+          next: (options) =>
+            this.knownLabels.update((current) => ({
+              ...current,
+              ...Object.fromEntries(
+                options.filter((option) => !!option).map((option) => [option.id, option.name]),
+              ),
+            })),
+          error: () => undefined,
+        });
+      });
+    });
+    this.destroyRef.onDestroy(() => this.resolveSubscription?.unsubscribe());
   }
 
   ngOnInit(): void {
@@ -213,7 +287,10 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
   }
 
   writeValue(value: readonly number[] | null): void {
-    this.entries.set((value ?? []).map((id) => ({ id, name: `#${id}` })));
+    const known = new Map(this.entries().map((entry) => [entry.id, entry.name]));
+    this.entries.set(
+      (value ?? []).map((id) => ({ id, name: known.get(id) ?? this.labels()[id] ?? `#${id}` })),
+    );
   }
 
   registerOnChange(fn: (value: readonly number[]) => void): void {
@@ -255,5 +332,6 @@ export class EntityMultiPickerComponent implements ControlValueAccessor, OnInit 
   private emit(): void {
     this.onTouched();
     this.onChange(this.entries().map((entry) => entry.id));
+    this.selectedOptionChange.emit(this.entries().map((entry) => entry.id));
   }
 }

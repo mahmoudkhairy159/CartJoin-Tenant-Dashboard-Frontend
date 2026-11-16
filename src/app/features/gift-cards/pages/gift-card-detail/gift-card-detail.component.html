@@ -27,7 +27,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!-- Two verbs, two keys, each offered only from a state that accepts it. -->
         @if (canSuspend(current.status_id)) {
           <app-action-button
@@ -51,7 +52,7 @@
             {{ 'giftCards.actions.cancel' | translate }}
           </app-action-button>
         }
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -133,19 +134,9 @@
                       }
                     </dd>
                   </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'giftCards.columns.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
                 </ng-container>
               </app-info-card>
+              <app-lifecycle-card [createdAt]="current.created_at" />
             </div>
           </div>
 

@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -44,6 +45,7 @@ import { creditNoteColumns, pdfLabels } from '../invoice-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     MoneyPipe,
     TranslatePipe,
     DataTableCellDirective,

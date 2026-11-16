@@ -27,7 +27,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         @if (record.pdf_ready) {
           <app-action-button
             variant="secondary"
@@ -56,7 +57,7 @@
         >
           {{ 'invoices.detail.backToList' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -354,34 +355,6 @@
                     >
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'invoices.detail.fields.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-detail-date"
-                      [attr.title]="formatDate(record.created_at)"
-                      >{{ formatDate(record.created_at) }}</bdi
-                    >
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'invoices.detail.fields.updatedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-detail-date"
-                      [attr.title]="formatDate(record.updated_at)"
-                      >{{ formatDate(record.updated_at) }}</bdi
-                    >
-                  </dd>
-                </div>
 
                 <div class="entity-detail__fact">
                   <dt>
@@ -399,6 +372,7 @@
                 </div>
               </dl>
             </app-entity-card>
+            <app-lifecycle-card [createdAt]="record.created_at" [updatedAt]="record.updated_at" />
 
             @if (orders().length > 0 || items().length > 0) {
               <mat-accordion class="invoice-detail__overview-sections" multi>

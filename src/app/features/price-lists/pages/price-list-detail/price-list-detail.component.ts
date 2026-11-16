@@ -1,3 +1,5 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,7 +58,10 @@ const ITEMS_PAGE_SIZE = 200;
 type ItemGroup = FormGroup<{
   id: FormControl<number | null>;
   variant_id: FormControl<number | null>;
-  originalVariant: FormControl<Pick<PriceListItem, 'variant_id' | 'variant_name' | 'variant_sku' | 'product_id'> | null>;
+  originalVariant: FormControl<Pick<
+    PriceListItem,
+    'variant_id' | 'variant_name' | 'variant_sku' | 'product_id' | 'product_name'
+  > | null>;
   price: FormControl<string>;
   min_quantity: FormControl<number>;
 }>;
@@ -78,6 +83,8 @@ type ItemGroup = FormGroup<{
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatMenuModule,
+    MatTooltipModule,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,

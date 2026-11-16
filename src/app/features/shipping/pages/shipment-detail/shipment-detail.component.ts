@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -72,6 +73,7 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,

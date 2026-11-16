@@ -57,14 +57,12 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="question-list__actions d-inline-flex align-items-center">
-              <a
-                class="dot-btn"
-                [routerLink]="detailLink(row)"
-                [attr.data-testid]="'question-view-' + row.id"
-                [attr.aria-label]="'reviews.questions.viewQuestion' | translate: { id: row.id }"
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [link]="detailLink(row)"
+                [testId]="'question-view-' + row.id"
+                [label]="'reviews.questions.viewQuestion' | translate: { id: row.id }"
+                icon="ri-eye-line"
+              />
             </span>
           </ng-template>
         </app-data-table>

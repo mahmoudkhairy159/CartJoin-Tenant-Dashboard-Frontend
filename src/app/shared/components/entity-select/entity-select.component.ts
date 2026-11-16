@@ -19,33 +19,21 @@ import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
-import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { fieldError } from '@shared/forms/form-errors';
 
-export interface EntitySelectQuery {
-  search?: string;
-  per_page: number;
-}
-
-export type EntitySelectSource = (
-  query: EntitySelectQuery,
-) => Observable<Paginated<DropdownOption> | undefined>;
+import {
+  EntitySelectOptionsService,
+  EntitySelectQuery,
+  EntitySelectSource,
+} from './entity-select-options.service';
+export type { EntitySelectQuery, EntitySelectSource } from './entity-select-options.service';
 
 let nextEntitySelectId = 0;
-
-/** First attempt when turning a stored id into a label. */
-const RESOLVE_PAGE_SIZE = 100;
-
-/**
- * Ceiling for the widened second attempt. Reference tables (countries, states)
- * sit well under this; it exists so a picker over a large entity list degrades
- * to an unresolved `#id` rather than downloading the table.
- */
-const RESOLVE_MAX_PAGE_SIZE = 1000;
 
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
@@ -66,6 +54,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     MatInputModule,
     MatProgressSpinnerModule,
     TranslatePipe,
+    RouterLink,
   ],
   template: `
     <div
@@ -115,6 +104,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
+          class="app-entity-select-panel"
           [displayWith]="displayOption"
           (opened)="onAutocompleteOpened()"
           (closed)="onAutocompleteClosed()"
@@ -122,8 +112,18 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
         >
           @if (!loading() && options().length === 0) {
             <mat-option disabled>
-              {{ 'entitySelect.noMatches' | translate }}
+              {{
+                (searchText() && !selectedId()
+                  ? 'entitySelect.noMatches'
+                  : emptyLabel() || 'entitySelect.empty'
+                ) | translate
+              }}
             </mat-option>
+            @if (createRoute(); as route) {
+              <a class="app-select-create" [routerLink]="route">{{
+                createLabel() || ('actions.create' | translate)
+              }}</a>
+            }
           }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
@@ -148,6 +148,10 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       display: block;
       min-inline-size: 0;
       max-inline-size: 100%;
+    }
+
+    .entity-select {
+      margin-block-end: 0;
     }
 
     .entity-select mat-form-field {
@@ -192,6 +196,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   `,
 })
 export class EntitySelectComponent implements ControlValueAccessor, OnInit {
+  private readonly labelOptions = inject(EntitySelectOptionsService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -225,6 +230,10 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
   readonly required = input(false);
+  readonly selectedOption = input<DropdownOption | null>(null);
+  readonly emptyLabel = input('');
+  readonly createRoute = input<string | null>(null);
+  readonly createLabel = input('');
   /**
    * Filter-bar / toolbar mode: hide the outer label and mat-label, and use an
    * input placeholder only while empty. Compact 41px fields (filter popover)
@@ -293,11 +302,25 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
           return;
         }
 
+        this.labelOptions.clear(this.source());
         this.options.set([]);
-        this.loadOptions({ per_page: RESOLVE_PAGE_SIZE });
+        this.loadOptions({ per_page: 100 });
       });
     });
 
+    effect(() => {
+      const option = this.selectedOption();
+      const id = this.selectedId();
+      untracked(() => {
+        if (option?.id === id && option?.name) {
+          this.resolveSubscription?.unsubscribe();
+          this.pendingResolveId = null;
+          this.labelOptions.remember(this.source(), [option]);
+          this.searchText.set(option.name);
+          this.selectedOptionChange.emit(option);
+        }
+      });
+    });
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
@@ -327,7 +350,11 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       return;
     }
 
-    const known = this.options().find((option) => option.id === value);
+    const known = [
+      this.selectedOption(),
+      this.labelOptions.get(this.source(), value),
+      ...this.options(),
+    ].find((option) => option?.id === value);
     if (known) {
       this.pendingResolveId = null;
       this.searchText.set(known.name);
@@ -336,6 +363,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     }
 
     this.pendingResolveId = value;
+    this.searchText.set(`#${value}`);
     this.resolveSelectedLabel(value);
   }
 
@@ -363,6 +391,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   }
 
   selectOption(option: DropdownOption): void {
+    this.labelOptions.remember(this.source(), [option]);
     this.selectedId.set(option.id);
     this.pendingResolveId = null;
     this.searchText.set(option.name);
@@ -485,6 +514,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       .subscribe({
         next: (page) => {
           const items = page?.items ?? [];
+          this.labelOptions.remember(this.source(), items);
           this.options.set(items);
           this.applyPendingSelection(items);
         },
@@ -495,52 +525,22 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       });
   }
 
-  /**
-   * Turns a stored id into its label for display.
-   *
-   * The first page is usually enough, but a stored value can sit outside it —
-   * a country picker holding Egypt against a ~250-row table resolved to a bare
-   * `#65`, because the id was simply not in the first hundred rows. So when the
-   * first page misses and the total says there is more to look at, widen the
-   * request **once** and try again. One extra call, only in the case that would
-   * otherwise render an id to the operator; the page size is capped so a picker
-   * over a large entity list can never pull the whole table down.
-   */
+  /** Resolve through the feed's existing ID endpoint, with shared request/label caching. */
   private resolveSelectedLabel(id: number): void {
     this.resolveSubscription?.unsubscribe();
     this.loading.set(true);
-    this.resolveSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
-      .pipe(
-        switchMap((page) => {
-          const items = page?.items ?? [];
-          if (items.some((item) => item.id === id)) {
-            return of(page);
-          }
-
-          const total = page?.pagination.total ?? 0;
-          if (total <= RESOLVE_PAGE_SIZE) {
-            return of(page);
-          }
-
-          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) });
-        }),
-        finalize(() => this.loading.set(false)),
-      )
+    this.resolveSubscription = this.labelOptions
+      .resolve(this.source(), id)
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (page) => {
-          const items = page?.items ?? [];
-          this.options.set(items);
-          this.applyPendingSelection(items);
-          if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
-            this.searchText.set(`#${id}`);
-          }
+        next: (option) => {
+          // A late response must not overwrite a newer choice or an in-progress search.
+          if (this.pendingResolveId !== id) return;
+          if (option?.id === id) this.applyPendingSelection([option]);
+          else this.searchText.set(`#${id}`);
         },
-        // Same policy as loadOptions(): a failed label resolution degrades to
-        // the bare id instead of an unhandled global error toast.
         error: () => {
-          if (this.pendingResolveId === id) {
-            this.searchText.set(`#${id}`);
-          }
+          if (this.pendingResolveId === id) this.searchText.set(`#${id}`);
         },
       });
   }

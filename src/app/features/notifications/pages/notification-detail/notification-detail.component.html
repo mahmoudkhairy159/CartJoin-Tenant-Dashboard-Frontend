@@ -14,7 +14,7 @@
   @if (record(); as notification) {
     <app-detail-header
       detailPageHeader
-      [title]="notification.title || ('notifications.detail.title' | translate)"
+      [title]="notification.title || '#' + notification.id"
       icon="ri-notification-3-line"
     >
       <ng-container detailHeaderChips>

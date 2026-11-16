@@ -94,16 +94,12 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="order-list__actions d-inline-flex align-items-center">
-              <a
-                class="dot-btn"
-                [attr.data-testid]="'view-order-' + row.id"
-                [routerLink]="detailLink(row)"
-                [attr.aria-label]="
-                  'orders.list.viewOrder' | translate: { number: row.order_number }
-                "
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [testId]="'view-order-' + row.id"
+                [link]="detailLink(row)"
+                [label]="'orders.list.viewOrder' | translate: { number: row.order_number }"
+                icon="ri-eye-line"
+              />
             </span>
           </ng-template>
         </app-data-table>

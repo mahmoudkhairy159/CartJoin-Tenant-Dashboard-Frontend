@@ -22,7 +22,10 @@ import { ApiError } from '@core/models/api-error.model';
 import { BranchAddressTypeLabels } from '@domain/enums/branch-address-type';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
@@ -51,6 +54,7 @@ interface LocalizedAddress {
     KeyValuePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     HasPermissionDirective,
     InfoCardComponent,

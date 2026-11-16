@@ -59,6 +59,7 @@
             <div class="col-lg-4 col-md-6">
               <app-entity-select
                 formControlName="vendor_id"
+                [selectedOption]="selected_vendor_id()"
                 [label]="'commissions.fields.vendor' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="vendorSource"
@@ -70,9 +71,11 @@
             <div class="col-lg-4 col-md-6">
               <app-entity-select
                 formControlName="category_id"
+                [selectedOption]="selected_category_id()"
                 [label]="'commissions.fields.category' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="categorySource"
+                createRoute="/categories/new"
                 [required]="true"
               />
             </div>
@@ -81,9 +84,11 @@
             <div class="col-lg-4 col-md-6">
               <app-entity-select
                 formControlName="product_id"
+                [selectedOption]="selected_product_id()"
                 [label]="'commissions.fields.product' | translate"
                 [placeholder]="'filters.selectPlaceholder' | translate"
                 [source]="productSource"
+                createRoute="/products/new"
                 [required]="true"
               />
             </div>
@@ -102,6 +107,8 @@
               >
                 @for (value of types; track value) {
                   <mat-option [value]="value">{{ typeLabelMap()[value] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>
@@ -162,6 +169,8 @@
               >
                 @for (value of statuses; track value) {
                   <mat-option [value]="value">{{ statusLabelMap()[value] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>

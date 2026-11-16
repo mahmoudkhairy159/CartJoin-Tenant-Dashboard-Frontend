@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { MatMenuModule } from '@angular/material/menu';
 import {
@@ -47,7 +48,6 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { CouponRedemptionPageQuery } from '../../models/coupon-filters.model';
@@ -79,6 +79,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     DateRangeComponent,
     MatMenuModule,
     MoneyPipe,
@@ -99,7 +100,6 @@ import {
     FilterBarComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './coupon-detail.component.html',

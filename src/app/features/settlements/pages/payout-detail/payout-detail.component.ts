@@ -39,7 +39,10 @@ import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
@@ -96,6 +99,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

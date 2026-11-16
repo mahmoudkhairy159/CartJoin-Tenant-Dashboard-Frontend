@@ -43,6 +43,8 @@
                 >
                   @for (provider of providers; track provider) {
                     <mat-option [value]="provider">{{ providerLabels()[provider] }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
                 <p class="muted-color mt-8 mb-0">
@@ -53,7 +55,11 @@
                   Immutable after creation: sending the key at all is a 422, so
                   the value is shown and never submitted.
                 -->
-                <p class="fw-medium mb-0" data-testid="gateway-provider-readonly">
+                <p
+                  class="app-readonly-field mb-0"
+                  id="gateway-provider"
+                  data-testid="gateway-provider-readonly"
+                >
                   <bdi dir="auto">{{ currentProviderLabel() }}</bdi>
                 </p>
                 <p class="muted-color mt-8 mb-0">
@@ -101,14 +107,14 @@
             </div>
           </div>
 
-          <div class="col-lg-6 d-flex align-items-center">
+          <div class="col-lg-6 app-control-row">
             <mat-checkbox formControlName="is_active" data-testid="gateway-is-active">
               {{ 'paymentGateways.form.fields.isActive' | translate }}
             </mat-checkbox>
           </div>
         </div>
 
-        <section class="gateway-form__config">
+        <section class="app-form-section gateway-form__config">
           <h6>{{ 'paymentGateways.form.credentials.title' | translate }}</h6>
 
           <!--
@@ -126,7 +132,7 @@
               }}
             </p>
             <app-action-button
-              variant="secondary"
+              variant="text"
               icon="ri-key-2-line"
               testId="gateway-replace-config"
               (clicked)="startReplacingConfig()"

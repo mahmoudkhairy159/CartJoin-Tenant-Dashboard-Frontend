@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { SessionStore } from '@core/auth/session.store';
+import { EntitySelectOptionsService } from './entity-select-options.service';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -25,12 +27,14 @@ import {
       placeholder="Search roles"
       [formControl]="control"
       [source]="source"
+      [selectedOption]="seed()"
     />
   `,
 })
 class EntitySelectHostComponent {
   readonly control = new FormControl<number | null>(null, Validators.required);
   readonly requests: EntitySelectQuery[] = [];
+  readonly seed = signal<DropdownOption | null>(null);
 
   /**
    * `sourceImpl` is swappable so a test can change what the picker resolves
@@ -76,6 +80,104 @@ describe('EntitySelectComponent', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('uses a payload label for a selected id outside the lookup window without changing the value', () => {
+    host.control.setValue(1700);
+    fixture.detectChanges();
+    expect(inputValue()).toBe('#1700');
+    host.seed.set({ id: 1700, name: 'Furniture' });
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(inputValue()).toBe('Furniture');
+    expect(host.control.value).toBe(1700);
+    expect(host.control.dirty).toBe(false);
+  });
+
+  it('resolves a missing ID once across pickers and reuses its cached label', () => {
+    const response = new Subject<DropdownOption | undefined>();
+    const resolve = vi.fn(() => response.asObservable());
+    host.source.resolve = resolve;
+    host.control.setValue(22);
+    const second = TestBed.createComponent(EntitySelectComponent);
+    second.componentRef.setInput('label', 'Product');
+    second.componentRef.setInput('source', host.source);
+    second.detectChanges();
+    second.componentInstance.writeValue(22);
+    expect(resolve).toHaveBeenCalledExactlyOnceWith(22);
+    expect(entitySelect().searchText()).toBe('#22');
+
+    response.next({ id: 22, name: 'Oak chair' });
+    response.complete();
+    fixture.detectChanges();
+    second.detectChanges();
+    expect(inputValue()).toBe('Oak chair');
+    expect(second.componentInstance.searchText()).toBe('Oak chair');
+    expect(host.control.value).toBe(22);
+    expect(host.control.pristine).toBe(true);
+    // Resolved inactive/out-of-page records label the selection without entering the choice feed.
+    expect(
+      entitySelect()
+        .options()
+        .some((option) => option.id === 22),
+    ).toBe(false);
+    host.control.setValue(null);
+    host.control.setValue(22);
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(entitySelect().searchText()).toBe('Oak chair');
+  });
+
+  it('isolates cached IDs by source and clears labels when the signed-in session changes', () => {
+    const labels = TestBed.inject(EntitySelectOptionsService);
+    const first = Object.assign(host.source, {
+      resolve: vi.fn(() => of({ id: 22, name: 'Oak chair' })),
+    });
+    const second = Object.assign((query: EntitySelectQuery) => host.sourceImpl(query), {
+      resolve: vi.fn(() => of({ id: 22, name: 'Furniture' })),
+    });
+    const received: string[] = [];
+    labels.resolve(first, 22).subscribe((option) => received.push(option!.name));
+    labels.resolve(second, 22).subscribe((option) => received.push(option!.name));
+    labels.resolve(first, 22).subscribe((option) => received.push(option!.name));
+    expect(received).toEqual(['Oak chair', 'Furniture', 'Oak chair']);
+    expect(first.resolve).toHaveBeenCalledTimes(1);
+    TestBed.inject(SessionStore).setCredential({
+      token: 'test-session',
+      expiresAt: 1,
+      refreshableUntil: 2,
+    });
+    labels.resolve(first, 22).subscribe();
+    expect(first.resolve).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache failed ID lookups and permits a later retry', () => {
+    const resolve = vi
+      .fn()
+      .mockReturnValueOnce(throwError(() => new Error('temporary error')))
+      .mockReturnValueOnce(of({ id: 22, name: 'Oak chair' }));
+    host.source.resolve = resolve;
+    host.control.setValue(22);
+    expect(entitySelect().searchText()).toBe('#22');
+    expect(entitySelect().loading()).toBe(false);
+    host.control.setValue(null);
+    host.control.setValue(22);
+    expect(resolve).toHaveBeenCalledTimes(2);
+    expect(entitySelect().searchText()).toBe('Oak chair');
+  });
+
+  it('ignores a late label after the operator starts a new search', () => {
+    const response = new Subject<DropdownOption | undefined>();
+    host.source.resolve = () => response.asObservable();
+    host.control.setValue(22);
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'table';
+    input.dispatchEvent(new Event('input'));
+    response.next({ id: 22, name: 'Oak chair' });
+    response.complete();
+    fixture.detectChanges();
+    expect(inputValue()).toBe('table');
+    expect(host.control.value).toBeNull();
   });
 
   it('loads options from the provided list-dropdown source with per_page=100', () => {

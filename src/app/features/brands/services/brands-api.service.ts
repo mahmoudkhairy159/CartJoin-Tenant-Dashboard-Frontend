@@ -1,3 +1,4 @@
+import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -25,6 +26,11 @@ const BRAND_OPTIONS_PAGE_SIZE = 50;
 
 @Injectable({ providedIn: 'root' })
 export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
+  readonly pickerSource = withEntityDetails(
+    (query) => this.optionsSource(query),
+    (id, context) => this.show(id, { context }),
+  );
+
   constructor(api: ApiClient) {
     // PATCH for `toggle-is-active` (route file line 18 — Tenants/Vendors use PUT).
     super(api, 'brands', { toggleActiveVerb: 'PATCH' });

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -8,6 +8,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  ElementRef,
+  viewChild,
   TemplateRef,
   contentChild,
   inject,
@@ -99,13 +101,24 @@ export class DetailHeaderMenuDirective {
                 mat-stroked-button
                 class="app-detail-header__more"
                 [matMenuTriggerFor]="moreMenu"
+                #moreTrigger="matMenuTrigger"
+                (menuOpened)="focusMenu()"
                 data-testid="detail-more"
               >
                 {{ 'actions.more' | translate }}
                 <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
               </button>
               <mat-menu #moreMenu="matMenu" class="app-detail-actions-menu" xPosition="before">
-                <ng-container [ngTemplateOutlet]="overflow.template" />
+                <div
+                  #menuBody
+                  class="app-detail-header__overflow-body"
+                  role="group"
+                  tabindex="-1"
+                  (keydown)="onMenuKeydown($event)"
+                  (click)="closeOnAction($event)"
+                >
+                  <ng-container [ngTemplateOutlet]="overflow.template" />
+                </div>
               </mat-menu>
             }
           </div>
@@ -115,6 +128,46 @@ export class DetailHeaderMenuDirective {
   `,
 })
 export class DetailHeaderComponent {
+  private readonly menuBody = viewChild<ElementRef<HTMLElement>>('menuBody');
+  private readonly moreTrigger = viewChild<MatMenuTrigger>('moreTrigger');
+  private menuItems(): HTMLElement[] {
+    return Array.from(
+      this.menuBody()?.nativeElement.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a:not([aria-disabled="true"])',
+      ) ?? [],
+    );
+  }
+  focusMenu(): void {
+    queueMicrotask(() => {
+      this.menuItems().forEach((item) => {
+        if (!item.hasAttribute('role')) item.setAttribute('role', 'menuitem');
+      });
+      this.menuItems()[0]?.focus();
+    });
+  }
+  onMenuKeydown(event: KeyboardEvent): void {
+    const items = this.menuItems();
+    if (!items.length) return;
+    const index = items.indexOf(event.target as HTMLElement);
+    const next =
+      event.key === 'ArrowDown'
+        ? (index + 1) % items.length
+        : event.key === 'ArrowUp'
+          ? (index - 1 + items.length) % items.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? items.length - 1
+              : null;
+    if (next == null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    items[next]?.focus();
+  }
+  closeOnAction(event: MouseEvent): void {
+    if ((event.target as Element).closest('button:not(:disabled), a:not([aria-disabled="true"])'))
+      this.moreTrigger()?.closeMenu();
+  }
   readonly menu = contentChild(DetailHeaderMenuDirective);
   readonly isIdReference = (value: string): boolean => /^#\S+$/.test(value);
   readonly title = input.required<string>();

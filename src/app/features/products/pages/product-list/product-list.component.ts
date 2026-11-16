@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
@@ -69,6 +70,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -137,10 +139,8 @@ export class ProductListComponent implements OnInit {
     productFilters(this.i18n, {
       // Brands have no dropdown route on this guard, so the picker reads the
       // list and projects it — see `BrandsApiService.optionsSource`.
-      brand: (query) =>
-        this.brandsApi.optionsSource({ search: query.search, per_page: query.per_page }),
-      category: (query) =>
-        this.categoriesApi.dropdown({ search: query.search, per_page: query.per_page }),
+      brand: this.brandsApi.pickerSource,
+      category: this.categoriesApi.pickerSource,
     }),
   );
   /**

@@ -123,40 +123,13 @@
                     <bdi dir="ltr">{{ current.sort_order ?? dash() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i
-                    >{{ 'faqCategories.detail.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-detail-date"
-                      [attr.title]="current.created_at | localDateTime"
-                      >{{ current.created_at | localDateTime }}</bdi
-                    >
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i
-                    >{{ 'faqCategories.detail.updatedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-detail-date"
-                      [attr.title]="current.updated_at | localDateTime"
-                      >{{ current.updated_at | localDateTime }}</bdi
-                    >
-                  </dd>
-                </div>
               </dl>
 
               <p class="muted-color mt-8 mb-0">
                 {{ 'faqCategories.form.hints.slug' | translate }}
               </p>
             </app-entity-card>
+            <app-lifecycle-card [createdAt]="current.created_at" [updatedAt]="current.updated_at" />
           </div>
         </div>
       </ng-template>

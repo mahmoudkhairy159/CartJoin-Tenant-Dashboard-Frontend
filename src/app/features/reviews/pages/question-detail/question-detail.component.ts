@@ -1,3 +1,4 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,7 +7,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -27,7 +27,10 @@ import {
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
   DetailTabContentDirective,
@@ -59,13 +62,14 @@ import { questionStatusLabels, questionStatusVariant } from '../review-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    LocalDateTimePipe,
+    RelativeDateComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
     ActionButtonComponent,
     AlertComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,

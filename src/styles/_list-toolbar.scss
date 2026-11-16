@@ -13,7 +13,7 @@
 .tagus-card-header-actions {
   flex: 1 1 auto;
   min-inline-size: 0;
-  align-items: flex-start;
+  align-items: flex-start !important;
   justify-content: flex-end;
 }
 
@@ -44,7 +44,7 @@
 
 // The title shares the first 44px control line, independently of search hints.
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
-  align-items: flex-start;
+  align-items: flex-start !important;
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
@@ -150,7 +150,7 @@
 .mat-mdc-card.tagus-card > .mat-mdc-card-header:has(app-filter-bar) {
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-start !important;
   gap: var(--appSpace4);
   > .tagus-card-header-actions {
     flex: 1 1 min(100%, 32rem);
@@ -163,6 +163,8 @@
 
 // Only scope markers in a toolbar are controls; table metadata stays compact.
 .tagus-card-header-actions > .d-flex > .badge.text-bg-light {
+  box-sizing: border-box;
+  block-size: var(--appTouchTarget);
   min-block-size: var(--appTouchTarget);
   padding-inline: var(--appSpace3);
   border-radius: var(--appRadiusControl);

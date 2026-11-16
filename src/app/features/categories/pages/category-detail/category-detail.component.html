@@ -15,8 +15,6 @@
     <app-detail-header
       detailPageHeader
       [title]="current.name ?? '#' + current.id"
-      [subtitleReference]="{ type: 'category', id: current.parent_id }"
-      [subtitle]="current.parent?.name ?? ('categories.detail.rootLevel' | translate)"
       icon="ri-node-tree"
     >
       <ng-container detailHeaderChips>
@@ -113,8 +111,8 @@
                   </figure>
                 </div>
 
-                <dl class="category-detail__facts">
-                  <div class="category-detail__fact">
+                <dl class="entity-detail__facts">
+                  <div class="entity-detail__fact">
                     <dt>
                       <i class="ri-hashtag" aria-hidden="true"></i
                       >{{ 'table.columns.id' | translate }}
@@ -125,7 +123,7 @@
                       }}</bdi>
                     </dd>
                   </div>
-                  <div class="category-detail__fact">
+                  <div class="entity-detail__fact">
                     <dt>
                       <i class="ri-node-tree" aria-hidden="true"></i
                       >{{ 'categories.columns.parent' | translate }}
@@ -138,7 +136,7 @@
                       >
                     </dd>
                   </div>
-                  <div class="category-detail__fact">
+                  <div class="entity-detail__fact">
                     <dt>
                       <i class="ri-sort-asc" aria-hidden="true"></i
                       >{{ 'categories.columns.order' | translate }}
@@ -147,7 +145,7 @@
                       <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
                     </dd>
                   </div>
-                  <div class="category-detail__fact">
+                  <div class="entity-detail__fact">
                     <dt>
                       <i class="ri-git-branch-line" aria-hidden="true"></i
                       >{{ 'categories.detail.treeLink' | translate }}
@@ -158,49 +156,22 @@
                       }}</a>
                     </dd>
                   </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i
-                      >{{ 'categories.columns.createdAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i
-                      >{{ 'categories.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
                 </dl>
               </div>
             </app-entity-card>
+            <app-lifecycle-card [createdAt]="current.created_at" [updatedAt]="current.updated_at" />
 
             <app-entity-card [title]="'categories.detail.translations' | translate">
-              <div class="category-detail__locales">
-                <article class="category-detail__locale" lang="en">
-                  <header class="category-detail__locale-header">
-                    <span class="category-detail__locale-icon" aria-hidden="true">EN</span>
+              <div class="entity-detail__locales">
+                <article class="entity-detail__locale" lang="en">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
                     <div>
                       <h6>{{ 'categories.form.locales.en' | translate }}</h6>
                       <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
                     </div>
                   </header>
-                  <dl class="category-detail__locale-fields">
+                  <dl class="entity-detail__locale-fields">
                     <div>
                       <dt>{{ 'categories.form.fields.name' | translate }}</dt>
                       <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
@@ -220,15 +191,15 @@
                   </dl>
                 </article>
 
-                <article class="category-detail__locale" lang="ar">
-                  <header class="category-detail__locale-header">
-                    <span class="category-detail__locale-icon" aria-hidden="true">AR</span>
+                <article class="entity-detail__locale" lang="ar">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
                     <div>
                       <h6>{{ 'categories.form.locales.ar' | translate }}</h6>
                       <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
                     </div>
                   </header>
-                  <dl class="category-detail__locale-fields">
+                  <dl class="entity-detail__locale-fields">
                     <div>
                       <dt>{{ 'categories.form.fields.name' | translate }}</dt>
                       <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>

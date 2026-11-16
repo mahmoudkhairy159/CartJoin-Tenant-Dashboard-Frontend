@@ -195,6 +195,8 @@
             <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
               @for (option of options; track option.value) {
                 <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              } @empty {
+                <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
               }
             </mat-select>
           } @else if (largeControl(entry)) {

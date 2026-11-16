@@ -44,6 +44,8 @@
               >
                 @for (type of attributeTypes; track type) {
                   <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
             </div>
@@ -52,9 +54,11 @@
           <div class="col-lg-6">
             <app-entity-select
               formControlName="attribute_group_id"
+              [selectedOption]="selected_attribute_group_id()"
               [label]="'attributes.form.fields.group' | translate"
               [placeholder]="'filters.selectPlaceholder' | translate"
               [source]="groupSource"
+              [emptyLabel]="'attributes.form.noGroups' | translate"
             />
           </div>
 
@@ -75,7 +79,7 @@
             </div>
           </div>
 
-          <div class="col-lg-6 d-flex align-items-center gap-3">
+          <div class="col-lg-6 app-control-row">
             <mat-checkbox formControlName="is_filterable" data-testid="attribute-is-filterable">
               {{ 'attributes.form.fields.isFilterable' | translate }}
             </mat-checkbox>
@@ -104,11 +108,7 @@
           </div>
 
           @if (!isCreateMode() && values.length > 0) {
-            <div
-              class="alert alert-warning mt-15"
-              role="status"
-              data-testid="attribute-values-replace-notice"
-            >
+            <div class="app-field-hint" role="status" data-testid="attribute-values-replace-notice">
               {{ 'attributes.form.values.replaceNotice' | translate }}
             </div>
           }

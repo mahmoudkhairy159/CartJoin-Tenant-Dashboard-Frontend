@@ -73,18 +73,12 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="d-inline-flex align-items-center">
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #rowMenuTrigger="matMenuTrigger"
-                [class.is-open]="rowMenuTrigger.menuOpen"
-                [attr.data-testid]="'loyalty-tier-row-menu-' + row.public_id"
-                [attr.aria-label]="'loyalty.tiers.actionsFor' | translate: { code: row.code }"
-                [matMenuTriggerFor]="rowActionsMenu"
-              >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
+              <app-row-action
+                [testId]="'loyalty-tier-row-menu-' + row.public_id"
+                [label]="'loyalty.tiers.actionsFor' | translate: { code: row.code }"
+                [menu]="rowActionsMenu"
+                icon="ri-more-2-fill"
+              />
               <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <a
                   *appHasPermission="permissions.tiersManage"

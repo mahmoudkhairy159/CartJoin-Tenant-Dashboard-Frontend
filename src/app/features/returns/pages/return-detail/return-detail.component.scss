@@ -1,158 +1,43 @@
 .return-detail__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.return-detail__facts {
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--appSpace4);
 }
-
-.return-detail__overview-sections {
-  display: grid;
-  gap: 20px;
-
-  .mat-expansion-panel {
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px !important;
-    box-shadow: none;
-  }
-
-  .mat-expansion-panel-header {
-    padding-inline: 20px;
-  }
-
-  .mat-expansion-panel-header-title {
-    align-items: center;
-    gap: 9px;
-    color: var(--appHeadingColor);
-    font-weight: 500;
-
-    i {
-      color: var(--heraBlueColor);
-      font-size: 18px;
-    }
-  }
-}
-
-.return-detail__section-count {
-  margin-inline-start: 6px;
-  color: var(--paragraphColor);
-  font-weight: 400;
-}
-
-.return-detail__shipment-list,
 .return-detail__step {
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid var(--appBorderColor);
-
+  margin-block-start: var(--appSpace4);
+  padding-block-start: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
   h6 {
-    margin-bottom: 12px;
+    margin-block-end: var(--appSpace3);
   }
-
+}
+.return-detail__step:first-child {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.return-detail__shipment-list {
+  margin: 0;
+  padding: 0;
   > ul {
     list-style: none;
     margin: 0;
     padding: 0;
-
     > li {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--appSpace3);
       flex-wrap: wrap;
-      padding: 6px 0;
+      padding-block: var(--appSpace2);
     }
   }
 }
-
-.return-detail__shipment-list {
-  margin: 0;
-  padding: 0;
-  border-top: none;
-}
-
 .return-detail__inspection {
   list-style: none;
-  margin: 0 0 15px;
+  margin: 0 0 var(--appSpace4);
   padding: 0;
-
   > li + li {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--appBorderColor);
+    margin-block-start: var(--appSpace3);
+    padding-block-start: var(--appSpace3);
+    border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
   }
-}
-
-/*
- * The connector-line timeline the order detail uses (dot per entry, a joining
- * line between them). A return's steps are chronological, so they read as a
- * sequence rather than as rows separated by dashes.
- */
-.return-detail__timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-}
-
-.return-detail__timeline-entry {
-  position: relative;
-  padding-inline-start: 24px;
-  padding-block-end: 18px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: 5px;
-    top: 14px;
-    bottom: 0;
-    width: 2px;
-    background: var(--appBorderColor);
-  }
-
-  &:last-child {
-    padding-block-end: 0;
-
-    &::before {
-      display: none;
-    }
-  }
-}
-
-.return-detail__timeline-dot {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 4px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--appControlSurfaceColor);
-  border: 2px solid var(--appBorderColor);
-}
-
-.return-detail__timeline-entry:first-child .return-detail__timeline-dot {
-  border-color: var(--heraBlueColor);
-  background: var(--heraBlueColor);
-}
-
-.return-detail__timeline-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.return-detail__timeline-time {
-  color: var(--appMutedColor);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.return-detail__timeline-comment {
-  margin-top: 4px;
-  color: var(--paragraphColor);
 }

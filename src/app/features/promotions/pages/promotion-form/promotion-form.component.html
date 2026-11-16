@@ -97,6 +97,8 @@
                 >
                   @for (value of updatableStatuses; track value) {
                     <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
                 <p class="muted-color mt-8 mb-0">

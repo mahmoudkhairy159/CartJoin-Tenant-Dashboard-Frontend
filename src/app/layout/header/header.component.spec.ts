@@ -13,7 +13,7 @@ import {
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { signInAsOwner, signInWith } from '../../../testing/session.stub';
 import { provideTranslateStub } from '../../../testing/translate.stub';
-import { APP_SHORTCUT_LIMIT, HeaderComponent } from './header.component';
+import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
@@ -53,22 +53,26 @@ describe('HeaderComponent', () => {
   }
 
   describe('apps launcher', () => {
-    it('caps the shortcuts at the first few permitted pages, in nav order', () => {
+    it('keeps every permitted page reachable and filters the launcher search', () => {
       signInAsOwner();
       render();
 
       const shortcuts = fixture.componentInstance.appShortcuts();
-      expect(shortcuts.length).toBe(APP_SHORTCUT_LIMIT);
+      expect(shortcuts.length).toBeGreaterThan(20);
       expect(shortcuts[0]?.route).toBe('/dashboard');
-      expect(new Set(shortcuts.map((item) => item.route)).size).toBe(APP_SHORTCUT_LIMIT);
+      expect(new Set(shortcuts.map((item) => item.route)).size).toBe(shortcuts.length);
+      fixture.componentInstance.appQuery.set('dashboard');
+      expect(fixture.componentInstance.filteredApps().map((item) => item.route)).toEqual([
+        '/dashboard',
+      ]);
     });
 
-    it('still filters by permission before capping', () => {
+    it('filters shortcuts by permission', () => {
       signInWith([]);
       render();
 
       const shortcuts = fixture.componentInstance.appShortcuts();
-      expect(shortcuts.length).toBeLessThan(APP_SHORTCUT_LIMIT);
+      expect(shortcuts.length).toBeLessThan(20);
       expect(shortcuts.every((item) => item.permission === undefined)).toBe(true);
     });
 

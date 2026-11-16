@@ -1,3 +1,4 @@
+import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -61,6 +62,11 @@ export interface ProductWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class ProductsApiService extends CrudApiService<Product, number, Product> {
+  readonly pickerSource = withEntityDetails(
+    (query) => this.dropdown(query),
+    (id, context) => this.show(id, { context }),
+  );
+
   /** No `toggle-is-active` route: publishing is the lifecycle here. */
   override readonly toggleActive = undefined as never;
   /** Export streams synchronously — there is no job to start, poll or download. */

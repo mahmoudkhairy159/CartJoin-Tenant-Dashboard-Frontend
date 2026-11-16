@@ -49,6 +49,7 @@
           <div class="col-lg-6">
             <app-entity-select
               formControlName="currency_id"
+              [selectedOption]="selected_currency_id()"
               [label]="'priceLists.form.fields.currency' | translate"
               [placeholder]="'filters.selectPlaceholder' | translate"
               [source]="currencySource"
@@ -58,9 +59,11 @@
           <div class="col-lg-6">
             <app-entity-select
               formControlName="user_group_id"
+              [selectedOption]="selected_user_group_id()"
               [label]="'priceLists.form.fields.audience' | translate"
               [placeholder]="'priceLists.form.fields.audiencePlaceholder' | translate"
               [source]="groupSource"
+              createRoute="/user-groups/new"
             />
             <!-- Null is a real choice here, not an unfilled field. -->
             <p class="muted-color mt-8 mb-0">

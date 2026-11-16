@@ -14,7 +14,7 @@
   @if (record(); as ticket) {
     <app-detail-header
       detailPageHeader
-      [title]="ticket.subject || ('supportTickets.detail.title' | translate)"
+      [title]="ticket.subject || '#' + ticket.id"
       [subtitle]="'#' + ticket.id"
       icon="ri-customer-service-2-line"
     >
@@ -84,15 +84,7 @@
                     }
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'supportTickets.columns.raisedAt' | translate }}
-                  </dt>
-                  <dd class="app-detail-date" [attr.title]="formatDate(ticket.created_at)">
-                    {{ formatDate(ticket.created_at) }}
-                  </dd>
-                </div>
+
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-user-shared-line" aria-hidden="true"></i>
@@ -121,6 +113,7 @@
                 </div>
               </dl>
             </app-entity-card>
+            <app-lifecycle-card [createdAt]="ticket.created_at" />
 
             <app-entity-card [title]="'supportTickets.detail.request' | translate">
               <p class="mb-0">{{ ticket.description || dash() }}</p>
@@ -180,6 +173,8 @@
                       >
                         @for (value of statuses; track value) {
                           <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                         }
                       </mat-select>
                     </div>
@@ -201,6 +196,8 @@
                       >
                         @for (value of priorities; track value) {
                           <mat-option [value]="value">{{ priorityLabels()[value] }}</mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                         }
                       </mat-select>
                     </div>

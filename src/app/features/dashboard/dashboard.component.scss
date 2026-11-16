@@ -11,7 +11,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 15px;
+  gap: var(--appSpace4);
 }
 
 .dashboard-header h2 {
@@ -29,15 +29,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--appSpace3);
 }
 
 .dashboard-header__refresh {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 15px;
+  box-sizing: border-box;
+  block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace4);
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
@@ -65,13 +66,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: var(--appSpace3) var(--appSpace4);
 }
 
 .dashboard-jump__label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--appSpace2);
   color: var(--appTextColor);
   font-size: 12px;
   font-weight: 500;
@@ -91,9 +92,10 @@
 .dashboard-jump__chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding-inline: 10px 14px;
+  gap: var(--appSpace2);
+  box-sizing: border-box;
+  block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace3);
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusPill);
   color: var(--appHeadingColor);
@@ -112,7 +114,7 @@
   width: 22px;
   height: 22px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--appRadiusControl);
   color: var(--heraBlueColor);
   background: var(--appNeutralSoftColor);
   font-size: 13px;
@@ -174,10 +176,10 @@
 
 .dashboard-attention__link {
   display: grid;
-  width: 32px;
-  height: 32px;
+  inline-size: var(--appTouchTarget);
+  block-size: var(--appTouchTarget);
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--appRadiusControl);
   color: var(--appTextColor);
   background: var(--appMutedFillColor);
   font-size: 18px;
@@ -197,7 +199,7 @@
 .dashboard-tile__action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--appSpace2);
   font-size: 13px;
   font-weight: 500;
   color: var(--appTextColor);
@@ -219,7 +221,7 @@
    Also used by the low-stock list, which is not a table. */
 .dashboard-meta {
   display: block;
-  margin-top: 3px;
+  margin-block-start: var(--appSpace1);
   color: var(--appMutedTextColor);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -228,7 +230,7 @@
 .dashboard-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--appSpace2);
 }
 
 /* ---- Low-stock list ------------------------------------------------- */
@@ -243,7 +245,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 0;
+  padding-block: var(--appSpace3);
   border-top: 1px solid var(--appHairlineColor);
 }
 
@@ -392,5 +394,38 @@
   .dashboard-header__refresh {
     min-block-size: var(--appTouchTarget);
     min-inline-size: var(--appTouchTarget);
+  }
+}
+
+// Chart and operations share the desktop row; catalogue cards fill the next.
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--appSpace6);
+  margin-block-end: var(--appSpace6);
+  align-items: stretch;
+}
+.dashboard-grid__revenue-trend {
+  grid-row: span 2;
+}
+.dashboard-grid__recent-orders {
+  grid-column: 1 / -1;
+}
+.dashboard-kpis {
+  margin-block-end: var(--appSpace6);
+  row-gap: var(--appSpace6);
+}
+@media (max-width: 991px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-grid__revenue-trend {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 575px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

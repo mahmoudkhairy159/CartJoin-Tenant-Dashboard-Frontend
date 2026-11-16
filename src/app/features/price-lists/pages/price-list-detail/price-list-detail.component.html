@@ -29,7 +29,7 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissionsMap.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="edit-price-list"
           [routerLink]="editLink()"
@@ -148,7 +148,7 @@
             -->
             <div
               *appHasPermission="permissionsMap.manageItems"
-              class="alert alert-warning"
+              class="app-field-hint"
               role="status"
               data-testid="price-list-items__sync-notice"
             >
@@ -161,85 +161,115 @@
                   {{ 'priceLists.items.empty' | translate }}
                 </p>
               } @else {
-                <ul class="price-list-detail__rows" formArrayName="items">
-                  @for (row of items.controls; track row; let index = $index) {
-                    <li [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
-                      <app-variant-picker
-                        formControlName="variant_id"
-                        [existingVariant]="row.controls.originalVariant.value"
-                        [testId]="'price-list-item-variant-' + index"
-                        [productLabel]="'priceLists.items.fields.product' | translate"
-                        [variantLabel]="'priceLists.items.fields.variant' | translate"
-                      />
-
-                      <div class="row">
-                        <div class="col-lg-4">
-                          <div class="tagus-form-group">
-                            <label class="d-block mb-12 fw-medium gray-color">
-                              {{ 'priceLists.items.fields.price' | translate }}
-                            </label>
+                <div class="app-editable-table-scroll">
+                  <table
+                    class="app-editable-table"
+                    [attr.aria-label]="'priceLists.items.title' | translate"
+                  >
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'priceLists.items.fields.product' | translate }}</th>
+                        <th scope="col">{{ 'priceLists.items.fields.variant' | translate }}</th>
+                        <th scope="col" class="app-editable-table__money">
+                          {{ 'priceLists.items.fields.price' | translate }}
+                        </th>
+                        <th scope="col" class="app-editable-table__quantity">
+                          {{ 'priceLists.items.fields.minQuantity' | translate }}
+                        </th>
+                        <th scope="col" class="app-editable-table__actions">
+                          {{ 'table.columns.actions' | translate }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody formArrayName="items">
+                      @for (row of items.controls; track row; let index = $index) {
+                        <tr [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
+                          <td colspan="2">
+                            <app-variant-picker
+                              [compact]="true"
+                              formControlName="variant_id"
+                              [existingVariant]="row.controls.originalVariant.value"
+                              [testId]="'price-list-item-variant-' + index"
+                              [productLabel]="'priceLists.items.fields.product' | translate"
+                              [variantLabel]="'priceLists.items.fields.variant' | translate"
+                            />
+                          </td>
+                          <td>
                             <input
-                              class="input-control"
+                              class="input-control app-editable-table__money"
                               type="text"
                               inputmode="decimal"
                               dir="ltr"
                               formControlName="price"
+                              [attr.aria-label]="'priceLists.items.fields.price' | translate"
                               [attr.data-testid]="'price-list-item-price-' + index"
                             />
-                          </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                          <div class="tagus-form-group">
-                            <label class="d-block mb-12 fw-medium gray-color">
-                              {{ 'priceLists.items.fields.minQuantity' | translate }}
-                            </label>
+                          </td>
+                          <td>
                             <input
-                              class="input-control"
+                              class="input-control app-editable-table__quantity"
                               type="number"
                               min="1"
                               step="1"
                               dir="ltr"
                               formControlName="min_quantity"
+                              [attr.aria-label]="'priceLists.items.fields.minQuantity' | translate"
                               [attr.data-testid]="'price-list-item-min-quantity-' + index"
                             />
-                          </div>
-                        </div>
-
-                        <div
-                          *appHasPermission="permissionsMap.manageItems"
-                          class="col-lg-4 d-flex align-items-center gap-2"
-                        >
-                          <button
-                            type="button"
-                            mat-button
-                            [attr.data-testid]="'remove-price-list-item-' + index"
-                            (click)="removeItem(index)"
-                          >
-                            {{ 'priceLists.items.actions.removeFromEditor' | translate }}
-                          </button>
-                          <button
-                            type="button"
-                            mat-button
-                            class="menu-item--danger"
-                            [attr.data-testid]="'delete-price-list-item-' + index"
-                            (click)="confirmDeleteItem(row)"
-                          >
-                            {{ 'priceLists.items.actions.delete' | translate }}
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  }
-                </ul>
+                          </td>
+                          <td class="app-editable-table__actions">
+                            <ng-container *appHasPermission="permissionsMap.manageItems">
+                              <button
+                                mat-icon-button
+                                type="button"
+                                [attr.data-testid]="'remove-price-list-item-' + index"
+                                (click)="removeItem(index)"
+                                [matTooltip]="
+                                  'priceLists.items.actions.removeFromEditor' | translate
+                                "
+                                [attr.aria-label]="
+                                  'priceLists.items.actions.removeFromEditor' | translate
+                                "
+                              >
+                                <i class="ri-close-line" aria-hidden="true"></i>
+                              </button>
+                              @if (row.controls.id.value) {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  [matMenuTriggerFor]="rowMenu"
+                                  [attr.aria-label]="'actions.more' | translate"
+                                  [matTooltip]="'actions.more' | translate"
+                                >
+                                  <i class="ri-more-2-fill" aria-hidden="true"></i>
+                                </button>
+                                <mat-menu #rowMenu="matMenu" class="app-detail-actions-menu">
+                                  <button
+                                    mat-menu-item
+                                    type="button"
+                                    class="app-menu-danger"
+                                    [attr.data-testid]="'delete-price-list-item-' + index"
+                                    (click)="confirmDeleteItem(row)"
+                                  >
+                                    {{ 'priceLists.items.actions.delete' | translate }}
+                                  </button>
+                                </mat-menu>
+                              }
+                            </ng-container>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               }
 
               <div
                 *appHasPermission="permissionsMap.manageItems"
-                class="d-flex flex-wrap gap-2 mt-25"
+                class="app-editable-table__footer"
               >
                 <app-action-button
-                  variant="secondary"
+                  variant="text"
                   icon="ri-add-fill"
                   testId="add-price-list-item"
                   (clicked)="addItem()"

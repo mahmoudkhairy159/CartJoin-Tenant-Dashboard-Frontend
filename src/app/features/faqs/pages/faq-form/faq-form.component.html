@@ -32,9 +32,11 @@
           <div class="col-lg-6">
             <app-entity-select
               formControlName="faq_category_id"
+              [selectedOption]="selected_faq_category_id()"
               [label]="'faqs.form.fields.category' | translate"
               [placeholder]="'filters.selectPlaceholder' | translate"
               [source]="categorySource"
+              createRoute="/faq-categories/new"
             />
           </div>
 

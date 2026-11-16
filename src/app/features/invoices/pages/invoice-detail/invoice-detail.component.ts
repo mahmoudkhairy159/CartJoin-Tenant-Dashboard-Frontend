@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,10 +11,7 @@ import {
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import {
-  MatAccordion,
-  MatExpansionModule,
-} from '@angular/material/expansion';
+import { MatAccordion, MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
@@ -33,7 +31,10 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
-import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import {
+  DetailHeaderComponent,
+  DetailHeaderMenuDirective,
+} from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -51,7 +52,10 @@ import {
   invoiceStatusVariant,
   invoiceTotalRows,
 } from '../invoice-views';
-import { CancelInvoiceDialogComponent, CancelInvoiceDialogData } from './cancel-invoice-dialog.component';
+import {
+  CancelInvoiceDialogComponent,
+  CancelInvoiceDialogData,
+} from './cancel-invoice-dialog.component';
 
 /**
  * One invoice: what was billed, against which orders, and the PDF.
@@ -68,6 +72,7 @@ import { CancelInvoiceDialogComponent, CancelInvoiceDialogData } from './cancel-
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     MoneyPipe,
     NgTemplateOutlet,
     TranslatePipe,
@@ -76,6 +81,7 @@ import { CancelInvoiceDialogComponent, CancelInvoiceDialogData } from './cancel-
     ActionButtonComponent,
     DataTableComponent,
     DetailHeaderComponent,
+    DetailHeaderMenuDirective,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
@@ -160,10 +166,7 @@ export class InvoiceDetailComponent {
   readonly seriesLabels = translatedComputed(
     () =>
       new Map(
-        InvoiceSeriesValues.map((value) => [
-          value,
-          this.i18n.instant(`invoices.series.${value}`),
-        ]),
+        InvoiceSeriesValues.map((value) => [value, this.i18n.instant(`invoices.series.${value}`)]),
       ),
   );
 

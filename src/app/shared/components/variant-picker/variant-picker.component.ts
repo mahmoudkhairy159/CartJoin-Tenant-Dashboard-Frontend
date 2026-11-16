@@ -3,6 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
+  untracked,
+  computed,
   forwardRef,
   inject,
   input,
@@ -15,6 +18,8 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -49,7 +54,15 @@ let nextVariantPickerId = 0;
   selector: 'app-variant-picker',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BidiTranslateComponent, ReactiveFormsModule, TranslatePipe, MatSelectModule, EntitySelectComponent, EntityLinkComponent],
+  imports: [
+    MatButtonModule,
+    BidiTranslateComponent,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatSelectModule,
+    EntitySelectComponent,
+    EntityLinkComponent,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -58,11 +71,40 @@ let nextVariantPickerId = 0;
     },
   ],
   templateUrl: './variant-picker.component.html',
+  styles: `
+    .variant-picker--compact {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--appSpace6);
+      align-items: center;
+    }
+    .variant-picker--compact .tagus-form-group {
+      margin: 0;
+    }
+    .variant-picker__product {
+      display: flex;
+      align-items: center;
+      gap: var(--appSpace1);
+      min-inline-size: 0;
+    }
+    .variant-picker__product app-entity-link {
+      flex: 1;
+    }
+    .variant-picker--compact mat-select {
+      font-family: var(--appFontMono);
+    }
+  `,
 })
 export class VariantPickerComponent implements ControlValueAccessor {
   private readonly products = inject(ProductsApiService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly compact = input(false);
+  readonly choosingProduct = signal(false);
+  readonly selectedProduct = signal<DropdownOption | null>(null);
+  readonly productName = computed(
+    () => this.selectedProduct()?.name ?? this.existingVariant()?.product_name ?? null,
+  );
   readonly productLabel = input<string>('');
   readonly variantLabel = input<string>('');
   readonly error = input<string | null>(null);
@@ -74,6 +116,7 @@ export class VariantPickerComponent implements ControlValueAccessor {
     variant_name?: string | null;
     variant_sku?: string | null;
     product_id?: number | null;
+    product_name?: string | null;
   } | null>(null);
 
   readonly productControl = new FormControl<number | null>(null);
@@ -88,6 +131,16 @@ export class VariantPickerComponent implements ControlValueAccessor {
   private onTouched: () => void = () => undefined;
 
   constructor() {
+    effect(() => {
+      const original = this.existingVariant();
+      untracked(() => {
+        if (!original?.product_id || this.productControl.value === original.product_id) return;
+        this.productControl.setValue(original.product_id, { emitEvent: false });
+        if (original.product_name)
+          this.selectedProduct.set({ id: original.product_id, name: original.product_name });
+        this.loadVariants(original.product_id, true);
+      });
+    });
     this.productControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((productId) => this.loadVariants(productId));
@@ -130,10 +183,17 @@ export class VariantPickerComponent implements ControlValueAccessor {
     this.onTouched();
   }
 
-  readonly productSource = (query: { search?: string; per_page: number }) =>
-    this.products.dropdown({ search: query.search, per_page: query.per_page }) as never;
+  readonly productSource = this.products.pickerSource;
+
+  readonly selectedVariantLabel = (): string => {
+    const variant = this.variants().find((item) => item.id === this.variantControl.value);
+    return variant
+      ? this.label(variant)
+      : this.existingVariant()?.variant_sku || this.existingVariant()?.variant_name || '';
+  };
 
   label(variant: ProductVariant): string {
+    if (this.compact()) return variant.sku || `#${variant.id}`;
     const name = variant.name ?? '';
     if (variant.sku) {
       return name ? `${variant.sku} — ${name}` : variant.sku;
@@ -141,10 +201,13 @@ export class VariantPickerComponent implements ControlValueAccessor {
     return name || `#${variant.id}`;
   }
 
-  private loadVariants(productId: number | null): void {
-    this.variantControl.setValue(null, { emitEvent: false });
-    this.onChange(null);
-    this.unresolved.set(false);
+  private loadVariants(productId: number | null, preserve = false): void {
+    if (!preserve) {
+      this.variantControl.setValue(null, { emitEvent: false });
+      this.onChange(null);
+      this.unresolved.set(false);
+      this.selectedProduct.set(null);
+    }
 
     if (productId === null) {
       this.variants.set([]);
@@ -157,6 +220,10 @@ export class VariantPickerComponent implements ControlValueAccessor {
       .pipe(
         tap((variants) => {
           this.variants.set(variants ?? []);
+          this.unresolved.set(
+            this.variantControl.value != null &&
+              !variants?.some((variant) => variant.id === this.variantControl.value),
+          );
           this.loading.set(false);
         }),
         catchError(() => {

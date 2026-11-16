@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -82,6 +83,7 @@ type SeoRedirectField = 'from_path' | 'to_path' | 'type' | 'is_active';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

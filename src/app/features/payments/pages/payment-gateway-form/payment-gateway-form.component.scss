@@ -1,19 +1,8 @@
-.gateway-form__config {
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid var(--appBorderColor);
-
-  h6 {
-    margin-bottom: 12px;
-  }
-}
-
 .gateway-form__rows {
   list-style: none;
-  margin: 0 0 15px;
+  margin: 0 0 var(--appSpace4);
   padding: 0;
-
-  > li + li {
-    margin-top: 10px;
-  }
+}
+.gateway-form__rows > li + li {
+  margin-block-start: var(--appSpace3);
 }

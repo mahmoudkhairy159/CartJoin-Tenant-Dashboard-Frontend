@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +88,7 @@ export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
   readonly managePermission = ATTRIBUTE_PERMISSIONS.manage;
   readonly attributeTypes = AttributeTypeValues;
 
+  readonly selected_attribute_group_id = signal<DropdownOption | null>(null);
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
   readonly attributeId = signal<number | null>(null);
@@ -270,6 +272,11 @@ export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(attribute: Attribute): void {
+    this.selected_attribute_group_id.set(
+      attribute.attribute_group?.id != null && attribute.attribute_group?.name
+        ? { id: attribute.attribute_group?.id!, name: attribute.attribute_group?.name! }
+        : null,
+    );
     this.values.clear();
 
     for (const value of attribute.values ?? []) {

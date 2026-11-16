@@ -79,6 +79,7 @@ export interface ProductCategorySummary {
   id: number;
   name: string | null;
   primary: boolean;
+  pivot?: { is_primary: boolean | number };
 }
 
 /**

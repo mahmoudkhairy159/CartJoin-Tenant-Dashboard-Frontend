@@ -102,6 +102,8 @@
             >
               @for (value of frequencies; track value) {
                 <mat-option [value]="value">{{ frequencyLabels()[value] }}</mat-option>
+              } @empty {
+                <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
               }
             </mat-select>
             <p class="muted-color mt-8 mb-0">

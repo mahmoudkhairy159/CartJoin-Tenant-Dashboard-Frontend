@@ -137,6 +137,8 @@
           >
             @for (value of reportTypes; track value) {
               <mat-option [value]="value">{{ exportTypeLabelMap()[value] }}</mat-option>
+            } @empty {
+              <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
             }
           </mat-select>
         </div>

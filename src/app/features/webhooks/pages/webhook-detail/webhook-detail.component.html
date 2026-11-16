@@ -14,7 +14,7 @@
   @if (record(); as webhook) {
     <app-detail-header
       detailPageHeader
-      [title]="webhook.url ?? ('webhooks.detail.title' | translate)"
+      [title]="webhook.url ?? '#' + webhook.id"
       [subtitle]="'#' + webhook.id"
       icon="ri-webhook-line"
     >
@@ -26,7 +26,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <a
           *appHasPermission="permissions.update"
           mat-button
@@ -57,7 +58,7 @@
         >
           {{ 'webhooks.rotate.action' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 

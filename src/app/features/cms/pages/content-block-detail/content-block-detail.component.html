@@ -133,40 +133,16 @@
                     </dt>
                     <dd>{{ current.type_label || typeLabels()[current.type ?? 0] || dash() }}</dd>
                   </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i
-                      >{{ 'contentBlocks.detail.createdAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.created_at | localDateTime"
-                        >{{ current.created_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i
-                      >{{ 'contentBlocks.detail.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="current.updated_at | localDateTime"
-                        >{{ current.updated_at | localDateTime }}</bdi
-                      >
-                    </dd>
-                  </div>
                 </dl>
 
                 <p class="muted-color mt-8 mb-0">
                   {{ 'contentBlocks.form.hints.key' | translate }}
                 </p>
               </app-entity-card>
+              <app-lifecycle-card
+                [createdAt]="current.created_at"
+                [updatedAt]="current.updated_at"
+              />
             </aside>
           </div>
         </div>

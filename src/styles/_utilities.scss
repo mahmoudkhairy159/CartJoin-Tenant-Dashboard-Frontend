@@ -163,11 +163,11 @@
 }
 
 .mt-25 {
-  margin-top: 25px !important;
+  margin-top: var(--appSpace6) !important;
 }
 
 .mb-15 {
-  margin-bottom: 15px !important;
+  margin-bottom: var(--appSpace4) !important;
 }
 
 .mb-20 {
@@ -175,15 +175,15 @@
 }
 
 .mb-25 {
-  margin-bottom: 25px !important;
+  margin-bottom: var(--appSpace6) !important;
 }
 
 .ms-15 {
-  margin-inline-start: 15px !important;
+  margin-inline-start: var(--appSpace4) !important;
 }
 
 .me-15 {
-  margin-inline-end: 15px !important;
+  margin-inline-end: var(--appSpace4) !important;
 }
 
 .fw-medium {
@@ -315,11 +315,11 @@ small {
   }
 
   .ms-15 {
-    margin-inline-start: 15px !important;
+    margin-inline-start: var(--appSpace4) !important;
   }
 
   .me-15 {
-    margin-inline-end: 15px !important;
+    margin-inline-end: var(--appSpace4) !important;
   }
 } /* Min width 576px */
 

@@ -16,6 +16,8 @@
       >
         @for (type of policyTypes; track type) {
           <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+        } @empty {
+          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
         }
       </mat-select>
     </div>
@@ -121,6 +123,8 @@
                 >
                   @for (value of statuses; track value) {
                     <mat-option [value]="value">{{ statusLabels()[value] }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
               </div>

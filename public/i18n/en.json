@@ -1,5 +1,7 @@
 {
-  "media": { "noImage": "No image" },
+  "media": {
+    "noImage": "No image"
+  },
   "actions": {
     "more": "More",
     "cancel": "Cancel",
@@ -8,7 +10,9 @@
     "skipToContent": "Skip to main content",
     "save": "Save",
     "close": "Close",
-    "remove": "Remove"
+    "remove": "Remove",
+    "create": "Create",
+    "edit": "Edit"
   },
   "app": {
     "title": "CartJoin store"
@@ -120,7 +124,8 @@
     "close": "Close dialog"
   },
   "entitySelect": {
-    "noMatches": "No matches"
+    "noMatches": "No matches",
+    "empty": "No options yet"
   },
   "errors": {
     "forbidden": {
@@ -670,7 +675,8 @@
       "none": "This product has no variants",
       "pickProduct": "Pick a product to choose one of its variants",
       "unresolved": "Currently variant #{{id}}. Pick a product to change it"
-    }
+    },
+    "primary": "Primary"
   },
   "profile": {
     "actions": {
@@ -767,7 +773,12 @@
     "variant": "Variant ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
-    "soldCount": "Sold"
+    "soldCount": "Sold",
+    "groups": {
+      "activity": "Activity",
+      "catalogue": "Catalogue",
+      "other": "More"
+    }
   },
   "settingsForm": {
     "actions": {
@@ -2226,7 +2237,8 @@
         "valueAr": "Value (Arabic)",
         "colour": "Colour",
         "remove": "Remove value"
-      }
+      },
+      "noGroups": "No attribute groups yet"
     },
     "delete": {
       "title": "Delete this attribute?",
@@ -3393,6 +3405,9 @@
       "markReceived": "Record what arrived",
       "restock": "Return to stock",
       "refund": "Issue refund"
+    },
+    "handling": {
+      "nextSteps": "Next steps"
     }
   },
   "payments": {
@@ -7965,5 +7980,10 @@
         "description": "No active country is published"
       }
     }
+  },
+  "detail": {
+    "lifecycle": "Lifecycle",
+    "createdAt": "Created",
+    "updatedAt": "Updated"
   }
 }

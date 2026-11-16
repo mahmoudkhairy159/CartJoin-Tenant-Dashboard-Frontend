@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,6 +57,7 @@ import { cadenceLabels, settingColumns, settingFilters } from '../settlement-vie
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     MoneyPipe,
     RouterLink,
     TranslatePipe,

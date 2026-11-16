@@ -14,7 +14,7 @@
   @if (record(); as log) {
     <app-detail-header
       detailPageHeader
-      [title]="log.description ?? ('auditLogs.detail.title' | translate)"
+      [title]="log.description ?? '#' + log.id"
       [subtitle]="'#' + log.id"
       icon="ri-history-line"
     >

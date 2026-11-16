@@ -14,7 +14,7 @@
   @if (record(); as account) {
     <app-detail-header
       detailPageHeader
-      [title]="account.user?.name || ('wallet.accounts.detail.title' | translate)"
+      [title]="account.user?.name || account.public_id"
       [subtitle]="account.available_balance | money: account.currency?.code"
       icon="ri-wallet-3-line"
     >
@@ -26,7 +26,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions>
+      <ng-container detailHeaderActions></ng-container>
+      <ng-template detailHeaderMenu>
         <!--
           Only the legal move out of the current status is offered: a refused
           transition comes back as a 409 the operator could not have foreseen.
@@ -84,7 +85,7 @@
         >
           {{ 'wallet.adjustments.actions.propose' | translate }}
         </app-action-button>
-      </ng-container>
+      </ng-template>
     </app-detail-header>
   }
 
@@ -243,6 +244,8 @@
                       >
                         @for (value of directions; track value) {
                           <mat-option [value]="value">{{ directionLabelMap()[value] }}</mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                         }
                       </mat-select>
                     </div>

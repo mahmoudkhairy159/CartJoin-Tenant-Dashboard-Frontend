@@ -95,7 +95,10 @@
             <article class="cms-list__item" [formGroup]="item">
               <div class="cms-list__item-header">
                 <span class="fw-medium">
-                  <app-bidi-translate [key]="'navigationMenus.form.items.position'" [params]="{ position: $index + 1 }" />
+                  <app-bidi-translate
+                    [key]="'navigationMenus.form.items.position'"
+                    [params]="{ position: $index + 1 }"
+                  />
                 </span>
 
                 <div class="cms-list__item-actions">
@@ -168,6 +171,8 @@
                     >
                       @for (kind of linkKinds; track kind) {
                         <mat-option [value]="kind">{{ labels().linkKinds[kind] }}</mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                   </div>
@@ -190,6 +195,8 @@
                       >
                         @for (type of entityTypes; track type) {
                           <mat-option [value]="type">{{ labels().entityTypes[type] }}</mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                         }
                       </mat-select>
                     </div>
@@ -213,6 +220,7 @@
                         [label]="'navigationMenus.form.items.category' | translate"
                         [placeholder]="'filters.selectPlaceholder' | translate"
                         [source]="categorySource"
+                        createRoute="/categories/new"
                       />
                       <!-- A CMS page has no detail screen here, so only the
                            category variant offers a link, and only once one is
@@ -283,6 +291,8 @@
                       </mat-option>
                       @for (parent of parentsFor($index); track parent.id) {
                         <mat-option [value]="parent.id">{{ parent.label }}</mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                     <p class="muted-color mt-8 mb-0">
@@ -309,6 +319,8 @@
                         <mat-option [value]="target">
                           <bdi dir="ltr">{{ target }}</bdi>
                         </mat-option>
+                      } @empty {
+                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                       }
                     </mat-select>
                   </div>

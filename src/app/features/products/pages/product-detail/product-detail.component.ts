@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
@@ -50,6 +51,7 @@ import { productStatusLabels, productTypeLabels } from '../product-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     MatMenuModule,
     RelatedIdsTableComponent,
     DetailTabsComponent,

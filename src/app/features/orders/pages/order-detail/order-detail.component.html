@@ -16,8 +16,6 @@
       class="app-reference-header"
       detailPageHeader
       [title]="record.order_number"
-      [subtitle]="record.user?.name ?? record.user?.email ?? null"
-      [subtitleReference]="record.user?.id ? { type: 'user', id: record.user.id } : null"
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
@@ -60,9 +58,7 @@
   -->
   @if (order(); as record) {
     <!--
-      The same table component every other list uses, so the items stack into
-      readable cards on a phone instead of scrolling sideways as the
-      hand-written table did.
+      The shared table keeps wide item columns inside its own scroll area.
     -->
     <ng-template #itemsContent>
       @if (items().length === 0) {
@@ -157,352 +153,288 @@
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <div class="order-detail__content">
-            <app-entity-card [title]="'orders.detail.summary' | translate">
-              <dl class="entity-detail__facts order-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
-                      record.id
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.number' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-reference-ellipsis"
-                      [attr.title]="record.order_number"
-                      >{{ record.order_number }}</bdi
-                    >
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-user-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.fields.customer' | translate }}
-                  </dt>
-                  <dd>
-                    @if (record.user?.id) {
-                      <app-entity-link type="user" [id]="record.user.id">
-                        <bdi dir="auto">{{ record.user.name ?? dash() }}</bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi>{{ dash() }}</bdi>
+          <div class="app-detail-columns">
+            <div class="app-detail-columns__main">
+              <app-entity-card
+                [title]="'orders.detail.items' | translate"
+                [count]="items().length"
+                data-testid="order-overview-items"
+              >
+                <ng-container [ngTemplateOutlet]="itemsContent" />
+              </app-entity-card>
+              <app-entity-card [title]="'orders.detail.totals' | translate">
+                <ng-container [ngTemplateOutlet]="totalsContent" />
+              </app-entity-card>
+              <app-entity-card
+                [title]="'orders.detail.notes' | translate"
+                [count]="notes().length + (legacyNote() ? 1 : 0)"
+              >
+                <div class="order-detail__note-section">
+                  <form
+                    *appHasPermission="permissionsMap.addNote"
+                    class="order-detail__note-form"
+                    [formGroup]="noteForm"
+                    (ngSubmit)="addNote()"
+                  >
+                    @if (noteError(); as message) {
+                      <app-alert id="order-note-error" tone="danger" data-testid="order-note-error">
+                        {{ message | translate }}
+                      </app-alert>
                     }
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-mail-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.fields.email' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ record.user?.email ?? dash() }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-phone-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.fields.phone' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ record.user?.phone ?? dash() }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.fields.placedAt' | translate }}
-                  </dt>
-                  <dd>{{ placedAt() }}</dd>
-                </div>
-                @if (record.vendor) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-2-line" aria-hidden="true"></i>
-                      {{ 'orders.detail.fields.vendor' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ record.vendor.name ?? dash() }}</bdi>
-                    </dd>
-                  </div>
-                }
-                @if (record.coupon_code) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-coupon-line" aria-hidden="true"></i>
-                      {{ 'orders.detail.fields.coupon' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi
-                        dir="ltr"
-                        class="app-reference-ellipsis"
-                        [attr.title]="record.coupon_code"
-                        >{{ record.coupon_code }}</bdi
+
+                    <div class="tagus-form-group">
+                      <label class="fw-medium" for="order-note-body">
+                        {{ 'orders.notes.add' | translate }}
+                      </label>
+                      <textarea
+                        id="order-note-body"
+                        class="input-control"
+                        rows="3"
+                        dir="auto"
+                        maxlength="5000"
+                        formControlName="body"
+                        data-testid="order-note-body"
+                        [attr.aria-invalid]="
+                          noteError() === 'orders.notes.errors.required' ? 'true' : null
+                        "
+                        [attr.aria-describedby]="noteError() ? 'order-note-error' : null"
+                      ></textarea>
+                    </div>
+
+                    <div class="order-detail__note-actions">
+                      <mat-checkbox formControlName="is_internal" data-testid="order-note-internal">
+                        {{ 'orders.notes.keepInternal' | translate }}
+                      </mat-checkbox>
+                      <app-action-button
+                        type="submit"
+                        variant="primary"
+                        icon="ri-chat-new-line"
+                        testId="order-note-submit"
+                        [disabled]="addingNote()"
                       >
-                    </dd>
-                  </div>
-                }
-                @if (record.invoice_number) {
+                        {{ 'orders.notes.submit' | translate }}
+                      </app-action-button>
+                    </div>
+                  </form>
+
+                  @if (notes().length === 0 && !legacyNote()) {
+                    <p class="order-detail__note-empty" data-testid="order-notes-empty">
+                      <i class="ri-file-text-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.noNotes' | translate }}
+                    </p>
+                  } @else {
+                    <ul
+                      class="order-detail__notes"
+                      role="list"
+                      [attr.aria-label]="'orders.detail.notes' | translate"
+                    >
+                      @for (note of notes(); track note.id) {
+                        @let internal = isInternal(note);
+                        @let timestamp = formatDate(note.created_at);
+                        <li class="order-detail__note" [attr.data-testid]="'order-note-' + note.id">
+                          <div class="order-detail__note-meta">
+                            <app-status-chip
+                              [value]="internal ? 'internal' : 'customer'"
+                              variant="neutral"
+                              [icon]="internal ? 'ri-lock-line' : 'ri-eye-line'"
+                              [displayLabel]="
+                                (internal
+                                  ? 'orders.notes.internal'
+                                  : 'orders.notes.customerVisible'
+                                ) | translate
+                              "
+                            />
+                            @if (timestamp !== dash()) {
+                              <time [attr.datetime]="note.created_at">
+                                <bdi dir="auto">{{ timestamp }}</bdi>
+                              </time>
+                            }
+                          </div>
+                          <p class="order-detail__note-body" dir="auto">{{ note.body }}</p>
+                        </li>
+                      }
+                      @if (legacyNote(); as body) {
+                        <li class="order-detail__note" data-testid="order-note-legacy">
+                          <p class="order-detail__note-body" dir="auto">{{ body }}</p>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              </app-entity-card>
+
+              <app-entity-card [title]="'orders.detail.history' | translate">
+                <app-status-timeline
+                  [entries]="timelineEntries()"
+                  enumName="OrderStatus"
+                  [labelMap]="statusLabels()"
+                  [emptyLabel]="'orders.detail.noHistory' | translate"
+                  testPrefix="order-history-"
+                />
+              </app-entity-card>
+            </div>
+            <aside class="app-detail-columns__aside">
+              <app-entity-card [title]="'orders.detail.summary' | translate">
+                <dl class="entity-detail__facts order-detail__facts">
                   <div class="entity-detail__fact">
                     <dt>
-                      <i class="ri-bill-line" aria-hidden="true"></i>
-                      {{ 'orders.detail.fields.invoice' | translate }}
+                      <i class="ri-hashtag" aria-hidden="true"></i>
+                      {{ 'table.columns.id' | translate }}
                     </dt>
                     <dd>
-                      @if (record.invoice_id) {
-                        <app-entity-link type="invoice" [id]="record.invoice_id">
+                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                        record.id
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.fields.customer' | translate }}
+                    </dt>
+                    <dd>
+                      @if (record.user?.id) {
+                        <app-entity-link type="user" [id]="record.user.id">
+                          <bdi dir="auto">{{ record.user.name ?? dash() }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi>{{ dash() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-mail-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.fields.email' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ record.user?.email ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-phone-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.fields.phone' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ record.user?.phone ?? dash() }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                      {{ 'orders.detail.fields.placedAt' | translate }}
+                    </dt>
+                    <dd>{{ placedAt() }}</dd>
+                  </div>
+                  @if (record.vendor) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-store-2-line" aria-hidden="true"></i>
+                        {{ 'orders.detail.fields.vendor' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ record.vendor.name ?? dash() }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                  @if (record.coupon_code) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-coupon-line" aria-hidden="true"></i>
+                        {{ 'orders.detail.fields.coupon' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi
+                          dir="ltr"
+                          class="app-reference-ellipsis"
+                          [attr.title]="record.coupon_code"
+                          >{{ record.coupon_code }}</bdi
+                        >
+                      </dd>
+                    </div>
+                  }
+                  @if (record.invoice_number) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-bill-line" aria-hidden="true"></i>
+                        {{ 'orders.detail.fields.invoice' | translate }}
+                      </dt>
+                      <dd>
+                        @if (record.invoice_id) {
+                          <app-entity-link type="invoice" [id]="record.invoice_id">
+                            <bdi
+                              dir="ltr"
+                              class="app-reference-ellipsis"
+                              [attr.title]="record.invoice_number"
+                              >{{ record.invoice_number }}</bdi
+                            >
+                          </app-entity-link>
+                        } @else {
                           <bdi
                             dir="ltr"
                             class="app-reference-ellipsis"
                             [attr.title]="record.invoice_number"
                             >{{ record.invoice_number }}</bdi
                           >
-                        </app-entity-link>
-                      } @else {
-                        <bdi
-                          dir="ltr"
-                          class="app-reference-ellipsis"
-                          [attr.title]="record.invoice_number"
-                          >{{ record.invoice_number }}</bdi
-                        >
-                      }
-                    </dd>
-                  </div>
-                }
-              </dl>
-            </app-entity-card>
-
-            <mat-accordion class="order-detail__overview-sections" multi>
-              <mat-expansion-panel expanded data-testid="order-overview-items">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.items' | translate }}
-                    <span class="order-detail__section-count">{{ items().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="itemsContent" />
-              </mat-expansion-panel>
-
-              <mat-expansion-panel expanded data-testid="order-overview-addresses">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-map-pin-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.addresses' | translate }}
-                    <span class="order-detail__section-count">{{ addresses().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
+                        }
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </app-entity-card>
+              <app-entity-card
+                [title]="'orders.detail.addresses' | translate"
+                data-testid="order-overview-addresses"
+              >
                 <ng-container [ngTemplateOutlet]="addressesContent" />
-              </mat-expansion-panel>
-            </mat-accordion>
-
-            <!--
-              Its own card rather than a tail on the items panel: the money is
-              what an operator checks against an invoice, and it was previously
-              reachable only by expanding "Items".
-            -->
-            <app-entity-card [title]="'orders.detail.totals' | translate">
-              <ng-container [ngTemplateOutlet]="totalsContent" />
-            </app-entity-card>
-
-            <app-entity-card [title]="'orders.detail.lifecycle' | translate">
-              <!--
+              </app-entity-card>
+              <app-entity-card [title]="'orders.detail.lifecycle' | translate">
+                <!--
                 Only moves the backend's transition map allows, intersected with what
                 the role holds. Cancelling is separate: its own route, its own key.
               -->
-              @if (isTerminal()) {
-                <app-alert tone="info" data-testid="order-terminal-notice">
-                  <app-bidi-translate
-                    [key]="'orders.transitions.terminal'"
-                    [params]="{ status: statusText(record.status) }"
-                  />
-                </app-alert>
-              } @else if (availableTransitions().length === 0 && !canCancel()) {
-                <p class="muted-color" data-testid="order-no-actions">
-                  {{ 'orders.transitions.none' | translate }}
-                </p>
-              } @else {
-                <div class="d-flex flex-wrap gap-2">
-                  @for (target of availableTransitions(); track target) {
-                    <app-action-button
-                      variant="primary"
-                      icon="ri-arrow-right-line"
-                      [testId]="'order-transition-' + target"
-                      (clicked)="changeStatus(target)"
-                    >
-                      <app-bidi-translate
-                        [key]="'orders.transitions.moveTo'"
-                        [params]="{ status: statusText(target) }"
-                      />
-                    </app-action-button>
-                  }
-                  @if (canCancel()) {
-                    <app-action-button
-                      variant="danger"
-                      icon="ri-close-circle-line"
-                      testId="order-cancel"
-                      (clicked)="confirmCancel()"
-                    >
-                      {{ 'orders.cancel.action' | translate }}
-                    </app-action-button>
-                  }
-                </div>
-              }
-
-              <section class="order-detail__history">
-                <h6>{{ 'orders.detail.history' | translate }}</h6>
-                @if (history().length === 0) {
-                  <p class="muted-color mb-0" data-testid="order-history-empty">
-                    {{ 'orders.detail.noHistory' | translate }}
+                @if (isTerminal()) {
+                  <p class="app-field-hint" data-testid="order-terminal-notice">
+                    <app-bidi-translate
+                      [key]="'orders.transitions.terminal'"
+                      [params]="{ status: statusText(record.status) }"
+                    />
+                  </p>
+                } @else if (availableTransitions().length === 0 && !canCancel()) {
+                  <p class="muted-color" data-testid="order-no-actions">
+                    {{ 'orders.transitions.none' | translate }}
                   </p>
                 } @else {
-                  <ol class="order-detail__timeline">
-                    @for (entry of history(); track entry.id) {
-                      <li
-                        class="order-detail__timeline-entry"
-                        [attr.data-testid]="'order-history-' + entry.id"
+                  <div class="d-flex flex-wrap gap-2">
+                    @for (target of availableTransitions(); track target) {
+                      <app-action-button
+                        variant="primary"
+                        icon="ri-arrow-right-line"
+                        [testId]="'order-transition-' + target"
+                        (clicked)="changeStatus(target)"
                       >
-                        <span class="order-detail__timeline-dot" aria-hidden="true"></span>
-                        <div class="order-detail__timeline-head">
-                          <span class="d-flex align-items-center gap-2 flex-wrap">
-                            @if (entry.from_status) {
-                              <bdi dir="auto" class="muted-color">{{
-                                statusText(entry.from_status)
-                              }}</bdi>
-                              <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                            }
-                            <bdi dir="auto" class="fw-medium">{{
-                              statusText(entry.to_status)
-                            }}</bdi>
-                          </span>
-                          <bdi
-                            dir="ltr"
-                            class="order-detail__timeline-time app-detail-date"
-                            [attr.title]="formatDate(entry.created_at)"
-                            >{{ formatDate(entry.created_at) }}</bdi
-                          >
-                        </div>
-                        @if (entry.comment) {
-                          <p class="order-detail__timeline-comment mb-0">
-                            <bdi dir="auto">{{ entry.comment }}</bdi>
-                          </p>
-                        }
-                      </li>
+                        <app-bidi-translate
+                          [key]="'orders.transitions.moveTo'"
+                          [params]="{ status: statusText(target) }"
+                        />
+                      </app-action-button>
                     }
-                  </ol>
-                }
-              </section>
-            </app-entity-card>
-
-            <app-entity-card
-              [title]="'orders.detail.notes' | translate"
-              [count]="notes().length + (legacyNote() ? 1 : 0)"
-            >
-              <div class="order-detail__note-section">
-                <form
-                  *appHasPermission="permissionsMap.addNote"
-                  class="order-detail__note-form"
-                  [formGroup]="noteForm"
-                  (ngSubmit)="addNote()"
-                >
-                  @if (noteError(); as message) {
-                    <app-alert id="order-note-error" tone="danger" data-testid="order-note-error">
-                      {{ message | translate }}
-                    </app-alert>
-                  }
-
-                  <div class="tagus-form-group">
-                    <label class="fw-medium" for="order-note-body">
-                      {{ 'orders.notes.add' | translate }}
-                    </label>
-                    <textarea
-                      id="order-note-body"
-                      class="input-control"
-                      rows="3"
-                      dir="auto"
-                      maxlength="5000"
-                      formControlName="body"
-                      data-testid="order-note-body"
-                      [attr.aria-invalid]="
-                        noteError() === 'orders.notes.errors.required' ? 'true' : null
-                      "
-                      [attr.aria-describedby]="noteError() ? 'order-note-error' : null"
-                    ></textarea>
+                    @if (canCancel()) {
+                      <app-action-button
+                        variant="danger"
+                        icon="ri-close-circle-line"
+                        testId="order-cancel"
+                        (clicked)="confirmCancel()"
+                      >
+                        {{ 'orders.cancel.action' | translate }}
+                      </app-action-button>
+                    }
                   </div>
-
-                  <div class="order-detail__note-actions">
-                    <mat-checkbox formControlName="is_internal" data-testid="order-note-internal">
-                      {{ 'orders.notes.keepInternal' | translate }}
-                    </mat-checkbox>
-                    <app-action-button
-                      type="submit"
-                      variant="primary"
-                      icon="ri-chat-new-line"
-                      testId="order-note-submit"
-                      [disabled]="addingNote()"
-                    >
-                      {{ 'orders.notes.submit' | translate }}
-                    </app-action-button>
-                  </div>
-                </form>
-
-                @if (notes().length === 0 && !legacyNote()) {
-                  <p class="order-detail__note-empty" data-testid="order-notes-empty">
-                    <i class="ri-file-text-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.noNotes' | translate }}
-                  </p>
-                } @else {
-                  <ul
-                    class="order-detail__notes"
-                    role="list"
-                    [attr.aria-label]="'orders.detail.notes' | translate"
-                  >
-                    @for (note of notes(); track note.id) {
-                      @let internal = isInternal(note);
-                      @let timestamp = formatDate(note.created_at);
-                      <li class="order-detail__note" [attr.data-testid]="'order-note-' + note.id">
-                        <div class="order-detail__note-meta">
-                          <span
-                            class="order-detail__note-tag"
-                            [class.order-detail__note-tag--internal]="internal"
-                          >
-                            <i
-                              [class]="internal ? 'ri-lock-line' : 'ri-eye-line'"
-                              aria-hidden="true"
-                            ></i>
-                            {{
-                              (internal ? 'orders.notes.internal' : 'orders.notes.customerVisible')
-                                | translate
-                            }}
-                          </span>
-                          @if (timestamp !== dash()) {
-                            <time [attr.datetime]="note.created_at">
-                              <bdi dir="auto">{{ timestamp }}</bdi>
-                            </time>
-                          }
-                        </div>
-                        <p class="order-detail__note-body" dir="auto">{{ note.body }}</p>
-                      </li>
-                    }
-                    @if (legacyNote(); as body) {
-                      <li class="order-detail__note" data-testid="order-note-legacy">
-                        <p class="order-detail__note-body" dir="auto">{{ body }}</p>
-                      </li>
-                    }
-                  </ul>
                 }
-              </div>
-            </app-entity-card>
+              </app-entity-card>
+              <app-lifecycle-card [createdAt]="record.created_at" [updatedAt]="record.updated_at" />
+            </aside>
           </div>
         </div>
       </ng-template>

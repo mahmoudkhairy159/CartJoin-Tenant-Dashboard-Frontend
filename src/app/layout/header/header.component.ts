@@ -4,6 +4,7 @@ import {
   DestroyRef,
   computed,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -95,16 +96,28 @@ import { personInitials } from '@shared/utils/person-initials';
             >
               <i class="ri-apps-2-line" aria-hidden="true"></i>
             </button>
-            <mat-menu class="menu-dropdown app-launcher" #appsMenu="matMenu" xPosition="after">
-              <div class="menu-header d-flex align-items-center justify-content-space-between">
+            <mat-menu class="apps-launcher" #appsMenu="matMenu" xPosition="after">
+              <div class="apps-launcher__header">
                 <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
               </div>
-              <div class="menu-body">
-                <div class="d-flex flex-wrap align-items-center">
-                  @for (item of appShortcuts(); track item.route) {
+              @if (appShortcuts().length > 20) {
+                <div class="apps-launcher__search" (click)="$event.stopPropagation()">
+                  <input
+                    type="search"
+                    [value]="appQuery()"
+                    [attr.aria-label]="'nav.searchAllPages' | translate"
+                    [placeholder]="'nav.searchAllPages' | translate"
+                    (input)="appQuery.set($any($event.target).value)"
+                    (keydown)="onAppSearchKeydown($event)"
+                  />
+                </div>
+              }
+              <div class="apps-launcher__body">
+                <div class="apps-launcher__grid">
+                  @for (item of filteredApps(); track item.route) {
                     <a
                       mat-menu-item
-                      class="dropdown-item"
+                      class="apps-launcher__tile"
                       [title]="item.label | translate"
                       [routerLink]="item.route"
                     >
@@ -114,12 +127,12 @@ import { personInitials } from '@shared/utils/person-initials';
                   }
                 </div>
               </div>
-              <div class="menu-footer">
+              <div class="apps-launcher__footer">
                 <!-- The launcher shows only the first few pages; the rest are one
                    search away, so the footer hands focus to the search box. -->
                 <button
                   type="button"
-                  class="menu-footer__search fw-medium position-relative"
+                  class="apps-launcher__find"
                   data-testid="apps-menu-search"
                   (click)="focusSearch()"
                 >
@@ -288,17 +301,28 @@ export class HeaderComponent {
   readonly roleName = computed(() => this.session.tenantAdmin()?.role?.name ?? '');
 
   /**
-   * The first few permitted pages, in navigation order. Every permitted leaf
+   * All permitted pages, in navigation order. Every permitted leaf
    * (some eighty) used to land here, which made the launcher a second, longer
    * sidebar; the rest are reachable through the search the footer focuses.
    */
   readonly appShortcuts = computed(() => {
     const role = this.session.tenantAdmin()?.role ?? null;
-    return flattenNav(NAV_ITEMS)
-      .filter((item) => item.route !== undefined && this.permissions.hasAny(role, item.permission))
-      .slice(0, APP_SHORTCUT_LIMIT);
+    return flattenNav(NAV_ITEMS).filter(
+      (item) => item.route !== undefined && this.permissions.hasAny(role, item.permission),
+    );
   });
 
+  readonly appQuery = signal('');
+  readonly filteredApps = computed(() => {
+    this.i18n.catalogueVersion();
+    const query = this.appQuery().trim().toLocaleLowerCase();
+    return this.appShortcuts().filter(
+      (item) => !query || this.i18n.instant(item.label).toLocaleLowerCase().includes(query),
+    );
+  });
+  onAppSearchKeydown(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(event.key)) event.stopPropagation();
+  }
   readonly initials = computed(() => personInitials(this.displayName()));
 
   focusSearch(): void {
@@ -306,8 +330,6 @@ export class HeaderComponent {
     this.navSearch().focus();
   }
 }
-
-export const APP_SHORTCUT_LIMIT = 8;
 
 function flattenNav(items: readonly NavItem[]): readonly NavItem[] {
   return items.flatMap((item) => (item.children?.length ? flattenNav(item.children) : [item]));

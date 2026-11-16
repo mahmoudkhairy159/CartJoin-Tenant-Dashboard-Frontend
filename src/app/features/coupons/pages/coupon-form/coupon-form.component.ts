@@ -147,11 +147,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly typeLabels = translatedComputed(() => couponTypeLabels(this.i18n));
 
-  readonly productSource: EntitySelectSource = (query) =>
-    this.productsApi.dropdown({ search: query.search, per_page: query.per_page });
+  readonly productSource: EntitySelectSource = this.productsApi.pickerSource;
 
-  readonly categorySource: EntitySelectSource = (query) =>
-    this.categoriesApi.dropdownSource({ search: query.search, per_page: query.per_page });
+  readonly categorySource: EntitySelectSource = this.categoriesApi.pickerSource;
 
   readonly productPick = new FormControl<number | null>(null);
   readonly categoryPick = new FormControl<number | null>(null);
@@ -376,16 +374,24 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     // Only ids come back — the resource plucks them — so the chips show the id
     // until the operator replaces the entry. Inventing a name here would mean
     // a second round of lookups for a label the API did not send.
-    const productNames = new Map(coupon.restricted_products?.map((record) => [record.id, record.name]));
-    this.products.set((coupon.product_ids ?? [...productNames.keys()]).map((id) => ({
-      id,
-      label: productNames.get(id) || `${this.i18n.instant('relationships.product')} #${id}`,
-    })));
-    const categoryNames = new Map(coupon.restricted_categories?.map((record) => [record.id, record.name]));
-    this.categories.set((coupon.category_ids ?? [...categoryNames.keys()]).map((id) => ({
-      id,
-      label: categoryNames.get(id) || `${this.i18n.instant('relationships.category')} #${id}`,
-    })));
+    const productNames = new Map(
+      coupon.restricted_products?.map((record) => [record.id, record.name]),
+    );
+    this.products.set(
+      (coupon.product_ids ?? [...productNames.keys()]).map((id) => ({
+        id,
+        label: productNames.get(id) || `${this.i18n.instant('relationships.product')} #${id}`,
+      })),
+    );
+    const categoryNames = new Map(
+      coupon.restricted_categories?.map((record) => [record.id, record.name]),
+    );
+    this.categories.set(
+      (coupon.category_ids ?? [...categoryNames.keys()]).map((id) => ({
+        id,
+        label: categoryNames.get(id) || `${this.i18n.instant('relationships.category')} #${id}`,
+      })),
+    );
     this.restrictionsTouched.set(false);
     this.form.markAsPristine();
   }

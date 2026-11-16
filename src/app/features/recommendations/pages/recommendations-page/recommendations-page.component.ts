@@ -1,3 +1,4 @@
+import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -89,6 +90,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RowActionComponent,
     BidiTranslateComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -170,8 +172,7 @@ export class RecommendationsPageComponent {
     return clickThroughRate({ rail: null, day: '', impressions, clicks });
   });
 
-  readonly productSource: EntitySelectSource = (query) =>
-    this.productsApi.dropdown({ search: query.search, per_page: query.per_page });
+  readonly productSource: EntitySelectSource = this.productsApi.pickerSource;
 
   readonly excludeForm = this.fb.group({
     product_id: this.fb.control<number | null>(null, Validators.required),

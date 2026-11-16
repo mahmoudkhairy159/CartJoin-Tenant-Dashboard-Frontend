@@ -65,6 +65,8 @@
                 >
                   @for (value of metrics; track value) {
                     <mat-option [value]="value">{{ metricLabelMap()[value] }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                   }
                 </mat-select>
               } @else {

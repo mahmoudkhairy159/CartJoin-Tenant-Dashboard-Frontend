@@ -24,7 +24,7 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissionsMap.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           testId="edit-user-group"
           [routerLink]="editLink()"
@@ -107,16 +107,16 @@
               [rows]="members()"
               [columns]="memberColumns()"
               [compact]="true"
-              [tableLabel]="
-                'userGroups.members.title' | translate: { count: membersTotal() }
-              "
+              [tableLabel]="'userGroups.members.title' | translate: { count: membersTotal() }"
             >
               <ng-template appDataTableCell="name" let-row>
                 <bdi dir="auto">{{ row.name }}</bdi>
               </ng-template>
 
               <ng-template appDataTableCell="email" let-row>
-                <bdi dir="ltr" class="app-contact-email" [title]="row.email ?? ''">{{ row.email }}</bdi>
+                <bdi dir="ltr" class="app-contact-email" [title]="row.email ?? ''">{{
+                  row.email
+                }}</bdi>
               </ng-template>
 
               <ng-template appDataTableCell="actions" let-row>
@@ -124,20 +124,12 @@
                   *appHasPermission="permissionsMap.manageMembers"
                   class="d-inline-flex align-items-center"
                 >
-                  <button
-                    type="button"
-                    mat-button
-                    class="dot-btn"
-                    #memberMenuTrigger="matMenuTrigger"
-                    [class.is-open]="memberMenuTrigger.menuOpen"
-                    [attr.data-testid]="'user-group-member-menu-' + row.id"
-                    [attr.aria-label]="
-                      'userGroups.members.actionsFor' | translate: { name: row.name }
-                    "
-                    [matMenuTriggerFor]="memberActionsMenu"
-                  >
-                    <i class="ri-more-2-fill" aria-hidden="true"></i>
-                  </button>
+                  <app-row-action
+                    [testId]="'user-group-member-menu-' + row.id"
+                    [label]="'userGroups.members.actionsFor' | translate: { name: row.name }"
+                    [menu]="memberActionsMenu"
+                    icon="ri-more-2-fill"
+                  />
                   <mat-menu
                     #memberActionsMenu="matMenu"
                     class="dotMenu two monthMenu"

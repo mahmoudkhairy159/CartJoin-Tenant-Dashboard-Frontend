@@ -184,8 +184,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   readonly pageSource = (query: { search?: string }) =>
     this.pages.optionsSource({ search: query.search });
 
-  readonly categorySource = (query: { search?: string }) =>
-    this.categories.dropdownSource({ search: query.search });
+  readonly categorySource = this.categories.pickerSource;
 
   readonly form = this.fb.group({
     location: [

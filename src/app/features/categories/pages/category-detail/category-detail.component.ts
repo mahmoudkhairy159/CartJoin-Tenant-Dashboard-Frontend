@@ -1,3 +1,4 @@
+import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
@@ -30,7 +31,6 @@ import {
 } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -45,6 +45,7 @@ import { categoryStatusLabels } from '../category-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LifecycleCardComponent,
     MatMenuModule,
     EntityLinkComponent,
     DetailTabsComponent,
@@ -57,7 +58,6 @@ import { categoryStatusLabels } from '../category-list-view';
     DetailPageComponent,
     HasPermissionDirective,
     EntityCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './category-detail.component.html',

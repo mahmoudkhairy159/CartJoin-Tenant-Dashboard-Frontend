@@ -25,6 +25,8 @@
           >
             @for (value of entityTypes; track value) {
               <mat-option [value]="value">{{ entityTypeLabels()[value] }}</mat-option>
+            } @empty {
+              <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
             }
           </mat-select>
         </div>

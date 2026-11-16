@@ -133,18 +133,12 @@
             in the one catalog list that had it.
           -->
           <span class="attribute-list__actions d-inline-flex align-items-center">
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              #rowMenuTrigger="matMenuTrigger"
-              [class.is-open]="rowMenuTrigger.menuOpen"
-              [matMenuTriggerFor]="menu"
-              [attr.data-testid]="'attribute-row-menu-' + row.id"
-              [attr.aria-label]="'attributes.list.actionsFor' | translate: { name: row.name }"
-            >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
+            <app-row-action
+              [menu]="menu"
+              [testId]="'attribute-row-menu-' + row.id"
+              [label]="'attributes.list.actionsFor' | translate: { name: row.name }"
+              icon="ri-more-2-fill"
+            />
           </span>
           <mat-menu #menu="matMenu" class="dotMenu two monthMenu" xPosition="before">
             <button

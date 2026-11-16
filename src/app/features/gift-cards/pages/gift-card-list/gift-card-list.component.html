@@ -100,14 +100,12 @@
           -->
           <ng-template appDataTableCell="actions" let-row>
             <span class="gift-card-list__actions d-inline-flex align-items-center">
-              <a
-                class="dot-btn"
-                [routerLink]="detailLink(row)"
-                [attr.data-testid]="'gift-card-view-' + row.public_id"
-                [attr.aria-label]="'giftCards.list.viewCard' | translate: { code: row.public_id }"
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-              </a>
+              <app-row-action
+                [link]="detailLink(row)"
+                [testId]="'gift-card-view-' + row.public_id"
+                [label]="'giftCards.list.viewCard' | translate: { code: row.public_id }"
+                icon="ri-eye-line"
+              />
             </span>
           </ng-template>
         </app-data-table>
