@@ -21,8 +21,6 @@ export function toUserCreatePayload(value: UserFormValue, image: File | null): U
   const payload: UserCreatePayload = {
     name: value.name,
     phone: value.phone,
-    password: value.password,
-    password_confirmation: value.password_confirmation,
     is_active: value.is_active,
     blocked: value.blocked,
     username: normalizeOptionalText(value.username),
@@ -40,7 +38,5 @@ export function toUserCreatePayload(value: UserFormValue, image: File | null): U
  * rule on update, so the server would drop it anyway.
  */
 export function toUserUpdatePayload(value: UserFormValue, image: File | null): UserUpdatePayload {
-  const { password, password_confirmation, ...base } = toUserCreatePayload(value, image);
-  const changesPassword = Boolean(value.password.trim() || value.password_confirmation.trim());
-  return changesPassword ? { ...base, password, password_confirmation } : base;
+  return { is_active: value.is_active, blocked: value.blocked };
 }

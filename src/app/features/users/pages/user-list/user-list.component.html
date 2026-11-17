@@ -23,15 +23,7 @@
         resourceKey="users"
       />
 
-      <app-action-button
-        *appHasPermission="importPermission"
-        variant="secondary"
-        icon="ri-upload-2-line"
-        testId="open-import-dialog"
-        (clicked)="openImportDialog()"
-      >
-        {{ 'export.actions.import' | translate }}
-      </app-action-button>
+
 
       <app-action-button
         *appHasPermission="createPermission"

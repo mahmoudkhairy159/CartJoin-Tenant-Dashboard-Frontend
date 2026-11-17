@@ -115,94 +115,12 @@
                     <dt>{{ 'users.detail.fields.preferableLanguage' | translate }}</dt>
                     <dd>{{ languageLabel(currentUser.preferable_language) }}</dd>
                   </div>
-                  <div>
-                    <dt>{{ 'users.detail.fields.registeredFrom' | translate }}</dt>
-                    <dd>
-                      <bdi dir="auto">{{ value(currentUser.registered_from) }}</bdi>
-                    </dd>
-                  </div>
+
                 </ng-container>
               </app-info-card>
             </div>
 
-            <div class="col-xxl-6 col-md-12">
-              <app-info-card [title]="'users.detail.signIn' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt>{{ 'users.detail.fields.lastLoginAt' | translate }}</dt>
-                    <dd
-                      class="app-detail-date"
-                      [attr.title]="
-                        currentUser.last_login_at
-                          ? (currentUser.last_login_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      "
-                    >
-                      {{
-                        currentUser.last_login_at
-                          ? (currentUser.last_login_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'users.detail.fields.lastFailedLoginAt' | translate }}</dt>
-                    <dd
-                      class="app-detail-date"
-                      [attr.title]="
-                        currentUser.last_failed_login_at
-                          ? (currentUser.last_failed_login_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      "
-                    >
-                      {{
-                        currentUser.last_failed_login_at
-                          ? (currentUser.last_failed_login_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'users.detail.fields.loginAttempts' | translate }}</dt>
-                    <dd>{{ currentUser.login_attempts }}</dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
-                    <dd
-                      class="app-detail-date"
-                      [attr.title]="
-                        currentUser.verified_at
-                          ? (currentUser.verified_at | localDateTime)
-                          : ('users.status.unverified' | translate)
-                      "
-                    >
-                      {{
-                        currentUser.verified_at
-                          ? (currentUser.verified_at | localDateTime)
-                          : ('users.status.unverified' | translate)
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'users.detail.fields.deletedByUser' | translate }}</dt>
-                    <dd
-                      class="app-detail-date"
-                      [attr.title]="
-                        currentUser.deleted_by_user_at
-                          ? (currentUser.deleted_by_user_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      "
-                    >
-                      {{
-                        currentUser.deleted_by_user_at
-                          ? (currentUser.deleted_by_user_at | localDateTime)
-                          : ('users.detail.emptyValue' | translate)
-                      }}
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+
 
             <div class="col-xxl-6 col-md-12">
               <app-info-card [title]="'users.detail.timeline' | translate">

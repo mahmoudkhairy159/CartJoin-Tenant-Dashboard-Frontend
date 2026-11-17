@@ -14,7 +14,8 @@ export interface User {
   email: string | null;
   is_active: 0 | 1;
   blocked: 0 | 1;
-  tenant_id: number;
+  tenant_id: number | null;
+  relationship_tenant_id?: number;
   deleted_by_user_at: string | null;
   login_attempts: number;
   last_failed_login_at: string | null;

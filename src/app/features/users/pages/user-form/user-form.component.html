@@ -21,6 +21,12 @@
       />
     } @else {
       <form class="user-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <p class="user-form__field-hint" data-testid="global-account-policy">
+          {{ 'users.form.centralAccountPolicy' | translate }}
+        </p>
+        @if (isCreate()) {
+          <p class="user-form__field-hint">{{ 'users.form.setupPasswordPolicy' | translate }}</p>
+        }
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="user-form__summary">{{
             summary | translate
@@ -30,7 +36,7 @@
         <app-avatar-field
           [currentImageUrl]="currentImageUrl()"
           [displayName]="form.controls.name.value"
-          [disabled]="busy()"
+          [disabled]="busy() || !isCreate()"
           [validator]="validateAvatar"
           [accept]="avatarAccept"
           hintKey="users.form.avatarHint"
@@ -126,27 +132,6 @@
         <fieldset class="user-form__section">
           <legend>{{ 'users.form.sections.account' | translate }}</legend>
           <div class="row">
-            <div class="col-lg-6 col-md-6">
-              <app-password-field
-                formControlName="password"
-                [label]="passwordLabelKey() | translate"
-                [hint]="isCreate() ? '' : ('users.form.passwordOptional' | translate)"
-                [error]="controlError('password')"
-                [confirmation]="form.controls.password_confirmation.value"
-                [showPolicy]="isCreate() || !!form.controls.password.value"
-                [required]="isCreate()"
-                autocomplete="new-password"
-              />
-            </div>
-            <div class="col-lg-6 col-md-6">
-              <app-password-field
-                formControlName="password_confirmation"
-                [label]="'users.form.fields.passwordConfirmation' | translate"
-                [error]="controlError('password_confirmation')"
-                [required]="isCreate()"
-                autocomplete="new-password"
-              />
-            </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
                 <label class="d-block mb-12 fw-medium gray-color">{{

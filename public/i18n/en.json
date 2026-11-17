@@ -2813,7 +2813,7 @@
       "backToList": "Back to users",
       "cancel": "Cancel",
       "create": "Create user",
-      "delete": "Delete",
+      "delete": "Revoke store access",
       "edit": "Edit",
       "save": "Save user",
       "toggleActive": "Toggle active state",
@@ -2821,9 +2821,9 @@
       "view": "View"
     },
     "delete": {
-      "title": "Delete user?",
-      "prompt": "Delete {{name}}? This cannot be undone",
-      "success": "User deleted"
+      "title": "Revoke store access",
+      "prompt": "Revoke access to this store for {{name}}? Their shared account and purchase history will be preserved.",
+      "success": "Store access revoked"
     },
     "lifecycle": {
       "toggleTitle": "Toggle active state?",
@@ -2914,7 +2914,7 @@
     },
     "form": {
       "createTitle": "Create user",
-      "editTitle": "Edit user",
+      "editTitle": "Manage store access",
       "loading": "Loading user form",
       "submitting": "Saving",
       "created": "User created",
@@ -2923,6 +2923,8 @@
         "identity": "Identity",
         "account": "Account & security"
       },
+      "centralAccountPolicy": "Customer identity is shared across CartJoin stores. Here you manage access to this store only. Customers manage their profile and password.",
+      "setupPasswordPolicy": "New customers must verify ownership through password recovery to set their own password. No password is assigned by the store.",
       "usernameManaged": "Usernames are managed by the platform and cannot be changed here",
       "passwordOptional": "Leave blank to keep the current password",
       "avatarHint": "PNG, JPG or GIF up to 10 MB",

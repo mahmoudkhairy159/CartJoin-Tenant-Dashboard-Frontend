@@ -159,35 +159,20 @@ function allowedSort(sort: UserListQuery['sort']): UserListQuery['sort'] | undef
 function toCreateRequestPayload(
   payload: UserCreatePayload | Partial<User>,
 ): UserCreatePayload | Partial<User> {
-  const { username, ...rest } = payload as UserCreatePayload;
-  const trimmedUsername = typeof username === 'string' ? username.trim() : undefined;
-
-  return trimmedUsername ? { ...rest, username: trimmedUsername } : rest;
+  const input = payload as UserCreatePayload;
+  const request: UserCreatePayload = {
+    name: input.name,
+    phone: input.phone,
+    is_active: input.is_active,
+    blocked: input.blocked,
+  };
+  if (input.username?.trim()) request.username = input.username.trim();
+  if (input.email !== undefined) request.email = input.email;
+  if (input.image) request.image = input.image;
+  return request;
 }
 
-/**
- * Update: `username` is never sent — `UpdateUserRequest` has no rule for it,
- * so the server drops it anyway — and blank password halves are omitted so a
- * skipped password change is not validated as a mismatched pair.
- */
+/** Only tenant-local access flags are writable for a central customer. */
 function toUpdateRequestPayload(payload: UserUpdatePayload | Partial<User>): UserUpdatePayload {
-  const {
-    username: _username,
-    password,
-    password_confirmation,
-    ...rest
-  } = payload as UserUpdatePayload;
-  const requestPayload = { ...rest } as UserUpdatePayload;
-  const changesPassword = hasText(password) || hasText(password_confirmation);
-
-  if (changesPassword) {
-    requestPayload.password = password ?? '';
-    requestPayload.password_confirmation = password_confirmation ?? '';
-  }
-
-  return requestPayload;
-}
-
-function hasText(value: string | null | undefined): boolean {
-  return !!value?.trim();
+  return { is_active: payload.is_active!, blocked: payload.blocked! };
 }

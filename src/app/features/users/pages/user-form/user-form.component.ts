@@ -27,7 +27,7 @@ import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-fie
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
-import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
+
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
@@ -68,7 +68,6 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
     MatInputModule,
     MatSelectModule,
     AvatarFieldComponent,
-    PasswordFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
@@ -251,33 +250,18 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
    * the server would silently drop any edit anyway.
    */
   private configureModeValidators(): void {
-    const username = this.form.controls.username;
-    if (this.isCreate()) {
-      username.enable({ emitEvent: false });
-    } else {
-      username.disable({ emitEvent: false });
+    for (const field of ['name', 'username', 'email', 'phone'] as const) {
+      const control = this.form.controls[field];
+      if (this.isCreate()) control.enable({ emitEvent: false });
+      else control.disable({ emitEvent: false });
     }
-
-    const name = this.form.controls.name;
-    name.setValidators(
-      this.isCreate() ? requiredUserNameValidators() : optionalUserNameValidators(),
-    );
-    name.updateValueAndValidity({ emitEvent: false });
-
-    const password = this.form.controls.password;
-    const confirmation = this.form.controls.password_confirmation;
-    if (this.isCreate()) {
-      password.setValidators(adminPasswordValidators('password_confirmation'));
-      confirmation.setValidators(adminPasswordConfirmationValidators());
-    } else {
-      const changesPassword = Boolean(password.value.trim() || confirmation.value.trim());
-      password.setValidators(
-        changesPassword ? adminPasswordValidators('password_confirmation') : [],
-      );
-      confirmation.setValidators(changesPassword ? adminPasswordConfirmationValidators() : []);
+    for (const field of ['password', 'password_confirmation'] as const) {
+      this.form.controls[field].clearValidators();
+      this.form.controls[field].disable({ emitEvent: false });
+      this.form.controls[field].updateValueAndValidity({ emitEvent: false });
     }
-    password.updateValueAndValidity({ emitEvent: false });
-    confirmation.updateValueAndValidity({ emitEvent: false });
+    this.form.controls.name.setValidators(this.isCreate() ? requiredUserNameValidators() : []);
+    this.form.controls.name.updateValueAndValidity({ emitEvent: false });
   }
 
   private patchUser(user: User): void {

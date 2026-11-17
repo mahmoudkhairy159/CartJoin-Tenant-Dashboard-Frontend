@@ -92,8 +92,6 @@ describe('UsersApiService', () => {
       .create({
         name: 'Ada Lovelace',
         phone: '+441234567890',
-        password: 'Sup3rSecret!',
-        password_confirmation: 'Sup3rSecret!',
         is_active: 1,
         blocked: 0,
       })
@@ -119,8 +117,6 @@ describe('UsersApiService', () => {
         name: 'Ada Lovelace',
         username: '   ',
         phone: '+441234567890',
-        password: 'Sup3rSecret!',
-        password_confirmation: 'Sup3rSecret!',
         is_active: 1,
         blocked: 0,
       })
@@ -150,7 +146,7 @@ describe('UsersApiService', () => {
 
   it('omits both password halves when neither was filled in', () => {
     service
-      .update(5, { name: 'Ada', phone: '+441234567890', is_active: 1, blocked: 0, password: '' })
+      .update(5, { is_active: 1, blocked: 0 })
       .subscribe();
 
     const body = expectOne('/users/5', 'PUT').request.body as Record<string, unknown>;
