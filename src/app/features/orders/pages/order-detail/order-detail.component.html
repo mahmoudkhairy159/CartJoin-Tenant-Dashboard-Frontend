@@ -19,6 +19,7 @@
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
+        @if (record.is_guest_checkout) { <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" /> }
         <app-status-chip
           enumName="OrderStatus"
           [value]="record.status"

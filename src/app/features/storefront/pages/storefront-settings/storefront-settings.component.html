@@ -21,6 +21,10 @@
     }
 
     <fieldset class="storefront-settings__grid" [disabled]="busy()">
+      <app-entity-card [title]="'guest.checkoutTitle' | translate">
+        <mat-checkbox formControlName="guest_checkout_enabled">{{ 'guest.enableCheckout' | translate }}</mat-checkbox>
+        <p>{{ 'guest.checkoutPolicy' | translate }}</p>
+      </app-entity-card>
       <app-entity-card [title]="'storefront.settings.announcement' | translate">
         <div class="storefront-settings__toggle">
           <mat-checkbox

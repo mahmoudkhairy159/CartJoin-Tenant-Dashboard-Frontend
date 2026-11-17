@@ -80,6 +80,7 @@ export function pruneSection(section: HomeSection): HomeSection {
 }
 
 export interface StorefrontSettings {
+  guest_checkout_enabled?: boolean;
   announcement_bar_enabled: boolean;
   announcement_bar_text: string | null;
   announcement_bar_url: string | null;
@@ -100,6 +101,7 @@ export interface StorefrontSettings {
  * An omitted branding URL keeps the existing asset. An explicit null removes it.
  */
 export interface StorefrontSettingsPayload {
+  guest_checkout_enabled?: boolean;
   announcement_bar_enabled?: boolean;
   announcement_bar_text?: string | null;
   announcement_bar_url?: string | null;

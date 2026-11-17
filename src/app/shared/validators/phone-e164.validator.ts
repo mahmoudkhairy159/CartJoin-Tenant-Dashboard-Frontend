@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-export const E164_PATTERN = /^\+\d{10,15}$/;
+export const E164_PATTERN = /^\+?\d{10,14}$/;
 
 export function phoneE164Validator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {

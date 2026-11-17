@@ -45,6 +45,7 @@ import { StorefrontApiService } from '../../services/storefront-api.service';
  * validates them — so a 422 keyed by one of these reaches its own control.
  */
 type StorefrontSettingsField =
+  | 'guest_checkout_enabled'
   | 'announcement_bar_enabled'
   | 'announcement_bar_text'
   | 'announcement_bar_url'
@@ -112,6 +113,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly settings = signal<StorefrontSettings | null>(null);
 
   readonly form = this.fb.group({
+    guest_checkout_enabled: this.fb.control(true),
     announcement_bar_enabled: this.fb.control(false),
     announcement_bar_text: ['', Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH)],
     announcement_bar_url: [
@@ -219,7 +221,8 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
     this.api
       .updateSettings(
         {
-          announcement_bar_enabled: raw.announcement_bar_enabled,
+          guest_checkout_enabled: raw.guest_checkout_enabled,
+            announcement_bar_enabled: raw.announcement_bar_enabled,
           announcement_bar_text: blankToNull(raw.announcement_bar_text),
           announcement_bar_url: blankToNull(raw.announcement_bar_url),
           maintenance_mode: raw.maintenance_mode,
@@ -268,6 +271,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   private patch(settings: StorefrontSettings | undefined): void {
     this.socialLinks.clear();
     this.form.reset({
+      guest_checkout_enabled: settings?.guest_checkout_enabled ?? true,
       announcement_bar_enabled: settings?.announcement_bar_enabled ?? false,
       announcement_bar_text: settings?.announcement_bar_text ?? '',
       announcement_bar_url: settings?.announcement_bar_url ?? '',

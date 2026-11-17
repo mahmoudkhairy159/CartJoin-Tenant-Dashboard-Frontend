@@ -46,7 +46,7 @@ export function loginPasswordValidators() {
 }
 
 export function recoveryEmailValidators() {
-  return [Validators.required, Validators.email];
+  return [Validators.required, Validators.pattern(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[\d\s()-]{10,22})$/)];
 }
 
 export function recoveryCodeValidators() {
@@ -86,7 +86,7 @@ export function optionalAdminUsernameValidators(): ValidatorFn[] {
 }
 
 export function adminEmailValidators() {
-  return [Validators.required, Validators.email];
+  return [Validators.email];
 }
 
 export function adminPhoneValidators() {
