@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 5562b3bc. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/User/App/Enums/PreferredLanguageEnum.php  (backed by int)

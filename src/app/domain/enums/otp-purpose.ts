@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit eb04d897. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 5562b3bc. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Auth/App/Enums/OtpPurpose.php  (backed by int)
@@ -10,6 +10,7 @@ export const OtpPurpose = {
   PhoneVerification: 2,
   PhoneChange: 3,
   PasswordReset: 4,
+  GuestPurchaseClaim: 5,
 } as const;
 
 export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose];
@@ -25,6 +26,7 @@ export const OtpPurposeLabels: Record<OtpPurpose, string> = {
   [OtpPurpose.PhoneVerification]: 'Phoneverification',
   [OtpPurpose.PhoneChange]: 'Phonechange',
   [OtpPurpose.PasswordReset]: 'Passwordreset',
+  [OtpPurpose.GuestPurchaseClaim]: 'Guestpurchaseclaim',
 };
 
 export function isOtpPurpose(value: unknown): value is OtpPurpose {

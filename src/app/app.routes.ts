@@ -94,6 +94,8 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {path:'subscription',canMatch:[permissionGuard],loadComponent:()=>import('@features/billing/billing.component').then(m=>m.BillingComponent),data:{permission:'subscriptions.show',title:'billing.title',breadcrumb:'billing.title'}},
+
       {
         path: 'dashboard',
         canMatch: [permissionGuard],

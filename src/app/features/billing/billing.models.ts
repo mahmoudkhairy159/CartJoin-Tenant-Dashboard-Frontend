@@ -1,0 +1,78 @@
+import { Paginated } from '@core/models/paginated.model';
+export interface BillingPlan {
+  id: number;
+  slug: string;
+  version: number;
+  name: string;
+  description: string | null;
+  price: string;
+  currency_code: string;
+  billing_cycle: number;
+  trial_days: number;
+  grace_days: number;
+  max_products: number | null;
+  max_vendors: number | null;
+  max_staff: number | null;
+  marketplace_enabled: boolean;
+  is_test: boolean;
+  is_active: boolean;
+  is_published: boolean;
+  translations: Record<string, { name: string; description?: string }>;
+}
+export interface BillingSubscription {
+  id: number;
+  tenant_id: number;
+  plan: BillingPlan;
+  status: number;
+  status_label: string;
+  pending_plan_id: number | null;
+  pending_plan: BillingPlan | null;
+  period_starts_at: string;
+  period_ends_at: string;
+  trial_ends_at: string | null;
+  grace_ends_at: string | null;
+  cancel_at_period_end: boolean;
+  exception_code: string | null;
+  exception_invoice_id: number | null;
+}
+export interface BillingOverview {
+  subscription: BillingSubscription | null;
+  usage: Record<string, number>;
+  legacy_access: boolean;
+  new_sales_allowed: boolean;
+  mode: number;
+  downgrade_blockers: Record<string, number>;
+  test_payments_available: boolean;
+}
+export interface BillingQuote {
+  quote_id: string;
+  expires_at: string;
+  kind: 'activation' | 'upgrade' | 'scheduled';
+  plan_id: number;
+  period_start: string;
+  period_end: string;
+  subtotal: string;
+  tax_total: string;
+  total: string;
+  currency_code: string;
+}
+export interface BillingInvoice {
+  id: number;
+  number: string;
+  status: number;
+  status_label: string;
+  total: string;
+  currency_code: string;
+  is_test: boolean;
+  paid_at: string | null;
+  period_starts_at: string;
+  period_ends_at: string;
+  failure_code: string | null;
+}
+export interface SetupReadiness {
+  tenant_id: number;
+  steps: Record<string, boolean>;
+  ready: boolean;
+  provider_mode: string;
+}
+export type BillingPage<T> = Paginated<T>;
