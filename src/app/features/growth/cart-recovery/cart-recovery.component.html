@@ -32,20 +32,20 @@
             <div>
               <dt>{{ 'cartRecovery.action' | translate }}</dt>
               <dd>
-                <bdi>{{ row.action_at | date: 'medium' }}</bdi>
+                <bdi>{{ row.action_at | date: 'medium' : undefined : language() }}</bdi>
               </dd>
             </div>
             <div>
               <dt>{{ 'cartRecovery.deadline' | translate }}</dt>
               <dd>
-                <bdi>{{ row.deadline_at | date: 'medium' }}</bdi>
+                <bdi>{{ row.deadline_at | date: 'medium' : undefined : language() }}</bdi>
               </dd>
             </div>
             @if (row.accepted_test_at) {
               <div>
                 <dt>{{ 'cartRecovery.acceptedAt' | translate }}</dt>
                 <dd>
-                  <bdi>{{ row.accepted_test_at | date: 'medium' }}</bdi>
+                  <bdi>{{ row.accepted_test_at | date: 'medium' : undefined : language() }}</bdi>
                 </dd>
               </div>
             }

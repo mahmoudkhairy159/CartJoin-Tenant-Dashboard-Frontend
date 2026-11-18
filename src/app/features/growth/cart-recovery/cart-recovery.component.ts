@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { I18nService } from '@core/i18n/i18n.service';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -26,6 +27,7 @@ import { CartRecoveryApiService, CartRecoveryPage } from './cart-recovery-api.se
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartRecoveryComponent {
+  readonly language = inject(I18nService).language;
   private readonly api = inject(CartRecoveryApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
