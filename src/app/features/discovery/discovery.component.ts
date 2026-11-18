@@ -1,0 +1,153 @@
+import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { I18nService } from '@core/i18n/i18n.service';
+import { ApiError } from '@core/models/api-error.model';
+import {
+  DiscoveryApiService,
+  PublicationWorkspace,
+  PublicationCatalog,
+} from './discovery-api.service';
+@Component({
+  selector: 'app-discovery',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatCheckboxModule,
+  ],
+  templateUrl: './discovery.component.html',
+  styleUrl: './discovery.component.scss',
+})
+export class DiscoveryComponent {
+  private readonly api = inject(DiscoveryApiService);
+  private readonly destroy = inject(DestroyRef);
+  readonly i18n = inject(I18nService);
+  readonly workspace = signal<PublicationWorkspace | null>(null);
+  readonly catalog = signal<PublicationCatalog | null>(null);
+  readonly busy = signal(false);
+  readonly loading = signal(false);
+  readonly catalogLoading = signal(false);
+  readonly error = signal('');
+  readonly saved = signal(false);
+  optedIn = false;
+  url = '';
+  search = '';
+  product: number | null = null;
+  private catalogVersion = 0;
+  constructor() {
+    this.load();
+    this.find();
+  }
+  t(en: string, ar: string) {
+    return this.i18n.language() === 'ar' ? ar : en;
+  }
+  name(value: Record<string, string>) {
+    return value[this.i18n.language()] ?? value['en'] ?? value['ar'] ?? this.t('Product', 'منتج');
+  }
+  status(value: number) {
+    return value === 1
+      ? this.t('Awaiting review', 'بانتظار المراجعة')
+      : value === 2
+        ? this.t('Approved; eligibility checked separately', 'معتمد؛ تُفحص الأهلية بصورة مستقلة')
+        : this.t('Rejected', 'مرفوض');
+  }
+  load(page = 1) {
+    this.loading.set(true);
+    this.error.set('');
+    this.api
+      .workspace(page)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (r) => {
+          if (r) {
+            this.workspace.set(r);
+            this.optedIn = !!r.store?.opted_in;
+            this.url = r.store?.storefront_url ?? '';
+          }
+          this.loading.set(false);
+        },
+        error: (e) => {
+          this.fail(e);
+          this.loading.set(false);
+        },
+      });
+  }
+  find(page = 1) {
+    const version = ++this.catalogVersion;
+    this.product = null;
+    this.catalog.set(null);
+    this.catalogLoading.set(true);
+    this.api
+      .catalog(this.search.trim(), page)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (r) => {
+          if (version !== this.catalogVersion) return;
+          this.catalog.set(r ?? null);
+          this.catalogLoading.set(false);
+        },
+        error: (e) => {
+          if (version !== this.catalogVersion) return;
+          this.fail(e);
+          this.catalogLoading.set(false);
+        },
+      });
+  }
+  saveStore() {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.saved.set(false);
+    this.error.set('');
+    this.api
+      .store(this.optedIn, this.url.trim())
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (r) => {
+          this.workspace.set(r ?? null);
+          this.busy.set(false);
+          this.saved.set(true);
+        },
+        error: (e) => this.fail(e),
+      });
+  }
+  selectOffer(product: number, optedIn: boolean) {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.saved.set(false);
+    this.error.set('');
+    this.api
+      .offer(product, optedIn)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (r) => {
+          this.workspace.set(r ?? null);
+          this.busy.set(false);
+          this.saved.set(true);
+        },
+        error: (e) => this.fail(e),
+      });
+  }
+  private fail(error: ApiError) {
+    this.busy.set(false);
+    this.error.set(
+      Object.values(error.errors ?? {})
+        .flat()
+        .join(' ') ||
+        this.t(
+          'The action could not finish. Check your permissions and retry.',
+          'تعذر إكمال الإجراء. تحقق من صلاحياتك وأعد المحاولة.',
+        ),
+    );
+  }
+}

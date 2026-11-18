@@ -73,8 +73,16 @@ describe('OrderDetailComponent', () => {
     signInAsOwner();
     render({ status: OrderStatus.SHIPPED });
 
-    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.DELIVERED]);
+    expect(fixture.componentInstance.availableTransitions()).toEqual([]);
     expect(fixture.componentInstance.canCancel()).toBe(false);
+  });
+
+  it('honors retained partial-handoff cancellation capability before whole-order shipment', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.CONFIRMED, can_cancel: false });
+    expect(fixture.componentInstance.canCancel()).toBe(false);
+    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.PROCESSING]);
   });
 
   /** The one backwards edge in the graph, so worth pinning through the UI too. */

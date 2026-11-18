@@ -1,0 +1,54 @@
+<app-entity-card [title]="'loyalty.rewardWork.title' | translate">
+  <p>{{ 'loyalty.rewardWork.description' | translate }}</p>
+  <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">{{
+    'loyalty.rewardWork.refresh' | translate
+  }}</app-action-button>
+  @if (loading()) {
+    <p role="status">{{ 'loyalty.rewardWork.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'loyalty.rewardWork.error' | translate }}</p>
+  } @else {
+    @for (row of rows(); track row.order_id) {
+      <article class="py-15" data-testid="order-reward-work">
+        <p>
+          {{ 'loyalty.rewardWork.order' | translate }} <bdi>{{ row.order_id }}</bdi> ·
+          {{ 'loyalty.rewardWork.attempts' | translate }} <bdi>{{ row.attempts }}/5</bdi>
+        </p>
+        <p>
+          {{
+            (row.needs_attention ? 'loyalty.rewardWork.attention' : 'loyalty.rewardWork.scheduled')
+              | translate
+          }}
+          @if (row.next_retry_at) {
+            <bdi>{{ row.next_retry_at | date: 'medium' }}</bdi>
+          }
+        </p>
+        <app-action-button variant="secondary" (clicked)="select(row.order_id)">{{
+          'loyalty.rewardWork.retry' | translate
+        }}</app-action-button>
+        @if (selected() === row.order_id) {
+          <form [formGroup]="form" (ngSubmit)="retry()">
+            <label class="d-block mt-15" for="reward-retry-reason">{{
+              'loyalty.rewardWork.reason' | translate
+            }}</label>
+            <textarea
+              id="reward-retry-reason"
+              class="input-control d-block w-100"
+              formControlName="reason"
+              rows="3"
+              maxlength="1000"
+            ></textarea>
+            @if (form.controls.reason.touched && form.controls.reason.invalid) {
+              <p role="alert">{{ 'loyalty.rewardWork.reasonHint' | translate }}</p>
+            }
+            <app-action-button type="submit" variant="secondary" [disabled]="form.invalid">{{
+              'loyalty.rewardWork.retry' | translate
+            }}</app-action-button>
+          </form>
+        }
+      </article>
+    } @empty {
+      <p class="mt-15">{{ 'loyalty.rewardWork.empty' | translate }}</p>
+    }
+  }
+</app-entity-card>

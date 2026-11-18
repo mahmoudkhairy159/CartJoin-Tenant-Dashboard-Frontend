@@ -96,6 +96,7 @@ export interface OrderVendorSummary {
 }
 
 export interface Order {
+  can_cancel?: boolean;
   settlement_review_at?: string | null;
   is_guest_checkout?: boolean;
   id: number;
@@ -144,29 +145,16 @@ export interface Order {
 }
 
 /**
- * `OrderService::TRANSITION_MAP`, mirrored so the dashboard offers only moves
- * that can succeed. An illegal move throws
- * `InvalidOrderStatusTransitionException` server-side.
- *
- * The documented graph:
- *
- * ```
- * pending          → confirmed, cancelled
- * confirmed        → processing, cancelled
- * processing       → shipped, cancelled
- * shipped          → delivered
- * delivered        → refund_requested
- * refund_requested → refunded, confirmed
- * ```
- *
- * `cancelled` and `refunded` are terminal. If this map ever disagrees with the
- * backend the server still wins, and its message is surfaced.
+ * Actions available through the generic staff status endpoint.
+ * Shipped and delivered are applied only by the physical fulfillment receipt port
+ * after sealed parcel coverage and financial readiness. Vendors also cannot cancel
+ * at processing or review customer refunds. The server remains authoritative.
  */
 export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
   [OrderStatus.CONFIRMED]: [OrderStatus.PROCESSING, OrderStatus.CANCELLED],
-  [OrderStatus.PROCESSING]: [OrderStatus.SHIPPED, OrderStatus.CANCELLED],
-  [OrderStatus.SHIPPED]: [OrderStatus.DELIVERED],
+  [OrderStatus.PROCESSING]: [OrderStatus.CANCELLED],
+  [OrderStatus.SHIPPED]: [],
   [OrderStatus.DELIVERED]: [OrderStatus.REFUND_REQUESTED],
   [OrderStatus.REFUND_REQUESTED]: [OrderStatus.REFUNDED, OrderStatus.CONFIRMED],
   [OrderStatus.CANCELLED]: [],
@@ -177,9 +165,9 @@ export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean 
   return (ORDER_TRANSITIONS[from] ?? []).includes(to);
 }
 
-/** Nothing leads out of these, so a detail page says so rather than going quiet. */
+/** Final lifecycle states, independent of which generic actions a role may perform. */
 export function isTerminalOrderStatus(status: OrderStatus): boolean {
-  return (ORDER_TRANSITIONS[status] ?? []).length === 0;
+  return status === OrderStatus.CANCELLED || status === OrderStatus.REFUNDED;
 }
 
 /**

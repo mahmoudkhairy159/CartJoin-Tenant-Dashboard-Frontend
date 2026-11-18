@@ -65,6 +65,31 @@
     }
   </app-entity-card>
 
+  @if (record.physical_progress; as progress) {
+    <app-entity-card [title]="physicalCopy().title">
+      <p>{{ physicalCopy().hint }}</p>
+      <div class="packing-summary" aria-live="polite">
+        <div><span>{{ physicalCopy().required }}</span><strong>{{ progress.required_quantity }}</strong></div>
+        <div><span>{{ physicalCopy().dispatched }}</span><strong dir="ltr">{{ progress.dispatched_quantity }} / {{ progress.required_quantity }}</strong></div>
+        <div><span>{{ physicalCopy().delivered }}</span><strong dir="ltr">{{ progress.delivered_quantity }} / {{ progress.required_quantity }}</strong></div>
+      </div>
+      @if (progress.is_test) { <p class="packing-notice">{{ physicalCopy().test }}</p> }
+      @if (progress.dispatched_at) { <p>{{ physicalCopy().dispatch }}: {{ eventTime(progress.dispatched_at) }}</p> }
+      @if (progress.delivered_at) { <p>{{ physicalCopy().delivery }}: {{ eventTime(progress.delivered_at) }}</p> }
+      @if (progress.all_dispatched && !progress.dispatched_at) { <p>{{ physicalCopy().unknown }}</p> }
+      @if (progress.automatic_updates_enabled === false) { <p class="packing-notice">{{ physicalCopy().paused }}</p> }
+      @if (progress.projection; as projection) {
+        <p>{{ physicalCopy().state }}: <strong>{{ [physicalCopy().pending, physicalCopy().held, physicalCopy().complete, physicalCopy().retrying, physicalCopy().attention][projection.state - 1] }}</strong></p>
+        @if (progress.automatic_updates_enabled && projection.available_at && projection.state !== 3) { <p>{{ physicalCopy().next }}: {{ eventTime(projection.available_at) }}</p> }
+      }
+      @for (code of physicalBlockers(); track code) { <p class="packing-notice">{{ physicalBlockerMessage(code) }}</p> }
+      @for (parcel of progress.parcels; track parcel.shipment_id) {
+        <p>{{ physicalCopy().parcel }} #{{ parcel.shipment_id }} · {{ parcel.quantity }} · {{ parcel.delivered ? physicalCopy().delivery : parcel.dispatched ? physicalCopy().dispatch : physicalCopy().pending }}</p>
+      }
+      <p class="packing-hint">{{ physicalCopy().payment }}</p>
+    </app-entity-card>
+  }
+
   <app-entity-card [title]="'packing.items' | translate">
     <div class="packing-table-scroll" tabindex="0" [attr.aria-label]="'packing.items' | translate">
       <table class="packing-table">
@@ -227,7 +252,7 @@
     }
   </app-entity-card>
 
-  @if (record.can_save || record.can_reopen || record.can_void) {
+  @if (record.can_save || record.can_reopen || record.can_void || record.can_confirm_physical || record.can_retry_fulfillment) {
     <app-entity-card [title]="'packing.review' | translate">
       <p>{{ 'packing.sealHint' | translate }}</p>
       <mat-form-field appearance="outline" class="packing-reason"
@@ -244,6 +269,22 @@
         ></textarea>
         <mat-hint>{{ 'packing.reasonHint' | translate }}</mat-hint>
       </mat-form-field>
+      @if (record.can_confirm_physical) {
+        <h3>{{ physicalCopy().confirm }}</h3><p>{{ physicalCopy().confirmHint }}</p>
+        <div class="physical-confirmation-fields">
+          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().parcel }}</mat-label><mat-select [ngModel]="physicalParcel()" (ngModelChange)="physicalParcel.set($event)" [disabled]="busy() || loading()">
+            @for (parcel of activeParcels(); track parcel.id) { <mat-option [value]="parcel.id">#{{ parcel.id }}</mat-option> }
+          </mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().outcome }}</mat-label><mat-select [ngModel]="physicalStatus()" (ngModelChange)="physicalStatus.set($event)" [disabled]="busy() || loading()"><mat-option [value]="4">{{ physicalCopy().dispatch }}</mat-option><mat-option [value]="6">{{ physicalCopy().delivery }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().time }}</mat-label><input matInput type="datetime-local" [ngModel]="physicalTime()" (ngModelChange)="physicalTime.set($event)" [disabled]="busy() || loading()" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().mode }}</mat-label><mat-select [ngModel]="physicalMode()" (ngModelChange)="physicalMode.set($event)" [disabled]="busy() || loading()"><mat-option value="live">{{ physicalCopy().live }}</mat-option><mat-option value="test">{{ physicalCopy().preview }}</mat-option></mat-select></mat-form-field>
+        </div>
+        <button mat-flat-button type="button" [disabled]="busy() || loading() || conflict() || dirty()" (click)="command('confirm-physical')">{{ physicalCopy().submit }}</button>
+      }
+      @if (record.can_retry_fulfillment) {
+        <p>{{ physicalCopy().retryHint }}</p>
+        <button mat-stroked-button type="button" [disabled]="busy() || loading() || conflict() || dirty()" (click)="command('retry-fulfillment')">{{ physicalCopy().retry }}</button>
+      }
       <div class="packing-actions">
         @if (record.can_save) {
           <button

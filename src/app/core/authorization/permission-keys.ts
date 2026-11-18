@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit c07fdab1. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 9e667185. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 267 permission keys from 44 module tenant_acl.php files,
+// 270 permission keys from 44 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -228,9 +228,11 @@ export type PermissionKey =
   | 'settlements.resolve-dispute'
   | 'settlements.show'
   // Shipping
+  | 'shipments.confirm-physical'
   | 'shipments.create'
   | 'shipments.events'
   | 'shipments.fulfillment'
+  | 'shipments.retry-fulfillment'
   | 'shipments.show'
   | 'shipments.tracking'
   | 'shipments.update'
@@ -259,6 +261,7 @@ export type PermissionKey =
   | 'shipping-rate-quotes.destroy'
   | 'shipping-rate-quotes.show'
   // Storefront
+  | 'discovery.manage'
   | 'storefront.home.manage'
   | 'storefront.settings.manage'
   // Subscription
@@ -378,6 +381,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'credit-notes.show',
   'currencies.show',
   'dashboard.show',
+  'discovery.manage',
   'faq-categories.create',
   'faq-categories.destroy',
   'faq-categories.show',
@@ -510,9 +514,11 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settlements.export',
   'settlements.resolve-dispute',
   'settlements.show',
+  'shipments.confirm-physical',
   'shipments.create',
   'shipments.events',
   'shipments.fulfillment',
+  'shipments.retry-fulfillment',
   'shipments.show',
   'shipments.tracking',
   'shipments.update',

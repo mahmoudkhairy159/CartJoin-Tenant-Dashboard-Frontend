@@ -127,6 +127,28 @@ describe('PackingPageComponent command safety', () => {
     page.reason.set('Packed after checking the physical units.');
   }
 
+  it('requires an actual time and explicit evidence mode before store confirmation', () => {
+    page.state.update((record) => ({ ...record!, can_confirm_physical: true }));
+    page.reason.set('Reviewed the physical delivery receipt with the customer.');
+    page.command('confirm-physical');
+    expect(api.command).not.toHaveBeenCalled();
+    page.physicalParcel.set(5);
+    page.physicalStatus.set(6);
+    page.physicalTime.set('2026-11-18T12:30');
+    page.physicalMode.set('test');
+    page.command('confirm-physical');
+    expect(api.command).toHaveBeenCalledWith(7, 'confirm-physical', expect.objectContaining({
+      shipment_id: 5, physical_status: 6, is_test: true, occurred_at: expect.stringMatching(/\+00:00$/),
+    }));
+  });
+
+  it('does not offer store confirmation or reconciliation without separate capabilities', () => {
+    page.reason.set('Inspected the customer proof and financial readiness.');
+    page.command('confirm-physical');
+    page.command('retry-fulfillment');
+    expect(api.command).not.toHaveBeenCalled();
+  });
+
   it('never allocates, saves or confirms on initial read', () => {
     expect(page.rows()).toEqual([]);
     expect(page.dirty()).toBe(false);

@@ -48,6 +48,14 @@ import {
   loyaltyPlainListParams,
 } from './loyalty-query.util';
 
+export interface OrderRewardWork {
+  order_id: number;
+  attempts: number;
+  needs_attention: boolean;
+  next_retry_at: string | null;
+  updated_at: string;
+}
+
 export interface LoyaltyWriteOptions {
   context?: HttpContext;
 }
@@ -84,6 +92,14 @@ export interface LoyaltyAck {
 @Injectable({ providedIn: 'root' })
 export class LoyaltyApiService {
   private readonly api = inject(ApiClient);
+
+  orderRewardWork(): Observable<OrderRewardWork[] | undefined> {
+    return this.api.get<OrderRewardWork[]>('loyalty/order-rewards');
+  }
+
+  retryOrderRewards(orderId: number, reason: string): Observable<{ queued: boolean } | undefined> {
+    return this.api.post<{ queued: boolean }>(`loyalty/order-rewards/${orderId}/retry`, { reason });
+  }
 
   private readonly programPath = 'loyalty/program';
   private readonly tiersPath = 'loyalty/tiers';

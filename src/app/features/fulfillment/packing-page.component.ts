@@ -1,3 +1,4 @@
+import { FULFILLMENT_COPY } from './fulfillment-copy';
 import { packingReadinessMessages, packingBlockedMessage } from './packing.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -80,6 +81,11 @@ export class PackingPageComponent {
   readonly historyBusy = signal(false);
   readonly creationUncertain = signal(false);
   readonly reason = signal('');
+  readonly physicalCopy = computed(() => FULFILLMENT_COPY[this.i18n.language()]);
+  readonly physicalParcel = signal(0);
+  readonly physicalStatus = signal(4);
+  readonly physicalTime = signal('');
+  readonly physicalMode = signal('');
   readonly readinessMessages = packingReadinessMessages;
   readonly blockedMessage = packingBlockedMessage;
   readonly manifestState = PackingManifestState;
@@ -142,7 +148,7 @@ export class PackingPageComponent {
   }
 
   hasUnsavedChanges() {
-    return this.busy() || this.dirty() || !!this.reason().trim();
+    return this.busy() || this.dirty() || !!this.reason().trim() || !!this.physicalTime();
   }
   @HostListener('window:beforeunload', ['$event'])
   beforeUnload(event: BeforeUnloadEvent) {
@@ -250,7 +256,9 @@ export class PackingPageComponent {
     const state = this.state();
     if (!state || this.busy() || this.loading() || this.conflict()) return;
     const allowed =
-      action === 'save'
+      action === 'confirm-physical' ? state.can_confirm_physical
+      : action === 'retry-fulfillment' ? state.can_retry_fulfillment
+      : action === 'save'
         ? state.can_save
         : action === 'seal'
           ? state.can_seal
@@ -267,10 +275,21 @@ export class PackingPageComponent {
       this.error.set('packing.reasonError');
       return;
     }
+    let physical: { shipment_id: number; physical_status: number; occurred_at: string; is_test: boolean } | undefined;
+    if (action === 'confirm-physical') {
+      const time = new Date(this.physicalTime());
+      if (!this.physicalParcel() || !Number.isFinite(time.getTime()) || !['live', 'test'].includes(this.physicalMode())) {
+        this.error.set(this.physicalCopy().inputError);
+        return;
+      }
+      physical = { shipment_id: this.physicalParcel(), physical_status: this.physicalStatus(),
+        occurred_at: time.toISOString().slice(0, 19) + '+00:00', is_test: this.physicalMode() === 'test' };
+    }
     const content = {
       expected_revision: state.revision,
       content_fingerprint: state.content_fingerprint,
       message,
+      ...physical,
       ...(action === 'save' ? { allocations: this.rows().map((row) => ({ ...row })) } : {}),
       ...(action === 'void-parcel' ? { shipment_id: shipmentId } : {}),
     };
@@ -299,6 +318,8 @@ export class PackingPageComponent {
           }
           this.accept(result);
           this.reason.set('');
+          this.physicalTime.set('');
+          this.physicalMode.set('');
           this.saved.set(true);
         },
         error: (error: ApiError) => {
@@ -409,6 +430,19 @@ export class PackingPageComponent {
         },
       });
   }
+  physicalBlockers(): string[] {
+    const progress = this.state()?.physical_progress;
+    return [...new Set([...(progress?.blockers ?? []), ...(progress?.projection?.blockers ?? [])])];
+  }
+  physicalBlockerMessage(code: string): string {
+    const copy = this.physicalCopy();
+    if (['packing_not_sealed', 'packing_changed', 'allocation_incomplete'].includes(code)) return copy.packingBlock;
+    if (['invalid_evidence_time', 'contradictory_evidence'].includes(code)) return copy.timeBlock;
+    if (code === 'order_not_ready') return copy.paymentBlock;
+    if (code === 'awaiting_physical_evidence') return copy.awaitingBlock;
+    return copy.proofBlock;
+  }
+
   eventTime(value: string) {
     return formatBackendUtcDateTime(value, this.i18n.language());
   }

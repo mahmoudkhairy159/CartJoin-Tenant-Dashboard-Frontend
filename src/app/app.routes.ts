@@ -99,6 +99,12 @@ export const routes: Routes = [
         data: { permission: SHIPMENT_PERMISSIONS.show, title: 'packing.title', breadcrumb: 'packing.title' },
       },
       {
+        path: 'discovery',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/discovery/discovery.component').then((m) => m.DiscoveryComponent),
+        data: { permission: 'discovery.manage', title: 'nav.discovery', breadcrumb: 'nav.discovery' },
+      },
+      {
         path: 'marketplace-operations',
         canMatch: [permissionGuard],
         canDeactivate: [unsavedChangesGuard],

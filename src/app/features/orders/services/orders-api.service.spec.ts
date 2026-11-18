@@ -116,8 +116,8 @@ describe('order state machine', () => {
   it('allows exactly the documented forward moves', () => {
     expect(canTransitionOrder(OrderStatus.PENDING, OrderStatus.CONFIRMED)).toBe(true);
     expect(canTransitionOrder(OrderStatus.CONFIRMED, OrderStatus.PROCESSING)).toBe(true);
-    expect(canTransitionOrder(OrderStatus.PROCESSING, OrderStatus.SHIPPED)).toBe(true);
-    expect(canTransitionOrder(OrderStatus.SHIPPED, OrderStatus.DELIVERED)).toBe(true);
+    expect(canTransitionOrder(OrderStatus.PROCESSING, OrderStatus.SHIPPED)).toBe(false);
+    expect(canTransitionOrder(OrderStatus.SHIPPED, OrderStatus.DELIVERED)).toBe(false);
     expect(canTransitionOrder(OrderStatus.DELIVERED, OrderStatus.REFUND_REQUESTED)).toBe(true);
     expect(canTransitionOrder(OrderStatus.REFUND_REQUESTED, OrderStatus.REFUNDED)).toBe(true);
     // The one backwards edge in the whole graph.

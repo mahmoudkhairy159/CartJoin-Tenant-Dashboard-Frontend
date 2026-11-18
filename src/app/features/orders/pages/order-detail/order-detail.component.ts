@@ -257,7 +257,7 @@ export class OrderDetailComponent {
   readonly canCancel = computed(() => {
     const current = this.order();
     return (
-      !!current && !current.settlement_review_at &&
+      !!current && current.can_cancel !== false && !current.settlement_review_at &&
       canTransitionOrder(current.status, OrderStatus.CANCELLED) &&
       this.permissions.has(this.session.tenantAdmin()?.role, ORDER_PERMISSIONS.cancel)
     );

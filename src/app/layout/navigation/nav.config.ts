@@ -803,6 +803,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: 'subscriptions.show',
       },
       {
+        label: 'nav.discovery',
+        icon: 'ri-store-3-line',
+        route: '/discovery',
+        permission: 'discovery.manage',
+      },
+      {
         label: 'operations.title',
         icon: 'ri-briefcase-line',
         route: '/marketplace-operations',

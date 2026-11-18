@@ -38,7 +38,19 @@ export interface PackingEvent {
   occurred_at: string;
   snapshot: { allocations: PackingAllocation[] };
 }
+export interface PhysicalProgress {
+  packing_complete: boolean; all_dispatched: boolean; all_delivered: boolean; is_test: boolean;
+  required_quantity: number; dispatched_quantity: number; delivered_quantity: number;
+  dispatched_at: string | null; delivered_at: string | null; blockers?: string[];
+  automatic_updates_enabled?: boolean;
+  parcels: { shipment_id: number; quantity: number; dispatched: boolean; delivered: boolean; dispatched_at: string | null; delivered_at: string | null }[];
+  projection?: { state: number; attempts: number; available_at: string | null; pending_changes: boolean; blockers: string[] } | null;
+}
+
 export interface PackingState {
+  physical_progress?: PhysicalProgress;
+  can_confirm_physical?: boolean;
+  can_retry_fulfillment?: boolean;
   order_id: number;
   tenant_id: number;
   vendor_id: number | null;
@@ -65,12 +77,15 @@ export interface PackingState {
   events: PackingEvent[];
   history_before_id: number | null;
 }
-export type PackingAction = 'save' | 'seal' | 'reopen' | 'void-parcel';
+export type PackingAction = 'save' | 'seal' | 'reopen' | 'void-parcel' | 'confirm-physical' | 'retry-fulfillment';
 export interface PackingCommand {
   idempotency_key: string;
   expected_revision: number;
   content_fingerprint: string;
   message: string;
+  physical_status?: number;
+  occurred_at?: string;
+  is_test?: boolean;
   allocations?: PackingAllocation[];
   shipment_id?: number;
 }

@@ -422,7 +422,8 @@
     "settlementRuns": "Settlement runs",
     "storefront": "Storefront",
     "pagesAndBlocks": "Pages & blocks",
-    "helpCenter": "Help centre"
+    "helpCenter": "Help centre",
+    "discovery": "Global discovery"
   },
   "notifications": {
     "title": "Notifications",
@@ -5685,6 +5686,23 @@
         "rows": "{{count}} rows",
         "download": "Download"
       }
+    },
+    "rewardWork": {
+      "title": "Order reward checks",
+      "description": "Failed reward checks retry automatically up to five times. Fix the underlying problem before requesting another check. This action does not mark delivery or collect payment. Up to 50 failed checks are shown.",
+      "refresh": "Refresh checks",
+      "loading": "Loading reward checks…",
+      "error": "Could not load reward checks. Refresh to try again.",
+      "order": "Order",
+      "attempts": "Attempts",
+      "attention": "Needs operator attention",
+      "scheduled": "Next automatic check:",
+      "retry": "Request another check",
+      "confirm": "Re-read payment, delivery and refunds without granting existing rewards twice?",
+      "queued": "Reward check requested.",
+      "reason": "What was investigated or corrected?",
+      "reasonHint": "Enter 10–1,000 characters.",
+      "empty": "No failed reward checks are waiting for attention."
     }
   },
   "wallet": {

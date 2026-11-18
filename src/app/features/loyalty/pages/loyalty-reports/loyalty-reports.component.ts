@@ -1,3 +1,4 @@
+import { OrderRewardWorkComponent } from '../order-reward-work/order-reward-work.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -72,6 +73,7 @@ const EXPORT_POLL_INTERVAL_MS = 3000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BidiTranslateComponent,
+    OrderRewardWorkComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
