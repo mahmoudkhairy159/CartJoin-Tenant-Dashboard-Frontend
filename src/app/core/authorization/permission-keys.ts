@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e55ed88f. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 2373dd34. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 261 permission keys from 43 module tenant_acl.php files,
+// 265 permission keys from 44 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -128,6 +128,11 @@ export type PermissionKey =
   | 'loyalty.reports.view'
   | 'loyalty.tiers.manage'
   | 'loyalty.tiers.show'
+  // MarketplaceOps
+  | 'marketplace-cases.create'
+  | 'marketplace-cases.review'
+  | 'marketplace-operations.show'
+  | 'marketplace-policies.publish'
   // Order
   | 'orders.add_note'
   | 'orders.cancel'
@@ -422,6 +427,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'loyalty.reports.view',
   'loyalty.tiers.manage',
   'loyalty.tiers.show',
+  'marketplace-cases.create',
+  'marketplace-cases.review',
+  'marketplace-operations.show',
+  'marketplace-policies.publish',
   'my-tenant-management.destroy',
   'my-tenant-management.show',
   'my-tenant-management.store',

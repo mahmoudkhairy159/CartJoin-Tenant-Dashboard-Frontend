@@ -94,7 +94,30 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      {path:'subscription',canMatch:[permissionGuard],loadComponent:()=>import('@features/billing/billing.component').then(m=>m.BillingComponent),data:{permission:'subscriptions.show',title:'billing.title',breadcrumb:'billing.title'}},
+      {
+        path: 'marketplace-operations',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/marketplace-operations/operations.component').then(
+            (m) => m.OperationsComponent,
+          ),
+        data: {
+          permission: 'marketplace-operations.show',
+          title: 'operations.title',
+          breadcrumb: 'operations.title',
+        },
+      },
+      {
+        path: 'subscription',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/billing/billing.component').then((m) => m.BillingComponent),
+        data: {
+          permission: 'subscriptions.show',
+          title: 'billing.title',
+          breadcrumb: 'billing.title',
+        },
+      },
 
       {
         path: 'dashboard',

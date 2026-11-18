@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e55ed88f. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 2373dd34. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Subscription/App/Enums/BillingInvoiceStatus.php  (backed by int)

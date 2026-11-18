@@ -796,7 +796,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'ri-tools-line',
     section: STORE_SECTION,
     children: [
-      {label:'billing.title',icon:'ri-bank-card-line',route:'/subscription',permission:'subscriptions.show'},
+      {
+        label: 'billing.title',
+        icon: 'ri-bank-card-line',
+        route: '/subscription',
+        permission: 'subscriptions.show',
+      },
+      {
+        label: 'operations.title',
+        icon: 'ri-briefcase-line',
+        route: '/marketplace-operations',
+        permission: 'marketplace-operations.show',
+      },
       {
         label: 'nav.storeSettings',
         icon: 'ri-settings-3-line',

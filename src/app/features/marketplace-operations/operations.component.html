@@ -1,0 +1,541 @@
+<header class="operations-heading">
+  <div>
+    <p>{{ 'operations.intro' | translate }}</p>
+  </div>
+  <button mat-stroked-button [disabled]="busy()" (click)="loadCases(); loadSummary()">
+    {{ 'operations.refresh' | translate }}
+  </button>
+</header>
+@if (error()) {
+  <div class="operations-alert" role="alert">
+    <p>{{ error() | translate }}</p>
+    @for (field of validation(); track $index) {
+      <p>{{ field }}</p>
+    }
+    @if (conflict()) {
+      <p>{{ 'operations.conflict' | translate }}</p>
+    }
+  </div>
+}
+@if (saved()) {
+  <p role="status">{{ 'operations.saved' | translate }}</p>
+}
+@if (summary(); as data) {
+  <div class="operations-metrics">
+    <mat-card
+      ><span>{{ 'operations.open' | translate }}</span
+      ><strong>{{ data.cases.open + data.cases.response_received }}</strong></mat-card
+    >
+    <mat-card
+      ><span>{{ 'operations.warnings' | translate }}</span
+      ><strong>{{ data.cases.warning }}</strong></mat-card
+    >
+    <mat-card
+      ><span>{{ 'operations.overdueCases' | translate }}</span
+      ><strong>{{ data.cases.overdue }}</strong></mat-card
+    >
+  </div>
+  @if (data.pending_order_projections) {
+    <p class="operations-notice">
+      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
+    </p>
+  }
+}
+<nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
+  @for (section of sections; track section) {
+    <button
+      mat-button
+      [attr.aria-current]="tab() === section ? 'page' : null"
+      [disabled]="busy()"
+      (click)="selectTab(section)"
+    >
+      {{ 'operations.' + section | translate }}
+    </button>
+  }
+</nav>
+@if (composing()) {
+  <mat-card class="operations-card">
+    <h3>{{ 'operations.newCase' | translate }}</h3>
+    <p>{{ 'operations.caseHelp' | translate }}</p>
+    <form #caseForm="ngForm" (ngSubmit)="openCase()">
+      <div class="operations-actions">
+        <mat-form-field
+          ><mat-label>{{ 'operations.vendorSearch' | translate }}</mat-label
+          ><input matInput name="participantSearch" [(ngModel)]="participantSearch" maxlength="160"
+        /></mat-form-field>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="loadParticipants()">
+          {{ 'operations.search' | translate }}
+        </button>
+      </div>
+      <mat-form-field
+        ><mat-label>{{ 'operations.vendor' | translate }}</mat-label
+        ><mat-select
+          name="vendor"
+          [(ngModel)]="draft.vendor_id"
+          required
+          [disabled]="busy() || sourceLocked()"
+        >
+          @for (vendor of participants(); track vendor.id) {
+            <mat-option [value]="vendor.id">{{ vendor.name }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
+      <div class="operations-actions">
+        <button
+          mat-button
+          type="button"
+          [disabled]="participantPage <= 1 || busy()"
+          (click)="loadParticipants(participantPage - 1)"
+        >
+          {{ 'operations.previous' | translate }}</button
+        ><span>{{ participantPage }} / {{ participantLast() }}</span
+        ><button
+          mat-button
+          type="button"
+          [disabled]="participantPage >= participantLast() || busy()"
+          (click)="loadParticipants(participantPage + 1)"
+        >
+          {{ 'operations.next' | translate }}
+        </button>
+      </div>
+      <p>{{ 'operations.kind.' + draft.kind | translate }}</p>
+      <mat-form-field
+        ><mat-label>{{ 'operations.caseTitle' | translate }}</mat-label
+        ><input
+          matInput
+          name="title"
+          [(ngModel)]="draft.title"
+          required
+          minlength="5"
+          maxlength="160"
+          [disabled]="busy()"
+      /></mat-form-field>
+      <mat-form-field
+        ><mat-label>{{ 'operations.explanation' | translate }}</mat-label
+        ><textarea
+          matInput
+          name="message"
+          [(ngModel)]="draft.message"
+          required
+          minlength="10"
+          maxlength="4000"
+          rows="4"
+          [disabled]="busy()"
+        ></textarea>
+      </mat-form-field>
+      <div class="operations-actions">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="busy() || caseForm.invalid || !draft.vendor_id"
+        >
+          {{ 'operations.openCase' | translate }}</button
+        ><button mat-button type="button" [disabled]="busy()" (click)="composing.set(false)">
+          {{ 'operations.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+}
+@if (tab() === 'cases') {
+  <div class="operations-columns">
+    <mat-card class="operations-card">
+      <div class="operations-actions">
+        <h3>{{ 'operations.cases' | translate }}</h3>
+        <button
+          mat-stroked-button
+          *appHasPermission="'marketplace-cases.create'"
+          [disabled]="busy()"
+          (click)="beginCase()"
+        >
+          {{ 'operations.newCase' | translate }}
+        </button>
+      </div>
+      <form class="operations-filters" (ngSubmit)="loadCases(1)">
+        <mat-form-field
+          ><mat-label>{{ 'operations.search' | translate }}</mat-label
+          ><input matInput name="search" [(ngModel)]="search" maxlength="160"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'operations.caseStatus' | translate }}</mat-label
+          ><mat-select name="status" [(ngModel)]="filterStatus"
+            ><mat-option [value]="undefined">{{ 'operations.all' | translate }}</mat-option>
+            @for (value of statusValues; track value) {
+              <mat-option [value]="value">{{
+                'operations.status.' + value | translate
+              }}</mat-option>
+            }
+          </mat-select></mat-form-field
+        >
+        <button mat-stroked-button type="submit" [disabled]="loading()">
+          {{ 'operations.search' | translate }}
+        </button>
+      </form>
+      @if (loading()) {
+        <p role="status">{{ 'operations.loading' | translate }}</p>
+      }
+      <div class="operations-case-list">
+        @for (item of cases()?.items ?? []; track item.id) {
+          <button
+            class="operations-case"
+            [class.is-selected]="selected()?.id === item.id"
+            [disabled]="busy()"
+            (click)="selectCase(item.id)"
+          >
+            <span dir="auto">{{ item.title }}</span
+            ><small
+              >{{ item.vendor_name }} · {{ 'operations.status.' + item.status | translate }}</small
+            ><small>{{ item.created_at | localDateTime }}</small>
+          </button>
+        } @empty {
+          @if (!loading()) {
+            <p>{{ 'operations.emptyCases' | translate }}</p>
+          }
+        }
+      </div>
+      @if (cases(); as result) {
+        <div class="operations-actions">
+          <button mat-button [disabled]="page <= 1 || loading()" (click)="loadCases(page - 1)">
+            {{ 'operations.previous' | translate }}</button
+          ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
+          ><button
+            mat-button
+            [disabled]="page >= result.pagination.last_page || loading()"
+            (click)="loadCases(page + 1)"
+          >
+            {{ 'operations.next' | translate }}
+          </button>
+        </div>
+      }
+    </mat-card>
+    <mat-card class="operations-card">
+      @if (detailLoading()) {
+        <p role="status">{{ 'operations.loading' | translate }}</p>
+      }
+      @if (selected(); as item) {
+        <div class="operations-actions">
+          <h3 dir="auto">{{ item.title }}</h3>
+          <button mat-button [disabled]="busy()" (click)="selectCase(item.id)">
+            {{ 'operations.refreshCase' | translate }}
+          </button>
+        </div>
+        <p>{{ item.vendor_name }} · {{ 'operations.status.' + item.status | translate }}</p>
+        <p class="operations-copy" dir="auto">{{ item.message }}</p>
+        <dl class="operations-details">
+          <div>
+            <dt>{{ 'operations.owner' | translate }}</dt>
+            <dd>
+              <app-entity-link type="tenant-admin" [id]="item.owner_id" [name]="item.owner_name" />
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'operations.due' | translate }}</dt>
+            <dd>{{ item.due_at | localDateTime }}</dd>
+          </div>
+        </dl>
+        @if (item.order_id) {
+          <p>
+            <app-entity-link type="order" [id]="item.order_id" [name]="item.source_reference" />
+          </p>
+        }
+        @if (item.document_id) {
+          <p>
+            <bdi>{{ item.source_reference }}</bdi> · {{ 'operations.documentPrivacy' | translate }}
+          </p>
+        }
+        <h4>{{ 'operations.history' | translate }}</h4>
+        @if (item.history_before_id) {
+          <button mat-stroked-button [disabled]="busy()" (click)="olderEvents()">
+            {{ 'operations.olderEvents' | translate }}
+          </button>
+        }
+        <ol class="operations-history">
+          @for (event of item.events ?? []; track event.id) {
+            <li>
+              <div class="operations-event-meta">
+                <strong>{{ 'operations.event.' + event.event_kind | translate }}</strong
+                ><span>{{ 'operations.actor.' + event.actor_type | translate }}</span
+                ><time>{{ event.occurred_at | localDateTime }}</time>
+              </div>
+              <p class="operations-copy" dir="auto">{{ event.message }}</p>
+              <small>{{ 'operations.status.' + event.to_status | translate }}</small>
+            </li>
+          }
+        </ol>
+        @if (
+          item.status === status.OPEN ||
+          item.status === status.RESPONSE_RECEIVED ||
+          item.status === status.WARNING
+        ) {
+          <section *appHasPermission="'marketplace-cases.review'">
+            <h4>{{ 'operations.review' | translate }}</h4>
+            <p>{{ 'operations.reviewHelp' | translate }}</p>
+            <mat-form-field
+              ><mat-label>{{ 'operations.explanation' | translate }}</mat-label
+              ><textarea
+                matInput
+                [(ngModel)]="message"
+                rows="4"
+                maxlength="4000"
+                [disabled]="busy()"
+              ></textarea>
+            </mat-form-field>
+            <mat-form-field
+              ><mat-label>{{ 'operations.outcome' | translate }}</mat-label
+              ><mat-select [(ngModel)]="outcome" [disabled]="busy()">
+                @for (value of reviewOutcomes; track value) {
+                  <mat-option [value]="value">{{
+                    'operations.status.' + value | translate
+                  }}</mat-option>
+                }
+              </mat-select></mat-form-field
+            >
+            <button
+              mat-flat-button
+              [disabled]="busy() || !outcome || message.trim().length < 10"
+              (click)="review()"
+            >
+              {{ 'operations.saveReview' | translate }}
+            </button>
+            <details
+              class="operations-assignment"
+              (toggle)="reviewers().length === 0 && loadReviewers()"
+            >
+              <summary>{{ 'operations.assignment' | translate }}</summary>
+              <mat-form-field
+                ><mat-label>{{ 'operations.owner' | translate }}</mat-label
+                ><mat-select [(ngModel)]="ownerId" [disabled]="busy()">
+                  @for (owner of reviewers(); track owner.id) {
+                    <mat-option [value]="owner.id">{{ owner.name }}</mat-option>
+                  }
+                </mat-select></mat-form-field
+              ><app-date-time-field
+                inputId="operations-case-due"
+                [label]="'operations.due' | translate"
+                [(ngModel)]="dueDate"
+                #dueControl="ngModel"
+                (ngModelChange)="dueChanged = true"
+                [disabled]="busy()"
+              /><button
+                mat-stroked-button
+                [disabled]="busy() || !ownerId || message.trim().length < 10 || dueControl.invalid"
+                (click)="assign()"
+              >
+                {{ 'operations.saveAssignment' | translate }}
+              </button>
+            </details>
+          </section>
+        }
+      } @else {
+        @if (!detailLoading()) {
+          <p>{{ 'operations.selectCase' | translate }}</p>
+        }
+      }
+    </mat-card>
+  </div>
+}
+@if (tab() === 'queues') {
+  <mat-card class="operations-card"
+    ><h3>{{ 'operations.queues' | translate }}</h3>
+    <p>{{ 'operations.queueHelp' | translate }}</p>
+    <mat-form-field
+      ><mat-label>{{ 'operations.queue' | translate }}</mat-label
+      ><mat-select [(ngModel)]="queueKey" (ngModelChange)="loadQueue(1)">
+        @for (key of queueKeys; track key) {
+          <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
+        }
+      </mat-select></mat-form-field
+    >
+    @if (loading()) {
+      <p role="status">{{ 'operations.loading' | translate }}</p>
+    }
+    <div class="operations-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'operations.vendor' | translate }}</th>
+            <th>{{ 'operations.reference' | translate }}</th>
+            <th>{{ 'operations.evidence' | translate }}</th>
+            <th>{{ 'operations.observed' | translate }}</th>
+            <th>{{ 'operations.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of queue()?.items ?? []; track row.queue_id + '-' + row.document_type) {
+            <tr>
+              <td>{{ row.vendor_name }}</td>
+              <td>
+                <bdi>{{ row.reference || '—' }}</bdi>
+              </td>
+              <td>
+                @if (row.document_type) {
+                  {{ 'operations.documentType.' + row.document_type | translate }}
+                }
+                @if (row.expires_on) {
+                  <bdi>{{ row.expires_on }}</bdi>
+                }
+                @if (row.due_at) {
+                  {{ row.due_at | localDateTime }}
+                }
+                @if (row.amount) {
+                  <bdi>{{ row.amount }} {{ row.currency_code || '—' }}</bdi>
+                }
+              </td>
+              <td>{{ row.observed_at | localDateTime }}</td>
+              <td>
+                <button
+                  mat-button
+                  *appHasPermission="'marketplace-cases.create'"
+                  [disabled]="busy()"
+                  (click)="beginCase(row)"
+                >
+                  {{ 'operations.openConcern' | translate }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">
+                {{ (loading() ? 'operations.loading' : 'operations.emptyQueue') | translate }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (queue(); as result) {
+      <div class="operations-actions">
+        <button
+          mat-button
+          [disabled]="queuePage <= 1 || loading()"
+          (click)="loadQueue(queuePage - 1)"
+        >
+          {{ 'operations.previous' | translate }}</button
+        ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
+        ><button
+          mat-button
+          [disabled]="queuePage >= result.pagination.last_page || loading()"
+          (click)="loadQueue(queuePage + 1)"
+        >
+          {{ 'operations.next' | translate }}
+        </button>
+      </div>
+    }
+  </mat-card>
+}
+@if (tab() === 'policies') {
+  <mat-card class="operations-card"
+    ><div class="operations-actions">
+      <h3>{{ 'operations.policies' | translate }}</h3>
+      <button
+        mat-stroked-button
+        *appHasPermission="'marketplace-policies.publish'"
+        [disabled]="busy()"
+        (click)="publishing.set(!publishing())"
+      >
+        {{ 'operations.newPolicy' | translate }}
+      </button>
+    </div>
+    <p>{{ 'operations.policyHelp' | translate }}</p>
+    @if (publishing()) {
+      <form #policyForm="ngForm" (ngSubmit)="publish()">
+        <div class="operations-policy-copy">
+          @for (locale of locales; track locale) {
+            <section [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
+              <h4>{{ locale === 'ar' ? 'العربية' : 'English' }}</h4>
+              <mat-form-field
+                ><mat-label>{{ 'operations.policyTitle' | translate }}</mat-label
+                ><input
+                  matInput
+                  [name]="locale + '-title'"
+                  [(ngModel)]="policyDraft[locale].title"
+                  [disabled]="busy()"
+                  required
+                  minlength="5"
+                  maxlength="120" /></mat-form-field
+              ><mat-form-field
+                ><mat-label>{{ 'operations.policyBody' | translate }}</mat-label
+                ><textarea
+                  matInput
+                  [name]="locale + '-body'"
+                  [(ngModel)]="policyDraft[locale].body"
+                  [disabled]="busy()"
+                  required
+                  minlength="20"
+                  maxlength="12000"
+                  rows="6"
+                ></textarea>
+              </mat-form-field>
+            </section>
+          }
+        </div>
+        <mat-form-field
+          ><mat-label>{{ 'operations.dispatchHours' | translate }}</mat-label
+          ><input
+            matInput
+            type="number"
+            name="dispatchHours"
+            [(ngModel)]="policyDraft.dispatch_hours"
+            [disabled]="busy()"
+            min="1"
+            max="8760"
+        /></mat-form-field>
+        <p>{{ 'operations.clockHelp' | translate }}</p>
+        <fieldset>
+          <legend>{{ 'operations.requiredDocuments' | translate }}</legend>
+          @for (type of documentTypes; track type) {
+            <div class="operations-doc-rule">
+              <mat-checkbox
+                [checked]="policyDraft.required_document_types.includes(type)"
+                [disabled]="busy()"
+                (change)="toggleDocument(type, $event.checked)"
+                >{{ 'operations.documentType.' + type | translate }}</mat-checkbox
+              ><mat-checkbox
+                [checked]="policyDraft.required_expiry_types.includes(type)"
+                [disabled]="busy() || !policyDraft.required_document_types.includes(type)"
+                (change)="toggleDocument(type, $event.checked, true)"
+                >{{ 'operations.expiryRequired' | translate }}</mat-checkbox
+              >
+            </div>
+          }
+        </fieldset>
+        <div class="operations-actions">
+          <button mat-flat-button type="submit" [disabled]="busy() || policyForm.invalid">
+            {{ 'operations.publish' | translate }}</button
+          ><button mat-button type="button" [disabled]="busy()" (click)="publishing.set(false)">
+            {{ 'operations.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+    @for (policy of policies(); track policy.id) {
+      <article class="operations-policy">
+        <h4>
+          {{ policy.translations[i18n.language()].title }} · {{ 'operations.version' | translate }}
+          {{ policy.version }}
+        </h4>
+        <p>{{ policy.published_at | localDateTime }}</p>
+        <p class="operations-copy">{{ policy.translations[i18n.language()].body }}</p>
+        <p>
+          {{ 'operations.dispatchHours' | translate }}:
+          {{ policy.dispatch_hours ?? ('operations.clockDisabled' | translate) }}
+        </p>
+        <p>
+          {{ 'operations.requiredDocuments' | translate }}:
+          @for (type of policy.required_document_types; track type) {
+            <span class="operations-rule"
+              >{{ 'operations.documentType.' + type | translate }}
+              @if (policy.required_expiry_types.includes(type)) {
+                · {{ 'operations.expiryRequired' | translate }}
+              }
+            </span>
+          } @empty {
+            {{ 'operations.noneRequired' | translate }}
+          }
+        </p>
+      </article>
+    } @empty {
+      <p>{{ 'operations.noPolicy' | translate }}</p>
+    }
+  </mat-card>
+}

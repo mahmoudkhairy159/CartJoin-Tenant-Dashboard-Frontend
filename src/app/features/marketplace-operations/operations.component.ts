@@ -1,0 +1,448 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ApiError } from '@core/models/api-error.model';
+import { I18nService } from '@core/i18n/i18n.service';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
+import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
+import {
+  ServiceCaseKind,
+  ServiceCaseStatus,
+  ServiceCaseStatusValues,
+  VendorDocumentTypeValues,
+} from '@domain/enums';
+import { OperationsApiService } from './operations-api.service';
+import {
+  CaseOpening,
+  OperationsPage,
+  OperationsSummary,
+  PolicyDraft,
+  QueueItem,
+  QueueKey,
+  ServiceCase,
+  ServicePolicy,
+} from './operations.models';
+
+@Component({
+  selector: 'app-marketplace-operations',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatCheckboxModule,
+    TranslatePipe,
+    HasPermissionDirective,
+    LocalDateTimePipe,
+    EntityLinkComponent,
+    DateTimeFieldComponent,
+  ],
+  templateUrl: './operations.component.html',
+  styleUrl: './operations.component.scss',
+})
+export class OperationsComponent {
+  private readonly api = inject(OperationsApiService);
+  private readonly destroy = inject(DestroyRef);
+  readonly i18n = inject(I18nService);
+  readonly summary = signal<OperationsSummary | null>(null);
+  readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
+  readonly selected = signal<ServiceCase | null>(null);
+  readonly policies = signal<ServicePolicy[]>([]);
+  readonly queue = signal<OperationsPage<QueueItem> | null>(null);
+  readonly participants = signal<{ id: number; name: string }[]>([]);
+  readonly participantLast = signal(1);
+  readonly reviewers = signal<{ id: number; name: string }[]>([]);
+  readonly loading = signal(false);
+  readonly detailLoading = signal(false);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly validation = signal<string[]>([]);
+  readonly conflict = signal(false);
+  readonly saved = signal(false);
+  readonly tab = signal<'cases' | 'queues' | 'policies'>('cases');
+  readonly sections = ['cases', 'queues', 'policies'] as const;
+  readonly locales = ['en', 'ar'] as const;
+  readonly sourceLocked = signal(false);
+  readonly composing = signal(false);
+  readonly publishing = signal(false);
+  readonly statusValues = ServiceCaseStatusValues;
+  readonly status = ServiceCaseStatus;
+  readonly kind = ServiceCaseKind;
+  readonly documentTypes = VendorDocumentTypeValues;
+  readonly reviewOutcomes = [
+    ServiceCaseStatus.WARNING,
+    ServiceCaseStatus.RESOLVED,
+    ServiceCaseStatus.DISMISSED,
+  ];
+  readonly queueKeys: QueueKey[] = [
+    'late-dispatch',
+    'document-expiry',
+    'required-evidence',
+    'participation',
+    'offers-under-review',
+    'open-returns',
+    'payout-exceptions',
+  ];
+  page = 1;
+  queuePage = 1;
+  queueKey: QueueKey = 'late-dispatch';
+  filterStatus: ServiceCaseStatus | undefined;
+  search = '';
+  participantSearch = '';
+  participantPage = 1;
+  message = '';
+  outcome: ServiceCaseStatus | null = null;
+  ownerId: number | null = null;
+  dueDate = '';
+  dueChanged = false;
+  draft = this.newDraft();
+  policyDraft = this.newPolicy();
+  private listVersion = 0;
+  private detailVersion = 0;
+  private queueVersion = 0;
+  private participantVersion = 0;
+  private policyVersion = 0;
+  private readonly keys = new Map<string, { body: string; key: string }>();
+
+  constructor() {
+    this.loadCases();
+    this.loadSummary();
+  }
+
+  loadSummary(): void {
+    this.api
+      .summary()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => this.summary.set(data ?? null),
+        error: (error: ApiError) => this.fail(error),
+      });
+  }
+  loadCases(page = this.page): void {
+    this.page = page;
+    const version = ++this.listVersion;
+    this.loading.set(true);
+    this.api
+      .cases(page, this.filterStatus, this.search)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => {
+          if (version !== this.listVersion) return;
+          this.cases.set(data ?? null);
+          this.loading.set(false);
+        },
+        error: (error: ApiError) => {
+          if (version !== this.listVersion) return;
+          this.loading.set(false);
+          this.fail(error);
+        },
+      });
+  }
+  selectTab(tab: 'cases' | 'queues' | 'policies'): void {
+    if (this.busy()) return;
+    this.tab.set(tab);
+    this.clearFeedback();
+    if (tab === 'queues') this.loadQueue(1);
+    if (tab === 'policies') {
+      const version = ++this.policyVersion;
+      this.api
+        .policies()
+        .pipe(takeUntilDestroyed(this.destroy))
+        .subscribe({
+          next: (data) => {
+            if (version === this.policyVersion) this.policies.set(data ?? []);
+          },
+          error: (error: ApiError) => {
+            if (version === this.policyVersion) this.fail(error);
+          },
+        });
+    }
+  }
+  selectCase(id: number): void {
+    if (this.busy()) return;
+    const version = ++this.detailVersion;
+    this.detailLoading.set(true);
+    this.selected.set(null);
+    this.clearFeedback();
+    this.api
+      .detail(id)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => {
+          if (version !== this.detailVersion) return;
+          this.selected.set(data ?? null);
+          this.detailLoading.set(false);
+          this.message = '';
+          this.outcome = null;
+          this.ownerId = data?.owner_id ?? null;
+          this.dueDate = toDateTimeInputValue(data?.due_at ?? null);
+          this.dueChanged = false;
+        },
+        error: (error: ApiError) => {
+          if (version !== this.detailVersion) return;
+          this.detailLoading.set(false);
+          this.fail(error);
+        },
+      });
+  }
+  olderEvents(): void {
+    const current = this.selected();
+    if (!current?.history_before_id || this.busy()) return;
+    this.perform(
+      this.api.events(current.id, current.history_before_id),
+      (data) => {
+        if (this.selected()?.id !== current.id) return;
+        this.selected.set({
+          ...current,
+          events: [...data.items].reverse().concat(current.events ?? []),
+          history_before_id: data.next_before_id,
+        });
+      },
+      false,
+    );
+  }
+  review(): void {
+    if (this.busy()) return;
+    const current = this.selected();
+    if (!current || !this.outcome || this.message.trim().length < 10) return;
+    const command = {
+      expected_revision: current.revision,
+      outcome: this.outcome,
+      message: this.message.trim(),
+    };
+    this.perform(
+      this.api.review(current.id, {
+        ...command,
+        idempotency_key: this.requestKey(`review-${current.id}`, command),
+      }),
+      (data) => this.afterCase(data),
+    );
+  }
+  loadReviewers(): void {
+    this.api
+      .reviewers()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => this.reviewers.set(data ?? []),
+        error: (error: ApiError) => this.fail(error),
+      });
+  }
+  assign(): void {
+    if (this.busy()) return;
+    const current = this.selected();
+    if (!current || !this.ownerId || this.message.trim().length < 10) return;
+    const command = {
+      expected_revision: current.revision,
+      owner_id: this.ownerId,
+      ...(this.dueChanged ? { due_at: toBackendDateTime(this.dueDate) } : {}),
+      message: this.message.trim(),
+    };
+    this.perform(
+      this.api.assign(current.id, {
+        ...command,
+        idempotency_key: this.requestKey(`assign-${current.id}`, command),
+      }),
+      (data) => this.afterCase(data),
+    );
+  }
+  beginCase(item?: QueueItem): void {
+    if (this.busy() || (item && this.loading())) return;
+    this.draft = this.newDraft();
+    this.sourceLocked.set(Boolean(item));
+    if (item) {
+      ++this.participantVersion;
+      this.participantPage = 1;
+      this.participantLast.set(1);
+      this.draft.vendor_id = item.vendor_id;
+      this.participants.set([{ id: item.vendor_id, name: item.vendor_name }]);
+      if (this.queueKey === 'late-dispatch') {
+        this.draft.kind = ServiceCaseKind.LATE_DISPATCH;
+        this.draft.source_id = item.source_id;
+      }
+      if (this.queueKey === 'document-expiry') {
+        this.draft.kind = ServiceCaseKind.DOCUMENT;
+        this.draft.source_id = item.source_id;
+      }
+    } else {
+      this.loadParticipants();
+    }
+    this.composing.set(true);
+    this.clearFeedback();
+  }
+  loadParticipants(page = 1): void {
+    if (this.sourceLocked()) return;
+    this.participantPage = page;
+    const version = ++this.participantVersion;
+    this.api
+      .participants(this.participantSearch, page)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => {
+          if (version !== this.participantVersion) return;
+          this.participants.set(data?.items ?? []);
+          this.participantLast.set(data?.pagination.last_page ?? 1);
+        },
+        error: (error: ApiError) => {
+          if (version === this.participantVersion) this.fail(error);
+        },
+      });
+  }
+  openCase(): void {
+    if (this.busy()) return;
+    if (
+      !this.draft.vendor_id ||
+      this.draft.title.trim().length < 5 ||
+      this.draft.message.trim().length < 10
+    )
+      return;
+    const command = {
+      ...this.draft,
+      idempotency_key: this.requestKey('open', { ...this.draft, idempotency_key: undefined }),
+    };
+    this.perform(this.api.open(command), (data) => {
+      this.composing.set(false);
+      this.tab.set('cases');
+      this.afterCase(data);
+      this.keys.delete('open');
+    });
+  }
+  loadQueue(page = 1): void {
+    this.queuePage = page;
+    const version = ++this.queueVersion;
+    this.loading.set(true);
+    this.queue.set(null);
+    this.api
+      .queue(this.queueKey, page)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (data) => {
+          if (version !== this.queueVersion) return;
+          this.queue.set(data ?? null);
+          this.loading.set(false);
+        },
+        error: (error: ApiError) => {
+          if (version !== this.queueVersion) return;
+          this.loading.set(false);
+          this.fail(error);
+        },
+      });
+  }
+  toggleDocument(type: number, required: boolean, expiry = false): void {
+    const field = expiry ? 'required_expiry_types' : 'required_document_types';
+    this.policyDraft[field] = required
+      ? [...new Set([...this.policyDraft[field], type])]
+      : this.policyDraft[field].filter((item) => item !== type);
+    if (!expiry && !required)
+      this.policyDraft.required_expiry_types = this.policyDraft.required_expiry_types.filter(
+        (item) => item !== type,
+      );
+  }
+  publish(): void {
+    if (this.busy()) return;
+    const command = {
+      ...this.policyDraft,
+      idempotency_key: this.requestKey('publish', {
+        ...this.policyDraft,
+        idempotency_key: undefined,
+      }),
+    };
+    this.perform(this.api.publish(command), (data) => {
+      ++this.policyVersion;
+      this.policies.update((items) => [data, ...items.filter((item) => item.id !== data.id)]);
+      this.publishing.set(false);
+      this.policyDraft = this.newPolicy();
+      this.keys.delete('publish');
+    });
+  }
+  private afterCase(data: ServiceCase): void {
+    this.selected.set(data);
+    this.message = '';
+    this.outcome = null;
+    this.ownerId = data.owner_id ?? null;
+    this.dueDate = toDateTimeInputValue(data.due_at);
+    this.dueChanged = false;
+    this.loadCases();
+    this.loadSummary();
+  }
+  private perform<T>(
+    request: Observable<T | undefined>,
+    apply: (data: T) => void,
+    saved = true,
+  ): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.clearFeedback();
+    request.pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: (data) => {
+        this.busy.set(false);
+        if (!data) {
+          this.error.set('operations.error');
+          return;
+        }
+        apply(data);
+        this.saved.set(saved);
+      },
+      error: (error: ApiError) => {
+        this.busy.set(false);
+        this.fail(error);
+      },
+    });
+  }
+  private requestKey(action: string, body: unknown): string {
+    const signature = JSON.stringify(body);
+    const previous = this.keys.get(action);
+    if (previous?.body === signature) return previous.key;
+    const key = crypto.randomUUID();
+    this.keys.set(action, { body: signature, key });
+    return key;
+  }
+  private clearFeedback(): void {
+    this.error.set('');
+    this.validation.set([]);
+    this.conflict.set(false);
+    this.saved.set(false);
+  }
+  private fail(error: ApiError): void {
+    this.error.set(error.message || 'operations.error');
+    this.conflict.set(error.statusCode === 409);
+    this.validation.set(
+      Object.entries(error.errors ?? {})
+        .filter(([field]) => field !== 'code')
+        .flatMap(([, values]) => values)
+        .filter((item): item is string => typeof item === 'string'),
+    );
+  }
+  private newDraft(): CaseOpening {
+    return {
+      vendor_id: 0,
+      kind: ServiceCaseKind.GENERAL,
+      title: '',
+      message: '',
+      idempotency_key: '',
+    };
+  }
+  private newPolicy(): PolicyDraft {
+    return {
+      idempotency_key: '',
+      en: { title: '', body: '' },
+      ar: { title: '', body: '' },
+      dispatch_hours: null,
+      required_document_types: [],
+      required_expiry_types: [],
+    };
+  }
+}

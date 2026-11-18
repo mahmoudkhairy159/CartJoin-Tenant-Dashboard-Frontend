@@ -1,0 +1,199 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { of, Subject, throwError } from 'rxjs';
+import { I18nService } from '@core/i18n/i18n.service';
+import { ServiceCaseKind, ServiceCaseStatus } from '@domain/enums';
+import { OperationsComponent } from './operations.component';
+import { OperationsApiService } from './operations-api.service';
+import { ServiceCase } from './operations.models';
+
+function serviceCase(id = 1): ServiceCase {
+  return {
+    id,
+    kind: ServiceCaseKind.GENERAL,
+    status: ServiceCaseStatus.OPEN,
+    revision: 1,
+    vendor_id: 2,
+    vendor_name: 'Synthetic seller',
+    title: 'Synthetic service concern',
+    message: 'Review this synthetic concern.',
+    order_id: null,
+    document_id: null,
+    source_reference: null,
+    due_at: null,
+    created_at: '2026-11-18T12:00:00Z',
+    can_appeal: false,
+    events: [],
+  };
+}
+
+describe('Marketplace operations interaction safeguards', () => {
+  const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } };
+  let api: {
+    summary: ReturnType<typeof vi.fn>;
+    cases: ReturnType<typeof vi.fn>;
+    detail: ReturnType<typeof vi.fn>;
+    review: ReturnType<typeof vi.fn>;
+    policies: ReturnType<typeof vi.fn>;
+    publish: ReturnType<typeof vi.fn>;
+    reviewers: ReturnType<typeof vi.fn>;
+    participants: ReturnType<typeof vi.fn>;
+    queue: ReturnType<typeof vi.fn>;
+    assign: ReturnType<typeof vi.fn>;
+  };
+  let component: OperationsComponent;
+  beforeEach(() => {
+    api = {
+      summary: vi.fn().mockReturnValue(of(undefined)),
+      cases: vi.fn().mockReturnValue(of(page)),
+      detail: vi.fn().mockReturnValue(of(serviceCase())),
+      review: vi.fn().mockReturnValue(of(serviceCase())),
+      policies: vi.fn().mockReturnValue(of([])),
+      publish: vi.fn(),
+      reviewers: vi.fn().mockReturnValue(of([])),
+      participants: vi.fn().mockReturnValue(of(page)),
+      queue: vi.fn().mockReturnValue(of(page)),
+      assign: vi.fn(),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: OperationsApiService, useValue: api },
+        { provide: I18nService, useValue: { language: signal('en') } },
+      ],
+    });
+    component = TestBed.runInInjectionContext(() => new OperationsComponent());
+    component.selected.set(serviceCase());
+  });
+
+  it('requires an explicit review outcome before sending a command', () => {
+    component.message = 'An explanation that is long enough.';
+    component.review();
+    expect(api.review).not.toHaveBeenCalled();
+  });
+  it('keeps the same request key when retrying a lost review response', () => {
+    api.review.mockReturnValue(
+      throwError(() => ({ statusCode: 0, message: 'Network unavailable' })),
+    );
+    component.outcome = ServiceCaseStatus.WARNING;
+    component.message = 'The evidence must be reviewed manually.';
+    component.review();
+    component.review();
+    expect(api.review.mock.calls[0]?.[1].idempotency_key).toBe(
+      api.review.mock.calls[1]?.[1].idempotency_key,
+    );
+    expect(component.message).toBe('The evidence must be reviewed manually.');
+    component.message = 'A different explanation based on additional evidence.';
+    component.review();
+    expect(api.review.mock.calls[2]?.[1].idempotency_key).not.toBe(
+      api.review.mock.calls[0]?.[1].idempotency_key,
+    );
+  });
+  it('preserves the explanation and revision after a conflict instead of overwriting newer evidence', () => {
+    api.review.mockReturnValue(
+      throwError(() => ({ statusCode: 409, message: 'Refresh this case.' })),
+    );
+    component.outcome = ServiceCaseStatus.WARNING;
+    component.message = 'This explanation must survive a stale revision.';
+    component.review();
+    expect(component.conflict()).toBe(true);
+    expect(component.selected()?.revision).toBe(1);
+    expect(component.message).toContain('must survive');
+    expect(component.saved()).toBe(false);
+  });
+  it('does not let a slower earlier selection replace the current case', () => {
+    const earlier = new Subject<ServiceCase>();
+    const later = new Subject<ServiceCase>();
+    api.detail.mockReturnValueOnce(earlier).mockReturnValueOnce(later);
+    component.selectCase(1);
+    component.selectCase(2);
+    later.next(serviceCase(2));
+    earlier.next(serviceCase(1));
+    expect(component.selected()?.id).toBe(2);
+  });
+  it('does not let an old queue response replace a newer queue', () => {
+    const oldQueue = new Subject<typeof page>();
+    const newQueue = new Subject<typeof page>();
+    api.queue.mockReturnValueOnce(oldQueue).mockReturnValueOnce(newQueue);
+    component.loadQueue();
+    component.queueKey = 'participation';
+    component.loadQueue();
+    newQueue.next({ ...page, pagination: { ...page.pagination, total: 7 } });
+    oldQueue.next(page);
+    expect(component.queue()?.pagination.total).toBe(7);
+  });
+  it('removes an expiry requirement when its document type is no longer required', () => {
+    component.toggleDocument(1, true);
+    component.toggleDocument(1, true, true);
+    component.toggleDocument(1, false);
+    expect(component.policyDraft.required_document_types).toEqual([]);
+    expect(component.policyDraft.required_expiry_types).toEqual([]);
+  });
+  it('does not submit the same command twice while the first request is pending', () => {
+    api.review.mockReturnValue(new Subject<ServiceCase>());
+    component.outcome = ServiceCaseStatus.RESOLVED;
+    component.message = 'A clear resolution after reviewing the evidence.';
+    component.review();
+    component.review();
+    expect(api.review).toHaveBeenCalledTimes(1);
+    expect(component.busy()).toBe(true);
+  });
+  it('does not clear or truncate an existing deadline when only changing the reviewer', () => {
+    api.assign.mockReturnValue(of(serviceCase()));
+    component.selected.set({ ...serviceCase(), due_at: '2026-11-20T12:00:31Z' });
+    component.ownerId = 8;
+    component.message = 'A different responsible reviewer will handle this concern.';
+    component.assign();
+    expect(api.assign.mock.calls[0]?.[1]).not.toHaveProperty('due_at');
+  });
+  it('requires an explicit date change before clearing a case deadline', () => {
+    api.assign.mockReturnValue(of(serviceCase()));
+    component.ownerId = 8;
+    component.dueChanged = true;
+    component.dueDate = '';
+    component.message = 'The previous due date is removed after manual review.';
+    component.assign();
+    expect(api.assign.mock.calls[0]?.[1].due_at).toBeNull();
+  });
+  it('removes old queue rows while changing sources so they cannot open a case for the wrong source', () => {
+    api.queue.mockReturnValue(new Subject());
+    component.queue.set({
+      ...page,
+      items: [
+        {
+          queue_id: 9,
+          tenant_id: 1,
+          vendor_id: 2,
+          vendor_name: 'Named vendor',
+          source_id: 34,
+          observed_at: null,
+        },
+      ],
+    });
+    component.loadQueue();
+    expect(component.queue()).toBeNull();
+    component.beginCase({
+      queue_id: 9,
+      tenant_id: 1,
+      vendor_id: 2,
+      vendor_name: 'Named vendor',
+      source_id: 34,
+      observed_at: null,
+    });
+    expect(component.composing()).toBe(false);
+  });
+  it('keeps a queue case attached to the selected source rather than asking for raw identifiers', () => {
+    component.queueKey = 'late-dispatch';
+    component.beginCase({
+      queue_id: 9,
+      tenant_id: 1,
+      vendor_id: 2,
+      vendor_name: 'Named vendor',
+      source_id: 34,
+      observed_at: null,
+    });
+    expect(component.sourceLocked()).toBe(true);
+    expect(component.draft.kind).toBe(ServiceCaseKind.LATE_DISPATCH);
+    expect(component.draft.source_id).toBe(34);
+    expect(component.participants()[0]?.name).toBe('Named vendor');
+  });
+});
