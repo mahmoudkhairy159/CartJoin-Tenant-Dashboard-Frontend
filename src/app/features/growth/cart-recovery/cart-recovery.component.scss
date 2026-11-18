@@ -8,12 +8,13 @@
 .recovery-notice {
   padding: 12px 16px;
   border-inline-start: 3px solid currentColor;
-  background: var(--surface-alt, #f4f5f2);
+  background: color-mix(in srgb, var(--appTextColor) 6%, var(--appSurfaceColor));
+  color: var(--appTextColor);
   margin-block: 16px;
 }
 .recovery-row {
   padding-block: 24px;
-  border-block-end: 1px solid var(--border-color, #d8ded7);
+  border-block-end: 1px solid var(--appBorderColor);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 16px;
@@ -49,7 +50,7 @@ textarea {
   width: 100%;
   padding: 12px;
   margin-block: 8px;
-  border: 1px solid var(--border-color, #b8c2b7);
+  border: 1px solid var(--appBorderColor);
   border-radius: 6px;
   background: transparent;
   color: inherit;
