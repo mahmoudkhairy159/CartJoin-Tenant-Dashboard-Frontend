@@ -26,6 +26,7 @@ export class SessionStore {
     const refreshMinutes = payload.refresh_expires_in_minutes ?? payload.expires_in_minutes;
 
     const credential: SessionCredential = {
+      sessionId: this.credential()?.sessionId ?? crypto.randomUUID(),
       token: payload.token,
       expiresAt: issuedAt + payload.expires_in_minutes * 60_000,
       refreshableUntil: issuedAt + Math.max(payload.expires_in_minutes, refreshMinutes) * 60_000,

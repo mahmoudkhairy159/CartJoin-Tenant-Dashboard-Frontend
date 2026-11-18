@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Observable, defer, firstValueFrom, from } from 'rxjs';
 
 import { SessionCredential } from './auth.models';
 
@@ -17,6 +18,7 @@ export class TokenStorage {
       if (typeof parsed.token === 'string' && typeof parsed.expiresAt === 'number') {
         return {
           token: parsed.token,
+          ...(typeof parsed.sessionId === 'string' ? { sessionId: parsed.sessionId } : {}),
           expiresAt: parsed.expiresAt,
           // Credentials persisted before the refresh window existed only carry
           // an access expiry; treat those as non-renewable rather than guessing.
@@ -37,8 +39,32 @@ export class TokenStorage {
     this.storage?.setItem(TOKEN_STORAGE_KEY, JSON.stringify(credential));
   }
 
-  clear(): void {
+  clear(expected?: SessionCredential | null): void {
+    // A stale tab must not sign out a newer login in another tab.
+    if (expected !== undefined) {
+      const current = this.read();
+      if (
+        !expected ||
+        !current ||
+        (current.token !== expected.token &&
+          (!expected.sessionId || current.sessionId !== expected.sessionId))
+      )
+        return;
+    }
     this.storage?.removeItem(TOKEN_STORAGE_KEY);
+  }
+
+  withRefreshLock<T>(work: () => Observable<T>): Observable<T> {
+    return defer(() => {
+      // Web Locks serialize rotation across tabs on this application origin.
+      // Unsupported browsers retain the service's within-tab single flight.
+      if (typeof navigator !== 'undefined' && navigator.locks) {
+        return from(
+          navigator.locks.request(TOKEN_STORAGE_KEY + '.refresh', () => firstValueFrom(work())),
+        );
+      }
+      return work();
+    });
   }
 
   private get storage(): Storage | null {

@@ -1,6 +1,8 @@
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 
 export interface SessionCredential {
+  /** Browser session lineage; changes on sign-in, survives token rotation. */
+  sessionId?: string;
   token: string;
   /** When the access token stops being accepted. */
   expiresAt: number;

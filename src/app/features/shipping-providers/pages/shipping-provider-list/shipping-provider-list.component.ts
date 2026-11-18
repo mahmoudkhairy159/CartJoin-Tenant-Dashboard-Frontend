@@ -53,10 +53,9 @@ import {
 /**
  * The carriers this store has connected.
  *
- * **Only bindings appear here.** `GET /shipping-providers` queries the binding
- * table scoped to the acting store; the platform's catalogue of providers is
- * not exposed on this guard at all. So the empty state explains that a provider
- * is connected by id rather than offering a picker that could not be filled.
+ * Connected carriers are store-owned bindings; available choices come from
+ * the separate tenant-safe connector feed. Vendor label permission is a
+ * separate, explicitly controlled fulfillment policy.
  *
  * Every action is keyed by the **platform provider's** id, not the binding's —
  * see `shipping-providers-api.service.ts`.
@@ -210,6 +209,28 @@ export class ShippingProviderListComponent implements OnInit {
         this.list.reload();
       },
     });
+  }
+
+  confirmVendorLabelPolicy(row: TenantShippingProvider): void {
+    const enabled = row.vendor_label_purchase_enabled !== 1;
+    this.confirm.run(
+      {
+        title: 'shippingProviders.vendorLabels.title',
+        body: enabled
+          ? 'shippingProviders.vendorLabels.enableBody'
+          : 'shippingProviders.vendorLabels.disableBody',
+        bodyParams: { name: row.provider?.name ?? `#${row.provider_id}` },
+        confirmLabel: enabled
+          ? 'shippingProviders.vendorLabels.allow'
+          : 'shippingProviders.vendorLabels.block',
+        destructive: !enabled,
+      },
+      () => this.api.updateVendorLabelPolicy(row.provider_id, enabled),
+      {
+        success: 'shippingProviders.vendorLabels.saved',
+        onSuccess: () => this.list.reload(),
+      },
+    );
   }
 
   /**

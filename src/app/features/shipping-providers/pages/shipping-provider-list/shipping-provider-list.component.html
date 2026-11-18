@@ -98,6 +98,21 @@
                   <i class="ri-key-2-line" aria-hidden="true"></i>
                   <span>{{ 'shippingProviders.actions.credentials' | translate }}</span>
                 </a>
+                <button
+                  *appHasPermission="permissionsMap.vendorLabels"
+                  mat-menu-item
+                  type="button"
+                  (click)="confirmVendorLabelPolicy(row)"
+                  [attr.data-testid]="'shipping-provider-vendor-labels-' + row.provider_id"
+                >
+                  <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                  <span>{{
+                    (row.vendor_label_purchase_enabled === 1
+                      ? 'shippingProviders.vendorLabels.block'
+                      : 'shippingProviders.vendorLabels.allow'
+                    ) | translate
+                  }}</span>
+                </button>
                 <!-- Activate and deactivate are the same grant as enabling. -->
                 <button
                   *appHasPermission="permissionsMap.enable"

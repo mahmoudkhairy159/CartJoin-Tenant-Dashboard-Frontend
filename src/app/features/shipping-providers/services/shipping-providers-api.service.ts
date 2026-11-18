@@ -11,6 +11,7 @@ import {
   ProviderRateQuote,
   ProviderRateQuotePayload,
   ShipmentLabel,
+  ShipmentLabelProvider,
   ShipmentLabelPayload,
   ShippingProviderCredentialsPayload,
   ShippingProviderEnablePayload,
@@ -111,6 +112,12 @@ export class ShippingProvidersApiService {
     return this.api.put<void>(`${this.providersPath}/${providerId}/credentials`, payload, options);
   }
 
+  updateVendorLabelPolicy(providerId: number, enabled: boolean): Observable<void | undefined> {
+    return this.api.put<void>(`${this.providersPath}/${providerId}/vendor-label-policy`, {
+      enabled,
+    });
+  }
+
   /** Gated by `shipping-providers.enable`, not by a key of its own. */
   activateProvider(providerId: number): Observable<void | undefined> {
     return this.api.post<void>(`${this.providersPath}/${providerId}/activate`, undefined);
@@ -157,6 +164,10 @@ export class ShippingProvidersApiService {
   // Shipment labels — nested under a shipment, never listed globally
   // ------------------------------------------------------------------
 
+  labelProviders(shipmentId: number): Observable<ShipmentLabelProvider[] | undefined> {
+    return this.api.get<ShipmentLabelProvider[]>(`shipments/${shipmentId}/labels/providers`);
+  }
+
   /** Returns a plain collection: this route does not paginate. */
   listLabels(shipmentId: number): Observable<ShipmentLabel[] | undefined> {
     return this.api.get<ShipmentLabel[]>(`shipments/${shipmentId}/labels`);
@@ -173,13 +184,13 @@ export class ShippingProvidersApiService {
     payload: ShipmentLabelPayload,
     options: ShippingProviderWriteOptions = {},
   ): Observable<ShipmentLabel | undefined> {
-    const message = validateShipmentLabelFile(payload.label);
+    const message = payload.label ? validateShipmentLabelFile(payload.label) : null;
     if (message) {
       return throwError(() => labelFileError(message));
     }
 
     const body = new FormData();
-    body.append('label', payload.label);
+    if (payload.label) body.append('label', payload.label);
     body.append('provider_id', String(payload.provider_id));
     if (payload.tracking_number) {
       body.append('tracking_number', payload.tracking_number);

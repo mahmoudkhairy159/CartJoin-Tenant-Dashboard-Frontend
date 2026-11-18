@@ -86,7 +86,11 @@
           </p>
           @if (shipmentLinkId(); as shipmentId) {
             <p class="mt-8 mb-0" data-testid="rate-quote-shipment-link">
-              <app-entity-link type="shipment" [id]="shipmentId"><app-bidi-translate [key]="'shippingRateQuotes.form.hints.shipmentLink'" [params]="{ id: shipmentId }" /></app-entity-link>
+              <app-entity-link type="shipment" [id]="shipmentId"
+                ><app-bidi-translate
+                  [key]="'shippingRateQuotes.form.hints.shipmentLink'"
+                  [params]="{ id: shipmentId }"
+              /></app-entity-link>
             </p>
           }
         </div>

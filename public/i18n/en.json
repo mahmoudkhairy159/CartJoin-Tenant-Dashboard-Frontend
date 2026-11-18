@@ -4300,6 +4300,16 @@
       "errors": {
         "unknownProvider": "This carrier is no longer available"
       }
+    },
+    "vendorLabels": {
+      "title": "Vendor labels",
+      "allow": "Allow vendor labels",
+      "block": "Block new vendor labels",
+      "enableBody": "Allow approved vendors to create labels for their own shipments with {{name}} in this store? Existing carrier and account policies still apply.",
+      "disableBody": "Stop new vendor label creation with {{name}}? Existing labels, shipments and tracking history stay available.",
+      "allowed": "Allowed",
+      "blocked": "Off",
+      "saved": "Vendor label policy updated."
     }
   },
   "shippingRateQuotes": {
@@ -4398,6 +4408,11 @@
       "unsupportedType": "Labels must be a PDF, ZPL, PNG or JPEG file",
       "fileRequired": "Choose a label file to upload",
       "providerRequired": "Choose which carrier this label is for"
+    },
+    "test": {
+      "notice": "Local test carrier. Generates a private sample PDF only; no real shipment, carrier booking or charge. No upload is needed.",
+      "generate": "Generate label",
+      "marker": "TEST — not valid for shipping"
     }
   },
   "coupons": {

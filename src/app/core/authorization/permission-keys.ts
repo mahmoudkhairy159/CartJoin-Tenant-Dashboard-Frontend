@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 5562b3bc. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e55ed88f. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 260 permission keys from 43 module tenant_acl.php files,
+// 261 permission keys from 43 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -247,6 +247,7 @@ export type PermissionKey =
   | 'shipping-providers.destroy'
   | 'shipping-providers.enable'
   | 'shipping-providers.show'
+  | 'shipping-providers.vendor-labels'
   | 'shipping-rate-quotes.create'
   | 'shipping-rate-quotes.destroy'
   | 'shipping-rate-quotes.show'
@@ -513,6 +514,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'shipping-providers.destroy',
   'shipping-providers.enable',
   'shipping-providers.show',
+  'shipping-providers.vendor-labels',
   'shipping-rate-quotes.create',
   'shipping-rate-quotes.destroy',
   'shipping-rate-quotes.show',

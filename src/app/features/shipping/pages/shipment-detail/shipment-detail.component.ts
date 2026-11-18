@@ -8,8 +8,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, map, of } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -27,7 +27,11 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
 import { Shipment, isTerminalShipmentStatus } from '@domain/models/shipping.model';
-import { SHIPMENT_LABEL_EXTENSIONS, ShipmentLabel } from '@domain/models/shipping-provider.model';
+import {
+  SHIPMENT_LABEL_EXTENSIONS,
+  ShipmentLabel,
+  ShipmentLabelProvider,
+} from '@domain/models/shipping-provider.model';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -130,6 +134,7 @@ export class ShipmentDetailComponent {
   readonly savingEvent = signal(false);
   readonly eventError = signal<string | null>(null);
 
+  readonly labelProviderChoices = signal<ShipmentLabelProvider[]>([]);
   readonly labels = signal<readonly ShipmentLabel[]>([]);
   readonly labelsLoaded = signal(false);
   readonly labelError = signal<string | null>(null);
@@ -181,19 +186,45 @@ export class ShipmentDetailComponent {
     occurred_at: this.fb.control<string>(''),
   });
 
-  /**
-   * Only providers this store has enabled. The backend would accept any
-   * platform provider id (`exists:shipping_providers,id`), but the catalogue is
-   * not readable from this guard — see `shipping-provider.model.ts` — so the
-   * bindings are the only set that can honestly be offered.
-   */
-  readonly providerSource: EntitySelectSource = (query) =>
-    this.providers.providerOptions({ search: query.search });
+  readonly providerSource: EntitySelectSource = (query) => {
+    const id = this.shipmentId();
+    if (id === null) return of(undefined);
+    return this.providers.labelProviders(id).pipe(
+      map((providers) => {
+        this.labelProviderChoices.set(providers ?? []);
+        const items = (providers ?? []).filter((provider) =>
+          provider.name.toLowerCase().includes((query.search ?? '').toLowerCase()),
+        );
+        return {
+          items,
+          pagination: {
+            total: items.length,
+            per_page: items.length || 15,
+            current_page: 1,
+            last_page: 1,
+            from: items.length ? 1 : null,
+            to: items.length || null,
+          },
+        };
+      }),
+    );
+  };
 
   readonly labelForm = this.fb.group({
     provider_id: this.fb.control<number | null>(null, Validators.required),
     tracking_number: this.fb.control<string>('', Validators.maxLength(255)),
   });
+
+  private readonly selectedLabelProviderId = toSignal(
+    this.labelForm.controls.provider_id.valueChanges,
+    { initialValue: null },
+  );
+  readonly selectedLabelProvider = computed(() =>
+    this.labelProviderChoices().find((provider) => provider.id === this.selectedLabelProviderId()),
+  );
+  readonly generatesLabel = computed(() =>
+    ['test', 'carrier'].includes(this.selectedLabelProvider()?.label_mode ?? 'manual'),
+  );
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -402,7 +433,7 @@ export class ShipmentDetailComponent {
     if (id === null || this.uploadingLabel()) {
       return;
     }
-    if (!file) {
+    if (!file && !this.generatesLabel()) {
       this.labelError.set('shipmentLabels.errors.fileRequired');
       return;
     }
@@ -421,7 +452,7 @@ export class ShipmentDetailComponent {
       .createLabel(
         id,
         {
-          label: file,
+          label: this.generatesLabel() ? undefined : (file ?? undefined),
           provider_id: raw.provider_id as number,
           tracking_number: blankToNull(raw.tracking_number),
         },
@@ -434,7 +465,7 @@ export class ShipmentDetailComponent {
           this.selectedLabelFile.set(null);
           this.labelForm.reset({ provider_id: null, tracking_number: '' });
           this.toast.success('shipmentLabels.uploaded');
-          this.refreshLabels(id);
+          this.load(id);
         },
         error: (error: ApiError) => {
           this.uploadingLabel.set(false);

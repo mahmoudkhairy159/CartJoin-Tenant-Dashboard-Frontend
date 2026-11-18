@@ -19,6 +19,7 @@ export const SHIPPING_PROVIDER_PERMISSIONS = {
   /** Enable, **activate and deactivate** — one grant covers all three. */
   enable: 'shipping-providers.enable',
   credentials: 'shipping-providers.credentials',
+  vendorLabels: 'shipping-providers.vendor-labels',
   /** Detaches the binding; the platform provider itself is untouched. */
   destroy: 'shipping-providers.destroy',
 } as const satisfies Record<string, PermissionKey>;

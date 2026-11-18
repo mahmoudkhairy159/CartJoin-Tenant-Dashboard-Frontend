@@ -419,7 +419,12 @@
                 <li class="shipment-detail__label">
                   <div>
                     <p class="mb-0 fw-medium">
-                      <bdi dir="auto">{{ label.provider?.name || '#' + label.provider_id }}</bdi>
+                      <bdi dir="auto">
+                        @if (label.is_test) {
+                          <small>{{ 'shipmentLabels.test.marker' | translate }} · </small>
+                        }
+                        {{ label.provider?.name || '#' + label.provider_id }}</bdi
+                      >
                     </p>
                     <p class="muted-color mb-0">
                       <bdi
@@ -464,6 +469,11 @@
             -->
             <p class="muted-color mb-15">{{ 'shipmentLabels.upload.description' | translate }}</p>
 
+            @if (selectedLabelProvider()?.is_test) {
+              <p class="alert alert-warning" role="status">
+                {{ 'shipmentLabels.test.notice' | translate }}
+              </p>
+            }
             <form [formGroup]="labelForm" (ngSubmit)="uploadLabel()">
               <div class="row">
                 <div class="col-lg-4">
@@ -475,24 +485,30 @@
                     [required]="true"
                   />
                 </div>
-                <div class="col-lg-4">
+                <div class="col-lg-4" [style.display]="generatesLabel() ? 'none' : null">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-tracking">
+                    <label
+                      [hidden]="generatesLabel()"
+                      class="d-block mb-12 fw-medium gray-color"
+                      for="shipment-label-tracking"
+                    >
                       {{ 'shipments.columns.tracking' | translate }}
                     </label>
                     <input
+                      [hidden]="generatesLabel()"
                       id="shipment-label-tracking"
                       class="input-control"
                       type="text"
                       dir="ltr"
                       maxlength="255"
                       formControlName="tracking_number"
-                      data-testid="shipment-label-tracking"
+                      data-test[hidden]="generatesLabel()"
+                      id="shipment-label-tracking"
                     />
                   </div>
                 </div>
                 <div class="col-lg-4">
-                  <div class="tagus-form-group without-icon">
+                  <div class="tagus-form-group without-icon" [hidden]="generatesLabel()">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-file">
                       {{ 'shipmentLabels.upload.file' | translate }}
                     </label>
@@ -551,7 +567,12 @@
                 testId="upload-shipment-label"
                 [disabled]="uploadingLabel()"
               >
-                {{ 'shipmentLabels.upload.submit' | translate }}
+                {{
+                  (generatesLabel()
+                    ? 'shipmentLabels.test.generate'
+                    : 'shipmentLabels.upload.submit'
+                  ) | translate
+                }}
               </app-action-button>
             </form>
           </section>

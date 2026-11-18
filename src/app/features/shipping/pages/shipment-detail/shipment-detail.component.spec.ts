@@ -57,6 +57,42 @@ describe('ShipmentDetailComponent', () => {
     fixture.detectChanges();
   }
 
+  it('generates a server-approved test label without a fake upload', () => {
+    setUp();
+    render();
+    const component = fixture.componentInstance;
+    component.providerSource({ per_page: 15 }).subscribe();
+    http.expectOne(apiUrl('/shipments/3/labels/providers')).flush({
+      success: true,
+      statusCode: 200,
+      data: [{ id: 9, name: 'Test carrier', code: 'test', label_mode: 'test', is_test: true }],
+    });
+    component.labelForm.patchValue({ provider_id: 9 });
+    component.uploadLabel();
+    const request = http.expectOne(
+      (r) => r.url === apiUrl('/shipments/3/labels') && r.method === 'POST',
+    );
+    const body = request.request.body as FormData;
+    expect(body.get('provider_id')).toBe('9');
+    expect(body.has('label')).toBe(false);
+    request.flush({ success: true, statusCode: 201, data: { id: 99, is_test: true } });
+    http.expectOne(apiUrl('/shipments/3')).flush({ success: true, statusCode: 200, data: { ...shipment(), tracking_number: 'CJ-TEST-TRACKING' } });
+    expect(component.shipment()?.tracking_number).toBe('CJ-TEST-TRACKING');
+    http
+      .expectOne((r) => r.url === apiUrl('/shipments/3/labels') && r.method === 'GET')
+      .flush({ success: true, statusCode: 200, data: [] });
+  });
+
+  it('keeps manual label uploads required', () => {
+    setUp();
+    render();
+    const component = fixture.componentInstance;
+    component.labelForm.patchValue({ provider_id: 8 });
+    component.uploadLabel();
+    expect(component.labelError()).toBe('shipmentLabels.errors.fileRequired');
+    http.expectNone((r) => r.method === 'POST');
+  });
+
   /**
    * The reason this spec exists. Status, tracking and events are three routes
    * behind three separate permissions; folding them into one PUT would hand a

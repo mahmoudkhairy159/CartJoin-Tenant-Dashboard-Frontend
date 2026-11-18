@@ -7,14 +7,8 @@
  * on the binding, addressed by the **platform provider's id**, not the
  * binding's.
  *
- * ⚠️ **The catalogue of providers is not readable from this guard.**
- * `GET /shipping-providers` lists only bindings that already exist, and
- * `listTenantProviders` merges the acting tenant into the filters before
- * querying the binding table. There is no tenant-side route that answers "which
- * providers could I enable?", so `POST /shipping-providers/{providerId}/enable`
- * needs an id the operator cannot discover here. The screen says so plainly
- * rather than presenting an empty picker. Recorded in
- * `tenant-dashboard-frontend-documentation/backend-patches/`.
+ * `GET /shipping-providers/available` lists active, unconnected choices.
+ * Shipment label provider choices are independently scoped to the owned parcel.
  */
 
 export interface ShippingProviderSummary {
@@ -39,6 +33,7 @@ export interface TenantShippingProvider {
   tenant_id: number;
   provider_id: number;
   is_active: 0 | 1;
+  vendor_label_purchase_enabled?: 0 | 1;
   has_credentials: boolean;
   provider?: ShippingProviderSummary;
   created_at: string | null;
@@ -117,7 +112,16 @@ export interface ProviderRateQuotePayload {
  * invoice PDF it is linkable rather than something that must be fetched with
  * the bearer token.
  */
+export interface ShipmentLabelProvider {
+  id: number;
+  name: string;
+  code: string;
+  label_mode: 'manual' | 'carrier' | 'test';
+  is_test: boolean;
+}
+
 export interface ShipmentLabel {
+  is_test?: boolean;
   id: number;
   tenant_id: number;
   shipment_id: number;
@@ -140,7 +144,7 @@ export const SHIPMENT_LABEL_MAX_BYTES = 10 * 1024 * 1024;
  * flow the catalogue images use. There is no update route.
  */
 export interface ShipmentLabelPayload {
-  label: File;
+  label?: File;
   provider_id: number;
   tracking_number?: string | null;
 }

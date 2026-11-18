@@ -56,3 +56,7 @@ Thumbs.db
 
 # Agent tool scratch state — never belongs inside src/.
 .claude-flow/
+
+# Local roadmap verification logs
+.carrier-*.log
+.session-*.log

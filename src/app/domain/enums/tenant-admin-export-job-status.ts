@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 5562b3bc. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e55ed88f. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/TenantAdmin/App/Enums/TenantAdminExportJobStatus.php  (backed by int)

@@ -33,6 +33,16 @@ export function providerColumns(
     { key: 'capabilities', header: i18n.instant('shippingProviders.columns.capabilities') },
     { key: 'has_credentials', header: i18n.instant('shippingProviders.columns.credentials') },
     { key: 'is_active', header: i18n.instant('shippingProviders.columns.status') },
+    {
+      key: 'vendor_label_purchase_enabled',
+      header: i18n.instant('shippingProviders.vendorLabels.title'),
+      cell: (row) =>
+        i18n.instant(
+          row.vendor_label_purchase_enabled === 1
+            ? 'shippingProviders.vendorLabels.allowed'
+            : 'shippingProviders.vendorLabels.blocked',
+        ),
+    },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
 }
@@ -111,7 +121,8 @@ export function rateQuoteColumns(
     {
       key: 'shipment',
       header: i18n.instant('shippingRateQuotes.columns.shipment'),
-      cell: (row) => (row.shipment_id ? (row.shipment_tracking_number || `#${row.shipment_id}`) : dash),
+      cell: (row) =>
+        row.shipment_id ? row.shipment_tracking_number || `#${row.shipment_id}` : dash,
       reference: (row) => ({ type: 'shipment' as const, id: row.shipment_id }),
     },
     { key: 'expiry', header: i18n.instant('shippingRateQuotes.columns.expiry') },

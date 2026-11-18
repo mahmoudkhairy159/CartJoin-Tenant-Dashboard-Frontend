@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -69,6 +71,25 @@ describe('ShippingProviderListComponent', () => {
       .flush({ success: true, statusCode: 200, data: null });
 
     http.expectOne((r) => r.url === apiUrl('/shipping-providers') && r.method === 'GET');
+  });
+
+  it('changes vendor label policy by provider id after explicit confirmation', () => {
+    setUp();
+    render();
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({
+      afterClosed: () => of(true),
+    } as ReturnType<MatDialog['open']>);
+    fixture.componentInstance.confirmVendorLabelPolicy(
+      binding({ id: 42, provider_id: 7, vendor_label_purchase_enabled: 0 }),
+    );
+    const request = http.expectOne(
+      (r) => r.url === apiUrl('/shipping-providers/7/vendor-label-policy') && r.method === 'PUT',
+    );
+    expect(request.request.body).toEqual({ enabled: true });
+    request.flush({ success: true, statusCode: 200, data: null });
+    http
+      .expectOne((r) => r.url === apiUrl('/shipping-providers') && r.method === 'GET')
+      .flush(page([binding({ vendor_label_purchase_enabled: 1 })]));
   });
 
   it('links the credentials editor by the provider id', () => {
