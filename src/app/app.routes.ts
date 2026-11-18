@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
 import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
@@ -97,6 +98,7 @@ export const routes: Routes = [
       {
         path: 'marketplace-operations',
         canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('@features/marketplace-operations/operations.component').then(
             (m) => m.OperationsComponent,

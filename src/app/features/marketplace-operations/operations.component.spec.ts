@@ -145,6 +145,21 @@ describe('Marketplace operations interaction safeguards', () => {
     component.assign();
     expect(api.assign.mock.calls[0]?.[1]).not.toHaveProperty('due_at');
   });
+  it('keeps the explanation through a conflict refresh and requires choosing the outcome again', () => {
+    component.message = 'Preserve this explanation while reading the current evidence.';
+    component.outcome = ServiceCaseStatus.WARNING;
+    component.selectCase(1, true);
+    expect(component.message).toContain('Preserve this explanation');
+    expect(component.outcome).toBeNull();
+  });
+  it('protects an unsent review from selecting another case or leaving the screen', () => {
+    component.message = 'An unsent review explanation.';
+    component.selectCase(2);
+    expect(api.detail).not.toHaveBeenCalled();
+    expect(component.hasUnsavedChanges()).toBe(true);
+    component.discardReview();
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
   it('requires an explicit date change before clearing a case deadline', () => {
     api.assign.mockReturnValue(of(serviceCase()));
     component.ownerId = 8;

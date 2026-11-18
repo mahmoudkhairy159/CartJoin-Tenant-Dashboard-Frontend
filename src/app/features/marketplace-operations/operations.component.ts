@@ -172,11 +172,37 @@ export class OperationsComponent {
         });
     }
   }
-  selectCase(id: number): void {
+  hasUnsavedChanges(): boolean {
+    return (
+      this.busy() ||
+      !!this.message.trim() ||
+      this.dueChanged ||
+      (!!this.selected() && this.ownerId !== (this.selected()?.owner_id ?? null)) ||
+      (this.composing() &&
+        (!!this.draft.title.trim() || !!this.draft.message.trim() || !!this.draft.vendor_id)) ||
+      (this.publishing() &&
+        (!!this.policyDraft.en.title.trim() ||
+          !!this.policyDraft.en.body.trim() ||
+          !!this.policyDraft.ar.title.trim() ||
+          !!this.policyDraft.ar.body.trim() ||
+          this.policyDraft.dispatch_hours !== null ||
+          this.policyDraft.required_document_types.length > 0))
+    );
+  }
+  discardReview(): void {
     if (this.busy()) return;
+    this.message = '';
+    this.outcome = null;
+    this.ownerId = this.selected()?.owner_id ?? null;
+    this.dueDate = toDateTimeInputValue(this.selected()?.due_at ?? null);
+    this.dueChanged = false;
+  }
+  selectCase(id: number, preserveDraft = false): void {
+    if (this.busy() || (!preserveDraft && this.message.trim())) return;
+    const message = preserveDraft ? this.message : '';
     const version = ++this.detailVersion;
     this.detailLoading.set(true);
-    this.selected.set(null);
+    if (!preserveDraft) this.selected.set(null);
     this.clearFeedback();
     this.api
       .detail(id)
@@ -186,7 +212,7 @@ export class OperationsComponent {
           if (version !== this.detailVersion) return;
           this.selected.set(data ?? null);
           this.detailLoading.set(false);
-          this.message = '';
+          this.message = message;
           this.outcome = null;
           this.ownerId = data?.owner_id ?? null;
           this.dueDate = toDateTimeInputValue(data?.due_at ?? null);
@@ -216,7 +242,7 @@ export class OperationsComponent {
     );
   }
   review(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.detailLoading()) return;
     const current = this.selected();
     if (!current || !this.outcome || this.message.trim().length < 10) return;
     const command = {
@@ -242,7 +268,7 @@ export class OperationsComponent {
       });
   }
   assign(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.detailLoading()) return;
     const current = this.selected();
     if (!current || !this.ownerId || this.message.trim().length < 10) return;
     const command = {
@@ -260,7 +286,7 @@ export class OperationsComponent {
     );
   }
   beginCase(item?: QueueItem): void {
-    if (this.busy() || (item && this.loading())) return;
+    if (this.busy() || this.message.trim() || (item && this.loading())) return;
     this.draft = this.newDraft();
     this.sourceLocked.set(Boolean(item));
     if (item) {

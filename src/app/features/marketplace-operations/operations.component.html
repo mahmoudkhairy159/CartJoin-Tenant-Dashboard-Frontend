@@ -179,7 +179,7 @@
           <button
             class="operations-case"
             [class.is-selected]="selected()?.id === item.id"
-            [disabled]="busy()"
+            [disabled]="busy() || !!message.trim()"
             (click)="selectCase(item.id)"
           >
             <span dir="auto">{{ item.title }}</span
@@ -215,7 +215,11 @@
       @if (selected(); as item) {
         <div class="operations-actions">
           <h3 dir="auto">{{ item.title }}</h3>
-          <button mat-button [disabled]="busy()" (click)="selectCase(item.id)">
+          <button
+            mat-button
+            [disabled]="busy() || detailLoading()"
+            (click)="selectCase(item.id, true)"
+          >
             {{ 'operations.refreshCase' | translate }}
           </button>
         </div>
@@ -269,6 +273,12 @@
         ) {
           <section *appHasPermission="'marketplace-cases.review'">
             <h4>{{ 'operations.review' | translate }}</h4>
+            @if (message.trim()) {
+              <p>{{ 'operations.draftHelp' | translate }}</p>
+              <button mat-button [disabled]="busy()" (click)="discardReview()">
+                {{ 'operations.discardReview' | translate }}
+              </button>
+            }
             <p>{{ 'operations.reviewHelp' | translate }}</p>
             <mat-form-field
               ><mat-label>{{ 'operations.explanation' | translate }}</mat-label

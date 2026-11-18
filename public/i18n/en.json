@@ -8203,6 +8203,8 @@
       "offers-under-review": "Offers awaiting review",
       "open-returns": "Open returns",
       "payout-exceptions": "Held or failed payouts"
-    }
+    },
+    "discardReview": "Discard review draft",
+    "draftHelp": "Finish or discard your review note before choosing another case. Refreshing this case preserves your explanation."
   }
 }
