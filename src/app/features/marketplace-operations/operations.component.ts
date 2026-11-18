@@ -23,6 +23,7 @@ import {
   VendorDocumentTypeValues,
 } from '@domain/enums';
 import { OperationsApiService } from './operations-api.service';
+import { productReviewActionLabel } from '@features/products/models/product-review.model';
 import {
   CaseOpening,
   OperationsPage,
@@ -94,12 +95,14 @@ export class OperationsComponent {
     'required-evidence',
     'participation',
     'offers-under-review',
+    'publication-corrections',
     'open-returns',
     'payout-exceptions',
   ];
   page = 1;
   queuePage = 1;
   queueKey: QueueKey = 'late-dispatch';
+  readonly publicationLabel = productReviewActionLabel;
   filterStatus: ServiceCaseStatus | undefined;
   search = '';
   participantSearch = '';

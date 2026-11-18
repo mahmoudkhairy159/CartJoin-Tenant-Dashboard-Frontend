@@ -54,6 +54,7 @@ export interface Product {
   image_url: string | null;
   /** Boolean, NOT 0|1 — re-cast by the resource. */
   is_featured: boolean;
+  weight_unit?: WeightUnit | null;
   published_at: string | null;
   created_at: string | null;
   updated_at: string | null;

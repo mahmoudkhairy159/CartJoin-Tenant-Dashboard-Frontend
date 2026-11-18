@@ -2,6 +2,21 @@ import { withEntityDetails } from '@shared/components/entity-select/entity-selec
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+export interface ProductImportProgress {
+  id: number;
+  status: string;
+  total_rows: number;
+  processed_rows: number;
+  error_count: number;
+  errors: { row_number: number; field: string | null; message: string }[];
+  error_details_limited_to: number;
+}
+import {
+  ProductReviewCommand,
+  ProductReviewDecision,
+  ProductReviewEvent,
+  ProductReviewState,
+} from '../models/product-review.model';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
@@ -114,16 +129,37 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   }
 
   // ------------------------------------------------------------------
-  // Lifecycle — both gated on `catalog.products.update`, not on a key of
-  // their own, so anyone who may edit a product may also publish it.
+  // Publication has its own permission and a revision-bound review command.
   // ------------------------------------------------------------------
 
-  publish(id: number): Observable<Product | undefined> {
-    return this.api.post<Product>(`${this.resourcePath}/${id}/publish`);
+  reviewState(id: number): Observable<ProductReviewState | undefined> {
+    return this.api.get<ProductReviewState>(`${this.resourcePath}/${id}/review`);
   }
 
-  unpublish(id: number): Observable<Product | undefined> {
-    return this.api.post<Product>(`${this.resourcePath}/${id}/unpublish`);
+  reviewEvents(
+    id: number,
+    before: number,
+  ): Observable<{ items: ProductReviewEvent[]; next_before_id: number | null } | undefined> {
+    return this.api.get<{ items: ProductReviewEvent[]; next_before_id: number | null }>(
+      `${this.resourcePath}/${id}/review/events`,
+      { params: toQueryParams({ before_id: before }) },
+    );
+  }
+
+  reviewCommand(
+    id: number,
+    decision: ProductReviewDecision,
+    command: ProductReviewCommand,
+  ): Observable<ProductReviewState | undefined> {
+    return this.api.post<ProductReviewState>(`${this.resourcePath}/${id}/${decision}`, command);
+  }
+
+  publish(id: number, command: ProductReviewCommand): Observable<ProductReviewState | undefined> {
+    return this.reviewCommand(id, 'publish', command);
+  }
+
+  unpublish(id: number): Observable<ProductReviewState | undefined> {
+    return this.api.post<ProductReviewState>(`${this.resourcePath}/${id}/unpublish`);
   }
 
   /**
@@ -140,10 +176,14 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   }
 
   /** `file` must be `.xlsx`, `.xls` or `.csv`; the backend validates the mime. */
-  import(file: File): Observable<unknown> {
+  import(file: File): Observable<{ import_id: number } | undefined> {
     const body = new FormData();
     body.append('file', file);
-    return this.api.post<unknown>(`${this.resourcePath}/import`, body);
+    return this.api.post<{ import_id: number }>(`${this.resourcePath}/import`, body);
+  }
+
+  importProgress(id: number): Observable<ProductImportProgress | undefined> {
+    return this.api.get<ProductImportProgress>(`${this.resourcePath}/imports/${id}`);
   }
 
   // ------------------------------------------------------------------

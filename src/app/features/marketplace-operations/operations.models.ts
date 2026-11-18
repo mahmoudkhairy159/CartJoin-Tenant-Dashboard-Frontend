@@ -1,4 +1,5 @@
 import type {
+  ProductReviewAction,
   ServiceCaseKind,
   ServiceCaseStatus,
   ServiceCaseEventKind,
@@ -98,9 +99,14 @@ export type QueueKey =
   | 'required-evidence'
   | 'participation'
   | 'offers-under-review'
+  | 'publication-corrections'
   | 'open-returns'
   | 'payout-exceptions';
 export interface QueueItem {
+  review_id?: number | null;
+  review_action?: ProductReviewAction | null;
+  review_revision?: number | null;
+  reviewed_at?: string | null;
   queue_id: number;
   tenant_id: number;
   vendor_id: number;

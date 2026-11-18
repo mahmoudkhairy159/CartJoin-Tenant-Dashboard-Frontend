@@ -11,6 +11,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   computed,
   inject,
   signal,
@@ -41,6 +42,8 @@ import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ProductStatus } from '@domain/enums/product-status';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { ProductImagesTabComponent } from './tabs/product-images-tab/product-images-tab.component';
+import { ProductReviewComponent } from './product-review/product-review.component';
+import { ProductReviewDraftStore } from '../../services/product-review-draft.store';
 import { ProductVariantsTabComponent } from './tabs/product-variants-tab/product-variants-tab.component';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import { ProductsApiService } from '../../services/products-api.service';
@@ -69,13 +72,21 @@ import { productStatusLabels, productTypeLabels } from '../product-list-view';
     StatusChipComponent,
     ProductVariantsTabComponent,
     ProductImagesTabComponent,
+    ProductReviewComponent,
   ],
   templateUrl: './product-detail.component.html',
+  providers: [ProductReviewDraftStore],
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent {
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'publication-review',
+      labelKey: 'productReview.title',
+      icon: 'ri-file-list-3-line',
+      permission: PRODUCT_PERMISSIONS.show,
+    },
     // Variants and images are gated on the product's own show key: the backend
     // applies `catalog.products.show` to the variants index and loads images
     // with the product itself, so neither has a key of its own.
@@ -99,6 +110,18 @@ export class ProductDetailComponent {
     },
   ];
   private readonly api = inject(ProductsApiService);
+  private readonly reviewDraft = inject(ProductReviewDraftStore);
+
+  hasUnsavedChanges(): boolean {
+    return this.reviewDraft.hasDraft();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protectPendingReview(event: BeforeUnloadEvent): void {
+    if (!this.hasUnsavedChanges()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -136,16 +159,9 @@ export class ProductDetailComponent {
   }
 
   confirmPublish(product: Product): void {
-    this.runLifecycle(
-      {
-        title: 'products.publish.title',
-        body: 'products.publish.prompt',
-        bodyParams: { name: product.name ?? `#${product.id}` },
-        confirmLabel: 'products.actions.publish',
-      },
-      () => this.api.publish(product.id),
-      'products.publish.success',
-    );
+    void this.router.navigate(['/products', product.id], {
+      queryParams: { tab: 'publication-review' },
+    });
   }
 
   confirmUnpublish(product: Product): void {

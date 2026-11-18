@@ -47,8 +47,16 @@ describe('ProductsApiService', () => {
     service.dropdown().subscribe();
     expectOne('/product/products/list-dropdown', 'GET').flush(page());
 
-    service.publish(9).subscribe();
-    expectOne('/product/products/9/publish', 'POST').flush(envelope(product()));
+    const command = {
+      idempotency_key: '7044dc9f-88ad-42c6-8919-b04d248f4005',
+      expected_revision: 1,
+      content_fingerprint: 'a'.repeat(64),
+      message: 'Inspected the current public catalog content.',
+    };
+    service.publish(9, command).subscribe();
+    const publish = expectOne('/product/products/9/publish', 'POST');
+    expect(publish.request.body).toEqual(command);
+    publish.flush(envelope(product()));
 
     service.unpublish(9).subscribe();
     expectOne('/product/products/9/unpublish', 'POST').flush(envelope(product()));

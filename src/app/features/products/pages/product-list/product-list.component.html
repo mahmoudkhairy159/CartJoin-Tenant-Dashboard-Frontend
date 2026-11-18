@@ -17,6 +17,12 @@
     />
 
     <div class="product-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.import"
+        variant="secondary"
+        routerLink="/products/import"
+        >{{ 'productImport.title' | translate }}</app-action-button
+      >
       <app-export-button
         *appHasPermission="permissionsMap.export"
         mode="sync"

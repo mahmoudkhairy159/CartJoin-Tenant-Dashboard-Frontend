@@ -18,6 +18,15 @@
       icon="ri-shopping-bag-3-line"
     >
       <ng-container detailHeaderChips>
+        @if (current.vendor_id) {
+          <span class="product-detail__owner"
+            ><span>{{ 'productReview.vendor' | translate }}</span
+            ><app-entity-link
+              type="tenant-vendor"
+              [id]="current.vendor?.tenant_vendor_id"
+              [name]="current.vendor?.name ?? null"
+          /></span>
+        }
         <app-status-chip enumName="ProductType" [value]="current.type" [labelMap]="typeLabels()" />
         <app-status-chip
           enumName="ProductStatus"
@@ -43,17 +52,11 @@
         </app-action-button>
       </ng-container>
       <ng-template detailHeaderMenu>
-        <!--
-          Publishing is gated on `catalog.products.update`, not on
-          `catalog.products.publish`: the catalogue lists that key but the routes
-          do not apply it, so gating on it would hide the action from everyone
-          the backend would actually let through.
-        -->
         @if (isPublished(current)) {
           <button
             mat-menu-item
             type="button"
-            *appHasPermission="permissions.update"
+            *appHasPermission="permissions.publish"
             data-testid="unpublish-product"
             [disabled]="publishing()"
             (click)="confirmUnpublish(current)"
@@ -65,7 +68,7 @@
           <button
             mat-menu-item
             type="button"
-            *appHasPermission="permissions.update"
+            *appHasPermission="permissions.publish"
             data-testid="publish-product"
             [disabled]="publishing()"
             (click)="confirmPublish(current)"
@@ -258,15 +261,30 @@
           </div>
         </div>
       </ng-template>
+      <ng-template appDetailTabContent="publication-review">
+        <div class="app-detail-tabs__panel">
+          <app-product-review
+            [productId]="current.id"
+            [productStatus]="current.status"
+            (changed)="reload()"
+          />
+        </div>
+      </ng-template>
       <ng-template appDetailTabContent="variants">
         <div class="app-detail-tabs__panel">
-          <app-product-variants-tab [productId]="current.id" [statusLabels]="activeLabels()" />
+          <app-product-variants-tab
+            [productId]="current.id"
+            [statusLabels]="activeLabels()"
+          />
         </div>
       </ng-template>
 
       <ng-template appDetailTabContent="images">
         <div class="app-detail-tabs__panel">
-          <app-product-images-tab [productId]="current.id" [initialImages]="current.images ?? []" />
+          <app-product-images-tab
+            [productId]="current.id"
+            [initialImages]="current.images ?? []"
+          />
         </div>
       </ng-template>
 

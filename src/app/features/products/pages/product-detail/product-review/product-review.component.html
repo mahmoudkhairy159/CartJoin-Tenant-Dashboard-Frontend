@@ -1,0 +1,130 @@
+<app-entity-card [title]="'productReview.title' | translate">
+  <app-action-button
+    entityCardActions
+    variant="secondary"
+    [disabled]="busy()"
+    (clicked)="refresh(true)"
+    >{{ 'productReview.refresh' | translate }}</app-action-button
+  >
+  <p>{{ 'productReview.intro' | translate }}</p>
+  @if (vendor()) {
+    <p class="review-notice">{{ 'productReview.vendorNotice' | translate }}</p>
+  }
+  @if (error()) {
+    <div role="alert" class="review-alert">
+      <p>{{ error() | translate }}</p>
+      @for (message of validation(); track $index) {
+        <p>{{ message }}</p>
+      }
+      @if (conflict()) {
+        <p>{{ 'productReview.conflict' | translate }}</p>
+      }
+    </div>
+  }
+  @if (saved()) {
+    <p role="status">{{ 'productReview.saved' | translate }}</p>
+  }
+  @if (state(); as review) {
+    <p>{{ 'productReview.revision' | translate: { revision: review.revision } }}</p>
+    @if (readiness().length) {
+      <aside class="review-notice">
+        <h6>{{ 'productReview.readiness' | translate }}</h6>
+        @for (message of readiness(); track $index) {
+          <p>{{ message }}</p>
+        }
+        <p>{{ 'productReview.readinessHint' | translate }}</p>
+      </aside>
+    }
+    <details>
+      <summary>{{ 'productReview.compare' | translate }}</summary>
+      <p>{{ 'productReview.compareHint' | translate }}</p>
+      <div class="review-table">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'productReview.field' | translate }}</th>
+              <th>{{ 'productReview.submittedContent' | translate }}</th>
+              <th>{{ 'productReview.currentContent' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of compared(); track row.key) {
+              <tr [class.review-changed]="row.changed">
+                <th>
+                  {{ row.key | translate }}
+                  @if (row.changed) {
+                    <span>{{ 'productReview.changed' | translate }}</span>
+                  }
+                </th>
+                <td dir="auto">{{ row.before }}</td>
+                <td dir="auto">{{ row.after }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+    @if (review.can_submit || review.can_approve || review.can_reject) {
+      <div class="review-decision">
+        <mat-form-field appearance="outline"
+          ><mat-label>{{ 'productReview.reason' | translate }}</mat-label>
+          <textarea matInput rows="4" maxlength="4000" [formControl]="reason" dir="auto"></textarea>
+          <mat-hint>{{ 'productReview.reasonHint' | translate }}</mat-hint>
+          @if (reason.touched && reason.invalid) {
+            <mat-error>{{ 'productReview.reasonInvalid' | translate }}</mat-error>
+          }
+        </mat-form-field>
+        <div class="review-actions">
+          @if (review.can_submit) {
+            <app-action-button
+              [disabled]="busy() || conflict()"
+              (clicked)="decide('submit-for-review')"
+              >{{ 'productReview.submit' | translate }}</app-action-button
+            >
+          }
+          @if (review.can_approve) {
+            <app-action-button
+              [disabled]="busy() || conflict() || readiness().length > 0"
+              (clicked)="decide('publish')"
+              >{{ 'productReview.approve' | translate }}</app-action-button
+            >
+          }
+          @if (review.can_reject) {
+            <app-action-button
+              variant="secondary"
+              [disabled]="busy() || conflict()"
+              (clicked)="decide('reject')"
+              >{{ 'productReview.reject' | translate }}</app-action-button
+            >
+          }
+        </div>
+      </div>
+    }
+    <h6>{{ 'productReview.history' | translate }}</h6>
+    @if (!review.events.length) {
+      <p>{{ 'productReview.noHistory' | translate }}</p>
+    }
+    <ol class="review-history">
+      @for (event of review.events; track event.id) {
+        <li>
+          <header>
+            <strong>{{ actionKey(event.action) | translate }}</strong
+            ><time>{{ event.occurred_at | localDateTime }}</time>
+          </header>
+          <p>
+            {{ event.actor_name || (actorKey(event.actor_type) | translate) }} ·
+            {{ 'productReview.revision' | translate: { revision: event.result_revision } }}
+          </p>
+          <p dir="auto" class="review-message">{{ event.message }}</p>
+        </li>
+      }
+    </ol>
+    @if (review.history_before_id) {
+      <app-action-button variant="secondary" [disabled]="busy()" (clicked)="older()">{{
+        'productReview.older' | translate
+      }}</app-action-button>
+    }
+  } @else if (busy()) {
+    <p role="status">{{ 'productReview.loading' | translate }}</p>
+  }
+</app-entity-card>

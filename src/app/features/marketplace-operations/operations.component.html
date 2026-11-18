@@ -375,9 +375,21 @@
             <tr>
               <td>{{ row.vendor_name }}</td>
               <td>
-                <bdi>{{ row.reference || '—' }}</bdi>
+                @if (queueKey === 'offers-under-review' || queueKey === 'publication-corrections') {
+                  <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
+                } @else {
+                  <bdi>{{ row.reference || '—' }}</bdi>
+                }
               </td>
               <td>
+                @if (row.review_action) {
+                  <p>{{ publicationLabel(row.review_action) | translate }}</p>
+                  <p>
+                    {{ 'productReview.revision' | translate: { revision: row.review_revision } }}
+                  </p>
+                } @else if (queueKey === 'offers-under-review') {
+                  <p>{{ 'productReview.noReceipt' | translate }}</p>
+                }
                 @if (row.document_type) {
                   {{ 'operations.documentType.' + row.document_type | translate }}
                 }

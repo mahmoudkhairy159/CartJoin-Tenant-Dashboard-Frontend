@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+.review-notice,
+.review-alert {
+  padding: 16px;
+  margin-block: 16px;
+  border-inline-start: 3px solid var(--heraBlueColor);
+  background: var(--appHoverSurfaceColor);
+  overflow-wrap: anywhere;
+}
+.review-alert {
+  border-color: var(--appNegativeColor);
+}
+.review-decision {
+  margin-block: 24px;
+}
+mat-form-field {
+  width: 100%;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+.review-table {
+  overflow-x: auto;
+  margin-block: 16px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 480px;
+}
+th,
+td {
+  text-align: start;
+  padding: 12px;
+  border-block-end: 1px solid var(--appBorderColor);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 300px;
+}
+.review-changed {
+  background: var(--appHoverSurfaceColor);
+}
+th span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--heraBlueColor);
+}
+summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+.review-history {
+  list-style: none;
+  padding: 0;
+}
+.review-history li {
+  border-inline-start: 2px solid var(--appBorderColor);
+  padding: 0 20px 20px;
+  margin-block: 20px;
+}
+.review-history header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

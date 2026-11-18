@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 2373dd34. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Wallet/App/Enums/WalletHoldStatus.php  (backed by int)

@@ -183,6 +183,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   constructor() {
+    this.form.controls.status.disable({ emitEvent: false });
     this.destroyRef.onDestroy(() => {
       this.clearCoverPreview();
       this.galleryPreviews().forEach(({ url }) => URL.revokeObjectURL(url));
@@ -388,7 +389,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       sku: record.sku ?? '',
       type: record.type,
       status: record.status,
-      weight_unit: WeightUnit.KG,
+      weight_unit: record.weight_unit ?? null,
       categories: (record.categories ?? []).map((category) => category.id),
     });
     this.categoryLabels.set(

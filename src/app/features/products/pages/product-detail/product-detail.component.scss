@@ -5,6 +5,13 @@
   gap: var(--appSpace6);
 }
 
+.product-detail__owner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  font-size: 0.8125rem;
+}
+
 .product-detail__featured {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 2373dd34. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -76,6 +76,8 @@ export * from './preferred-language-enum';
 export * from './product-price-type';
 export * from './product-question-status';
 export * from './product-relation-type';
+export * from './product-review-action';
+export * from './product-review-actor-type';
 export * from './product-status';
 export * from './product-type';
 export * from './promotion-status';
@@ -94,6 +96,7 @@ export * from './seo-entity-type';
 export * from './seo-redirect-type';
 export * from './service-case-event-kind';
 export * from './service-case-kind';
+export * from './service-case-response-intent';
 export * from './service-case-status';
 export * from './service-target-reason';
 export * from './setting-section';
