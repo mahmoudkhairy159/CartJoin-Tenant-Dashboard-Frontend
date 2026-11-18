@@ -52,6 +52,8 @@ export interface PackingState {
   sealed_at: string | null;
   content_fingerprint: string;
   readiness_errors: string[];
+  readiness_error_codes?: string[];
+  order_blocked_code?: string | null;
   complete: boolean;
   order_ready: boolean;
   order_blocked_reason: string | null;
@@ -94,4 +96,19 @@ export function allocationProblem(state: PackingState, rows: PackingAllocation[]
   return state.items.some((item) => (totals.get(item.id) ?? 0) > item.required_quantity)
     ? 'packing.overAllocated'
     : null;
+}
+
+/** Machine codes keep server explanations translatable without replacing an unsaved draft. */
+export function packingReadinessMessages(state: PackingState): string[] {
+  return state.readiness_errors.map((message, index) =>
+    state.readiness_error_codes?.[index] === 'incomplete'
+      ? 'packing.incompleteExplanation'
+      : message,
+  );
+}
+
+export function packingBlockedMessage(state: PackingState): string | null {
+  return state.order_blocked_code === 'order_state'
+    ? 'packing.orderStateExplanation'
+    : state.order_blocked_reason;
 }

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 3d9077be. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit c07fdab1. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Pricing/App/Enums/ProductPriceType.php  (backed by int)

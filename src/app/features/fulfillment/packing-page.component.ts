@@ -1,3 +1,4 @@
+import { packingReadinessMessages, packingBlockedMessage } from './packing.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -79,6 +80,8 @@ export class PackingPageComponent {
   readonly historyBusy = signal(false);
   readonly creationUncertain = signal(false);
   readonly reason = signal('');
+  readonly readinessMessages = packingReadinessMessages;
+  readonly blockedMessage = packingBlockedMessage;
   readonly manifestState = PackingManifestState;
   readonly orderPermissions = ORDER_PERMISSIONS;
   readonly problem = computed(() =>
