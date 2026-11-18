@@ -19,6 +19,7 @@
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
+        @if (record.settlement_review_at) { <app-status-chip [value]="'orders.settlementReview' | translate" variant="warning" /> }
         @if (record.is_guest_checkout) { <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" /> }
         <app-status-chip
           enumName="OrderStatus"
@@ -42,6 +43,7 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <a *appHasPermission="packingPermissions.show" class="action-button action-button--secondary" [routerLink]="['/fulfillment/orders', record.id]">{{ 'packing.title' | translate }}</a>
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"

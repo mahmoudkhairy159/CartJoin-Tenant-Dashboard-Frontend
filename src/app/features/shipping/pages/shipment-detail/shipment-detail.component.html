@@ -28,6 +28,7 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-archive-line" [routerLink]="['/fulfillment/orders', current.order_id]">{{ 'packing.title' | translate }}</app-action-button>
         <!--
           The API enforces no ordering, so every other status is offered and the
           confirmation — not a hidden button — is what guards against a slip.

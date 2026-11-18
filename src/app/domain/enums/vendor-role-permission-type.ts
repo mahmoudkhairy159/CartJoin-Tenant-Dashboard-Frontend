@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3d9077be. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/VendorAdmin/App/Enums/VendorRolePermissionType.php  (backed by int)

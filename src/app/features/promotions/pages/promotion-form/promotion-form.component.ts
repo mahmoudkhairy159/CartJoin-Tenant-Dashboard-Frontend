@@ -61,16 +61,7 @@ type EntryGroup = FormGroup<{
 /**
  * Create or edit a promotion.
  *
- * ⚠️ **`payload_json` is edited as raw JSON, deliberately.** The write requests
- * accept `nullable|array` and nothing on this guard describes what any
- * `condition_type` or `reward_type` expects inside it. A form with named fields
- * would be this client inventing a schema the pricing pipeline never agreed to,
- * so the editor validates only that the text parses as a JSON object and sends
- * it through untouched.
- *
- * **`ACTIVE` is never offered as a status.** Create accepts only `DRAFT`, and
- * update accepts draft, ended and cancelled — going live runs the overlap check
- * on its own route, which the list and detail pages call.
+ * Preserve the original payload and wire names when editing existing campaigns.
  */
 @Component({
   selector: 'app-promotion-form',

@@ -3,20 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
-import { PAGE_RELOADER } from '@core/platform/page-reloader';
+import { onDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { DirectionService } from './direction.service';
 import { I18nService } from './i18n.service';
 
 describe('i18n and direction services', () => {
-  let reload: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     localStorage.clear();
-    reload = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        // Stubbed, or switching language would reload the test runner itself.
-        { provide: PAGE_RELOADER, useValue: reload },
         {
           provide: TranslateService,
           useValue: {
@@ -59,26 +55,15 @@ describe('i18n and direction services', () => {
     expect(emitted).toEqual(['rtl', 'ltr']);
   });
 
-  /*
-   * `Accept-Language` is applied per request, so data fetched before the switch
-   * keeps the old language until it is refetched. The reload is what makes the
-   * whole surface agree.
-   */
-  it('persists the language before reloading so the choice survives the reload', () => {
+  it('refreshes localized lists once per language change and persists the preference', () => {
     const i18n = TestBed.inject(I18nService);
-
+    const refresh = vi.fn();
+    const unsubscribe = onDashboardLanguageChange(refresh);
     i18n.use('ar');
-
-    expect(reload).toHaveBeenCalledTimes(1);
+    i18n.use('ar');
+    unsubscribe();
+    expect(refresh).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('ui.language')).toContain('ar');
   });
 
-  it('does not reload when the chosen language is already active', () => {
-    const i18n = TestBed.inject(I18nService);
-
-    i18n.use('en');
-
-    expect(i18n.language()).toBe('en');
-    expect(reload).not.toHaveBeenCalled();
-  });
 });

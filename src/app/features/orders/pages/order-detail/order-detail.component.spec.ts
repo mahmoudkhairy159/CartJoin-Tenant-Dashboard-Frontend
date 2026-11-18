@@ -78,15 +78,19 @@ describe('OrderDetailComponent', () => {
   });
 
   /** The one backwards edge in the graph, so worth pinning through the UI too. */
-  it('offers both refunded and confirmed from refund requested', () => {
+  it('does not offer refunded before financial refund settlement', () => {
     setUp();
     signInAsOwner();
     render({ status: OrderStatus.REFUND_REQUESTED });
 
-    expect(fixture.componentInstance.availableTransitions()).toEqual([
-      OrderStatus.CONFIRMED,
-      OrderStatus.REFUNDED,
-    ]);
+    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.CONFIRMED]);
+  });
+
+  it('offers refunded after the payment is reported refunded, subject to server receipt checks', () => {
+    setUp();
+    signInAsOwner();
+    render({ status: OrderStatus.REFUND_REQUESTED, payment_status: OrderPaymentStatus.REFUNDED });
+    expect(fixture.componentInstance.availableTransitions()).toEqual([OrderStatus.CONFIRMED, OrderStatus.REFUNDED]);
   });
 
   it('says so when the order has reached a terminal status', () => {

@@ -60,3 +60,7 @@ Thumbs.db
 # Local roadmap verification logs
 .carrier-*.log
 .session-*.log
+
+# Playwright reports and traces
+/test-results/
+/playwright-report/

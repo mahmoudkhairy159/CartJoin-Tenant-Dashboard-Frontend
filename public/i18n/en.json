@@ -1,4 +1,26 @@
 {
+  "bulkPublication": {
+    "title": "Review selected products",
+    "loading": "Loading publication checks…",
+    "published": "Published",
+    "inspect": "Inspect reviewed product content",
+    "blocked": "Unavailable for publication",
+    "reason": "Decision reason (at least 10 characters)",
+    "publish": "Publish eligible ({{count}})",
+    "unavailable": "Open the product again to refresh its publication checks."
+  },
+  "savedViews": {
+    "views": "Saved views",
+    "name": "View name",
+    "save": "Save current view",
+    "remove": "Remove",
+    "unavailable": "This browser could not save your view."
+  },
+  "selectionExport": {
+    "select": "Select product",
+    "selectPage": "Select this page",
+    "export": "Export selected ({{count}})"
+  },
   "media": {
     "noImage": "No image"
   },
@@ -3117,6 +3139,7 @@
     }
   },
   "orders": {
+    "settlementReview": "Payment settlement needs review",
     "title": "Orders",
     "emptyValue": "—",
     "statuses": {
@@ -4691,14 +4714,14 @@
         "type": "Type",
         "status": "Status",
         "priority": "Priority",
-        "isStackable": "Can combine with other promotions",
+        "isStackable": "Can combine with a coupon",
         "startsAt": "Starts",
         "endsAt": "Ends"
       },
       "hints": {
         "type": "A free-text identifier your pricing rules recognise",
         "status": "Activating is a separate action, because it checks for overlaps first",
-        "priority": "Lower numbers are applied first"
+        "priority": "Higher numbers are evaluated first"
       },
       "window": {
         "title": "Schedule",
@@ -4706,7 +4729,7 @@
       },
       "rules": {
         "title": "Rules",
-        "description": "Every rule must match for the promotion to apply",
+        "description": "Use product IDs to target eligible products. Cart totals and category rules require basket evaluation.",
         "conditionType": "Condition",
         "add": "Add rule",
         "remove": "Remove this rule",
@@ -4714,7 +4737,7 @@
       },
       "rewards": {
         "title": "Rewards",
-        "description": "What the customer gets when the rules match",
+        "description": "Line pricing applies the first reward. Choose percentage or fixed for a line discount.",
         "rewardType": "Reward",
         "add": "Add reward",
         "remove": "Remove this reward",
@@ -8279,5 +8302,82 @@
     "failed": "Import stopped",
     "processing": "Queued or processing",
     "notFound": "This import was not found in your current store."
+  },
+  "packing": {
+    "title": "Packing and parcels",
+    "back": "Back to order",
+    "refresh": "Refresh from server",
+    "intro": "Assign each remaining item to a parcel, save your draft, then confirm complete packing. Packing confirmation does not dispatch an order or record a payment.",
+    "loading": "Loading packing…",
+    "notFound": "This order is unavailable in your workspace.",
+    "loadError": "Could not load packing. Try refreshing.",
+    "writeError": "The change could not be confirmed. Your quantities and explanation are still here. Retry the same action, or refresh to check the latest receipt.",
+    "historyError": "Could not load older receipts. Try again.",
+    "conflict": "This order changed. Refresh and review its current quantities and parcels before submitting again. Your draft and explanation are still here.",
+    "saved": "Packing change recorded.",
+    "state": "Packing status",
+    "revision": "Revision",
+    "sealedRevision": "Confirmed revision",
+    "sealed": "Confirmed",
+    "draft": "Draft",
+    "readOnly": "This packing record is currently read-only. Available actions depend on your permissions and the current order state.",
+    "unsaved": "You have unsaved quantities. Save them before confirming, reopening or voiding a parcel.",
+    "items": "Items to pack",
+    "item": "Item",
+    "ordered": "Purchased",
+    "refunded": "Refunded units",
+    "required": "Still required",
+    "assigned": "Assigned",
+    "refundHint": "Only settled unit refunds reduce the quantity to pack. A monetary adjustment alone does not remove physical items.",
+    "parcels": "Order parcels",
+    "parcel": "Parcel",
+    "noTracking": "No tracking reference",
+    "voided": "Voided — retained in history",
+    "handoff": "Handoff recorded",
+    "void": "Void unused parcel",
+    "noParcels": "No parcels exist for this order. Create a shipment before assigning items.",
+    "allocations": "Item allocation",
+    "allocationHint": "An item can be split between parcels. Each parcel/item pair may appear once. Partial drafts are allowed; confirmation requires every remaining unit and at least one item in every active parcel.",
+    "quantity": "Quantity",
+    "removeRow": "Remove allocation row",
+    "remove": "Remove",
+    "noAllocations": "No items have been assigned yet.",
+    "add": "Add allocation",
+    "invalidRows": "Choose a current item and active parcel, enter a positive whole quantity and remove duplicate parcel/item pairs.",
+    "overAllocated": "Assigned quantities exceed the remaining quantity of an item.",
+    "review": "Review and record",
+    "sealHint": "Confirmation freezes this packing revision. Reopen it to change quantities before handoff. Voiding retains the parcel record and does not cancel a carrier booking.",
+    "reason": "Explanation",
+    "reasonHint": "Required for every action: 10–4,000 characters. Do not include customer contact details.",
+    "reasonError": "Enter an explanation of 10–4,000 characters.",
+    "save": "Save packing draft",
+    "seal": "Confirm complete packing",
+    "reopen": "Reopen packing",
+    "history": "Packing receipts",
+    "older": "Load older receipts",
+    "receipt": "View recorded quantities",
+    "noHistory": "No packing actions have been recorded.",
+    "refreshTitle": "Replace unsaved quantities?",
+    "refreshBody": "Refresh replaces your draft quantities with the server record. Your explanation is kept so you can review and try again.",
+    "voidTitle": "Void this unused parcel?",
+    "voidBody": "This keeps an audit record and removes its current item allocations. It cannot cancel a carrier booking. Enter an explanation before confirming.",
+    "eventSaved": "Draft saved",
+    "eventSealed": "Packing confirmed",
+    "eventReopened": "Packing reopened",
+    "eventVoided": "Parcel voided",
+    "eventUnknown": "Packing action",
+    "actorPlatform": "Platform team",
+    "actorTenant": "Store team",
+    "actorVendor": "Vendor team",
+    "actorSystem": "System",
+    "actorUnknown": "Unspecified actor",
+    "createParcel": "Add empty parcel",
+    "createParcelTitle": "Add a parcel to this order?",
+    "createParcelBody": "This creates an empty parcel only. It does not book a carrier, assign items, dispatch the order or collect payment. Save or discard your draft first.",
+    "createUncertain": "The parcel creation could not be confirmed. Refresh and inspect the parcel list before adding another, to avoid duplicates.",
+    "store": "Store",
+    "seller": "Seller",
+    "storeOwned": "Store-owned order",
+    "backShipments": "Back to shipments"
   }
 }

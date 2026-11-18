@@ -13,9 +13,8 @@ import { PreferenceStorage } from '@core/preferences/preference.storage';
 registerLocaleData(localeAr);
 
 /**
- * Resolves `LOCALE_ID` from the persisted language preference. Language
- * switches reload the document (see I18nService), so reading at bootstrap is
- * always in sync with the catalogue the app renders with.
+ * Supplies the bootstrap locale for Angular formatters. Catalogue changes and
+ * localized list requests are driven by I18nService while the document stays mounted.
  */
 export const APP_LOCALE_ID: Provider = {
   provide: LOCALE_ID,

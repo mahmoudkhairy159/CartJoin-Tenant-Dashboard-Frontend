@@ -11,7 +11,10 @@
     "i18n:merge": "bun scripts/merge-i18n-fragments.mjs",
     "gen:types:check": "bun scripts/generate-backend-types.mjs --check",
     "gen:icons": "bun scripts/generate-icon-subset.mjs",
-    "gen:icons:check": "bun scripts/generate-icon-subset.mjs --check"
+    "gen:icons:check": "bun scripts/generate-icon-subset.mjs --check",
+    "lint": "eslint src",
+    "e2e": "playwright test",
+    "knip": "knip"
   },
   "private": true,
   "packageManager": "bun@1.3.11",
@@ -40,7 +43,8 @@
     "remixicon": "^4.9.1",
     "rxjs": "~7.8.0",
     "sass": "^1.102.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.2.0.tgz"
   },
   "devDependencies": {
     "@angular/build": "^22.1.4",
@@ -50,6 +54,14 @@
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "angular-eslint": "^22.6.0",
+    "eslint": "^10.13.0",
+    "eslint-config-prettier": "^10.1.8",
+    "jscpd": "^5.4.2",
+    "knip": "^6.43.0",
+    "typescript-eslint": "^8.72.1"
   }
 }

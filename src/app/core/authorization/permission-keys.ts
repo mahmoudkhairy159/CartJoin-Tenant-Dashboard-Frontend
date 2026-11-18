@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3d9077be. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 265 permission keys from 44 module tenant_acl.php files,
+// 267 permission keys from 44 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -228,7 +228,9 @@ export type PermissionKey =
   | 'settlements.resolve-dispute'
   | 'settlements.show'
   // Shipping
+  | 'shipments.create'
   | 'shipments.events'
+  | 'shipments.fulfillment'
   | 'shipments.show'
   | 'shipments.tracking'
   | 'shipments.update'
@@ -508,7 +510,9 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settlements.export',
   'settlements.resolve-dispute',
   'settlements.show',
+  'shipments.create',
   'shipments.events',
+  'shipments.fulfillment',
   'shipments.show',
   'shipments.tracking',
   'shipments.update',

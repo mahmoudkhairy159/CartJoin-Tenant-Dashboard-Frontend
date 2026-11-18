@@ -163,11 +163,12 @@
           </div>
         </section>
 
-        <!--
-          `payload_json` is `nullable|array` with no declared shape anywhere on
-          this guard, so it is edited as JSON rather than as invented fields.
-        -->
         <section class="mt-25" formArrayName="rules">
+          <datalist id="promotion-rule-types">
+            <option value="product"></option>
+            <option value="category_in"></option>
+            <option value="cart_total_above"></option>
+          </datalist>
           <h6 class="mb-8">{{ 'promotions.form.rules.title' | translate }}</h6>
           <p class="muted-color mb-15">{{ 'promotions.form.rules.description' | translate }}</p>
 
@@ -183,6 +184,7 @@
                   </label>
                   <input
                     [id]="'rule-kind-' + index"
+                    list="promotion-rule-types"
                     class="input-control"
                     type="text"
                     dir="ltr"
@@ -211,6 +213,7 @@
               </label>
               <textarea
                 [id]="'rule-payload-' + index"
+                [placeholder]="'{&quot;product_ids&quot;:[12,24]}'"
                 class="input-control promotion-form__payload"
                 rows="4"
                 dir="ltr"
@@ -239,6 +242,11 @@
         </section>
 
         <section class="mt-25" formArrayName="rewards">
+          <datalist id="promotion-reward-types">
+            <option value="percentage"></option>
+            <option value="fixed"></option>
+            <option value="free_shipping"></option>
+          </datalist>
           <h6 class="mb-8">{{ 'promotions.form.rewards.title' | translate }}</h6>
           <p class="muted-color mb-15">{{ 'promotions.form.rewards.description' | translate }}</p>
 
@@ -254,6 +262,7 @@
                   </label>
                   <input
                     [id]="'reward-kind-' + index"
+                    list="promotion-reward-types"
                     class="input-control"
                     type="text"
                     dir="ltr"
@@ -282,6 +291,7 @@
               </label>
               <textarea
                 [id]="'reward-payload-' + index"
+                [placeholder]="'{&quot;value&quot;:&quot;10.00&quot;}'"
                 class="input-control promotion-form__payload"
                 rows="4"
                 dir="ltr"

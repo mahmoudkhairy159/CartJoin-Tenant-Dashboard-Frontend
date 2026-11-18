@@ -38,7 +38,7 @@ import { promotionStatusLabels, promotionStatusVariant } from '../promotion-view
  *
  * Rules and rewards are eager-loaded on both index and show, so this page adds
  * the payloads rather than a second request. They are rendered as formatted
- * JSON because that is exactly what they are — no schema exists to lay out.
+ * JSON to preserve recognised and custom payloads.
  */
 @Component({
   selector: 'app-promotion-detail',

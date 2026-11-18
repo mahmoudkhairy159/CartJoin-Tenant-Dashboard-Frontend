@@ -1,0 +1,16 @@
+# Normalize all text files to LF in the repository AND the working tree.
+# Overrides any contributor's core.autocrlf setting, which is what caused
+# the CRLF/LF flip-flopping that made `prettier --check` fail on 966 files.
+* text=auto eol=lf
+
+# Binaries - never normalize
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

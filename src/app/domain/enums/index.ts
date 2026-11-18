@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 583f2492. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3d9077be. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -18,21 +18,27 @@ export * from './commission-adjustment-type';
 export * from './commission-resolution-source';
 export * from './commission-rule-scope';
 export * from './commission-rule-status';
+export * from './commission-rule-status-code';
 export * from './commission-rule-type';
+export * from './commission-rule-type-code';
 export * from './commission-status';
 export * from './config-value-type';
 export * from './content-block-type';
 export * from './coupon-redemption-status';
 export * from './coupon-rejection-reason';
 export * from './coupon-type';
+export * from './coupon-type-code';
 export * from './dispatch-evidence';
+export * from './export-job-status';
 export * from './flash-sale-status';
+export * from './fulfillment-actor-type';
 export * from './gateway-kind';
 export * from './gift-card-policy-status';
 export * from './gift-card-reservation-status';
 export * from './gift-card-status';
 export * from './gift-card-transaction-type';
 export * from './gift-card-type';
+export * from './import-job-status';
 export * from './inventory-adjustment-status';
 export * from './inventory-location-type';
 export * from './inventory-movement-type';
@@ -62,13 +68,20 @@ export * from './notification-topic';
 export * from './notification-type';
 export * from './notification-user-type';
 export * from './operations-actor-type';
+export * from './order-address-type-code';
 export * from './order-payment-status';
 export * from './order-status';
+export * from './order-status-code';
 export * from './order-wallet-payment-status';
 export * from './otp-purpose';
+export * from './packing-manifest-action';
+export * from './packing-manifest-state';
 export * from './payment-gateway-provider';
+export * from './payment-gateway-provider-code';
 export * from './payment-intent-status';
+export * from './payment-intent-status-code';
 export * from './payment-payment-status';
+export * from './payment-status-code';
 export * from './payout-event-processing-status';
 export * from './payout-event-type';
 export * from './payout-status';
@@ -80,6 +93,8 @@ export * from './product-review-action';
 export * from './product-review-actor-type';
 export * from './product-status';
 export * from './product-type';
+export * from './promotion-condition-kind';
+export * from './promotion-reward-kind';
 export * from './promotion-status';
 export * from './recommendation-exclusion-scope';
 export * from './recommendation-placement';
@@ -106,6 +121,7 @@ export * from './settlement-status';
 export * from './shipment-status';
 export * from './shipping-method-type';
 export * from './shipping-status';
+export * from './shipping-status-code';
 export * from './subscription-status';
 export * from './support-ticket-priority';
 export * from './support-ticket-status';
@@ -124,6 +140,7 @@ export * from './tenant-type-enum';
 export * from './tenant-vendor-actor-type';
 export * from './tenant-vendor-status';
 export * from './tenant-webhook-delivery-status';
+export * from './upload-session-status';
 export * from './user-address-type';
 export * from './user-export-job-status';
 export * from './user-export-job-type';

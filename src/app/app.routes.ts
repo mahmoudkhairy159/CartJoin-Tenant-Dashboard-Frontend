@@ -37,7 +37,6 @@ import {
   SHIPPING_ZONE_PERMISSIONS,
 } from '@features/shipping/shipping.permissions';
 import {
-  SHIPPING_PROVIDER_PERMISSIONS,
   SHIPPING_RATE_QUOTE_PERMISSIONS,
 } from '@features/shipping-providers/shipping-providers.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
@@ -58,15 +57,12 @@ import {
   NAVIGATION_MENU_PERMISSIONS,
 } from '@features/cms/cms.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
-import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
-import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
 } from '@features/settlements/settlements.permissions';
 import {
-  GIFT_CARD_PERMISSIONS,
   GIFT_CARD_POLICY_PERMISSIONS,
 } from '@features/gift-cards/gift-cards.permissions';
 
@@ -95,6 +91,13 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'fulfillment/orders/:id',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('@features/fulfillment/packing-page.component').then(m => m.PackingPageComponent),
+        data: { permission: SHIPMENT_PERMISSIONS.show, title: 'packing.title', breadcrumb: 'packing.title' },
+      },
       {
         path: 'marketplace-operations',
         canMatch: [permissionGuard],

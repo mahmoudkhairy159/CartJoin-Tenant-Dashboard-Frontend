@@ -15,7 +15,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
 
@@ -27,6 +27,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { OrderStatus } from '@domain/enums/order-status';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import {
   Order,
   OrderAddress,
@@ -53,6 +54,7 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import { SHIPMENT_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
   orderItemColumns,
@@ -105,6 +107,7 @@ import {
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
+    RouterLink,
     StatusChipComponent,
   ],
   templateUrl: './order-detail.component.html',
@@ -124,6 +127,7 @@ export class OrderDetailComponent {
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly packingPermissions = SHIPMENT_PERMISSIONS;
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
   ];
@@ -237,21 +241,23 @@ export class OrderDetailComponent {
    */
   readonly availableTransitions = computed<readonly OrderStatus[]>(() => {
     const current = this.order();
-    if (!current) {
+    if (!current || current.settlement_review_at) {
       return [];
     }
     if (!this.permissions.has(this.session.tenantAdmin()?.role, ORDER_PERMISSIONS.updateStatus)) {
       return [];
     }
     return (Object.keys(this.statusLabels()) as OrderStatus[]).filter(
-      (target) => target !== OrderStatus.CANCELLED && canTransitionOrder(current.status, target),
+      (target) => target !== OrderStatus.CANCELLED &&
+        (target !== OrderStatus.REFUNDED || current.payment_status === OrderPaymentStatus.REFUNDED) &&
+        canTransitionOrder(current.status, target),
     );
   });
 
   readonly canCancel = computed(() => {
     const current = this.order();
     return (
-      !!current &&
+      !!current && !current.settlement_review_at &&
       canTransitionOrder(current.status, OrderStatus.CANCELLED) &&
       this.permissions.has(this.session.tenantAdmin()?.role, ORDER_PERMISSIONS.cancel)
     );

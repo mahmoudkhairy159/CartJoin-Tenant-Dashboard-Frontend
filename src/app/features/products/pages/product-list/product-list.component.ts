@@ -1,3 +1,8 @@
+import { BulkPublishDialogComponent } from './bulk-publish-dialog.component';
+import { SelectionModel } from '@angular/cdk/collections';
+import { toCsvBlob } from '@shared/utils/to-csv';
+import { downloadBlob } from '@shared/utils/download-blob';
+import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
@@ -8,6 +13,7 @@ import {
   OnInit,
   Signal,
   computed,
+  linkedSignal,
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,7 +60,6 @@ import {
   PRODUCT_FILTER_SPEC,
   PRODUCT_SORTABLE_COLUMNS,
   ProductFilters,
-  ProductListQuery,
 } from '../../models/product-filters.model';
 import { ProductsApiService } from '../../services/products-api.service';
 import {
@@ -70,6 +75,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SavedViewsComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
@@ -103,6 +109,101 @@ export class ProductListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+
+  readonly savedViewScope = computed(() => {
+    const actor = this.session.tenantAdmin();
+    if (!actor) return null;
+    const tenant = actor.tenant_id;
+    return tenant ? `tenant.products.${actor.id}.${tenant}` : null;
+  });
+  readonly savedViewLabels = translatedComputed(() => ({
+    views: this.i18n.instant('savedViews.views'),
+    name: this.i18n.instant('savedViews.name'),
+    save: this.i18n.instant('savedViews.save'),
+    remove: this.i18n.instant('savedViews.remove'),
+    unavailable: this.i18n.instant('savedViews.unavailable'),
+  }));
+
+  restoreView(view: SavedListView): void {
+    const sort =
+      view.sort && this.sortableColumns.some((field) => field === view.sort?.field)
+        ? view.sort
+        : null;
+    this.list.applyFilters(view.filters, sort);
+  }
+
+  readonly selectedIds = linkedSignal(() => {
+    this.page();
+    return new SelectionModel<number>(true);
+  });
+  private readonly selectionVersion = linkedSignal(() => {
+    this.selectedIds();
+    return 0;
+  });
+  readonly selectedCount = computed(() => {
+    this.selectionVersion();
+    return this.selectedIds().selected.length;
+  });
+
+  toggleSelection(id: number): void {
+    this.selectedIds().toggle(id);
+    this.selectionVersion.update((version) => version + 1);
+  }
+
+  togglePage(): void {
+    const rows = this.page()?.items ?? [];
+    const selection = this.selectedIds();
+    if (rows.every((row) => selection.isSelected(row.id))) selection.clear();
+    else selection.select(...rows.map((row) => row.id));
+    this.selectionVersion.update((version) => version + 1);
+  }
+
+  readonly selectionPermissions = [
+    PRODUCT_PERMISSIONS.publish,
+    PRODUCT_PERMISSIONS.export,
+  ] as const;
+  readonly canExportSelected = computed(() => {
+    const role = this.session.tenantAdmin()?.role;
+    return (
+      this.permissions.isAuthoritative(role) &&
+      this.permissions.has(role, PRODUCT_PERMISSIONS.export)
+    );
+  });
+
+  reviewSelected(): void {
+    if (
+      this.status() !== 'ready' ||
+      !this.permissions.has(this.session.tenantAdmin()?.role, PRODUCT_PERMISSIONS.publish)
+    )
+      return;
+    const products = (this.page()?.items ?? []).filter((row) =>
+      this.selectedIds().isSelected(row.id),
+    );
+    if (!products.length) return;
+    this.dialog
+      .open(BulkPublishDialogComponent, { data: products, width: '600px', maxWidth: '96vw' })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.retry());
+  }
+
+  exportSelected(): void {
+    if (this.status() !== 'ready' || !this.canExportSelected()) return;
+    const rows = (this.page()?.items ?? []).filter((row) => this.selectedIds().isSelected(row.id));
+    if (!rows.length) return;
+    downloadBlob(
+      toCsvBlob(rows, [
+        { header: this.i18n.instant('table.columns.id'), value: (row) => row.id },
+        { header: this.i18n.instant('products.columns.name'), value: (row) => row.name },
+        { header: this.i18n.instant('products.columns.sku'), value: (row) => row.sku },
+        {
+          header: this.i18n.instant('products.columns.status'),
+          value: (row) => row.status_label ?? row.status,
+        },
+      ]),
+      'selected-products.csv',
+    );
+  }
 
   readonly permissionsMap = PRODUCT_PERMISSIONS;
   private readonly confirm = createConfirmAction();

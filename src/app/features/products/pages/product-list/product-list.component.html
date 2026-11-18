@@ -15,6 +15,15 @@
       (queryChange)="applyFilters($event)"
       (sortChange)="applySort($event)"
     />
+    @if (!relatedScope) {
+      <cj-saved-views
+        [scope]="savedViewScope()"
+        [filters]="filterQuery()"
+        [sort]="sortState()"
+        [labels]="savedViewLabels()"
+        (restore)="restoreView($event)"
+      />
+    }
 
     <div class="product-list__actions-group d-flex align-items-center">
       <app-action-button
@@ -64,6 +73,38 @@
     (emptyAction)="create()"
   >
     @if (page(); as productPage) {
+      <div *appHasPermission="selectionPermissions">
+        <label
+          ><input
+            type="checkbox"
+            [checked]="productPage.items.length > 0 && selectedCount() === productPage.items.length"
+            [indeterminate]="selectedCount() > 0 && selectedCount() < productPage.items.length"
+            (change)="togglePage()"
+          />
+          {{ 'selectionExport.selectPage' | translate }}</label
+        >
+        @if (selectedCount() > 0) {
+          <button
+            *appHasPermission="permissionsMap.publish"
+            mat-button
+            type="button"
+            (click)="reviewSelected()"
+            [disabled]="status() !== 'ready'"
+          >
+            {{ 'bulkPublication.title' | translate }}
+          </button>
+          @if (canExportSelected()) {
+            <button
+              mat-button
+              type="button"
+              (click)="exportSelected()"
+              [disabled]="status() !== 'ready'"
+            >
+              {{ 'selectionExport.export' | translate: { count: selectedCount() } }}
+            </button>
+          }
+        }
+      </div>
       <app-data-table
         [columns]="columns()"
         [data]="productPage"
@@ -84,6 +125,13 @@
         </ng-template>
 
         <ng-template appDataTableCell="sku" let-row>
+          <input
+            *appHasPermission="selectionPermissions"
+            type="checkbox"
+            [checked]="selectedIds().isSelected(row.id)"
+            [attr.aria-label]="('selectionExport.select' | translate) + ' ' + (row.name || row.id)"
+            (change)="toggleSelection(row.id)"
+          />
           <bdi dir="ltr">{{ row.sku ?? ('products.emptyValue' | translate) }}</bdi>
         </ng-template>
 

@@ -43,5 +43,6 @@ function escapeCsvField(value: unknown): string {
   const text =
     typeof value === 'object' ? JSON.stringify(value) : String(value as string | number | boolean);
 
-  return `"${text.replace(/"/g, '""')}"`;
+  const safeText = typeof value === 'string' && /^\s*[=+@-]/.test(text) ? "'" + text : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
 }

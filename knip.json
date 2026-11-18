@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.ts",
+    "src/testing/setup.ts",
+    "e2e/**/*.spec.ts",
+    "e2e/support/**/*.ts",
+    "scripts/*.cjs",
+    "scripts/*.mjs"
+  ],
+  "project": ["src/**/*.{ts,html}"],
+  "ignore": ["src/app/domain/enums/**", "src/app/core/authorization/permission-keys.ts"],
+  "ignoreDependencies": ["quill"],
+  "angular": true
+}
