@@ -1,0 +1,32 @@
+{
+  "en": { "productReview": {
+    "owningStore": "Store", "vendor": "Vendor",
+    "noReceipt": "No review receipt recorded",
+    "withdrawTitle": "Withdraw this offer?", "withdrawPrompt": "The offer will become inactive. Existing purchases and earlier review receipts remain available. Publishing again requires a current review.", "withdraw": "Withdraw publication",
+    "editHint": "Save catalog content here. Open Publication review on the product page to request, approve or withdraw publication.",
+    "title": "Publication review", "intro": "Inspect the current product, images and variants. Record a clear explanation when submitting, publishing or returning an offer for correction.",
+    "refresh": "Refresh review", "vendorNotice": "Changing public catalog content or images returns a published offer to Draft. Correct the content, then submit it again. Ordinary price and stock updates keep the existing review.",
+    "conflict": "The content or decision changed. Your explanation is retained. Refresh, inspect the current product and reconsider your decision before retrying.", "saved": "The decision was recorded. Earlier receipts remain in the history.",
+    "revision": "Review revision {{revision}}", "readiness": "Before this offer can be published", "readinessHint": "Correct these requirements, then refresh. Returning an offer for correction and withdrawing it remain available when permitted.",
+    "compare": "Compare submitted and current content", "compareHint": "This summary compares stored catalog references. Inspect the current descriptions, images and variants in their tabs before deciding. A changed marker can also indicate replaced media or changed variant options.",
+    "field": "Catalog field", "submittedContent": "Latest submission", "currentContent": "Current content", "changed": "Changed", "sku": "Product SKU", "nameEN": "English name", "nameAR": "Arabic name", "variants": "Variant identities", "categories": "Category references", "images": "Gallery images",
+    "reason": "Submission or decision explanation", "reasonHint": "Use 10–4000 characters. Explain what you checked or what must be corrected.", "reasonInvalid": "Enter a clear explanation of 10–4000 characters.",
+    "submit": "Submit current content", "approve": "Approve and publish", "reject": "Return for correction", "history": "Review history", "noHistory": "No review receipt has been recorded. Existing product status does not prove a past human approval.", "older": "Load older receipts", "loading": "Loading publication review…",
+    "submitted": "Submitted for review", "approved": "Approved for publication", "rejected": "Returned for correction", "invalidated": "Previous review invalidated", "platform": "Platform team", "store": "Store team", "seller": "Vendor team", "system": "System", "unknown": "Unresolved actor"
+  } },
+  "ar": { "productReview": {
+    "owningStore": "المتجر", "vendor": "البائع",
+    "noReceipt": "لم يُسجّل إيصال مراجعة",
+    "withdrawTitle": "هل تريد سحب هذا العرض من النشر؟", "withdrawPrompt": "سيصبح العرض غير نشط. تبقى المشتريات الحالية وإيصالات المراجعة السابقة متاحة. يحتاج النشر مجددًا إلى مراجعة حالية.", "withdraw": "سحب من النشر",
+    "editHint": "احفظ محتوى الكتالوج هنا. افتح مراجعة النشر في صفحة المنتج لطلب النشر أو اعتماده أو سحبه.",
+    "title": "مراجعة النشر", "intro": "افحص المنتج الحالي وصوره وخياراته. سجّل توضيحًا واضحًا عند إرساله للمراجعة أو نشره أو إعادته للتصحيح.",
+    "refresh": "تحديث المراجعة", "vendorNotice": "تعديل محتوى الكتالوج العام أو الصور يعيد العرض المنشور إلى مسودة. صحح المحتوى ثم أرسله مجددًا. تحديث السعر والمخزون المعتاد يحتفظ بالمراجعة الحالية.",
+    "conflict": "تغير المحتوى أو القرار. احتفظنا بتوضيحك. حدّث وافحص المنتج الحالي وأعد النظر في القرار قبل المحاولة مجددًا.", "saved": "سُجّل القرار مع الاحتفاظ بالإيصالات السابقة في السجل.",
+    "revision": "إصدار المراجعة {{revision}}", "readiness": "متطلبات نشر هذا العرض", "readinessHint": "استوفِ هذه المتطلبات ثم حدّث. تظل إعادة العرض للتصحيح وسحبه من النشر متاحة وفق صلاحياتك.",
+    "compare": "مقارنة المحتوى المرسل بالمحتوى الحالي", "compareHint": "يقارن هذا الملخص مراجع الكتالوج المحفوظة. افحص الأوصاف والصور والخيارات الحالية في تبويباتها قبل اتخاذ القرار. قد تدل علامة التغيير أيضًا على استبدال صورة أو تغيير خيارات المنتج.",
+    "field": "حقل الكتالوج", "submittedContent": "آخر إرسال للمراجعة", "currentContent": "المحتوى الحالي", "changed": "تغير", "sku": "رمز المنتج", "nameEN": "الاسم بالإنجليزية", "nameAR": "الاسم بالعربية", "variants": "هويات خيارات المنتج", "categories": "مراجع التصنيفات", "images": "صور المعرض",
+    "reason": "توضيح الإرسال أو القرار", "reasonHint": "استخدم من ١٠ إلى ٤٠٠٠ حرف. وضح ما راجعته أو ما يحتاج إلى التصحيح.", "reasonInvalid": "أدخل توضيحًا واضحًا من ١٠ إلى ٤٠٠٠ حرف.",
+    "submit": "إرسال المحتوى الحالي", "approve": "الاعتماد والنشر", "reject": "إعادة للتصحيح", "history": "سجل المراجعة", "noHistory": "لم يُسجّل إيصال مراجعة بعد. حالة المنتج الحالية لا تثبت اعتمادًا بشريًا سابقًا.", "older": "تحميل الإيصالات الأقدم", "loading": "جارٍ تحميل مراجعة النشر…",
+    "submitted": "أُرسل للمراجعة", "approved": "اعتُمد للنشر", "rejected": "أُعيد للتصحيح", "invalidated": "أُلغيت صلاحية المراجعة السابقة", "platform": "فريق المنصة", "store": "فريق المتجر", "seller": "فريق البائع", "system": "النظام", "unknown": "جهة غير متحقق منها"
+  } }
+}
