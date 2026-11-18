@@ -48,6 +48,7 @@ import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissio
 import { REFERENCE_DATA_ROUTE_PERMISSIONS } from '@features/reference-data/reference-data.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-settings.permissions';
+import { FEATURE_POLICY_PERMISSIONS } from '@features/feature-policies/feature-policy.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
@@ -103,6 +104,12 @@ export const routes: Routes = [
         canMatch: [permissionGuard],
         loadComponent: () => import('@features/discovery/discovery.component').then((m) => m.DiscoveryComponent),
         data: { permission: 'discovery.manage', title: 'nav.discovery', breadcrumb: 'nav.discovery' },
+      },
+      {
+        path: 'cart-recovery',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/growth/cart-recovery/cart-recovery.component').then((module) => module.CartRecoveryComponent),
+        data: { permission: 'cart-recovery.show', title: 'cartRecovery.title', breadcrumb: 'cartRecovery.title' },
       },
       {
         path: 'marketplace-operations',
@@ -825,6 +832,20 @@ export const routes: Routes = [
         data: {
           title: 'notifications.title',
           breadcrumb: 'notifications.title',
+        },
+      },
+      {
+        path: 'feature-policies',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () =>
+          import('@features/feature-policies/feature-policies.component').then(
+            (module) => module.FeaturePoliciesComponent,
+          ),
+        data: {
+          permission: FEATURE_POLICY_PERMISSIONS.manage,
+          title: 'featurePolicies.title',
+          breadcrumb: 'featurePolicies.title',
         },
       },
       {

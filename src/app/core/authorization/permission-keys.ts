@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9e667185. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 04e44e81. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 270 permission keys from 44 module tenant_acl.php files,
+// 273 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -33,6 +33,9 @@ export type PermissionKey =
   | 'brands.destroy'
   | 'brands.show'
   | 'brands.update'
+  // Cart
+  | 'cart-recovery.retry'
+  | 'cart-recovery.show'
   // Category
   | 'categories.create'
   | 'categories.destroy'
@@ -211,6 +214,7 @@ export type PermissionKey =
   | 'seo.settings.manage'
   | 'seo.sitemap.regenerate'
   // Settings
+  | 'feature-policies.manage'
   | 'settings.export'
   | 'settings.manage'
   | 'settings.show'
@@ -344,6 +348,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'brands.destroy',
   'brands.show',
   'brands.update',
+  'cart-recovery.retry',
+  'cart-recovery.show',
   'catalog.attributes.manage',
   'catalog.products.create',
   'catalog.products.destroy',
@@ -390,6 +396,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'faqs.destroy',
   'faqs.show',
   'faqs.update',
+  'feature-policies.manage',
   'flash-sales.activate',
   'flash-sales.cancel',
   'flash-sales.create',

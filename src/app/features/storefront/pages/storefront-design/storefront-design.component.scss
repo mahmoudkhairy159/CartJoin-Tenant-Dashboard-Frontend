@@ -1,0 +1,70 @@
+.design-flow {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--appSpace4);
+  margin-block-end: var(--appSpace5);
+
+  p {
+    margin: 0;
+  }
+}
+
+.design-fields {
+  display: grid;
+  gap: var(--appSpace5);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.design-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--appSpace5);
+}
+
+.design-preview-option {
+  min-inline-size: 10rem;
+}
+
+.design-template-option {
+  max-inline-size: 24rem;
+}
+
+.design-template-language {
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+
+  legend {
+    font-weight: 600;
+    margin-block-end: var(--appSpace3);
+  }
+}
+
+.design-color {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace3);
+}
+
+.design-swatch {
+  flex: 0 0 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 0.25rem;
+}
+
+.design-actions {
+  margin-block-start: var(--appSpace5);
+}
+
+@media (max-width: 767px) {
+  .design-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

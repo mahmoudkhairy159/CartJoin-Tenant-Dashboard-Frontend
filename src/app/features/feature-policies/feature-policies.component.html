@@ -1,0 +1,205 @@
+@if (loading() && !features().length) {
+  <app-loading-block [label]="'featurePolicies.loading' | translate" />
+} @else if (loadError(); as error) {
+  <app-error-state
+    [title]="'featurePolicies.loadFailed' | translate"
+    [message]="error | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (policy(); as active) {
+  <div class="policy-workspace">
+    <app-entity-card [title]="'featurePolicies.features' | translate">
+      @for (audience of audiences; track audience) {
+        <section class="feature-group">
+          <h3>{{ 'featurePolicies.audiences.' + audience | translate }}</h3>
+          @for (feature of features(); track feature.key) {
+            @if (feature.audience === audience) {
+              <button
+                type="button"
+                class="feature-selector"
+                [attr.data-feature-key]="feature.key"
+                [attr.aria-pressed]="active.key === feature.key"
+                [disabled]="loading() || busy() || (dirty() && active.key !== feature.key)"
+                (click)="select(feature)"
+              >
+                <span>{{ feature.label }}</span>
+                @if (!feature.granted) {
+                  <small>{{ 'featurePolicies.reasons.not_included' | translate }}</small>
+                }
+              </button>
+            }
+          }
+        </section>
+      }
+    </app-entity-card>
+
+    <div class="policy-detail">
+      @if (writeError(); as message) {
+        <app-alert tone="danger">{{ message | translate }}</app-alert>
+      }
+      @if (feedback(); as message) {
+        <app-alert tone="success">{{ message | translate }}</app-alert>
+      }
+
+      <app-entity-card [title]="active.label">
+        <p>{{ active.description }}</p>
+        <p class="policy-status" [attr.data-feature-available]="active.available">
+          <strong>{{ 'featurePolicies.defaultStatus' | translate }}</strong>
+          <span>{{ 'featurePolicies.reasons.' + active.reason | translate }}</span>
+        </p>
+
+        <form (ngSubmit)="saveDefaults()" [attr.aria-busy]="saving()">
+          <fieldset class="policy-defaults" [disabled]="busy() || loading() || !active.granted">
+            <div>
+              <mat-checkbox
+                id="feature-policy-master"
+                [checked]="defaults().master_enabled"
+                [disabled]="busy() || loading() || !active.granted"
+                (change)="setDefault('master_enabled', $event.checked)"
+              >
+                {{ 'featurePolicies.master' | translate }}
+              </mat-checkbox>
+              <p class="muted-color">{{ 'featurePolicies.masterHelp' | translate }}</p>
+            </div>
+            <div>
+              <mat-checkbox
+                id="feature-policy-default"
+                [checked]="defaults().default_enabled"
+                [disabled]="busy() || loading() || !active.granted"
+                (change)="setDefault('default_enabled', $event.checked)"
+              >
+                {{ 'featurePolicies.audienceDefault' | translate }}
+              </mat-checkbox>
+              <p class="muted-color">
+                {{
+                  (active.audience === 'tenant'
+                    ? 'featurePolicies.tenantDefaultHelp'
+                    : 'featurePolicies.audienceDefaultHelp'
+                  ) | translate
+                }}
+              </p>
+            </div>
+          </fieldset>
+          @if (active.granted) {
+            <div class="policy-actions app-form-actions">
+              <app-action-button [disabled]="busy() || !dirty()" (clicked)="resetDraft()">
+                {{ 'featurePolicies.discard' | translate }}
+              </app-action-button>
+              <app-action-button
+                type="submit"
+                variant="primary"
+                testId="save-feature-policy"
+                [disabled]="busy() || loading() || !dirty()"
+                [loading]="saving()"
+              >
+                {{ 'featurePolicies.save' | translate }}
+              </app-action-button>
+            </div>
+          }
+        </form>
+      </app-entity-card>
+
+      @if (active.audience !== 'tenant') {
+        <app-entity-card [title]="'featurePolicies.overrides.' + active.audience | translate">
+          <p class="muted-color">{{ 'featurePolicies.overrideHelp' | translate }}</p>
+          @if (dirty()) {
+            <app-alert tone="info">{{
+              'featurePolicies.saveBeforeOverrides' | translate
+            }}</app-alert>
+          }
+          <form class="policy-search" (ngSubmit)="loadSubjects()">
+            <div>
+              <label for="feature-policy-subject-query">
+                {{ 'featurePolicies.searchLabel.' + active.audience | translate }}
+              </label>
+              <input
+                id="feature-policy-subject-query"
+                class="input-control"
+                type="search"
+                maxlength="100"
+                name="query"
+                [disabled]="busy()"
+                [(ngModel)]="search"
+              />
+            </div>
+            <app-action-button type="submit" testId="search-feature-subjects" [disabled]="busy()">
+              {{ 'featurePolicies.search' | translate }}
+            </app-action-button>
+          </form>
+          @if (loadingSubjects()) {
+            <app-loading-block
+              [label]="'featurePolicies.loadingSubjects' | translate"
+              [repeat]="2"
+            />
+          } @else if (subjectError(); as error) {
+            <app-error-state
+              [title]="'featurePolicies.subjectsFailed' | translate"
+              [message]="error | translate"
+              [retryLabel]="'actions.retry' | translate"
+              (retry)="loadSubjects()"
+            />
+          } @else if (subjects().length === 0) {
+            <p class="muted-color">{{ 'featurePolicies.noSubjects' | translate }}</p>
+          } @else {
+            <ul class="policy-subjects">
+              @for (subject of subjects(); track subject.id) {
+                <li
+                  [attr.data-subject-id]="subject.id"
+                  [attr.data-feature-available]="subject.available"
+                  [attr.aria-busy]="savingSubject() === subject.id"
+                >
+                  <div>
+                    <strong
+                      ><bdi>{{ subject.name }}</bdi></strong
+                    >
+                    <p class="muted-color">
+                      {{
+                        'featurePolicies.subjectChoice.' +
+                          (subject.enabled === null
+                            ? 'inherit'
+                            : subject.enabled
+                              ? 'allow'
+                              : 'deny') | translate
+                      }}
+                      <span aria-hidden="true"> · </span>
+                      {{ 'featurePolicies.reasons.' + subject.reason | translate }}
+                    </p>
+                  </div>
+                  <div
+                    class="subject-actions"
+                    role="group"
+                    [attr.aria-label]="
+                      'featurePolicies.overrideFor' | translate: { name: subject.name }
+                    "
+                  >
+                    @for (choice of subjectChoices; track choice.key) {
+                      <button
+                        type="button"
+                        class="policy-choice"
+                        [attr.data-testid]="'subject-policy-' + choice.key"
+                        [attr.aria-pressed]="subject.enabled === choice.enabled"
+                        [disabled]="
+                          busy() ||
+                          loading() ||
+                          dirty() ||
+                          (choice.enabled === true && !active.granted)
+                        "
+                        (click)="setSubject(subject, choice.enabled)"
+                      >
+                        {{ 'featurePolicies.subjectChoice.' + choice.key | translate }}
+                      </button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+            <p class="muted-color policy-limit">{{ 'featurePolicies.searchLimit' | translate }}</p>
+          }
+        </app-entity-card>
+      }
+    </div>
+  </div>
+} @else {
+  <app-alert tone="info">{{ 'featurePolicies.empty' | translate }}</app-alert>
+}

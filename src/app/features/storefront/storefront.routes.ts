@@ -5,9 +5,8 @@ import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { STOREFRONT_PERMISSIONS } from './storefront.permissions';
 
 /**
- * Two singletons behind two independent keys — a role that arranges the home
- * page need not be able to change maintenance mode, so there is no parent
- * grant.
+ * Settings and design share the storefront settings permission. Home layout
+ * uses its own permission so it can be delegated independently.
  */
 export const storefrontRoutes: Routes = [
   {
@@ -27,6 +26,20 @@ export const storefrontRoutes: Routes = [
       permission: STOREFRONT_PERMISSIONS.settings,
       title: 'storefront.settings.title',
       breadcrumb: 'storefront.settings.title',
+    },
+  },
+  {
+    path: 'design',
+    loadComponent: () =>
+      import('./pages/storefront-design/storefront-design.component').then(
+        (module) => module.StorefrontDesignComponent,
+      ),
+    canMatch: [permissionGuard],
+    canDeactivate: [unsavedChangesGuard],
+    data: {
+      permission: STOREFRONT_PERMISSIONS.settings,
+      title: 'storefront.design.title',
+      breadcrumb: 'storefront.design.title',
     },
   },
   {

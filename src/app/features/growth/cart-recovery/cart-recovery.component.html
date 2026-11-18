@@ -1,0 +1,100 @@
+<app-entity-card [title]="'cartRecovery.title' | translate">
+  <p class="recovery-intro">{{ 'cartRecovery.description' | translate }}</p>
+  <p class="recovery-notice">{{ 'cartRecovery.testOnly' | translate }}</p>
+  <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">{{
+    'cartRecovery.refresh' | translate
+  }}</app-action-button>
+  @if (loading()) {
+    <p role="status">{{ 'cartRecovery.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'cartRecovery.error' | translate }}</p>
+  } @else if (data(); as result) {
+    @if (!result.enabled) {
+      <p class="recovery-notice">{{ 'cartRecovery.disabled' | translate }}</p>
+    }
+    @for (row of result.items; track row.id) {
+      <article class="recovery-row" data-testid="cart-recovery-work">
+        <div>
+          <h2>
+            {{ 'cartRecovery.cart' | translate }} <bdi>#{{ row.cart_reference }}</bdi>
+          </h2>
+          <p class="recovery-state">{{ 'cartRecovery.status.' + row.status | translate }}</p>
+          @if (row.reason) {
+            <p>{{ 'cartRecovery.reasons.' + row.reason | translate }}</p>
+          }
+          <dl>
+            <div>
+              <dt>{{ 'cartRecovery.attempts' | translate }}</dt>
+              <dd>
+                <bdi>{{ row.attempts }}/{{ row.maximum_attempts }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'cartRecovery.action' | translate }}</dt>
+              <dd>
+                <bdi>{{ row.action_at | date: 'medium' }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'cartRecovery.deadline' | translate }}</dt>
+              <dd>
+                <bdi>{{ row.deadline_at | date: 'medium' }}</bdi>
+              </dd>
+            </div>
+            @if (row.accepted_test_at) {
+              <div>
+                <dt>{{ 'cartRecovery.acceptedAt' | translate }}</dt>
+                <dd>
+                  <bdi>{{ row.accepted_test_at | date: 'medium' }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </div>
+        @if (row.can_retry) {
+          <app-action-button
+            *appHasPermission="retryPermission"
+            variant="secondary"
+            (clicked)="select(row.id)"
+            >{{ 'cartRecovery.retry' | translate }}</app-action-button
+          >
+        }
+        @if (selected() === row.id) {
+          <form class="recovery-form" [formGroup]="form" (ngSubmit)="retry()">
+            <label [for]="'recovery-reason-' + row.id">{{
+              'cartRecovery.reason' | translate
+            }}</label>
+            <textarea
+              [id]="'recovery-reason-' + row.id"
+              formControlName="reason"
+              rows="3"
+              maxlength="500"
+              [attr.aria-describedby]="'recovery-hint-' + row.id"
+            ></textarea>
+            <p [id]="'recovery-hint-' + row.id">{{ 'cartRecovery.reasonHint' | translate }}</p>
+            <app-action-button type="submit" variant="secondary" [disabled]="form.invalid">{{
+              'cartRecovery.retry' | translate
+            }}</app-action-button>
+          </form>
+        }
+      </article>
+    } @empty {
+      <p class="recovery-empty">{{ 'cartRecovery.empty' | translate }}</p>
+    }
+    <nav class="recovery-pagination" [attr.aria-label]="'cartRecovery.pagination' | translate">
+      <app-action-button
+        variant="secondary"
+        [disabled]="result.current_page <= 1"
+        (clicked)="load(page() - 1)"
+        >{{ 'cartRecovery.previous' | translate }}</app-action-button
+      >
+      <bdi>{{ result.current_page }} / {{ result.last_page }}</bdi>
+      <app-action-button
+        variant="secondary"
+        [disabled]="result.current_page >= result.last_page"
+        (clicked)="load(page() + 1)"
+        >{{ 'cartRecovery.next' | translate }}</app-action-button
+      >
+    </nav>
+  }
+</app-entity-card>

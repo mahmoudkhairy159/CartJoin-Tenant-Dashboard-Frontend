@@ -13,6 +13,8 @@ import {
   StorefrontSettingsPayload,
 } from '@domain/models/storefront.model';
 
+import { StorefrontDesign, StorefrontDesignWorkspace } from '../storefront-design.model';
+
 export interface StorefrontWriteOptions {
   context?: HttpContext;
 }
@@ -40,6 +42,44 @@ export class StorefrontApiService {
     options: StorefrontWriteOptions = {},
   ): Observable<StorefrontSettings | undefined> {
     return this.api.put<StorefrontSettings>('storefront/settings', payload, options);
+  }
+
+  showDesign(): Observable<StorefrontDesignWorkspace | undefined> {
+    return this.api.get<StorefrontDesignWorkspace>('storefront/design');
+  }
+
+  updateDesign(
+    revision: number,
+    design: StorefrontDesign,
+    options: StorefrontWriteOptions = {},
+  ): Observable<StorefrontDesignWorkspace | undefined> {
+    return this.api.put<StorefrontDesignWorkspace>(
+      'storefront/design',
+      { revision, design },
+      options,
+    );
+  }
+
+  publishDesign(
+    revision: number,
+    options: StorefrontWriteOptions = {},
+  ): Observable<StorefrontDesignWorkspace | undefined> {
+    return this.api.post<StorefrontDesignWorkspace>(
+      'storefront/design/publish',
+      { revision },
+      options,
+    );
+  }
+
+  resetDesign(
+    revision: number,
+    options: StorefrontWriteOptions = {},
+  ): Observable<StorefrontDesignWorkspace | undefined> {
+    return this.api.post<StorefrontDesignWorkspace>(
+      'storefront/design/reset',
+      { revision },
+      options,
+    );
   }
 
   /** Answers `{home_config}`; the wrapper is unwrapped here. */

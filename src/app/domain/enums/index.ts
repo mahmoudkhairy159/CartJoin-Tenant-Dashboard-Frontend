@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9e667185. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 04e44e81. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -12,6 +12,8 @@ export * from './banner-placement';
 export * from './billing-cycle';
 export * from './billing-invoice-status';
 export * from './branch-address-type';
+export * from './cart-recovery-reason';
+export * from './cart-recovery-status';
 export * from './cms-page-status';
 export * from './commerce-mode';
 export * from './commission-adjustment-type';

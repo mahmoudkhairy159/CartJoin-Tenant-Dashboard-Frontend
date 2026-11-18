@@ -1,0 +1,339 @@
+@if (!workspace() && busy()) {
+  <app-loading-block [label]="'storefront.design.loading' | translate" />
+} @else if (loadError(); as message) {
+  <app-error-state
+    [title]="'storefront.design.loadFailed' | translate"
+    [message]="message | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (workspace(); as state) {
+  <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="busy()">
+    <div class="design-flow">
+      <div>
+        <p>{{ 'storefront.design.instructions' | translate }}</p>
+        <p class="muted-color">
+          {{
+            (changesToPublish() ? 'storefront.design.draftAhead' : 'storefront.design.inSync')
+              | translate
+          }}
+        </p>
+      </div>
+      <div class="app-form-actions">
+        @if (state.preview_url) {
+          <div class="design-preview-option">
+            <label class="d-block mb-8 fw-medium gray-color" for="design-preview-page">
+              {{ 'storefront.design.previewPage' | translate }}
+            </label>
+            <select
+              #pageChoice
+              id="design-preview-page"
+              class="input-control"
+              [value]="previewPath()"
+              [disabled]="busy() || previewPending()"
+              (change)="selectPreviewPath(pageChoice.value)"
+            >
+              @for (page of previewPages; track page.path) {
+                <option [value]="page.path">
+                  {{ 'storefront.design.templateNames.' + page.template | translate }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+        <app-action-button
+          testId="preview-storefront-design"
+          [disabled]="busy() || hasUnsavedChanges() || !state.preview_url"
+          [loading]="previewPending()"
+          (clicked)="preview()"
+        >
+          {{ 'storefront.design.preview' | translate }}
+        </app-action-button>
+        <app-action-button
+          testId="publish-storefront-design"
+          [disabled]="busy() || hasUnsavedChanges() || conflict() || !changesToPublish()"
+          (clicked)="publish()"
+        >
+          {{ 'storefront.design.publish' | translate }}
+        </app-action-button>
+      </div>
+    </div>
+
+    @if (!state.preview_url) {
+      <app-alert tone="info">{{ 'storefront.design.previewUnavailable' | translate }}</app-alert>
+    }
+    @if (feedback(); as message) {
+      <app-alert tone="success">{{ message | translate }}</app-alert>
+    }
+    @if (previewStatus(); as message) {
+      <app-alert [tone]="message === 'storefront.design.previewOpened' ? 'info' : 'warning'">
+        {{ message | translate }}
+      </app-alert>
+    }
+    @if (errors().length) {
+      <app-alert tone="danger">
+        @for (message of errors(); track $index) {
+          <p>{{ message | translate }}</p>
+        }
+        @if (conflict()) {
+          <app-action-button [disabled]="busy()" (clicked)="reload()">
+            {{ 'storefront.design.reloadDraft' | translate }}
+          </app-action-button>
+        }
+      </app-alert>
+    }
+
+    <fieldset class="design-fields" [disabled]="busy()">
+      <app-entity-card [title]="'storefront.design.identity' | translate">
+        <div class="app-form-grid">
+          <div class="tagus-form-group">
+            <label class="d-block mb-8 fw-medium gray-color" for="design-site-name">
+              {{ 'storefront.design.fields.site_name' | translate }}
+            </label>
+            <input
+              id="design-site-name"
+              class="input-control"
+              formControlName="site_name"
+              dir="auto"
+              [maxlength]="siteNameLimit"
+              placeholder="CartJoin"
+            />
+          </div>
+          <div class="tagus-form-group">
+            <label class="d-block mb-8 fw-medium gray-color" for="design-logo">
+              {{ 'storefront.design.fields.logo_url' | translate }}
+            </label>
+            <input
+              id="design-logo"
+              class="input-control"
+              formControlName="logo_url"
+              type="url"
+              dir="ltr"
+              spellcheck="false"
+              [maxlength]="logoUrlLimit"
+              [attr.aria-invalid]="
+                form.controls.logo_url.invalid && form.controls.logo_url.touched ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.logo_url.invalid && form.controls.logo_url.touched
+                  ? 'design-logo-error'
+                  : null
+              "
+            />
+            @if (form.controls.logo_url.invalid && form.controls.logo_url.touched) {
+              <p class="app-field-error" id="design-logo-error">
+                {{ 'storefront.design.logoError' | translate }}
+              </p>
+            }
+          </div>
+          <ng-container formGroupName="chrome">
+            @for (field of chromeFields; track field) {
+              @let id = 'design-' + field;
+              @let control = form.controls.chrome.controls[field];
+              @let invalid = control.invalid && control.touched;
+              <div class="tagus-form-group">
+                <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                  {{ 'storefront.design.fields.' + field | translate }}
+                </label>
+                <input
+                  [id]="id"
+                  class="input-control"
+                  [formControlName]="field"
+                  type="url"
+                  dir="ltr"
+                  spellcheck="false"
+                  [maxlength]="logoUrlLimit"
+                  [attr.aria-invalid]="invalid ? 'true' : null"
+                  [attr.aria-describedby]="invalid ? id + '-error' : null"
+                />
+                @if (invalid) {
+                  <p class="app-field-error" [id]="id + '-error'">
+                    {{ 'storefront.design.assetError' | translate }}
+                  </p>
+                }
+              </div>
+            }
+          </ng-container>
+        </div>
+      </app-entity-card>
+
+      <div class="design-grid" formGroupName="hero">
+        @for (locale of locales; track locale) {
+          <app-entity-card
+            [title]="'storefront.design.hero.' + locale | translate"
+            [formGroupName]="locale"
+          >
+            @for (field of heroFields; track field) {
+              @let id = 'design-' + locale + '-' + field;
+              <div class="tagus-form-group">
+                <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                  {{ 'storefront.design.fields.' + field | translate }}
+                </label>
+                @if (field === 'description') {
+                  <textarea
+                    [id]="id"
+                    class="input-control"
+                    [formControlName]="field"
+                    [dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                    [maxlength]="heroLimits[field]"
+                    rows="3"
+                  ></textarea>
+                } @else {
+                  <input
+                    [id]="id"
+                    class="input-control"
+                    [formControlName]="field"
+                    [dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                    [maxlength]="heroLimits[field]"
+                  />
+                }
+              </div>
+            }
+          </app-entity-card>
+        }
+      </div>
+
+      <app-entity-card [title]="'storefront.design.homeSections' | translate">
+        <p class="muted-color">{{ 'storefront.design.homeSectionsHelp' | translate }}</p>
+        <div class="app-form-grid" formGroupName="sections">
+          @for (section of sections; track section) {
+            @let id = 'design-section-' + section;
+            <div class="tagus-form-group">
+              <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                {{ 'storefront.design.sectionNames.' + section | translate }}
+              </label>
+              <select [id]="id" class="input-control" [formControlName]="section">
+                <option [ngValue]="null">{{ 'storefront.design.visibility.default' | translate }}</option>
+                <option [ngValue]="true">{{ 'storefront.design.visibility.show' | translate }}</option>
+                <option [ngValue]="false">{{ 'storefront.design.visibility.hide' | translate }}</option>
+              </select>
+            </div>
+          }
+        </div>
+      </app-entity-card>
+
+      <app-entity-card [title]="'storefront.design.templates' | translate">
+        <p class="muted-color">{{ 'storefront.design.templatesHelp' | translate }}</p>
+        <div class="tagus-form-group design-template-option">
+          <label class="d-block mb-8 fw-medium gray-color" for="design-template">
+            {{ 'storefront.design.templatePage' | translate }}
+          </label>
+          <select
+            #templateChoice
+            id="design-template"
+            class="input-control"
+            [value]="selectedTemplate()"
+            (change)="selectTemplate(templateChoice.value)"
+          >
+            @for (template of templates; track template) {
+              <option [value]="template">
+                {{ 'storefront.design.templateNames.' + template | translate }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div formGroupName="templates">
+          @for (template of [selectedTemplate()]; track template) {
+            <div class="design-grid" [formGroupName]="template">
+              @for (locale of locales; track locale) {
+                <fieldset class="design-template-language" [formGroupName]="locale">
+                  <legend>{{ 'storefront.design.language.' + locale | translate }}</legend>
+                  @for (field of templateFields; track field) {
+                    @let id = 'design-template-' + locale + '-' + field;
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                        {{ 'storefront.design.fields.' + field | translate }}
+                      </label>
+                      @if (field === 'description') {
+                        <textarea
+                          [id]="id"
+                          class="input-control"
+                          [formControlName]="field"
+                          [dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                          [maxlength]="heroLimits[field]"
+                          rows="3"
+                        ></textarea>
+                      } @else {
+                        <input
+                          [id]="id"
+                          class="input-control"
+                          [formControlName]="field"
+                          [dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                          [maxlength]="heroLimits[field]"
+                        />
+                      }
+                    </div>
+                  }
+                </fieldset>
+              }
+            </div>
+          }
+        </div>
+      </app-entity-card>
+
+      <div class="design-grid" formGroupName="colors">
+        @for (theme of themes; track theme) {
+          <app-entity-card
+            [title]="'storefront.design.theme.' + theme | translate"
+            [formGroupName]="theme"
+          >
+            @for (field of colorFields; track field) {
+              @let id = 'design-' + theme + '-' + field;
+              @let control = form.controls.colors.controls[theme].controls[field];
+              @let invalid = control.invalid && control.touched;
+              <div class="tagus-form-group">
+                <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                  {{ 'storefront.design.fields.' + field | translate }}
+                </label>
+                <div class="design-color">
+                  <input
+                    [id]="id"
+                    class="input-control"
+                    [formControlName]="field"
+                    dir="ltr"
+                    spellcheck="false"
+                    placeholder="#000000"
+                    maxlength="7"
+                    [attr.aria-invalid]="invalid ? 'true' : null"
+                    [attr.aria-describedby]="invalid ? id + '-error' : null"
+                  />
+                  @if (control.value && control.valid) {
+                    <span
+                      class="design-swatch"
+                      [style.background-color]="control.value"
+                      aria-hidden="true"
+                    ></span>
+                  }
+                </div>
+                @if (invalid) {
+                  <p class="app-field-error" [id]="id + '-error'">
+                    {{ 'storefront.design.colorError' | translate }}
+                  </p>
+                }
+              </div>
+            }
+          </app-entity-card>
+        }
+      </div>
+    </fieldset>
+
+    <div class="app-form-actions design-actions">
+      <app-action-button
+        testId="reset-storefront-design"
+        [disabled]="busy() || conflict() || hasUnsavedChanges() || !hasOverrides()"
+        (clicked)="reset()"
+      >
+        {{ 'storefront.design.reset' | translate }}
+      </app-action-button>
+      <app-action-button
+        testId="save-storefront-design"
+        type="submit"
+        variant="primary"
+        [disabled]="busy() || conflict() || !hasUnsavedChanges()"
+      >
+        {{ 'storefront.design.save' | translate }}
+      </app-action-button>
+    </div>
+  </form>
+}

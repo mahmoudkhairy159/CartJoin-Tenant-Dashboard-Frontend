@@ -1,3 +1,9 @@
+<div class="app-form-actions mb-16">
+  <app-action-button routerLink="/storefront/design">
+    {{ 'storefront.design.title' | translate }}
+  </app-action-button>
+</div>
+
 @if (status() === 'loading') {
   <app-loading-block [label]="'storefront.settings.loading' | translate" />
 } @else if (status() === 'error') {

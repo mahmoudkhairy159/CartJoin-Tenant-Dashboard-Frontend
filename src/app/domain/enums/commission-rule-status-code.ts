@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9e667185. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 04e44e81. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Commission/App/Enums/CommissionRuleStatusCode.php  (backed by int)

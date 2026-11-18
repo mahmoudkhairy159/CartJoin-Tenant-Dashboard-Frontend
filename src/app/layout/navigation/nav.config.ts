@@ -52,6 +52,7 @@ import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissio
 import { REFERENCE_DATA_ROUTE_PERMISSIONS } from '@features/reference-data/reference-data.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-settings.permissions';
+import { FEATURE_POLICY_PERMISSIONS } from '@features/feature-policies/feature-policy.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
@@ -637,6 +638,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: STOREFRONT_PERMISSIONS.settings,
           },
           {
+            label: 'storefront.design.title',
+            icon: 'ri-layout-masonry-line',
+            route: '/storefront/design',
+            permission: STOREFRONT_PERMISSIONS.settings,
+          },
+          {
             label: 'nav.storefrontHome',
             icon: 'ri-layout-masonry-line',
             route: '/storefront/home',
@@ -809,10 +816,22 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: 'discovery.manage',
       },
       {
+        label: 'cartRecovery.title',
+        icon: 'ri-mail-send-line',
+        route: '/cart-recovery',
+        permission: 'cart-recovery.show',
+      },
+      {
         label: 'operations.title',
         icon: 'ri-briefcase-line',
         route: '/marketplace-operations',
         permission: 'marketplace-operations.show',
+      },
+      {
+        label: 'featurePolicies.title',
+        icon: 'ri-list-settings-line',
+        route: '/feature-policies',
+        permission: FEATURE_POLICY_PERMISSIONS.manage,
       },
       {
         label: 'nav.storeSettings',

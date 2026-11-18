@@ -1,0 +1,114 @@
+{
+  "en": {
+    "featurePolicies": {
+      "title": "Feature controls",
+      "features": "Package features",
+      "loading": "Loading feature controls",
+      "loadFailed": "Feature controls could not be loaded",
+      "empty": "No package features are available to configure.",
+      "audiences": {
+        "tenant": "Store staff",
+        "vendor": "Vendors",
+        "customer": "Customers"
+      },
+      "defaultStatus": "Default access",
+      "master": "Enable this feature for the store",
+      "masterHelp": "Turn off to block this action for everyone in this store, including individual allowances.",
+      "audienceDefault": "Allow by default",
+      "audienceDefaultHelp": "When the store enables this feature, people without an individual override follow this default.",
+      "tenantDefaultHelp": "When the store enables this feature, authorized store staff follow this default.",
+      "discard": "Discard edits",
+      "save": "Save defaults",
+      "saveFailed": "The defaults could not be confirmed. Reload to check the saved settings.",
+      "savedDefaults": "Feature defaults saved.",
+      "savedSubject": "Individual access saved.",
+      "overrides": {
+        "vendor": "Vendor overrides",
+        "customer": "Customer overrides"
+      },
+      "overrideHelp": "Individual changes save immediately. Allow follows the package limits, store switch and existing permissions.",
+      "saveBeforeOverrides": "Save or discard your default edits before changing individual access.",
+      "searchLabel": {
+        "vendor": "Find an approved vendor by name or ID",
+        "customer": "Find a store customer by name or ID"
+      },
+      "search": "Search",
+      "loadingSubjects": "Loading matching accounts",
+      "subjectsFailed": "Matching accounts could not be loaded",
+      "noSubjects": "No accounts match this search.",
+      "searchLimit": "Showing up to 25 matches. Search by name or ID to find a specific account.",
+      "overrideFor": "Access for {{name}}",
+      "subjectChoice": {
+        "inherit": "Use default",
+        "allow": "Allow",
+        "deny": "Deny"
+      },
+      "reasons": {
+        "included": "Available",
+        "not_included": "Unavailable on this package",
+        "service_restricted": "Subscription service restricted",
+        "marketplace_required": "Requires an eligible Marketplace store",
+        "master_disabled": "Disabled for everyone in this store",
+        "default_disabled": "Denied by the store default",
+        "override_disabled": "Denied by an individual override",
+        "subject_unavailable": "This account is ineligible for the action"
+      }
+    }
+  },
+  "ar": {
+    "featurePolicies": {
+      "title": "التحكم في المزايا",
+      "features": "مزايا الباقة",
+      "loading": "جارٍ تحميل إعدادات المزايا",
+      "loadFailed": "تعذّر تحميل إعدادات المزايا",
+      "empty": "لا توجد مزايا قابلة للضبط في الباقة.",
+      "audiences": {
+        "tenant": "موظفو المتجر",
+        "vendor": "البائعون",
+        "customer": "العملاء"
+      },
+      "defaultStatus": "الوصول الافتراضي",
+      "master": "تفعيل الميزة للمتجر",
+      "masterHelp": "أوقف التفعيل لمنع هذا الإجراء للجميع في هذا المتجر، بما في ذلك الحسابات المسموح لها فرديًا.",
+      "audienceDefault": "السماح افتراضيًا",
+      "audienceDefaultHelp": "عند تفعيل الميزة للمتجر، يسري هذا الإعداد على الحسابات التي لا تملك استثناءً فرديًا.",
+      "tenantDefaultHelp": "عند تفعيل الميزة للمتجر، يسري هذا الإعداد على موظفي المتجر المخوّلين.",
+      "discard": "تجاهل التعديلات",
+      "save": "حفظ الإعدادات الافتراضية",
+      "saveFailed": "تعذّر تأكيد حفظ الإعدادات. أعد التحميل للتحقق من القيم المحفوظة.",
+      "savedDefaults": "تم حفظ الإعدادات الافتراضية للميزة.",
+      "savedSubject": "تم حفظ إعداد الوصول الفردي.",
+      "overrides": {
+        "vendor": "استثناءات البائعين",
+        "customer": "استثناءات العملاء"
+      },
+      "overrideHelp": "تُحفظ التغييرات الفردية فورًا. يخضع السماح لحدود الباقة وتفعيل الميزة للمتجر والصلاحيات الحالية.",
+      "saveBeforeOverrides": "احفظ التعديلات الافتراضية أو تجاهلها قبل تغيير الوصول الفردي.",
+      "searchLabel": {
+        "vendor": "ابحث عن بائع معتمد بالاسم أو المعرّف",
+        "customer": "ابحث عن عميل للمتجر بالاسم أو المعرّف"
+      },
+      "search": "بحث",
+      "loadingSubjects": "جارٍ تحميل الحسابات المطابقة",
+      "subjectsFailed": "تعذّر تحميل الحسابات المطابقة",
+      "noSubjects": "لا توجد حسابات تطابق البحث.",
+      "searchLimit": "تُعرض حتى ٢٥ نتيجة. ابحث بالاسم أو المعرّف للعثور على حساب محدد.",
+      "overrideFor": "إعداد الوصول للحساب {{name}}",
+      "subjectChoice": {
+        "inherit": "اتباع الإعداد الافتراضي",
+        "allow": "سماح",
+        "deny": "منع"
+      },
+      "reasons": {
+        "included": "متاح",
+        "not_included": "غير متاح ضمن هذه الباقة",
+        "service_restricted": "خدمة الاشتراك مقيّدة",
+        "marketplace_required": "يتطلب متجرًا مؤهلًا للسوق متعدد البائعين",
+        "master_disabled": "معطّل للجميع في هذا المتجر",
+        "default_disabled": "ممنوع حسب إعداد المتجر الافتراضي",
+        "override_disabled": "ممنوع حسب إعداد فردي",
+        "subject_unavailable": "هذا الحساب غير مؤهل للإجراء"
+      }
+    }
+  }
+}
