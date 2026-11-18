@@ -7,7 +7,7 @@
  * Swapped in for `environment.ts` via `fileReplacements` in angular.json.
  */
 export const environment = {
-  apiBaseUrl: 'https://app-cart-join.mahmoud-khairy.com/api/tenant/v1',
+  apiBaseUrl: 'http://localhost:8000/api/tenant/v1',
   /**
    * The dev server runs on localhost and the API on a shared hostname, so
    * neither carries a tenant subdomain: without this, sign-in cannot resolve a
@@ -19,7 +19,7 @@ export const environment = {
    * assuming the seeders ran in order on a fresh database. Any other admin
    * needs its own store's id here, or sign-in answers 401 for a real account.
    */
-  tenantId: 6 as number | null,
+  tenantId: 1 as number | null,
   devTools: true as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.
