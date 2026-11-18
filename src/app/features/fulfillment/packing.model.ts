@@ -25,6 +25,9 @@ export interface PackingParcel {
   shipped_at: string | null;
   delivered_at: string | null;
   voided_at: string | null;
+  has_handoff_evidence: boolean;
+  has_test_evidence: boolean;
+  last_evidence_id: number | null;
 }
 export interface PackingEvent {
   id: number;

@@ -114,13 +114,26 @@
         <div>
           <strong>{{ 'packing.parcel' | translate }} #{{ parcel.id }}</strong>
           <p dir="auto">{{ parcel.tracking_number || ('packing.noTracking' | translate) }}</p>
+          @if (parcel.has_handoff_evidence) {
+            <p class="packing-hint">{{ 'packing.retainedHandoff' | translate }}</p>
+          }
+          @if (parcel.has_test_evidence) {
+            <p class="packing-hint">{{ 'packing.testEvidence' | translate }}</p>
+          }
+
           @if (parcel.voided_at) {
             <span>{{ 'packing.voided' | translate }}</span>
           } @else if (parcel.shipped_at || parcel.delivered_at) {
             <span>{{ 'packing.handoff' | translate }}</span>
           }
         </div>
-        @if (record.can_void && !parcel.voided_at && !parcel.shipped_at && !parcel.delivered_at) {
+        @if (
+          record.can_void &&
+          !parcel.voided_at &&
+          !parcel.shipped_at &&
+          !parcel.delivered_at &&
+          !parcel.has_handoff_evidence
+        ) {
           <button
             mat-stroked-button
             type="button"

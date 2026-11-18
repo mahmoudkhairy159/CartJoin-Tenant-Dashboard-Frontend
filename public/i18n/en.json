@@ -8378,6 +8378,8 @@
     "store": "Store",
     "seller": "Seller",
     "storeOwned": "Store-owned order",
-    "backShipments": "Back to shipments"
+    "backShipments": "Back to shipments",
+    "retainedHandoff": "Handoff evidence is retained. Changing parcel status does not erase it.",
+    "testEvidence": "Test observation — no live carrier action."
   }
 }
