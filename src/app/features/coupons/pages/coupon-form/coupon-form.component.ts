@@ -134,6 +134,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly permissionsMap = COUPON_PERMISSIONS;
   readonly types = CouponTypeValues;
+  readonly percentageType = CouponType.PERCENTAGE;
   readonly codeMaxLength = COUPON_CODE_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('ready');
