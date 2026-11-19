@@ -1894,11 +1894,11 @@
         "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
         "mobileImage": "Mobile banner image — same rules",
         "tenantLocked": "Banners belong to your store and cannot be moved",
-        "link": "Optional. Must include the scheme, e.g. Https://example.com/promo",
-        "period": "Optional scheduling. Leave both empty for an always-on banner; end must not precede start"
+        "link": "Use a storefront path like /products or a full HTTP or HTTPS link.",
+        "period": "Times use your browser’s time zone. An enabled banner starts immediately with no start time and stays live with no end time."
       },
       "errors": {
-        "linkUrl": "Enter a valid URL beginning with http:// or https://",
+        "linkUrl": "Enter a storefront path beginning with / or a valid HTTP or HTTPS link.",
         "wholeNumber": "Enter a whole number",
         "period": "End date must be the same as or later than the start date"
       },
@@ -8102,7 +8102,9 @@
       "failed": "The export failed",
       "reason": {
         "access_revoked": "You no longer have access to this export. Request a new export",
-        "definition_changed": "The profit calculation changed. Request a new export to use the latest calculation"
+        "definition_changed": "The profit calculation changed. Request a new export to use the latest calculation",
+        "not_generated": "No current report is available for this period. Choose a prepared period or try again after reports are generated.",
+        "execution_stalled": "The export stopped before completion. Request a new export."
       },
       "timeout": "The export is taking longer than expected. Try again in a few minutes",
       "expired": "This export is no longer available. Request a new export",
