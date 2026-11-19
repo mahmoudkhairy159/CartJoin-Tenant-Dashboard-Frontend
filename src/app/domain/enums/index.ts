@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit b9fd32e8. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 6d889fab. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -11,10 +11,15 @@ export * from './attribute-type';
 export * from './banner-placement';
 export * from './billing-cycle';
 export * from './billing-invoice-status';
+export * from './billing-notice-channel';
+export * from './billing-notice-delivery-status';
+export * from './billing-notice-mode';
 export * from './branch-address-type';
 export * from './cart-recovery-reason';
 export * from './cart-recovery-status';
 export * from './cms-page-status';
+export * from './cohort-actor-type';
+export * from './cohort-work-status';
 export * from './commerce-mode';
 export * from './commission-adjustment-type';
 export * from './commission-resolution-source';
@@ -30,6 +35,7 @@ export * from './coupon-redemption-status';
 export * from './coupon-rejection-reason';
 export * from './coupon-type';
 export * from './coupon-type-code';
+export * from './customer-registration-origin';
 export * from './discovery-status';
 export * from './dispatch-evidence';
 export * from './export-job-status';

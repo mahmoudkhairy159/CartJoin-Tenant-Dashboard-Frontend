@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit b9fd32e8. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 6d889fab. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 275 permission keys from 45 module tenant_acl.php files,
+// 276 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -198,6 +198,7 @@ export type PermissionKey =
   | 'refunds.withdraw'
   // Reports
   | 'reports.export'
+  | 'reports.generate'
   | 'reports.show'
   // Review
   | 'review-reminders.retry'
@@ -490,6 +491,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'refunds.show',
   'refunds.withdraw',
   'reports.export',
+  'reports.generate',
   'reports.show',
   'return_policy.manage',
   'returns.approve',

@@ -1,0 +1,136 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.intro,
+.hint,
+.coverage p {
+  max-inline-size: 85ch;
+  line-height: 1.7;
+}
+.hint {
+  font-size: 13px;
+}
+.notice {
+  padding: 12px 16px;
+  border-inline-start: 3px solid currentColor;
+  background: color-mix(in srgb, var(--appTextColor) 6%, var(--appSurfaceColor));
+  color: var(--appTextColor);
+  line-height: 1.7;
+  margin-block: 16px;
+}
+.filters,
+.actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 20px;
+}
+label {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 190px;
+}
+input {
+  padding: 10px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl, 6px);
+  color: var(--appTextColor);
+  background: var(--appSurfaceColor);
+  min-block-size: 44px;
+}
+h2 {
+  font-size: 19px;
+  margin-block: 28px 14px;
+}
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+}
+dt {
+  font-size: 13px;
+  max-inline-size: 36ch;
+}
+dd {
+  margin: 6px 0 0;
+  font-weight: 600;
+  font-size: 17px;
+}
+.metadata {
+  padding-block: 16px;
+  border-block: 1px solid var(--appBorderColor);
+}
+.metadata dd {
+  font-size: 14px;
+}
+.matrix-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 6px;
+}
+.matrix-scroll:focus-visible {
+  outline: 2px solid var(--appTextColor);
+  outline-offset: 3px;
+}
+.matrix {
+  border-collapse: collapse;
+  min-inline-size: 1350px;
+  width: 100%;
+  font-size: 13px;
+}
+caption {
+  text-align: start;
+  padding: 14px;
+  line-height: 1.6;
+}
+th,
+td {
+  padding: 12px;
+  text-align: start;
+  border-block-start: 1px solid var(--appBorderColor);
+  border-inline-end: 1px solid var(--appBorderColor);
+  vertical-align: top;
+}
+thead th {
+  background: var(--appMutedSurfaceColor, var(--appSurfaceColor));
+  white-space: nowrap;
+}
+tbody th {
+  min-inline-size: 130px;
+}
+td small,
+td b,
+th small {
+  display: block;
+  margin-block: 4px;
+}
+td.partial {
+  background: color-mix(in srgb, var(--appTextColor) 5%, var(--appSurfaceColor));
+}
+td.future {
+  font-size: 12px;
+  color: var(--appTextColor);
+}
+.coverage {
+  margin-block: 28px;
+}
+.coverage dl > div {
+  min-inline-size: 180px;
+}
+@media (max-width: 600px) {
+  .filters {
+    align-items: stretch;
+  }
+  label {
+    min-inline-size: 100%;
+  }
+  .metadata {
+    display: block;
+  }
+  .metadata > div {
+    margin-block: 16px;
+  }
+}

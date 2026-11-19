@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit b9fd32e8. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 6d889fab. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Shipping/App/Enums/ShippingMethodType.php  (backed by int)

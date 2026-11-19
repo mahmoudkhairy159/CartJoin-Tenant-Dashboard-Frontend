@@ -1,0 +1,269 @@
+<app-entity-card [title]="'cohortReports.title' | translate">
+  <p class="intro">{{ 'cohortReports.description' | translate }}</p>
+  <p class="notice">
+    {{
+      (audience === 'vendor' ? 'cohortReports.vendorScope' : 'cohortReports.storeScope') | translate
+    }}
+  </p>
+  <form class="filters" (ngSubmit)="apply()">
+    <label
+      >{{ 'cohortReports.from' | translate
+      }}<input
+        type="month"
+        name="cohortFrom"
+        [ngModel]="fromMonth()"
+        (ngModelChange)="fromMonth.set($event)"
+        [max]="maxMonth"
+        required
+    /></label>
+    <label
+      >{{ 'cohortReports.to' | translate
+      }}<input
+        type="month"
+        name="cohortTo"
+        [ngModel]="toMonth()"
+        (ngModelChange)="toMonth.set($event)"
+        [max]="maxMonth"
+        required
+    /></label>
+    <app-action-button type="submit" variant="secondary">{{
+      'cohortReports.apply' | translate
+    }}</app-action-button>
+    <app-action-button
+      type="button"
+      variant="secondary"
+      [disabled]="dirty() || loading()"
+      (clicked)="load()"
+      >{{ 'cohortReports.refresh' | translate }}</app-action-button
+    >
+  </form>
+  <p class="hint">{{ 'cohortReports.windowHint' | translate }}</p>
+  @if (rangeError()) {
+    <p role="alert">{{ 'cohortReports.rangeError' | translate }}</p>
+  }
+  @if (dirty()) {
+    <p role="status">{{ 'cohortReports.applyFirst' | translate }}</p>
+  }
+  <div class="actions">
+    <app-action-button
+      *appHasPermission="generatePermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      (clicked)="requestGeneration()"
+      >{{ 'cohortReports.generate' | translate }}</app-action-button
+    >
+    <app-action-button
+      *appHasPermission="exportPermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      (clicked)="requestExport()"
+      >{{ 'cohortReports.export' | translate }}</app-action-button
+    >
+  </div>
+  @if (generation(); as job) {
+    <p class="notice" [attr.role]="job.status === 'failed' ? 'alert' : 'status'">
+      {{ 'cohortReports.generation.' + job.status | translate }}
+    </p>
+  }
+  @if (generationWaiting()) {
+    <p role="status">{{ 'cohortReports.waiting' | translate }}</p>
+  }
+  @if (generationError()) {
+    <p role="alert">{{ 'cohortReports.generationError' | translate }}</p>
+  }
+  @if (exportJob(); as job) {
+    <p role="status">{{ 'cohortReports.exportState.' + job.status | translate }}</p>
+    @if (job.status === 'ready') {
+      <app-action-button
+        *appHasPermission="exportPermission"
+        variant="secondary"
+        [disabled]="downloading() || dirty()"
+        (clicked)="download()"
+        >{{ 'cohortReports.download' | translate }}</app-action-button
+      >
+    }
+  }
+  @if (exportWaiting()) {
+    <p>
+      {{ 'cohortReports.waiting' | translate }}
+      <button type="button" (click)="recheckExport()">
+        {{ 'cohortReports.recheckExport' | translate }}
+      </button>
+    </p>
+  }
+  @if (exportError()) {
+    <p role="alert">{{ 'cohortReports.exportError' | translate }}</p>
+  }
+  @if (loading()) {
+    <p role="status">{{ 'cohortReports.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'cohortReports.error' | translate }}</p>
+  } @else if (snapshot(); as report) {
+    @if (!report.available) {
+      <p class="notice">{{ 'cohortReports.missing' | translate }}</p>
+    } @else {
+      @if (report.stale) {
+        <p class="notice" role="status">{{ 'cohortReports.stale' | translate }}</p>
+      }
+      <dl class="metadata">
+        <div>
+          <dt>{{ 'cohortReports.window' | translate }}</dt>
+          <dd>
+            <bdi
+              >{{ report.period_start + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }} –
+              {{ report.period_end + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }}</bdi
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'cohortReports.cutoff' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.as_of | date: 'medium' : 'UTC' : language() }}</bdi>
+            {{ 'cohortReports.utcExclusive' | translate }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'cohortReports.generated' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.generated_at | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+          </dd>
+        </div>
+        @if (report.stale) {
+          <div>
+            <dt>{{ 'cohortReports.expectedCutoff' | translate }}</dt>
+            <dd>
+              <bdi>{{ report.expected_as_of | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (report.data; as data) {
+        @if (audience !== 'vendor') {
+          <section class="acquisition" aria-labelledby="cohort-acquisition-heading">
+            <h2 id="cohort-acquisition-heading">{{ 'cohortReports.acquisition' | translate }}</h2>
+            <p>{{ 'cohortReports.acquisitionHint' | translate }}</p>
+            <dl>
+              <div>
+                <dt>
+                  {{
+                    'cohortReports.registrations.' + data.acquisition.registrations.origin
+                      | translate
+                  }}
+                </dt>
+                <dd>
+                  {{
+                    data.acquisition.registrations.available &&
+                    data.acquisition.registrations.count !== null
+                      ? data.acquisition.registrations.count
+                      : ('cohortReports.notAvailable' | translate)
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'cohortReports.relationships' | translate }}</dt>
+                <dd>
+                  {{
+                    data.acquisition.relationships.available &&
+                    data.acquisition.relationships.count !== null
+                      ? data.acquisition.relationships.count
+                      : ('cohortReports.notAvailable' | translate)
+                  }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        }
+        <h2>{{ 'cohortReports.matrixTitle' | translate }}</h2>
+        <p>{{ 'cohortReports.knownHistory' | translate }}</p>
+        <p class="hint">{{ 'cohortReports.maturityHint' | translate }}</p>
+        <div
+          class="matrix-scroll"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'cohortReports.matrixTitle' | translate"
+        >
+          <table class="matrix">
+            <caption>
+              {{
+                'cohortReports.matrixCaption' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'cohortReports.cohortMonth' | translate }}</th>
+                <th scope="col">{{ 'cohortReports.buyers' | translate }}</th>
+                @for (offset of offsets; track offset) {
+                  <th scope="col">
+                    {{ 'cohortReports.monthOffset' | translate: { month: offset } }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (cohort of data.cohorts; track cohort.month) {
+                <tr>
+                  <th scope="row">
+                    <bdi>{{ cohort.month }}</bdi>
+                    @if (!cohort.cohort_complete) {
+                      <small>{{ 'cohortReports.provisional' | translate }}</small>
+                    }
+                  </th>
+                  <td>
+                    <bdi>{{ cohort.buyers }}</bdi>
+                  </td>
+                  @for (cell of cohort.cells; track cell.offset) {
+                    <td
+                      [class.partial]="cell.observation === 'partial'"
+                      [class.future]="cell.observation === 'future'"
+                    >
+                      <small
+                        ><bdi>{{ cell.month }}</bdi></small
+                      >
+                      @if (cell.observation === 'future') {
+                        <span>{{ 'cohortReports.future' | translate }}</span>
+                      } @else if (cell.observation === 'partial') {
+                        <b>{{ cell.buyers }} {{ 'cohortReports.soFar' | translate }}</b
+                        ><small>{{ 'cohortReports.ratePending' | translate }}</small>
+                      } @else {
+                        <b
+                          ><bdi>{{ cell.rate === null ? '—' : cell.rate + '%' }}</bdi></b
+                        ><small>{{
+                          'cohortReports.cellBuyers' | translate: { count: cell.buyers }
+                        }}</small>
+                      }
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="14">{{ 'cohortReports.empty' | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <section class="coverage" aria-labelledby="cohort-coverage-heading">
+          <h2 id="cohort-coverage-heading">{{ 'cohortReports.coverageTitle' | translate }}</h2>
+          <p>
+            {{
+              (audience === 'vendor'
+                ? 'cohortReports.vendorCoverageHint'
+                : 'cohortReports.coverageHint'
+              ) | translate
+            }}
+          </p>
+          <dl>
+            @for (field of coverageFields; track field) {
+              <div>
+                <dt>{{ 'cohortReports.coverage.' + field | translate }}</dt>
+                <dd>
+                  <bdi>{{ data.coverage[field] }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    }
+  }
+</app-entity-card>

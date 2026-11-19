@@ -13,6 +13,12 @@ import { REPORT_PERMISSIONS } from './reports.permissions';
 export const reportsRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'revenue' },
   {
+    path: 'customer-cohorts',
+    loadComponent: () => import('./cohorts/cohort-report.component').then((module) => module.CohortReportComponent),
+    canMatch: [permissionGuard],
+    data: { permission: REPORT_PERMISSIONS.show, title: 'cohortReports.title', breadcrumb: 'cohortReports.title' },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(

@@ -739,6 +739,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: REPORT_PERMISSIONS.show,
       },
       {
+        label: 'cohortReports.title',
+        icon: 'ri-group-line',
+        route: '/reports/customer-cohorts',
+        permission: REPORT_PERMISSIONS.show,
+      },
+      {
         label: 'nav.searchQueryLog',
         icon: 'ri-search-eye-line',
         route: '/search-query-log',
