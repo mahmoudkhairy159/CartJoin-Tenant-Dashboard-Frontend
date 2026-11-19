@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -39,6 +39,8 @@ export * from './customer-registration-origin';
 export * from './discovery-status';
 export * from './dispatch-evidence';
 export * from './export-job-status';
+export * from './flash-sale-allocation-status';
+export * from './flash-sale-proposal-status';
 export * from './flash-sale-status';
 export * from './fulfillment-actor-type';
 export * from './fulfillment-projection-state';
@@ -122,6 +124,7 @@ export * from './recommendation-placement';
 export * from './recommendation-rail';
 export * from './refund-destination';
 export * from './refund-status';
+export * from './report-granularity';
 export * from './return-item-condition';
 export * from './return-refund-method';
 export * from './return-status';

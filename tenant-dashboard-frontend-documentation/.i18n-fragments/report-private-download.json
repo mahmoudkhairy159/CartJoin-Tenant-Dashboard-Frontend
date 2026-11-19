@@ -1,0 +1,22 @@
+{
+  "en": {
+    "reports": {
+      "export": {
+        "reason": {
+          "access_revoked": "You no longer have access to this export. Request a new export",
+          "definition_changed": "The profit calculation changed. Request a new export to use the latest calculation"
+        }
+      }
+    }
+  },
+  "ar": {
+    "reports": {
+      "export": {
+        "reason": {
+          "access_revoked": "لم يعد لديك إذن للوصول إلى هذا الملف. اطلب تصديرًا جديدًا",
+          "definition_changed": "تغيّرت طريقة حساب الأرباح. اطلب تصديرًا جديدًا لاستخدام طريقة الحساب الحالية"
+        }
+      }
+    }
+  }
+}

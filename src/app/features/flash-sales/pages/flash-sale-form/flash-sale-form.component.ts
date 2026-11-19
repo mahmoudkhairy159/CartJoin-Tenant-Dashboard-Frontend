@@ -14,7 +14,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, catchError, of, tap } from 'rxjs';
+import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
@@ -31,8 +31,8 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
-import { dateRangeValidator } from '@shared/forms/date-range.validator';
-import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
+import { isValidTimezone } from '@shared/utils/timezone.util';
+import { scheduleInputValue, scheduleInstant } from './flash-sale-schedule';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -46,12 +46,6 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
  * The form keeps its locale maps under each field (`name: { en, ar }`); the
  * service regroups them locale-first on the way out, as `en.name` /
  * `en[name]`, which is what the backend validates.
- *
- * ⚠️ **The image can only be set at creation.** `UpdateFlashSaleRequest`
- * validates `image`, but its route is a plain `PUT` and PHP does not parse a
- * multipart body on PUT — and there is no `POST` + `_method=PUT` route to use
- * instead. The edit form therefore shows the current image and says it cannot
- * be replaced here, rather than offering a file input that would be dropped.
  *
  * **Status is not a field.** Activating, ending and cancelling are three
  * separate routes with three separate permissions, offered from the list and
@@ -90,7 +84,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly permissionsMap = FLASH_SALE_PERMISSIONS;
   readonly imageAccept = FLASH_SALE_IMAGE_EXTENSIONS.map((ext) => `.${ext}`).join(',');
 
-  readonly status = signal<PageStatus>('ready');
+  readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly saleId = signal<number | null>(null);
   readonly currentImageUrl = signal<string | null>(null);
@@ -99,6 +93,10 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly selectedImage = signal<File | null>(null);
   readonly imageDragging = signal(false);
+  readonly tenantTimezone = signal('UTC');
+  readonly scheduleTimezone = signal('UTC');
+  private existingStartsAt: string | null = null;
+  private existingEndsAt: string | null = null;
 
   readonly isCreateMode = computed(() => this.saleId() === null);
   readonly titleKey = computed(() =>
@@ -113,13 +111,31 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       description_ar: this.fb.control<string>(''),
       starts_at: this.fb.control<string>(''),
       ends_at: this.fb.control<string>(''),
+      allows_stacking: false,
+      accepts_vendor_proposals: false,
     },
-    // `after:starts_at` server-side — strictly after, so `allowEqual` stays off.
-    { validators: dateRangeValidator('starts_at', 'ends_at') },
+    { validators: (group) => {
+      const start = group.get('starts_at')?.value ?? '';
+      const end = group.get('ends_at')?.value ?? '';
+      const startsAt = scheduleInstant(start, this.scheduleTimezone(), this.existingStartsAt);
+      const endsAt = scheduleInstant(end, this.scheduleTimezone(), this.existingEndsAt);
+      if ((start && !startsAt) || (end && !endsAt)) return { scheduleTime: true };
+      return startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt) ? { dateRange: true } : null;
+    } },
   );
 
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+    this.api.scheduleOptions().pipe(
+      catchError(() => of(undefined)),
+      switchMap((options) => {
+        const timezone = options?.timezone;
+        const resolved = timezone && isValidTimezone(timezone) ? timezone : 'UTC';
+        this.tenantTimezone.set(resolved);
+        this.scheduleTimezone.set(resolved);
+        return this.route.paramMap;
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.saleId.set(id);
       if (id === null) {
@@ -128,6 +144,19 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       }
       this.load(id);
     });
+  }
+
+  toggleScheduleTimezone(): void {
+    const zone = this.scheduleTimezone();
+    const target = zone === 'UTC' ? this.tenantTimezone() : 'UTC';
+    const controls = this.form.controls;
+    const startsAt = scheduleInstant(controls.starts_at.value, zone, this.existingStartsAt);
+    const endsAt = scheduleInstant(controls.ends_at.value, zone, this.existingEndsAt);
+    const needsInput = (controls.starts_at.value && !startsAt) || (controls.ends_at.value && !endsAt);
+    this.scheduleTimezone.set(target);
+    controls.starts_at.setValue(scheduleInputValue(startsAt, target));
+    controls.ends_at.setValue(scheduleInputValue(endsAt, target));
+    this.submitState.setFormError(needsInput ? 'flashOperations.scheduleTimeInvalid' : null);
   }
 
   hasUnsavedChanges(): boolean {
@@ -201,24 +230,30 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
         en: blankToNull(raw.description_en),
         ar: blankToNull(raw.description_ar),
       },
-      starts_at: toBackendDateTime(raw.starts_at),
-      ends_at: toBackendDateTime(raw.ends_at),
-      // Create only: an image on update cannot reach the server.
-      ...(id === null && image ? { image } : undefined),
+      starts_at: scheduleInstant(raw.starts_at, this.scheduleTimezone(), this.existingStartsAt),
+      ends_at: scheduleInstant(raw.ends_at, this.scheduleTimezone(), this.existingEndsAt),
+      allows_stacking: raw.allows_stacking,
+      accepts_vendor_proposals: raw.accepts_vendor_proposals,
+      ...(id === null ? { publish: false } : undefined),
+      ...(image ? { image } : undefined),
     };
 
-    const request: Observable<unknown> =
+    const request: Observable<Pick<FlashSale, 'id'> | undefined> =
       id === null
         ? this.api.createRecord(payload, formWriteOptions())
         : this.api.updateRecord(id, payload, formWriteOptions());
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (saved) => {
         this.submitState.finish();
         this.form.markAsPristine();
         this.selectedImage.set(null);
         this.toast.success(id === null ? 'flashSales.form.created' : 'flashSales.form.updated');
-        this.backToList();
+        if (id === null && saved?.id) {
+          void this.router.navigate(['/flash-sales', saved.id]);
+        } else {
+          this.backToList();
+        }
       },
       error: (error: ApiError) => {
         const reason = planErrorKey(error);
@@ -263,13 +298,17 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(sale: FlashSale): void {
+    this.existingStartsAt = sale.starts_at;
+    this.existingEndsAt = sale.ends_at;
     this.form.patchValue({
       name_en: translationField(sale.translations, 'en', 'name'),
       name_ar: translationField(sale.translations, 'ar', 'name'),
       description_en: translationField(sale.translations, 'en', 'description'),
       description_ar: translationField(sale.translations, 'ar', 'description'),
-      starts_at: toDateTimeInputValue(sale.starts_at),
-      ends_at: toDateTimeInputValue(sale.ends_at),
+      starts_at: scheduleInputValue(sale.starts_at, this.scheduleTimezone()),
+      ends_at: scheduleInputValue(sale.ends_at, this.scheduleTimezone()),
+      allows_stacking: sale.allows_stacking ?? false,
+      accepts_vendor_proposals: sale.accepts_vendor_proposals ?? false,
     });
     this.currentImageUrl.set(sale.image_url);
     this.selectedImage.set(null);

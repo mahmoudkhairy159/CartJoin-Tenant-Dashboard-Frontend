@@ -738,10 +738,13 @@ esources\Admin\VendorAddress`). The shape happens to suit, but it is why
 - **Report period validation is `abort_unless`**, so an invalid `period` or date pair is a bare 422
   with no `errors` body — nothing a client can attach to a field. The dashboard validates client-side
   to compensate.
-- **The report export job has its own status vocabulary**: lowercase `queued|processing|ready|failed`
-  with a `download_url`, against the `QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED` + `job_id` shape
-  every other async export uses. Its `download_url` is also `Storage::disk('local')->url(...)`,
-  which is not guaranteed to be publicly served.
+- **The report export job has its own status vocabulary**: lowercase `queued|processing|ready|failed`,
+  against the `QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED` + `job_id` shape every other async export
+  uses. There is **no `download_url`** on the reviewed contract: the finished artifact streams from
+  the fixed authenticated `reports/exports/{jobId}/download` route (same `tenant-api` guard +
+  `tenantPermission:reports.export`, `Cache-Control: private, no-store`), addressed by job id —
+  wrong actor, expired, or unresolved stored scope answer **404**; a missing permission answers
+  **403**.
 - **The ten report types are a literal array in `ReportsServiceProvider`**, so — like the webhook
   events — they cannot be generated and an unknown type answers `available: false` rather than 404,
   making a typo indistinguishable from an ungenerated report.

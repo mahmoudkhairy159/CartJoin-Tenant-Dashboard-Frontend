@@ -1,0 +1,35 @@
+<app-entity-card [title]="'coupons.batches.title' | translate" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex flex-wrap gap-2 align-items-center">
+    <a mat-stroked-button routerLink="/coupons">{{ 'coupons.actions.backToList' | translate }}</a>
+    <a *appHasPermission="'reports.show'" mat-stroked-button routerLink="/reports/coupons">{{ 'coupons.batches.report' | translate }}</a>
+    <a *appHasPermission="permissions.create" mat-flat-button routerLink="/coupons/batches/new"
+      [disabled]="!!access.reason('tenant.coupons.create')"
+      [attr.aria-describedby]="access.reason('tenant.coupons.create') ? 'batch-plan-status' : null">
+      {{ 'coupons.batches.create' | translate }}
+    </a>
+  </div>
+  <app-plan-action-status *appHasPermission="permissions.create" action="tenant.coupons.create" descriptionId="batch-plan-status" />
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'coupons.list.loading' | translate" />
+  } @else if (status() === 'error') {
+    <app-error-state [title]="'coupons.list.error.title' | translate"
+      [message]="'errors.generic' | translate" [retryLabel]="'actions.retry' | translate" (retry)="load()" />
+  } @else if (page(); as batchPage) {
+    @if (batchPage.items.length) {
+      <app-data-table [columns]="columns()" [data]="batchPage" [tableLabel]="'coupons.batches.title' | translate"
+        (pageChange)="load($event)">
+        <ng-template appDataTableCell="name" let-row>
+          <bdi>{{ row.name }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="actions" let-row>
+          <button *appHasPermission="permissions.export" type="button" mat-stroked-button
+            [disabled]="downloading() !== null" (click)="download(row)">
+            {{ 'coupons.batches.download' | translate }}
+          </button>
+        </ng-template>
+      </app-data-table>
+    } @else {
+      <app-empty-state icon="ri-coupon-line" [title]="'coupons.batches.empty' | translate" />
+    }
+  }
+</app-entity-card>

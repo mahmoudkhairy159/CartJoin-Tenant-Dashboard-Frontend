@@ -78,6 +78,8 @@ describe('ReportsApiService', () => {
     const queued = http.expectOne((r) => r.url === apiUrl('reports/orders/export'));
     expect(queued.request.method).toBe('POST');
     expect(queued.request.params.get('period')).toBe('weekly');
+    expect(queued.request.params.has('tenantId')).toBe(false);
+    expect(queued.request.headers.has('X-Tenant-ID')).toBe(false);
     queued.flush({ success: true, statusCode: 200, data: { job_id: 'job-1' } });
 
     service.exportStatus('job-1').subscribe();
@@ -87,8 +89,30 @@ describe('ReportsApiService', () => {
     poll.flush({
       success: true,
       statusCode: 200,
-      data: { status: 'ready', download_url: '/storage/reports/job-1.json' },
+      data: { status: 'ready', expires_at: '2026-11-20T10:00:00+00:00' },
     });
+  });
+
+  /**
+   * The durable contract has no `download_url`: the private artifact streams
+   * from the fixed authenticated path composed from the job id, guarded by the
+   * same `tenant-api` middleware — never from a URL a payload names.
+   */
+  it('downloads the artifact by job id on the fixed authenticated path only', () => {
+    const jobId = '11111111-1111-4111-8111-111111111111';
+    let blob: Blob | undefined;
+    service.download(jobId).subscribe((value) => (blob = value));
+
+    const request = http.expectOne((r) => r.url === apiUrl(`reports/exports/${jobId}/download`));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    request.flush(new Blob(['{}'], { type: 'application/json' }));
+
+    expect(blob).toBeInstanceOf(Blob);
+    expect(() => service.download('https://evil.example/private.json')).toThrow();
+    expect(() => service.download('not-a-uuid')).toThrow();
+    http.expectNone((r) => !r.url.includes('/download'));
   });
 });
 

@@ -4440,6 +4440,23 @@
     }
   },
   "coupons": {
+    "batches": {
+      "title": "Coupon batches",
+      "create": "Create batch",
+      "name": "Batch name",
+      "quantity": "Number of codes",
+      "prefix": "Code prefix (optional)",
+      "formHint": "Generate 1–100 single-use codes with the same discount and eligibility rules. Start the optional prefix with a letter.",
+      "generate": "Generate codes",
+      "created": "Coupon batch created",
+      "report": "Coupon report",
+      "download": "Download CSV",
+      "downloadFailed": "The code file could not be downloaded.",
+      "empty": "No coupon batches yet",
+      "statusOnly": "You can activate or pause this code. The code and its campaign rules are fixed.",
+      "quantityError": "Enter a whole number from 1 to 100.",
+      "prefixError": "Use up to 20 letters, numbers, or separating hyphens. Start with a letter."
+    },
     "title": "Coupons",
     "emptyValue": "—",
     "yes": "Yes",
@@ -4589,6 +4606,8 @@
   "couponRedemptions": {
     "title": "Redemptions",
     "loading": "Loading redemptions",
+    "invoiceReference": "Invoice #{{id}}",
+    "includesShipping": "Includes shipping",
     "error": {
       "title": "Redemptions could not be loaded"
     },
@@ -4601,11 +4620,12 @@
       "description": "Clear the filters to see them all"
     },
     "columns": {
-      "order": "Order",
+      "purchase": "Purchase",
       "customer": "Customer",
-      "discount": "Discount",
+      "discount": "Total discount",
       "status": "Status",
-      "redeemedAt": "Used"
+      "redeemedAt": "Reserved at",
+      "confirmedOrReleasedAt": "Confirmed / released"
     },
     "filters": {
       "status": "Status",
@@ -8080,6 +8100,10 @@
       "download": "Download the file",
       "ready": "Your export is ready",
       "failed": "The export failed",
+      "reason": {
+        "access_revoked": "You no longer have access to this export. Request a new export",
+        "definition_changed": "The profit calculation changed. Request a new export to use the latest calculation"
+      },
       "timeout": "The export is taking longer than expected. Try again in a few minutes",
       "expired": "This export is no longer available. Request a new export",
       "status": {
@@ -8090,6 +8114,28 @@
       }
     },
     "metrics": {
+      "campaigns": "Coupon performance by code",
+      "campaign_vendors": "Coupon performance by vendor",
+      "batches": "Coupon batch performance",
+      "batch_vendors": "Coupon batch performance by vendor",
+      "batch_id": "Batch ID",
+      "batch_name": "Batch name",
+      "coupon_code": "Coupon code",
+      "coupon_id": "Coupon ID",
+      "tenant_code": "Store code",
+      "tenant_id": "Store ID",
+      "vendor_slug": "Vendor",
+      "vendor_id": "Vendor ID",
+      "currency_totals": "Totals by currency",
+      "currency_code": "Currency",
+      "currency_id": "Currency ID",
+      "reserved_uses": "Reserved uses",
+      "confirmed_uses": "Confirmed uses",
+      "redemption_count": "Redemptions",
+      "discount_total": "Discount granted",
+      "shipping_discount_total": "Shipping discounts",
+      "refund_count": "Refunds",
+      "refunded_total": "Refunded amount",
       "commission_adjustments": "Automatic commission fee reversals",
       "net_commission": "Net platform commission",
       "vendor_payable": "Vendor sales subtotal for the period",
@@ -9296,5 +9342,44 @@
       "unknown": "Source evidence is incomplete or unavailable; no raw internal reason is displayed."
     },
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
+  },
+  "flashOperations": {
+    "editUtc": "Edit schedule in UTC",
+    "editTenantTime": "Edit schedule in store time",
+    "scheduleTimeInvalid": "This clock time occurs twice or does not exist. Switch to UTC and enter the exact time.",
+    "held": "Held units",
+    "bulkValidate": "Validate these offers",
+    "allowStacking": "Allow other eligible discounts to stack",
+    "acceptProposals": "Accept vendor-funded proposals",
+    "updated": "Flash-sale offers updated.",
+    "editOffer": "Edit enrolled variant",
+    "perBuyerLimit": "Units per buyer",
+    "bulkTitle": "Bulk enrollment",
+    "bulkHint": "Enter one variant per line as variant ID, sale price, allocation, and per-buyer limit. Leave optional limits blank.",
+    "bulkPreview": "Review {{count}} variants",
+    "bulkApply": "Enroll these variants",
+    "bulkInvalid": "Enter unique variant IDs, decimal prices, and optional positive integer limits.",
+    "proposals": "Review vendor proposals",
+    "vendorTerms": "Vendor #{{vendor}} · price {{price}} · allocation {{stock}} · maximum markdown {{markdown}} per unit",
+    "yes": "Yes",
+    "no": "No",
+    "reason": "Decision reason",
+    "approve": "Approve terms",
+    "reject": "Reject proposal",
+    "noProposals": "No vendor proposals.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "report": "View campaign report",
+    "reportRow": "Variant #{{variant}} · held {{held}} · COD accepted {{cod}} · paid {{paid}} · legacy {{legacy}} · released {{released}} · refunded {{refunded}} · available {{available}}",
+    "reportTotal": "Currency #{{currency}} · sale revenue {{sales}} · discount cost {{cost}}",
+    "rejectionReason": "Enter a reason before rejecting.",
+    "phase": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Live",
+      "ended": "Ended",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
   }
 }

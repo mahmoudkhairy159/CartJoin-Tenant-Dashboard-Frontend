@@ -36,6 +36,9 @@ export interface FlashSale {
   slug: string | null;
   description: string | null;
   status: FlashSaleStatus;
+  phase?: 'draft' | 'scheduled' | 'active' | 'ended' | 'cancelled' | 'archived';
+  allows_stacking?: boolean;
+  accepts_vendor_proposals?: boolean;
   /** Resolved in the request's locale by the backend enum. */
   status_label: string | null;
   starts_at: string | null;
@@ -67,6 +70,10 @@ export interface FlashSaleProduct {
   sale_price: string;
   stock_limit: number | null;
   sold_count: number;
+  per_buyer_limit?: number | null;
+  archived_at?: string | null;
+  vendor_proposal_id?: number | null;
+  held_count?: number;
   remaining_stock: number | null;
   is_active: boolean;
 }
@@ -89,6 +96,9 @@ export interface FlashSalePayload {
   starts_at?: string | null;
   ends_at?: string | null;
   image?: File;
+  publish?: boolean;
+  allows_stacking?: boolean;
+  accepts_vendor_proposals?: boolean;
 }
 
 /** `StoreFlashSaleProductRequest`; `variant_id` is tenant-scoped server-side. */
@@ -97,6 +107,7 @@ export interface FlashSaleProductPayload {
   sale_price: string;
   stock_limit?: number | null;
   is_active?: 0 | 1;
+  per_buyer_limit?: number | null;
 }
 
 /** `image|mimes:jpeg,png,jpg,webp|max:5000` — kilobytes, so just under 5 MB. */

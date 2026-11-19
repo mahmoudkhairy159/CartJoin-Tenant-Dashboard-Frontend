@@ -112,11 +112,27 @@
         data-testid="report-export-status"
       >
         <p class="mb-0">
-          {{ 'reports.export.status.' + job.status | translate }}
-          @if (downloadUrl(); as url) {
-            <a [href]="url" target="_blank" rel="noopener" class="fw-medium">
+          @if (failureMessage(); as failure) {
+            {{ failure | translate }}
+          } @else {
+            {{ 'reports.export.status.' + job.status | translate }}
+          }
+          @if (exportReady()) {
+            <!--
+              The artifact streams from the fixed authenticated download path,
+              addressed by the job id. The status payload has no URL, and no
+              anchor is ever rendered for one.
+            -->
+            <app-action-button
+              class="ms-8"
+              variant="secondary"
+              icon="ri-download-2-line"
+              testId="report-export-download"
+              [disabled]="downloading()"
+              (clicked)="downloadExport()"
+            >
               {{ 'reports.export.download' | translate }}
-            </a>
+            </app-action-button>
           }
         </p>
       </app-alert>

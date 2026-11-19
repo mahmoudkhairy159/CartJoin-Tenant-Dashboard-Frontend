@@ -33,6 +33,7 @@ export type CouponTranslations = TranslationMap<CouponTranslationFields>;
 export interface CouponListItem {
   id: number;
   tenant_id: number;
+  coupon_batch_id?: number | null;
   code: string;
   type: CouponType | null;
   /** Resolved in the request's locale by the backend enum. */
@@ -105,6 +106,22 @@ export interface CouponPayload extends Partial<CouponLocaleFields> {
   category_ids?: readonly number[];
 }
 
+export interface CouponBatch {
+  id: number;
+  name: string;
+  quantity: number;
+  created_at: string;
+}
+
+export interface CouponBatchPayload extends Omit<
+  CouponPayload, 'code' | 'usage_limit_global' | 'usage_limit_per_user'
+> {
+  batch_name: string;
+  quantity: number;
+  prefix: string | null;
+  request_id: string;
+}
+
 /** `regex:/^[A-Za-z0-9_-]+$/`, `max:64` — mirrored so the 422 is avoidable. */
 export const COUPON_CODE_PATTERN = /^[A-Za-z0-9_-]+$/;
 export const COUPON_CODE_MAX_LENGTH = 64;
@@ -125,13 +142,18 @@ export interface CouponRedemption {
   tenant_id: number;
   user_id: number | null;
   order_id: number | null;
+  invoice_id?: number | null;
+  currency_code?: string | null;
   order_number?: string | null;
   user_name?: string | null;
   /** Decimal — a string end to end. */
   discount_amount: string;
+  shipping_discount_amount?: string | null;
   status: CouponRedemptionStatus | null;
   status_label: string | null;
   created_at: string | null;
+  confirmed_at?: string | null;
+  released_at?: string | null;
 }
 
 /**

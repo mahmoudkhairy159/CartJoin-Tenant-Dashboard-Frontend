@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Coupon/App/Enums/CouponRejectionReason.php  (backed by string)
@@ -13,6 +13,7 @@ export const CouponRejectionReason = {
   USAGE_LIMIT_REACHED: 'usage_limit_reached',
   PER_USER_LIMIT_REACHED: 'per_user_limit_reached',
   BELOW_MINIMUM_ORDER: 'below_minimum_order',
+  CURRENCY_MISMATCH: 'currency_mismatch',
   PRODUCT_NOT_ELIGIBLE: 'product_not_eligible',
   FIRST_ORDER_ONLY: 'first_order_only',
   NOT_STACKABLE: 'not_stackable',
@@ -35,6 +36,7 @@ export const CouponRejectionReasonLabels: Record<CouponRejectionReason, string> 
   [CouponRejectionReason.USAGE_LIMIT_REACHED]: 'Usage Limit Reached',
   [CouponRejectionReason.PER_USER_LIMIT_REACHED]: 'Per User Limit Reached',
   [CouponRejectionReason.BELOW_MINIMUM_ORDER]: 'Below Minimum Order',
+  [CouponRejectionReason.CURRENCY_MISMATCH]: 'Currency Mismatch',
   [CouponRejectionReason.PRODUCT_NOT_ELIGIBLE]: 'Product Not Eligible',
   [CouponRejectionReason.FIRST_ORDER_ONLY]: 'First Order Only',
   [CouponRejectionReason.NOT_STACKABLE]: 'Not Stackable',

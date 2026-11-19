@@ -16,6 +16,8 @@
       (sortChange)="applySort($event)"
     />
 
+    <a mat-stroked-button routerLink="/coupons/batches">{{ 'coupons.batches.title' | translate }}</a>
+
     <!-- Streams the file directly; throttled to 10 a minute server-side. -->
     <app-export-button
       *appHasPermission="permissionsMap.export"
@@ -127,6 +129,7 @@
                   <i class="ri-pencil-line" aria-hidden="true"></i>
                   <span>{{ 'coupons.actions.edit' | translate }}</span>
                 </a>
+                @if (!row.coupon_batch_id) {
                 <mat-divider />
                 <button
                   *appHasPermission="permissionsMap.destroy"
@@ -138,6 +141,7 @@
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>
                   <span>{{ 'coupons.actions.delete' | translate }}</span>
                 </button>
+                }
               </mat-menu>
             </span>
           </ng-template>

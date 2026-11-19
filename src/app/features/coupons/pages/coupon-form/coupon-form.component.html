@@ -40,7 +40,37 @@
           </app-alert>
         }
 
+        @if (isBatchCode()) {
+          <p>{{ 'coupons.batches.statusOnly' | translate }}</p>
+          <mat-checkbox formControlName="is_active" data-testid="coupon-is-active">
+            {{ 'coupons.form.fields.isActive' | translate }}
+          </mat-checkbox>
+        } @else {
+        @if (isBatchMode) {
+          <p>{{ 'coupons.batches.formHint' | translate }}</p>
+          <div class="row">
+            <div class="col-lg-6 tagus-form-group">
+              <label class="d-block mb-12 fw-medium" for="coupon-batch-name">{{ 'coupons.batches.name' | translate }}</label>
+              <input id="coupon-batch-name" class="input-control" type="text" maxlength="120" formControlName="batch_name" />
+            </div>
+            <div class="col-lg-3 tagus-form-group">
+              <label class="d-block mb-12 fw-medium" for="coupon-batch-quantity">{{ 'coupons.batches.quantity' | translate }}</label>
+              <input id="coupon-batch-quantity" class="input-control" type="number" min="1" max="100" step="1" formControlName="quantity" />
+              @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+                <p class="mt-8 mb-0" role="alert">{{ 'coupons.batches.quantityError' | translate }}</p>
+              }
+            </div>
+            <div class="col-lg-3 tagus-form-group">
+              <label class="d-block mb-12 fw-medium" for="coupon-batch-prefix">{{ 'coupons.batches.prefix' | translate }}</label>
+              <input id="coupon-batch-prefix" class="input-control" type="text" dir="ltr" maxlength="20" formControlName="prefix" />
+              @if (form.controls.prefix.touched && form.controls.prefix.invalid) {
+                <p class="mt-8 mb-0" role="alert">{{ 'coupons.batches.prefixError' | translate }}</p>
+              }
+            </div>
+          </div>
+        }
         <div class="row">
+          @if (!isBatchMode) {
           <div class="col-lg-6">
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-medium gray-color" for="coupon-code">
@@ -59,6 +89,7 @@
             </div>
           </div>
 
+          }
           <div class="col-lg-3">
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-medium gray-color" for="coupon-type">
@@ -203,6 +234,7 @@
                 />
               </div>
             </div>
+            @if (!isBatchMode) {
             <div class="col-lg-3 col-md-6">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-medium gray-color" for="coupon-limit-global">
@@ -240,6 +272,7 @@
                 />
               </div>
             </div>
+            }
           </div>
         </section>
 
@@ -373,6 +406,7 @@
           </div>
         </section>
 
+        }
         <div class="app-form-actions">
           <app-action-button
             type="submit"
@@ -383,7 +417,7 @@
             [ariaDescribedBy]="access.reason('tenant.coupons.create') ? 'coupon-form-plan' : null"
             [loading]="busy()"
           >
-            {{ 'coupons.form.save' | translate }}
+            {{ (isBatchMode ? 'coupons.batches.generate' : 'coupons.form.save') | translate }}
           </app-action-button>
           <app-action-button
             type="button"

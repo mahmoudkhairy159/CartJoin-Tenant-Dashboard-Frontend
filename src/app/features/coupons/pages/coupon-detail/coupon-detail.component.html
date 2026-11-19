@@ -53,6 +53,7 @@
           >{{ 'couponRedemptions.title' | translate }}
         </a>
 
+        @if (!current.coupon_batch_id) {
         <button
           mat-menu-item
           class="app-menu-danger"
@@ -64,6 +65,8 @@
           <i class="ri-delete-bin-line" aria-hidden="true"></i>
           {{ 'coupons.actions.delete' | translate }}
         </button>
+
+        }
 
         <a mat-menu-item routerLink="/coupons"
           ><i class="ri-arrow-go-back-line" aria-hidden="true"></i
@@ -299,9 +302,14 @@
                 [tableLabel]="'couponRedemptions.title' | translate"
                 (pageChange)="applyRedemptionPage($event)"
               >
-                <!-- A decimal string, printed as it arrived. -->
                 <ng-template appDataTableCell="discount_amount" let-row>
-                  <bdi dir="ltr" class="app-money">{{ row.discount_amount | money }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ row.discount_amount | money: row.currency_code }}</bdi>
+                  @if (row.shipping_discount_amount && row.shipping_discount_amount !== '0.00') {
+                    <div class="small muted-color">
+                      {{ 'couponRedemptions.includesShipping' | translate }}
+                      <bdi dir="ltr">{{ row.shipping_discount_amount | money: row.currency_code }}</bdi>
+                    </div>
+                  }
                 </ng-template>
 
                 <ng-template appDataTableCell="status" let-row>

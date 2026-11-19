@@ -64,6 +64,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
+import { FlashSaleOperationsComponent } from './flash-sale-operations.component';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import {
   flashSaleProductColumns,
@@ -97,6 +98,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
     RowActionComponent,
     MatMenuModule,
     VariantPickerComponent,
+    FlashSaleOperationsComponent,
     MoneyPipe,
     ReactiveFormsModule,
     RouterLink,
@@ -145,6 +147,7 @@ export class FlashSaleDetailComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<FlashSale | null>(null);
+  readonly enrollmentsEditable = computed(() => !['ended', 'cancelled', 'archived'].includes(this.record()?.phase ?? ''));
   /**
    * A refetch of a flash sale already on screen. Kept apart from `status`, which
    * would swap the whole page for a loading block and throw the operator back
@@ -159,6 +162,7 @@ export class FlashSaleDetailComponent {
   private readonly productPageNumber = signal(1);
   readonly addError = signal<string | null>(null);
   readonly adding = signal(false);
+  readonly editingVariant = signal<number | null>(null);
 
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
   readonly productColumns = translatedComputed(() => flashSaleProductColumns(this.i18n));
@@ -181,6 +185,7 @@ export class FlashSaleDetailComponent {
     sale_price: ['', [Validators.required, Validators.pattern(DECIMAL_PATTERN)]],
     stock_limit: this.fb.control<number | null>(null, Validators.min(1)),
     is_active: this.fb.control(true),
+    per_buyer_limit: this.fb.control<number | null>(null, Validators.min(1)),
   });
 
   constructor() {
@@ -262,6 +267,29 @@ export class FlashSaleDetailComponent {
     this.loadProducts();
   }
 
+  editProduct(row: FlashSaleProduct): void {
+    this.editingVariant.set(row.variant_id);
+    this.addError.set(null);
+    this.addForm.reset({
+      variant_id: row.variant_id,
+      sale_price: row.sale_price,
+      stock_limit: row.stock_limit,
+      is_active: row.is_active,
+      per_buyer_limit: row.per_buyer_limit ?? null,
+    });
+  }
+
+  resetProductForm(): void {
+    this.editingVariant.set(null);
+    this.addForm.reset({
+      variant_id: null,
+      sale_price: '',
+      stock_limit: null,
+      is_active: true,
+      per_buyer_limit: null,
+    });
+  }
+
   addProduct(): void {
     const id = this.saleId();
     if (id === null || this.adding() || this.access.reason('tenant.flash-sales.create')) {
@@ -278,28 +306,22 @@ export class FlashSaleDetailComponent {
     this.adding.set(true);
 
     const raw = this.addForm.getRawValue();
-    this.api
-      .addProduct(
-        id,
-        {
-          variant_id: raw.variant_id as number,
-          sale_price: raw.sale_price,
-          stock_limit: raw.stock_limit,
-          is_active: raw.is_active ? 1 : 0,
-        },
-        formWriteOptions(),
-      )
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    const editing = this.editingVariant();
+    const fields = {
+      sale_price: raw.sale_price,
+      stock_limit: raw.stock_limit,
+      per_buyer_limit: raw.per_buyer_limit,
+      is_active: raw.is_active ? 1 as const : 0 as const,
+    };
+    const request = editing === null
+      ? this.api.addProduct(id, { variant_id: raw.variant_id as number, ...fields }, formWriteOptions())
+      : this.api.updateProduct(id, editing, fields, formWriteOptions());
+    request.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.adding.set(false);
-          this.addForm.reset({
-            variant_id: null,
-            sale_price: '',
-            stock_limit: null,
-            is_active: true,
-          });
-          this.toast.success('flashSaleProducts.add.success');
+          this.resetProductForm();
+          this.toast.success(editing === null ? 'flashSaleProducts.add.success' : 'flashOperations.updated');
           this.loadProducts();
         },
         error: (error: ApiError) => {

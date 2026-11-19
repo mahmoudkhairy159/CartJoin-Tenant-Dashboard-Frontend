@@ -128,6 +128,10 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
+  readonly isBatchMode = this.route.snapshot?.data['batch'] === true;
+  readonly isBatchCode = signal(false);
+  private batchRequestId: string | undefined;
+
   readonly permissionsMap = COUPON_PERMISSIONS;
   readonly types = CouponTypeValues;
   readonly codeMaxLength = COUPON_CODE_MAX_LENGTH;
@@ -145,7 +149,8 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly isCreateMode = computed(() => this.couponId() === null);
   readonly titleKey = computed(() =>
-    this.isCreateMode() ? 'coupons.form.createTitle' : 'coupons.form.editTitle',
+    this.isBatchMode ? 'coupons.batches.create'
+      : this.isCreateMode() ? 'coupons.form.createTitle' : 'coupons.form.editTitle',
   );
 
   readonly typeLabels = translatedComputed(() => couponTypeLabels(this.i18n));
@@ -159,6 +164,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly form = this.fb.group(
     {
+      batch_name: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
+      quantity: [10, [Validators.required, Validators.min(1), Validators.max(100), Validators.pattern(/^\d+$/)]],
+      prefix: ['', [Validators.maxLength(20), Validators.pattern(/^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/)]],
       en: this.fb.group({
         name: ['', [Validators.required, Validators.maxLength(255)]],
         description: this.fb.control<string>(''),
@@ -193,6 +201,13 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   constructor() {
+    if (this.isBatchMode) {
+      this.form.controls.code.disable();
+    } else {
+      this.form.controls.batch_name.disable();
+      this.form.controls.quantity.disable();
+      this.form.controls.prefix.disable();
+    }
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.couponId.set(id);
@@ -242,7 +257,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   backToList(): void {
-    void this.router.navigate(['/coupons']);
+    void this.router.navigate([this.isBatchMode ? '/coupons/batches' : '/coupons']);
   }
 
   submit(): void {
@@ -256,16 +271,13 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     const id = this.couponId();
     const includeRestrictions = id === null || this.restrictionsTouched();
 
-    const payload: CouponPayload = {
+    const terms: CouponPayload = {
       en: { name: raw.en.name, description: blankToNull(raw.en.description) },
       ar: { name: raw.ar.name, description: blankToNull(raw.ar.description) },
-      code: raw.code.trim(),
       type: raw.type,
       value: raw.value,
       min_order_amount: blankToNull(raw.min_order_amount),
       max_discount_amount: blankToNull(raw.max_discount_amount),
-      usage_limit_global: raw.usage_limit_global,
-      usage_limit_per_user: raw.usage_limit_per_user,
       is_active: raw.is_active ? 1 : 0,
       is_stackable: raw.is_stackable ? 1 : 0,
       first_order_only: raw.first_order_only ? 1 : 0,
@@ -279,17 +291,34 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         : {}),
     };
 
-    const request: Observable<unknown> =
-      id === null
-        ? this.api.createRecord(payload, formWriteOptions())
-        : this.api.updateRecord(id, payload, formWriteOptions());
+    const options = formWriteOptions();
+    let request: Observable<unknown>;
+    if (this.isBatchMode) {
+      this.batchRequestId ??= crypto.randomUUID();
+      request = this.api.createBatch({
+        ...terms,
+        batch_name: raw.batch_name.trim(),
+        quantity: raw.quantity,
+        prefix: blankToNull(raw.prefix),
+        request_id: this.batchRequestId,
+      }, options);
+    } else {
+      const payload: CouponPayload = this.isBatchCode() ? { is_active: terms.is_active } : {
+        ...terms,
+        code: raw.code.trim(),
+        usage_limit_global: raw.usage_limit_global,
+        usage_limit_per_user: raw.usage_limit_per_user,
+      };
+      request = id === null ? this.api.createRecord(payload, options) : this.api.updateRecord(id, payload, options);
+    }
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
         this.form.markAsPristine();
         this.restrictionsTouched.set(false);
-        this.toast.success(id === null ? 'coupons.form.created' : 'coupons.form.updated');
+        this.toast.success(this.isBatchMode ? 'coupons.batches.created'
+          : id === null ? 'coupons.form.created' : 'coupons.form.updated');
         this.backToList();
       },
       error: (error: ApiError) => {
@@ -355,6 +384,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(coupon: CouponDetail): void {
+    this.isBatchCode.set(coupon.coupon_batch_id != null);
     this.form.patchValue({
       en: {
         name: translationField(coupon.translations, 'en', 'name'),

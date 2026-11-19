@@ -36,12 +36,6 @@ export interface FlashSaleWriteOptions {
  * - **Create sends multipart when an image is chosen**, because `image` is a
  *   real file upload.
  *
- * ⚠️ **The image cannot be changed after creation.** `UpdateFlashSaleRequest`
- * validates `image`, but the route is a plain `PUT` and PHP does not parse a
- * multipart body on PUT — there is no `POST` + `_method=PUT` spoof route to
- * use instead. So `updateRecord` sends JSON only, and the form says the image
- * is fixed rather than offering a control that would silently do nothing.
- * Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
  */
 @Injectable({ providedIn: 'root' })
 export class FlashSalesApiService extends CrudApiService<FlashSale> {
@@ -58,6 +52,10 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
 
   constructor(api: ApiClient) {
     super(api, 'flash-sales');
+  }
+
+  scheduleOptions(): Observable<{ timezone: string } | undefined> {
+    return this.api.get<{ timezone: string }>(`${this.resourcePath}/schedule-options`);
   }
 
   listRecords(query: FlashSalePageQuery = {}): Observable<Paginated<FlashSale> | undefined> {
@@ -77,9 +75,9 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
   createRecord(
     payload: FlashSalePayload,
     options: FlashSaleWriteOptions = {},
-  ): Observable<FlashSale | undefined> {
+  ): Observable<Pick<FlashSale, 'id'> | undefined> {
     if (!payload.image) {
-      return this.api.post<FlashSale>(this.resourcePath, toJsonPayload(payload), options);
+      return this.api.post<Pick<FlashSale, 'id'>>(this.resourcePath, toJsonPayload(payload), options);
     }
 
     const message = validateFlashSaleImage(payload.image);
@@ -87,16 +85,21 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
       return throwError(() => imageError(message));
     }
 
-    return this.api.post<FlashSale>(this.resourcePath, toFormData(payload), options);
+    return this.api.post<Pick<FlashSale, 'id'>>(this.resourcePath, toFormData(payload), options);
   }
 
-  /** JSON only — see the class note on why the image cannot travel here. */
   updateRecord(
     id: number,
     payload: FlashSalePayload,
     options: FlashSaleWriteOptions = {},
   ): Observable<FlashSale | undefined> {
-    return this.api.put<FlashSale>(`${this.resourcePath}/${id}`, toJsonPayload(payload), options);
+    if (!payload.image) {
+      return this.api.put<FlashSale>(`${this.resourcePath}/${id}`, toJsonPayload(payload), options);
+    }
+    const message = validateFlashSaleImage(payload.image);
+    return message
+      ? throwError(() => imageError(message))
+      : this.updateMultipart(id, toFormData(payload), options);
   }
 
   // ------------------------------------------------------------------
@@ -142,6 +145,27 @@ export class FlashSalesApiService extends CrudApiService<FlashSale> {
       payload,
       options,
     );
+  }
+
+  updateProduct(
+    id: number,
+    variantId: number,
+    payload: Omit<FlashSaleProductPayload, 'variant_id'>,
+    options: FlashSaleWriteOptions = {},
+  ): Observable<FlashSaleProduct | undefined> {
+    return this.api.patch<FlashSaleProduct>(`${this.resourcePath}/${id}/products/${variantId}`, payload, options);
+  }
+
+  previewProducts(flashSaleId: number, products: FlashSaleProductPayload[]): Observable<unknown> {
+    return this.api.post(`${this.resourcePath}/${flashSaleId}/products/bulk`, { products, preview: true });
+  }
+
+  addProducts(
+    id: number,
+    products: FlashSaleProductPayload[],
+    options: FlashSaleWriteOptions = {},
+  ): Observable<unknown> {
+    return this.api.post(`${this.resourcePath}/${id}/products/bulk`, { products }, options);
   }
 
   /** **By variant id**, not by the flash-sale-product row's id. */
@@ -197,16 +221,19 @@ function groupByLocale(
  */
 function toFormData(payload: FlashSalePayload): FormData {
   const body = new FormData();
+  if (payload.publish !== undefined) body.append('publish', payload.publish ? '1' : '0');
+  if (payload.allows_stacking !== undefined) body.append('allows_stacking', payload.allows_stacking ? '1' : '0');
+  if (payload.accepts_vendor_proposals !== undefined) body.append('accepts_vendor_proposals', payload.accepts_vendor_proposals ? '1' : '0');
 
   appendLocaleMap(body, 'name', payload.name);
   appendLocaleMap(body, 'description', payload.description);
   appendLocaleMap(body, 'slug', payload.slug);
 
-  if (payload.starts_at) {
-    body.append('starts_at', payload.starts_at);
+  if (payload.starts_at !== undefined) {
+    body.append('starts_at', payload.starts_at ?? '');
   }
-  if (payload.ends_at) {
-    body.append('ends_at', payload.ends_at);
+  if (payload.ends_at !== undefined) {
+    body.append('ends_at', payload.ends_at ?? '');
   }
   if (payload.image) {
     body.append('image', payload.image);
@@ -230,8 +257,8 @@ function appendLocaleMap(
     return;
   }
   for (const [locale, value] of Object.entries(values)) {
-    if (value !== null && value !== undefined) {
-      body.append(`${locale}[${field}]`, value);
+    if (value !== undefined) {
+      body.append(`${locale}[${field}]`, value ?? '');
     }
   }
 }

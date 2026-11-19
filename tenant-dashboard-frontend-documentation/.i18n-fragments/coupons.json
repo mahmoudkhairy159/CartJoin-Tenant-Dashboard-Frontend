@@ -146,6 +146,8 @@
     "couponRedemptions": {
       "title": "Redemptions",
       "loading": "Loading redemptions…",
+      "invoiceReference": "Invoice #{{id}}",
+      "includesShipping": "Includes shipping",
       "error": { "title": "Redemptions could not be loaded" },
       "empty": {
         "title": "Not used yet",
@@ -156,11 +158,12 @@
         "description": "Clear the filters to see them all."
       },
       "columns": {
-        "order": "Order",
+        "purchase": "Purchase",
         "customer": "Customer",
-        "discount": "Discount",
+        "discount": "Total discount",
         "status": "Status",
-        "redeemedAt": "Used"
+        "redeemedAt": "Reserved at",
+        "confirmedOrReleasedAt": "Confirmed / released"
       },
       "filters": {
         "status": "Status",
@@ -320,6 +323,8 @@
     "couponRedemptions": {
       "title": "مرات الاستخدام",
       "loading": "جارٍ تحميل سجل الاستخدام…",
+      "invoiceReference": "الفاتورة رقم {{id}}",
+      "includesShipping": "يشمل خصم الشحن",
       "error": { "title": "تعذّر تحميل سجل الاستخدام" },
       "empty": {
         "title": "لم يُستخدم بعد",
@@ -330,11 +335,12 @@
         "description": "امسح عوامل التصفية لعرضها كلها."
       },
       "columns": {
-        "order": "الطلب",
+        "purchase": "الشراء",
         "customer": "العميل",
-        "discount": "قيمة الخصم",
+        "discount": "إجمالي الخصم",
         "status": "الحالة",
-        "redeemedAt": "تاريخ الاستخدام"
+        "redeemedAt": "تاريخ الحجز",
+        "confirmedOrReleasedAt": "تاريخ التأكيد أو الإلغاء"
       },
       "filters": {
         "status": "الحالة",

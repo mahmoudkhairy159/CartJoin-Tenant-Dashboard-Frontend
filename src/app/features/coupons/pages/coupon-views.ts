@@ -191,10 +191,17 @@ export function redemptionColumns(
       align: 'end',
     },
     {
-      reference: (row) => ({ type: 'order' as const, id: row.order_id }),
+      reference: (row) => row.invoice_id
+        ? { type: 'invoice', id: row.invoice_id }
+        : { type: 'order', id: row.order_id },
       key: 'order_id',
-      header: i18n.instant('couponRedemptions.columns.order'),
-      cell: (row) => (row.order_id ? (row.order_number || `#${row.order_id}`) : dash),
+      header: i18n.instant('couponRedemptions.columns.purchase'),
+      cell: (row) => {
+        if (row.invoice_id) {
+          return i18n.instant('couponRedemptions.invoiceReference', { id: row.invoice_id });
+        }
+        return row.order_id ? (row.order_number || `#${row.order_id}`) : dash;
+      },
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
@@ -212,6 +219,11 @@ export function redemptionColumns(
       key: 'created_at',
       header: i18n.instant('couponRedemptions.columns.redeemedAt'),
       cell: (row) => formatBackendUtcDateTime(row.created_at, locale, 'medium', dash),
+    },
+    {
+      key: 'confirmed_at',
+      header: i18n.instant('couponRedemptions.columns.confirmedOrReleasedAt'),
+      cell: (row) => formatBackendUtcDateTime(row.released_at ?? row.confirmed_at ?? null, locale, 'medium', dash),
     },
   ];
 }

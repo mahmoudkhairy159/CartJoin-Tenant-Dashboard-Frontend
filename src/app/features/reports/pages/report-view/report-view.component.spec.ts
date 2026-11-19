@@ -91,6 +91,122 @@ describe('ReportViewComponent — unknown report type', () => {
   });
 });
 
+describe('ReportViewComponent — private export download', () => {
+  let fixture: ComponentFixture<ReportViewComponent>;
+  let http: HttpTestingController;
+  const jobId = '11111111-1111-4111-8111-111111111111';
+
+  function setUp(): void {
+    TestBed.configureTestingModule({
+      imports: [ReportViewComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideTranslateStub(),
+        provideActivatedRouteStub({ type: 'revenue' }),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    signInWith([REPORT_PERMISSIONS.show, REPORT_PERMISSIONS.export]);
+
+    fixture = TestBed.createComponent(ReportViewComponent);
+    fixture.detectChanges();
+    http
+      .expectOne((r) => r.url.includes('reports/revenue'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: { report_type: 'revenue', available: true, data: { paid_total: '10.00' } },
+      });
+    fixture.detectChanges();
+  }
+
+  afterEach(() => http.verify());
+
+  function host(): HTMLElement {
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function testId(id: string): HTMLElement | null {
+    return host().querySelector(`[data-testid="${id}"]`);
+  }
+
+  /** Lets `timer(0, POLL_INTERVAL_MS)` deliver its first tick. */
+  function tick(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  it('offers a download button — never an anchor — once the job is ready', async () => {
+    setUp();
+
+    (testId('export-report') as HTMLButtonElement).click();
+    const queued = http.expectOne((r) => r.url.includes('reports/revenue/export'));
+    queued.flush({ success: true, statusCode: 200, data: { job_id: jobId } });
+    // The poll is a `timer(0, …)` — its first tick is asynchronous.
+    await tick();
+    const poll = http.expectOne((r) => r.url.includes(`reports/exports/${jobId}`));
+    poll.flush({
+      success: true,
+      statusCode: 200,
+      data: { status: 'ready', expires_at: '2026-11-20T10:00:00+00:00' },
+    });
+    fixture.detectChanges();
+
+    const download = testId('report-export-download') as HTMLButtonElement | null;
+    expect(download).not.toBeNull();
+    // No server-named URL and no public anchor anywhere in the status area.
+    expect(host().querySelector('a[target="_blank"]')).toBeNull();
+    expect(testId('report-export-status')?.textContent).not.toContain('http');
+
+    // The artifact is fetched by job id on the fixed authenticated path.
+    download?.click();
+    const file = http.expectOne((r) => r.url.includes(`reports/exports/${jobId}/download`));
+    expect(file.request.responseType).toBe('blob');
+    file.flush(new Blob(['{}'], { type: 'application/json' }));
+  });
+
+  it('drops a finished export when the period changes so no stale artifact is offered', async () => {
+    setUp();
+
+    (testId('export-report') as HTMLButtonElement).click();
+    http
+      .expectOne((r) => r.url.includes('reports/revenue/export'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: { job_id: jobId },
+      });
+    await tick();
+    http
+      .expectOne((r) => r.url.includes(`reports/exports/${jobId}`))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: { status: 'ready', expires_at: '2026-11-20T10:00:00+00:00' },
+      });
+    fixture.detectChanges();
+    expect(testId('report-export-download')).not.toBeNull();
+
+    (testId('report-period-monthly') as HTMLButtonElement).click();
+    // The reset also re-reads the snapshot for the new period.
+    http
+      .expectOne((r) => r.url.includes('reports/revenue'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: { report_type: 'revenue', available: true, data: {} },
+      });
+    fixture.detectChanges();
+
+    // The queued job froze the old period; the ready artifact must vanish and
+    // no further poll may fire for it.
+    expect(testId('report-export-download')).toBeNull();
+    expect(testId('report-export-status')).toBeNull();
+  });
+});
+
 describe('Profit fee/balance semantics with real localized catalogs', () => {
   it.each(['en', 'ar'] as const)(
     'renders %s fee reversals, signed manual balance and subtotal explanation separately',

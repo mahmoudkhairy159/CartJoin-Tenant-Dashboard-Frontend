@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Coupon/App/Enums/CouponType.php  (backed by string)

@@ -1,7 +1,7 @@
 /**
- * Commerce reports — `Modules/Reports`, three routes:
+ * Commerce reports — `Modules/Reports`, four routes:
  * `GET /reports/{type}`, `POST /reports/{type}/export`,
- * `GET /reports/exports/{jobId}`.
+ * `GET /reports/exports/{jobId}`, `GET /reports/exports/{jobId}/download`.
  *
  * Four facts shape every screen here:
  *
@@ -19,10 +19,13 @@
  *    validation body: `period` must be `daily|weekly|monthly`, both dates must
  *    be `YYYY-MM-DD`, and `from <= to`. All three are enforced client-side so
  *    the operator gets a field-level message instead of a bare 422.
- * 4. **The export job's status vocabulary is its own.** It is cached as
- *    lowercase `queued|processing|ready|failed` with a `download_url`, which is
- *    **not** the `QUEUED/PROCESSING/COMPLETED` + `job_id` shape the shared
- *    export-job parser understands — so this model does not reuse it.
+ * 4. **The export job's status vocabulary is its own.** It is lowercase
+ *    `queued|processing|ready|failed`, which is **not** the
+ *    `QUEUED/PROCESSING/COMPLETED` + `job_id` shape the shared export-job
+ *    parser understands — so this model does not reuse it. There is **no
+ *    `download_url`**: the finished artifact is fetched by job id on the fixed
+ *    authenticated path `reports/exports/{jobId}/download` (same guard,
+ *    `reports.export` permission, private no-store JSON).
  */
 
 /**
@@ -92,14 +95,18 @@ export interface ReportExportDispatch {
  * Lowercase, and `ready` rather than `completed` — a vocabulary this module
  * does not share with the generic export jobs. The status is also scoped to
  * the actor that queued it: someone else's job id is a **404**, not a 403.
+ * `ready` carries `expires_at`; `failed` may carry a server `reason`
+ * (`definition_changed`, `access_revoked`). No URL is ever part of the
+ * payload — the artifact is downloaded by job id.
  */
 export type ReportExportStatusValue = 'queued' | 'processing' | 'ready' | 'failed';
 
 export interface ReportExportStatus {
   status: ReportExportStatusValue | string;
-  /** Present only once `ready`. */
-  download_url?: string | null;
+  /** Present only once `ready`; the artifact dies 24h after dispatch. */
   expires_at?: string | null;
+  /** Present only when `failed` — a machine reason for the failure. */
+  reason?: string | null;
 }
 
 export const REPORT_EXPORT_TERMINAL_STATUSES: readonly ReportExportStatusValue[] = [

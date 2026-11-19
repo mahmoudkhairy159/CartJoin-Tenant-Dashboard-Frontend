@@ -7,6 +7,8 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import {
+  CouponBatch,
+  CouponBatchPayload,
   CouponDetail,
   CouponListItem,
   CouponPayload,
@@ -71,6 +73,20 @@ export class CouponsApiService extends CrudApiService<CouponDetail, number, Coup
 
   listRecords(query: CouponPageQuery = {}): Observable<Paginated<CouponListItem> | undefined> {
     return this.list(couponListParams(query));
+  }
+
+  listBatches(page: number, perPage: number): Observable<Paginated<CouponBatch> | undefined> {
+    return this.api.get<Paginated<CouponBatch>>('coupons/batches', {
+      params: toQueryParams({ page, per_page: perPage }),
+    });
+  }
+
+  createBatch(payload: CouponBatchPayload, options: CouponWriteOptions): Observable<CouponBatch | undefined> {
+    return this.api.post<CouponBatch>('coupons/batches', payload, options);
+  }
+
+  exportBatch(id: number): Observable<Blob> {
+    return this.api.getBlob('coupons/batches/' + id + '/export');
   }
 
   /** Loads `products` and `categories`, so only `show` carries the id arrays. */
