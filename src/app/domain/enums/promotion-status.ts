@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 6d889fab. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit df2d64de. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Promotion/App/Enums/PromotionStatus.php  (backed by int)

@@ -745,6 +745,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: REPORT_PERMISSIONS.show,
       },
       {
+        label: 'shoppingFunnel.title',
+        icon: 'ri-filter-line',
+        route: '/reports/shopping-funnel',
+        permission: REPORT_PERMISSIONS.show,
+      },
+      {
         label: 'nav.searchQueryLog',
         icon: 'ri-search-eye-line',
         route: '/search-query-log',

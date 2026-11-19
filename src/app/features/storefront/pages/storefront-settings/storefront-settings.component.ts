@@ -38,6 +38,7 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError, setControlApiError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
+import { MeasurementPolicyComponent } from '../../measurement-policy/measurement-policy.component';
 import { StorefrontApiService } from '../../services/storefront-api.service';
 
 /**
@@ -77,6 +78,7 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MeasurementPolicyComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

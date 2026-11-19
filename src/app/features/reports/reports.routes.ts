@@ -14,9 +14,27 @@ export const reportsRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'revenue' },
   {
     path: 'customer-cohorts',
-    loadComponent: () => import('./cohorts/cohort-report.component').then((module) => module.CohortReportComponent),
+    loadComponent: () =>
+      import('./cohorts/cohort-report.component').then((module) => module.CohortReportComponent),
     canMatch: [permissionGuard],
-    data: { permission: REPORT_PERMISSIONS.show, title: 'cohortReports.title', breadcrumb: 'cohortReports.title' },
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'cohortReports.title',
+      breadcrumb: 'cohortReports.title',
+    },
+  },
+  {
+    path: 'shopping-funnel',
+    loadComponent: () =>
+      import('./shopping-funnel/funnel-report.component').then(
+        (module) => module.FunnelReportComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'shoppingFunnel.title',
+      breadcrumb: 'shoppingFunnel.title',
+    },
   },
   {
     path: ':type',

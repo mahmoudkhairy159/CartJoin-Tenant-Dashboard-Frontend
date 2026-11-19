@@ -34,6 +34,7 @@ describe('StorefrontSettingsComponent', () => {
 
     fixture = TestBed.createComponent(StorefrontSettingsComponent);
     fixture.detectChanges();
+    http.expectOne(apiUrl('/storefront/measurement/policy')).flush({success:true,statusCode:200,data:{scope_key:'a'.repeat(64),enabled:false,notice_version:1,notice:{en:'Optional measurement',ar:'قياس اختياري'},journey_seconds:86400}});
     http
       .expectOne((r) => r.url === apiUrl('/storefront/settings'))
       .flush({

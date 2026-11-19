@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 6d889fab. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit df2d64de. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -138,6 +138,8 @@ export * from './shipment-status';
 export * from './shipping-method-type';
 export * from './shipping-status';
 export * from './shipping-status-code';
+export * from './shopping-funnel-stage';
+export * from './shopping-measurement-actor';
 export * from './subscription-status';
 export * from './support-ticket-priority';
 export * from './support-ticket-status';

@@ -1,0 +1,280 @@
+<app-entity-card [title]="'shoppingFunnel.title' | translate">
+  <p class="intro">{{ 'shoppingFunnel.description' | translate }}</p>
+  <p class="notice">
+    {{
+      (audience === 'vendor' ? 'shoppingFunnel.vendorScope' : 'shoppingFunnel.storeScope')
+        | translate
+    }}
+  </p>
+  <form class="filters" (ngSubmit)="apply()">
+    <label
+      >{{ 'shoppingFunnel.from' | translate
+      }}<input
+        type="date"
+        name="funnelFrom"
+        [ngModel]="fromDay()"
+        (ngModelChange)="fromDay.set($event)"
+        [max]="maxDay"
+        required
+    /></label>
+    <label
+      >{{ 'shoppingFunnel.to' | translate
+      }}<input
+        type="date"
+        name="funnelTo"
+        [ngModel]="toDay()"
+        (ngModelChange)="toDay.set($event)"
+        [max]="maxDay"
+        required
+    /></label>
+    <app-action-button type="submit" variant="secondary">{{
+      'shoppingFunnel.apply' | translate
+    }}</app-action-button>
+    <app-action-button
+      type="button"
+      variant="secondary"
+      [disabled]="dirty() || loading()"
+      (clicked)="load()"
+      >{{ 'shoppingFunnel.refresh' | translate }}</app-action-button
+    >
+  </form>
+  <p class="hint">{{ 'shoppingFunnel.windowHint' | translate }}</p>
+  @if (rangeError()) {
+    <p role="alert">{{ 'shoppingFunnel.rangeError' | translate }}</p>
+  }
+  @if (dirty()) {
+    <p role="status">{{ 'shoppingFunnel.applyFirst' | translate }}</p>
+  }
+  <div class="actions">
+    <app-action-button
+      *appHasPermission="generatePermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      (clicked)="requestGeneration()"
+      >{{ 'shoppingFunnel.generate' | translate }}</app-action-button
+    >
+    <app-action-button
+      *appHasPermission="exportPermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      (clicked)="requestExport()"
+      >{{ 'shoppingFunnel.export' | translate }}</app-action-button
+    >
+  </div>
+  @if (generation(); as job) {
+    <p class="notice" [attr.role]="job.status === 'failed' ? 'alert' : 'status'">
+      {{ 'shoppingFunnel.generation.' + job.status | translate }}
+    </p>
+  }
+  @if (generationWaiting()) {
+    <p role="status">{{ 'shoppingFunnel.waiting' | translate }}</p>
+  }
+  @if (generationError()) {
+    <p role="alert">{{ 'shoppingFunnel.generationError' | translate }}</p>
+  }
+  @if (exportJob(); as job) {
+    <p role="status">{{ 'shoppingFunnel.exportState.' + job.status | translate }}</p>
+    @if (job.status === 'ready') {
+      <app-action-button
+        *appHasPermission="exportPermission"
+        variant="secondary"
+        [disabled]="downloading() || dirty()"
+        (clicked)="download()"
+        >{{ 'shoppingFunnel.download' | translate }}</app-action-button
+      >
+    }
+  }
+  @if (exportWaiting()) {
+    <p>
+      {{ 'shoppingFunnel.waiting' | translate }}
+      <button type="button" (click)="recheckExport()">
+        {{ 'shoppingFunnel.recheckExport' | translate }}
+      </button>
+    </p>
+  }
+  @if (exportError()) {
+    <p role="alert">{{ 'shoppingFunnel.exportError' | translate }}</p>
+  }
+  @if (loading()) {
+    <p role="status">{{ 'shoppingFunnel.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'shoppingFunnel.error' | translate }}</p>
+  } @else if (snapshot(); as report) {
+    @if (!report.available) {
+      <p class="notice">{{ 'shoppingFunnel.missing' | translate }}</p>
+    } @else {
+      @if (report.stale) {
+        <p class="notice" role="status">{{ 'shoppingFunnel.stale' | translate }}</p>
+      }
+      <dl class="metadata">
+        <div>
+          <dt>{{ 'shoppingFunnel.window' | translate }}</dt>
+          <dd>
+            <bdi
+              >{{ report.period_start + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }} –
+              {{ report.period_end + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }}</bdi
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'shoppingFunnel.cutoff' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.as_of | date: 'medium' : 'UTC' : language() }}</bdi>
+            {{ 'shoppingFunnel.utcExclusive' | translate }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'shoppingFunnel.generated' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.generated_at | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+          </dd>
+        </div>
+        @if (report.stale) {
+          <div>
+            <dt>{{ 'shoppingFunnel.expectedCutoff' | translate }}</dt>
+            <dd>{{ report.expected_as_of | date: 'medium' : 'UTC' : language() }} UTC</dd>
+          </div>
+        }
+      </dl>
+      @if (report.data; as data) {
+        <p class="notice">{{ 'shoppingFunnel.unitHint' | translate }}</p>
+        @if (!data.coverage.complete || data.population.provisional > 0) {
+          <p class="notice" role="status">{{ 'shoppingFunnel.provisionalHint' | translate }}</p>
+        }
+        <dl class="population">
+          @for (field of populationFields; track field) {
+            <div>
+              <dt>{{ 'shoppingFunnel.population.' + field | translate }}</dt>
+              <dd>
+                <bdi>{{ data.population[field] }}</bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+        <h2>{{ 'shoppingFunnel.orderedTitle' | translate }}</h2>
+        <p>{{ 'shoppingFunnel.orderedHint' | translate }}</p>
+        <div
+          class="matrix-scroll"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'shoppingFunnel.orderedTitle' | translate"
+        >
+          <table class="matrix">
+            <caption>
+              {{
+                'shoppingFunnel.matrixCaption' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'shoppingFunnel.stageLabel' | translate }}</th>
+                <th scope="col">{{ 'shoppingFunnel.orderedCount' | translate }}</th>
+                <th scope="col">{{ 'shoppingFunnel.fromView' | translate }}</th>
+                <th scope="col">{{ 'shoppingFunnel.fromPrevious' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of data.stages; track stage.stage) {
+                <tr>
+                  <th scope="row">{{ 'shoppingFunnel.stages.' + stage.stage | translate }}</th>
+                  <td>
+                    <bdi>{{ stage.journeys }}</bdi>
+                  </td>
+                  <td>
+                    {{
+                      stage.rate_from_view === null
+                        ? ('shoppingFunnel.notAvailable' | translate)
+                        : stage.rate_from_view + '%'
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      stage.rate_from_previous === null
+                        ? ('shoppingFunnel.notAvailable' | translate)
+                        : stage.rate_from_previous + '%'
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <h2>{{ 'shoppingFunnel.rawTitle' | translate }}</h2>
+        <p>{{ 'shoppingFunnel.rawHint' | translate }}</p>
+        <div
+          class="matrix-scroll"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'shoppingFunnel.rawTitle' | translate"
+        >
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'shoppingFunnel.stageLabel' | translate }}</th>
+                <th scope="col">{{ 'shoppingFunnel.rawCount' | translate }}</th>
+                <th scope="col">{{ 'shoppingFunnel.missingPrior' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of data.stages; track stage.stage) {
+                <tr>
+                  <th scope="row">{{ 'shoppingFunnel.stages.' + stage.stage | translate }}</th>
+                  <td>{{ stage.raw_journeys }}</td>
+                  <td>{{ stage.missing_prior_journeys }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <section class="coverage" aria-labelledby="funnel-coverage">
+          <h2 id="funnel-coverage">{{ 'shoppingFunnel.coverageTitle' | translate }}</h2>
+          <p>{{ 'shoppingFunnel.coverageHint' | translate }}</p>
+          @if (data.coverage.reason) {
+            <p role="status">
+              {{ 'shoppingFunnel.coverageReason.' + data.coverage.reason | translate }}
+            </p>
+          }
+          <dl>
+            <div>
+              <dt>{{ 'shoppingFunnel.collectionEnabled' | translate }}</dt>
+              <dd>
+                {{
+                  (data.coverage.collection_enabled
+                    ? 'shoppingFunnel.enabledAtCutoff'
+                    : 'shoppingFunnel.offAtCutoff'
+                  ) | translate
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'shoppingFunnel.collectionStart' | translate }}</dt>
+              <dd>
+                {{
+                  data.coverage.collection_started_at
+                    ? (data.coverage.collection_started_at | date: 'medium' : 'UTC' : language())
+                    : ('shoppingFunnel.notAvailable' | translate)
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'shoppingFunnel.retainedFrom' | translate }}</dt>
+              <dd>
+                {{
+                  data.coverage.retained_from
+                    ? (data.coverage.retained_from | date: 'medium' : 'UTC' : language())
+                    : ('shoppingFunnel.notAvailable' | translate)
+                }}
+              </dd>
+            </div>
+            @for (field of coverageFields; track field) {
+              <div>
+                <dt>{{ 'shoppingFunnel.coverage.' + field | translate }}</dt>
+                <dd>{{ data.coverage[field] }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    }
+  }
+</app-entity-card>
