@@ -175,6 +175,7 @@ export class ReportViewComponent {
   readonly downloading = signal(false);
   /** The queued job's id — the artifact is addressed by it, never by a URL. */
   readonly exportJobId = signal<string | null>(null);
+  private snapshotRequest: Subscription | null = null;
   private poll: Subscription | null = null;
   private enqueueRequest: Subscription | null = null;
   private downloadRequest: Subscription | null = null;
@@ -242,6 +243,7 @@ export class ReportViewComponent {
       // `available: false`, indistinguishable from an ungenerated report — so
       // it is named here rather than silently rewritten to `revenue`.
       if (requested && !isReportType(requested)) {
+        this.cancelSnapshotRead();
         this.unknownType.set(true);
         this.record.set(null);
         this.rangeError.set(null);
@@ -256,6 +258,7 @@ export class ReportViewComponent {
     });
 
     this.destroyRef.onDestroy(() => {
+      this.cancelSnapshotRead();
       this.poll?.unsubscribe();
       this.enqueueRequest?.unsubscribe();
       this.downloadRequest?.unsubscribe();
@@ -294,6 +297,8 @@ export class ReportViewComponent {
   }
 
   reload(): void {
+    this.cancelSnapshotRead();
+
     // Nothing to ask for: the type is not one the generators answer to.
     if (this.unknownType()) {
       return;
@@ -311,7 +316,8 @@ export class ReportViewComponent {
     this.rangeError.set(null);
     this.status.set('loading');
 
-    this.api
+    this.errorMessage.set('errors.generic');
+    this.snapshotRequest = this.api
       .read(this.type(), { period: this.period(), from: this.from(), to: this.to() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -324,6 +330,11 @@ export class ReportViewComponent {
           this.status.set('error');
         },
       });
+  }
+
+  private cancelSnapshotRead(): void {
+    this.snapshotRequest?.unsubscribe();
+    this.snapshotRequest = null;
   }
 
   metricLabel(key: string): string {
