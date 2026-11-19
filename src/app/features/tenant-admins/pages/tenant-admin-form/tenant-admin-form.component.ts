@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
@@ -109,6 +111,8 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly access = inject(TenantFeatureAccessStore);
+  readonly initialActive = signal(false);
   private readonly submitState = createAsyncFormSubmit();
   private roleOptionsSubscription: Subscription | null = null;
   private patching = false;
@@ -238,7 +242,13 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
+  seatUnavailable(): boolean {
+    return this.form.controls.is_active.value === 1 && !this.initialActive()
+      && !!this.access.reason('tenant.staff.activate');
+  }
+
   submit(): void {
+    if (this.seatUnavailable()) return;
     this.configurePasswordValidators();
     this.submitState.setFormError(null);
     if (this.avatarError()) {
@@ -265,6 +275,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
           );
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
+        this.access.refresh();
         this.submitState.finish();
         this.form.markAsPristine();
         this.avatarFile.set(null);
@@ -272,6 +283,12 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
         void this.router.navigate(['/tenant-admins']);
       },
       error: (error: ApiError) => {
+        const reason = planErrorKey(error);
+        if (reason) {
+          this.submitState.finish();
+          this.submitState.setFormError(reason);
+          return;
+        }
         if (error.statusCode === 404) {
           this.status.set('not-found');
           this.submitState.finish();
@@ -347,6 +364,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patchAdmin(admin: TenantAdmin): void {
+    this.initialActive.set(admin.is_active === 1);
     this.selected_role_id.set(
       admin.role?.id != null && admin.role?.name
         ? { id: admin.role?.id!, name: admin.role?.name! }

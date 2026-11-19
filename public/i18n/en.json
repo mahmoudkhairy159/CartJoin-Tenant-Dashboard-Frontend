@@ -8189,6 +8189,36 @@
     "orderBadge": "Guest purchase"
   },
   "billing": {
+    "monthly": "Billed monthly",
+    "annual": "Billed annually",
+    "renewalPrice": "Price per billing cycle",
+    "trialEnds": "Trial ends",
+    "trialDays": "Trial days",
+    "includedFeatures": "Included features",
+    "loadingPlans": "Loading available packages…",
+    "loadingInvoices": "Loading invoices…",
+    "noPlans": "There are no packages available at the moment.",
+    "dueNow": "Due now",
+    "dueAtRenewal": "Due at renewal",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "gainedGrants": "Features gained",
+    "removedGrants": "Features removed",
+    "pilotInvoiceHelp": "Confirmation creates a CartJoin service invoice. Live payment collection is unavailable during the pilot.",
+    "expiredQuote": "This quote expired. Review a fresh quote before confirming.",
+    "retryConfirmation": "Retry this confirmation",
+    "confirmUncertain": "The confirmation result is unknown. Retry this exact confirmation to safely recover the result.",
+    "quoteKind": {
+      "activation": "Activate your subscription",
+      "upgrade": "Review your prorated upgrade",
+      "scheduled": "Review your change at renewal"
+    },
+    "sectionError": {
+      "overview": "Current subscription details could not be loaded.",
+      "plans": "Available packages could not be loaded.",
+      "invoices": "Billing history could not be loaded.",
+      "readiness": "The setup checklist could not be loaded."
+    },
     "title": "Subscription & setup",
     "loading": "Loading subscription…",
     "error": "The action could not be completed. Check the package, usage limits, outstanding obligations and current invoice before retrying.",
@@ -8709,5 +8739,54 @@
       "deadline": "The original processing deadline expired.",
       "unknown": "Check current eligibility; no recognized reason is recorded."
     }
+  },
+  "planAccess": {
+    "startsOnPayment": "Starts when payment is confirmed.",
+    "exportSelectionLimit": "Select up to 100 products for one export.",
+    "state": {
+      "legacy": "Legacy access",
+      "trialing": "Free trial",
+      "activation_required": "Paid activation required",
+      "trial_expired": "Free trial ended",
+      "active": "Active",
+      "grace": "Renewal grace period",
+      "sales_restricted": "New sales paused",
+      "cancelled": "Subscription ended",
+      "tenant_inactive": "Store inactive"
+    },
+    "notIncluded": "Your store’s plan does not include this action.",
+    "serviceRestricted": "The store cannot start this action while new sales are paused.",
+    "capacity": "The store has reached its plan limit.",
+    "platformCapacity": "The store has reached its platform limit. Contact support for help.",
+    "marketplace": "This action requires an eligible Marketplace workspace.",
+    "disabled": "This action is disabled in the store’s feature settings.",
+    "unavailable": "This action is unavailable for this store.",
+    "usage": "Usage: {{used}} of {{limit}}",
+    "reviewSubscription": "Review subscription",
+    "activateToSell": "Activate a paid plan to resume new sales. Your existing orders stay available.",
+    "trialEnds": "Trial ends",
+    "reviewNotice": "Open subscription"
+  },
+  "planNotices": {
+    "title": "Billing notices",
+    "delivery": "Delivery preferences",
+    "channel": "Send billing notices through",
+    "inApp": "In-app only",
+    "inAppAndEmail": "In-app and email",
+    "delegates": "Choose finance staff who should also receive billing notices.",
+    "save": "Save preferences",
+    "mailUnavailable": "Email delivery is currently unavailable. In-app billing notices continue.",
+    "email": {
+      "verified": "Your email is verified for billing notices.",
+      "unverified": "Verify your current account email to receive billing notices by email.",
+      "missing": "Add an email address to your account before verifying it."
+    },
+    "sendCode": "Send verification code",
+    "code": "Verification code",
+    "verify": "Verify email",
+    "saved": "Billing notice preferences saved.",
+    "codeSent": "Verification code sent to your account email.",
+    "verified": "Email verified.",
+    "error": "Could not load the billing notice preferences."
   }
 }

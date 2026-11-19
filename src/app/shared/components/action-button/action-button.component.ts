@@ -45,6 +45,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
         [routerLink]="route"
         [attr.data-testid]="testId() || null"
         [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-describedby]="ariaDescribedBy()"
         [attr.aria-disabled]="disabled() || null"
         [tabindex]="disabled() ? -1 : null"
         [class.is-disabled]="disabled()"
@@ -60,6 +61,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
         [disabled]="disabled() || loading()"
         [attr.data-testid]="testId() || null"
         [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-describedby]="ariaDescribedBy()"
         [attr.aria-busy]="loading() || null"
         (click)="clicked.emit($event)"
       >
@@ -101,6 +103,7 @@ export class ActionButtonComponent {
   readonly loading = input(false);
   readonly testId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null);
+  readonly ariaDescribedBy = input<string | null>(null);
   /** When set, renders an `<a mat-flat-button>` with `routerLink` instead of a button. */
   readonly routerLink = input<string | readonly (string | number)[] | null>(null);
 

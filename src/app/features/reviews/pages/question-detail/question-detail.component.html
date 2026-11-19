@@ -45,10 +45,12 @@
           variant="secondary"
           icon="ri-reply-line"
           testId="question-answer"
+            [disabled]="!!access.reason('tenant.questions.answer')"
           (clicked)="openAnswer()"
         >
           {{ 'reviews.questions.answer.action' | translate }}
         </app-action-button>
+        <app-plan-action-status *appHasPermission="permissions.respond" action="tenant.questions.answer" />
 
         <!-- In the header like every other detail page. -->
         <app-action-button
@@ -153,7 +155,7 @@
                     variant="primary"
                     icon="ri-reply-line"
                     testId="submit-answer"
-                    [disabled]="answerBusy()"
+                    [disabled]="answerBusy() || !!access.reason('tenant.questions.answer')"
                   >
                     {{ 'reviews.questions.answer.confirm' | translate }}
                   </app-action-button>

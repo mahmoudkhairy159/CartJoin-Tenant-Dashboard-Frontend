@@ -39,6 +39,7 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -61,6 +62,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     ImageUploadComponent,
     ActionButtonComponent,
     AlertComponent,
@@ -81,6 +83,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
   styleUrl: './product-form.component.scss',
 })
 export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ProductsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
@@ -304,6 +307,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   submit(): void {
     this.submitState.setFormError(null);
+    if (this.isCreateMode() && this.access.reason('tenant.catalog.create')) return;
 
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
@@ -324,6 +328,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
+        this.access.refresh();
         this.submitState.finish();
         this.galleryPreviews().forEach(({ url }) => URL.revokeObjectURL(url));
         this.galleryPreviews.set([]);
@@ -334,6 +339,12 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         void this.router.navigate(['/products']);
       },
       error: (error: ApiError) => {
+        const reason = planErrorKey(error);
+        if (reason) {
+          this.submitState.finish();
+          this.submitState.setFormError(reason);
+          return;
+        }
         if (error.statusCode === 404) {
           this.status.set('not-found');
           this.submitState.finish();

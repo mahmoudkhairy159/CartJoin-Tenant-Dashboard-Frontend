@@ -109,6 +109,7 @@
 
             <app-entity-card [title]="'tenantVendors.detail.decision' | translate">
               <section class="vendor-detail__decision">
+                <app-plan-action-status *appHasPermission="permissionsMap.approve" action="tenant.vendors.approve" resource="vendors" />
                 <!--
               Only moves the state machine allows and the role holds are rendered, so
               an empty row here means "nothing this operator can do from this status",
@@ -129,6 +130,7 @@
                         [variant]="action.destructive ? 'danger' : 'primary'"
                         [icon]="action.icon"
                         [testId]="'tenant-vendor-action-' + action.target"
+                        [disabled]="action.target === approvedStatus && !!access.reason('tenant.vendors.approve')"
                         (clicked)="runAction(action)"
                       >
                         {{ action.labelKey | translate }}

@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,6 +59,7 @@ import { webhookHealth, webhookHealthLabels, webhookHealthVariant } from '../web
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -76,6 +78,7 @@ import { webhookHealth, webhookHealthLabels, webhookHealthVariant } from '../web
   styleUrl: './webhook-list.component.scss',
 })
 export class WebhookListComponent implements OnInit {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly api = inject(WebhooksApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -164,7 +167,7 @@ export class WebhookListComponent implements OnInit {
   ]);
 
   readonly emptyActionLabel = computed(() =>
-    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create)
+    this.permissionService.has(this.session.tenantAdmin()?.role, this.permissions.create) && !this.access.reason('tenant.webhooks.create')
       ? this.i18n.instant('webhooks.actions.create')
       : null,
   );
@@ -196,6 +199,7 @@ export class WebhookListComponent implements OnInit {
   }
 
   create(): void {
+    if (this.access.reason('tenant.webhooks.create')) return;
     void this.router.navigate(['/webhooks/new']);
   }
 

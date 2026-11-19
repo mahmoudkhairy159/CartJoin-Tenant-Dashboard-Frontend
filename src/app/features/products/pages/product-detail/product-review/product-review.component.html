@@ -66,6 +66,7 @@
     </details>
     @if (review.can_submit || review.can_approve || review.can_reject) {
       <div class="review-decision">
+        <app-plan-action-status action="tenant.catalog.publish" />
         <mat-form-field appearance="outline"
           ><mat-label>{{ 'productReview.reason' | translate }}</mat-label>
           <textarea matInput rows="4" maxlength="4000" [formControl]="reason" dir="auto"></textarea>
@@ -84,7 +85,7 @@
           }
           @if (review.can_approve) {
             <app-action-button
-              [disabled]="busy() || conflict() || readiness().length > 0"
+              [disabled]="busy() || conflict() || readiness().length > 0 || !!access.reason('tenant.catalog.publish')"
               (clicked)="decide('publish')"
               >{{ 'productReview.approve' | translate }}</app-action-button
             >

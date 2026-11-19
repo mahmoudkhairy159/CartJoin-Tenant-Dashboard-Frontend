@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -88,6 +89,7 @@ const DELIVERY_PAGE_SIZE = 15;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -110,6 +112,7 @@ const DELIVERY_PAGE_SIZE = 15;
   styleUrl: './webhook-detail.component.scss',
 })
 export class WebhookDetailComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly api = inject(WebhooksApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -294,7 +297,7 @@ export class WebhookDetailComponent {
   /** Queues a test payload against the live endpoint. Its own permission key. */
   sendTest(): void {
     const id = this.recordId();
-    if (id === null) {
+    if (id === null || this.access.reason('tenant.webhooks.create')) {
       return;
     }
 
@@ -310,6 +313,13 @@ export class WebhookDetailComponent {
         success: 'webhooks.test.success',
         // 202: the delivery is queued, so its outcome appears on a later read.
         onSuccess: () => this.loadDeliveries(),
+        onError: (error) => {
+          const reason = planErrorKey(error);
+          if (!reason) return false;
+          this.access.refresh();
+          this.toast.error(reason);
+          return true;
+        },
       },
     );
   }

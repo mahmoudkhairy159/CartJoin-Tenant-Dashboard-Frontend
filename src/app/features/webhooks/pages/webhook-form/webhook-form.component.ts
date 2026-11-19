@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +62,7 @@ import { WebhooksApiService } from '../../services/webhooks-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -76,6 +78,7 @@ import { WebhooksApiService } from '../../services/webhooks-api.service';
   styleUrl: './webhook-form.component.scss',
 })
 export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(WebhooksApiService);
   private readonly route = inject(ActivatedRoute);
@@ -177,6 +180,7 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.isCreateMode() && this.access.reason('tenant.webhooks.create')) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -230,6 +234,9 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private handleSaveError(error: ApiError): void {
+        const reason = planErrorKey(error);
+        if (reason) this.access.refresh();
+        error = { ...error, message: reason ?? error.message };
     this.submitState.fail(error, { form: this.form });
     focusFirstInvalidControl(this.form, this.host.nativeElement);
   }

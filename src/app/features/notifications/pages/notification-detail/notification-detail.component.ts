@@ -1,3 +1,5 @@
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -57,6 +59,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HasPermissionDirective,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     ActionButtonComponent,

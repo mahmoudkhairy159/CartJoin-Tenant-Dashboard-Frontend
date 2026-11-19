@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
@@ -70,6 +71,7 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RelativeDateComponent,
     BidiTranslateComponent,
     ReactiveFormsModule,
@@ -91,6 +93,7 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
   styleUrl: './review-detail.component.scss',
 })
 export class ReviewDetailComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ReviewsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -288,6 +291,7 @@ export class ReviewDetailComponent {
   }
 
   submitRespond(): void {
+    if (this.access.reason('tenant.reviews.respond')) return;
     const id = this.recordId();
     if (id === null || !this.actionSubmit.begin(this.respondForm)) {
       return;
@@ -307,7 +311,7 @@ export class ReviewDetailComponent {
           this.reload();
         },
         error: (error: ApiError) =>
-          this.actionSubmit.fail(error, {
+          this.actionSubmit.fail({ ...error, message: planErrorKey(error) ?? error.message }, {
             form: this.respondForm,
             defaultMessage: 'errors.generic',
           }),

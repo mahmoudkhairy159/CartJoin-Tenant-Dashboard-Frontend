@@ -22,6 +22,7 @@
       />
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
+        <app-plan-action-status action="tenant.webhooks.create" descriptionId="webhook-form-plan" />
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="webhook-form__summary">
             {{ summary | translate }}
@@ -101,6 +102,8 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-webhook"
+            [disabled]="isCreateMode() && !!access.reason('tenant.webhooks.create')"
+            [ariaDescribedBy]="access.reason('tenant.webhooks.create') ? 'webhook-form-plan' : null"
             [loading]="busy()"
           >
             {{ 'actions.save' | translate }}

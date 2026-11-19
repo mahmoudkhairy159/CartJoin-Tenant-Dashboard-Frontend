@@ -43,7 +43,8 @@
           variant="secondary"
           icon="ri-send-plane-line"
           testId="webhook-test"
-          [disabled]="!deliverable()"
+          [disabled]="!deliverable() || !!access.reason('tenant.webhooks.create')"
+          [ariaDescribedBy]="access.reason('tenant.webhooks.create') ? 'webhook-test-plan' : null"
           (clicked)="sendTest()"
         >
           {{ 'webhooks.test.action' | translate }}
@@ -67,6 +68,7 @@
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
   @if (record(); as webhook) {
+    <app-plan-action-status *appHasPermission="permissions.test" action="tenant.webhooks.create" descriptionId="webhook-test-plan" />
     <app-detail-tabs [tabs]="tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">

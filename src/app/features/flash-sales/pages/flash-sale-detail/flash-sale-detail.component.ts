@@ -5,6 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -90,6 +91,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     LifecycleCardComponent,
     RelativeDateComponent,
     RowActionComponent,
@@ -119,6 +121,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   styleUrl: './flash-sale-detail.component.scss',
 })
 export class FlashSaleDetailComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly session = inject(SessionStore);
   private readonly permissionService = inject(PermissionService);
   readonly canReadProduct = computed(() =>
@@ -216,6 +219,7 @@ export class FlashSaleDetailComponent {
   // ------------------------------------------------------------------
 
   confirmActivate(record: FlashSale): void {
+    if (this.access.reason('tenant.flash-sales.create')) return;
     this.runLifecycle(record, 'activate', () => this.api.activate(record.id));
   }
 
@@ -260,7 +264,7 @@ export class FlashSaleDetailComponent {
 
   addProduct(): void {
     const id = this.saleId();
-    if (id === null || this.adding()) {
+    if (id === null || this.adding() || this.access.reason('tenant.flash-sales.create')) {
       return;
     }
 
@@ -300,7 +304,9 @@ export class FlashSaleDetailComponent {
         },
         error: (error: ApiError) => {
           this.adding.set(false);
-          this.addError.set(error.message || 'errors.generic');
+          const reason = planErrorKey(error);
+          if (reason) this.access.refresh();
+          this.addError.set(reason ?? (error.message || 'errors.generic'));
         },
       });
   }
@@ -374,6 +380,12 @@ export class FlashSaleDetailComponent {
         success: `flashSales.${action}.success`,
         onSuccess: () => this.reload(),
         onError: (error) => {
+          const reason = planErrorKey(error);
+          if (reason) {
+            this.access.refresh();
+            this.toast.error(reason);
+            return true;
+          }
           if (error.statusCode === 404) {
             this.toast.info('flashSales.lifecycle.unavailable');
             this.reload();

@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -122,6 +123,7 @@ const STATUS_ACTIONS: readonly StatusAction[] = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -153,6 +155,8 @@ export class TenantVendorDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
 
+  readonly access = inject(TenantFeatureAccessStore);
+  readonly approvedStatus = TenantVendorStatus.APPROVED;
   readonly permissionsMap = TENANT_VENDOR_PERMISSIONS;
 
   readonly detailTabs: readonly DetailTabDescriptor[] = [
@@ -252,6 +256,7 @@ export class TenantVendorDetailComponent {
    * to show what the state actually is now.
    */
   runAction(action: StatusAction): void {
+    if (action.target === this.approvedStatus && this.access.reason('tenant.vendors.approve')) return;
     const id = this.vendorId();
     if (id === null) {
       return;
@@ -268,10 +273,10 @@ export class TenantVendorDetailComponent {
       () => this.requestFor(action.target, id),
       {
         success: 'tenantVendors.transitions.success',
-        onSuccess: () => this.load(id),
+        onSuccess: () => { this.access.refresh(); this.load(id); },
         onError: (error) => {
           if (error.statusCode === 422) {
-            this.toast.error(error.message || 'tenantVendors.transitions.illegal');
+            this.toast.error(planErrorKey(error) ?? (error.message || 'tenantVendors.transitions.illegal'));
             this.load(id);
             return true;
           }

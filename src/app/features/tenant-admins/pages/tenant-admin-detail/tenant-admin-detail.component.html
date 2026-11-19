@@ -1,3 +1,4 @@
+<app-plan-action-status action="tenant.staff.activate" resource="staff" />
 <app-detail-page
   [status]="status()"
   [refreshing]="refreshing()"
@@ -80,7 +81,8 @@
             type="button"
             *appHasPermission="destroyPermission"
             [attr.data-testid]="'activate-tenant-admin-' + currentAdmin.id"
-            (click)="confirmActivate(currentAdmin)"
+            [disabled]="!!access.reason('tenant.staff.activate')"
+                  (click)="confirmActivate(currentAdmin)"
           >
             <i class="ri-user-add-line" aria-hidden="true"></i>
             {{ 'tenantAdmins.actions.activate' | translate }}

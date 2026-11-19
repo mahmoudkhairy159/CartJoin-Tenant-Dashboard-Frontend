@@ -13,6 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, finalize } from 'rxjs';
 
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
@@ -49,6 +50,7 @@ import {
 })
 export class FeaturePoliciesComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(FeaturePolicyApiService);
+  private readonly access = inject(TenantFeatureAccessStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private featureRequest?: Subscription;
@@ -182,6 +184,7 @@ export class FeaturePoliciesComponent implements CanLeaveWithUnsavedChanges {
           );
           this.resetDraft();
           this.feedback.set('featurePolicies.savedDefaults');
+          this.access.refresh();
           this.loadSubjects();
         },
         error: (error: ApiError) => this.writeError.set(this.readError(error)),
@@ -221,6 +224,7 @@ export class FeaturePoliciesComponent implements CanLeaveWithUnsavedChanges {
       )
       .subscribe({
         next: (item) => {
+          this.access.refresh();
           if (item) {
             this.subjects.update((items) =>
               items.map((record) => (record.id === item.id ? item : record)),

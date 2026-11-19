@@ -1,5 +1,6 @@
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
+import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -75,6 +76,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RowActionComponent,
     DateRangeComponent,
     RouterLink,
@@ -98,6 +100,7 @@ import {
   styleUrl: './coupon-list.component.scss',
 })
 export class CouponListComponent implements OnInit {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly api = inject(CouponsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -144,7 +147,7 @@ export class CouponListComponent implements OnInit {
   readonly exportApi: SyncExportButtonApi = syncExportButtonApi(this.api, () => this.list.query());
 
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create)
+    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create) && !this.access.reason('tenant.coupons.create')
       ? this.i18n.instant('coupons.actions.create')
       : null,
   );
@@ -180,6 +183,7 @@ export class CouponListComponent implements OnInit {
   }
 
   create(): void {
+    if (this.access.reason('tenant.coupons.create')) return;
     void this.router.navigate(['/coupons/new']);
   }
 

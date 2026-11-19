@@ -1,6 +1,5 @@
 import { BulkPublishDialogComponent } from './bulk-publish-dialog.component';
 import { SelectionModel } from '@angular/cdk/collections';
-import { toCsvBlob } from '@shared/utils/to-csv';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
@@ -14,6 +13,7 @@ import {
   Signal,
   computed,
   linkedSignal,
+  signal,
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,9 +24,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ApiError } from '@core/models/api-error.model';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { Product } from '@domain/models/product.model';
@@ -83,6 +85,7 @@ import {
     MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
+    PlanActionStatusComponent,
     ExportButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -109,6 +112,9 @@ export class ProductListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+  readonly access = inject(TenantFeatureAccessStore);
+  readonly downloadingSelection = signal(false);
+  readonly selectedExportError = signal('');
 
   readonly savedViewScope = computed(() => {
     const actor = this.session.tenantAdmin();
@@ -173,6 +179,7 @@ export class ProductListComponent implements OnInit {
   reviewSelected(): void {
     if (
       this.status() !== 'ready' ||
+      this.access.reason('tenant.catalog.publish') ||
       !this.permissions.has(this.session.tenantAdmin()?.role, PRODUCT_PERMISSIONS.publish)
     )
       return;
@@ -188,21 +195,22 @@ export class ProductListComponent implements OnInit {
   }
 
   exportSelected(): void {
-    if (this.status() !== 'ready' || !this.canExportSelected()) return;
-    const rows = (this.page()?.items ?? []).filter((row) => this.selectedIds().isSelected(row.id));
-    if (!rows.length) return;
-    downloadBlob(
-      toCsvBlob(rows, [
-        { header: this.i18n.instant('table.columns.id'), value: (row) => row.id },
-        { header: this.i18n.instant('products.columns.name'), value: (row) => row.name },
-        { header: this.i18n.instant('products.columns.sku'), value: (row) => row.sku },
-        {
-          header: this.i18n.instant('products.columns.status'),
-          value: (row) => row.status_label ?? row.status,
-        },
-      ]),
-      'selected-products.csv',
-    );
+    if (this.status() !== 'ready' || !this.canExportSelected() || this.access.reason('tenant.catalog.export') || this.downloadingSelection()) return;
+    const ids = this.selectedIds().selected;
+    if (!ids.length || ids.length > 100) return;
+    const scope = this.access.scope();
+    this.downloadingSelection.set(true);
+    this.selectedExportError.set('');
+    this.api.exportSelection(ids).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (file) => {
+        this.downloadingSelection.set(false);
+        if (scope === this.access.scope()) downloadBlob(file, 'selected-products.xlsx');
+      },
+      error: (error: ApiError) => {
+        this.downloadingSelection.set(false);
+        if (scope === this.access.scope()) this.selectedExportError.set(planErrorKey(error) ?? error.message);
+      },
+    });
   }
 
   readonly permissionsMap = PRODUCT_PERMISSIONS;
@@ -252,7 +260,7 @@ export class ProductListComponent implements OnInit {
   readonly exportApi: SyncExportButtonApi = syncExportButtonApi(this.api, () => this.query());
 
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.tenantAdmin()?.role, PRODUCT_PERMISSIONS.create)
+    this.permissions.has(this.session.tenantAdmin()?.role, PRODUCT_PERMISSIONS.create) && !this.access.reason('tenant.catalog.create')
       ? this.i18n.instant('products.actions.create')
       : null,
   );
@@ -289,7 +297,7 @@ export class ProductListComponent implements OnInit {
   }
 
   create(): void {
-    void this.router.navigate(['/products/new']);
+    if (!this.access.reason('tenant.catalog.create')) void this.router.navigate(['/products/new']);
   }
 
   detailLink(row: Product): (string | number)[] {
@@ -312,7 +320,7 @@ export class ProductListComponent implements OnInit {
 
     this.confirm.run(data, () => this.api.destroy(row.id), {
       success: 'products.delete.success',
-      onSuccess: () => this.list.reload(),
+      onSuccess: () => { this.access.refresh(); this.list.reload(); },
       onError: (error) => {
         if (error.statusCode === 404) {
           this.toast.info('products.delete.notFound');

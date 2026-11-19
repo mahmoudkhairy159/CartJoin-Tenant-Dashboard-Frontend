@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -12,7 +13,7 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
   selector: 'app-product-import',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, RouterLink, EntityCardComponent, ActionButtonComponent],
+  imports: [TranslatePipe, RouterLink, EntityCardComponent, ActionButtonComponent, PlanActionStatusComponent],
   template: `
     <app-entity-card [title]="'productImport.title' | translate">
       <app-action-button entityCardActions variant="secondary" routerLink="/products">{{
@@ -28,6 +29,7 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
         </div>
       }
       @if (!viewing()) {
+        <app-plan-action-status action="tenant.catalog.import" />
         <p>{{ 'productImport.rules' | translate }}</p>
         <p>{{ 'productImport.preserve' | translate }}</p>
         <label for="product-import-file">{{ 'productImport.file' | translate }}</label>
@@ -38,7 +40,7 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
           [disabled]="busy()"
           (change)="selectFile($event)"
         />
-        <app-action-button [disabled]="busy() || !file()" [loading]="busy()" (clicked)="start()">{{
+        <app-action-button [disabled]="busy() || !file() || !!access.reason('tenant.catalog.import')" [loading]="busy()" (clicked)="start()">{{
           'productImport.start' | translate
         }}</app-action-button>
       } @else if (id()) {
@@ -136,6 +138,7 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
   `,
 })
 export class ProductImportComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly api = inject(ProductsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -166,7 +169,7 @@ export class ProductImportComponent {
   }
   start(): void {
     const file = this.file();
-    if (!file || this.busy()) return;
+    if (!file || this.busy() || this.access.reason('tenant.catalog.import')) return;
     this.busy.set(true);
     this.error.set('');
     this.validation.set([]);
@@ -181,7 +184,7 @@ export class ProductImportComponent {
             void this.router.navigate(['/products/imports', result.import_id]);
           } else this.error.set('errors.generic');
         },
-        error: (error: ApiError) => this.failed(error),
+        error: (error: ApiError) => this.failed({ ...error, message: planErrorKey(error) ?? error.message }),
       });
   }
   refresh(): void {

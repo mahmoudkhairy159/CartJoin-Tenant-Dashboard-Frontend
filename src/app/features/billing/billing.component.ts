@@ -1,4 +1,13 @@
-import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -6,11 +15,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin, Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ApiError } from '@core/models/api-error.model';
+import { BillingCycle } from '@domain/enums/billing-cycle';
+import { BillingInvoiceStatus } from '@domain/enums/billing-invoice-status';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BillingApiService } from './billing-api.service';
+import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
 import {
   BillingOverview,
   BillingPlan,
@@ -18,6 +32,16 @@ import {
   BillingInvoice,
   SetupReadiness,
 } from './billing.models';
+
+type BillingSection = 'overview' | 'plans' | 'invoices' | 'readiness';
+type SectionState = 'loading' | 'ready' | 'error';
+
+interface QuoteReview {
+  quote: BillingQuote;
+  offer: BillingPlan;
+  baseOffer?: BillingPlan;
+  key: string;
+}
 
 @Component({
   selector: 'app-billing',
@@ -32,55 +56,99 @@ import {
     TranslatePipe,
     HasPermissionDirective,
     LocalDateTimePipe,
+    BillingNotificationSettingsComponent,
   ],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
 })
 export class BillingComponent {
   private readonly api = inject(BillingApiService);
+  private readonly access = inject(TenantFeatureAccessStore);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(I18nService);
-  readonly loading = signal(false);
+  readonly sections = signal<Record<BillingSection, SectionState>>({
+    overview: 'loading',
+    plans: 'loading',
+    invoices: 'loading',
+    readiness: 'loading',
+  });
   readonly busy = signal(false);
-  readonly error = signal(false);
+  readonly actionErrors = signal<string[]>([]);
+  readonly confirmRetry = signal(false);
+  readonly expired = signal(false);
   readonly saved = signal(false);
   readonly overview = signal<BillingOverview | null>(null);
   readonly plans = signal<BillingPlan[]>([]);
   readonly invoices = signal<BillingInvoice[]>([]);
   readonly readiness = signal<SetupReadiness | null>(null);
-  readonly quote = signal<BillingQuote | null>(null);
+  readonly review = signal<QuoteReview | null>(null);
   readonly invoicePage = signal(1);
   readonly lastPage = signal(1);
   readonly resources = ['products', 'vendors', 'staff'] as const;
-  selectedPlan: number | null = null;
-  private confirmKey = '';
+  readonly cycles = BillingCycle;
+  readonly invoiceStatuses = BillingInvoiceStatus;
+  readonly selectedPlan = signal<number | null>(null);
+  readonly offer = computed(() => this.plans().find((plan) => plan.id === this.selectedPlan()));
+  private readonly reads: Partial<Record<BillingSection, Subscription>> = {};
+  private reviewTimer?: ReturnType<typeof setTimeout>;
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.reviewTimer));
     this.load();
+    effect((onCleanup) => {
+      const access = this.overview()?.service_access;
+      if (!access || !access.access_ends_at || !access.new_sales_allowed) return;
+      const delay = Date.parse(access.access_ends_at) - Date.now();
+      if (!Number.isFinite(delay) || delay < 0 || delay > 2_147_483_000) return;
+      const timer = setTimeout(() => this.loadOverview(), delay + 50);
+      onCleanup(() => clearTimeout(timer));
+    });
+    let language = this.i18n.language();
+    effect(() => {
+      const next = this.i18n.language();
+      if (next !== language) {
+        language = next;
+        untracked(() => this.load());
+      }
+    });
   }
   load(): void {
-    this.loading.set(true);
-    this.error.set(false);
-    forkJoin({
-      overview: this.api.overview(),
-      plans: this.api.plans(),
-      invoices: this.api.invoices(this.invoicePage()),
-      readiness: this.api.readiness(),
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (r) => {
-          this.overview.set(r.overview ?? null);
-          this.plans.set((r.plans ?? []).filter((p) => p.is_active && p.is_published));
-          this.invoices.set(r.invoices?.items ?? []);
-          this.lastPage.set(r.invoices?.pagination.last_page ?? 1);
-          this.readiness.set(r.readiness ?? null);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.loading.set(false);
-          this.error.set(true);
-        },
-      });
+    this.loadOverview();
+    this.loadPlans();
+    this.loadInvoices();
+    this.loadReadiness();
+  }
+  loadOverview(): void {
+    this.loadSection('overview', this.api.overview(), (data) => this.overview.set(data ?? null));
+  }
+  loadPlans(): void {
+    this.loadSection('plans', this.api.plans(), (data) => {
+      this.plans.set((data ?? []).filter((plan) => plan.is_active && plan.is_published));
+    });
+  }
+  loadInvoices(page = this.invoicePage()): void {
+    this.loadSection('invoices', this.api.invoices(page), (data) => {
+      this.invoices.set(data?.items ?? []);
+      this.invoicePage.set(data?.pagination.current_page ?? page);
+      this.lastPage.set(data?.pagination.last_page ?? 1);
+    });
+  }
+  loadReadiness(): void {
+    this.loadSection('readiness', this.api.readiness(), (data) => this.readiness.set(data ?? null));
+  }
+  private loadSection<T>(
+    section: BillingSection,
+    source: Observable<T>,
+    receive: (data: T) => void,
+  ): void {
+    this.reads[section]?.unsubscribe();
+    this.sections.update((state) => ({ ...state, [section]: 'loading' }));
+    this.reads[section] = source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (data) => {
+        receive(data);
+        this.sections.update((state) => ({ ...state, [section]: 'ready' }));
+      },
+      error: () => this.sections.update((state) => ({ ...state, [section]: 'error' })),
+    });
   }
   planName(plan: BillingPlan): string {
     return plan.translations[this.i18n.language()]?.name ?? plan.name;
@@ -91,35 +159,65 @@ export class BillingComponent {
       complete,
     }));
   }
-  limit(resource: 'products' | 'vendors' | 'staff'): number | null {
-    return this.overview()?.subscription?.plan[`max_${resource}`] ?? null;
+  limit(
+    resource: (typeof this.resources)[number],
+    plan = this.overview()?.subscription?.plan,
+  ): number | null {
+    return plan?.[`max_${resource}`] ?? null;
+  }
+  featureLabel(key: string, plan?: BillingPlan): string {
+    if (!plan) return key;
+    const current = this.overview()?.subscription?.plan;
+    const refreshed =
+      current?.id === plan.id ? current : this.plans().find(({ id }) => id === plan.id);
+    return (
+      refreshed?.feature_details?.find((feature) => feature.key === key)?.label ??
+      plan.feature_details?.find((feature) => feature.key === key)?.label ??
+      key
+    );
+  }
+  selectPlan(id: number): void {
+    if (this.busy() || this.confirmRetry()) return;
+    this.selectedPlan.set(id);
+    this.clearReview();
+    this.actionErrors.set([]);
+    this.saved.set(false);
   }
   getQuote(): void {
-    if (!this.selectedPlan) return;
+    const offer = this.offer();
+    if (!offer || this.busy() || this.confirmRetry() || this.sections().plans !== 'ready') return;
+    this.clearReview();
     this.busy.set(true);
-    this.error.set(false);
+    this.actionErrors.set([]);
     this.saved.set(false);
     this.api
-      .quote(this.selectedPlan)
+      .quote(offer.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (q) => {
-          this.quote.set(q ?? null);
-          this.confirmKey = crypto.randomUUID();
           this.busy.set(false);
+          if (!q || q.plan_id !== offer.id) {
+            this.actionErrors.set(['billing.error']);
+            return;
+          }
+          const current = this.overview()?.subscription?.plan;
+          const baseOffer = !q.base_plan_id || current?.id === q.base_plan_id ? current : undefined;
+          this.review.set({ quote: q, offer, baseOffer, key: crypto.randomUUID() });
+          const remaining = Date.parse(q.expires_at) - Date.now();
+          this.expired.set(remaining <= 0);
+          if (remaining > 0) this.reviewTimer = setTimeout(() => this.expired.set(true), remaining);
         },
-        error: () => {
-          this.error.set(true);
-          this.busy.set(false);
-        },
+        error: (error: ApiError) => this.handleFailure(error),
       });
   }
   enroll(): void {
-    if (this.selectedPlan) this.write(this.api.enroll(this.selectedPlan));
+    const offer = this.offer();
+    if (offer && this.sections().plans === 'ready') this.write(this.api.enroll(offer.id));
   }
   confirmQuote(): void {
-    const quote = this.quote();
-    if (quote) this.write(this.api.confirm(quote.quote_id, this.confirmKey));
+    const review = this.review();
+    if (!review || (this.expired() && !this.confirmRetry())) return;
+    this.write(this.api.confirm(review.quote.quote_id, review.key), true);
   }
   testPay(invoice: BillingInvoice, succeeded: boolean): void {
     this.write(this.api.testPayment(invoice.id, succeeded, crypto.randomUUID()));
@@ -128,30 +226,59 @@ export class BillingComponent {
     this.write(this.api.cancelChange());
   }
   cancel(): void {
-    this.write(
-      this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end),
-    );
+    this.write(this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end));
   }
   changePage(delta: number): void {
-    this.invoicePage.update((v) => Math.max(1, Math.min(this.lastPage(), v + delta)));
-    this.load();
+    if (this.sections().invoices === 'loading') return;
+    const page = Math.max(1, Math.min(this.lastPage(), this.invoicePage() + delta));
+    if (page !== this.invoicePage()) this.loadInvoices(page);
   }
-  private write(operation: Observable<unknown>): void {
-    if (this.busy()) return;
+  private write(operation: Observable<unknown>, confirming = false): void {
+    if (this.busy() || (this.confirmRetry() && !confirming)) return;
     this.busy.set(true);
-    this.error.set(false);
+    this.actionErrors.set([]);
     this.saved.set(false);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.busy.set(false);
         this.saved.set(true);
-        this.quote.set(null);
+        this.clearReview();
+        this.confirmRetry.set(false);
+        this.access.refresh();
         this.load();
       },
-      error: () => {
-        this.busy.set(false);
-        this.error.set(true);
-      },
+      error: (error: ApiError) => this.handleFailure(error, confirming),
     });
+  }
+  private handleFailure(error: ApiError, confirming = false): void {
+    this.busy.set(false);
+    const { code, ...fields } = error.errors ?? {};
+    const messages = Object.values(fields).flat();
+    if (confirming) {
+      const uncertain =
+        error.statusCode === 0 ||
+        error.statusCode === 408 ||
+        error.statusCode === 409 ||
+        error.statusCode >= 500 ||
+        (this.confirmRetry() && [401, 403, 429].includes(error.statusCode));
+      this.confirmRetry.set(uncertain);
+      if (uncertain) {
+        this.actionErrors.set(['billing.confirmUncertain']);
+        return;
+      }
+      if (fields['quote_id'] || error.statusCode === 404 || code?.includes('offer_unavailable')) {
+        this.clearReview();
+      }
+    }
+    if (code?.includes('offer_unavailable') || (error.statusCode === 404 && !!this.offer())) {
+      this.selectedPlan.set(null);
+      this.loadPlans();
+    }
+    this.actionErrors.set(messages.length ? messages : ['billing.error']);
+  }
+  private clearReview(): void {
+    clearTimeout(this.reviewTimer);
+    this.review.set(null);
+    this.expired.set(false);
   }
 }

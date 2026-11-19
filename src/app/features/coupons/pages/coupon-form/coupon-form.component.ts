@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,6 +96,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     DateTimeFieldComponent,
     EntityLinkComponent,
     ReactiveFormsModule,
@@ -113,6 +115,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   styleUrl: './coupon-form.component.scss',
 })
 export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CouponsApiService);
   private readonly productsApi = inject(ProductsApiService);
@@ -243,6 +246,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.isCreateMode() && this.access.reason('tenant.coupons.create')) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -289,6 +293,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         this.backToList();
       },
       error: (error: ApiError) => {
+        const reason = planErrorKey(error);
+        if (reason) this.access.refresh();
+        error = { ...error, message: reason ?? error.message };
         if (error.statusCode === 404) {
           this.status.set('not-found');
           this.submitState.finish();

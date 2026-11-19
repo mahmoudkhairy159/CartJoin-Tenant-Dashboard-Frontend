@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { MatMenuModule } from '@angular/material/menu';
 import { auditEntityType } from '@shared/utils/entity-destinations';
 import {
@@ -45,6 +46,7 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     MatMenuModule,
     DetailTabsComponent,
     DetailTabContentDirective,
@@ -73,6 +75,7 @@ export class TenantAdminDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly actions = createTenantAdminActions(this.adminsApi);
 
   readonly updatePermission = TENANT_ADMIN_PERMISSIONS.update;
@@ -177,11 +180,12 @@ export class TenantAdminDetailComponent {
   }
 
   confirmDeactivate(admin: TenantAdmin): void {
-    this.actions.confirmDeactivate(admin, { onSuccess: () => this.reload() });
+    this.actions.confirmDeactivate(admin, { onSuccess: () => { this.access.refresh(); this.reload(); } });
   }
 
   confirmActivate(admin: TenantAdmin): void {
-    this.actions.confirmActivate(admin, { onSuccess: () => this.reload() });
+    if (this.access.reason('tenant.staff.activate')) return;
+    this.actions.confirmActivate(admin, { onSuccess: () => { this.access.refresh(); this.reload(); } });
   }
 
   confirmDelete(admin: TenantAdmin): void {

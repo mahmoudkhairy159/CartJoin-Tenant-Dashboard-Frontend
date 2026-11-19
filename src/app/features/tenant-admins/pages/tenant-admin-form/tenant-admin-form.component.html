@@ -21,6 +21,7 @@
       />
     } @else {
       <form class="tenant-admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-plan-action-status action="tenant.staff.activate" resource="staff" />
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="tenant-admin-form__summary">{{
             summary | translate
@@ -297,7 +298,7 @@
         </fieldset>
 
         <div class="tenant-admin-form__actions">
-          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()" [disabled]="seatUnavailable()">
             {{ (busy() ? 'tenantAdmins.form.submitting' : submitLabelKey()) | translate }}
           </app-action-button>
           <button

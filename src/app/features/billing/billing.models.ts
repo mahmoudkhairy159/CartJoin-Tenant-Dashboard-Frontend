@@ -1,4 +1,12 @@
 import { Paginated } from '@core/models/paginated.model';
+
+export interface BillingFeature {
+  key: string;
+  audience: 'tenant' | 'vendor' | 'customer';
+  label: string;
+  description: string;
+}
+
 export interface BillingPlan {
   id: number;
   slug: string;
@@ -17,6 +25,9 @@ export interface BillingPlan {
   is_test: boolean;
   is_active: boolean;
   is_published: boolean;
+  package_key?: 'store' | 'marketplace' | null;
+  feature_keys?: string[];
+  feature_details?: BillingFeature[];
   translations: Record<string, { name: string; description?: string }>;
 }
 export interface BillingSubscription {
@@ -43,18 +54,28 @@ export interface BillingOverview {
   mode: number;
   downgrade_blockers: Record<string, number>;
   test_payments_available: boolean;
+  service_access?: {
+    state: 'legacy' | 'trialing' | 'activation_required' | 'trial_expired' | 'active' | 'grace' | 'sales_restricted' | 'cancelled' | 'tenant_inactive';
+    access_ends_at: string | null;
+    grace_ends_at: string | null;
+    new_sales_allowed: boolean;
+  };
 }
 export interface BillingQuote {
   quote_id: string;
   expires_at: string;
   kind: 'activation' | 'upgrade' | 'scheduled';
   plan_id: number;
+  base_plan_id?: number;
+  period_starts_on_settlement?: boolean;
   period_start: string;
   period_end: string;
   subtotal: string;
   tax_total: string;
   total: string;
   currency_code: string;
+  gained_feature_keys?: string[];
+  removed_feature_keys?: string[];
 }
 export interface BillingInvoice {
   id: number;

@@ -175,6 +175,12 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
     });
   }
 
+  exportSelection(ids: readonly number[]): Observable<Blob> {
+    return this.api.getBlob(`${this.resourcePath}/export`, {
+      params: toQueryParams({ 'product_ids[]': ids }),
+    });
+  }
+
   /** `file` must be `.xlsx`, `.xls` or `.csv`; the backend validates the mime. */
   import(file: File): Observable<{ import_id: number } | undefined> {
     const body = new FormData();

@@ -74,13 +74,15 @@
             </div>
           </div>
 
-          <!-- Whatever the sender attached; its shape is not documented. -->
-          <section class="mt-25">
-            <app-json-viewer
-              [title]="'notifications.inbox.payload' | translate"
-              [data]="notification.data"
-            />
-          </section>
+          @if (notification.type === 'subscription_update' || notification.data['type'] === 'subscription_update') {
+            <a *appHasPermission="'subscriptions.show'" class="d-inline-block mt-25" routerLink="/subscription">
+              {{ 'planAccess.reviewNotice' | translate }}
+            </a>
+          } @else {
+            <section class="mt-25">
+              <app-json-viewer [title]="'notifications.inbox.payload' | translate" [data]="notification.data" />
+            </section>
+          }
         </div>
       </ng-template>
     </app-detail-tabs>

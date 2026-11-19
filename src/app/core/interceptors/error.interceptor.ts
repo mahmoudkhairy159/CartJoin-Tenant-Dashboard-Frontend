@@ -7,13 +7,14 @@ import {
   HttpRequest,
 } from '@angular/common/http';
 import { Injector, inject, runInInjectionContext } from '@angular/core';
-import { Observable, catchError, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, from, of, switchMap, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { TokenRenewalCoordinator } from '@core/auth/token-renewal.coordinator';
 import { TokenStorage } from '@core/auth/token.storage';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { ToastService } from '@core/notifications/toast.service';
 import { isApiRequest } from './api-request';
 import { isUnauthenticatedAuthPath, withBearerToken } from './auth-token.interceptor';
@@ -40,12 +41,14 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const injector = inject(Injector);
 
   return next(request).pipe(
-    catchError((error: unknown) => {
-      const mapped = mapHttpError(error);
+    catchError((error: unknown) => readApiError(error).pipe(switchMap((mapped) => {
 
       // 403 and 404 are surfaced, never signed out on (FR-016).
-      if (mapped.statusCode === 403 && !request.context.get(SKIP_FORBIDDEN_TOAST)) {
+      if (mapped.statusCode === 403 && !mapped.feature && !request.context.get(SKIP_FORBIDDEN_TOAST)) {
         notifyForbidden(injector);
+      }
+      if (mapped.feature || ['capacity_exceeded', 'platform_capacity_exceeded', 'service_restricted', 'marketplace_required'].includes(mapped.code ?? '')) {
+        injector.get(TenantFeatureAccessStore).refresh();
       }
 
       const credential = session.credential() ?? storage.read();
@@ -57,7 +60,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
         catchError((renewalError: unknown) => throwError(() => mapHttpError(renewalError))),
         switchMap(() => replayOnce(request, next, session.credential() ?? storage.read())),
       );
-    }),
+    }))),
   );
 };
 
@@ -75,24 +78,40 @@ export function mapHttpError(error: unknown): ApiError {
     };
   }
 
-  // A failed blob request (synchronous exports) carries its JSON envelope as an
-  // undecoded Blob. Nothing here can read it — `Blob.text()` is async — so it
-  // rides along on the ApiError for the caller to parse rather than being
-  // silently flattened to `errors.generic`.
   const blob = error.error instanceof Blob ? error.error : undefined;
   const body = isRecord(error.error) ? error.error : {};
+  return mapErrorBody(error, body, blob);
+}
+
+function readApiError(error: unknown): Observable<ApiError> {
+  const mapped = mapHttpError(error);
+  if (!(error instanceof HttpErrorResponse) || !mapped.blob) return of(mapped);
+  return from(mapped.blob.text().then((text) => {
+    const body: unknown = JSON.parse(text);
+    return isRecord(body) ? mapErrorBody(error, body, mapped.blob) : mapped;
+  })).pipe(catchError(() => of(mapped)));
+}
+
+function mapErrorBody(error: HttpErrorResponse, body: Record<string, unknown>, blob?: Blob): ApiError {
   // Falls back to a translation key rather than English prose: this message is
   // rendered directly to the administrator, including in Arabic. A
   // server-authored message is already localized and passes through untouched.
   const message =
     readString(body['message']) ?? (error.status === 0 ? 'errors.offline' : 'errors.generic');
   const retryAfter = readRetryAfter(error);
-  const errors = readErrors(body['errors']);
+  const errors =
+    readErrors(body['errors']) ?? (error.status === 422 ? readErrors(body['data']) : undefined);
+  const detail = isRecord(body['data']) ? body['data'] : {};
+  const key = readString(detail['feature']);
+  const reason = readString(detail['reason']);
+  const code = errors?.['code']?.[0];
 
   return {
     statusCode: error.status || readNumber(body['statusCode']) || 0,
     message,
     ...(errors ? { errors } : {}),
+    ...(code ? { code } : {}),
+    ...(key && reason && error.status === 403 ? { feature: { key, reason } } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
     ...(blob ? { blob } : {}),
   };
@@ -114,7 +133,9 @@ function replayOnce(
     credential,
   );
 
-  return next(retried).pipe(catchError((error: unknown) => throwError(() => mapHttpError(error))));
+  return next(retried).pipe(catchError((error: unknown) =>
+    readApiError(error).pipe(switchMap((mapped) => throwError(() => mapped))),
+  ));
 }
 
 /**

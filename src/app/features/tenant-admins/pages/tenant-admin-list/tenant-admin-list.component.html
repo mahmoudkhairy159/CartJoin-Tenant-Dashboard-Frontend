@@ -1,3 +1,4 @@
+<app-plan-action-status action="tenant.staff.activate" resource="staff" />
 <app-entity-card
   [title]="'tenantAdmins.list.title' | translate"
   [count]="page()?.pagination?.total ?? null"
@@ -123,6 +124,7 @@
                   [attr.data-testid]="'activate-tenant-admin-' + admin.id"
                   mat-menu-item
                   type="button"
+                  [disabled]="!!access.reason('tenant.staff.activate')"
                   (click)="confirmActivate(admin)"
                 >
                   <i class="ri-user-add-line" aria-hidden="true"></i

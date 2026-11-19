@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +35,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -46,6 +48,7 @@ import {
   styleUrl: './product-review.component.scss',
 })
 export class ProductReviewComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   readonly productId = input.required<number>();
   readonly productStatus = input<number | null>(null);
   readonly vendor = input(false);
@@ -125,7 +128,7 @@ export class ProductReviewComponent {
           ? state.can_reject
           : state.can_submit;
     if (!allowed) return;
-    if (decision === 'publish' && this.readiness().length) return;
+    if (decision === 'publish' && (this.readiness().length || this.access.reason('tenant.catalog.publish'))) return;
     const message = this.reason.value.trim();
     this.reason.setValue(message);
     this.reason.markAsTouched();
@@ -164,7 +167,7 @@ export class ProductReviewComponent {
           this.changed.emit();
         },
         error: (error: ApiError) => {
-          if (id === this.productId()) this.failed(error);
+          if (id === this.productId()) this.failed({ ...error, message: planErrorKey(error) ?? error.message });
         },
       });
   }

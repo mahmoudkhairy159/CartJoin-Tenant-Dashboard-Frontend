@@ -18,11 +18,14 @@
       variant="primary"
       icon="ri-add-fill"
       testId="create-webhook"
+      [disabled]="!!access.reason('tenant.webhooks.create')"
+      [ariaDescribedBy]="access.reason('tenant.webhooks.create') ? 'create-webhook-plan' : null"
       (clicked)="create()"
     >
       {{ 'webhooks.actions.create' | translate }}
     </app-action-button>
   </div>
+  <app-plan-action-status *appHasPermission="permissions.create" action="tenant.webhooks.create" descriptionId="create-webhook-plan" />
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'webhooks.list.loading' | translate" />

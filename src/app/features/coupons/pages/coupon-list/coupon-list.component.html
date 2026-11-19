@@ -30,11 +30,14 @@
       variant="primary"
       icon="ri-add-fill"
       testId="create-coupon"
+      [disabled]="!!access.reason('tenant.coupons.create')"
+      [ariaDescribedBy]="access.reason('tenant.coupons.create') ? 'create-coupon-plan' : null"
       (clicked)="create()"
     >
       {{ 'coupons.actions.create' | translate }}
     </app-action-button>
   </div>
+  <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.coupons.create" descriptionId="create-coupon-plan" />
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'coupons.list.loading' | translate" />

@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,6 +62,7 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -75,6 +77,7 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
   styleUrl: './flash-sale-form.component.scss',
 })
 export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(FlashSalesApiService);
   private readonly route = inject(ActivatedRoute);
@@ -182,6 +185,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.isCreateMode() && this.access.reason('tenant.flash-sales.create')) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -217,6 +221,9 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
         this.backToList();
       },
       error: (error: ApiError) => {
+        const reason = planErrorKey(error);
+        if (reason) this.access.refresh();
+        error = { ...error, message: reason ?? error.message };
         if (error.statusCode === 404) {
           this.status.set('not-found');
           this.submitState.finish();

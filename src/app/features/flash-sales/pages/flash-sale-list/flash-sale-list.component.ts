@@ -1,4 +1,5 @@
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -70,6 +71,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
@@ -91,6 +93,7 @@ import {
   styleUrl: './flash-sale-list.component.scss',
 })
 export class FlashSaleListComponent implements OnInit {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly api = inject(FlashSalesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -136,7 +139,7 @@ export class FlashSaleListComponent implements OnInit {
   readonly statusVariant = flashSaleStatusVariant;
 
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create)
+    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create) && !this.access.reason('tenant.flash-sales.create')
       ? this.i18n.instant('flashSales.actions.create')
       : null,
   );
@@ -172,6 +175,7 @@ export class FlashSaleListComponent implements OnInit {
   }
 
   create(): void {
+    if (this.access.reason('tenant.flash-sales.create')) return;
     void this.router.navigate(['/flash-sales/new']);
   }
 
@@ -184,6 +188,7 @@ export class FlashSaleListComponent implements OnInit {
   }
 
   confirmActivate(row: FlashSale): void {
+    if (this.access.reason('tenant.flash-sales.create')) return;
     this.runLifecycle(row, 'activate', () => this.api.activate(row.id));
   }
 
@@ -247,6 +252,12 @@ export class FlashSaleListComponent implements OnInit {
         success: `flashSales.${action}.success`,
         onSuccess: () => this.list.reload(),
         onError: (error) => {
+          const reason = planErrorKey(error);
+          if (reason) {
+            this.access.refresh();
+            this.toast.error(reason);
+            return true;
+          }
           if (error.statusCode === 404) {
             this.toast.info('flashSales.lifecycle.unavailable');
             this.list.reload();

@@ -22,6 +22,9 @@
       />
     } @else {
       <form class="app-form-stack" [formGroup]="form" (ngSubmit)="submit()">
+        @if (isCreateMode()) {
+          <app-plan-action-status action="tenant.catalog.create" resource="products" descriptionId="product-create-plan-status" />
+        }
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="product-form__summary">{{
             summary | translate
@@ -159,7 +162,7 @@
         </div>
 
         <div class="app-form-actions">
-          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
+          <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()" [disabled]="isCreateMode() && !!access.reason('tenant.catalog.create')" [ariaDescribedBy]="isCreateMode() && access.reason('tenant.catalog.create') ? 'product-create-plan-status' : null">
             {{
               (busy()
                 ? 'products.form.submitting'

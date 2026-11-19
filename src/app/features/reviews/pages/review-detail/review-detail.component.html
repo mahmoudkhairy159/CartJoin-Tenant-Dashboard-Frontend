@@ -55,10 +55,12 @@
             variant="secondary"
             icon="ri-reply-line"
             testId="review-respond"
+            [disabled]="!!access.reason('tenant.reviews.respond')"
             (clicked)="startAction('respond')"
           >
             {{ 'reviews.respond.action' | translate }}
           </app-action-button>
+        <app-plan-action-status *appHasPermission="permissions.respond" action="tenant.reviews.respond" />
         }
 
         <!-- In the header like every other detail page. -->
@@ -218,7 +220,7 @@
                       variant="primary"
                       icon="ri-reply-line"
                       testId="submit-respond"
-                      [disabled]="actionBusy()"
+                      [disabled]="actionBusy() || !!access.reason('tenant.reviews.respond')"
                     >
                       {{ 'reviews.respond.confirm' | translate }}
                     </app-action-button>

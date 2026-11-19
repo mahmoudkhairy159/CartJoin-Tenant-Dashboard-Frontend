@@ -26,31 +26,32 @@
     }
 
     <div class="product-list__actions-group d-flex align-items-center">
-      <app-action-button
-        *appHasPermission="permissionsMap.import"
-        variant="secondary"
-        routerLink="/products/import"
-        >{{ 'productImport.title' | translate }}</app-action-button
-      >
-      <app-export-button
-        *appHasPermission="permissionsMap.export"
-        mode="sync"
-        [api]="exportApi"
-        filenamePrefix="products_export"
-        resourceKey="products"
-      />
+      <ng-container *appHasPermission="permissionsMap.import">
+        <app-action-button variant="secondary" routerLink="/products/import">
+          {{ 'productImport.title' | translate }}
+        </app-action-button>
+        <app-plan-action-status action="tenant.catalog.import" />
+      </ng-container>
+      <ng-container *appHasPermission="permissionsMap.export">
+        @if (!access.reason('tenant.catalog.export')) {
+          <app-export-button mode="sync" [api]="exportApi" filenamePrefix="products_export" resourceKey="products" />
+        }
+        <app-plan-action-status action="tenant.catalog.export" />
+      </ng-container>
 
       <app-action-button
         *appHasPermission="permissionsMap.create"
         variant="primary"
         icon="ri-add-fill"
         testId="create-product"
+        [disabled]="!!access.reason('tenant.catalog.create')"
         (clicked)="create()"
       >
         {{ 'products.actions.create' | translate }}
       </app-action-button>
     </div>
   </div>
+  <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.catalog.create" resource="products" />
 
   <app-list-page
     [status]="status()"
@@ -89,20 +90,29 @@
             mat-button
             type="button"
             (click)="reviewSelected()"
-            [disabled]="status() !== 'ready'"
+            [disabled]="status() !== 'ready' || !!access.reason('tenant.catalog.publish')"
+            [attr.aria-describedby]="access.reason('tenant.catalog.publish') ? 'bulk-publication-plan-status' : null"
           >
             {{ 'bulkPublication.title' | translate }}
           </button>
+          <app-plan-action-status *appHasPermission="permissionsMap.publish" action="tenant.catalog.publish" descriptionId="bulk-publication-plan-status" />
           @if (canExportSelected()) {
             <button
               mat-button
               type="button"
               (click)="exportSelected()"
-              [disabled]="status() !== 'ready'"
+              [disabled]="status() !== 'ready' || !!access.reason('tenant.catalog.export') || downloadingSelection() || selectedCount() > 100"
             >
               {{ 'selectionExport.export' | translate: { count: selectedCount() } }}
             </button>
+            @if (selectedCount() > 100) { <p role="status">{{ 'planAccess.exportSelectionLimit' | translate }}</p> }
           }
+        }
+        @if (downloadingSelection()) {
+          <p role="status">{{ 'export.phase.starting' | translate }}</p>
+        }
+        @if (selectedExportError(); as message) {
+          <p role="alert">{{ message | translate }}</p>
         }
       </div>
       <app-data-table

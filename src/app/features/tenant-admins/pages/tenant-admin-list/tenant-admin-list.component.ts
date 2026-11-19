@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
@@ -76,6 +77,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
@@ -108,6 +110,7 @@ export class TenantAdminListComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly actions = createTenantAdminActions(this.adminsApi);
 
   private list!: ListPageController<TenantAdminListItem, TenantAdminFilters>;
@@ -245,11 +248,12 @@ export class TenantAdminListComponent implements OnInit {
   }
 
   confirmDeactivate(admin: TenantAdminListItem): void {
-    this.actions.confirmDeactivate(admin, { onSuccess: () => this.list.reload() });
+    this.actions.confirmDeactivate(admin, { onSuccess: () => { this.access.refresh(); this.list.reload(); } });
   }
 
   confirmActivate(admin: TenantAdminListItem): void {
-    this.actions.confirmActivate(admin, { onSuccess: () => this.list.reload() });
+    if (this.access.reason('tenant.staff.activate')) return;
+    this.actions.confirmActivate(admin, { onSuccess: () => { this.access.refresh(); this.list.reload(); } });
   }
 
   confirmDelete(admin: TenantAdminListItem): void {

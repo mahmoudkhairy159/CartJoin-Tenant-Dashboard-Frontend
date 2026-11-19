@@ -1,3 +1,4 @@
+import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import {
   ChangeDetectionStrategy,
@@ -62,6 +63,7 @@ import { questionStatusLabels, questionStatusVariant } from '../review-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlanActionStatusComponent,
     RelativeDateComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -82,6 +84,7 @@ import { questionStatusLabels, questionStatusVariant } from '../review-views';
   styleUrl: './question-detail.component.scss',
 })
 export class QuestionDetailComponent {
+  readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ReviewsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -215,6 +218,7 @@ export class QuestionDetailComponent {
   }
 
   submitAnswer(): void {
+    if (this.access.reason('tenant.questions.answer')) return;
     const id = this.recordId();
     if (id === null || !this.answerSubmit.begin(this.answerForm)) {
       return;
@@ -237,7 +241,7 @@ export class QuestionDetailComponent {
           this.reload();
         },
         error: (error: ApiError) =>
-          this.answerSubmit.fail(error, {
+          this.answerSubmit.fail({ ...error, message: planErrorKey(error) ?? error.message }, {
             form: this.answerForm,
             defaultMessage: 'errors.generic',
           }),
