@@ -78,23 +78,6 @@
             </div>
           </div>
 
-          <div class="col-lg-12">
-            <mat-checkbox formControlName="is_default" data-testid="user-group-is-default">
-              {{ 'userGroups.form.fields.isDefault' | translate }}
-            </mat-checkbox>
-            <!--
-              Nothing clears the flag on other groups server-side, so the hint
-              does not promise that only one group can hold it.
-            -->
-            <p class="muted-color mt-8 mb-0">
-              {{ 'userGroups.form.fields.isDefaultHint' | translate }}
-            </p>
-            @if (controlError('is_default'); as error) {
-              <p class="user-group-form__field-error" data-testid="user-group-is-default-error">
-                {{ error | translate }}
-              </p>
-            }
-          </div>
         </div>
 
         @if (!isCreateMode()) {

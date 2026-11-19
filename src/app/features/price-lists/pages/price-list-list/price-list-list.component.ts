@@ -55,7 +55,9 @@ import {
 } from '../../models/price-list-filters.model';
 import { PriceListsApiService } from '../../services/price-lists-api.service';
 import {
-  activeStatusLabels,
+  effectiveState,
+  effectiveStatusLabels,
+  effectiveStatusVariant,
   priceListColumns,
   priceListFilters,
   validityLabel,
@@ -153,7 +155,9 @@ export class PriceListListComponent implements OnInit {
     ),
   );
 
-  readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
+  readonly statusLabels = translatedComputed(() => effectiveStatusLabels(this.i18n));
+  readonly effectiveState = effectiveState;
+  readonly effectiveStatusVariant = effectiveStatusVariant;
 
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create)
@@ -202,7 +206,7 @@ export class PriceListListComponent implements OnInit {
   }
 
   editLink(row: PriceList): (string | number)[] {
-    return ['/price-lists', row.id, 'edit'];
+    return ['/price-lists', row.id, row.versioned ? 'versions' : 'edit'];
   }
 
   window(row: PriceList): string {
@@ -210,6 +214,7 @@ export class PriceListListComponent implements OnInit {
   }
 
   confirmDelete(row: PriceList): void {
+    if (row.versioned) return;
     this.confirm.run(
       {
         title: 'priceLists.delete.title',
@@ -218,11 +223,16 @@ export class PriceListListComponent implements OnInit {
         confirmLabel: 'priceLists.actions.delete',
         destructive: true,
       },
-      () => this.api.destroyPriceList(row.id),
+      () => this.api.destroyPriceList(row.id, row.revision),
       {
         success: 'priceLists.delete.success',
         onSuccess: () => this.list.reload(),
         onError: (error) => {
+          if (error.statusCode === 409) {
+            this.toast.error(error.message);
+            this.list.reload();
+            return true;
+          }
           if (error.statusCode === 404) {
             this.toast.info('priceLists.delete.notFound');
             this.list.reload();

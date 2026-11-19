@@ -1,0 +1,104 @@
+<app-entity-card [title]="'priceLists.versions.preview.title' | translate">
+  <p class="muted-color">{{ 'priceLists.versions.preview.hint' | translate }}</p>
+  @if (error(); as message) {
+    <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      @if (channels().length) {
+        <label class="col-md-6 mb-3">{{ 'pricingContracts.channel' | translate }}
+          <select class="input-control" formControlName="channel_id">
+            <option [ngValue]="null">{{ 'pricingContracts.defaultChannel' | translate }}</option>
+            @for (channel of channels(); track channel.id) { <option [ngValue]="channel.id">{{ channel.name }}</option> }
+          </select>
+        </label>
+      }
+      <div class="col-md-6 mb-3">
+        <app-entity-select
+          formControlName="customer_id"
+          [label]="'priceLists.versions.preview.customer' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="customerSource"
+        />
+      </div>
+      <div class="col-md-6 mb-3">
+        <app-variant-picker
+          formControlName="variant_id"
+          [productLabel]="'priceLists.items.fields.product' | translate"
+          [variantLabel]="'priceLists.items.fields.variant' | translate"
+        />
+      </div>
+      <div class="col-md-3 mb-3">
+        <app-entity-select
+          formControlName="currency_id"
+          [selectedOption]="{ id: list().currency_id, name: list().currency_code || '#' + list().currency_id }"
+          [label]="'priceLists.columns.currency' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="currencySource"
+        />
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="d-block mb-8" for="preview-quantity">{{ 'priceLists.versions.preview.quantity' | translate }}</label>
+        <input id="preview-quantity" class="input-control" type="number" min="1" max="1000" step="1" formControlName="quantity" />
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="d-block mb-8" for="preview-version">{{ 'priceLists.versions.version' | translate }}</label>
+        <select id="preview-version" class="input-control" formControlName="version_id">
+          <option [ngValue]="null">{{ 'priceLists.versions.preview.current' | translate }}</option>
+          @if (versions().draft; as draft) {
+            <option [ngValue]="draft.id">{{ 'priceLists.versions.draft' | translate }} #{{ draft.id }}</option>
+          }
+          @for (version of versions().versions; track version.id) {
+            <option [ngValue]="version.id">#{{ version.id }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="d-block mb-8" for="preview-time">
+          {{ 'priceLists.versions.preview.time' | translate }} (<bdi dir="ltr">{{ timezone() }}</bdi>)
+        </label>
+        <input id="preview-time" class="input-control" type="datetime-local" dir="ltr" formControlName="evaluated_at" />
+      </div>
+    </div>
+    <div class="app-form-actions">
+      <app-action-button type="submit" variant="primary" [loading]="busy()">
+        {{ 'priceLists.versions.preview.run' | translate }}
+      </app-action-button>
+    </div>
+  </form>
+  @if (result(); as preview) {
+    <app-alert [tone]="preview.eligible ? 'success' : 'info'" role="status">
+      {{ reasonKey(preview.reason) | translate }}
+    </app-alert>
+    <dl class="entity-detail__facts">
+      <div class="entity-detail__fact">
+        <dt>{{ 'priceLists.versions.preview.livePrice' | translate }}</dt>
+        <dd><bdi dir="ltr">{{ preview.live_unit_amount === null ? '—' : preview.live_unit_amount + ' ' + preview.currency }}</bdi></dd>
+      </div>
+      <div class="entity-detail__fact">
+        <dt>{{ 'priceLists.versions.preview.previewPrice' | translate }}</dt>
+        <dd><bdi dir="ltr">{{ preview.preview_unit_amount === null ? '—' : preview.preview_unit_amount + ' ' + preview.currency }}</bdi></dd>
+      </div>
+      <div class="entity-detail__fact">
+        <dt>{{ 'priceLists.versions.preview.eligible' | translate }}</dt>
+        <dd>{{ (preview.eligible ? 'priceLists.versions.preview.yes' : 'priceLists.versions.preview.no') | translate }}</dd>
+      </div>
+      @if (preview.matched_min_quantity !== null) {
+        <div class="entity-detail__fact">
+          <dt>{{ 'priceLists.versions.preview.tier' | translate }}</dt>
+          <dd><bdi dir="ltr">{{ preview.matched_min_quantity }}</bdi></dd>
+        </div>
+      }
+      @if (preview.buyer_company_id; as id) {
+        <div class="entity-detail__fact"><dt>{{ 'pricingContracts.company' | translate }}</dt><dd><bdi>#{{ id }}</bdi></dd></div>
+      }
+      @if (preview.buyer_location_id; as id) {
+        <div class="entity-detail__fact"><dt>{{ 'pricingContracts.location' | translate }}</dt><dd><bdi>#{{ id }}</bdi></dd></div>
+      }
+      <div class="entity-detail__fact">
+        <dt>{{ 'priceLists.versions.preview.time' | translate }}</dt>
+        <dd><bdi dir="ltr">{{ evaluationLabel(preview.evaluated_at) }} {{ timezone() }}</bdi></dd>
+      </div>
+    </dl>
+  }
+</app-entity-card>

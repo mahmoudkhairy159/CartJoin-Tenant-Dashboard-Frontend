@@ -34,7 +34,7 @@ including keys it borrows from another module.
 | `categories` | `/categories` | 4 | `Category` | Under `/category/categories`; keeps the tree view. |
 | `brands`, `taxes`, `banners` | `/brands`, `/taxes`, `/banners` | 4 each | `Brand`, `Tax`, `Banner` | The conventional four keys; `toggle-is-active` is PATCH and gated on `update`. |
 | `product-prices` | `/product-prices` | 4 | `Pricing` | Plain `apiResource` under `pricing.product-prices.*`. |
-| `price-lists`, `user-groups` | `/price-lists`, `/user-groups` | 10 | `PriceList` | One permissions file for both; `price_lists.manage_items` gates the items tab. |
+| [`price-lists`, `user-groups`](price-lists.md) | `/price-lists`, `/user-groups` | 10 | `PriceList` | `price_lists.show` allows reading prices. `price_lists.manage_items` allows editing and deleting prices. |
 | `inventory` | `/inventory/*` | 8 | `Inventory` | Locations, balances, adjustments and movements; `inventory.locations.show` is `show`, not `index`. |
 
 ## Customers and marketplace

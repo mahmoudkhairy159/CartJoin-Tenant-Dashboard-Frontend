@@ -4,12 +4,13 @@ import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
-import { Paginated } from '@core/models/paginated.model';
+import { Paginated, Pagination } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { ListQuerySort, sortQueryParams } from '@shared/utils/list-query';
 import {
   PriceList,
   PriceListItem,
+  PriceListMutationResult,
   PriceListPayload,
   SyncPriceListItemsPayload,
   UserGroup,
@@ -43,6 +44,16 @@ export interface UserGroupListQuery {
   sort?: ListQuerySort;
 }
 
+export interface RevisionedPriceListItems {
+  revision: number;
+  page: Paginated<PriceListItem>;
+}
+
+interface RevisionedPriceListItemsResponse {
+  revision: number;
+  page: { data: PriceListItem[]; pagination: Pagination };
+}
+
 /** One page is plenty for a picker; search narrows it server-side. */
 const GROUP_OPTIONS_PAGE_SIZE = 50;
 
@@ -61,9 +72,6 @@ const GROUP_OPTIONS_PAGE_SIZE = 50;
  * `Route::controller(...)->prefix(...)` and carry nested collections that a
  * single-resource base class has no room for.
  *
- * ⚠️ **Both `store` endpoints return a message, not the created record.** They
- * call `messageResponse(...)` rather than handing back a resource, so there is
- * no id to navigate to afterwards and a create returns to the list.
  */
 @Injectable({ providedIn: 'root' })
 export class PriceListsApiService {
@@ -83,55 +91,72 @@ export class PriceListsApiService {
   }
 
   showPriceList(id: number): Observable<PriceList | undefined> {
-    return this.api.get<PriceList>(`${this.priceListsPath}/${id}`);
+    return this.api.get<PriceList>(`${this.priceListsPath}/${id}`, {
+      params: toQueryParams({ include_items: 0 }),
+    });
   }
 
-  /** Answers a message, not the new record — there is no id to return to. */
   createPriceList(
     payload: PriceListPayload,
     options: PriceListWriteOptions = {},
-  ): Observable<void | undefined> {
-    return this.api.post<void>(this.priceListsPath, payload, options);
+  ): Observable<(PriceListMutationResult & { id: number }) | undefined> {
+    return this.api.post<PriceListMutationResult & { id: number }>(this.priceListsPath, payload, options);
   }
 
   updatePriceList(
     id: number,
     payload: PriceListPayload,
     options: PriceListWriteOptions = {},
-  ): Observable<PriceList | undefined> {
-    return this.api.put<PriceList>(`${this.priceListsPath}/${id}`, payload, options);
+  ): Observable<PriceListMutationResult | undefined> {
+    return this.api.put<PriceListMutationResult>(`${this.priceListsPath}/${id}`, payload, options);
   }
 
-  destroyPriceList(id: number): Observable<void | undefined> {
-    return this.api.delete<void>(`${this.priceListsPath}/${id}`);
-  }
-
-  /** Paginated, and the only filter it reads is `per_page`. */
-  priceListItems(
-    id: number,
-    query: { page?: number; per_page?: number } = {},
-  ): Observable<Paginated<PriceListItem> | undefined> {
-    return this.api.get<Paginated<PriceListItem>>(`${this.priceListsPath}/${id}/items`, {
-      params: toQueryParams({ page: query.page, per_page: query.per_page }),
+  destroyPriceList(id: number, expectedRevision: number): Observable<void | undefined> {
+    return this.api.delete<void>(`${this.priceListsPath}/${id}`, {
+      params: toQueryParams({ expected_revision: expectedRevision }),
     });
   }
 
-  /**
-   * Replaces the list's items outright.
-   *
-   * `syncItems` is a sync, not an append: an item left out of the payload is an
-   * item removed. Always send the complete set.
-   */
+  /** Read a page and its revision together so a stale page cannot borrow a newer revision. */
+  priceListItems(
+    id: number,
+    query: { page: number; per_page: number },
+  ): Observable<RevisionedPriceListItems | undefined> {
+    return this.api
+      .get<RevisionedPriceListItemsResponse>(`${this.priceListsPath}/${id}/items`, {
+        params: toQueryParams({ ...query, include_revision: 1 }),
+      })
+      .pipe(
+        map((response) =>
+          response?.page
+            ? {
+                revision: response.revision,
+                page: { items: response.page.data, pagination: response.page.pagination },
+              }
+            : undefined,
+        ),
+      );
+  }
+
+  /** Upserts the submitted rows. Other rows keep their current prices. */
   syncPriceListItems(
     id: number,
     payload: SyncPriceListItemsPayload,
     options: PriceListWriteOptions = {},
-  ): Observable<void | undefined> {
-    return this.api.post<void>(`${this.priceListsPath}/${id}/items`, payload, options);
+  ): Observable<PriceListMutationResult | undefined> {
+    return this.api.post<PriceListMutationResult>(`${this.priceListsPath}/${id}/items`, payload, options);
   }
 
-  deletePriceListItem(id: number, itemId: number): Observable<void | undefined> {
-    return this.api.delete<void>(`${this.priceListsPath}/${id}/items/${itemId}`);
+  deletePriceListItem(
+    id: number,
+    itemId: number,
+    expectedRevision: number,
+    options: PriceListWriteOptions = {},
+  ): Observable<PriceListMutationResult | undefined> {
+    return this.api.delete<PriceListMutationResult>(`${this.priceListsPath}/${id}/items/${itemId}`, {
+      ...options,
+      params: toQueryParams({ expected_revision: expectedRevision }),
+    });
   }
 
   // ------------------------------------------------------------------
@@ -192,7 +217,7 @@ export class PriceListsApiService {
     });
   }
 
-  /** Adds to the group; unlike price-list items this is not a replace. */
+  /** Adds the selected customers to the group. */
   addUserGroupMembers(
     id: number,
     userIds: readonly number[],

@@ -11,7 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -41,10 +40,6 @@ import { numericRouteId } from '@shared/utils/route-params';
  *
  * ⚠️ **Create returns a message, not the new record**, so there is no id to
  * navigate to and a successful create goes back to the list.
- *
- * `is_default` is offered as a plain checkbox because that is all the backend
- * models it as: nothing clears the flag on other groups, so the form does not
- * promise exclusivity it cannot deliver.
  */
 @Component({
   selector: 'app-user-group-form',
@@ -55,7 +50,6 @@ import { numericRouteId } from '@shared/utils/route-params';
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
     ActionButtonComponent,
@@ -92,7 +86,6 @@ export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     description: this.fb.control<string>(''),
-    is_default: this.fb.control(false),
   });
 
   constructor() {
@@ -132,7 +125,6 @@ export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
     const payload: UserGroupPayload = {
       name: raw.name,
       description: raw.description || null,
-      is_default: raw.is_default,
     };
 
     const id = this.groupId();
@@ -161,12 +153,7 @@ export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  /**
-   * The message for one control — a local rule, or the 422 line
-   * `submitState.fail` wrote onto it. `name`, `description` and `is_default`
-   * are the three keys `Store`/`UpdateUserGroupRequest` validate.
-   */
-  controlError(path: 'name' | 'description' | 'is_default'): string | null {
+  controlError(path: 'name' | 'description'): string | null {
     const control = this.form.get(path);
     return control ? fieldError(control) : null;
   }
@@ -203,7 +190,6 @@ export class UserGroupFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.patchValue({
       name: group.name,
       description: group.description ?? '',
-      is_default: group.is_default,
     });
     this.form.markAsPristine();
   }

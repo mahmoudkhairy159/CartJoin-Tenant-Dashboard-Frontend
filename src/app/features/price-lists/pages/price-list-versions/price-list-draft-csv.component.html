@@ -1,0 +1,72 @@
+<app-entity-card [title]="'priceLists.versions.csv.title' | translate">
+  @if (importAllowed()) {
+    <h6>{{ 'priceLists.versions.csv.importTitle' | translate }}</h6>
+    <p class="muted-color">{{ 'priceLists.versions.csv.formatHint' | translate }}</p>
+    <label class="d-block mb-8" for="draft-prices-csv">{{ 'priceLists.versions.csv.chooseFile' | translate }}</label>
+    <input
+      id="draft-prices-csv"
+      class="input-control"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="validating() || applying()"
+      (change)="selectFile($event)"
+    />
+    <div class="app-form-actions">
+      <app-action-button variant="primary" [loading]="validating()" [disabled]="!file() || blocked() || applying()" (clicked)="startImport()">
+        {{ 'priceLists.versions.csv.validate' | translate }}
+      </app-action-button>
+    </div>
+    @if (importError(); as message) {
+      <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
+    }
+    @if (importJob(); as job) {
+      <p role="status">
+        {{ ('priceLists.versions.csv.statuses.' + job.status) | translate }}
+        @if (job.row_count) { <span> · {{ 'priceLists.versions.csv.rows' | translate: { count: job.row_count } }}</span> }
+      </p>
+      @if (job.error_count) {
+        <p>{{ 'priceLists.versions.csv.errorCount' | translate: { count: job.error_count } }}</p>
+        <ul>
+          @for (entry of job.errors; track $index) {
+            <li>
+              @if (entry.row > 0) {
+                {{ 'priceLists.versions.csv.row' | translate: { row: entry.row } }}
+              }
+              <bdi dir="auto">{{ entry.message }}</bdi>
+            </li>
+          }
+        </ul>
+      }
+      @if (importStale()) {
+        <app-alert tone="warning">{{ 'priceLists.versions.csv.stale' | translate }}</app-alert>
+      }
+      @if (job.status === 'ready') {
+        <app-action-button variant="secondary" [disabled]="!canApply()" [loading]="applying()" (clicked)="applyImport()">
+          {{ 'priceLists.versions.csv.apply' | translate }}
+        </app-action-button>
+      } @else if (importError() && pending(job.status)) {
+        <app-action-button variant="text" (clicked)="pollImport()">{{ 'actions.retry' | translate }}</app-action-button>
+      }
+    }
+  }
+  <h6 class="mt-15">{{ 'priceLists.versions.csv.exportTitle' | translate }}</h6>
+  <div class="app-form-actions">
+    <app-action-button variant="secondary" [disabled]="blocked()" [loading]="exporting()" (clicked)="startExport()">
+      {{ 'priceLists.versions.csv.startExport' | translate }}
+    </app-action-button>
+    @if (exportJob()?.status === 'ready') {
+      <app-action-button variant="primary" [loading]="downloading()" (clicked)="download()">
+        {{ 'priceLists.versions.csv.download' | translate }}
+      </app-action-button>
+    }
+  </div>
+  @if (exportError(); as message) {
+    <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
+  }
+  @if (exportJob(); as job) {
+    <p role="status">{{ ('priceLists.versions.csv.statuses.' + job.status) | translate }}</p>
+    @if (exportError() && pending(job.status)) {
+      <app-action-button variant="text" (clicked)="pollExport()">{{ 'actions.retry' | translate }}</app-action-button>
+    }
+  }
+</app-entity-card>

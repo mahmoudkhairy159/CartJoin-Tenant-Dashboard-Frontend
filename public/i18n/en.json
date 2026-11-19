@@ -1826,8 +1826,10 @@
       "edit": "Edit",
       "view": "View",
       "delete": "Delete",
-      "activate": "Activate",
-      "deactivate": "Deactivate"
+      "activate": "Enable now",
+      "deactivate": "Pause now",
+      "saveDraft": "Save draft",
+      "previewAndPublish": "Preview and publish"
     },
     "columns": {
       "title": "Title",
@@ -1885,7 +1887,7 @@
         "link": "Link URL",
         "linkTarget": "Opens in",
         "sortOrder": "Sort order",
-        "isActive": "Active",
+        "isActive": "Enable when published",
         "startsAt": "Starts at",
         "endsAt": "Ends at"
       },
@@ -1894,8 +1896,9 @@
         "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
         "mobileImage": "Mobile banner image — same rules",
         "tenantLocked": "Banners belong to your store and cannot be moved",
-        "link": "Use a storefront path like /products or a full HTTP or HTTPS link.",
-        "period": "Times use your browser’s time zone. An enabled banner starts immediately with no start time and stays live with no end time."
+        "link": "Use a storefront path like /shop or a full HTTP or HTTPS link.",
+        "period": "Times use your browser’s time zone. After publication, a blank start makes an enabled banner eligible immediately and a blank end leaves it eligible until paused.",
+        "draft": "Save your changes, then open Storefront Design to preview and publish."
       },
       "errors": {
         "linkUrl": "Enter a storefront path beginning with / or a valid HTTP or HTTPS link.",
@@ -1908,7 +1911,8 @@
       "imageTooLarge": "The file must be 5 MB or smaller",
       "error": {
         "title": "Could not load banner"
-      }
+      },
+      "draftSaved": "Banner draft saved"
     },
     "detail": {
       "title": "Banner",
@@ -1940,6 +1944,27 @@
     },
     "toggle": {
       "success": "Active state updated"
+    },
+    "publication": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "live": "Live",
+      "ended": "Ended",
+      "paused": "Paused",
+      "pending": "Unpublished edits"
+    },
+    "destination": {
+      "label": "Destination type",
+      "manual": "Manual URL",
+      "record": "Destination",
+      "search": "Search this store",
+      "types": {
+        "product": "Product",
+        "category": "Category",
+        "page": "Store page",
+        "flash_sale": "Flash sale"
+      },
+      "unavailable": "The saved destination is unavailable. Choose another destination or change to a manual URL."
     }
   },
   "products": {
@@ -2600,7 +2625,8 @@
     "title": "Price lists",
     "emptyValue": "—",
     "audience": {
-      "everyone": "Everyone"
+      "everyone": "Everyone, including guests",
+      "customerGroup": "Customer group"
     },
     "window": {
       "always": "Always",
@@ -2631,12 +2657,13 @@
       "items": "Prices",
       "window": "In force",
       "status": "Status",
-      "createdAt": "Created"
+      "createdAt": "Created",
+      "priority": "Priority"
     },
     "filters": {
       "audience": "Audience",
       "currency": "Currency",
-      "status": "Status",
+      "status": "Enabled flag",
       "searchHint": "Searches price list names"
     },
     "form": {
@@ -2653,14 +2680,19 @@
         "name": "Name",
         "currency": "Currency",
         "audience": "Audience",
-        "audiencePlaceholder": "Everyone",
-        "audienceHint": "Leave empty to apply the list to every customer",
+        "audiencePlaceholder": "Choose a customer group",
+        "audienceHint": "Choose who can use these prices. Everyone includes guests.",
         "validFrom": "In force from",
-        "validTo": "In force until",
-        "isActive": "Active"
+        "validTo": "In force through",
+        "isActive": "Enabled",
+        "audienceReview": "This list needs an audience before its prices can apply.",
+        "currencyLocked": "Currency cannot change while the list has saved prices.",
+        "priorityHint": "When priority selection is enabled for this store, the higher value wins between eligible lists with the same audience type.",
+        "priorityDisabled": "This value is saved. It will take effect when priority selection is enabled for this store."
       },
       "errors": {
-        "endBeforeStart": "The end date cannot be before the start date"
+        "endBeforeStart": "The end date cannot be before the start date",
+        "conflict": "This list changed after you opened it. Your edits are still here. Review them before discarding and loading the latest version."
       }
     },
     "detail": {
@@ -2684,7 +2716,7 @@
       },
       "empty": "This list has no prices yet",
       "saved": "Prices saved",
-      "syncNotice": "Saving replaces the whole list. A price removed here and then saved is deleted",
+      "syncNotice": "Save applies only to edited rows. Use Delete to remove a saved price. Save or discard your edits before switching pages.",
       "fields": {
         "product": "Product",
         "variant": "Product option",
@@ -2694,7 +2726,7 @@
       "actions": {
         "add": "Add price",
         "save": "Save prices",
-        "removeFromEditor": "Remove",
+        "removeFromEditor": "Remove unsaved price",
         "delete": "Delete now"
       },
       "delete": {
@@ -2704,8 +2736,9 @@
         "success": "Price deleted"
       },
       "errors": {
-        "invalid": "Check the highlighted rows before saving",
-        "empty": "A price list cannot be saved empty. Delete the prices one by one instead"
+        "invalid": "Check that each edited price has a product option, a valid amount, and a whole-number quantity of at least 1.",
+        "conflict": "This list changed after you opened it. Your edits are still here. Review them before discarding and loading the latest version.",
+        "revisionMismatch": "The list details and prices are from different revisions. Reload before editing."
       }
     },
     "actions": {
@@ -2714,21 +2747,145 @@
       "edit": "Edit",
       "delete": "Delete",
       "save": "Save price list",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "discardAndReload": "Discard edits and reload",
+      "reload": "Reload list and prices"
     },
     "delete": {
       "title": "Delete price list",
       "prompt": "Delete {{name}} and every price in it?",
       "success": "Price list deleted",
       "notFound": "That price list no longer exists"
+    },
+    "states": {
+      "review_required": "Needs review",
+      "disabled": "Disabled",
+      "scheduled": "Scheduled",
+      "live": "Live",
+      "expired": "Expired",
+      "enabled": "Enabled"
+    },
+    "prioritySaved": "{{priority}} (saved only)",
+    "versions": {
+      "title": "Drafts and versions",
+      "back": "Back to price list",
+      "history": "Publication history",
+      "empty": "There are no published versions yet.",
+      "version": "Version",
+      "activatesAt": "Activation time",
+      "current": "Current version",
+      "rollback": "Restore as new version",
+      "rollbackConfirm": "Publish a copy of this version now? The publication history will be retained.",
+      "rolledBack": "The chosen version was restored as a new publication.",
+      "cancelSchedule": "Cancel schedule",
+      "cancelScheduleConfirm": "Cancel this upcoming publication? It will remain in the history.",
+      "scheduleCancelled": "Scheduled publication cancelled.",
+      "draft": "Draft",
+      "draftInfo": "Draft ID and revision",
+      "noDraft": "Open a draft to prepare changes without affecting current prices.",
+      "openDraft": "Open draft",
+      "draftOpened": "Draft opened.",
+      "createNotice": "This creates an unpublished draft. Prices take effect after publication.",
+      "saveDraft": "Save draft settings",
+      "draftSaved": "Draft settings saved.",
+      "percentage": "Percentage adjustment",
+      "percentageHint": "Enter a positive increase or negative decrease from −100 to 100, or leave blank. An eligible fixed price takes precedence.",
+      "enableOnPublication": "Enable prices when published",
+      "saveBeforePublishing": "Save or discard your pending edits before publishing.",
+      "publishNow": "Publish now",
+      "publishConfirm": "Publish this saved draft now? Eligible buyers will receive the new prices according to its audience and dates.",
+      "published": "Draft published.",
+      "schedule": "Schedule publication",
+      "scheduleConfirm": "Publish this saved draft at the specified store time?",
+      "scheduled": "Publication scheduled.",
+      "invalidTime": "Choose a valid and unambiguous time in the store's timezone.",
+      "conflict": "This draft or publication changed after you opened it. Review pending edits and reload the latest version.",
+      "states": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "live": "Live",
+        "expired": "Expired",
+        "disabled": "Disabled",
+        "review_required": "Needs review",
+        "superseded": "Superseded",
+        "published": "Published",
+        "cancelled": "Cancelled"
+      },
+      "tiers": {
+        "title": "Quantity breaks",
+        "add": "Add quantity break",
+        "hint": "Add separate thresholds for the same SKU. The highest eligible threshold applies within the winning list. Leave the price blank at quantity one to include the SKU in the draft's percentage adjustment.",
+        "blankPrice": "A blank price requires a draft percentage adjustment and a threshold of one.",
+        "editing": "Editing {{variant}} from quantity {{quantity}}",
+        "adjusted": "Use percentage adjustment",
+        "delete": "Delete quantity break",
+        "deleteConfirm": "Delete the break for {{variant}} from quantity {{quantity}}?"
+      },
+      "preview": {
+        "title": "Preview as customer",
+        "hint": "Compare current and selected version prices for a customer and SKU without publishing changes. Leave the evaluation time blank to use now.",
+        "customer": "Customer",
+        "quantity": "Quantity",
+        "current": "Current selection",
+        "time": "Evaluation time",
+        "run": "Compare prices",
+        "livePrice": "Current unit price",
+        "previewPrice": "Preview unit price",
+        "eligible": "List eligible",
+        "yes": "Yes",
+        "no": "No",
+        "tier": "Matched threshold",
+        "reasons": {
+          "applied": "This price list supplies the preview price.",
+          "audience_mismatch": "This customer is outside the list's audience.",
+          "currency_mismatch": "The selected currency differs from the list's payable currency.",
+          "disabled": "This list is disabled.",
+          "scheduled": "This list is scheduled for a later time.",
+          "expired": "This list has expired.",
+          "no_variant_price": "No price in this list covers the selected option.",
+          "minimum_quantity": "The quantity is below the list's matching threshold.",
+          "other_list_wins": "Another eligible price list wins.",
+          "better_flash_price": "An eligible flash sale supplies a better price.",
+          "review_required": "The list's audience still needs review.",
+          "unknown": "See the amounts and eligibility below.",
+          "draft": "This draft has not been published.",
+          "no_live_version": "No version of this price list is active at the selected time."
+        }
+      },
+      "csv": {
+        "title": "CSV prices",
+        "importTitle": "Import into draft",
+        "formatHint": "Use the headers sku, min_quantity, price. The limit is 2 MiB or 5,000 rows. A blank price includes the SKU in the percentage adjustment at quantity one.",
+        "chooseFile": "Choose CSV file",
+        "validate": "Validate CSV",
+        "invalidFile": "Choose a nonempty CSV file of up to 2 MiB.",
+        "apply": "Apply validated rows to draft",
+        "stale": "The draft changed since validation. Validate the file again before applying it.",
+        "appliedToast": "CSV prices saved to the draft.",
+        "rows": "{{count}} rows",
+        "errorCount": "{{count}} errors",
+        "row": "Row {{row}}",
+        "exportTitle": "Export draft prices",
+        "startExport": "Prepare CSV export",
+        "download": "Download CSV",
+        "statuses": {
+          "queued": "Queued",
+          "processing": "Processing",
+          "ready": "Ready",
+          "invalid": "Validation failed",
+          "applied": "Applied to draft",
+          "failed": "Job failed"
+        }
+      },
+      "currentPrices": "Current version prices"
     }
   },
   "userGroups": {
     "title": "Customer groups",
     "emptyValue": "—",
     "default": {
-      "yes": "Default",
-      "no": "Not default"
+      "yes": "Legacy flag set",
+      "no": "Legacy flag clear"
     },
     "list": {
       "title": "Customer groups",
@@ -2750,11 +2907,11 @@
       "name": "Name",
       "description": "Description",
       "members": "Members",
-      "default": "Default",
+      "default": "Legacy default flag",
       "createdAt": "Created"
     },
     "filters": {
-      "default": "Default group",
+      "default": "Legacy default flag",
       "searchHint": "Searches group names"
     },
     "form": {
@@ -2769,9 +2926,7 @@
       "membersNotice": "Members are managed on the group's own page",
       "fields": {
         "name": "Name",
-        "description": "Description",
-        "isDefault": "Default group",
-        "isDefaultHint": "New customers land in the default group. Marking this one does not unmark any other"
+        "description": "Description"
       }
     },
     "detail": {
@@ -7060,7 +7215,9 @@
         "text": "Text color",
         "accent": "Accent color",
         "accent_text": "Text on accent"
-      }
+      },
+      "bannerChanges": "Saved banner changes are ready to preview and publish.",
+      "previewProductSlug": "Product slug"
     },
     "title": "Storefront",
     "settings": {
@@ -7081,6 +7238,8 @@
         "announcementEnabled": "Show the announcement bar",
         "announcementText": "Announcement text",
         "announcementUrl": "Announcement link",
+        "announcementPages": "Show the announcement on",
+        "announcementExpiresAt": "Announcement expiry",
         "logo": "Header logo URL",
         "favicon": "Browser tab icon URL",
         "footerCopyright": "Footer copyright text",
@@ -7090,9 +7249,20 @@
       "hints": {
         "maintenance": "Shoppers see the message below while the storefront is in maintenance mode",
         "announcementLink": "Optional. Use a storefront path such as /shop or a full web address",
+        "announcementPages": "Leave every page unchecked to show the announcement on all pages.",
+        "announcementExpiry": "Uses your browser time zone. Leave blank to keep the announcement active until you turn it off.",
         "branding": "Use public HTTPS image URLs for your storefront header and browser tab. Previews show the saved images",
         "cookieConsent": "The notice appears for shoppers who have yet to choose their cookie preferences",
         "socialLinks": "Add a platform name and a link to your profile"
+      },
+      "announcementPages": {
+        "home": "Home page",
+        "shop": "Shop and category listings",
+        "product": "Product pages",
+        "flash": "Flash sales",
+        "content": "Content pages",
+        "cart": "Cart",
+        "checkout": "Checkout"
       },
       "validation": {
         "announcementLink": "Enter a storefront path starting with / or a valid HTTP or HTTPS address",
@@ -8927,6 +9097,36 @@
     },
     "window": "Retained snapshot window"
   },
+  "bannerPerformance": {
+    "title": "Banner performance",
+    "description": "CTR is the share of measured banner impressions that received a click. Only shoppers who allow optional shopping measurement contribute to this report.",
+    "from": "From (UTC)",
+    "to": "Through (UTC)",
+    "apply": "Apply dates",
+    "loading": "Loading banner performance…",
+    "error": "Could not load banner performance. Try again.",
+    "invalidRange": "Choose up to 180 calendar days, ending today or earlier in UTC.",
+    "period": "Showing {{from}} through {{to}} (UTC)",
+    "collectionOff": "Optional shopping measurement is off. Previously recorded activity can still appear.",
+    "retainedFrom": "The retention window starts on {{from}} (UTC).",
+    "byPlacement": "Performance by placement",
+    "byBanner": "Performance by banner and placement",
+    "banner": "Banner",
+    "placement": "Placement",
+    "impressions": "Impressions",
+    "clicks": "Clicks",
+    "ctr": "CTR",
+    "total": "All placements",
+    "bannerId": "Banner #{{id}}",
+    "empty": "No measured banner activity for this period.",
+    "previous": "Previous",
+    "next": "Next",
+    "placements": {
+      "homepage_hero": "Homepage hero",
+      "homepage_promo": "Homepage promotions",
+      "product_page_side": "Product page sidebar"
+    }
+  },
   "shoppingFunnel": {
     "apply": "Apply dates",
     "refresh": "Refresh status",
@@ -9382,6 +9582,54 @@
       "ended": "Ended",
       "cancelled": "Cancelled",
       "archived": "Archived"
+    }
+  },
+  "pricingContracts": {
+    "title": "Pricing contracts",
+    "unavailable": "Contract pricing is unavailable for this store.",
+    "companies": "Companies",
+    "locations": "Locations",
+    "channels": "Storefront channels",
+    "memberships": "Customer assignments",
+    "assortment": "Restricted products",
+    "name": "Name",
+    "company": "Company",
+    "location": "Location",
+    "channel": "Storefront channel",
+    "customer": "Customer ID",
+    "product": "Product ID",
+    "host": "Storefront API hostname",
+    "addCompany": "Add company",
+    "addLocation": "Add location",
+    "addChannel": "Save storefront channel",
+    "assign": "Assign customer",
+    "remove": "Remove assignment",
+    "removeRestriction": "Make public",
+    "restrict": "Save product restriction",
+    "any": "Any",
+    "defaultChannel": "Default storefront",
+    "vendorAgreements": "Vendor SKU approvals",
+    "variant": "Vendor SKU",
+    "floor": "Minimum unit price",
+    "funding": "Funding owner",
+    "contribution": "Store contribution per unit",
+    "stacking": "Allow promotions within the price floor",
+    "requestApproval": "Request vendor approval",
+    "previous": "Previous",
+    "next": "Next",
+    "state": {
+      "1": "Pending",
+      "2": "Approved",
+      "3": "Declined"
+    },
+    "fundingOwner": {
+      "1": "Vendor",
+      "2": "Store"
+    },
+    "preview": {
+      "assignment_mismatch": "This buyer or storefront channel is outside the list assignment.",
+      "assortment_unavailable": "This buyer cannot see this product in the selected storefront.",
+      "vendor_approval_required": "The proposed price needs vendor approval before publication."
     }
   }
 }

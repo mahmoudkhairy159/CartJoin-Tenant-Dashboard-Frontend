@@ -1,21 +1,26 @@
-/**
- * Negotiated pricing: a named list of prices, optionally aimed at one group of
- * customers. `Modules/PriceList`.
- *
- * A list with no `user_group_id` is tenant-wide. With one, it applies only to
- * members of that group.
- */
+export enum PriceListAudience {
+  TenantWide = 1,
+  CustomerGroup = 2,
+}
+
+export type PriceListEffectiveState = 'review_required' | 'disabled' | 'scheduled' | 'live' | 'expired';
+
 export interface PriceList {
   id: number;
   tenant_id: number;
-  /** Null means the list applies to everyone. */
+  /** Null means legacy eligibility needs review. */
+  audience_type: PriceListAudience | null;
   user_group_id: number | null;
   user_group_name?: string | null;
   name: string;
   currency_id: number;
-  /** Only present when the currency relation was loaded, which is show only. */
   currency_code?: string;
   is_active: boolean;
+  effective_state: PriceListEffectiveState;
+  priority: number;
+  priority_selection_enabled: boolean;
+  revision: number;
+  versioned?: boolean;
   valid_from: string | null;
   valid_to: string | null;
   /** Loaded on show. */
@@ -41,41 +46,44 @@ export interface PriceListItem {
   product_name?: string | null;
   variant_sku?: string | null;
   variant_name?: string | null;
-  price: string;
+  price: string | null;
   min_quantity: number;
 }
 
 export interface PriceListPayload {
   name?: string;
   currency_id?: number;
-  /** Null clears the group and makes the list tenant-wide. */
   user_group_id?: number | null;
+  audience_type?: PriceListAudience;
+  priority?: number;
+  expected_revision?: number;
   is_active?: boolean;
   valid_from?: string | null;
   valid_to?: string | null;
 }
 
-/**
- * `SyncItemsRequest` — **the whole set**, not a patch.
- *
- * `syncItems` replaces the list's items with what is sent, so an item left out
- * is an item removed. `min_quantity` is optional and defaults to 1 server-side.
- */
-export interface SyncPriceListItemsPayload {
-  items: readonly { variant_id: number; price: string; min_quantity?: number }[];
+export interface PriceListMutationResult {
+  revision: number;
 }
 
-/**
- * A named set of customers. `UserGroupResource`.
- *
- * `is_default` marks the group new customers land in. The backend does not say
- * anywhere that it is exclusive, so the form does not claim it is.
- */
+export interface PriceListItemWrite {
+  variant_id: number;
+  price: string;
+  min_quantity?: number;
+  create_only?: true;
+}
+
+export interface SyncPriceListItemsPayload {
+  items: readonly PriceListItemWrite[];
+  expected_revision: number;
+}
+
 export interface UserGroup {
   id: number;
   tenant_id: number;
   name: string;
   description: string | null;
+  /** Legacy metadata. Membership is assigned manually. */
   is_default: boolean;
   /** Counted on both index and show. */
   member_count?: number;
@@ -86,7 +94,6 @@ export interface UserGroup {
 export interface UserGroupPayload {
   name?: string;
   description?: string | null;
-  is_default?: boolean;
 }
 
 /**

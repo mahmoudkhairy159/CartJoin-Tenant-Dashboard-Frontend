@@ -19,6 +19,8 @@ export const PRICE_LIST_PERMISSIONS = {
   update: 'price_lists.update',
   destroy: 'price_lists.destroy',
   manageItems: 'price_lists.manage_items',
+  publish: 'price_lists.publish',
+  manageContracts: 'price_lists.manage_contracts',
 } as const satisfies Record<string, PermissionKey>;
 
 export const USER_GROUP_PERMISSIONS = {

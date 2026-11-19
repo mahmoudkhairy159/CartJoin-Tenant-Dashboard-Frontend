@@ -79,11 +79,16 @@ export function pruneSection(section: HomeSection): HomeSection {
   };
 }
 
+export const ANNOUNCEMENT_PAGES = ['home', 'shop', 'product', 'flash', 'content', 'cart', 'checkout'] as const;
+export type AnnouncementPage = (typeof ANNOUNCEMENT_PAGES)[number];
+
 export interface StorefrontSettings {
   guest_checkout_enabled?: boolean;
   announcement_bar_enabled: boolean;
   announcement_bar_text: string | null;
   announcement_bar_url: string | null;
+  announcement_bar_pages?: AnnouncementPage[];
+  announcement_bar_expires_at?: string | null;
   maintenance_mode: boolean;
   maintenance_message: string | null;
   cookie_consent_enabled: boolean;
@@ -105,6 +110,8 @@ export interface StorefrontSettingsPayload {
   announcement_bar_enabled?: boolean;
   announcement_bar_text?: string | null;
   announcement_bar_url?: string | null;
+  announcement_bar_pages?: AnnouncementPage[] | null;
+  announcement_bar_expires_at?: string | null;
   maintenance_mode?: boolean;
   maintenance_message?: string | null;
   cookie_consent_enabled?: boolean;

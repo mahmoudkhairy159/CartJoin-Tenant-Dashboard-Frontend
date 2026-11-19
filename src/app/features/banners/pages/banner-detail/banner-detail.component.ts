@@ -18,6 +18,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -71,6 +73,8 @@ export class BannerDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly reloadRequest = new Subject<void>();
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
 
   readonly permissions = BANNER_PERMISSIONS;
   private readonly actions = createBannerActions({
@@ -83,6 +87,9 @@ export class BannerDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Banner | null>(null);
   readonly togglingId = this.actions.togglingId;
+  readonly canPublish = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, 'storefront.settings.manage'),
+  );
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
 

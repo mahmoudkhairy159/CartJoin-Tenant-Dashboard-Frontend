@@ -18,22 +18,27 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
+  ANNOUNCEMENT_PAGES,
+  AnnouncementPage,
   STOREFRONT_MESSAGE_MAX_LENGTH,
   STOREFRONT_TEXT_MAX_LENGTH,
   StorefrontSettings,
 } from '@domain/models/storefront.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { fieldError, setControlApiError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -50,6 +55,8 @@ type StorefrontSettingsField =
   | 'announcement_bar_enabled'
   | 'announcement_bar_text'
   | 'announcement_bar_url'
+  | 'announcement_bar_pages'
+  | 'announcement_bar_expires_at'
   | 'maintenance_mode'
   | 'maintenance_message'
   | 'cookie_consent_enabled'
@@ -80,11 +87,13 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
   imports: [
     MeasurementPolicyComponent,
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    DateTimeFieldComponent,
     EntityCardComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -106,6 +115,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly socialLinkUrlMaxLength = SOCIAL_LINK_URL_MAX_LENGTH;
   readonly fieldError = fieldError;
   readonly brandingFields = BRANDING_FIELDS;
+  readonly announcementPages = ANNOUNCEMENT_PAGES;
 
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
@@ -122,6 +132,8 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
       '',
       [Validators.maxLength(STOREFRONT_TEXT_MAX_LENGTH), announcementLinkValidator],
     ],
+    announcement_bar_pages: this.fb.control<AnnouncementPage[]>([]),
+    announcement_bar_expires_at: this.fb.control(''),
     maintenance_mode: this.fb.control(false),
     maintenance_message: ['', Validators.maxLength(STOREFRONT_MESSAGE_MAX_LENGTH)],
     cookie_consent_enabled: this.fb.control(false),
@@ -154,6 +166,14 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   removeSocialLink(index: number): void {
     this.socialLinks.removeAt(index);
     this.form.markAsDirty();
+  }
+
+  toggleAnnouncementPage(page: AnnouncementPage, selected: boolean): void {
+    const control = this.form.controls.announcement_bar_pages;
+    control.setValue(
+      selected ? [...control.value, page] : control.value.filter((item) => item !== page),
+    );
+    control.markAsDirty();
   }
 
   brandingPreview(field: BrandingField): string | null {
@@ -224,9 +244,15 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
       .updateSettings(
         {
           guest_checkout_enabled: raw.guest_checkout_enabled,
-            announcement_bar_enabled: raw.announcement_bar_enabled,
+          announcement_bar_enabled: raw.announcement_bar_enabled,
           announcement_bar_text: blankToNull(raw.announcement_bar_text),
           announcement_bar_url: blankToNull(raw.announcement_bar_url),
+          ...(this.form.controls.announcement_bar_pages.dirty
+            ? { announcement_bar_pages: raw.announcement_bar_pages }
+            : {}),
+          ...(this.form.controls.announcement_bar_expires_at.dirty
+            ? { announcement_bar_expires_at: toBackendDateTime(raw.announcement_bar_expires_at) }
+            : {}),
           maintenance_mode: raw.maintenance_mode,
           maintenance_message: blankToNull(raw.maintenance_message),
           cookie_consent_enabled: raw.cookie_consent_enabled,
@@ -277,6 +303,10 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
       announcement_bar_enabled: settings?.announcement_bar_enabled ?? false,
       announcement_bar_text: settings?.announcement_bar_text ?? '',
       announcement_bar_url: settings?.announcement_bar_url ?? '',
+      announcement_bar_pages: settings?.announcement_bar_pages ?? [],
+      announcement_bar_expires_at: toDateTimeInputValue(
+        settings?.announcement_bar_expires_at ?? null,
+      ),
       maintenance_mode: settings?.maintenance_mode ?? false,
       maintenance_message: settings?.maintenance_message ?? '',
       cookie_consent_enabled: settings?.cookie_consent_enabled ?? false,

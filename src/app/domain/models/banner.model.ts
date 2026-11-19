@@ -11,6 +11,10 @@ export interface BannerTranslationFields {
 
 export type BannerTranslations = TranslationMap<BannerTranslationFields>;
 
+export const BANNER_DESTINATION_TYPES = ['product', 'category', 'page', 'flash_sale'] as const;
+export type BannerDestinationType = (typeof BANNER_DESTINATION_TYPES)[number];
+export type BannerPublicationState = 'draft' | 'scheduled' | 'live' | 'ended' | 'paused';
+
 /**
  * One row shape for list **and** detail (`BannerResource` backs both).
  * `tenant` is declared `whenLoaded` but the admin controller eager-loads only
@@ -26,6 +30,10 @@ export interface Banner {
   mobile_image?: string | null;
   mobile_image_url: string | null;
   link_url: string | null;
+  destination_type?: BannerDestinationType | null;
+  destination_id?: number | null;
+  schedule_state?: BannerPublicationState;
+  has_unpublished_changes?: boolean;
   link_target: '_self' | '_blank' | '_parent' | '_top' | null;
   placement: BannerPlacement;
   placement_label?: string;
@@ -52,11 +60,14 @@ export interface BannerLocalePayload {
  * therefore carry the same shape.
  */
 export interface BannerCreatePayload {
+  draft?: 1;
   en: BannerLocalePayload;
   ar: BannerLocalePayload;
   image?: File;
   mobile_image?: File;
   link_url?: string | null;
+  destination_type?: BannerDestinationType | null;
+  destination_id?: number | null;
   link_target?: '_self' | '_blank' | '_parent' | '_top' | null;
   placement: BannerPlacement;
   sort_order?: number | null;

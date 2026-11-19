@@ -3,6 +3,7 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-start negotiated-list__toolbar">
+    <a class="btn" [routerLink]="['/price-lists', 'contracts']">{{ 'pricingContracts.title' | translate }}</a>
     <app-filter-bar
       class="negotiated-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -75,9 +76,9 @@
 
           <ng-template appDataTableCell="is_active" let-row>
             <app-status-chip
-              [value]="row.is_active ? 'true' : 'false'"
+              [value]="effectiveState(row)"
               [labelMap]="statusLabels()"
-              [variant]="row.is_active ? 'success' : 'muted'"
+              [variant]="effectiveStatusVariant(row)"
             />
           </ng-template>
 
@@ -103,17 +104,19 @@
                   <i class="ri-pencil-line" aria-hidden="true"></i>
                   <span>{{ 'priceLists.actions.edit' | translate }}</span>
                 </a>
-                <mat-divider />
-                <button
-                  *appHasPermission="permissionsMap.destroy"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  (click)="confirmDelete(row)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'priceLists.actions.delete' | translate }}</span>
-                </button>
+                @if (!row.versioned) {
+                  <mat-divider />
+                  <button
+                    *appHasPermission="permissionsMap.destroy"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'priceLists.actions.delete' | translate }}</span>
+                  </button>
+                }
               </mat-menu>
             </span>
           </ng-template>

@@ -1,0 +1,241 @@
+<app-entity-card [title]="'priceLists.versions.title' | translate">
+  <div entityCardActions class="d-flex align-items-center gap-2">
+    @if (listId(); as id) {
+      <app-action-button variant="secondary" [routerLink]="['/price-lists', id]">
+        {{ 'priceLists.versions.back' | translate }}
+      </app-action-button>
+    }
+    @if (!loading()) {
+      <app-action-button variant="text" (clicked)="reload(true)">
+        {{
+          (hasUnsavedChanges() ? 'priceLists.actions.discardAndReload' : 'priceLists.actions.reload')
+            | translate
+        }}
+      </app-action-button>
+    }
+  </div>
+
+  @if (list(); as list) {
+    <p><bdi dir="auto" class="fw-medium">{{ list.name }}</bdi></p>
+  }
+  @if (error(); as message) {
+    <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
+  }
+  @if (loading()) {
+    <app-loading-block [label]="'priceLists.detail.loading' | translate" />
+  }
+
+  @if (data(); as versions) {
+    <h6>{{ 'priceLists.versions.history' | translate }}</h6>
+    @if (versions.versions.length === 0) {
+      <p>{{ 'priceLists.versions.empty' | translate }}</p>
+    } @else {
+      <div class="app-editable-table-scroll">
+        <table class="app-editable-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'priceLists.versions.version' | translate }}</th>
+              <th scope="col">{{ 'priceLists.columns.status' | translate }}</th>
+              <th scope="col">
+                {{ 'priceLists.versions.activatesAt' | translate }}
+                (<bdi dir="ltr">{{ timezone() }}</bdi>)
+              </th>
+              <th scope="col">{{ 'table.columns.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (version of versions.versions; track version.id) {
+              <tr>
+                <td>
+                  <bdi dir="ltr">#{{ version.id }}</bdi>
+                  @if (version.company_id; as id) {
+                    <small class="d-block">{{ 'pricingContracts.company' | translate }} · {{ assignmentName('companies', id) }}</small>
+                  }
+                  @if (version.location_id; as id) {
+                    <small class="d-block">{{ 'pricingContracts.location' | translate }} · {{ assignmentName('locations', id) }}</small>
+                  }
+                  @if (version.channel_id; as id) {
+                    <small class="d-block">{{ 'pricingContracts.channel' | translate }} · {{ assignmentName('channels', id) }}</small>
+                  }
+                </td>
+                <td>
+                  {{ ('priceLists.versions.states.' + historyState(version, versions.active_version_id)) | translate }}
+                  @if (version.id === versions.active_version_id) {
+                    <small class="d-block muted-color">{{ 'priceLists.versions.current' | translate }}</small>
+                  }
+                </td>
+                <td><bdi dir="ltr">{{ activationLabel(version.activates_at) }}</bdi></td>
+                <td>
+                  @if (can(permission.publish) && !version.cancelled_at && version.id !== versions.active_version_id) {
+                    @if (isUpcoming(version)) {
+                      <app-action-button variant="text" [disabled]="!canPublish()" (clicked)="cancelSchedule(version)">
+                        {{ 'priceLists.versions.cancelSchedule' | translate }}
+                      </app-action-button>
+                    } @else {
+                      <app-action-button variant="text" [disabled]="!canPublish()" (clicked)="rollback(version)">
+                        {{ 'priceLists.versions.rollback' | translate }}
+                      </app-action-button>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</app-entity-card>
+
+@if (data()) {
+  @if (draft(); as draft) {
+    <app-entity-card [title]="'priceLists.versions.draft' | translate">
+      <p class="muted-color">
+        {{ 'priceLists.versions.draftInfo' | translate }}
+        <bdi dir="ltr">#{{ draft.id }} / {{ draft.revision }}</bdi>
+      </p>
+      @if (can(permission.update)) {
+        <form [formGroup]="form" (ngSubmit)="saveDraft()">
+          <fieldset [disabled]="operationPending()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="d-block mb-8" for="draft-name">{{ 'priceLists.columns.name' | translate }}</label>
+                <input id="draft-name" class="input-control" type="text" dir="auto" maxlength="255" formControlName="name" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <app-entity-select
+                  formControlName="currency_id"
+                  [selectedOption]="{ id: draft.currency_id, name: draft.currency_code || '#' + draft.currency_id }"
+                  [label]="'priceLists.columns.currency' | translate"
+                  [placeholder]="'filters.selectPlaceholder' | translate"
+                  [source]="currencySource"
+                />
+                @if (form.controls.currency_id.disabled) {
+                  <small class="muted-color">{{ 'priceLists.form.fields.currencyLocked' | translate }}</small>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="d-block mb-8" for="draft-audience">{{ 'priceLists.columns.audience' | translate }}</label>
+                <select id="draft-audience" class="input-control" formControlName="audience_type">
+                  <option [ngValue]="null" disabled>{{ 'filters.selectPlaceholder' | translate }}</option>
+                  <option [ngValue]="audience.TenantWide">{{ 'priceLists.audience.everyone' | translate }}</option>
+                  <option [ngValue]="audience.CustomerGroup">{{ 'priceLists.audience.customerGroup' | translate }}</option>
+                </select>
+              </div>
+              @if (form.controls.audience_type.value === audience.CustomerGroup) {
+                <div class="col-md-6 mb-3">
+                  <app-entity-select
+                    formControlName="user_group_id"
+                    [selectedOption]="draft.user_group_id === null ? null : { id: draft.user_group_id, name: draft.user_group_name || '#' + draft.user_group_id }"
+                    [label]="'priceLists.audience.customerGroup' | translate"
+                    [placeholder]="'priceLists.form.fields.audiencePlaceholder' | translate"
+                    [source]="groupSource"
+                  />
+                </div>
+              }
+              @if (contracts(); as contract) {
+                @if (contract.enabled && can(permission.manageContracts)) {
+                  <label class="col-md-4 mb-3">{{ 'pricingContracts.company' | translate }}
+                    <select class="input-control" formControlName="company_id">
+                      <option [ngValue]="null">{{ 'pricingContracts.any' | translate }}</option>
+                      @for (company of contract.companies; track company.id) { <option [ngValue]="company.id">{{ company.name }}</option> }
+                    </select>
+                  </label>
+                  <label class="col-md-4 mb-3">{{ 'pricingContracts.location' | translate }}
+                    <select class="input-control" formControlName="location_id">
+                      <option [ngValue]="null">{{ 'pricingContracts.any' | translate }}</option>
+                      @for (location of contract.locations; track location.id) {
+                        @if (!form.controls.company_id.value || location.company_id === form.controls.company_id.value) {
+                          <option [ngValue]="location.id">{{ location.name }}</option>
+                        }
+                      }
+                    </select>
+                  </label>
+                  <label class="col-md-4 mb-3">{{ 'pricingContracts.channel' | translate }}
+                    <select class="input-control" formControlName="channel_id">
+                      <option [ngValue]="null">{{ 'pricingContracts.any' | translate }}</option>
+                      @for (channel of contract.channels; track channel.id) { <option [ngValue]="channel.id">{{ channel.name }}</option> }
+                    </select>
+                  </label>
+                }
+              }
+              <div class="col-md-6 mb-3">
+                <label class="d-block mb-8" for="draft-priority">{{ 'priceLists.columns.priority' | translate }}</label>
+                <input id="draft-priority" class="input-control" type="number" step="1" formControlName="priority" />
+                <small class="muted-color">{{ 'priceLists.form.fields.priorityHint' | translate }}</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="d-block mb-8" for="draft-adjustment">{{ 'priceLists.versions.percentage' | translate }}</label>
+                <input id="draft-adjustment" class="input-control" dir="ltr" type="text" inputmode="decimal" formControlName="percentage_adjustment" />
+                <small class="muted-color">{{ 'priceLists.versions.percentageHint' | translate }}</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <app-date-field formControlName="valid_from" inputId="draft-from" [label]="'priceLists.form.fields.validFrom' | translate" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <app-date-field formControlName="valid_to" inputId="draft-to" [label]="'priceLists.form.fields.validTo' | translate" />
+              </div>
+              <div class="col-12 mb-3">
+                <mat-checkbox formControlName="is_active">{{ 'priceLists.versions.enableOnPublication' | translate }}</mat-checkbox>
+              </div>
+            </div>
+          </fieldset>
+          <div class="app-form-actions">
+            <app-action-button type="submit" variant="primary" [disabled]="operationPending() || !form.dirty">
+              {{ 'priceLists.versions.saveDraft' | translate }}
+            </app-action-button>
+          </div>
+        </form>
+      }
+      @if (can(permission.publish)) {
+        <div class="mt-15">
+          <label class="d-block mb-8" for="draft-publish-at">
+            {{ 'priceLists.versions.activatesAt' | translate }} (<bdi dir="ltr">{{ timezone() }}</bdi>)
+          </label>
+          <input id="draft-publish-at" class="input-control" type="datetime-local" dir="ltr" [formControl]="scheduledAt" />
+          @if (hasUnsavedChanges()) {
+            <small class="muted-color">{{ 'priceLists.versions.saveBeforePublishing' | translate }}</small>
+          }
+          <div class="app-form-actions">
+            <app-action-button variant="primary" [disabled]="!canPublish()" (clicked)="publish(false)">
+              {{ 'priceLists.versions.publishNow' | translate }}
+            </app-action-button>
+            <app-action-button variant="secondary" [disabled]="!canPublish() || !scheduledAt.value" (clicked)="publish(true)">
+              {{ 'priceLists.versions.schedule' | translate }}
+            </app-action-button>
+          </div>
+        </div>
+      }
+    </app-entity-card>
+    <app-price-list-draft-tiers
+      [draft]="draft"
+      [editable]="can(permission.manageItems)"
+      [blocked]="tierEditingBlocked()"
+      (revisionChanged)="advanceDraftRevision($event)"
+      (reloadDraft)="reload()"
+    />
+    <app-price-list-draft-csv
+      [draft]="draft"
+      [importAllowed]="can(permission.manageItems)"
+      [blocked]="operationPending() || hasUnsavedChanges()"
+      (revisionChanged)="advanceDraftRevision($event)"
+    />
+    @if (contracts()?.enabled) {
+      <app-vendor-agreement-editor [draft]="draft" [editable]="can(permission.manageContracts)"
+        [blocked]="operationPending() || hasUnsavedChanges()" />
+    }
+  } @else if (can(permission.update)) {
+    <app-entity-card [title]="'priceLists.versions.draft' | translate">
+      <p>{{ 'priceLists.versions.noDraft' | translate }}</p>
+      <app-action-button variant="primary" [disabled]="operationPending()" (clicked)="openDraft()">
+        {{ 'priceLists.versions.openDraft' | translate }}
+      </app-action-button>
+    </app-entity-card>
+  }
+}
+
+@if (data(); as versions) {
+  @if (list(); as currentList) {
+    <app-price-list-preview [list]="currentList" [versions]="versions" [timezone]="timezone()" [channels]="contracts()?.channels ?? []" />
+  }
+}

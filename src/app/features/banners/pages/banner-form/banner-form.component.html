@@ -22,6 +22,7 @@
       />
     } @else {
       <form class="banner-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <p class="banner-form__hint">{{ 'banners.form.hints.draft' | translate }}</p>
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="banner-form__summary">{{
             summary | translate
@@ -85,25 +86,78 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="banner-link">
-                {{ 'banners.form.fields.link' | translate }}
+              <label class="d-block mb-12 fw-medium gray-color" for="banner-destination-type">
+                {{ 'banners.destination.label' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="banner-link"
-                  type="url"
-                  dir="ltr"
-                  formControlName="link_url"
-                  placeholder="https://"
-                />
-                @if (controlError('link_url'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
+                <mat-select
+                  id="banner-destination-type"
+                  formControlName="destination_type"
+                  [canSelectNullableOptions]="true"
+                  (selectionChange)="changeDestination()"
+                >
+                  <mat-option [value]="null">{{
+                    'banners.destination.manual' | translate
+                  }}</mat-option>
+                  @for (type of destinationTypes; track type) {
+                    <mat-option [value]="type">
+                      {{ 'banners.destination.types.' + type | translate }}
+                    </mat-option>
+                  }
+                </mat-select>
               </mat-form-field>
             </div>
-            <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
           </div>
+
+          @if (destinationSource(); as source) {
+            <div class="col-lg-6">
+              @let destinationError = controlError('destination_id');
+              <app-entity-select
+                [label]="'banners.destination.record' | translate"
+                [placeholder]="'banners.destination.search' | translate"
+                [source]="source"
+                [reloadToken]="source"
+                [required]="true"
+                [invalid]="!!destinationError"
+                [describedBy]="destinationError ? 'banner-destination-error' : null"
+                formControlName="destination_id"
+                (selectedOptionChange)="destinationUnavailable.set(false)"
+              />
+              @if (destinationError) {
+                <p id="banner-destination-error" class="banner-form__field-error" role="alert">
+                  {{ destinationError | translate }}
+                </p>
+              }
+              @if (destinationUnavailable()) {
+                <p class="banner-form__hint" role="status">
+                  {{ 'banners.destination.unavailable' | translate }}
+                </p>
+              }
+            </div>
+          } @else {
+            <div class="col-lg-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-medium gray-color" for="banner-link">
+                  {{ 'banners.form.fields.link' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="banner-link"
+                    type="text"
+                    inputmode="url"
+                    dir="ltr"
+                    formControlName="link_url"
+                    placeholder="/shop"
+                  />
+                  @if (controlError('link_url'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+              <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
+            </div>
+          }
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group without-icon">
@@ -191,14 +245,7 @@
 
         <div class="app-form-actions">
           <app-action-button type="submit" variant="primary" icon="ri-save-line" [loading]="busy()">
-            {{
-              (busy()
-                ? 'banners.form.submitting'
-                : isCreateMode()
-                  ? 'banners.actions.save'
-                  : 'banners.actions.update'
-              ) | translate
-            }}
+            {{ (busy() ? 'banners.form.submitting' : 'banners.actions.saveDraft') | translate }}
           </app-action-button>
           <button mat-stroked-button type="button" (click)="backToList()">
             {{ 'actions.cancel' | translate }}

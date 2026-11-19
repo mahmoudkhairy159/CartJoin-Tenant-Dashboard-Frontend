@@ -190,10 +190,10 @@ Findings:
 - **`is_active` on a product price is readable and filterable but not writable.**
   Neither request accepts it and there is no toggle route, so the form renders no
   switch.
-- **Price lists and customer groups answer creates with a message, not the
-  record**, so a create returns to the list rather than opening what was made.
-- **Saving price-list items is a sync, not a patch.** An item left out is an item
-  deleted, which the editor says plainly.
+- Price-list and customer-group forms return to their lists after creation.
+- The price-list editor pages through prices and sends only edited rows. Saved
+  prices are removed through the explicit delete action. See the
+  [price-list workflow](features/price-lists.md).
 - **`StoreProductPriceRequest` does not scope `variant_id` to the acting store.**
   Recorded in `backend-patches/`; the dashboard's picker only ever offers the
   store's own variants, but the endpoint is what has to enforce it.

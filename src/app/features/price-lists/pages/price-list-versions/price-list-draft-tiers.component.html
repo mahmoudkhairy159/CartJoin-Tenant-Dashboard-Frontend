@@ -1,0 +1,117 @@
+<app-entity-card [title]="'priceLists.versions.tiers.title' | translate">
+  <div entityCardActions>
+    @if (editable()) {
+      <app-action-button variant="primary" [disabled]="!canWrite() || hasUnsavedChanges()" (clicked)="edit('new')">
+        {{ 'priceLists.versions.tiers.add' | translate }}
+      </app-action-button>
+    }
+  </div>
+  <p class="muted-color">{{ 'priceLists.versions.tiers.hint' | translate }}</p>
+  @if (error(); as message) {
+    <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
+  } @else if (revisionMismatch()) {
+    <app-alert tone="warning" role="status">{{ 'priceLists.items.errors.revisionMismatch' | translate }}</app-alert>
+  }
+  @if (conflict() || revisionMismatch() || (error() && revision() === null)) {
+    <app-action-button variant="text" (clicked)="reload()">
+      {{ (hasUnsavedChanges() ? 'priceLists.actions.discardAndReload' : 'priceLists.actions.reload') | translate }}
+    </app-action-button>
+  }
+
+  @if (editor(); as editing) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <fieldset [disabled]="!canWrite()">
+        <div class="row">
+          @if (editing === 'new') {
+            <div class="col-lg-6 mb-3">
+              <app-variant-picker
+                formControlName="variant_id"
+                [productLabel]="'priceLists.items.fields.product' | translate"
+                [variantLabel]="'priceLists.items.fields.variant' | translate"
+              />
+            </div>
+            <div class="col-lg-3 mb-3">
+              <label class="d-block mb-8" for="draft-tier-quantity">{{ 'priceLists.items.fields.minQuantity' | translate }}</label>
+              <input id="draft-tier-quantity" class="input-control" type="number" min="1" max="1000" step="1" formControlName="min_quantity" />
+            </div>
+          } @else {
+            <div class="col-lg-6 mb-3">
+              <p>{{ 'priceLists.versions.tiers.editing' | translate: {
+                variant: editing.variant_sku || editing.variant_name || '#' + editing.variant_id,
+                quantity: editing.min_quantity
+              } }}</p>
+            </div>
+          }
+          <div class="col-lg-3 mb-3">
+            <label class="d-block mb-8" for="draft-tier-price">{{ 'priceLists.items.fields.price' | translate }}</label>
+            <input id="draft-tier-price" class="input-control" type="text" dir="ltr" inputmode="decimal" formControlName="price" />
+          </div>
+        </div>
+      </fieldset>
+      <div class="app-form-actions">
+        <app-action-button type="submit" variant="primary" [disabled]="!canWrite()">
+          {{ 'priceLists.items.actions.save' | translate }}
+        </app-action-button>
+        <app-action-button variant="text" [disabled]="busy()" (clicked)="cancelEdit()">
+          {{ 'priceLists.actions.cancel' | translate }}
+        </app-action-button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <app-loading-block [label]="'priceLists.items.loading' | translate" />
+  } @else if (page(); as page) {
+    @if (page.items.length === 0) {
+      <p>{{ 'priceLists.items.empty' | translate }}</p>
+    } @else {
+      <div class="app-editable-table-scroll">
+        <table class="app-editable-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'priceLists.items.fields.product' | translate }}</th>
+              <th scope="col">{{ 'priceLists.items.fields.variant' | translate }}</th>
+              <th scope="col">{{ 'priceLists.items.fields.minQuantity' | translate }}</th>
+              <th scope="col">{{ 'priceLists.items.fields.price' | translate }}</th>
+              @if (editable()) { <th scope="col">{{ 'table.columns.actions' | translate }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of page.items; track item.id) {
+              <tr>
+                <td><app-entity-link type="product" [id]="item.product_id" [name]="item.product_name ?? null" /></td>
+                <td><bdi dir="auto">{{ item.variant_sku || item.variant_name || '#' + item.variant_id }}</bdi></td>
+                <td><bdi dir="ltr">{{ item.min_quantity }}</bdi></td>
+                <td>
+                  @if (item.price === null) {
+                    {{ 'priceLists.versions.tiers.adjusted' | translate }}
+                  } @else {
+                    <bdi dir="ltr">{{ item.price }} {{ draft().currency_code }}</bdi>
+                  }
+                </td>
+                @if (editable()) {
+                  <td>
+                    <div class="d-flex gap-2">
+                      <app-action-button variant="text" [disabled]="!canWrite() || hasUnsavedChanges()" (clicked)="edit(item)">
+                        {{ 'priceLists.actions.edit' | translate }}
+                      </app-action-button>
+                      <app-action-button variant="text" [disabled]="!canWrite() || hasUnsavedChanges()" (clicked)="remove(item)">
+                        {{ 'priceLists.actions.delete' | translate }}
+                      </app-action-button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <app-paginator
+      [data]="page"
+      [disabled]="busy() || hasUnsavedChanges()"
+      [pageSizeOptions]="pageSizeOptions"
+      (pageChange)="changePage($event)"
+    />
+  }
+</app-entity-card>

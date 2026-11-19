@@ -103,6 +103,39 @@
           }
         </div>
 
+        <fieldset class="tagus-form-group">
+          <legend class="storefront-settings__label">
+            {{ 'storefront.settings.fields.announcementPages' | translate }}
+          </legend>
+          <p class="storefront-settings__hint">
+            {{ 'storefront.settings.hints.announcementPages' | translate }}
+          </p>
+          @for (page of announcementPages; track page) {
+            <mat-checkbox
+              [checked]="form.controls.announcement_bar_pages.value.includes(page)"
+              [disabled]="busy()"
+              (change)="toggleAnnouncementPage(page, $event.checked)"
+            >
+              {{ 'storefront.settings.announcementPages.' + page | translate }}
+            </mat-checkbox>
+          }
+          @if (controlError('announcement_bar_pages'); as error) {
+            <p class="app-field-error" role="alert">{{ error | translate }}</p>
+          }
+        </fieldset>
+
+        <div class="tagus-form-group">
+          <app-date-time-field
+            formControlName="announcement_bar_expires_at"
+            inputId="announcement-expiry"
+            [label]="'storefront.settings.fields.announcementExpiresAt' | translate"
+            [error]="controlError('announcement_bar_expires_at')"
+          />
+          <p class="storefront-settings__hint">
+            {{ 'storefront.settings.hints.announcementExpiry' | translate }}
+          </p>
+        </div>
+
         @if (
           form.controls.announcement_bar_enabled.value &&
             form.controls.announcement_bar_text.value.trim();

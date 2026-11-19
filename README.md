@@ -32,6 +32,11 @@ Everything a store operator needs to run their tenant: catalog, orders, shipment
 | **Team** | Tenant admins, custom roles & permission editor, users & groups |
 | **Config** | Tenant settings, payment gateways, shipping zones, webhooks |
 
+Banner edits from **Banners** save as drafts. A staff member with
+`storefront.settings.manage` can preview and publish them in **Storefront → Design**.
+Staff with `reports.show` can open **Banner performance** from **Banners** or
+**Insights** to see measured impressions, clicks, and CTR by banner and placement.
+
 ## Engineering notes
 
 - **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls

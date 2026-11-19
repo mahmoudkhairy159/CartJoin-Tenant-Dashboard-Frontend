@@ -17,6 +17,16 @@
     />
 
     <div class="banner-list__actions-group d-flex align-items-center">
+      <a *appHasPermission="'reports.show'" mat-stroked-button routerLink="/reports/banner-performance">
+        {{ 'bannerPerformance.title' | translate }}
+      </a>
+      <a
+        *appHasPermission="'storefront.settings.manage'"
+        mat-stroked-button
+        routerLink="/storefront/design"
+      >
+        {{ 'banners.actions.previewAndPublish' | translate }}
+      </a>
       <app-action-button
         *appHasPermission="permissionsMap.create"
         variant="primary"
@@ -79,7 +89,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="link_url" let-row>
-            @if (row.link_url) {
+            @if (row.link_url?.startsWith('/')) {
+              <bdi dir="ltr">{{ row.link_url }}</bdi>
+            } @else if (row.link_url) {
               <a [href]="row.link_url" target="_blank" rel="noopener noreferrer" dir="ltr">
                 {{ row.link_url }}
               </a>
@@ -89,7 +101,13 @@
           </ng-template>
 
           <ng-template appDataTableCell="is_active" let-row>
-            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+            <app-status-chip
+              [value]="row.schedule_state ?? row.is_active"
+              [labelMap]="statusLabels()"
+            />
+            @if (row.has_unpublished_changes && row.schedule_state !== 'draft') {
+              <span class="muted-color">{{ 'banners.publication.pending' | translate }}</span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
@@ -127,7 +145,9 @@
                   mat-menu-item
                   class="position-relative"
                   type="button"
-                  [disabled]="togglingId() !== null"
+                  [disabled]="
+                    !canPublish() || togglingId() !== null || !!row.has_unpublished_changes
+                  "
                   (click)="toggleActive(row)"
                 >
                   <i class="ri-toggle-line" aria-hidden="true"></i>
@@ -146,6 +166,7 @@
                   mat-menu-item
                   class="position-relative menu-item--danger"
                   type="button"
+                  [disabled]="!canPublish() && row.schedule_state !== 'draft'"
                   (click)="confirmDelete(row)"
                 >
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>

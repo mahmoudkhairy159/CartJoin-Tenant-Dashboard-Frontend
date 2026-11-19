@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +17,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -24,11 +25,16 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { BannerPlacement } from '@domain/enums/banner-placement';
-import { Banner } from '@domain/models/banner.model';
+import {
+  BANNER_DESTINATION_TYPES,
+  Banner,
+  BannerDestinationType,
+} from '@domain/models/banner.model';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import {
@@ -47,7 +53,8 @@ import { translationField } from '@shared/utils/translations';
 import { BannersApiService } from '../../services/banners-api.service';
 import { validateBannerImage } from '../../models/banner-image.validator';
 import {
-  BannerFormValue,
+  BannerDestinationFields,
+  BannerScheduleFields,
   toBannerCreatePayload,
   toBannerUpdatePayload,
   toDateTimeInputValue,
@@ -55,8 +62,32 @@ import {
 import { bannerPlacementOptions } from '../banner-list-view';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
-const TITLE_MAX_LENGTH = 255;
+const COPY_MAX_LENGTH = 255;
 const URL_MAX_LENGTH = 255;
+
+function bannerLinkValidator(control: { value: string }): { pattern: true } | null {
+  const url = control.value.trim();
+  if (!url) {
+    return null;
+  }
+
+  const hasControlCharacters = Array.from(url).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+  if (/[\s\\]/.test(url) || hasControlCharacters) {
+    return { pattern: true };
+  }
+  if (/^\/(?!\/)/.test(url)) {
+    return null;
+  }
+  if (!/^https?:\/\/[^/?#]/i.test(url) || !URL.canParse(url)) {
+    return { pattern: true };
+  }
+
+  const destination = new URL(url);
+  return destination.username || destination.password ? { pattern: true } : null;
+}
 
 @Component({
   selector: 'app-banner-form',
@@ -67,6 +98,7 @@ const URL_MAX_LENGTH = 255;
     ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
+    EntitySelectComponent,
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
@@ -93,6 +125,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
+  private initialSchedule?: BannerScheduleFields;
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -104,7 +137,6 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'banners.form.createTitle' : 'banners.form.editTitle',
   );
 
-  readonly existingTenantLabel = signal<string | null>(null);
   readonly imageFile = signal<File | null>(null);
   readonly imageError = signal<string | null>(null);
   readonly mobileImageFile = signal<File | null>(null);
@@ -112,24 +144,25 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentImageUrl = signal<string | null>(null);
   readonly currentMobileImageUrl = signal<string | null>(null);
   readonly validateImage = validateBannerImage;
+  private initialDestination?: BannerDestinationFields;
+  readonly destinationUnavailable = signal(false);
+  private readonly initialPlacement = signal<BannerPlacement | null>(null);
 
   readonly form = this.fb.group(
     {
-      tenant_id: this.fb.control<number | null>(null, Validators.required),
       en: this.fb.group({
-        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-        description: this.fb.control(''),
+        title: this.fb.control('', [Validators.required, Validators.maxLength(COPY_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
+        description: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
       }),
       ar: this.fb.group({
-        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-        description: this.fb.control(''),
+        title: this.fb.control('', [Validators.required, Validators.maxLength(COPY_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
+        description: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
       }),
-      link_url: this.fb.control('', [
-        Validators.maxLength(URL_MAX_LENGTH),
-        Validators.pattern(/^https?:\/\/.+/),
-      ]),
+      link_url: this.fb.control('', [Validators.maxLength(URL_MAX_LENGTH), bannerLinkValidator]),
+      destination_type: this.fb.control<BannerDestinationType | null>(null),
+      destination_id: this.fb.control<number | null>(null),
       link_target: this.fb.control<'_self' | '_blank'>('_blank'),
       placement: this.fb.control<BannerPlacement>(
         BannerPlacement.HOMEPAGE_HERO,
@@ -162,7 +195,54 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
-  readonly placementOptions = translatedComputed(() => bannerPlacementOptions(this.i18n));
+  readonly placementOptions = translatedComputed(() =>
+    bannerPlacementOptions(this.i18n).filter(
+      ({ value }) =>
+        value === BannerPlacement.HOMEPAGE_HERO ||
+        value === BannerPlacement.HOMEPAGE_PROMO ||
+        value === BannerPlacement.PRODUCT_PAGE_SIDE ||
+        value === this.initialPlacement(),
+    ),
+  );
+  readonly destinationTypes = BANNER_DESTINATION_TYPES;
+  private readonly destinationType = toSignal(this.form.controls.destination_type.valueChanges, {
+    initialValue: this.form.controls.destination_type.value,
+  });
+  readonly destinationSource = computed(() => {
+    const type = this.destinationType();
+    if (!type) return undefined;
+    const source = this.api.destinationSource(type);
+    const resolve = source.resolve;
+    if (resolve) {
+      source.resolve = (id) =>
+        resolve(id).pipe(
+          catchError((error: ApiError) => {
+            if (
+              error.statusCode === 404 &&
+              this.destinationType() === type &&
+              this.form.controls.destination_id.value === id
+            ) {
+              this.destinationUnavailable.set(true);
+            }
+            return of(undefined);
+          }),
+        );
+    }
+    return source;
+  });
+
+  changeDestination(): void {
+    this.destinationUnavailable.set(false);
+    this.form.controls.destination_id.reset(null);
+    this.form.controls.link_url.reset('');
+    this.configureDestination();
+  }
+
+  private configureDestination(): void {
+    const control = this.form.controls.destination_id;
+    control.setValidators(this.form.controls.destination_type.value ? [Validators.required] : []);
+    control.updateValueAndValidity();
+  }
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -177,13 +257,17 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
 
   reload(): void {
     const id = this.recordId();
+    this.initialSchedule = undefined;
+    this.initialDestination = undefined;
+    this.destinationUnavailable.set(false);
     if (id === null) {
-      const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
+      this.initialPlacement.set(null);
       this.form.reset({
-        tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
         en: { title: '', subtitle: '', description: '' },
         ar: { title: '', subtitle: '', description: '' },
         link_url: '',
+        destination_type: null,
+        destination_id: null,
         link_target: '_blank',
         placement: BannerPlacement.HOMEPAGE_HERO,
         sort_order: null,
@@ -191,7 +275,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         starts_at: '',
         ends_at: '',
       });
-      this.existingTenantLabel.set(null);
+      this.configureDestination();
       this.clearFiles();
       this.form.markAsPristine();
       this.status.set('ready');
@@ -236,14 +320,18 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
-    const value = this.form.getRawValue() as BannerFormValue;
+    const value = this.form.getRawValue();
     const files = { image: this.imageFile(), mobile_image: this.mobileImageFile() };
     const id = this.recordId();
     const writeOptions = formWriteOptions();
     const request =
       id === null
         ? this.api.createRecord(toBannerCreatePayload(value, files), writeOptions)
-        : this.api.updateRecord(id, toBannerUpdatePayload(value, files), writeOptions);
+        : this.api.updateRecord(
+            id,
+            toBannerUpdatePayload(value, files, this.initialSchedule, this.initialDestination),
+            writeOptions,
+          );
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -251,7 +339,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         this.imageFile.set(null);
         this.mobileImageFile.set(null);
         this.form.markAsPristine();
-        this.toast.success(id === null ? 'banners.form.created' : 'banners.form.updated');
+        this.toast.success('banners.form.draftSaved');
         void this.router.navigate(['/banners']);
       },
       error: (error: ApiError) => {
@@ -330,8 +418,17 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Banner): void {
+    this.initialPlacement.set(record.placement);
+    this.initialDestination = {
+      destination_type: record.destination_type ?? null,
+      destination_id: record.destination_id ?? null,
+    };
+    const schedule = {
+      starts_at: toDateTimeInputValue(record.starts_at),
+      ends_at: toDateTimeInputValue(record.ends_at),
+    };
+    this.initialSchedule = schedule;
     this.form.reset({
-      tenant_id: record.tenant_id,
       en: {
         title: translationField(record.translations, 'en', 'title'),
         subtitle: translationField(record.translations, 'en', 'subtitle'),
@@ -342,15 +439,15 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         subtitle: translationField(record.translations, 'ar', 'subtitle'),
         description: translationField(record.translations, 'ar', 'description'),
       },
-      link_url: record.link_url ?? '',
+      link_url: record.destination_type ? '' : (record.link_url ?? ''),
+      ...this.initialDestination,
       link_target: (record.link_target ?? '_blank') as '_self' | '_blank',
       placement: record.placement,
       sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
       is_active: record.is_active === 1,
-      starts_at: toDateTimeInputValue(record.starts_at),
-      ends_at: toDateTimeInputValue(record.ends_at),
+      ...schedule,
     });
-    this.existingTenantLabel.set(`#${record.tenant_id}`);
+    this.configureDestination();
     this.currentImageUrl.set(record.image_url);
     this.currentMobileImageUrl.set(record.mobile_image_url);
     this.clearFiles();

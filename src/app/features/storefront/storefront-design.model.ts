@@ -72,7 +72,10 @@ export interface StorefrontDesign {
     Record<(typeof DESIGN_THEMES)[number], Overrides<(typeof COLOR_FIELDS)[number]>>
   >;
   templates?: Partial<
-    Record<DesignTemplate, Partial<Record<DesignLocale, Overrides<(typeof TEMPLATE_FIELDS)[number]>>>>
+    Record<
+      DesignTemplate,
+      Partial<Record<DesignLocale, Overrides<(typeof TEMPLATE_FIELDS)[number]>>>
+    >
   >;
   sections?: Partial<Record<DesignSection, boolean | null>>;
   chrome?: Overrides<(typeof CHROME_FIELDS)[number]>;
@@ -84,4 +87,6 @@ export interface StorefrontDesignWorkspace {
   revision: number;
   preview_url: string | null;
   preview_tenant_key: string;
+  has_banner_changes?: boolean;
+  preview_banners?: readonly { id: number; placement: string }[];
 }

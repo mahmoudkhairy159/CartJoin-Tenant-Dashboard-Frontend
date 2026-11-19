@@ -763,6 +763,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: REPORT_PERMISSIONS.show,
       },
       {
+        label: 'bannerPerformance.title',
+        icon: 'ri-bar-chart-box-line',
+        route: '/reports/banner-performance',
+        permission: REPORT_PERMISSIONS.show,
+      },
+      {
         label: 'nav.searchQueryLog',
         icon: 'ri-search-eye-line',
         route: '/search-query-log',

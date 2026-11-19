@@ -2,6 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { PriceListAudience } from '@domain/models/price-list.model';
+import { PriceListVersionsApiService } from './price-list-versions-api.service';
 import { PriceListsApiService } from './price-lists-api.service';
 import { apiUrl } from '../../../../testing/api-url';
 
@@ -23,11 +25,16 @@ describe('PriceListsApiService', () => {
     service.listPriceLists().subscribe();
     expectOne('/price-lists', 'GET').flush(page());
 
-    service.priceListItems(4).subscribe();
-    expectOne('/price-lists/4/items', 'GET').flush(page());
+    service.priceListItems(4, { page: 9, per_page: 25 }).subscribe();
+    const items = expectOne('/price-lists/4/items', 'GET');
+    expect(items.request.params.get('include_revision')).toBe('1');
+    expect(items.request.params.get('page')).toBe('9');
+    items.flush(envelope({ revision: 2, page: page().data }));
 
-    service.deletePriceListItem(4, 9).subscribe();
-    expectOne('/price-lists/4/items/9', 'DELETE').flush(envelope(null));
+    service.deletePriceListItem(4, 9, 2).subscribe();
+    const deletion = expectOne('/price-lists/4/items/9', 'DELETE');
+    expect(deletion.request.params.get('expected_revision')).toBe('2');
+    deletion.flush(envelope({ revision: 3 }));
 
     service.listUserGroups().subscribe();
     expectOne('/user-groups', 'GET').flush(page());
@@ -63,35 +70,67 @@ describe('PriceListsApiService', () => {
     http.match(() => true).forEach((r) => r.flush(page()));
   });
 
-  /**
-   * `syncItems` replaces the set, so the payload has to be the complete list.
-   * The service does not merge or diff anything.
-   */
-  it('posts the complete item set to the sync endpoint', () => {
+  it('posts edited rows and the expected revision to the upsert endpoint', () => {
     service
       .syncPriceListItems(4, {
+        expected_revision: 2,
         items: [
           { variant_id: 11, price: '9.50', min_quantity: 10 },
-          { variant_id: 12, price: '8.00' },
+          { variant_id: 12, price: '8.00', create_only: true },
         ],
       })
       .subscribe();
 
-    const body = expectOne('/price-lists/4/items', 'POST').request.body as {
-      items: unknown[];
-    };
+    const request = expectOne('/price-lists/4/items', 'POST');
+    const body = request.request.body;
+    expect(body.expected_revision).toBe(2);
     expect(body.items).toHaveLength(2);
     expect(body.items[0]).toEqual({ variant_id: 11, price: '9.50', min_quantity: 10 });
+    expect(body.items[1].create_only).toBe(true);
+    request.flush(envelope({ revision: 3 }));
   });
 
   /** Prices go out as strings, never as numbers, so no float touches money. */
   it('keeps item prices as strings', () => {
-    service.syncPriceListItems(4, { items: [{ variant_id: 11, price: '19.99' }] }).subscribe();
+    service
+      .syncPriceListItems(4, { expected_revision: 2, items: [{ variant_id: 11, price: '19.99' }] })
+      .subscribe();
 
-    const body = expectOne('/price-lists/4/items', 'POST').request.body as {
+    const request = expectOne('/price-lists/4/items', 'POST');
+    const body = request.request.body as {
       items: { price: unknown }[];
     };
     expect(typeof body.items[0]?.price).toBe('string');
+    request.flush(envelope({ revision: 3 }));
+  });
+
+  it('sends new quantity breaks as draft-only tuple writes', () => {
+    const versions = TestBed.inject(PriceListVersionsApiService);
+    versions.saveTier(4, { variant_id: 11, min_quantity: 24, price: '8.25', create_only: true }, 7).subscribe();
+
+    const request = expectOne('/price-lists/4/draft/items', 'POST');
+    expect(request.request.body).toEqual({
+      expected_revision: 7,
+      items: [{ variant_id: 11, min_quantity: 24, price: '8.25', create_only: true }],
+    });
+    request.flush(envelope({ revision: 9 }));
+  });
+
+  it('validates a CSV against its revision and applies it in a separate request', () => {
+    const versions = TestBed.inject(PriceListVersionsApiService);
+    const file = new File(['sku,min_quantity,price\nSKU-1,12,8.25\n'], 'prices.csv', { type: 'text/csv' });
+    versions.startImport(4, file, 7).subscribe();
+
+    const upload = expectOne('/price-lists/4/draft/imports', 'POST');
+    expect(upload.request.body.get('expected_revision')).toBe('7');
+    expect(upload.request.body.get('file')).toBe(file);
+    upload.flush(envelope({ id: 'draft-import', status: 'queued' }));
+    http.expectNone((request) => request.url === apiUrl('/price-lists/4/draft/imports/draft-import/apply'));
+
+    versions.applyImport(4, 'draft-import', 7).subscribe();
+    const apply = expectOne('/price-lists/4/draft/imports/draft-import/apply', 'POST');
+    expect(apply.request.body).toEqual({ expected_revision: 7 });
+    apply.flush(envelope({ id: 'draft-import', status: 'applied', applied_revision: 9 }));
   });
 
   it('adds members as an array under user_ids', () => {
@@ -106,10 +145,17 @@ describe('PriceListsApiService', () => {
   });
 
   it('never sends tenant_id on either create', () => {
-    service.createPriceList({ name: 'Trade', currency_id: 3, user_group_id: null }).subscribe();
+    service
+      .createPriceList({
+        name: 'Trade',
+        currency_id: 3,
+        audience_type: PriceListAudience.TenantWide,
+        user_group_id: null,
+      })
+      .subscribe();
     const listBody = expectOne('/price-lists', 'POST').request.body as Record<string, unknown>;
     expect(Object.keys(listBody)).not.toContain('tenant_id');
-    // A null group is meaningful: the list applies to everyone.
+    expect(listBody['audience_type']).toBe(PriceListAudience.TenantWide);
     expect(listBody['user_group_id']).toBeNull();
 
     service.createUserGroup({ name: 'Trade buyers' }).subscribe();

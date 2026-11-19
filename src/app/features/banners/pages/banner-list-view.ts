@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
-import { Banner } from '@domain/models/banner.model';
+import { Banner, BannerPublicationState } from '@domain/models/banner.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import {
   FilterBarSortDefinition,
@@ -19,10 +19,17 @@ const BANNER_PLACEMENT_TRANSLATION_KEYS: Readonly<Record<BannerPlacement, string
   [BannerPlacement.SIDEBAR_STICKY]: 'banners.placement.SIDEBAR_STICKY',
 };
 
-export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
+export function bannerStatusLabels(
+  i18n: I18nService,
+): Record<BannerPublicationState | 0 | 1, string> {
   return {
     0: i18n.instant('status.inactive'),
     1: i18n.instant('status.active'),
+    draft: i18n.instant('banners.publication.draft'),
+    scheduled: i18n.instant('banners.publication.scheduled'),
+    live: i18n.instant('banners.publication.live'),
+    ended: i18n.instant('banners.publication.ended'),
+    paused: i18n.instant('banners.publication.paused'),
   };
 }
 

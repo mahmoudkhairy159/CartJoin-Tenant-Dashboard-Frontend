@@ -126,6 +126,9 @@ export class BannerListComponent implements OnInit {
   }
 
   readonly togglingId = this.actions.togglingId;
+  readonly canPublish = computed(() =>
+    this.permissions.has(this.session.tenantAdmin()?.role, 'storefront.settings.manage'),
+  );
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => bannerSortDefinition(this.i18n));

@@ -1,4 +1,3 @@
-import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   ChangeDetectionStrategy,
@@ -20,14 +19,18 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { EMPTY, Subscription, catchError, finalize, of, tap } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { PriceList, PriceListItem } from '@domain/models/price-list.model';
+import { PriceList, PriceListAudience, PriceListItem } from '@domain/models/price-list.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -42,6 +45,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -50,40 +54,30 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
 import { PriceListsApiService } from '../../services/price-lists-api.service';
-import { activeStatusLabels, validityLabel } from '../price-list-views';
+import {
+  audienceLabel,
+  effectiveState,
+  effectiveStatusLabels,
+  effectiveStatusVariant,
+  priorityLabel,
+  validityLabel,
+} from '../price-list-views';
 
-/** The items endpoint pages; one large page keeps the editor a single form. */
-const ITEMS_PAGE_SIZE = 200;
+const DEFAULT_ITEMS_QUERY: PaginatorPageEvent = { page: 1, per_page: 25 };
+const MAX_ITEMS_PER_WRITE = 200;
 
 type ItemGroup = FormGroup<{
-  id: FormControl<number | null>;
+  persisted: FormControl<PriceListItem | null>;
   variant_id: FormControl<number | null>;
-  originalVariant: FormControl<Pick<
-    PriceListItem,
-    'variant_id' | 'variant_name' | 'variant_sku' | 'product_id' | 'product_name'
-  > | null>;
   price: FormControl<string>;
   min_quantity: FormControl<number>;
 }>;
 
-/**
- * A price list and the prices in it.
- *
- * ⚠️ **Saving items is a sync, not a patch.** `syncItems` replaces the list's
- * contents with whatever is sent, so an item removed from this editor is an
- * item deleted. The warning above the table says so, because the alternative is
- * an operator discovering it after the fact.
- *
- * Reading the items is gated on `price_lists.show`; changing them is gated on
- * `price_lists.manage_items`. So the table renders for anyone who can open the
- * page, and the editing controls render for a smaller set.
- */
 @Component({
   selector: 'app-price-list-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatMenuModule,
     MatTooltipModule,
     ReactiveFormsModule,
     RouterLink,
@@ -100,15 +94,18 @@ type ItemGroup = FormGroup<{
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
+    PaginatorComponent,
     StatusChipComponent,
     VariantPickerComponent,
   ],
   templateUrl: './price-list-detail.component.html',
   styleUrl: './price-list-detail.component.scss',
 })
-export class PriceListDetailComponent {
+export class PriceListDetailComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(PriceListsApiService);
+  private readonly session = inject(SessionStore);
+  private readonly permission = inject(PermissionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -116,13 +113,24 @@ export class PriceListDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
+  private itemsQuery = DEFAULT_ITEMS_QUERY;
+  private headerRequest?: Subscription;
+  private itemsRequest?: Subscription;
+  private readonly itemsRevision = signal<number | null>(null);
 
   readonly permissionsMap = PRICE_LIST_PERMISSIONS;
+  readonly audience = PriceListAudience;
+  readonly effectiveState = effectiveState;
+  readonly effectiveStatusVariant = effectiveStatusVariant;
 
-  readonly detailTabs: readonly DetailTabDescriptor[] = [
+  readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
-    { id: 'items', labelKey: 'priceLists.items.title', icon: 'ri-price-tag-3-line' },
-  ];
+    {
+      id: 'items',
+      labelKey: this.priceList()?.versioned ? 'priceLists.versions.currentPrices' : 'priceLists.items.title',
+      icon: 'ri-price-tag-3-line',
+    },
+  ]);
 
   readonly status = signal<PageStatus>('loading');
   /**
@@ -135,10 +143,39 @@ export class PriceListDetailComponent {
   readonly priceList = signal<PriceList | null>(null);
   readonly listId = signal<number | null>(null);
   readonly itemsStatus = signal<PageStatus>('loading');
+  readonly itemsPage = signal<Paginated<PriceListItem> | null>(null);
   readonly saving = signal(false);
   readonly itemsError = signal<string | null>(null);
-
-  readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
+  readonly itemRowErrors = signal<ReadonlyMap<ItemGroup, string>>(new Map());
+  readonly conflict = signal(false);
+  readonly statusLabels = translatedComputed(() => effectiveStatusLabels(this.i18n));
+  readonly canManageItems = computed(() =>
+    !this.priceList()?.versioned &&
+      this.permission.has(this.session.tenantAdmin()?.role, this.permissionsMap.manageItems),
+  );
+  private readonly headerRevision = computed(() => {
+    const list = this.priceList();
+    return list && list.id === this.listId() && Number.isSafeInteger(list.revision)
+      ? list.revision
+      : null;
+  });
+  readonly revisionMismatch = computed(() => {
+    const header = this.headerRevision();
+    const items = this.itemsRevision();
+    return header !== null && items !== null && header !== items;
+  });
+  readonly canEditItems = computed(
+    () =>
+      this.canManageItems() &&
+      this.status() === 'ready' &&
+      this.itemsStatus() === 'ready' &&
+      this.headerRevision() !== null &&
+      this.headerRevision() === this.itemsRevision() &&
+      !this.refreshing() &&
+      !this.saving() &&
+      !this.conflict(),
+  );
+  readonly pageSizeOptions = [10, 25, 50, 100] as const;
 
   readonly window = computed(() => {
     const list = this.priceList();
@@ -161,7 +198,15 @@ export class PriceListDetailComponent {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
+      this.headerRequest?.unsubscribe();
       this.listId.set(id);
+      this.itemsRequest?.unsubscribe();
+      this.items.clear();
+      this.itemsForm.markAsPristine();
+      this.itemsPage.set(null);
+      this.itemsRevision.set(null);
+      this.conflict.set(false);
+      this.itemsQuery = DEFAULT_ITEMS_QUERY;
       if (id === null) {
         this.status.set('not-found');
         this.refreshing.set(false);
@@ -177,36 +222,62 @@ export class PriceListDetailComponent {
     return this.itemsForm.controls.items;
   }
 
+  hasUnsavedChanges(): boolean {
+    return this.itemsForm.dirty;
+  }
+
+  audienceLabel(list: PriceList): string {
+    return audienceLabel(list, this.i18n);
+  }
+
+  priorityLabel(list: PriceList): string {
+    return priorityLabel(list, this.i18n);
+  }
+
   itemGroup(): ItemGroup {
     return this.fb.group({
-      id: this.fb.control<number | null>(null),
+      persisted: this.fb.control<PriceListItem | null>(null),
       variant_id: this.fb.control<number | null>(null, Validators.required),
-      originalVariant: this.fb.control<ItemGroup['controls']['originalVariant']['value']>(null),
-      price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
-      min_quantity: this.fb.control<number>(1, [Validators.required, Validators.min(1)]),
+      price: ['', [Validators.required, Validators.pattern(/^\d{1,8}(\.\d{1,2})?$/)]],
+      min_quantity: this.fb.control(1, [
+        Validators.required,
+        Validators.min(1),
+        Validators.max(4294967295),
+        Validators.pattern(/^\d+$/),
+      ]),
     });
   }
 
   addItem(): void {
+    if (!this.canEditItems() || this.items.length >= MAX_ITEMS_PER_WRITE) return;
     this.items.push(this.itemGroup());
     this.itemsForm.markAsDirty();
   }
 
-  /**
-   * Removes the row from the editor only. Nothing is deleted server-side until
-   * the sync runs, which is why this does not confirm and `deleteOne` does.
-   */
-  removeItem(index: number): void {
-    this.items.removeAt(index);
-    this.itemsForm.markAsDirty();
+  removeDraftItem(row: ItemGroup): void {
+    if (!this.canEditItems() || row.controls.persisted.value !== null) return;
+    this.removeRow(row);
   }
 
   reload(): void {
     const id = this.listId();
     if (id !== null) {
       this.load(id);
+      if (!this.hasUnsavedChanges()) this.loadItems(id);
+    }
+  }
+
+  discardEdits(): void {
+    const id = this.listId();
+    if (id !== null && !this.saving()) {
+      this.load(id);
       this.loadItems(id);
     }
+  }
+
+  changeItemsPage(query: PaginatorPageEvent): void {
+    const id = this.listId();
+    if (id !== null && !this.hasUnsavedChanges() && !this.saving()) this.loadItems(id, query);
   }
 
   backToList(): void {
@@ -217,43 +288,51 @@ export class PriceListDetailComponent {
     return ['/price-lists', this.listId() ?? 0, 'edit'];
   }
 
-  /**
-   * Deletes one item on its own, through the dedicated route.
-   *
-   * Kept alongside the sync because it is the only way to remove an item
-   * without resubmitting the whole set — useful when the editor holds unsaved
-   * changes that should not be pushed yet.
-   */
   confirmDeleteItem(row: ItemGroup): void {
     const id = this.listId();
-    const itemId = row.controls.id.value;
-    // A row that has never been saved has no id to delete; it is removed from
-    // the editor instead.
-    if (id === null || itemId === null) {
-      this.removeItem(this.items.controls.indexOf(row));
-      return;
-    }
+    const item = row.controls.persisted.value;
+    const revision = this.itemsRevision();
+    if (id === null || item === null || revision === null || !this.canEditItems()) return;
 
     this.confirm.run(
       {
         title: 'priceLists.items.delete.title',
         body: 'priceLists.items.delete.prompt',
-        bodyParams: { variant: `#${row.controls.variant_id.value}` },
+        bodyParams: { variant: item.variant_sku || item.variant_name || `#${item.variant_id}` },
         confirmLabel: 'priceLists.items.delete.confirm',
         destructive: true,
       },
-      () => this.api.deletePriceListItem(id, itemId),
+      () => {
+        if (id !== this.listId() || revision !== this.itemsRevision() || !this.canEditItems()) {
+          if (id === this.listId()) this.conflict.set(true);
+          return EMPTY;
+        }
+        this.beginItemWrite();
+        return this.api
+          .deletePriceListItem(id, item.id, revision, formWriteOptions())
+          .pipe(finalize(() => this.finishItemWrite()));
+      },
       {
         success: 'priceLists.items.delete.success',
-        onSuccess: () => this.loadItems(id),
+        onSuccess: (result) => {
+          if (id !== this.listId()) return;
+          this.removeRow(row);
+          this.applyItemMutationRevision(revision, result?.revision);
+          if (!this.hasUnsavedChanges()) this.loadItems(id);
+          this.load(id);
+        },
+        onError: (error) => {
+          if (id === this.listId()) this.showItemWriteError(error);
+          return true;
+        },
       },
     );
   }
 
-  /** Sends the whole set. Anything not in the editor is removed server-side. */
   saveItems(): void {
     const id = this.listId();
-    if (id === null || this.saving()) {
+    const revision = this.itemsRevision();
+    if (id === null || revision === null || !this.canEditItems()) {
       return;
     }
 
@@ -263,46 +342,102 @@ export class PriceListDetailComponent {
       return;
     }
 
-    const raw = this.itemsForm.getRawValue();
-    if (raw.items.length === 0) {
-      // `items` is `required|array|min:1`, so an empty sync is a 422. Clearing
-      // a list means deleting its items one by one, which is what the row
-      // action is for.
-      this.itemsError.set('priceLists.items.errors.empty');
+    const changes = this.items.controls.filter((row) => this.hasItemChanges(row));
+    if (changes.length === 0) {
+      this.itemsForm.markAsPristine();
       return;
     }
 
-    this.itemsError.set(null);
-    this.saving.set(true);
+    const items = changes.map((row) => {
+      const item = row.getRawValue();
+      return {
+        variant_id: item.persisted?.variant_id ?? item.variant_id!,
+        price: item.price,
+        min_quantity: item.min_quantity,
+        ...(!item.persisted ? { create_only: true as const } : {}),
+      };
+    });
 
+    this.beginItemWrite();
     this.api
-      .syncPriceListItems(
-        id,
-        {
-          items: raw.items.map((item) => ({
-            variant_id: item.variant_id as number,
-            price: item.price,
-            min_quantity: item.min_quantity,
-          })),
-        },
-        formWriteOptions(),
+      .syncPriceListItems(id, { items, expected_revision: revision }, formWriteOptions())
+      .pipe(
+        finalize(() => this.finishItemWrite()),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.saving.set(false);
+        next: (result) => {
+          if (id !== this.listId()) return;
+          this.applyItemMutationRevision(revision, result?.revision);
           this.itemsForm.markAsPristine();
           this.toast.success('priceLists.items.saved');
           this.loadItems(id);
+          this.load(id);
         },
         error: (error: ApiError) => {
-          this.saving.set(false);
-          this.itemsError.set(error.message || 'errors.generic');
+          if (id === this.listId()) this.showItemWriteError(error, changes);
         },
       });
   }
 
+  private removeRow(row: ItemGroup): void {
+    const index = this.items.controls.indexOf(row);
+    if (index >= 0) this.items.removeAt(index);
+    if (!this.items.controls.some((item) => this.hasItemChanges(item))) {
+      this.itemsForm.markAsPristine();
+    }
+  }
+
+  private applyItemMutationRevision(expected: number, revision: number | undefined): void {
+    if (revision !== expected + 1) {
+      this.itemsRevision.set(null);
+      this.conflict.set(true);
+      return;
+    }
+
+    this.itemsRevision.set(revision);
+    const list = this.priceList();
+    if (list?.revision === expected) {
+      this.priceList.set({ ...list, revision });
+    }
+  }
+
+  private hasItemChanges(row: ItemGroup): boolean {
+    const item = row.getRawValue();
+    return item.persisted === null ||
+      normalizedPrice(item.price) !== normalizedPrice(item.persisted.price ?? '') ||
+      item.min_quantity !== item.persisted.min_quantity;
+  }
+
+  private beginItemWrite(): void {
+    this.itemsError.set(null);
+    this.itemRowErrors.set(new Map());
+    this.saving.set(true);
+    this.itemsForm.disable({ emitEvent: false });
+  }
+
+  private finishItemWrite(): void {
+    this.itemsForm.enable({ emitEvent: false });
+    this.saving.set(false);
+  }
+
+  private showItemWriteError(error: ApiError, submitted: readonly ItemGroup[] = []): void {
+    if (error.statusCode === 409) {
+      this.conflict.set(true);
+      return;
+    }
+    const errors = new Map<ItemGroup, string>();
+    for (const [key, messages] of Object.entries(error.errors ?? {})) {
+      const match = /^items\.(\d+)\./.exec(key);
+      const row = match ? submitted[Number(match[1])] : undefined;
+      if (row && messages[0] && !errors.has(row)) errors.set(row, messages[0]);
+    }
+    this.itemRowErrors.set(errors);
+    this.itemsError.set(error.message || 'errors.generic');
+  }
+
   private load(id: number): void {
+    this.headerRequest?.unsubscribe();
     const isRefresh = this.priceList()?.id === id;
     if (isRefresh) {
       this.refreshing.set(true);
@@ -311,19 +446,23 @@ export class PriceListDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.headerRequest = this.api
       .showPriceList(id)
       .pipe(
         tap((list) => {
+          if (id !== this.listId()) return;
           if (!list) {
             this.priceList.set(null);
             this.status.set('not-found');
             return;
           }
+          const current = this.headerRevision();
+          if (current !== null && list.revision < current) return;
           this.priceList.set(list);
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
+          if (id !== this.listId()) return of(undefined);
           if (error.statusCode === 404) {
             this.priceList.set(null);
             this.status.set('not-found');
@@ -333,40 +472,69 @@ export class PriceListDetailComponent {
           this.status.set('error');
           return of(undefined);
         }),
-        finalize(() => this.refreshing.set(false)),
+        finalize(() => {
+          if (id === this.listId()) this.refreshing.set(false);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }
 
-  private loadItems(id: number): void {
+  private loadItems(id: number, query = this.itemsQuery): void {
+    this.itemsRequest?.unsubscribe();
+    this.itemsQuery = query;
     this.itemsStatus.set('loading');
 
-    this.api
-      .priceListItems(id, { per_page: ITEMS_PAGE_SIZE })
+    this.itemsRequest = this.api
+      .priceListItems(id, query)
       .pipe(
-        tap((page) => {
+        tap((snapshot) => {
+          if (!snapshot || !Number.isSafeInteger(snapshot.revision)) {
+            this.showItemsLoadError();
+            return;
+          }
+          const lastPage = Math.max(1, snapshot.page.pagination.last_page);
+          if (query.page > lastPage) {
+            this.loadItems(id, { ...query, page: lastPage });
+            return;
+          }
+
           this.items.clear();
-          for (const item of page?.items ?? []) {
+          for (const item of snapshot.page.items) {
             const group = this.itemGroup();
             group.patchValue({
-              id: item.id,
+              persisted: item,
               variant_id: item.variant_id,
-              originalVariant: item,
-              price: item.price,
+              price: item.price ?? '',
               min_quantity: item.min_quantity,
             });
             this.items.push(group);
           }
           this.itemsForm.markAsPristine();
+          this.itemsPage.set(snapshot.page);
+          this.itemsRevision.set(snapshot.revision);
+          this.itemsError.set(null);
+          this.itemRowErrors.set(new Map());
+          this.conflict.set(false);
           this.itemsStatus.set('ready');
         }),
-        catchError(() => {
-          this.itemsStatus.set('error');
+        catchError((error: ApiError) => {
+          this.showItemsLoadError(error.message);
           return of(undefined);
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }
+
+  private showItemsLoadError(message = 'errors.generic'): void {
+    this.itemsRevision.set(null);
+    this.itemsError.set(message);
+    this.itemsStatus.set(this.itemsPage() ? 'ready' : 'error');
+  }
+}
+
+function normalizedPrice(value: string): string {
+  const [whole = '', fraction = ''] = value.split('.');
+  return `${whole.replace(/^0+(?=\d)/, '')}.${fraction.padEnd(2, '0')}`;
 }

@@ -27,6 +27,14 @@
             {{ summary | translate }}
           </app-alert>
         }
+        @if (conflict()) {
+          <app-alert tone="warning" data-testid="price-list-form__conflict">
+            {{ 'priceLists.form.errors.conflict' | translate }}
+            <button mat-button type="button" (click)="reload()">
+              {{ 'priceLists.actions.discardAndReload' | translate }}
+            </button>
+          </app-alert>
+        }
 
         <div class="row">
           <div class="col-lg-6">
@@ -54,21 +62,71 @@
               [placeholder]="'filters.selectPlaceholder' | translate"
               [source]="currencySource"
             />
+            @if (currencyLocked()) {
+              <p class="muted-color mt-8 mb-0">
+                {{ 'priceLists.form.fields.currencyLocked' | translate }}
+              </p>
+            }
           </div>
 
           <div class="col-lg-6">
-            <app-entity-select
-              formControlName="user_group_id"
-              [selectedOption]="selected_user_group_id()"
-              [label]="'priceLists.form.fields.audience' | translate"
-              [placeholder]="'priceLists.form.fields.audiencePlaceholder' | translate"
-              [source]="groupSource"
-              createRoute="/user-groups/new"
-            />
-            <!-- Null is a real choice here, not an unfilled field. -->
-            <p class="muted-color mt-8 mb-0">
-              {{ 'priceLists.form.fields.audienceHint' | translate }}
-            </p>
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-medium gray-color" for="price-list-audience">
+                {{ 'priceLists.form.fields.audience' | translate }}
+              </label>
+              <select id="price-list-audience" class="input-control" formControlName="audience_type">
+                <option [ngValue]="null" disabled>{{ 'filters.selectPlaceholder' | translate }}</option>
+                <option [ngValue]="audience.TenantWide">
+                  {{ 'priceLists.audience.everyone' | translate }}
+                </option>
+                <option [ngValue]="audience.CustomerGroup">
+                  {{ 'priceLists.audience.customerGroup' | translate }}
+                </option>
+              </select>
+              <p class="muted-color mt-8 mb-0">
+                {{
+                  (needsAudienceReview()
+                    ? 'priceLists.form.fields.audienceReview'
+                    : 'priceLists.form.fields.audienceHint') | translate
+                }}
+              </p>
+            </div>
+          </div>
+
+          @if (form.controls.audience_type.value === audience.CustomerGroup) {
+            <div class="col-lg-6">
+              <app-entity-select
+                formControlName="user_group_id"
+                [selectedOption]="selected_user_group_id()"
+                [label]="'priceLists.audience.customerGroup' | translate"
+                [placeholder]="'priceLists.form.fields.audiencePlaceholder' | translate"
+                [source]="groupSource"
+                createRoute="/user-groups/new"
+              />
+            </div>
+          }
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-medium gray-color" for="price-list-priority">
+                {{ 'priceLists.columns.priority' | translate }}
+              </label>
+              <input
+                id="price-list-priority"
+                class="input-control"
+                type="number"
+                step="1"
+                formControlName="priority"
+                aria-describedby="price-list-priority-help"
+              />
+              <p id="price-list-priority-help" class="muted-color mt-8 mb-0">
+                {{
+                  (prioritySelectionEnabled() === false
+                    ? 'priceLists.form.fields.priorityDisabled'
+                    : 'priceLists.form.fields.priorityHint') | translate
+                }}
+              </p>
+            </div>
           </div>
 
           <div class="col-lg-3">
@@ -91,7 +149,10 @@
 
           <div class="col-lg-12 d-flex align-items-center">
             <mat-checkbox formControlName="is_active" data-testid="price-list-is-active">
-              {{ 'priceLists.form.fields.isActive' | translate }}
+              {{
+                (isCreateMode() ? 'priceLists.versions.enableOnPublication' : 'priceLists.form.fields.isActive')
+                  | translate
+              }}
             </mat-checkbox>
           </div>
         </div>
@@ -102,6 +163,8 @@
         -->
         @if (!isCreateMode()) {
           <p class="muted-color mt-15 mb-0">{{ 'priceLists.form.itemsNotice' | translate }}</p>
+        } @else {
+          <p class="muted-color mt-15 mb-0">{{ 'priceLists.versions.createNotice' | translate }}</p>
         }
 
         <div class="app-form-actions">
@@ -111,6 +174,7 @@
             icon="ri-save-line"
             testId="save-price-list"
             [loading]="busy()"
+            [disabled]="conflict()"
           >
             {{ 'priceLists.actions.save' | translate }}
           </app-action-button>

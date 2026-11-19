@@ -1,5 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { PriceList } from '@domain/models/price-list.model';
+import { PriceList, PriceListAudience } from '@domain/models/price-list.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { entityCommands } from '@shared/utils/entity-destinations';
 import { priceListColumns } from './price-list-views';
@@ -20,14 +20,22 @@ function column(key: string, resolveGroup: GroupLabelFn = noGroupName): DataTabl
   return found;
 }
 
-function priceList(userGroupId: number | null): PriceList {
+function priceList(
+  userGroupId: number | null,
+  audienceType = userGroupId === null ? PriceListAudience.TenantWide : PriceListAudience.CustomerGroup,
+): PriceList {
   return {
     id: 4,
     tenant_id: 1,
     user_group_id: userGroupId,
+    audience_type: audienceType,
     name: 'Wholesale',
     currency_id: 2,
     is_active: true,
+    effective_state: 'live',
+    priority: 0,
+    priority_selection_enabled: true,
+    revision: 1,
     valid_from: null,
     valid_to: null,
     created_at: null,
@@ -49,6 +57,23 @@ describe('priceListColumns', () => {
 
     expect(entityCommands('user-group', audience.reference?.(priceList(null)).id)).toBeNull();
     expect(audience.cell?.(priceList(null))).toBe('priceLists.audience.everyone');
+  });
+
+  it('shows an unclassified audience as needing review', () => {
+    const audience = column('user_group_id');
+    const unclassifiedList = { ...priceList(null), audience_type: null };
+
+    expect(audience.reference?.(unclassifiedList).id).toBeNull();
+    expect(audience.cell?.(unclassifiedList)).toBe('priceLists.states.review_required');
+  });
+
+  it('labels a saved priority when priority selection is disabled', () => {
+    const priority = column('priority');
+
+    expect(priority.cell?.(priceList(null))).toBe('0');
+    expect(priority.cell?.({ ...priceList(null), priority_selection_enabled: false })).toBe(
+      'priceLists.prioritySaved',
+    );
   });
 
   /** The resolved group name is the label; the link is keyed on the id. */

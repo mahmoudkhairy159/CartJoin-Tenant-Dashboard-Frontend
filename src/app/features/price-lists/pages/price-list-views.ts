@@ -1,8 +1,9 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { PriceList, UserGroup } from '@domain/models/price-list.model';
+import { PriceList, PriceListAudience, PriceListEffectiveState, UserGroup } from '@domain/models/price-list.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 /** A group id, resolved to its name where the group list is available. */
@@ -40,15 +41,19 @@ export function priceListColumns(
       cell: (row) => row.currency_code || `#${row.currency_id}`,
     },
     {
-      // A list scoped to everyone has no `user_group_id`, so the reference
-      // resolves to nothing and the cell stays the plain "Everyone" text.
-      reference: (row) => ({ type: 'user-group' as const, id: row.user_group_id }),
+      reference: (row) => ({
+        type: 'user-group' as const,
+        id: row.audience_type === PriceListAudience.CustomerGroup ? row.user_group_id : null,
+      }),
       key: 'user_group_id',
       header: i18n.instant('priceLists.columns.audience'),
-      cell: (row) =>
-        row.user_group_id === null
-          ? i18n.instant('priceLists.audience.everyone')
-          : (row.user_group_name || resolveGroup(row.user_group_id) || `#${row.user_group_id}`),
+      cell: (row) => audienceLabel(row, i18n, resolveGroup),
+    },
+    {
+      key: 'priority',
+      header: i18n.instant('priceLists.columns.priority'),
+      align: 'end',
+      cell: (row) => priorityLabel(row, i18n),
     },
     { key: 'items_count', header: i18n.instant('priceLists.columns.items'), align: 'end' },
     { key: 'window', header: i18n.instant('priceLists.columns.window') },
@@ -84,18 +89,58 @@ export function priceListFilters(
       key: 'isActive',
       label: i18n.instant('priceLists.filters.status'),
       options: [
-        { label: i18n.instant('status.active'), value: 1 },
-        { label: i18n.instant('status.inactive'), value: 0 },
+        { label: i18n.instant('priceLists.states.enabled'), value: 1 },
+        { label: i18n.instant('priceLists.states.disabled'), value: 0 },
       ],
     },
   ];
 }
 
-export function activeStatusLabels(i18n: I18nService): Record<string, string> {
+export function audienceLabel(
+  list: PriceList,
+  i18n: I18nService,
+  resolveGroup?: GroupLabelFn,
+): string {
+  if (list.audience_type === PriceListAudience.TenantWide) {
+    return i18n.instant('priceLists.audience.everyone');
+  }
+  if (list.audience_type === PriceListAudience.CustomerGroup && list.user_group_id !== null) {
+    return list.user_group_name || resolveGroup?.(list.user_group_id) || `#${list.user_group_id}`;
+  }
+  return i18n.instant('priceLists.states.review_required');
+}
+
+export function effectiveStatusLabels(i18n: I18nService): Record<PriceListEffectiveState, string> {
   return {
-    true: i18n.instant('status.active'),
-    false: i18n.instant('status.inactive'),
+    review_required: i18n.instant('priceLists.states.review_required'),
+    disabled: i18n.instant('priceLists.states.disabled'),
+    scheduled: i18n.instant('priceLists.states.scheduled'),
+    live: i18n.instant('priceLists.states.live'),
+    expired: i18n.instant('priceLists.states.expired'),
   };
+}
+
+export function effectiveState(list: PriceList): PriceListEffectiveState {
+  return list.effective_state ?? 'review_required';
+}
+
+export function priorityLabel(list: PriceList, i18n: I18nService): string {
+  return list.priority_selection_enabled
+    ? String(list.priority)
+    : i18n.instant('priceLists.prioritySaved', { priority: list.priority });
+}
+
+export function effectiveStatusVariant(list: PriceList): StatusChipVariant {
+  switch (effectiveState(list)) {
+    case 'live':
+      return 'success';
+    case 'scheduled':
+      return 'info';
+    case 'review_required':
+      return 'warning';
+    default:
+      return 'muted';
+  }
 }
 
 /**
@@ -107,10 +152,10 @@ export function activeStatusLabels(i18n: I18nService): Record<string, string> {
 export function validityLabel(list: PriceList, i18n: I18nService, locale: string): string {
   const dash = i18n.instant('priceLists.emptyValue');
   const from = list.valid_from
-    ? formatBackendUtcDateTime(list.valid_from, locale, 'mediumDate', dash)
+    ? formatBackendUtcDateTime(list.valid_from.slice(0, 10), locale, 'mediumDate', dash)
     : null;
   const to = list.valid_to
-    ? formatBackendUtcDateTime(list.valid_to, locale, 'mediumDate', dash)
+    ? formatBackendUtcDateTime(list.valid_to.slice(0, 10), locale, 'mediumDate', dash)
     : null;
 
   if (!from && !to) {

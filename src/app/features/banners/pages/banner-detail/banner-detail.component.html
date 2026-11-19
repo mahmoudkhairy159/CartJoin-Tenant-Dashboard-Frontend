@@ -19,7 +19,13 @@
       icon="ri-advertisement-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+        <app-status-chip
+          [value]="current.schedule_state ?? current.is_active"
+          [labelMap]="statusLabels()"
+        />
+        @if (current.has_unpublished_changes && current.schedule_state !== 'draft') {
+          <span class="muted-color">{{ 'banners.publication.pending' | translate }}</span>
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -37,7 +43,7 @@
           mat-menu-item
           type="button"
           *appHasPermission="permissions.update"
-          [disabled]="togglingId() !== null"
+          [disabled]="!canPublish() || togglingId() !== null || !!current.has_unpublished_changes"
           (click)="toggleActive(current)"
         >
           <i class="ri-toggle-line" aria-hidden="true"></i>
@@ -51,6 +57,7 @@
           class="app-menu-danger"
           type="button"
           *appHasPermission="permissions.destroy"
+          [disabled]="!canPublish() && current.schedule_state !== 'draft'"
           (click)="confirmDelete(current)"
         >
           <i class="ri-delete-bin-line" aria-hidden="true"></i>
@@ -116,7 +123,9 @@
                       {{ 'banners.columns.link' | translate }}
                     </dt>
                     <dd>
-                      @if (current.link_url) {
+                      @if (current.link_url?.startsWith('/')) {
+                        <bdi dir="ltr">{{ current.link_url }}</bdi>
+                      } @else if (current.link_url) {
                         <a
                           [href]="current.link_url"
                           target="_blank"

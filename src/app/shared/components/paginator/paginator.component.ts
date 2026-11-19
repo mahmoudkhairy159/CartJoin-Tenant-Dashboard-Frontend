@@ -33,6 +33,7 @@ const PAGINATOR_SELECT_CONFIG = { panelClass: 'paginator-page-size-panel' };
         [pageIndex]="page.pagination.current_page - 1"
         [pageSize]="page.pagination.per_page"
         [pageSizeOptions]="pageSizeOptions()"
+        [disabled]="disabled()"
         [selectConfig]="paginatorSelectConfig"
         showFirstLastButtons
         (page)="onPage($event)"
@@ -48,6 +49,7 @@ const PAGINATOR_SELECT_CONFIG = { panelClass: 'paginator-page-size-panel' };
 export class PaginatorComponent<T> {
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
+  readonly disabled = input(false);
   readonly pageChange = output<PaginatorPageEvent>();
 
   /** Stable config object — template binds it so AOT sees a class member. */

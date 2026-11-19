@@ -46,7 +46,25 @@ describe('BannersApiService', () => {
     request.flush(page());
   });
 
-  /** There is no dropdown and no export on this guard. */
+  it('searches typed destinations and resolves a saved ID within the authenticated workspace', () => {
+    const source = service.destinationSource('product');
+    source({ search: 'linen', per_page: 25 }).subscribe((page) => {
+      expect(page?.items).toEqual([{ id: 9, name: 'Linen' }]);
+    });
+    const search = expectOne('/banners/destinations', 'GET');
+    expect(search.request.params.keys().sort()).toEqual(['search', 'type']);
+    expect(search.request.params.get('type')).toBe('product');
+    expect(search.request.params.get('search')).toBe('linen');
+    expect(search.request.headers.has('X-Tenant-ID')).toBe(false);
+    search.flush(envelope([{ id: 9, label: 'Linen', url: '/product/linen' }]));
+
+    source.resolve?.(9).subscribe((option) => expect(option?.name).toBe('Linen'));
+    const selected = expectOne('/banners/destinations', 'GET');
+    expect(selected.request.params.get('id')).toBe('9');
+    selected.flush(envelope([{ id: 9, label: 'Linen', url: '/product/linen' }]));
+  });
+
+  /** There is no generic dropdown and no export on this guard. */
   it('exposes only the routes the tenant guard registers', () => {
     const surface = service as unknown as Record<string, unknown>;
     expect(surface['dropdown']).toBeUndefined();

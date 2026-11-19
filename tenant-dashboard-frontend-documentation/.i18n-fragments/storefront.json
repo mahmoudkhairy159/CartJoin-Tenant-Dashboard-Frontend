@@ -21,6 +21,8 @@
           "announcementEnabled": "Show the announcement bar",
           "announcementText": "Announcement text",
           "announcementUrl": "Announcement link",
+          "announcementPages": "Show the announcement on",
+          "announcementExpiresAt": "Announcement expiry",
           "logo": "Logo path",
           "favicon": "Favicon path",
           "ogImage": "Default social image path",
@@ -33,7 +35,18 @@
         "hints": {
           "maintenance": "While this is on, shoppers see the message below instead of the shop. Nothing else on this page changes what they can buy.",
           "branding": "This API stores paths and returns resolved URLs, and has no upload route — so the current image is shown for reference and the path is what you edit.",
-          "socialLinks": "One per line, as platform=url. Leave empty for none."
+          "socialLinks": "One per line, as platform=url. Leave empty for none.",
+          "announcementPages": "Leave every page unchecked to show the announcement on all pages.",
+          "announcementExpiry": "Uses your browser time zone. Leave blank to keep the announcement active until you turn it off."
+        },
+        "announcementPages": {
+          "home": "Home page",
+          "shop": "Shop and category listings",
+          "product": "Product pages",
+          "flash": "Flash sales",
+          "content": "Content pages",
+          "cart": "Cart",
+          "checkout": "Checkout"
         },
         "errors": {
           "socialLinks": "Each line must be platform=url."
@@ -95,6 +108,8 @@
           "announcementEnabled": "إظهار شريط الإعلان",
           "announcementText": "نص الإعلان",
           "announcementUrl": "رابط الإعلان",
+          "announcementPages": "صفحات عرض الإعلان",
+          "announcementExpiresAt": "انتهاء الإعلان",
           "logo": "مسار الشعار",
           "favicon": "مسار أيقونة الموقع",
           "ogImage": "مسار صورة المشاركة الافتراضية",
@@ -107,7 +122,18 @@
         "hints": {
           "maintenance": "أثناء تشغيل هذا الوضع يرى المتسوقون الرسالة أدناه بدل المتجر. لا يغيّر أي إعداد آخر في هذه الصفحة ما يمكنهم شراؤه.",
           "branding": "تخزّن هذه الواجهة المسارات وتُرجع روابط جاهزة، ولا تملك مسارًا للتحميل — لذا تُعرض الصورة الحالية للاطلاع وتُحرّر أنت المسار.",
-          "socialLinks": "سطر لكل رابط بصيغة platform=url. اتركه فارغًا إن لم يكن هناك روابط."
+          "socialLinks": "سطر لكل رابط بصيغة platform=url. اتركه فارغًا إن لم يكن هناك روابط.",
+          "announcementPages": "اترك جميع الصفحات دون تحديد لعرض الإعلان في كل صفحات المتجر.",
+          "announcementExpiry": "يُستخدم توقيت المتصفح. اترك الحقل فارغًا ليظل الإعلان ظاهرًا حتى توقفه."
+        },
+        "announcementPages": {
+          "home": "الصفحة الرئيسية",
+          "shop": "المتجر وقوائم التصنيفات",
+          "product": "صفحات المنتجات",
+          "flash": "العروض الخاطفة",
+          "content": "صفحات المحتوى",
+          "cart": "سلة التسوق",
+          "checkout": "إتمام الشراء"
         },
         "errors": {
           "socialLinks": "يجب أن يكون كل سطر بصيغة platform=url."

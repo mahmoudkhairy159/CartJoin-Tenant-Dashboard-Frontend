@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 1985f273. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 277 permission keys from 45 module tenant_acl.php files,
+// 278 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -163,6 +163,8 @@ export type PermissionKey =
   | 'price_lists.create'
   | 'price_lists.destroy'
   | 'price_lists.manage_items'
+  | 'price_lists.publish'
+  | 'price_lists.manage_contracts'
   | 'price_lists.show'
   | 'price_lists.update'
   | 'user_groups.create'
@@ -476,6 +478,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'price_lists.create',
   'price_lists.destroy',
   'price_lists.manage_items',
+  'price_lists.publish',
+  'price_lists.manage_contracts',
   'price_lists.show',
   'price_lists.update',
   'pricing.product-prices.create',

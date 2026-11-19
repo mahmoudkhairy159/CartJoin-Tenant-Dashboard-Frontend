@@ -20,21 +20,26 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip
-          [value]="list.is_active ? 'true' : 'false'"
+          [value]="effectiveState(list)"
           [labelMap]="statusLabels()"
-          [variant]="list.is_active ? 'success' : 'muted'"
+          [variant]="effectiveStatusVariant(list)"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button
-          *appHasPermission="permissionsMap.update"
-          variant="primary"
-          icon="ri-pencil-line"
-          testId="edit-price-list"
-          [routerLink]="editLink()"
-        >
-          {{ 'priceLists.actions.edit' | translate }}
+        @if (!list.versioned) {
+          <app-action-button
+            *appHasPermission="permissionsMap.update"
+            variant="secondary"
+            icon="ri-pencil-line"
+            testId="edit-price-list"
+            [routerLink]="editLink()"
+          >
+            {{ 'priceLists.actions.edit' | translate }}
+          </app-action-button>
+        }
+        <app-action-button variant="primary" [routerLink]="['/price-lists', list.id, 'versions']">
+          {{ 'priceLists.versions.title' | translate }}
         </app-action-button>
       </ng-container>
     </app-detail-header>
@@ -45,7 +50,7 @@
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
   @if (priceList(); as list) {
-    <app-detail-tabs [tabs]="detailTabs">
+    <app-detail-tabs [tabs]="detailTabs()">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="price-list-detail__content">
@@ -91,16 +96,18 @@
                     {{ 'priceLists.columns.audience' | translate }}
                   </dt>
                   <dd>
-                    @if (list.user_group_id === null) {
-                      <bdi dir="auto">{{ 'priceLists.audience.everyone' | translate }}</bdi>
-                    } @else {
+                    @if (list.audience_type === audience.CustomerGroup && list.user_group_id !== null) {
                       <app-entity-link type="user-group" [id]="list.user_group_id"
-                        ><bdi dir="auto">{{
-                          list.user_group_name || '#' + list.user_group_id
-                        }}</bdi></app-entity-link
+                        ><bdi dir="auto">{{ audienceLabel(list) }}</bdi></app-entity-link
                       >
+                    } @else {
+                      <bdi dir="auto">{{ audienceLabel(list) }}</bdi>
                     }
                   </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>{{ 'priceLists.columns.priority' | translate }}</dt>
+                  <dd><bdi dir="auto">{{ priorityLabel(list) }}</bdi></dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -131,7 +138,7 @@
           } @else if (itemsStatus() === 'error') {
             <app-error-state
               [title]="'priceLists.items.error.title' | translate"
-              [message]="'errors.generic' | translate"
+              [message]="(itemsError() || 'errors.generic') | translate"
               [retryLabel]="'actions.retry' | translate"
               (retry)="reload()"
             />
@@ -141,19 +148,26 @@
                 {{ message | translate }}
               </app-alert>
             }
+            @if (conflict()) {
+              <app-alert tone="warning" data-testid="price-list-items__conflict">
+                {{ 'priceLists.items.errors.conflict' | translate }}
+              </app-alert>
+            } @else if (revisionMismatch()) {
+              <app-alert tone="warning" data-testid="price-list-items__revision-mismatch">
+                {{ 'priceLists.items.errors.revisionMismatch' | translate }}
+              </app-alert>
+            }
 
-            <!--
-              Saving replaces the whole set, so a row removed here and then saved is
-              a price deleted. Said plainly rather than discovered afterwards.
-            -->
-            <div
-              *appHasPermission="permissionsMap.manageItems"
-              class="app-field-hint"
-              role="status"
-              data-testid="price-list-items__sync-notice"
-            >
-              {{ 'priceLists.items.syncNotice' | translate }}
-            </div>
+            @if (!list.versioned) {
+              <div
+                *appHasPermission="permissionsMap.manageItems"
+                class="app-field-hint"
+                role="status"
+                data-testid="price-list-items__sync-notice"
+              >
+                {{ 'priceLists.items.syncNotice' | translate }}
+              </div>
+            }
 
             <form [formGroup]="itemsForm" (ngSubmit)="saveItems()">
               @if (items.length === 0) {
@@ -184,87 +198,108 @@
                     <tbody formArrayName="items">
                       @for (row of items.controls; track row; let index = $index) {
                         <tr [formGroupName]="index" [attr.data-testid]="'price-list-item-' + index">
-                          <td colspan="2">
-                            <app-variant-picker
-                              [compact]="true"
-                              formControlName="variant_id"
-                              [existingVariant]="row.controls.originalVariant.value"
-                              [testId]="'price-list-item-variant-' + index"
-                              [productLabel]="'priceLists.items.fields.product' | translate"
-                              [variantLabel]="'priceLists.items.fields.variant' | translate"
-                            />
+                          @if (row.controls.persisted.value; as item) {
+                            <td>
+                              <app-entity-link
+                                type="product"
+                                [id]="item.product_id"
+                                [name]="item.product_name ?? null"
+                              />
+                            </td>
+                            <td>
+                              <bdi dir="auto">{{ item.variant_sku || item.variant_name || '#' + item.variant_id }}</bdi>
+                            </td>
+                          } @else {
+                            <td colspan="2">
+                              <app-variant-picker
+                                [compact]="true"
+                                formControlName="variant_id"
+                                [testId]="'price-list-item-variant-' + index"
+                                [productLabel]="'priceLists.items.fields.product' | translate"
+                                [variantLabel]="'priceLists.items.fields.variant' | translate"
+                              />
+                            </td>
+                          }
+                          <td>
+                            @if (list.versioned) {
+                              @if (row.controls.persisted.value?.price === null) {
+                                {{ 'priceLists.versions.tiers.adjusted' | translate }}
+                              } @else {
+                                <bdi dir="ltr">{{ row.controls.price.value }}</bdi>
+                              }
+                            } @else {
+                              <input
+                                class="input-control app-editable-table__money"
+                                type="text"
+                                inputmode="decimal"
+                                dir="ltr"
+                                formControlName="price"
+                                [readOnly]="!canEditItems()"
+                                [attr.aria-label]="'priceLists.items.fields.price' | translate"
+                                [attr.data-testid]="'price-list-item-price-' + index"
+                              />
+                            }
                           </td>
                           <td>
-                            <input
-                              class="input-control app-editable-table__money"
-                              type="text"
-                              inputmode="decimal"
-                              dir="ltr"
-                              formControlName="price"
-                              [attr.aria-label]="'priceLists.items.fields.price' | translate"
-                              [attr.data-testid]="'price-list-item-price-' + index"
-                            />
-                          </td>
-                          <td>
-                            <input
-                              class="input-control app-editable-table__quantity"
-                              type="number"
-                              min="1"
-                              step="1"
-                              dir="ltr"
-                              formControlName="min_quantity"
-                              [attr.aria-label]="'priceLists.items.fields.minQuantity' | translate"
-                              [attr.data-testid]="'price-list-item-min-quantity-' + index"
-                            />
+                            @if (list.versioned) {
+                              <bdi dir="ltr">{{ row.controls.min_quantity.value }}</bdi>
+                            } @else {
+                              <input
+                                class="input-control app-editable-table__quantity"
+                                type="number"
+                                min="1"
+                                step="1"
+                                dir="ltr"
+                                formControlName="min_quantity"
+                                [readOnly]="!canEditItems()"
+                                [attr.aria-label]="'priceLists.items.fields.minQuantity' | translate"
+                                [attr.data-testid]="'price-list-item-min-quantity-' + index"
+                              />
+                            }
                           </td>
                           <td class="app-editable-table__actions">
-                            <ng-container *appHasPermission="permissionsMap.manageItems">
-                              <button
-                                mat-icon-button
-                                type="button"
-                                [attr.data-testid]="'remove-price-list-item-' + index"
-                                (click)="removeItem(index)"
-                                [matTooltip]="
-                                  'priceLists.items.actions.removeFromEditor' | translate
-                                "
-                                [attr.aria-label]="
-                                  'priceLists.items.actions.removeFromEditor' | translate
-                                "
-                              >
-                                <i class="ri-close-line" aria-hidden="true"></i>
-                              </button>
-                              @if (row.controls.id.value) {
+                            @if (!list.versioned) {
+                              <ng-container *appHasPermission="permissionsMap.manageItems">
+                              @if (row.controls.persisted.value) {
                                 <button
                                   mat-icon-button
                                   type="button"
-                                  [matMenuTriggerFor]="rowMenu"
-                                  [attr.aria-label]="'actions.more' | translate"
-                                  [matTooltip]="'actions.more' | translate"
+                                  [attr.data-testid]="'delete-price-list-item-' + index"
+                                  [disabled]="!canEditItems()"
+                                  (click)="confirmDeleteItem(row)"
+                                  [matTooltip]="'priceLists.items.actions.delete' | translate"
+                                  [attr.aria-label]="'priceLists.items.actions.delete' | translate"
                                 >
-                                  <i class="ri-more-2-fill" aria-hidden="true"></i>
+                                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
                                 </button>
-                                <mat-menu #rowMenu="matMenu" class="app-detail-actions-menu">
-                                  <button
-                                    mat-menu-item
-                                    type="button"
-                                    class="app-menu-danger"
-                                    [attr.data-testid]="'delete-price-list-item-' + index"
-                                    (click)="confirmDeleteItem(row)"
-                                  >
-                                    {{ 'priceLists.items.actions.delete' | translate }}
-                                  </button>
-                                </mat-menu>
+                              } @else {
+                                <button
+                                  mat-icon-button
+                                  type="button"
+                                  [attr.data-testid]="'remove-price-list-item-' + index"
+                                  [disabled]="!canEditItems()"
+                                  (click)="removeDraftItem(row)"
+                                  [matTooltip]="'priceLists.items.actions.removeFromEditor' | translate"
+                                  [attr.aria-label]="'priceLists.items.actions.removeFromEditor' | translate"
+                                >
+                                  <i class="ri-close-line" aria-hidden="true"></i>
+                                </button>
                               }
-                            </ng-container>
+                              </ng-container>
+                            }
                           </td>
                         </tr>
+                        @if (itemRowErrors().get(row); as error) {
+                          <tr><td colspan="5" class="text-danger">{{ error }}</td></tr>
+                        }
                       }
                     </tbody>
                   </table>
                 </div>
               }
 
-              <div
+              @if (!list.versioned) {
+                <div
                 *appHasPermission="permissionsMap.manageItems"
                 class="app-editable-table__footer"
               >
@@ -272,6 +307,7 @@
                   variant="text"
                   icon="ri-add-fill"
                   testId="add-price-list-item"
+                  [disabled]="!canEditItems()"
                   (clicked)="addItem()"
                 >
                   {{ 'priceLists.items.actions.add' | translate }}
@@ -281,12 +317,30 @@
                   variant="primary"
                   icon="ri-save-line"
                   testId="save-price-list-items"
-                  [disabled]="saving()"
+                  [disabled]="!canEditItems() || !hasUnsavedChanges()"
                 >
                   {{ 'priceLists.items.actions.save' | translate }}
                 </app-action-button>
-              </div>
+                @if (hasUnsavedChanges() || conflict()) {
+                  <button mat-button type="button" [disabled]="saving()" (click)="discardEdits()">
+                    {{ 'priceLists.actions.discardAndReload' | translate }}
+                  </button>
+                } @else if (revisionMismatch() || (itemsError() && !canEditItems())) {
+                  <button mat-button type="button" (click)="reload()">
+                    {{ 'priceLists.actions.reload' | translate }}
+                  </button>
+                }
+                </div>
+              }
             </form>
+            @if (itemsPage(); as page) {
+              <app-paginator
+                [data]="page"
+                [pageSizeOptions]="pageSizeOptions"
+                [disabled]="hasUnsavedChanges() || saving()"
+                (pageChange)="changeItemsPage($event)"
+              />
+            }
           }
         </div>
       </ng-template>

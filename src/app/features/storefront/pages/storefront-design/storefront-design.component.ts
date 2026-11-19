@@ -48,6 +48,7 @@ const LOGO_URL_LIMIT = 2048;
 const PREVIEW_PAGES = [
   { path: '/', template: 'home' },
   { path: '/shop', template: 'shop' },
+  { path: '/product', template: 'product' },
   { path: '/vendor', template: 'vendors' },
   { path: '/brands', template: 'brands' },
   { path: '/flash', template: 'flash' },
@@ -106,6 +107,12 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   readonly previewPages = PREVIEW_PAGES;
   readonly selectedTemplate = signal<DesignTemplate>('shop');
   readonly previewPath = signal<PreviewPath>('/');
+  readonly previewProductSlug = signal('');
+  readonly validPreviewPath = computed(
+    () =>
+      this.previewPath() !== '/product' ||
+      /^[\p{L}\p{N}][\p{L}\p{N}_-]{0,254}$/u.test(this.previewProductSlug().trim()),
+  );
   readonly heroLimits = HERO_LIMITS;
   readonly siteNameLimit = SITE_NAME_LIMIT;
   readonly logoUrlLimit = LOGO_URL_LIMIT;
@@ -121,12 +128,17 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
         this.fb.group(mapFields(DESIGN_LOCALES, () => this.templateCopyForm())),
       ),
     ),
-    sections: this.fb.group(mapFields(DESIGN_SECTIONS, () => this.fb.control<boolean | null>(null))),
+    sections: this.fb.group(
+      mapFields(DESIGN_SECTIONS, () => this.fb.control<boolean | null>(null)),
+    ),
   });
 
   readonly changesToPublish = computed(() => {
     const state = this.workspace();
-    return !!state && stableDesign(state.draft) !== stableDesign(state.published);
+    return (
+      !!state &&
+      (!!state.has_banner_changes || stableDesign(state.draft) !== stableDesign(state.published))
+    );
   });
 
   readonly hasOverrides = computed(() => {
@@ -196,7 +208,13 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   preview(): void {
     const state = this.workspace();
     const browser = this.browser;
-    if (!browser || !state?.preview_url || !state.preview_tenant_key || this.hasUnsavedChanges())
+    if (
+      !browser ||
+      !state?.preview_url ||
+      !state.preview_tenant_key ||
+      this.hasUnsavedChanges() ||
+      !this.validPreviewPath()
+    )
       return;
 
     this.endPreview?.(true);
@@ -226,7 +244,10 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     const nonce = browser.crypto.randomUUID();
     const design = state.draft;
     const tenantKey = state.preview_tenant_key;
-    target.pathname = this.previewPath();
+    target.pathname =
+      this.previewPath() === '/product'
+        ? '/product/' + encodeURIComponent(this.previewProductSlug().trim())
+        : this.previewPath();
     target.searchParams.set('designPreview', nonce);
     target.searchParams.set('previewOrigin', browser.location.origin);
     const popup = browser.open(target.href, '_blank');
@@ -243,7 +264,13 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
 
       if (event.data.type === 'cartjoin:design-preview:ready') {
         popup.postMessage(
-          { type: 'cartjoin:design-preview:apply', nonce, tenantKey, design },
+          {
+            type: 'cartjoin:design-preview:apply',
+            nonce,
+            tenantKey,
+            design,
+            banners: state.preview_banners,
+          },
           target.origin,
         );
       }
@@ -380,7 +407,10 @@ function mapFields<Field extends string, Value>(
   fields: readonly Field[],
   valueFor: (field: Field) => Value,
 ): Record<Field, Value> {
-  return Object.fromEntries(fields.map((field) => [field, valueFor(field)])) as Record<Field, Value>;
+  return Object.fromEntries(fields.map((field) => [field, valueFor(field)])) as Record<
+    Field,
+    Value
+  >;
 }
 
 function isLocalHost(hostname: string): boolean {
@@ -391,7 +421,12 @@ function httpsAsset(control: AbstractControl<string>) {
   if (!control.value.trim()) return null;
   try {
     const url = new URL(control.value);
-    if (url.protocol === 'https:' && !url.username && !url.password && !control.value.includes('\\')) {
+    if (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !control.value.includes('\\')
+    ) {
       return null;
     }
   } catch {
@@ -413,7 +448,9 @@ function stableDesign(design: StorefrontDesign): string {
     ...CHROME_FIELDS.map((field) => design.chrome?.[field]?.trim() || ''),
     ...DESIGN_TEMPLATES.flatMap((template) =>
       DESIGN_LOCALES.flatMap((locale) =>
-        TEMPLATE_FIELDS.map((field) => design.templates?.[template]?.[locale]?.[field]?.trim() || ''),
+        TEMPLATE_FIELDS.map(
+          (field) => design.templates?.[template]?.[locale]?.[field]?.trim() || '',
+        ),
       ),
     ),
     ...DESIGN_SECTIONS.map((section) => design.sections?.[section] ?? null),

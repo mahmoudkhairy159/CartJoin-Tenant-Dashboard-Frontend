@@ -42,7 +42,7 @@ describe('UserGroupFormComponent', () => {
    */
   it('marks the named control when the server answers 422', () => {
     const component = fixture.componentInstance;
-    component.form.setValue({ name: 'Wholesale', description: '', is_default: false });
+    component.form.setValue({ name: 'Wholesale', description: '' });
     component.submit();
 
     http

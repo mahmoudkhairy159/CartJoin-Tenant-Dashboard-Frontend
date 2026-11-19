@@ -18,7 +18,6 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { BannerPlacement } from '@domain/enums/banner-placement';
 import {
   HOME_LABEL_MAX_LENGTH,
   HOME_SECTION_LIMIT_MAX,
@@ -119,7 +118,7 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly sectionTypes = HOME_SECTION_TYPES;
-  readonly placements = Object.keys(BannerPlacement).map((name) => ({
+  readonly placements = ['HOMEPAGE_HERO', 'HOMEPAGE_PROMO'].map((name) => ({
     key: name.toLowerCase(),
     label: `banners.placement.${name}`,
   }));

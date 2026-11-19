@@ -49,6 +49,18 @@ export const reportsRoutes: Routes = [
     data: { permission: REPORT_PERMISSIONS.show, title: 'merchantLifecycle.title', breadcrumb: 'merchantLifecycle.title' },
   },
   {
+    path: 'banner-performance',
+    loadComponent: () => import('./banner-performance/banner-performance.component').then(
+      (module) => module.BannerPerformanceComponent,
+    ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'bannerPerformance.title',
+      breadcrumb: 'bannerPerformance.title',
+    },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(
