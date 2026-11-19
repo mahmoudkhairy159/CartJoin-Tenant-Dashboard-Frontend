@@ -1,0 +1,96 @@
+<div class="card mb-4">
+  <div class="card-body">
+    <a routerLink="/orders">{{ 'orders.title' | translate }}</a>
+    <h2 class="mt-3">{{ 'orders.drafts.title' | translate }}</h2>
+    @if (page()?.last_30_days; as counts) {
+      <p>{{ 'orders.drafts.conversion' | translate: counts }}</p>
+    }
+    @if (page()?.available) {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <app-entity-select formControlName="user_id" [label]="'orders.drafts.buyer' | translate" [source]="customers" />
+        <div formArrayName="items">
+          @for (line of form.controls.items.controls; track line; let i = $index) {
+            <div [formGroupName]="i" class="row g-3 align-items-end mb-3">
+              <div class="col-md-8">
+                <app-variant-picker
+                  formControlName="variant_id"
+                  [productLabel]="'orders.drafts.product' | translate"
+                  [variantLabel]="'orders.drafts.variant' | translate"
+                />
+              </div>
+              <label class="col-md-2">
+                {{ 'orders.drafts.quantity' | translate }}
+                <input formControlName="quantity" type="number" class="form-control" min="1" max="999" />
+              </label>
+              <div class="col-md-2">
+                @if (form.controls.items.length > 1) {
+                  <button type="button" class="btn btn-outline-secondary" (click)="form.controls.items.removeAt(i)">
+                    {{ 'orders.drafts.remove' | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        @if (form.controls.items.hasError('duplicate')) {
+          <p class="text-danger" role="alert">{{ 'orders.drafts.duplicate' | translate }}</p>
+        }
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary" (click)="addLine()" [disabled]="form.controls.items.length >= 50">
+            {{ 'orders.drafts.add' | translate }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+            {{ 'orders.drafts.create' | translate }}
+          </button>
+        </div>
+      </form>
+    } @else if (page()) {
+      <p>{{ 'orders.drafts.unavailable' | translate }}</p>
+    }
+    @if (loading()) {
+      <p role="status">{{ 'orders.list.loading' | translate }}</p>
+    }
+    @if (error()) {
+      <p class="text-danger" role="alert">{{ 'orders.drafts.failed' | translate }}</p>
+    }
+  </div>
+</div>
+
+@if (page(); as result) {
+  <div class="card">
+    <div class="card-body">
+      @for (draft of result.items; track draft.id) {
+        <section class="border-bottom py-3">
+          <h3 class="h6">{{ 'orders.drafts.buyer' | translate }} <bdi>#{{ draft.user_id }}</bdi></h3>
+          <p>{{ 'orders.drafts.status.' + draft.status | translate }}</p>
+          <ul>
+            @for (line of draft.items; track line.variant_id) {
+              <li>{{ line.product_name }} <bdi>{{ line.variant_name }} × {{ line.quantity }}</bdi></li>
+            }
+          </ul>
+          @if (draft.share_url) {
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-outline-secondary" [href]="draft.share_url" target="_blank" rel="noopener noreferrer">{{ 'orders.drafts.open-link' | translate }}</a>
+              <button class="btn btn-outline-secondary" type="button" (click)="copy(draft)">
+                {{ (copied() === draft.id ? 'orders.drafts.copied' : 'orders.drafts.copy') | translate }}
+              </button>
+              <button class="btn btn-outline-danger" type="button" [disabled]="saving()" (click)="revoke(draft)">{{ 'orders.drafts.revoke' | translate }}</button>
+            </div>
+          }
+        </section>
+      } @empty {
+        <p>{{ 'orders.drafts.empty' | translate }}</p>
+      }
+      @if (result.pagination.last_page > 1) {
+        <nav class="d-flex gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="loading() || result.pagination.current_page === 1" (click)="load(result.pagination.current_page - 1)">
+            {{ 'orders.drafts.previous' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="loading() || result.pagination.current_page === result.pagination.last_page" (click)="load(result.pagination.current_page + 1)">
+            {{ 'orders.drafts.next' | translate }}
+          </button>
+        </nav>
+      }
+    </div>
+  </div>
+}

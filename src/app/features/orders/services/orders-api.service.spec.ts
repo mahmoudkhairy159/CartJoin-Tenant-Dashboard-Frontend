@@ -98,9 +98,18 @@ describe('OrdersApiService', () => {
     expect(Object.keys(body)).not.toContain('status');
   });
 
-  /** The route exists and is gated, but produces no file. */
-  it('refuses to start an export, because the backend route is a stub', () => {
-    expect(() => service.startExport()).toThrow();
+  it('starts an export of the selected orders and polls the private job', () => {
+    const id = '2d24a18c-18d3-4e81-a5cb-118882393181';
+    service.startExport({ page: 3, status: OrderStatus.PENDING }, [4]).subscribe((job) => {
+      expect(job).toMatchObject({ job_id: id, status: 'QUEUED' });
+    });
+    const start = expectOne('/orders/exports', 'POST');
+    expect(start.request.body).toMatchObject({ status: OrderStatus.PENDING, selected_ids: [4] });
+    expect(start.request.body.page).toBeUndefined();
+    start.flush({ data: { job_id: id, status: 'QUEUED' }, success: true, statusCode: 202 }, { status: 202, statusText: 'Accepted' });
+
+    service.exportStatus(id).subscribe();
+    expectOne(`/orders/exports/${id}`, 'GET').flush({ data: { job_id: id, status: 'COMPLETED' }, success: true, statusCode: 200 });
   });
 
   function expectOne(path: string, method: string) {

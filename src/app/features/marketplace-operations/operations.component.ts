@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -40,6 +41,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    RouterLink,
     MatCardModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -91,6 +93,11 @@ export class OperationsComponent {
   ];
   readonly queueKeys: QueueKey[] = [
     'late-dispatch',
+    'fulfillment-attention',
+    'delivery-attention',
+    'settlement-review',
+    'return-refund-attention',
+    'cod-reconciliation',
     'document-expiry',
     'required-evidence',
     'participation',

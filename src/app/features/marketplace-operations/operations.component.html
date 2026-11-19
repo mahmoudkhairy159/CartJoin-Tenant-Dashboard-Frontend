@@ -377,6 +377,15 @@
               <td>
                 @if (queueKey === 'offers-under-review' || queueKey === 'publication-corrections') {
                   <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
+                } @else if (queueKey === 'settlement-review' || queueKey === 'fulfillment-attention' || queueKey === 'delivery-attention') {
+                  <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
+                } @else if (queueKey === 'return-refund-attention') {
+                  <app-entity-link type="return" [id]="row.source_id" [name]="row.reference" />
+                } @else if (queueKey === 'cod-reconciliation') {
+                  <a *appHasPermission="'shipping-providers.reconcile-cod'" [routerLink]="['/shipping-providers/cod-remittances']"
+                    [queryParams]="{ line: row.source_id }">
+                    {{ row.reference || ('codRemittances.title' | translate) }}
+                  </a>
                 } @else {
                   <bdi>{{ row.reference || '—' }}</bdi>
                 }

@@ -3,11 +3,6 @@ import { Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ORDER_PERMISSIONS } from './orders.permissions';
 
-/**
- * List and detail only. An order is placed by a customer, so there is no create
- * and no edit form — what the store does to an order happens through the
- * lifecycle actions on the detail page.
- */
 export const ordersRoutes: Routes = [
   {
     path: '',
@@ -18,6 +13,16 @@ export const ordersRoutes: Routes = [
       permission: ORDER_PERMISSIONS.show,
       title: 'orders.list.title',
       breadcrumb: 'orders.title',
+    },
+  },
+  {
+    path: 'drafts',
+    loadComponent: () => import('./pages/order-drafts/order-drafts.component').then((module) => module.OrderDraftsComponent),
+    canMatch: [permissionGuard],
+    data: {
+      permission: ORDER_PERMISSIONS.manageDrafts,
+      title: 'orders.drafts.title',
+      breadcrumb: 'orders.drafts.title',
     },
   },
   {

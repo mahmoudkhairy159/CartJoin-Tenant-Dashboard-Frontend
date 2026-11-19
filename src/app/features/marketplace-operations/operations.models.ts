@@ -95,6 +95,11 @@ export interface OperationsSummary {
 }
 export type QueueKey =
   | 'late-dispatch'
+  | 'fulfillment-attention'
+  | 'delivery-attention'
+  | 'settlement-review'
+  | 'return-refund-attention'
+  | 'cod-reconciliation'
   | 'document-expiry'
   | 'required-evidence'
   | 'participation'

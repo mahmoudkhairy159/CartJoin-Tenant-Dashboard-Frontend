@@ -1,4 +1,5 @@
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
+import { OrderAmendmentsComponent } from './order-amendments.component';
 import { StatusTimelineComponent } from '@shared/components/status-timeline/status-timeline.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
@@ -88,6 +89,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OrderAmendmentsComponent,
     LifecycleCardComponent,
     StatusTimelineComponent,
     BidiTranslateComponent,
@@ -157,7 +159,17 @@ export class OrderDetailComponent {
   readonly shippingVariant = shippingStatusVariant;
 
   readonly items = computed(() => this.order()?.items ?? []);
-  readonly addresses = computed(() => this.order()?.addresses ?? []);
+  readonly addresses = computed(() => {
+    const order = this.order();
+    const addresses = order?.addresses ?? [];
+    const effectiveShippingAddress = order?.effective_shipping_address;
+
+    return effectiveShippingAddress
+      ? addresses.map((address) =>
+          address.type === 'shipping' ? { ...address, ...effectiveShippingAddress } : address,
+        )
+      : addresses;
+  });
   readonly notes = computed(() => {
     const notes = this.order()?.notes;
     return Array.isArray(notes)

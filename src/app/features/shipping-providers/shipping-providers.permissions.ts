@@ -20,6 +20,7 @@ export const SHIPPING_PROVIDER_PERMISSIONS = {
   enable: 'shipping-providers.enable',
   credentials: 'shipping-providers.credentials',
   vendorLabels: 'shipping-providers.vendor-labels',
+  reconcileCod: 'shipping-providers.reconcile-cod',
   /** Detaches the binding; the platform provider itself is untouched. */
   destroy: 'shipping-providers.destroy',
 } as const satisfies Record<string, PermissionKey>;

@@ -1,0 +1,99 @@
+<app-entity-card [title]="'codRemittances.title' | translate">
+  <p>{{ 'codRemittances.instructions' | translate }}</p>
+  <p class="text-break"><code dir="ltr">{{ header }}</code></p>
+  @if (error(); as errorMessage) {
+    <p class="text-danger" role="alert">{{ errorMessage | translate }}</p>
+  }
+  @if (imported() !== null) {
+    <p role="status">{{ 'codRemittances.imported' | translate: { count: imported() } }}</p>
+  }
+
+  <div class="row align-items-end gy-3 mb-4">
+    <div class="col-md-4">
+      <label for="cod-binding">{{ 'codRemittances.binding' | translate }}</label>
+      <select id="cod-binding" class="form-select" [value]="bindingId() ?? ''" (change)="selectBinding($event)" [disabled]="busy()">
+        <option value="">{{ 'codRemittances.choose' | translate }}</option>
+        @for (binding of page()?.bindings ?? []; track binding.id) {
+          <option [value]="binding.id">{{ 'codRemittances.account' | translate: { id: binding.id } }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="cod-statement">{{ 'codRemittances.statement' | translate }}</label>
+      <input id="cod-statement" class="form-control" type="file" accept=".csv,text/csv" [disabled]="busy()"
+        (change)="chooseFile($event)" />
+    </div>
+    <div class="col-md-4">
+      <app-action-button variant="primary" [disabled]="busy() || loading() || !bindingId() || rows().length === 0"
+        (clicked)="importStatement()">
+        {{ 'codRemittances.import' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+  @if (rows().length; as count) {
+    <p role="status">{{ 'codRemittances.ready' | translate: { count } }}</p>
+  }
+
+  @if (page(); as statement) {
+    @if (selectedLine()) {
+      <app-action-button variant="secondary" [disabled]="busy() || loading()" (clicked)="showAll()">
+        {{ 'codRemittances.all' | translate }}
+      </app-action-button>
+    }
+    <div class="table-responsive" [attr.aria-busy]="loading()">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'codRemittances.transfer' | translate }}</th>
+            <th scope="col">{{ 'codRemittances.tracking' | translate }}</th>
+            <th scope="col">{{ 'codRemittances.order' | translate }}</th>
+            <th scope="col">{{ 'codRemittances.net' | translate }}</th>
+            <th scope="col">{{ 'codRemittances.state' | translate }}</th>
+            <th scope="col">{{ 'codRemittances.action' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of statement.items; track line.id) {
+            <tr>
+              <td><bdi>{{ line.transfer_reference }}</bdi><br /><bdi>{{ line.transferred_at }}</bdi></td>
+              <td><bdi>{{ line.tracking_number }}</bdi></td>
+              <td>
+                @if (line.order_id; as orderId) {
+                  <app-entity-link type="order" [id]="orderId" />
+                } @else { — }
+              </td>
+              <td><bdi>{{ line.net_amount }} EGP</bdi></td>
+              <td>
+                {{ ('codRemittances.status.' + line.status) | translate }}
+                @if (line.review_reason; as reason) {
+                  <p class="mb-0">{{ ('codRemittances.reason.' + reason) | translate }}</p>
+                }
+              </td>
+              <td>
+                @if (line.status === 'attention') {
+                  <app-action-button variant="secondary" [disabled]="busy() || loading()" (clicked)="retry(line.id)">
+                    {{ 'actions.retry' | translate }}
+                  </app-action-button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6">{{ 'codRemittances.empty' | translate }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (statement.pagination.last_page > 1) {
+      <div class="d-flex gap-2">
+        <app-action-button variant="secondary" [disabled]="busy() || loading() || statement.pagination.current_page === 1"
+          (clicked)="load(statement.pagination.current_page - 1)">{{ 'codRemittances.previous' | translate }}</app-action-button>
+        <app-action-button variant="secondary" [disabled]="busy() || loading() || statement.pagination.current_page === statement.pagination.last_page"
+          (clicked)="load(statement.pagination.current_page + 1)">{{ 'codRemittances.next' | translate }}</app-action-button>
+      </div>
+    }
+  } @else if (loading()) {
+    <p role="status">{{ 'codRemittances.loading' | translate }}</p>
+  } @else {
+    <app-action-button variant="secondary" (clicked)="load()">{{ 'actions.retry' | translate }}</app-action-button>
+  }
+</app-entity-card>

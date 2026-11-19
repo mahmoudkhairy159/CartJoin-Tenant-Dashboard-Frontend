@@ -13,7 +13,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * An order is placed by a customer; the store moves it through its lifecycle
  * and annotates it, and that is all.
  *
- * ⚠️ **`orders.export` gates a route that does nothing.** See the service note.
+ * `orders.export` covers starting, checking, and downloading private exports.
  */
 export const ORDER_PERMISSIONS = {
   show: 'orders.show',
@@ -21,4 +21,5 @@ export const ORDER_PERMISSIONS = {
   cancel: 'orders.cancel',
   addNote: 'orders.add_note',
   export: 'orders.export',
+  manageDrafts: 'order-drafts.manage',
 } as const satisfies Record<string, PermissionKey>;

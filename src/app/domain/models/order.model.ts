@@ -132,6 +132,7 @@ export interface Order {
   items?: OrderItem[];
   /** Show only. */
   addresses?: OrderAddress[];
+  effective_shipping_address?: Omit<OrderAddress, 'id' | 'type'> | null;
   status_history?: OrderStatusHistoryEntry[];
   /** Show only. */
   /** Older tenant API responses may return the legacy note as a string. */

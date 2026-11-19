@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 
@@ -8,7 +9,8 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
-import { Order } from '@domain/models/order.model';
+import { Order, OrderAddress } from '@domain/models/order.model';
+import { OrderAmendmentsComponent } from './order-amendments.component';
 import { OrderDetailComponent } from './order-detail.component';
 import { provideActivatedRouteStub } from '../../../../../testing/activated-route.stub';
 import { apiUrl } from '../../../../../testing/api-url';
@@ -131,6 +133,65 @@ describe('OrderDetailComponent', () => {
     expect(find('order-no-actions')).not.toBeNull();
   });
 
+  it('shows the corrected shipping address alongside the billing snapshot to a read-only role', () => {
+    setUp();
+    signInWith(['orders.show'] as PermissionKey[]);
+    render({
+      addresses: [
+        { ...checkoutAddressFields, id: 1, type: 'shipping' },
+        { ...checkoutAddressFields, id: 2, type: 'billing' },
+      ],
+      effective_shipping_address: {
+        ...checkoutAddressFields,
+        address_line_1: 'Corrected street',
+        address_line_2: null,
+      },
+    });
+
+    const correctedShipping = find('order-address-1')?.textContent;
+    expect(correctedShipping).toContain('Corrected street');
+    expect(correctedShipping).not.toContain('Original apartment');
+    expect(find('order-address-2')?.textContent).toContain('Original street');
+    http.expectNone((r) => r.url === apiUrl('/orders/4/address-corrections'));
+  });
+
+  it('refreshes the shipping address in the overview after a successful correction', () => {
+    setUp();
+    signInAsOwner();
+    const addresses = [{ ...checkoutAddressFields, id: 1, type: 'shipping' }];
+    render({ addresses });
+    expect(find('order-address-1')?.textContent).toContain('Original street');
+
+    const addressUrl = apiUrl('/orders/4/address-corrections');
+    const reductionsUrl = apiUrl('/orders/4/quantity-reductions');
+    http.expectOne(addressUrl).flush(
+      envelope({ editable: true, address: checkoutAddressFields, receipts: [], revision: 0 }),
+    );
+    http.expectOne(reductionsUrl).flush(
+      envelope({ editable: false, lines: [], receipts: [], revision: 0 }),
+    );
+    const amendments: OrderAmendmentsComponent = fixture.debugElement.query(
+      By.directive(OrderAmendmentsComponent),
+    ).componentInstance;
+    const correctedAddress = { ...checkoutAddressFields, address_line_1: 'Corrected street' };
+    amendments.address = correctedAddress;
+    amendments.addressReason = 'Confirmed with customer';
+    amendments.correctAddress();
+    http.expectOne({ url: addressUrl, method: 'POST' }).flush(envelope({ address: correctedAddress }));
+    http.expectOne(apiUrl('/orders/4')).flush(
+      envelope({ ...order(), addresses, effective_shipping_address: correctedAddress }),
+    );
+    http.expectOne(addressUrl).flush(
+      envelope({ editable: true, address: correctedAddress, receipts: [], revision: 1 }),
+    );
+    http.expectOne(reductionsUrl).flush(
+      envelope({ editable: false, lines: [], receipts: [], revision: 0 }),
+    );
+    fixture.detectChanges();
+
+    expect(find('order-address-1')?.textContent).toContain('Corrected street');
+  });
+
   /**
    * Money is rendered as received. The rows drop amounts that are absent or
    * zero, so an order without a coupon shows no coupon line.
@@ -220,6 +281,18 @@ describe('OrderDetailComponent', () => {
 function envelope<T>(data: T) {
   return { success: true, statusCode: 200, data };
 }
+
+const checkoutAddressFields: Omit<OrderAddress, 'id' | 'type'> = {
+  first_name: 'Ada',
+  last_name: null,
+  phone: null,
+  address_line_1: 'Original street',
+  address_line_2: 'Original apartment',
+  city: 'Cairo',
+  state: null,
+  country: 'Egypt',
+  postal_code: null,
+};
 
 function order(): Order {
   return {

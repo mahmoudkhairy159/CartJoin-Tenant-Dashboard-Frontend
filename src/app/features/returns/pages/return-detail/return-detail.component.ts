@@ -62,7 +62,7 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
-import { ReturnsApiService } from '../../services/returns-api.service';
+import { BostaReturnPickup, ReturnsApiService } from '../../services/returns-api.service';
 import { returnItemColumns, returnStatusLabels, returnStatusVariant } from '../return-views';
 
 /** One line of the inspection form. */
@@ -135,7 +135,7 @@ export class ReturnDetailComponent {
 
   readonly permissionsMap = RETURN_PERMISSIONS;
   readonly conditions = ReturnItemConditionValues;
-  readonly refundMethods = ReturnRefundMethodValues;
+  readonly refundMethods = ReturnRefundMethodValues.filter((method) => method !== ReturnRefundMethod.EXCHANGE);
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -150,6 +150,9 @@ export class ReturnDetailComponent {
    */
   readonly refreshing = signal(false);
   readonly actionError = signal<string | null>(null);
+  readonly pickup = signal<BostaReturnPickup | null>(null);
+  readonly pickupBusy = signal(false);
+  readonly pickupError = signal<string | null>(null);
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
   readonly itemColumns = translatedComputed(() => returnItemColumns(this.i18n));
@@ -218,6 +221,14 @@ export class ReturnDetailComponent {
   readonly canRefund = computed(
     () => this.allows(ReturnStatus.REFUNDED) && this.can(RETURN_PERMISSIONS.refund),
   );
+  readonly canExchange = computed(
+    () => this.orderReturn()?.can_exchange === true && this.can(RETURN_PERMISSIONS.exchange),
+  );
+  readonly canQueuePickup = computed(
+    () => this.pickup()?.available === true && this.pickup()?.status === null &&
+      this.can(RETURN_PERMISSIONS.update) &&
+      this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-labels.create'),
+  );
 
   readonly hasAnyAction = computed(
     () =>
@@ -225,7 +236,8 @@ export class ReturnDetailComponent {
       this.canReject() ||
       this.canMarkReceived() ||
       this.canRestock() ||
-      this.canRefund(),
+      this.canRefund() ||
+      this.canExchange(),
   );
 
   readonly detailTabs: readonly DetailTabDescriptor[] = [
@@ -247,6 +259,10 @@ export class ReturnDetailComponent {
     method: this.fb.control<ReturnRefundMethod>(ReturnRefundMethodValues[0]!, Validators.required),
   });
 
+  readonly exchangeForm = this.fb.group({
+    reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
+  });
+
   readonly inspectionForm = this.fb.group({
     items: this.fb.array<InspectionGroup>([]),
   });
@@ -254,6 +270,9 @@ export class ReturnDetailComponent {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
+      this.exchangeForm.reset();
+      this.pickup.set(null);
+      this.pickupError.set(null);
       this.returnId.set(id);
       if (id === null) {
         this.status.set('not-found');
@@ -395,6 +414,49 @@ export class ReturnDetailComponent {
     );
   }
 
+  exchange(): void {
+    const reason = this.exchangeForm.getRawValue().reason.trim();
+    if (this.exchangeForm.invalid || reason.length < 10) {
+      this.exchangeForm.markAllAsTouched();
+      this.actionError.set('returns.exchange.invalidReason');
+      return;
+    }
+    this.run(
+      (id) => this.api.exchange(id, reason, formWriteOptions()),
+      'returns.exchange.success',
+    );
+  }
+
+  readPickup(): void {
+    const id = this.returnId();
+    if (id === null || !this.can(RETURN_PERMISSIONS.show)) return;
+    this.api.bostaPickup(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (pickup) => {
+        if (id === this.returnId()) this.pickup.set(pickup ?? null);
+      },
+      error: () => {
+        if (id === this.returnId() && this.pickup()) this.pickupError.set('returns.bostaPickup.unavailable');
+      },
+    });
+  }
+
+  queuePickup(): void {
+    const id = this.returnId();
+    if (id === null || !this.canQueuePickup() || this.pickupBusy()) return;
+    this.pickupError.set(null);
+    this.pickupBusy.set(true);
+    this.api.queueBostaPickup(id, formWriteOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.pickupBusy.set(false)))
+      .subscribe({
+        next: (pickup) => {
+          if (id === this.returnId()) this.pickup.set(pickup ?? null);
+        },
+        error: (error: ApiError) => {
+          if (id === this.returnId()) this.pickupError.set(error.message || 'returns.bostaPickup.unavailable');
+        },
+      });
+  }
+
   private run(
     request: (id: number) => ReturnType<ReturnsApiService['approve']>,
     successKey: string,
@@ -484,6 +546,7 @@ export class ReturnDetailComponent {
 
   private apply(record: OrderReturn): void {
     this.orderReturn.set(record);
+    if (record.status !== ReturnStatus.PENDING && record.status !== ReturnStatus.REJECTED) this.readPickup();
     this.notesForm.patchValue({ notes: record.notes ?? '' });
     this.notesForm.markAsPristine();
     this.buildInspectionForm(record);

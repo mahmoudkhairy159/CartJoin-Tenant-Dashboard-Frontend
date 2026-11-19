@@ -159,6 +159,22 @@
                     <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
                   </dd>
                 </div>
+                @if (record.refund_progress; as progress) {
+                  <div class="entity-detail__fact">
+                    <dt>{{ 'returns.refundProgress.title' | translate }}</dt>
+                    <dd>{{ 'returns.refundProgress.' + progress | translate }}</dd>
+                  </div>
+                }
+                @if (record.replacement_order; as replacement) {
+                  <div class="entity-detail__fact">
+                    <dt>{{ 'returns.exchange.replacementOrder' | translate }}</dt>
+                    <dd>
+                      <app-entity-link type="order" [id]="replacement.id">
+                        <bdi dir="ltr">{{ replacement.order_number }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                }
 
                 @if (record.rejection_reason) {
                   <div class="entity-detail__fact">
@@ -413,7 +429,47 @@
                     </div>
                   </form>
                 }
+                @if (canExchange()) {
+                  <form class="return-detail__step" [formGroup]="exchangeForm" (ngSubmit)="exchange()">
+                    <h6>{{ 'returns.exchange.title' | translate }}</h6>
+                    <p class="muted-color">{{ 'returns.exchange.hint' | translate }}</p>
+                    <div class="tagus-form-group">
+                      <label for="return-exchange-reason">{{ 'returns.exchange.reason' | translate }}</label>
+                      <textarea id="return-exchange-reason" class="input-control" formControlName="reason" rows="2" maxlength="1000"></textarea>
+                    </div>
+                    <app-action-button type="submit" variant="primary" icon="ri-exchange-line"
+                      testId="return-exchange" [disabled]="busy()">
+                      {{ 'returns.exchange.title' | translate }}
+                    </app-action-button>
+                  </form>
+                }
               </app-entity-card>
+            }
+            @if (pickup(); as work) {
+              @if (work.status || canQueuePickup()) {
+                <app-entity-card [title]="'returns.bostaPickup.title' | translate">
+                  @if (pickupError(); as errorMessage) {
+                    <p role="alert" class="text-danger">{{ errorMessage | translate }}</p>
+                  }
+                  @if (work.status; as status) {
+                    <p>{{ ('returns.bostaPickup.status.' + status) | translate }}</p>
+                    @if (work.tracking_number) {
+                      <p><bdi>{{ work.tracking_number }}</bdi></p>
+                    }
+                    @if (work.carrier_state) {
+                      <p>{{ 'returns.bostaPickup.carrierState' | translate: { state: work.carrier_state } }}</p>
+                    }
+                    <app-action-button variant="secondary" [disabled]="pickupBusy()" (clicked)="readPickup()">
+                      {{ 'returns.bostaPickup.refresh' | translate }}
+                    </app-action-button>
+                  } @else {
+                    <p>{{ 'returns.bostaPickup.hint' | translate }}</p>
+                    <app-action-button variant="primary" [disabled]="pickupBusy()" (clicked)="queuePickup()">
+                      {{ 'returns.bostaPickup.queue' | translate }}
+                    </app-action-button>
+                  }
+                </app-entity-card>
+              }
             }
             <app-entity-card [title]="'returns.notes.title' | translate">
               <form

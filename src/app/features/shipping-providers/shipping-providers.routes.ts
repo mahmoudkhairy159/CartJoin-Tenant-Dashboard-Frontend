@@ -14,6 +14,19 @@ import { SHIPPING_PROVIDER_PERMISSIONS } from './shipping-providers.permissions'
  */
 export const shippingProvidersRoutes: Routes = [
   {
+    path: 'cod-remittances',
+    loadComponent: () =>
+      import('./pages/cod-remittances/cod-remittances.component').then(
+        (module) => module.CodRemittancesComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: SHIPPING_PROVIDER_PERMISSIONS.reconcileCod,
+      title: 'codRemittances.title',
+      breadcrumb: 'codRemittances.title',
+    },
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./pages/shipping-provider-list/shipping-provider-list.component').then(

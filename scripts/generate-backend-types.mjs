@@ -22,6 +22,7 @@
  *
  *   --check           Verify committed output matches the backend; exit 1 on drift.
  *                     Writes nothing. Use this in CI.
+ *   --permissions-only  Generate or check the tenant permission catalog only.
  *
  * Dependency-free: reads files only. No PHP runtime, no npm packages, no shell.
  */
@@ -38,6 +39,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const argv = process.argv.slice(2);
 const CHECK = argv.includes('--check');
+const PERMISSIONS_ONLY = argv.includes('--permissions-only');
 const BACKEND_DIR_NAME = 'Laravel-Multitenancy-Ecommerce-Single-DB';
 
 /**
@@ -453,7 +455,7 @@ function flush() {
   }
 
   // Clear stale enum files so a deleted backend enum does not linger.
-  if (existsSync(ENUM_OUT)) rmSync(ENUM_OUT, { recursive: true, force: true });
+  if (!PERMISSIONS_ONLY && existsSync(ENUM_OUT)) rmSync(ENUM_OUT, { recursive: true, force: true });
 
   for (const { path, contents } of pending) {
     mkdirSync(dirname(path), { recursive: true });
@@ -467,12 +469,14 @@ function flush() {
 
 const modules = listModules();
 
-const enums = collectEnums(modules);
-if (enums.length === 0) fail(`No backed enums found under ${MODULES_DIR}.`);
+const enums = PERMISSIONS_ONLY ? [] : collectEnums(modules);
+if (!PERMISSIONS_ONLY && enums.length === 0) fail(`No backed enums found under ${MODULES_DIR}.`);
 
 const collisions = resolveSymbols(enums);
-for (const e of enums) stage(join(ENUM_OUT, `${fileNameFor(e)}.ts`), emitEnum(e));
-stage(join(ENUM_OUT, 'index.ts'), emitEnumIndex(enums));
+if (!PERMISSIONS_ONLY) {
+  for (const e of enums) stage(join(ENUM_OUT, `${fileNameFor(e)}.ts`), emitEnum(e));
+  stage(join(ENUM_OUT, 'index.ts'), emitEnumIndex(enums));
+}
 
 const permsByModule = collectPermissionKeys(modules);
 if (permsByModule.size === 0) fail('No tenant_acl.php files found.');
@@ -487,7 +491,7 @@ if (!CHECK) {
 
   console.log(`\x1b[32mgenerated\x1b[0m`);
   console.log(`  backend      ${BACKEND}`);
-  console.log(`  enums        ${enums.length}  (${intCount} int-backed, ${strCount} string-backed)`);
+  if (!PERMISSIONS_ONLY) console.log(`  enums        ${enums.length}  (${intCount} int-backed, ${strCount} string-backed)`);
   console.log(`  permissions  ${keyCount} keys from ${permsByModule.size} modules`);
   if (collisions.length) {
     console.log(`  collisions   ${collisions.join(', ')} — emitted with module prefixes`);

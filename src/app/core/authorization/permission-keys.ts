@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 1985f273. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 0c99678f. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 278 permission keys from 45 module tenant_acl.php files,
+// 283 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -118,6 +118,7 @@ export type PermissionKey =
   | 'invoices.export'
   | 'invoices.issue'
   | 'invoices.show'
+  | 'order-drafts.manage'
   // Loyalty
   | 'loyalty.accounts.adjust'
   | 'loyalty.accounts.approve-large-adjustment'
@@ -139,6 +140,7 @@ export type PermissionKey =
   | 'marketplace-policies.publish'
   // Order
   | 'orders.add_note'
+  | 'orders.amend'
   | 'orders.cancel'
   | 'orders.export'
   | 'orders.show'
@@ -146,6 +148,7 @@ export type PermissionKey =
   // OrderReturn
   | 'return_policy.manage'
   | 'returns.approve'
+  | 'returns.exchange'
   | 'returns.mark_received'
   | 'returns.refund'
   | 'returns.reject'
@@ -162,9 +165,9 @@ export type PermissionKey =
   // PriceList
   | 'price_lists.create'
   | 'price_lists.destroy'
+  | 'price_lists.manage_contracts'
   | 'price_lists.manage_items'
   | 'price_lists.publish'
-  | 'price_lists.manage_contracts'
   | 'price_lists.show'
   | 'price_lists.update'
   | 'user_groups.create'
@@ -265,6 +268,7 @@ export type PermissionKey =
   | 'shipping-providers.credentials'
   | 'shipping-providers.destroy'
   | 'shipping-providers.enable'
+  | 'shipping-providers.reconcile-cod'
   | 'shipping-providers.show'
   | 'shipping-providers.vendor-labels'
   | 'shipping-rate-quotes.create'
@@ -461,7 +465,9 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'navigation-menus.destroy',
   'navigation-menus.show',
   'navigation-menus.update',
+  'order-drafts.manage',
   'orders.add_note',
+  'orders.amend',
   'orders.cancel',
   'orders.export',
   'orders.show',
@@ -477,9 +483,9 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payouts.update',
   'price_lists.create',
   'price_lists.destroy',
+  'price_lists.manage_contracts',
   'price_lists.manage_items',
   'price_lists.publish',
-  'price_lists.manage_contracts',
   'price_lists.show',
   'price_lists.update',
   'pricing.product-prices.create',
@@ -501,6 +507,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'reports.show',
   'return_policy.manage',
   'returns.approve',
+  'returns.exchange',
   'returns.mark_received',
   'returns.refund',
   'returns.reject',
@@ -551,6 +558,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'shipping-providers.credentials',
   'shipping-providers.destroy',
   'shipping-providers.enable',
+  'shipping-providers.reconcile-cod',
   'shipping-providers.show',
   'shipping-providers.vendor-labels',
   'shipping-rate-quotes.create',

@@ -1,4 +1,65 @@
 {
+  "bostaBooking": {
+    "title": "Bosta booking",
+    "refresh": "Refresh",
+    "tracking": "Tracking number",
+    "book": "Queue booking",
+    "recover": "Verify existing Bosta booking",
+    "withdraw": "Withdraw queued booking",
+    "district": "Bosta district ID",
+    "size": "Parcel size",
+    "waybill": "Download waybill",
+    "waybill-review": "The waybill needs carrier review.",
+    "carrier-state": "Carrier status code",
+    "cod-due": "Cash due",
+    "cod-collected": "Verified cash collected",
+    "cod-mismatch": "The reported collection needs reconciliation.",
+    "failed": "The Bosta request could not be completed. Refresh the parcel and try again.",
+    "status": {
+      "queued": "Booking queued",
+      "submitting": "Booking being submitted",
+      "review": "Check Bosta for an existing booking before retrying",
+      "booked": "Booked",
+      "failed": "Booking stopped before carrier submission",
+      "closed": "Carrier cancellation verified"
+    },
+    "sizes": {
+      "SMALL": "Small",
+      "MEDIUM": "Medium",
+      "LARGE": "Large"
+    }
+  },
+  "orderAmendments": {
+    "title": "Order amendments",
+    "refresh": "Refresh",
+    "address": "Correct delivery address",
+    "reduce": "Reduce quantities",
+    "reason": "Reason",
+    "save-address": "Save correction",
+    "request-reduction": "Request reduction and refund",
+    "abandon": "Abandon reduction",
+    "abandon-reason": "Reason to abandon",
+    "address-unavailable": "This order is unavailable for address correction.",
+    "reduction-unavailable": "This order is unavailable for quantity reduction.",
+    "failed": "The order amendment could not be completed. Refresh the order and check its current state.",
+    "fields": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "phone": "Phone",
+      "address_line_1": "Address",
+      "address_line_2": "Additional address details",
+      "city": "City",
+      "state": "Region",
+      "country": "Country code",
+      "postal_code": "Postal code"
+    },
+    "state": {
+      "pending": "Refund pending",
+      "settled": "Settled",
+      "attention": "Needs review",
+      "abandoned": "Abandoned"
+    }
+  },
   "bulkPublication": {
     "title": "Review selected products",
     "loading": "Loading publication checks…",
@@ -3295,6 +3356,43 @@
     }
   },
   "orders": {
+    "drafts": {
+      "title": "Order drafts",
+      "buyer": "Registered buyer",
+      "product": "Product",
+      "variant": "Variant",
+      "quantity": "Quantity",
+      "add": "Add item",
+      "remove": "Remove",
+      "create": "Create draft",
+      "duplicate": "Add each variant once.",
+      "unavailable": "This store is not accepting new drafts.",
+      "failed": "The draft could not be updated. Check the buyer and items, then try again.",
+      "open-link": "Open buyer link",
+      "copy": "Copy buyer link",
+      "copied": "Link copied",
+      "revoke": "Revoke link",
+      "empty": "No order drafts yet.",
+      "conversion": "Last 30 days · {{created}} drafted · {{placed}} placed · {{paid}} paid",
+      "previous": "Previous",
+      "next": "Next",
+      "status": {
+        "open": "Awaiting buyer",
+        "placed": "Order placed",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    },
+    "export": {
+      "selected": "{{count}} orders selected",
+      "prepareDocuments": "Prepare invoices for printing",
+      "print": "Open printable invoice",
+      "documents": {
+        "pending": "Invoice is being prepared. Check again shortly.",
+        "unavailable": "No printable invoice for this order.",
+        "failed": "Invoice could not be loaded."
+      }
+    },
     "settlementReview": "Payment settlement needs review",
     "title": "Orders",
     "emptyValue": "—",
@@ -3441,9 +3539,74 @@
       "view": "View"
     }
   },
+  "codRemittances": {
+    "title": "COD remittances",
+    "instructions": "Import up to 100 normalized Bosta COD statement rows. Use these headers and dates in YYYY-MM-DD format.",
+    "invalidFile": "Choose a CSV file with the required columns and at most 100 complete rows.",
+    "imported": "{{count}} rows processed.",
+    "ready": "{{count}} rows ready to import.",
+    "binding": "Carrier account",
+    "choose": "Choose a Bosta account",
+    "account": "Bosta account #{{id}}",
+    "statement": "Statement file",
+    "import": "Import statement",
+    "transfer": "Transfer",
+    "tracking": "Tracking",
+    "order": "Order",
+    "net": "Net remittance",
+    "state": "Status",
+    "action": "Action",
+    "empty": "No remittance rows found.",
+    "loading": "Loading COD remittances",
+    "previous": "Previous",
+    "next": "Next",
+    "all": "All remittances",
+    "status": {
+      "matched": "Matched",
+      "attention": "Needs review"
+    },
+    "reason": {
+      "booking_not_found": "No booking matches this account and tracking number.",
+      "ambiguous_booking": "More than one booking matches this tracking number.",
+      "charge_mismatch": "The charge differs from the booked EGP amount.",
+      "collection_unverified": "The carrier collection has not been verified for this amount.",
+      "approval_missing": "No authorized COD capture matches this amount.",
+      "already_remitted": "A different statement row already matches this booking.",
+      "timing_mismatch": "The transfer date precedes the carrier collection."
+    }
+  },
   "returns": {
     "title": "Returns",
     "emptyValue": "—",
+    "refundProgress": {
+      "title": "Refund progress",
+      "pending": "Awaiting settlement",
+      "partial": "Partially settled",
+      "attention": "Needs review",
+      "settled": "Settled"
+    },
+    "exchange": {
+      "title": "Create replacement",
+      "hint": "Send the same items from the original seller at no charge.",
+      "reason": "Reason for the replacement",
+      "invalidReason": "Enter a reason of at least 10 characters.",
+      "success": "Replacement order created.",
+      "replacementOrder": "Replacement order"
+    },
+    "bostaPickup": {
+      "title": "Bosta return pickup",
+      "hint": "Request pickup from the delivery address. Inspect returned items before taking any action on the refund.",
+      "queue": "Request pickup",
+      "refresh": "Refresh pickup",
+      "carrierState": "Carrier status code {{state}}",
+      "unavailable": "The Bosta return pickup is unavailable.",
+      "status": {
+        "queued": "Pickup request queued",
+        "submitting": "Sending pickup request to Bosta",
+        "booked": "Pickup booked",
+        "review": "Pickup needs review"
+      }
+    },
     "statuses": {
       "1": "Pending",
       "2": "Approved",
@@ -8618,6 +8781,11 @@
     },
     "queueLabels": {
       "late-dispatch": "Recorded late dispatch",
+      "fulfillment-attention": "Fulfillment needs attention",
+      "delivery-attention": "Carrier delivery exceptions",
+      "settlement-review": "Payment settlement review",
+      "return-refund-attention": "Return refunds need attention",
+      "cod-reconciliation": "COD remittances need attention",
       "document-expiry": "Expired or expiring documents",
       "required-evidence": "Missing required evidence",
       "participation": "Participation needing attention",

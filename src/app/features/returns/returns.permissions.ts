@@ -24,5 +24,6 @@ export const RETURN_PERMISSIONS = {
   markReceived: 'returns.mark_received',
   restock: 'returns.restock',
   refund: 'returns.refund',
+  exchange: 'returns.exchange',
   policy: 'return_policy.manage',
 } as const satisfies Record<string, PermissionKey>;

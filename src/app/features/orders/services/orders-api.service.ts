@@ -8,6 +8,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import {
   Order,
   OrderCancelPayload,
@@ -142,20 +143,20 @@ export class OrdersApiService {
     return this.api.post<OrderNote>(`${this.resourcePath}/${id}/notes`, payload, options);
   }
 
-  /**
-   * ⚠️ **Not wired up.** `GET /orders/export` is gated on `orders.export` and
-   * answers `{ job_id }`, but `OrderService::export()` only writes a log line
-   * and returns a fresh UUID — the job it documents is commented out, and there
-   * are no status or download routes to follow the id with.
-   *
-   * So the call succeeds and produces nothing. No export control is rendered on
-   * the orders screen, and this method exists to say why rather than to be
-   * called. Remove the throw once the backend ships the job and the two
-   * polling routes.
-   */
-  startExport(): never {
-    throw new Error(
-      'GET /orders/export is a backend stub: it logs, returns a UUID, and produces no file.',
-    );
+  startExport(query: OrderListQuery, selectedIds: readonly number[] = []): Observable<ExportJobDispatch | undefined> {
+    const { page: _page, ...filters } = query;
+    return this.api.post<ExportJobStatusResponse>('orders/exports', {
+      ...filters,
+      ...(selectedIds.length ? { selected_ids: selectedIds } : {}),
+      request_key: globalThis.crypto.randomUUID(),
+    }).pipe(map((job) => job && { job_id: job.job_id, status: job.status, estimated_count: selectedIds.length }));
+  }
+
+  exportStatus(id: string): Observable<ExportJobStatusResponse | undefined> {
+    return this.api.get<ExportJobStatusResponse>(`orders/exports/${encodeURIComponent(id)}`);
+  }
+
+  downloadExport(id: string): Observable<Blob> {
+    return this.api.getBlob(`orders/exports/${encodeURIComponent(id)}/download`);
   }
 }

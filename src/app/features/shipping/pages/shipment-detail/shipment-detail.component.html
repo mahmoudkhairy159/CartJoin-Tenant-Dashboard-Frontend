@@ -78,6 +78,7 @@
       <!-- Overview -->
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
+          <app-bosta-booking *appHasPermission="'shipping-labels.show'" [shipmentId]="current.id" />
           <div class="shipment-detail__grid">
             <div class="shipment-detail__grid-item">
               <app-info-card [title]="'shipments.detail.identity' | translate">

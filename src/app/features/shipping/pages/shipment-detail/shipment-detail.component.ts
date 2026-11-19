@@ -77,6 +77,7 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BostaBookingComponent,
     RowActionComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,
@@ -575,3 +576,4 @@ function blankToNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+import { BostaBookingComponent } from './bosta-booking.component';

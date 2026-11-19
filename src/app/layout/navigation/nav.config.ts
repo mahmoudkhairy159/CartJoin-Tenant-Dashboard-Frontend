@@ -339,6 +339,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: SHIPPING_PROVIDER_PERMISSIONS.show,
           },
           {
+            label: 'codRemittances.title',
+            icon: 'ri-bank-card-line',
+            route: '/shipping-providers/cod-remittances',
+            permission: SHIPPING_PROVIDER_PERMISSIONS.reconcileCod,
+          },
+          {
             label: 'nav.shippingRateQuotes',
             icon: 'ri-money-dollar-circle-line',
             route: '/shipping-rate-quotes',

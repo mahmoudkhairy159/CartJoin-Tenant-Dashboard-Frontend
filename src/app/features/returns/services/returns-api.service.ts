@@ -31,6 +31,15 @@ export interface ReturnListQuery {
   refundMethod?: ReturnRefundMethod;
 }
 
+export interface BostaReturnPickup {
+  available: boolean;
+  status: 'queued' | 'submitting' | 'booked' | 'review' | null;
+  tracking_number?: string | null;
+  carrier_state?: number | null;
+  exception_code?: number | null;
+  observed_at?: string | null;
+}
+
 /**
  * Returns, from `Modules/OrderReturn/routes/tenant-api.php`.
  *
@@ -128,6 +137,18 @@ export class ReturnsApiService {
     options: ReturnWriteOptions = {},
   ): Observable<OrderReturn | undefined> {
     return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/refund`, payload, options);
+  }
+
+  exchange(id: number, reason: string, options: ReturnWriteOptions = {}): Observable<OrderReturn | undefined> {
+    return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/exchange`, { reason }, options);
+  }
+
+  bostaPickup(id: number): Observable<BostaReturnPickup | undefined> {
+    return this.api.get<BostaReturnPickup>(`${this.resourcePath}/${id}/bosta-pickup`);
+  }
+
+  queueBostaPickup(id: number, options: ReturnWriteOptions = {}): Observable<BostaReturnPickup | undefined> {
+    return this.api.post<BostaReturnPickup>(`${this.resourcePath}/${id}/bosta-pickup`, {}, options);
   }
 
   /**

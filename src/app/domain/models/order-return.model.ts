@@ -78,6 +78,14 @@ export interface OrderReturn {
   notes: string | null;
   refund_method: ReturnRefundMethod | null;
   refund_method_label: string | null;
+  refund_progress?: 'pending' | 'partial' | 'attention' | 'settled' | null;
+  can_exchange?: boolean;
+  replacement_order?: {
+    id: number;
+    order_number: string;
+    status: string;
+    shipping_status: string;
+  } | null;
   approved_by_type: string | null;
   approved_by_id: number | null;
   approved_at: string | null;
@@ -102,7 +110,7 @@ export interface OrderReturn {
  * pending   → approved, rejected
  * approved  → received
  * received  → restocked, refunded, exchanged
- * restocked → refunded
+ * restocked → refunded, exchanged
  * ```
  *
  * `rejected`, `refunded` and `exchanged` are terminal.
@@ -115,7 +123,7 @@ export const RETURN_TRANSITIONS: Readonly<Record<ReturnStatus, readonly ReturnSt
   [ReturnStatus.PENDING]: [ReturnStatus.APPROVED, ReturnStatus.REJECTED],
   [ReturnStatus.APPROVED]: [ReturnStatus.RECEIVED],
   [ReturnStatus.RECEIVED]: [ReturnStatus.RESTOCKED, ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
-  [ReturnStatus.RESTOCKED]: [ReturnStatus.REFUNDED],
+  [ReturnStatus.RESTOCKED]: [ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
   [ReturnStatus.REJECTED]: [],
   [ReturnStatus.REFUNDED]: [],
   [ReturnStatus.EXCHANGED]: [],

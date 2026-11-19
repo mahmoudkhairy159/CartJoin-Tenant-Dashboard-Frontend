@@ -155,6 +155,12 @@
 
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
+        <app-order-amendments
+          *appHasPermission="'orders.amend'"
+          [orderId]="record.id"
+          [items]="record.items ?? []"
+          (addressCorrected)="reload()"
+        />
         <div class="app-detail-tabs__panel">
           <div class="app-detail-columns">
             <div class="app-detail-columns__main">

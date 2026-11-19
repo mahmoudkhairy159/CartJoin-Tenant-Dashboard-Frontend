@@ -1,18 +1,30 @@
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
+import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
+  effect,
   inject,
+  linkedSignal,
+  signal,
+  untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, finalize, forkJoin, map, of, Subscription } from 'rxjs';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ApiClient } from '@core/api/api-client.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Order } from '@domain/models/order.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -20,6 +32,7 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { ExportButtonComponent, type ExportButtonApi } from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
@@ -45,10 +58,6 @@ import {
 /**
  * Orders placed with this store.
  *
- * **No create button and no export.** A customer places an order, so there is
- * nothing to create; the export route is a backend stub that produces no file,
- * so no control offers it (see the service).
- *
  * **No page-size selector either** — the backend hardcodes 15 and ignores
  * `per_page`, so a selector would be a control that silently does nothing.
  */
@@ -57,6 +66,10 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SavedViewsComponent,
+    RouterLink,
+    HasPermissionDirective,
+    ExportButtonComponent,
     RowActionComponent,
     MoneyPipe,
     TranslatePipe,
@@ -80,8 +93,11 @@ export class OrderListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly session = inject(SessionStore);
+  private readonly transport = inject(ApiClient);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly pageSize = ORDER_PAGE_SIZE;
@@ -110,6 +126,30 @@ export class OrderListComponent implements OnInit {
   readonly paymentLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
   readonly shippingLabels = translatedComputed(() => shippingStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('orders.emptyValue'));
+  readonly savedViewScope = computed(() => {
+    const actor = this.session.tenantAdmin();
+    return actor?.tenant_id ? `tenant.orders.${actor.id}.${actor.tenant_id}` : null;
+  });
+  readonly savedViewLabels = translatedComputed(() => ({
+    views: this.i18n.instant('savedViews.views'),
+    name: this.i18n.instant('savedViews.name'),
+    save: this.i18n.instant('savedViews.save'),
+    remove: this.i18n.instant('savedViews.remove'),
+    unavailable: this.i18n.instant('savedViews.unavailable'),
+  }));
+  readonly selectedIds = linkedSignal(() => {
+    this.page();
+    return [] as number[];
+  });
+  readonly documentsBusy = signal(false);
+  readonly documentResults = signal<readonly { order: string; status: 'ready' | 'pending' | 'unavailable' | 'failed'; url: string | null }[]>([]);
+  private readonly documentUrls = new Set<string>();
+  private documentRequest?: Subscription;
+  readonly exportApi: ExportButtonApi = {
+    start: () => this.api.startExport(this.list.query(), this.selectedIds()),
+    status: (id) => this.api.exportStatus(id),
+    download: (id) => this.api.downloadExport(id),
+  };
 
   readonly statusVariant = orderStatusVariant;
   readonly paymentVariant = paymentStatusVariant;
@@ -124,10 +164,61 @@ export class OrderListComponent implements OnInit {
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );
+    effect(() => {
+      this.selectedIds();
+      this.savedViewScope();
+      untracked(() => this.clearDocuments());
+    }, { injector: this.injector });
+    this.destroyRef.onDestroy(() => this.clearDocuments());
   }
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
+  }
+
+  restoreView(view: SavedListView): void {
+    this.list.applyFilters(view.filters);
+  }
+
+  toggleSelection(id: number): void {
+    this.selectedIds.update((ids) => ids.includes(id) ? ids.filter((selected) => selected !== id) : [...ids, id]);
+  }
+
+  prepareDocuments(): void {
+    if (this.documentsBusy()) return;
+    const selected = this.page()?.items.filter((item) => this.selectedIds().includes(item.id)) ?? [];
+    if (selected.length === 0) return;
+    this.clearDocuments();
+    const invoices = [...new Set(selected.flatMap((order) => order.invoice_id ? [order.invoice_id] : []))];
+    if (invoices.length === 0) {
+      this.documentResults.set(selected.map((order) => ({ order: order.order_number, status: 'unavailable', url: null })));
+      return;
+    }
+    this.documentsBusy.set(true);
+    this.documentRequest = forkJoin(invoices.map((invoice) => this.transport.getBlob(`invoices/${invoice}/pdf`).pipe(
+      map((blob) => {
+        if (blob.type !== 'application/pdf') return { invoice, status: 'pending' as const, url: null };
+        const url = URL.createObjectURL(blob);
+        this.documentUrls.add(url);
+        return { invoice, status: 'ready' as const, url };
+      }),
+      catchError(() => of({ invoice, status: 'failed' as const, url: null })),
+    ))).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.documentsBusy.set(false)),
+    ).subscribe((results) => {
+      this.documentResults.set(selected.map((order) => {
+        const document = results.find((candidate) => candidate.invoice === order.invoice_id);
+        return { order: order.order_number, status: document?.status ?? 'unavailable', url: document?.url ?? null };
+      }));
+    });
+  }
+
+  private clearDocuments(): void {
+    this.documentRequest?.unsubscribe();
+    for (const url of this.documentUrls) URL.revokeObjectURL(url);
+    this.documentUrls.clear();
+    this.documentResults.set([]);
   }
 
   applyPage(event: { page: number; per_page: number }): void {
