@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit df2d64de. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit f8946a00. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // 276 permission keys from 45 module tenant_acl.php files,

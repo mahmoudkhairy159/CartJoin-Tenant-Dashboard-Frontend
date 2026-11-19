@@ -37,6 +37,12 @@ export const reportsRoutes: Routes = [
     },
   },
   {
+    path: 'order-operations',
+    loadComponent: () => import('./order-operations/operations-report.component').then(module => module.OperationsReportComponent),
+    canMatch: [permissionGuard],
+    data: { permission: REPORT_PERMISSIONS.show, title: 'orderOperations.title', breadcrumb: 'orderOperations.title' },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(

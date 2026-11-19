@@ -1,0 +1,273 @@
+<app-entity-card [title]="'orderOperations.title' | translate">
+  <p class="intro">{{ 'orderOperations.description' | translate }}</p>
+  <p class="notice">
+    {{
+      (audience === 'vendor' ? 'orderOperations.vendorScope' : 'orderOperations.storeScope')
+        | translate
+    }}
+  </p>
+  <form class="filters" (ngSubmit)="apply()">
+    <label
+      >{{ 'orderOperations.from' | translate
+      }}<input
+        type="date"
+        name="operationsFrom"
+        [ngModel]="fromDay()"
+        (ngModelChange)="fromDay.set($event)"
+        [max]="maxDay"
+        required
+    /></label>
+    <label
+      >{{ 'orderOperations.to' | translate
+      }}<input
+        type="date"
+        name="operationsTo"
+        [ngModel]="toDay()"
+        (ngModelChange)="toDay.set($event)"
+        [max]="maxDay"
+        required
+    /></label>
+    <app-action-button type="submit" variant="secondary">{{
+      'orderOperations.apply' | translate
+    }}</app-action-button>
+    <app-action-button
+      type="button"
+      variant="secondary"
+      [disabled]="dirty() || loading()"
+      (clicked)="load()"
+      >{{ 'orderOperations.refresh' | translate }}</app-action-button
+    >
+  </form>
+  <p class="hint">{{ 'orderOperations.windowHint' | translate }}</p>
+  @if (rangeError()) {
+    <p role="alert">{{ 'orderOperations.rangeError' | translate }}</p>
+  }
+  @if (dirty()) {
+    <p role="status">{{ 'orderOperations.applyFirst' | translate }}</p>
+  }
+  <div class="actions">
+    <app-action-button
+      *appHasPermission="generatePermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      (clicked)="requestGeneration()"
+      >{{ 'orderOperations.generate' | translate }}</app-action-button
+    >
+    <app-action-button
+      *appHasPermission="exportPermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      (clicked)="requestExport()"
+      >{{ 'orderOperations.export' | translate }}</app-action-button
+    >
+  </div>
+  @if (generation(); as job) {
+    <p class="notice" [attr.role]="job.status === 'failed' ? 'alert' : 'status'">
+      {{ 'orderOperations.generation.' + job.status | translate }}
+    </p>
+  }
+  @if (generationWaiting()) {
+    <p role="status">{{ 'orderOperations.waiting' | translate }}</p>
+  }
+  @if (generationError()) {
+    <p role="alert">{{ 'orderOperations.generationError' | translate }}</p>
+  }
+  @if (exportJob(); as job) {
+    <p role="status">{{ 'orderOperations.exportState.' + job.status | translate }}</p>
+    @if (job.status === 'ready') {
+      <app-action-button
+        *appHasPermission="exportPermission"
+        variant="secondary"
+        [disabled]="downloading() || dirty()"
+        (clicked)="download()"
+        >{{ 'orderOperations.download' | translate }}</app-action-button
+      >
+    }
+  }
+  @if (exportWaiting()) {
+    <p>
+      {{ 'orderOperations.waiting' | translate }}
+      <button type="button" (click)="recheckExport()">
+        {{ 'orderOperations.recheckExport' | translate }}
+      </button>
+    </p>
+  }
+  @if (exportError()) {
+    <p role="alert">{{ 'orderOperations.exportError' | translate }}</p>
+  }
+  @if (loading()) {
+    <p role="status">{{ 'orderOperations.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'orderOperations.error' | translate }}</p>
+  } @else if (snapshot(); as report) {
+    @if (!report.available) {
+      <p class="notice">{{ 'orderOperations.missing' | translate }}</p>
+    } @else {
+      @if (report.stale) {
+        <p class="notice" role="status">{{ 'orderOperations.stale' | translate }}</p>
+      }
+      <dl class="metadata">
+        <div>
+          <dt>{{ 'orderOperations.window' | translate }}</dt>
+          <dd>
+            <bdi
+              >{{ report.period_start + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }} –
+              {{ report.period_end + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }}</bdi
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'orderOperations.cutoff' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.as_of | date: 'medium' : 'UTC' : language() }}</bdi>
+            {{ 'orderOperations.utcExclusive' | translate }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'orderOperations.generated' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.generated_at | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+          </dd>
+        </div>
+        @if (report.stale) {
+          <div>
+            <dt>{{ 'orderOperations.expectedCutoff' | translate }}</dt>
+            <dd>{{ report.expected_as_of | date: 'medium' : 'UTC' : language() }} UTC</dd>
+          </div>
+        }
+      </dl>
+      @for (section of report.sections; track section.key) {
+        <section [attr.aria-labelledby]="'operations-' + section.key">
+          <h2 [id]="'operations-' + section.key">
+            {{ 'orderOperations.sections.' + section.key | translate }}
+          </h2>
+          <p class="hint">{{ 'orderOperations.hints.' + section.key | translate }}</p>
+          <p class="basis">{{ 'orderOperations.bases.' + section.basis | translate }}</p>
+          <p class="notice" role="status">
+            {{
+              (section.available
+                ? section.complete
+                  ? 'orderOperations.supported'
+                  : 'orderOperations.incomplete'
+                : 'orderOperations.unavailable'
+              ) | translate
+            }}
+          </p>
+          @if (section.legacyScopeUnknown) {
+            <p class="notice">{{ 'orderOperations.legacyScopeUnknown' | translate }}</p>
+          }
+          @if (section.reason) {
+            <p>{{ 'orderOperations.noEligibleCommitment' | translate }}</p>
+          }
+          @if (section.rollout) {
+            <p>
+              {{ 'orderOperations.rollout' | translate }}:
+              <bdi>{{ section.rollout | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+            </p>
+          }
+          <dl class="population">
+            @for (row of section.rows; track row.key) {
+              @if (!(audience === 'vendor' && row.key === 'first_party_orders')) {
+                <div>
+                  <dt>{{ 'orderOperations.metrics.' + row.key | translate }}</dt>
+                  <dd>
+                    <bdi>{{
+                      row.value === null ? ('orderOperations.notAvailable' | translate) : row.value
+                    }}</bdi>
+                  </dd>
+                </div>
+              }
+            }
+          </dl>
+          @if (section.key === 'cancellation' || section.key === 'sla') {
+            <p class="rate">
+              <strong
+                >{{
+                  (section.key === 'sla'
+                    ? 'orderOperations.timelinessRate'
+                    : 'orderOperations.cancellationRate'
+                  ) | translate
+                }}: </strong
+              ><bdi>{{
+                section.percentage === null
+                  ? ('orderOperations.notAvailable' | translate)
+                  : section.percentage + '%'
+              }}</bdi>
+            </p>
+          }
+          @for (group of section.groups; track group.key) {
+            <h3>{{ 'orderOperations.groups.' + group.key | translate }}</h3>
+            @if (group.complete !== undefined) {
+              <p>
+                {{
+                  (group.complete ? 'orderOperations.supported' : 'orderOperations.incomplete')
+                    | translate
+                }}
+              </p>
+            }
+            @if (group.rows.length === 0) {
+              <p>{{ 'orderOperations.noSupportedRows' | translate }}</p>
+            }
+            <dl class="population">
+              @for (row of group.rows; track row.key) {
+                <div>
+                  <dt>{{ 'orderOperations.metrics.' + row.key | translate }}</dt>
+                  <dd>
+                    <bdi>{{ row.value }}</bdi>
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+          @if (section.samples.length) {
+            <p>{{ 'orderOperations.latencyMethod' | translate }}</p>
+            <div
+              class="matrix-scroll"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="'orderOperations.latencyTitle' | translate"
+            >
+              <table class="matrix">
+                <caption>
+                  {{
+                    'orderOperations.latencyTitle' | translate
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'orderOperations.sample' | translate }}</th>
+                    <th scope="col">{{ 'orderOperations.sampleCount' | translate }}</th>
+                    <th scope="col">P50 ({{ 'orderOperations.seconds' | translate }})</th>
+                    <th scope="col">P90 ({{ 'orderOperations.seconds' | translate }})</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (sample of section.samples; track sample.key) {
+                    <tr>
+                      <th scope="row">{{ 'orderOperations.groups.' + sample.key | translate }}</th>
+                      <td>{{ sample.sample_count }}</td>
+                      <td>
+                        {{
+                          sample.p50_seconds === null
+                            ? ('orderOperations.notAvailable' | translate)
+                            : sample.p50_seconds
+                        }}
+                      </td>
+                      <td>
+                        {{
+                          sample.p90_seconds === null
+                            ? ('orderOperations.notAvailable' | translate)
+                            : sample.p90_seconds
+                        }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+</app-entity-card>
