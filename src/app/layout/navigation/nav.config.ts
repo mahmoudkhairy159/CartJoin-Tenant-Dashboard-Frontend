@@ -395,6 +395,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             route: '/review-settings',
             permission: REVIEW_PERMISSIONS.settings,
           },
+          {
+            label: 'reviewReminders.title',
+            icon: 'ri-star-line',
+            route: '/review-reminders',
+            permission: 'review-reminders.show',
+          },
         ],
       },
       {

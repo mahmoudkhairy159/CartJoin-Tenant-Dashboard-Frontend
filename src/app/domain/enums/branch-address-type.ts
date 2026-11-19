@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 04e44e81. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit b9fd32e8. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Tenant/App/Enums/BranchAddressType.php  (backed by int)

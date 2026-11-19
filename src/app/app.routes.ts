@@ -491,6 +491,19 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'review-reminders',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/reviews/reminder-operations/reminder-operations.component').then(
+            (module) => module.ReminderOperationsComponent,
+          ),
+        data: {
+          permission: 'review-reminders.show',
+          title: 'reviewReminders.title',
+          breadcrumb: 'reviewReminders.title',
+        },
+      },
+      {
         // No parent permission: the settings singleton and the home layout are
         // two independent keys.
         path: 'storefront',

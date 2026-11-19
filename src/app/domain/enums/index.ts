@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 04e44e81. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit b9fd32e8. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -66,6 +66,7 @@ export * from './loyalty-reservation-status';
 export * from './loyalty-risk-alert-status';
 export * from './loyalty-tier-status';
 export * from './loyalty-transaction-type';
+export * from './marketing-test-acceptance-kind';
 export * from './navigation-menu-item-link-type';
 export * from './notification-action';
 export * from './notification-target';
@@ -109,6 +110,9 @@ export * from './refund-status';
 export * from './return-item-condition';
 export * from './return-refund-method';
 export * from './return-status';
+export * from './review-reminder-channel';
+export * from './review-reminder-reason';
+export * from './review-reminder-status';
 export * from './review-status';
 export * from './review-vote-type';
 export * from './role-permission-type';

@@ -1,0 +1,275 @@
+<app-entity-card [title]="'reviewReminders.title' | translate">
+  <p class="intro">{{ 'reviewReminders.description' | translate }}</p>
+  <p class="notice">{{ 'reviewReminders.testOnly' | translate }}</p>
+  <app-action-button variant="secondary" [disabled]="loading() || retrying()" (clicked)="load()">{{
+    'reviewReminders.refresh' | translate
+  }}</app-action-button>
+  @if (loading()) {
+    <p role="status">{{ 'reviewReminders.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'reviewReminders.error' | translate }}</p>
+  } @else if (data(); as result) {
+    @if (!result.enabled) {
+      <p class="notice">{{ 'reviewReminders.disabled' | translate }}</p>
+    }
+    <div class="operations-layout" [class.has-detail]="selected() !== null">
+      <section [attr.aria-label]="'reviewReminders.requests' | translate">
+        @for (work of result.items; track work.id) {
+          <article
+            class="work"
+            data-testid="review-reminder-work"
+            [class.selected]="selected() === work.id"
+          >
+            <div class="work-heading">
+              <div>
+                <h2>
+                  {{ 'reviewReminders.order' | translate }} <bdi>{{ work.order_reference }}</bdi>
+                </h2>
+                <p class="state">{{ statusKey(work.status) | translate }}</p>
+              </div>
+              <app-action-button
+                variant="secondary"
+                [disabled]="retrying()"
+                (clicked)="inspect(work.id)"
+                >{{ 'reviewReminders.inspect' | translate }}</app-action-button
+              >
+            </div>
+            @if (work.reason) {
+              <p>{{ reasonKey(work.reason) | translate }}</p>
+            }
+            @if (legacy(work)) {
+              <p class="notice">{{ 'reviewReminders.legacy' | translate }}</p>
+            }
+            <dl>
+              <div>
+                <dt>{{ 'reviewReminders.budget' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ work.attempts }}/{{ work.maximum_attempts }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'reviewReminders.due' | translate }}</dt>
+                <dd>
+                  <bdi>{{
+                    (work.due_at | date: 'medium' : undefined : language()) ||
+                      ('reviewReminders.unknownDate' | translate)
+                  }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'reviewReminders.deadline' | translate }}</dt>
+                <dd>
+                  <bdi>{{
+                    (work.deadline_at | date: 'medium' : undefined : language()) ||
+                      ('reviewReminders.unknownDate' | translate)
+                  }}</bdi>
+                </dd>
+              </div>
+            </dl>
+            <ul class="channels">
+              @for (channel of work.channels; track channel.channel) {
+                <li>
+                  {{ channelKey(channel.channel) | translate }}
+                  <span>{{ statusKey(channel.status) | translate }}</span>
+                </li>
+              }
+            </ul>
+          </article>
+        } @empty {
+          <p class="empty">{{ 'reviewReminders.empty' | translate }}</p>
+        }
+        <nav class="pagination" [attr.aria-label]="'reviewReminders.pagination' | translate">
+          <app-action-button
+            variant="secondary"
+            [disabled]="result.current_page <= 1"
+            (clicked)="load(page() - 1)"
+            >{{ 'reviewReminders.previous' | translate }}</app-action-button
+          >
+          <bdi dir="ltr">{{ result.current_page }} / {{ result.last_page }}</bdi>
+          <app-action-button
+            variant="secondary"
+            [disabled]="result.current_page >= result.last_page"
+            (clicked)="load(page() + 1)"
+            >{{ 'reviewReminders.next' | translate }}</app-action-button
+          >
+        </nav>
+      </section>
+      @if (selected(); as selectedId) {
+        <section
+          class="detail"
+          [attr.aria-label]="'reviewReminders.details' | translate"
+          [attr.aria-busy]="detailLoading()"
+        >
+          <div class="work-heading">
+            <h2>{{ 'reviewReminders.details' | translate }}</h2>
+            <app-action-button variant="text" (clicked)="close()">{{
+              'reviewReminders.close' | translate
+            }}</app-action-button>
+          </div>
+          @if (detailLoading()) {
+            <p role="status">{{ 'reviewReminders.loadingDetails' | translate }}</p>
+          } @else if (detailError()) {
+            <p role="alert">{{ 'reviewReminders.detailError' | translate }}</p>
+            <app-action-button variant="secondary" (clicked)="inspect(selectedId)">{{
+              'reviewReminders.refresh' | translate
+            }}</app-action-button>
+          } @else if (detail(); as record) {
+            <p>
+              {{ 'reviewReminders.order' | translate }} <bdi>{{ record.work.order_reference }}</bdi>
+            </p>
+            <p class="state">{{ statusKey(record.work.status) | translate }}</p>
+            <p>{{ 'reviewReminders.budgetHint' | translate }}</p>
+            @if (legacy(record.work)) {
+              <p class="notice">{{ 'reviewReminders.legacy' | translate }}</p>
+            }
+            <dl>
+              <div>
+                <dt>{{ 'reviewReminders.budget' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ record.work.attempts }}/{{ record.work.maximum_attempts }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'reviewReminders.available' | translate }}</dt>
+                <dd>
+                  <bdi>{{
+                    (record.work.available_at | date: 'medium' : undefined : language()) ||
+                      ('reviewReminders.unknownDate' | translate)
+                  }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'reviewReminders.deadline' | translate }}</dt>
+                <dd>
+                  <bdi>{{
+                    (record.work.deadline_at | date: 'medium' : undefined : language()) ||
+                      ('reviewReminders.unknownDate' | translate)
+                  }}</bdi>
+                </dd>
+              </div>
+            </dl>
+            @for (channel of record.channels; track channel.channel) {
+              <article class="channel-detail">
+                <h3>{{ channelKey(channel.channel) | translate }}</h3>
+                <p class="state">{{ statusKey(channel.status) | translate }}</p>
+                @if (channel.reason) {
+                  <p>{{ reasonKey(channel.reason) | translate }}</p>
+                }
+                <dl>
+                  <div>
+                    <dt>{{ 'reviewReminders.channelAttempts' | translate }}</dt>
+                    <dd>
+                      <bdi>{{ channel.attempts }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'reviewReminders.available' | translate }}</dt>
+                    <dd>
+                      <bdi>{{
+                        (channel.available_at | date: 'medium' : undefined : language()) ||
+                          ('reviewReminders.unknownDate' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  @if (channel.accepted_test_at) {
+                    <div>
+                      <dt>{{ 'reviewReminders.testAcceptedAt' | translate }}</dt>
+                      <dd>
+                        <bdi>{{
+                          channel.accepted_test_at | date: 'medium' : undefined : language()
+                        }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                  @if (channel.in_app_available_at) {
+                    <div>
+                      <dt>{{ 'reviewReminders.inAppAt' | translate }}</dt>
+                      <dd>
+                        <bdi>{{
+                          channel.in_app_available_at | date: 'medium' : undefined : language()
+                        }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </article>
+            }
+            <h3>{{ 'reviewReminders.history' | translate }}</h3>
+            <ol class="history">
+              @for (attempt of record.attempts.items; track attempt.id) {
+                <li>
+                  <p>
+                    <bdi>{{ attempt.attempted_at | date: 'medium' : undefined : language() }}</bdi>
+                  </p>
+                  <p>
+                    {{ channelKey(attempt.channel) | translate }} ·
+                    {{ outcomeKey(attempt.outcome) | translate }}
+                  </p>
+                  @if (attempt.reason) {
+                    <p>{{ reasonKey(attempt.reason) | translate }}</p>
+                  }
+                </li>
+              } @empty {
+                <li>{{ 'reviewReminders.noHistory' | translate }}</li>
+              }
+            </ol>
+            @if (record.attempts.last_page > 1) {
+              <nav
+                class="pagination"
+                [attr.aria-label]="'reviewReminders.historyPagination' | translate"
+              >
+                <app-action-button
+                  variant="secondary"
+                  [disabled]="record.attempts.current_page <= 1"
+                  (clicked)="inspect(selectedId, record.attempts.current_page - 1)"
+                  >{{ 'reviewReminders.previous' | translate }}</app-action-button
+                >
+                <bdi dir="ltr"
+                  >{{ record.attempts.current_page }} / {{ record.attempts.last_page }}</bdi
+                >
+                <app-action-button
+                  variant="secondary"
+                  [disabled]="record.attempts.current_page >= record.attempts.last_page"
+                  (clicked)="inspect(selectedId, record.attempts.current_page + 1)"
+                  >{{ 'reviewReminders.next' | translate }}</app-action-button
+                >
+              </nav>
+            }
+            @if (canRetry(record.work)) {
+              <form
+                *appHasPermission="retryPermission"
+                [formGroup]="form"
+                (ngSubmit)="retry()"
+                class="retry-form"
+              >
+                <h3>{{ 'reviewReminders.retry' | translate }}</h3>
+                <label for="review-reminder-reason">{{
+                  'reviewReminders.reason' | translate
+                }}</label>
+                <textarea
+                  id="review-reminder-reason"
+                  formControlName="reason"
+                  rows="3"
+                  maxlength="500"
+                  aria-describedby="review-reminder-hint"
+                  [attr.aria-invalid]="
+                    form.controls.reason.touched && form.controls.reason.invalid ? true : null
+                  "
+                ></textarea>
+                <p id="review-reminder-hint">{{ 'reviewReminders.reasonHint' | translate }}</p>
+                <app-action-button
+                  variant="secondary"
+                  type="submit"
+                  [disabled]="form.invalid || retrying()"
+                  >{{ 'reviewReminders.retry' | translate }}</app-action-button
+                >
+              </form>
+            } @else {
+              <p class="notice">{{ 'reviewReminders.noRetry' | translate }}</p>
+            }
+          }
+        </section>
+      }
+    </div>
+  }
+</app-entity-card>
