@@ -1,0 +1,179 @@
+<mat-card class="operations-card">
+  <div class="operations-actions">
+    <h3>{{ 'operations.finance.detail' | translate }}</h3>
+    <button mat-stroked-button type="button" [disabled]="loading() || busy()" (click)="reload()">
+      {{ 'operations.refreshCase' | translate }}
+    </button>
+    <button mat-button type="button" [disabled]="busy()" (click)="closed.emit()">
+      {{ 'operations.finance.close' | translate }}
+    </button>
+  </div>
+  @if (error()) {
+    <p class="operations-alert" role="alert">{{ error() | translate }}</p>
+  }
+  @if (saved()) {
+    <p role="status">{{ 'operations.finance.saved' | translate }}</p>
+  }
+  @if (loading()) {
+    <p role="status">{{ 'operations.loading' | translate }}</p>
+  } @else if (record(); as item) {
+    <dl class="operations-details">
+      <div>
+        <dt>{{ 'operations.finance.category' | translate }}</dt>
+        <dd>{{ 'operations.finance.kind.' + item.kind | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'operations.finance.status' | translate }}</dt>
+        <dd>{{ 'operations.finance.state.' + item.state | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'operations.finance.reason' | translate }}</dt>
+        @let reasonKey = 'operations.finance.reasons.' + item.reason;
+        @let reason = reasonKey | translate;
+        <dd [title]="item.reason">
+          {{ reason === reasonKey ? ('operations.finance.reasonUnknown' | translate) : reason }}
+        </dd>
+      </div>
+      @if (item.provider) {
+        <div>
+          <dt>{{ 'operations.finance.provider' | translate }}</dt>
+          <dd>
+            <bdi>{{ item.provider }}</bdi>
+          </dd>
+        </div>
+      }
+      @if (item.amount !== null) {
+        <div>
+          <dt>{{ 'operations.finance.amount' | translate }}</dt>
+          <dd>
+            <bdi
+              >{{ item.amount }}
+              {{ item.currency_code ?? (item.currency_id ? '#' + item.currency_id : '—') }}</bdi
+            >
+          </dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'operations.owner' | translate }}</dt>
+        <dd><app-entity-link type="tenant-admin" [id]="item.owner_id" [name]="null" /></dd>
+      </div>
+      <div>
+        <dt>{{ 'operations.finance.openedAt' | translate }}</dt>
+        <dd>{{ item.opened_at | localDateTime }}</dd>
+      </div>
+      @if (item.due_at) {
+        <div>
+          <dt>{{ 'operations.due' | translate }}</dt>
+          <dd>{{ item.due_at | localDateTime }}</dd>
+        </div>
+      }
+      @if (item.payment_event_id) {
+        <div>
+          <dt>{{ 'operations.finance.eventId' | translate }}</dt>
+          <dd>
+            <bdi>{{ item.payment_event_id }}</bdi>
+          </dd>
+        </div>
+      }
+    </dl>
+    <div class="operations-actions" [attr.aria-label]="'operations.reference' | translate">
+      @if (item.invoice_id) {
+        <app-entity-link type="invoice" [id]="item.invoice_id">
+          {{ 'operations.finance.invoiceLink' | translate }} <bdi>#{{ item.invoice_id }}</bdi>
+        </app-entity-link>
+      }
+      @if (item.order_id) {
+        <app-entity-link type="order" [id]="item.order_id">
+          {{ 'operations.finance.orderLink' | translate }} <bdi>#{{ item.order_id }}</bdi>
+        </app-entity-link>
+      }
+      @if (item.payment_id) {
+        <a
+          mat-button
+          *appHasPermission="'payments.show'"
+          routerLink="/payments"
+          [queryParams]="{ paymentId: item.payment_id }"
+        >
+          {{ 'operations.finance.paymentLink' | translate }} <bdi>#{{ item.payment_id }}</bdi>
+        </a>
+      }
+      @if (item.refund_id) {
+        <app-entity-link type="refund" [id]="item.refund_id">
+          {{ 'operations.finance.refundLink' | translate }} <bdi>#{{ item.refund_id }}</bdi>
+        </app-entity-link>
+      }
+    </div>
+    @if (item.state === 'checking') {
+      <p role="status">{{ checkingMessage() | translate }}</p>
+    }
+    <div class="operations-actions">
+      @if (can('assign')) {
+        <button mat-stroked-button type="button" (click)="submit('assign')">
+          {{ 'operations.finance.actions.assign' | translate }}
+        </button>
+      }
+      @if (can('request-check')) {
+        <button mat-stroked-button type="button" (click)="submit('request-check')">
+          {{ 'operations.finance.actions.request-check' | translate }}
+        </button>
+      }
+      @if (can('replace-failed-leg')) {
+        <button mat-stroked-button type="button" (click)="confirmReplacement()">
+          {{ 'operations.finance.actions.replace-failed-leg' | translate }}
+        </button>
+      }
+    </div>
+    @if (can('submit-evidence')) {
+      <form (ngSubmit)="submit('submit-evidence')">
+        <p>{{ 'operations.finance.evidenceHelp' | translate }}</p>
+        <mat-form-field>
+          <mat-label>{{ 'operations.finance.eventId' | translate }}</mat-label>
+          <input
+            matInput
+            type="number"
+            min="1"
+            step="1"
+            name="event_id"
+            [ngModel]="eventId()"
+            (ngModelChange)="eventId.set($event)"
+          />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'operations.finance.providerReference' | translate }}</mat-label>
+          <input
+            matInput
+            name="reference"
+            maxlength="128"
+            dir="ltr"
+            [ngModel]="reference()"
+            (ngModelChange)="reference.set($event)"
+          />
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="!validEvidence()">
+          {{ 'operations.finance.actions.submit-evidence' | translate }}
+        </button>
+      </form>
+    }
+    <h3>{{ 'operations.finance.history' | translate }}</h3>
+    <ol class="operations-history">
+      @for (event of item.events ?? []; track event.id) {
+        <li>
+          <div class="operations-event-meta">
+            <time [attr.datetime]="event.created_at">{{ event.created_at | localDateTime }}</time>
+            <bdi>{{ event.type }}</bdi>
+            @if (event.actor_id) {
+              <app-entity-link type="tenant-admin" [id]="event.actor_id" [name]="null" />
+            }
+          </div>
+          @if (event.reason) {
+            <p>
+              <bdi>{{ event.reason }}</bdi>
+            </p>
+          }
+        </li>
+      } @empty {
+        <li>{{ 'operations.finance.emptyHistory' | translate }}</li>
+      }
+    </ol>
+  }
+</mat-card>

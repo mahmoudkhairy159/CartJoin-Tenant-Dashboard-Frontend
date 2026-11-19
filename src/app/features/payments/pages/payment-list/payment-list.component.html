@@ -49,13 +49,54 @@
 
           <!-- Decimal strings, rendered exactly as received. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payment-list__numeric"
-              >{{ row.amount | money }}
-              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
-            >
+            @if (row.order_payment; as context) {
+              @if (context.invoice_total != null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
+                  <bdi dir="ltr" class="app-money">
+                    {{ context.invoice_total | money }}
+                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                  </bdi>
+                </div>
+              }
+              @if (context.invoice_amount !== null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>{{ 'payments.orderContext.invoiceAmount' | translate }}</span>
+                  <bdi dir="ltr" class="app-money">
+                    {{ context.invoice_amount | money }}
+                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                  </bdi>
+                </div>
+              }
+              @if (context.order_amount !== null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>
+                    {{
+                      (context.scope === 'direct_order'
+                        ? 'payments.orderContext.directAmount'
+                        : 'payments.orderContext.allocatedAmount') | translate
+                    }}
+                  </span>
+                  <bdi dir="ltr" class="app-money">
+                    {{ context.order_amount | money }}
+                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                  </bdi>
+                </div>
+              } @else {
+                <span class="muted-color">{{ 'payments.orderContext.sharedAmount' | translate }}</span>
+              }
+            } @else {
+              <bdi dir="ltr" class="app-money payment-list__numeric">
+                {{ row.amount | money }}
+                <span class="app-money__currency">{{ row.currency?.code }}</span>
+              </bdi>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
+            @if (row.order_payment?.invoice_amount != null) {
+              <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
+            }
             <bdi dir="ltr" class="app-money payment-list__numeric"
               >{{ row.refunded_amount | money }}
               <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
@@ -94,6 +135,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
+            @if (canReadReconciliation()) {
+              <a [routerLink]="['/marketplace-operations/reconciliation/payment', row.id]">
+                {{ 'operations.finance.sourceHistory' | translate }}
+              </a>
+            }
             @if (awaitsCapture(row) && canConfirmCapture()) {
               @if (rejectingId() === row.id) {
                 <form
@@ -145,7 +191,7 @@
                   </app-action-button>
                 </span>
               }
-            } @else {
+            } @else if (!canReadReconciliation()) {
               <bdi>{{ dash() }}</bdi>
             }
           </ng-template>

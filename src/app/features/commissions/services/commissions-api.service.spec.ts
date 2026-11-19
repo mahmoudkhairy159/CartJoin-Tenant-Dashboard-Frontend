@@ -102,21 +102,21 @@ describe('CommissionsApiService', () => {
     expect(request.request.params.get('quantity')).toBe('2');
     // Omitted optionals are not sent as empty strings.
     expect(request.request.params.has('product_id')).toBe(false);
-    request.flush(envelope({ commission_amount: '25.00' }));
+    request.flush(envelope({ commission: { amount: '25.00' }, base: { base: '250.00' } }));
+  });
+
+  it('passes the normalized as-of instant and currency to preview', () => {
+    service
+      .preview({ vendor_id: 4, currency_id: 3, amount: '10.00', as_of: '2099-01-02T01:02:03Z' })
+      .subscribe();
+    const request = expectOne('/commissions/preview', 'GET');
+    expect(request.request.params.get('currency_id')).toBe('3');
+    expect(request.request.params.get('as_of')).toBe('2099-01-02T01:02:03Z');
   });
 
   it('captures a whole order, not a line', () => {
     service.capture({ order_id: 77 }).subscribe();
     expect(expectOne('/commissions/capture', 'POST').request.body).toEqual({ order_id: 77 });
-  });
-
-  it('queues the vendor statement export', () => {
-    service
-      .startExport({ vendor_id: 4, currency_id: 1, from: '2026-01-01', to: '2026-02-01' })
-      .subscribe();
-
-    const body = expectOne('/commissions/export', 'POST').request.body as Record<string, unknown>;
-    expect(body).toEqual({ vendor_id: 4, currency_id: 1, from: '2026-01-01', to: '2026-02-01' });
   });
 
   it('drives the rule apiResource and its two lifecycle verbs', () => {
@@ -142,6 +142,7 @@ describe('CommissionsApiService', () => {
   it('writes a manual adjustment with a signed amount', () => {
     service
       .createAdjustment({
+        idempotency_key: 'adjustment-intent',
         vendor_id: 4,
         currency_id: 1,
         amount: '-15.00',
@@ -155,6 +156,7 @@ describe('CommissionsApiService', () => {
       unknown
     >;
     expect(body['amount']).toBe('-15.00');
+    expect(body['idempotency_key']).toBe('adjustment-intent');
     expect(body['type']).toBe(CommissionAdjustmentType.CORRECTION);
     expect(Object.keys(body)).not.toContain('tenant_id');
   });

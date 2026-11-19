@@ -34,6 +34,7 @@ export interface PaymentListQuery {
   status?: PaymentPaymentStatus | string;
   provider?: PaymentGatewayProvider | string;
   orderId?: number;
+  paymentId?: number;
 }
 
 export interface PaymentGatewayListQuery {
@@ -87,6 +88,7 @@ export class PaymentsApiService {
         status: query.status,
         provider: query.provider,
         orderId: query.orderId,
+        paymentId: query.paymentId,
       }),
     });
   }

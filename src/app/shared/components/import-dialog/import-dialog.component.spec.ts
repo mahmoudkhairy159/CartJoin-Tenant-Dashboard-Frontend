@@ -355,8 +355,8 @@ describe('ImportDialogComponent', () => {
       component.downloadTemplate();
 
       const http = TestBed.inject(HttpTestingController);
-      // A failing blob request carries its error body as a Blob too, so the
-      // component can only key off the status — which is exactly what it does.
+      // The interceptor decodes a download error body asynchronously. The
+      // component still chooses the message from its HTTP status.
       http
         .expectOne(apiUrl('/import-templates/tenants'))
         .flush(
@@ -364,7 +364,9 @@ describe('ImportDialogComponent', () => {
           { status: 404, statusText: 'Not Found' },
         );
 
-      expect(component.templateError()).toBe('export.import.template.missing');
+      await vi.waitFor(() =>
+        expect(component.templateError()).toBe('export.import.template.missing'),
+      );
       expect(component.templateDownloading()).toBe(false);
       http.verify();
     });

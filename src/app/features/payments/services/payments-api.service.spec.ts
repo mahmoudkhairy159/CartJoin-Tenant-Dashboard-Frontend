@@ -149,11 +149,14 @@ describe('PaymentsApiService', () => {
   });
 
   it('sends only the whitelisted filters', () => {
-    service.listPayments({ status: PaymentPaymentStatus.PENDING_APPROVAL, orderId: 7 }).subscribe();
+    service
+      .listPayments({ status: PaymentPaymentStatus.PENDING_APPROVAL, orderId: 7, paymentId: 22 })
+      .subscribe();
 
     const request = expectOne('/payments', 'GET');
     expect(request.request.params.get('status')).toBe(PaymentPaymentStatus.PENDING_APPROVAL);
     expect(request.request.params.get('orderId')).toBe('7');
+    expect(request.request.params.get('paymentId')).toBe('22');
     expect(request.request.params.has('tenantId')).toBe(false);
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     request.flush(page());

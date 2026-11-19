@@ -25,6 +25,10 @@ export const CREDIT_NOTE_PERMISSIONS = {
   show: 'credit-notes.show',
 } as const satisfies Record<string, PermissionKey>;
 
+export const INVOICE_SEQUENCE_PERMISSIONS = {
+  show: 'invoice-sequences.show',
+} as const satisfies Record<string, PermissionKey>;
+
 /**
  * One key for both halves. Unlike the return policy — whose `manage` key gates
  * a read with no write behind it — this one really does manage something.

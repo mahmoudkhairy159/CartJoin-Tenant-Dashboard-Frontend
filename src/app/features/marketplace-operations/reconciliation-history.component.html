@@ -1,0 +1,49 @@
+<app-entity-card [title]="'operations.finance.sourceHistory' | translate">
+  @if (!scope()) {
+    <p role="alert">{{ 'operations.finance.detailError' | translate }}</p>
+  } @else if (result(); as response) {
+    @if (response.cases; as cases) {
+      @if (cases.items.length) {
+        <ul class="list-unstyled mb-3">
+          @for (item of cases.items; track item.id) {
+            <li class="d-flex align-items-center gap-2 flex-wrap">
+              <button mat-button type="button" (click)="select(item.id)">
+                {{ 'operations.finance.kind.' + item.kind | translate }}
+              </button>
+              <span>{{ 'operations.finance.state.' + item.state | translate }}</span>
+            </li>
+          }
+        </ul>
+        @if (cases.pagination.last_page > 1) {
+          <button
+            mat-button
+            type="button"
+            [disabled]="response.page <= 1"
+            (click)="loadPage(response.page - 1)"
+          >
+            {{ 'operations.previous' | translate }}
+          </button>
+          <button
+            mat-button
+            type="button"
+            [disabled]="response.page >= cases.pagination.last_page"
+            (click)="loadPage(response.page + 1)"
+          >
+            {{ 'operations.next' | translate }}
+          </button>
+        }
+      } @else {
+        <p>{{ 'operations.finance.noSourceHistory' | translate }}</p>
+      }
+    } @else {
+      <p role="alert">{{ 'operations.finance.detailError' | translate }}</p>
+      <button mat-button type="button" (click)="retry()">{{ 'actions.retry' | translate }}</button>
+    }
+  } @else {
+    <p role="status">{{ 'operations.loading' | translate }}</p>
+  }
+</app-entity-card>
+
+@if (selection(); as item) {
+  <app-reconciliation-detail [selection]="item" (closed)="select(null)" />
+}

@@ -67,6 +67,7 @@ export type ReportGranularity = (typeof REPORT_GRANULARITIES)[number];
  * else carries `available: false` and a `reason`.
  */
 export interface ReportPayload {
+  generated_at?: string;
   report_type: string;
   available: boolean;
   /** Only on an unavailable report; `not_yet_available` in practice. */

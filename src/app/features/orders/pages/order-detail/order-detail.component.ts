@@ -11,7 +11,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -54,6 +54,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { downloadBlob } from '@shared/utils/download-blob';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { SHIPMENT_PERMISSIONS } from '@features/shipping/shipping.permissions';
 import { OrdersApiService } from '../../services/orders-api.service';
@@ -126,6 +127,7 @@ export class OrderDetailComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly confirm = createConfirmAction();
 
   readonly permissionsMap = ORDER_PERMISSIONS;
@@ -139,6 +141,7 @@ export class OrderDetailComponent {
   readonly loadError = signal('errors.generic');
   readonly order = signal<Order | null>(null);
   readonly orderId = signal<number | null>(null);
+  readonly confirmationBusy = signal(false);
   readonly addingNote = signal(false);
   /**
    * A refetch of an order already on screen — after a status change, a
@@ -148,6 +151,30 @@ export class OrderDetailComponent {
    */
   readonly refreshing = signal(false);
   readonly noteError = signal<string | null>(null);
+
+  downloadConfirmation(): void {
+    const order = this.order();
+    const admin = this.session.tenantAdmin();
+    if (!order || !admin || this.confirmationBusy() || !this.permissions.has(admin.role, this.permissionsMap.show)) return;
+
+    this.confirmationBusy.set(true);
+    this.api.confirmation(order.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.confirmationBusy.set(false)),
+    ).subscribe({
+      next: (blob) => {
+        const current = this.session.tenantAdmin();
+        if (this.order()?.id !== order.id || current?.id !== admin.id || current.tenant_id !== admin.tenant_id ||
+          !this.permissions.has(current.role, this.permissionsMap.show)) return;
+        if (!blob.size || !blob.type.startsWith('text/html')) {
+          this.toast.error('orders.actions.confirmationFailed');
+          return;
+        }
+        downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
+      },
+      error: () => this.toast.error('orders.actions.confirmationFailed'),
+    });
+  }
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentLabels = translatedComputed(() => paymentStatusLabels(this.i18n));

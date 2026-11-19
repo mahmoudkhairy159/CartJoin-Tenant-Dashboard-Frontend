@@ -32,6 +32,19 @@
         settle and withdraw forms.
       -->
       <ng-container detailHeaderActions>
+        @if (canReadReconciliation()) {
+          <a [routerLink]="['/marketplace-operations/reconciliation/refund', record.id]">
+            {{ 'operations.finance.sourceHistory' | translate }}
+          </a>
+        }
+        @if (canReadCreditNotes()) {
+          <a
+            [routerLink]="['/invoices/credit-notes']"
+            [queryParams]="{ refundId: record.id }"
+          >
+            {{ 'creditNotes.title' | translate }}
+          </a>
+        }
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"

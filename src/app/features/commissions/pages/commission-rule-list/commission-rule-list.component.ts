@@ -1,3 +1,4 @@
+import { commissionUtcInput } from '../../models/commission-effective-time';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -116,8 +117,42 @@ export class CommissionRuleListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => ruleStatusLabels(this.i18n));
   readonly typeLabels = translatedComputed(() => ruleTypeLabels(this.i18n));
   readonly statusVariant = ruleStatusVariant;
-  readonly canActivate = canActivateRule;
-  readonly canDeactivate = canDeactivateRule;
+  canActivate(row: CommissionRule): boolean {
+    return (
+      canActivateRule(row.status) &&
+      (row.effective_until == null || new Date(row.effective_until).getTime() > Date.now())
+    );
+  }
+
+  canDeactivate(row: CommissionRule): boolean {
+    return (
+      !row.has_successor &&
+      row.window_status !== 'ended' &&
+      !(row.replaces_rule_id != null && row.window_status === 'scheduled') &&
+      canDeactivateRule(row.status)
+    );
+  }
+
+  canScheduleReplacement(row: CommissionRule): boolean {
+    return (
+      !row.has_successor &&
+      canDeactivateRule(row.status) &&
+      row.window_status !== 'ended' &&
+      (row.type !== CommissionRuleType.FIXED || row.currency_id != null)
+    );
+  }
+
+  canDelete(row: CommissionRule): boolean {
+    return !row.has_successor && row.replaces_rule_id == null && !this.isLocked(row);
+  }
+
+  isLocked(row: CommissionRule): boolean {
+    return (
+      row.window_status === 'ended' ||
+      (row.window_status === 'effective' &&
+        (row.effective_from != null || row.effective_until != null))
+    );
+  }
 
   ngOnInit(): void {
     this.list = new ListPageController<CommissionRule, CommissionRuleFilters>(
@@ -149,13 +184,42 @@ export class CommissionRuleListComponent implements OnInit {
     void this.router.navigate(['/commission-rules/new']);
   }
 
+  createBulk(): void {
+    void this.router.navigate(['/commission-rules/bulk']);
+  }
+
+  windowText(iso: string): string {
+    return commissionUtcInput(iso).replace('T', ' ');
+  }
+
   editLink(row: CommissionRule): (string | number)[] {
     return ['/commission-rules', row.id];
   }
 
   /** A percentage rule's value is a rate; a fixed rule's is an amount. */
   valueText(row: CommissionRule): string {
-    return row.type === CommissionRuleType.PERCENTAGE ? `${row.value}%` : row.value;
+    const currency = row.currency_code ?? (row.currency_id ? '#' + row.currency_id : '');
+    const money = (amount: string) => (currency ? amount + ' ' + currency : amount);
+    const base = row.type === CommissionRuleType.PERCENTAGE ? row.value + '%' : money(row.value);
+    const parts = [base];
+    if (row.fixed_amount !== null && row.fixed_amount !== undefined)
+      parts.push('+ ' + money(row.fixed_amount));
+    if (row.minimum_amount !== null && row.minimum_amount !== undefined) {
+      parts.push(
+        this.i18n.instant('commissions.rules.form.fields.minimum') +
+          ' ' +
+          money(row.minimum_amount),
+      );
+    }
+    if (
+      row.type === CommissionRuleType.PERCENTAGE &&
+      row.fixed_amount == null &&
+      row.minimum_amount == null &&
+      currency
+    ) {
+      parts.push(currency);
+    }
+    return parts.join(' · ');
   }
 
   confirmActivate(row: CommissionRule): void {

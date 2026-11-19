@@ -1,0 +1,143 @@
+@if (canRead()) {
+  <section id="invoice-sequence-findings">
+    <app-entity-card [title]="'invoices.sequences.findings.title' | translate">
+      @if (result() === undefined) {
+        <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+      } @else if (result() === null) {
+        <app-error-state
+          [title]="'invoices.sequences.error.title' | translate"
+          [message]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="retry()"
+        />
+      } @else if (result(); as audit) {
+        @if (audit.audit_pending || (!audit.audited_at && data()?.items?.length === 0)) {
+          <app-empty-state
+            icon="ri-time-line"
+            [title]="'invoices.sequences.pending.title' | translate"
+            [description]="'invoices.sequences.pending.description' | translate"
+            [actionLabel]="'actions.retry' | translate"
+            (action)="retry()"
+          />
+        } @else {
+          @if (audit.audited_at) {
+            <p class="muted-color" data-testid="sequence-findings-snapshot">
+              {{ 'invoices.sequences.latestSnapshotAt' | translate }}
+              <bdi dir="auto">{{ audit.audited_at | date: 'medium': 'UTC' }}</bdi>
+            </p>
+          }
+          @if (data(); as page) {
+            @if (page.items.length) {
+              <app-data-table
+                [data]="page"
+                [columns]="columns()"
+                [compact]="true"
+                [tableLabel]="'invoices.sequences.findings.title' | translate"
+                (pageChange)="changePage($event)"
+              >
+                <ng-template appDataTableCell="kind" let-row>{{
+                  kindLabel(row.kind) | translate
+                }}</ng-template>
+                <ng-template appDataTableCell="period" let-row
+                  ><bdi dir="ltr">{{ row.period || '—' }}</bdi></ng-template
+                >
+                <ng-template appDataTableCell="series" let-row>{{
+                  seriesLabel(row.series) | translate
+                }}</ng-template>
+                <ng-template appDataTableCell="range" let-row
+                  ><bdi dir="ltr">{{ range(row) }}</bdi></ng-template
+                >
+                <ng-template appDataTableCell="document" let-row>
+                  @if (hasDocument(row)) {
+                    <button
+                      type="button"
+                      class="action-button action-button--secondary"
+                      data-testid="sequence-finding-source"
+                      (click)="showDocument(row)"
+                    >
+                      <bdi dir="auto">{{ row.document_number || '#' + row.document_id }}</bdi>
+                    </button>
+                  } @else {
+                    <bdi dir="ltr">—</bdi>
+                  }
+                </ng-template>
+                <ng-template appDataTableCell="audited_at" let-row>
+                  <bdi dir="auto">{{ (row.audited_at | date: 'medium': 'UTC') ?? '—' }}</bdi>
+                </ng-template>
+              </app-data-table>
+            } @else {
+              <app-empty-state
+                icon="ri-checkbox-circle-line"
+                [title]="'invoices.sequences.findings.empty' | translate"
+              />
+            }
+          }
+        }
+      }
+    </app-entity-card>
+  </section>
+
+  @if (selectedDocument()) {
+    <app-entity-card [title]="'invoices.sequences.findings.source' | translate">
+      <div entityCardActions>
+        <button
+          type="button"
+          class="action-button action-button--secondary"
+          (click)="closeDocument()"
+        >
+          {{ 'actions.close' | translate }}
+        </button>
+      </div>
+      @if (document() === undefined) {
+        <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+      } @else if (document(); as source) {
+        <dl class="entity-detail__facts" data-testid="sequence-source-details">
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.sequences.findings.document' | translate }}</dt>
+            <dd>
+              @if (source.document_type === 'invoice') {
+                <app-entity-link type="invoice" [id]="source.document_id">
+                  <bdi dir="auto">{{ source.document_number }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="auto">{{ source.document_number }}</bdi>
+              }
+            </dd>
+          </div>
+          @if (source.document_type === 'credit_note' && source.invoice_id) {
+            <div class="entity-detail__fact">
+              <dt>{{ 'invoices.sequences.findings.relatedInvoice' | translate }}</dt>
+              <dd><app-entity-link type="invoice" [id]="source.invoice_id" /></dd>
+            </div>
+          }
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.sequences.columns.period' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ source.period || '—' }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.sequences.snapshotAt' | translate }}</dt>
+            <dd>
+              <bdi dir="auto">{{ (source.audited_at | date: 'medium': 'UTC') ?? '—' }}</bdi>
+            </dd>
+          </div>
+        </dl>
+        <ul>
+          @for (finding of source.exceptions; track finding.id) {
+            <li>
+              {{ kindLabel(finding.kind) | translate }} <bdi dir="ltr">{{ range(finding) }}</bdi>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-error-state
+          [title]="'invoices.sequences.findings.sourceUnavailable' | translate"
+          [message]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="retryDocument()"
+        />
+      }
+    </app-entity-card>
+  }
+}

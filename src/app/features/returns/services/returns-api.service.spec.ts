@@ -121,6 +121,14 @@ describe('ReturnsApiService', () => {
     expectOne('/return-policy', 'GET').flush(envelope({ return_window_days: 14 }));
   });
 
+  it('verifies a retained pickup with only the tracking number and receipt revision', () => {
+    const pickup = { status: 'closed', revision: 6, manual_allowed: true, has_unresolved_pickup: false };
+    service.recoverBostaPickup(2, '00091', 5).subscribe((data) => expect(data).toEqual(pickup));
+    const request = expectOne('/returns/2/bosta-pickup/recover', 'POST');
+    expect(request.request.body).toEqual({ tracking_number: '00091', revision: 5 });
+    request.flush(envelope(pickup));
+  });
+
   function expectOne(path: string, method: string) {
     return http.expectOne((r) => r.url === apiUrl(path) && r.method === method);
   }

@@ -34,11 +34,15 @@ export const INVOICE_FILTER_SPEC: FilterSpec<InvoiceFilters> = {
 export type InvoicePageQuery = ListQuery<InvoiceFilters>;
 
 export interface CreditNoteFilters {
+  orderId: number;
+  refundId: number;
   /** Relationship-scope key; no toolbar control. */
   invoiceId: number;
 }
 
 export const CREDIT_NOTE_FILTER_SPEC: FilterSpec<CreditNoteFilters> = {
+  orderId: positiveIntegerQueryValue,
+  refundId: positiveIntegerQueryValue,
   invoiceId: positiveIntegerQueryValue,
 };
 

@@ -2,13 +2,83 @@
   <div class="card-body">
     <div class="d-flex justify-content-between gap-2">
       <h3 class="h5">{{ 'orderAmendments.title' | translate }}</h3>
-      <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="load()">
+      <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="refresh()">
         {{ 'orderAmendments.refresh' | translate }}
       </button>
     </div>
     @if (error()) {
       <p class="text-danger" role="alert">{{ 'orderAmendments.failed' | translate }}</p>
     }
+    <section class="mt-3 mb-4" aria-labelledby="buyer-change-requests-title">
+      <h4 id="buyer-change-requests-title" class="h6">{{ 'orderAmendments.buyer.title' | translate }}</h4>
+      @if (buyerError(); as message) {
+        <p class="text-danger" role="alert" data-testid="buyer-review-error">{{ message | translate }}</p>
+      }
+      @if (buyerRequests(); as page) {
+        @for (request of page.items; track request.id) {
+          <article class="border-bottom py-3" [attr.data-testid]="'buyer-change-request-' + request.id">
+            <h5 class="h6">{{ itemName(request.order_item_id) }}</h5>
+            <dl class="mb-2">
+              <dt>{{ 'orderAmendments.buyer.requested-units' | translate }}</dt>
+              <dd><bdi>{{ request.quantity }}</bdi></dd>
+              <dt>{{ 'orderAmendments.buyer.requested-on' | translate }}</dt>
+              <dd><bdi>{{ request.created_at | localDateTime }}</bdi></dd>
+              <dt>{{ 'orderAmendments.buyer.request-reason' | translate }}</dt>
+              <dd dir="auto">{{ request.reason }}</dd>
+              <dt>{{ 'orderAmendments.buyer.review-decision' | translate }}</dt>
+              <dd data-testid="buyer-review-decision">
+                {{ 'orderAmendments.buyer.decision.' + request.decision | translate }}
+                @if (request.reviewed_at) { <bdi>{{ request.reviewed_at | localDateTime }}</bdi> }
+              </dd>
+              @if (request.review_reason) {
+                <dt>{{ 'orderAmendments.buyer.review-reason' | translate }}</dt>
+                <dd dir="auto">{{ request.review_reason }}</dd>
+              }
+              @if (request.amendment; as amendment) {
+                <dt>{{ 'orderAmendments.buyer.amendment' | translate }} <bdi>#{{ amendment.id }}</bdi></dt>
+                <dd data-testid="buyer-review-amendment">{{ 'orderAmendments.buyer.execution.' + amendment.status | translate }}</dd>
+                <dt>{{ 'orderAmendments.buyer.refund' | translate }}</dt>
+                <dd data-testid="buyer-review-refund">
+                  {{ 'orderAmendments.buyer.money.' + amendment.refund_status | translate }}
+                  @if (amendment.refund_counts.total) {
+                    <div class="small">{{ 'orderAmendments.buyer.refund-parts' | translate: amendment.refund_counts }}</div>
+                  }
+                </dd>
+              }
+            </dl>
+            @if (request.decision === 'pending') {
+              <label class="d-block">
+                {{ 'orderAmendments.buyer.reason-instructions' | translate }}
+                <textarea class="form-control" rows="2" maxlength="500" dir="auto"
+                  [(ngModel)]="buyerReviewReasons[request.id]" [disabled]="buyerBusy()"></textarea>
+              </label>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="button" class="btn btn-primary" [disabled]="buyerBusy()" (click)="reviewBuyerRequest(request.id, 'approve')"
+                  data-testid="buyer-review-approve">
+                  {{ 'orderAmendments.buyer.approve' | translate }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || !buyerReviewReasons[request.id]?.trim()"
+                  (click)="reviewBuyerRequest(request.id, 'decline')" data-testid="buyer-review-decline">
+                  {{ 'orderAmendments.buyer.decline' | translate }}
+                </button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <p>{{ 'orderAmendments.buyer.empty' | translate }}</p>
+        }
+        @if (page.pagination.last_page > 1) {
+          <nav class="d-flex gap-2 mt-3" [attr.aria-label]="'orderAmendments.buyer.title' | translate">
+            <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || page.pagination.current_page <= 1"
+              (click)="loadBuyerRequests(page.pagination.current_page - 1)">{{ 'orderAmendments.buyer.previous' | translate }}</button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || page.pagination.current_page >= page.pagination.last_page"
+              (click)="loadBuyerRequests(page.pagination.current_page + 1)">{{ 'orderAmendments.buyer.next' | translate }}</button>
+          </nav>
+        }
+      } @else if (!buyerError() && buyerBusy()) {
+        <p role="status">{{ 'orderAmendments.buyer.loading' | translate }}</p>
+      }
+    </section>
     @if (addressState(); as state) {
       @if (state.editable && address; as current) {
         <form #addressForm="ngForm" (ngSubmit)="correctAddress()">

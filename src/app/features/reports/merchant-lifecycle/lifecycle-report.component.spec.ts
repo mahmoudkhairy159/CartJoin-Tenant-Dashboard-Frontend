@@ -83,7 +83,7 @@ describe('Merchant lifecycle staff workflow', () => {
       expect(catalog.merchantLifecycle.activationLimits).toContain(
         locale === 'en'
           ? 'Checkout still checks stock and payment separately.'
-          : 'ما زال إتمام الشراء يتحقق من المخزون والدفع بصورة مستقلة.',
+          : 'ما زال إتمام الطلب يتحقق من المخزون والدفع بصورة مستقلة.',
       );
     },
   );

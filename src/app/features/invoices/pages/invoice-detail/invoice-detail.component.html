@@ -16,7 +16,7 @@
       detailPageHeader
       class="app-reference-header"
       [title]="record.invoice_number"
-      [subtitle]="seriesLabel(record)"
+      [subtitle]="documentTitleKey(record.document_status ?? record.status) | translate"
       icon="ri-bill-line"
     >
       <ng-container detailHeaderChips>
@@ -63,7 +63,10 @@
 
   @if (invoice(); as record) {
     <section class="invoice-print-header">
-      <h1 class="app-order-reference">{{ record.invoice_number }}</h1>
+      <h1>
+        {{ documentTitleKey(record.document_status ?? record.status) | translate }}
+        <bdi class="app-order-reference" dir="ltr">{{ record.invoice_number }}</bdi>
+      </h1>
       <p>
         {{ 'invoices.detail.fields.issuedAt' | translate }}:
         <bdi class="app-detail-date" [attr.title]="formatDate(record.issued_at)">{{

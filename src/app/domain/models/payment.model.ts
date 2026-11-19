@@ -33,6 +33,12 @@ export interface Payment {
   provider: PaymentGatewayProvider | string | null;
   provider_transaction_id: string | null;
   amount: string;
+  order_payment?: {
+    scope: 'direct_order' | 'allocated_invoice' | 'shared_invoice';
+    invoice_total?: string | null;
+    invoice_amount: string | null;
+    order_amount: string | null;
+  };
   currency_id: number | null;
   currency?: { id: number; name: string | null; code: string | null; symbol: string | null } | null;
   status: PaymentPaymentStatus | string | null;

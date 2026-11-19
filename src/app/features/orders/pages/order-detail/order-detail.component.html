@@ -43,6 +43,16 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissionsMap.show"
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="order-confirmation-download"
+          [disabled]="confirmationBusy()"
+          (clicked)="downloadConfirmation()"
+        >
+          {{ 'orders.actions.downloadConfirmation' | translate }}
+        </app-action-button>
         <a *appHasPermission="packingPermissions.show" class="action-button action-button--secondary" [routerLink]="['/fulfillment/orders', record.id]">{{ 'packing.title' | translate }}</a>
         <app-action-button
           variant="secondary"
@@ -156,7 +166,7 @@
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
         <app-order-amendments
-          *appHasPermission="'orders.amend'"
+          *appHasPermission="permissionsMap.amend"
           [orderId]="record.id"
           [items]="record.items ?? []"
           (addressCorrected)="reload()"

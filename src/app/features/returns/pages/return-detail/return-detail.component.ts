@@ -153,6 +153,9 @@ export class ReturnDetailComponent {
   readonly pickup = signal<BostaReturnPickup | null>(null);
   readonly pickupBusy = signal(false);
   readonly pickupError = signal<string | null>(null);
+  readonly pickupTracking = signal('');
+  readonly pickupTrackingValid = computed(() => /^[A-Za-z0-9_-]{1,90}$/.test(this.pickupTracking().trim()));
+  private pickupRequest = 0;
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
   readonly itemColumns = translatedComputed(() => returnItemColumns(this.i18n));
@@ -213,7 +216,8 @@ export class ReturnDetailComponent {
     () => this.allows(ReturnStatus.REJECTED) && this.can(RETURN_PERMISSIONS.reject),
   );
   readonly canMarkReceived = computed(
-    () => this.allows(ReturnStatus.RECEIVED) && this.can(RETURN_PERMISSIONS.markReceived),
+    () => this.allows(ReturnStatus.RECEIVED) && this.can(RETURN_PERMISSIONS.markReceived) &&
+      !this.pickupBusy() && !this.pickup()?.has_unresolved_pickup,
   );
   readonly canRestock = computed(
     () => this.allows(ReturnStatus.RESTOCKED) && this.can(RETURN_PERMISSIONS.restock),
@@ -226,8 +230,10 @@ export class ReturnDetailComponent {
   );
   readonly canQueuePickup = computed(
     () => this.pickup()?.available === true && this.pickup()?.status === null &&
-      this.can(RETURN_PERMISSIONS.update) &&
-      this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-labels.create'),
+      this.canManagePickup(),
+  );
+  readonly canRecoverPickup = computed(
+    () => this.pickup()?.can_recover === true && this.canManagePickup(),
   );
 
   readonly hasAnyAction = computed(
@@ -271,8 +277,11 @@ export class ReturnDetailComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.exchangeForm.reset();
+      this.pickupRequest++;
       this.pickup.set(null);
+      this.pickupBusy.set(false);
       this.pickupError.set(null);
+      this.pickupTracking.set('');
       this.returnId.set(id);
       if (id === null) {
         this.status.set('not-found');
@@ -355,6 +364,7 @@ export class ReturnDetailComponent {
 
   /** Records what came back, in what condition, and what goes back on the shelf. */
   markReceived(): void {
+    if (!this.canMarkReceived()) return;
     const raw = this.inspectionForm.getRawValue();
     if (raw.items.length === 0) {
       this.actionError.set('returns.inspection.errors.noItems');
@@ -429,30 +439,58 @@ export class ReturnDetailComponent {
 
   readPickup(): void {
     const id = this.returnId();
-    if (id === null || !this.can(RETURN_PERMISSIONS.show)) return;
-    this.api.bostaPickup(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (pickup) => {
-        if (id === this.returnId()) this.pickup.set(pickup ?? null);
-      },
-      error: () => {
-        if (id === this.returnId() && this.pickup()) this.pickupError.set('returns.bostaPickup.unavailable');
-      },
-    });
+    if (id === null || this.pickupBusy() || !this.can(RETURN_PERMISSIONS.show)) return;
+    this.requestPickup(this.api.bostaPickup(id));
   }
 
   queuePickup(): void {
     const id = this.returnId();
     if (id === null || !this.canQueuePickup() || this.pickupBusy()) return;
+    this.requestPickup(this.api.queueBostaPickup(id, formWriteOptions()));
+  }
+
+  recoverPickup(): void {
+    const id = this.returnId();
+    const revision = this.pickup()?.revision;
+    if (id === null || revision === undefined || this.pickupBusy() ||
+        !this.canRecoverPickup() || !this.pickupTrackingValid()) return;
+    this.requestPickup(
+      this.api.recoverBostaPickup(id, this.pickupTracking().trim(), revision, formWriteOptions()),
+      true,
+    );
+  }
+
+  private canManagePickup(): boolean {
+    return this.can(RETURN_PERMISSIONS.update) &&
+      this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-labels.create');
+  }
+
+  private requestPickup(request: ReturnType<ReturnsApiService['bostaPickup']>, recovering = false): void {
+    const version = ++this.pickupRequest;
+    const tenantId = this.session.tenantAdmin()?.tenant_id;
+    const current = () => version === this.pickupRequest &&
+      tenantId === this.session.tenantAdmin()?.tenant_id;
     this.pickupError.set(null);
     this.pickupBusy.set(true);
-    this.api.queueBostaPickup(id, formWriteOptions())
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.pickupBusy.set(false)))
+    request.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        if (current()) this.pickupBusy.set(false);
+      }),
+    )
       .subscribe({
         next: (pickup) => {
-          if (id === this.returnId()) this.pickup.set(pickup ?? null);
+          if (!current()) return;
+          this.pickup.set(pickup ?? null);
+          if (recovering) this.pickupTracking.set('');
         },
         error: (error: ApiError) => {
-          if (id === this.returnId()) this.pickupError.set(error.message || 'returns.bostaPickup.unavailable');
+          if (!current()) return;
+          this.pickupError.set(
+            recovering && error.statusCode === 409
+              ? 'returns.bostaPickup.recoveryConflict'
+              : error.message || 'returns.bostaPickup.unavailable',
+          );
         },
       });
   }
@@ -474,6 +512,7 @@ export class ReturnDetailComponent {
       .subscribe({
         next: (updated) => {
           this.busy.set(false);
+          if (id !== this.returnId()) return;
           this.toast.success(successKey);
           if (updated) {
             this.apply(updated);
@@ -483,6 +522,7 @@ export class ReturnDetailComponent {
         },
         error: (error: ApiError) => {
           this.busy.set(false);
+          if (id !== this.returnId()) return;
           if (!this.handleStepError(error, id)) {
             this.actionError.set(error.message || 'errors.generic');
           }
@@ -522,6 +562,7 @@ export class ReturnDetailComponent {
       .show(id)
       .pipe(
         tap((record) => {
+          if (id !== this.returnId()) return;
           if (!record) {
             this.status.set('not-found');
             return;
@@ -530,6 +571,7 @@ export class ReturnDetailComponent {
           this.status.set('ready');
         }),
         catchError((error: ApiError) => {
+          if (id !== this.returnId()) return of(undefined);
           if (error.statusCode === 404) {
             this.status.set('not-found');
             return of(undefined);

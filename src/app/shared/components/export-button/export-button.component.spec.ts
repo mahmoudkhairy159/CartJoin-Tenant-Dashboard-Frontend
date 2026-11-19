@@ -118,6 +118,31 @@ describe('ExportButtonComponent', () => {
     expect(anchor.download).toBe('admins_export_job-1.csv');
   });
 
+  it('blocks re-running an export while its file is downloading', () => {
+    const file = new Subject<Blob>();
+    fixture.componentRef.setInput('allowRestart', true);
+    api.status = vi.fn(() => of(statusResponse('COMPLETED')));
+    api.download = vi.fn(() => file.asObservable());
+    component.start();
+    vi.advanceTimersByTime(0);
+    fixture.detectChanges();
+
+    (querySelector('[data-testid="export-download"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const rerun = querySelector('[data-testid="export-rerun"]') as HTMLButtonElement;
+    expect(rerun.disabled).toBe(true);
+    component.start();
+    expect(api.start).toHaveBeenCalledTimes(1);
+
+    file.next(new Blob(['data']));
+    file.complete();
+    fixture.detectChanges();
+    expect(rerun.disabled).toBe(false);
+    rerun.click();
+    expect(api.start).toHaveBeenCalledTimes(2);
+  });
+
   it('renders the empty-export 400 message and starts no polling', () => {
     api.start = vi.fn(() =>
       throwError(() => ({

@@ -45,6 +45,15 @@ export interface CommissionRule {
   type_label: string | null;
   /** A decimal string: a percentage when `type` is percentage, else an amount. */
   value: string;
+  currency_id?: number | null;
+  fixed_amount?: string | null;
+  minimum_amount?: string | null;
+  effective_from?: string | null;
+  effective_until?: string | null;
+  currency_code?: string | null;
+  replaces_rule_id?: number | null;
+  has_successor?: boolean;
+  window_status?: 'inactive' | 'scheduled' | 'effective' | 'ended';
   priority: number | null;
   status: CommissionRuleStatus | string | null;
   status_label: string | null;
@@ -65,6 +74,12 @@ export interface CommissionRulePayload {
   category_id?: number | null;
   type: CommissionRuleType;
   value: string;
+  currency_id?: number | null;
+  fixed_amount?: string | null;
+  minimum_amount?: string | null;
+  effective_from?: string | null;
+  effective_until?: string | null;
+  replaces_rule_id?: number;
   priority?: number | null;
   status?: CommissionRuleStatus;
 }
@@ -113,6 +128,17 @@ export function canDeactivateRule(status: string | null): boolean {
  * resolver — they explain *why* this rule won and what the base was built
  * from, and have no declared shape, so they are rendered as JSON.
  */
+export interface CommissionRateSnapshot {
+  type: CommissionRuleType;
+  value: string;
+  currency_id: number | null;
+  fixed_amount: string | null;
+  minimum_amount: string | null;
+  effective_from: string | null;
+  effective_until: string | null;
+  as_of: string | null;
+}
+
 export interface OrderItemCommission {
   id: number;
   order_id: number;
@@ -147,6 +173,7 @@ export interface OrderItemCommission {
   /** Which layer of the cascade answered — a `CommissionResolutionSource` key. */
   resolution_source: string | null;
   resolution_trace: Record<string, unknown> | null;
+  rate_snapshot?: CommissionRateSnapshot | null;
   base_components: Record<string, unknown> | null;
   status: CommissionStatus | number | null;
   status_label: string | null;
@@ -170,15 +197,15 @@ export interface CommissionPreviewPayload {
   quantity?: number | null;
   currency_id?: number | null;
   shipping_share?: string | null;
+  as_of?: string | null;
 }
 
 export interface CommissionPreviewResult {
-  commission_amount?: string;
-  commission_base_amount?: string;
-  commission_percentage?: string | null;
-  commission_type?: string | null;
-  resolution_source?: string | null;
-  [key: string]: unknown;
+  commission: { amount: string };
+  base: { base: string };
+  resolution: CommissionRateSnapshot & { source: string };
+  non_binding: boolean;
+  message: string;
 }
 
 /** `POST /commissions/capture` — captures a whole order, not one line. */
@@ -189,20 +216,6 @@ export interface CommissionCapturePayload {
 /** Capture answers only how many rows it wrote. */
 export interface CommissionCaptureResult {
   captured_count: number;
-}
-
-/**
- * `POST /commissions/export` — all four fields required.
- *
- * ⚠️ It queues `ExportVendorStatementJob` and answers **202 with a message
- * only**: no job id, no status route, no download. The file does not arrive
- * here, and the screen says so.
- */
-export interface CommissionExportPayload {
-  vendor_id: number;
-  currency_id: number;
-  from: string;
-  to: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -253,6 +266,7 @@ export interface CommissionAdjustment {
  * effectively required even though `rules()` marks it nullable.
  */
 export interface CommissionAdjustmentPayload {
+  idempotency_key: string;
   vendor_id: number;
   currency_id: number;
   amount: string;

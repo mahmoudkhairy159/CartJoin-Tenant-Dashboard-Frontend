@@ -93,12 +93,6 @@
                 [title]="'settlements.detail.amounts' | translate"
                 [rows]="amountRows()"
               >
-                <!--
-                  ⚠️ The API eager-loads the settlement lines but never
-                  serialises them, so the breakdown behind these totals is not
-                  available on this guard.
-                -->
-                <p class="muted-color mb-0">{{ 'settlements.detail.noLines' | translate }}</p>
               </app-info-card>
             </div>
 
@@ -348,25 +342,7 @@
 
                 <form [formGroup]="adjustForm" (ngSubmit)="submitAdjust()">
                   <div class="row">
-                    <div class="col-lg-3 col-md-6">
-                      <app-entity-select
-                        formControlName="vendor_id"
-                        [label]="'settlements.fields.vendor' | translate"
-                        [placeholder]="'filters.selectPlaceholder' | translate"
-                        [source]="vendorSource"
-                        [required]="true"
-                      />
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                      <app-entity-select
-                        formControlName="currency_id"
-                        [label]="'settlements.fields.currency' | translate"
-                        [placeholder]="'filters.selectPlaceholder' | translate"
-                        [source]="currencySource"
-                        [required]="true"
-                      />
-                    </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-md-6">
                       <div class="tagus-form-group">
                         <label class="d-block mb-12 fw-medium gray-color" for="adjust-amount">
                           {{ 'settlements.fields.amount' | translate }}<span>*</span>
@@ -385,7 +361,7 @@
                         </p>
                       </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-md-6">
                       <div class="tagus-form-group">
                         <label class="d-block mb-12 fw-medium gray-color" for="adjust-reason">
                           {{ 'settlements.fields.reason' | translate }}<span>*</span>
@@ -427,6 +403,9 @@
             </section>
           }
         </div>
+      </ng-template>
+      <ng-template appDetailTabContent="lines">
+        <app-settlement-lines [settlementId]="record.id" />
       </ng-template>
     </app-detail-tabs>
   }

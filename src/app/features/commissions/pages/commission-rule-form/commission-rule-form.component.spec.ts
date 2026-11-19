@@ -17,7 +17,7 @@ describe('CommissionRuleFormComponent', () => {
   let fixture: ComponentFixture<CommissionRuleFormComponent>;
   let http: HttpTestingController;
 
-  function setUp(id: string | null): void {
+  function setUp(id: string | null, bulk = false): void {
     TestBed.configureTestingModule({
       imports: [CommissionRuleFormComponent],
       providers: [
@@ -30,7 +30,7 @@ describe('CommissionRuleFormComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap(id ? { id } : {})),
-            snapshot: { paramMap: convertToParamMap(id ? { id } : {}) },
+            snapshot: { paramMap: convertToParamMap(id ? { id } : {}), data: { bulk } },
           },
         },
       ],
@@ -133,5 +133,61 @@ describe('CommissionRuleFormComponent', () => {
     fixture.componentInstance.submit();
 
     http.expectNone((r) => r.url === apiUrl('/commission-rules'));
+  });
+
+  it('saves a batch only once with currency-scoped terms and UTC windows', () => {
+    setUp(null, true);
+    const page = fixture.componentInstance;
+    page.selectScope('vendor');
+    page.form.patchValue({
+      type: CommissionRuleType.PERCENTAGE,
+      value: '8.50',
+      currency_id: 3,
+      fixed_amount: '2.00',
+      minimum_amount: '5.00',
+      vendor_id: 8,
+      effective_from: '2099-01-01T00:00',
+      effective_until: '2099-02-01T00:00:10',
+      replaces_rule_id: 6,
+    });
+
+    page.submit();
+    http.expectNone(apiUrl('/commission-rules/bulk'));
+    page.form.patchValue({ vendor_id: 10, replaces_rule_id: null });
+    page.submit();
+    page.applyBatch();
+
+    const req = http.expectOne(apiUrl('/commission-rules/bulk'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.rules).toEqual([
+      expect.objectContaining({
+        vendor_id: 8,
+        replaces_rule_id: 6,
+        type: 'percentage',
+        value: '8.50',
+        currency_id: 3,
+        fixed_amount: '2.00',
+        minimum_amount: '5.00',
+        effective_from: '2099-01-01T00:00:00Z',
+        effective_until: '2099-02-01T00:00:10Z',
+      }),
+      expect.objectContaining({ vendor_id: 10, currency_id: 3 }),
+    ]);
+    http.expectNone(apiUrl('/commission-rules'));
+  });
+
+  it('requires currency for a new fixed amount and is ready to retry after validation', () => {
+    setUp(null);
+    const page = fixture.componentInstance;
+    page.form.patchValue({ type: CommissionRuleType.FIXED, value: '10.00' });
+    page.submit();
+    http.expectNone(apiUrl('/commission-rules'));
+    expect(page.busy()).toBe(false);
+    expect(page.formError()).toBe('commissions.rules.form.errors.currencyRequired');
+
+    page.form.patchValue({ currency_id: 3 });
+    page.submit();
+    const req = http.expectOne(apiUrl('/commission-rules'));
+    expect(req.request.body).toMatchObject({ type: 'fixed', value: '10.00', currency_id: 3 });
   });
 });

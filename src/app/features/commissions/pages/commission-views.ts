@@ -110,7 +110,7 @@ export function commissionColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => (row.order_number || `#${row.order_id}`),
+      cell: (row) => row.order_number || `#${row.order_id}`,
     },
     {
       // Links to the store's vendor association. `/tenant-vendors/:id` takes
@@ -167,6 +167,8 @@ export function ruleColumns(i18n: I18nService): readonly DataTableColumn<Commiss
   const scopes = scopeKindLabels(i18n);
 
   return [
+    { key: 'id', header: i18n.instant('commissions.rules.columns.id'), align: 'end' },
+    { key: 'window', header: i18n.instant('commissions.rules.columns.window') },
     {
       key: 'id',
       header: i18n.instant('table.columns.id'),
@@ -219,7 +221,11 @@ export function adjustmentColumns(
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.tenant_vendor_id }),
     },
     { key: 'type', header: i18n.instant('commissions.adjustments.columns.type') },
-    { key: 'amount', header: i18n.instant('commissions.adjustments.columns.amount'), align: 'end' },
+    {
+      key: 'amount',
+      header: i18n.instant('commissions.adjustments.columns.balanceEffect'),
+      align: 'end',
+    },
     {
       key: 'currency_id',
       header: i18n.instant('commissions.columns.currency'),
@@ -233,7 +239,7 @@ export function adjustmentColumns(
     {
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => (row.order_id !== null ? (row.order_number || `#${row.order_id}`) : dash),
+      cell: (row) => (row.order_id !== null ? row.order_number || `#${row.order_id}` : dash),
       // Nullable: a manual or goodwill adjustment has no order behind it, and
       // a null id degrades to the dash rather than to a link.
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),

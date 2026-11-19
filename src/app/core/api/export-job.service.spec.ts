@@ -1,6 +1,6 @@
 import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ExportJobStatusResponse } from '@domain/models/export-job.model';
@@ -98,6 +98,36 @@ describe('ExportJobService', () => {
     expect(statusRequest).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps an active status request across polling ticks', () => {
+    const reply = new Subject<ExportJobStatusResponse>();
+    const statusRequest = vi.fn(() => reply.asObservable());
+    const receive = vi.fn();
+    service.pollStatus('job-1', statusRequest, { destroyRef }).subscribe(receive);
+
+    vi.advanceTimersByTime(6_500);
+    expect(statusRequest).toHaveBeenCalledTimes(1);
+    expect(receive).not.toHaveBeenCalled();
+
+    reply.next(statusResponse('COMPLETED'));
+    vi.advanceTimersByTime(3_000);
+    expect(statusRequest).toHaveBeenCalledTimes(1);
+    expect(receive).toHaveBeenCalledWith(expect.objectContaining({ phase: 'ready', pollCount: 1 }));
+  });
+
+  it('keeps the original job available for re-check after a status request times out', () => {
+    const statusRequest = vi.fn(() => NEVER);
+    const receive = vi.fn();
+    service.pollStatus('job-1', statusRequest, { destroyRef }).subscribe(receive);
+
+    vi.advanceTimersByTime(30_000);
+    expect(statusRequest).toHaveBeenCalledTimes(1);
+    expect(receive).toHaveBeenCalledExactlyOnceWith({
+      phase: 'timeout',
+      jobId: 'job-1',
+      pollCount: 1,
+    });
+  });
+
   it('caps stalled jobs at 40 polls and emits a timeout phase', () => {
     const statusRequest = vi.fn(() => of(statusResponse('QUEUED')));
     const phases: string[] = [];
@@ -117,9 +147,10 @@ describe('ExportJobService', () => {
 
   it.each([
     [400, 'Export job cannot be downloaded anymore.'],
+    [403, 'You do not have permission to view this export job.'],
     [404, 'This job is missing or unavailable for the current admin.'],
   ] as const)(
-    'treats any polling error as terminal with re-run recovery: %s %s',
+    'keeps terminal HTTP errors in the re-run state: %s %s',
     (statusCode, serverMessage) => {
       const statusRequest = vi.fn(() => throwError(() => apiError(statusCode, serverMessage)));
       const states: Array<ReturnType<typeof terminalStateSnapshot>> = [];

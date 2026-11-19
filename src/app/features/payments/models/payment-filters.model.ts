@@ -32,12 +32,15 @@ export interface PaymentFilters {
   provider: PaymentGatewayProvider;
   /** Relationship-scope key; no toolbar control. */
   orderId: number;
+  /** Exact payment selection when linked from a finance case. */
+  paymentId: number;
 }
 
 export const PAYMENT_FILTER_SPEC: FilterSpec<PaymentFilters> = {
   status: enumQueryValue(PaymentPaymentStatusValues),
   provider: enumQueryValue(PaymentGatewayProviderValues),
   orderId: positiveIntegerQueryValue,
+  paymentId: positiveIntegerQueryValue,
 };
 
 export type PaymentPageQuery = ListQuery<PaymentFilters>;

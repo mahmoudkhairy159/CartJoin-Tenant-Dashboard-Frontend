@@ -10,7 +10,6 @@ import {
   CommissionAdjustmentPayload,
   CommissionCapturePayload,
   CommissionCaptureResult,
-  CommissionExportPayload,
   CommissionPreviewPayload,
   CommissionPreviewResult,
   CommissionRule,
@@ -84,6 +83,7 @@ export class CommissionsApiService {
         tax_amount: payload.tax_amount ?? undefined,
         quantity: payload.quantity ?? undefined,
         currency_id: payload.currency_id ?? undefined,
+        as_of: payload.as_of ?? undefined,
         shipping_share: payload.shipping_share ?? undefined,
       }),
     });
@@ -108,18 +108,6 @@ export class CommissionsApiService {
     );
   }
 
-  /**
-   * ⚠️ Queues `ExportVendorStatementJob` and answers **202 with a message
-   * only** — no job id, no status route and no download. The file is prepared
-   * in the background and does not arrive here, which is what the screen says.
-   */
-  startExport(
-    payload: CommissionExportPayload,
-    options: CommissionWriteOptions = {},
-  ): Observable<void | undefined> {
-    return this.api.post<void>(`${this.commissionsPath}/export`, payload, options);
-  }
-
   // ------------------------------------------------------------------
   // Rules — every action is `commission.manage`, reads included
   // ------------------------------------------------------------------
@@ -141,6 +129,13 @@ export class CommissionsApiService {
     options: CommissionWriteOptions = {},
   ): Observable<CommissionRule | undefined> {
     return this.api.post<CommissionRule>(this.rulesPath, payload, options);
+  }
+
+  createRules(
+    rules: readonly CommissionRulePayload[],
+    options: CommissionWriteOptions = {},
+  ): Observable<CommissionRule[] | undefined> {
+    return this.api.post<CommissionRule[]>(this.rulesPath + '/bulk', { rules }, options);
   }
 
   updateRule(

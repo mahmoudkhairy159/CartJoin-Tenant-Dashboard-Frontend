@@ -87,6 +87,21 @@ export const commissionRulesRoutes: Routes = [
     },
   },
   {
+    path: 'bulk',
+    loadComponent: () =>
+      import('./pages/commission-rule-form/commission-rule-form.component').then(
+        (module) => module.CommissionRuleFormComponent,
+      ),
+    canMatch: [permissionGuard],
+    canDeactivate: [unsavedChangesGuard],
+    data: {
+      permission: COMMISSION_PERMISSIONS.manage,
+      bulk: true,
+      title: 'commissions.rules.bulk.title',
+      breadcrumb: 'commissions.rules.bulk.title',
+    },
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./pages/commission-rule-form/commission-rule-form.component').then(

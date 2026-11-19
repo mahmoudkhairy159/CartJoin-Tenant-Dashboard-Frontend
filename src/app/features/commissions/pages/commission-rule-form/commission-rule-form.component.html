@@ -22,6 +22,9 @@
       />
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (locked()) {
+          <p class="muted-color">{{ 'commissions.rules.form.hints.locked' | translate }}</p>
+        }
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="commission-rule-form__summary">
             {{ summary | translate }}
@@ -44,6 +47,7 @@
                 [class.gray]="scopeKind() !== kind"
                 [class.main-color]="scopeKind() === kind"
                 [attr.aria-pressed]="scopeKind() === kind"
+                [disabled]="scopeLocked()"
                 [attr.data-testid]="'scope-' + kind"
                 (click)="selectScope(kind)"
               >
@@ -175,6 +179,88 @@
               </mat-select>
             </div>
           </div>
+          <div class="col-lg-4 col-md-6">
+            <app-entity-select
+              formControlName="currency_id"
+              [label]="'commissions.fields.currency' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="currencySource"
+            />
+            <p class="muted-color">{{ 'commissions.rules.form.hints.currency' | translate }}</p>
+          </div>
+          @if (form.controls.type.value === percentage) {
+            <div class="col-lg-4 col-md-6 tagus-form-group">
+              <label class="d-block mb-8 fw-medium" for="rule-flat">{{
+                'commissions.rules.form.fields.flat' | translate
+              }}</label>
+              <input
+                id="rule-flat"
+                class="input-control"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                formControlName="fixed_amount"
+              />
+            </div>
+          }
+          <div class="col-lg-4 col-md-6 tagus-form-group">
+            <label class="d-block mb-8 fw-medium" for="rule-minimum">{{
+              'commissions.rules.form.fields.minimum' | translate
+            }}</label>
+            <input
+              id="rule-minimum"
+              class="input-control"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              formControlName="minimum_amount"
+            />
+          </div>
+          <div class="col-lg-4 col-md-6 tagus-form-group">
+            <label class="d-block mb-8 fw-medium" for="rule-start">{{
+              'commissions.rules.form.fields.starts' | translate
+            }}</label>
+            <input
+              id="rule-start"
+              class="input-control"
+              type="datetime-local"
+              step="1"
+              dir="ltr"
+              formControlName="effective_from"
+            />
+          </div>
+          <div class="col-lg-4 col-md-6 tagus-form-group">
+            <label class="d-block mb-8 fw-medium" for="rule-end">{{
+              'commissions.rules.form.fields.ends' | translate
+            }}</label>
+            <input
+              id="rule-end"
+              class="input-control"
+              type="datetime-local"
+              step="1"
+              dir="ltr"
+              formControlName="effective_until"
+            />
+          </div>
+          @if (isCreateMode()) {
+            <div class="col-lg-4 col-md-6 tagus-form-group">
+              <label class="d-block mb-8 fw-medium" for="rule-replaces">{{
+                'commissions.rules.form.fields.replaces' | translate
+              }}</label>
+              <input
+                id="rule-replaces"
+                class="input-control"
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                formControlName="replaces_rule_id"
+              />
+              <p class="muted-color mt-8 mb-0">
+                {{ 'commissions.rules.form.hints.replaces' | translate }}
+              </p>
+            </div>
+          }
         </div>
 
         <div class="app-form-actions">
@@ -184,8 +270,9 @@
             icon="ri-save-line"
             testId="save-commission-rule"
             [loading]="busy()"
+            [disabled]="locked() || (bulk && batch().length >= maxBatch)"
           >
-            {{ 'actions.save' | translate }}
+            {{ (bulk ? 'commissions.rules.bulk.add' : 'actions.save') | translate }}
           </app-action-button>
           <app-action-button
             type="button"
@@ -194,10 +281,75 @@
             testId="cancel-commission-rule"
             (clicked)="backToList()"
           >
-            {{ 'actions.cancel' | translate }}
+            {{ (locked() ? 'commissions.rules.actions.backToList' : 'actions.cancel') | translate }}
           </app-action-button>
         </div>
       </form>
+      @if (bulk && batch().length) {
+        <section class="mt-20" data-testid="commission-rate-batch">
+          <h6>{{ 'commissions.rules.bulk.pending' | translate: { count: batch().length } }}</h6>
+          @if (bulkErrors().length) {
+            <app-alert tone="danger">
+              <ul class="mb-0">
+                @for (message of bulkErrors(); track $index) {
+                  <li>{{ message }}</li>
+                }
+              </ul>
+            </app-alert>
+          }
+          <ol class="mb-15">
+            @for (rule of batch(); track $index) {
+              <li class="mb-8">
+                <bdi>{{ batchScope(rule) }}</bdi>
+                · <bdi dir="ltr">{{ rule.value }}{{ rule.type === percentage ? '%' : '' }}</bdi>
+                @if (rule.currency_id; as currencyId) {
+                  · {{ 'commissions.fields.currency' | translate }}
+                  <bdi dir="ltr">#{{ currencyId }}</bdi>
+                }
+                @if (rule.fixed_amount; as flat) {
+                  · {{ 'commissions.rules.form.fields.flat' | translate }}
+                  <bdi dir="ltr">{{ flat }}</bdi>
+                }
+                @if (rule.minimum_amount; as minimum) {
+                  · {{ 'commissions.rules.form.fields.minimum' | translate }}
+                  <bdi dir="ltr">{{ minimum }}</bdi>
+                }
+                @if (rule.effective_from; as start) {
+                  · {{ 'commissions.rules.form.fields.starts' | translate }}
+                  <bdi dir="ltr">{{ start }}</bdi>
+                }
+                @if (rule.effective_until; as end) {
+                  · {{ 'commissions.rules.form.fields.ends' | translate }}
+                  <bdi dir="ltr">{{ end }}</bdi>
+                }
+                @if (rule.replaces_rule_id; as previousId) {
+                  · {{ 'commissions.rules.form.fields.replaces' | translate }}
+                  <bdi dir="ltr">#{{ previousId }}</bdi>
+                }
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="removeFromBatch($index)"
+                >
+                  {{ 'commissions.rules.bulk.remove' | translate }}
+                </button>
+              </li>
+            }
+          </ol>
+          @if (form.dirty) {
+            <p class="muted-color">{{ 'commissions.rules.bulk.unsaved' | translate }}</p>
+          }
+          <app-action-button
+            variant="primary"
+            [loading]="busy()"
+            [disabled]="form.dirty"
+            (clicked)="applyBatch()"
+          >
+            {{ 'commissions.rules.bulk.apply' | translate }}
+          </app-action-button>
+        </section>
+      }
     }
   </mat-card-content>
 </mat-card>

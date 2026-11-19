@@ -37,7 +37,7 @@ export function readBostaStatement(source: string): BostaStatementRow[] {
   });
 }
 
-function readCsv(source: string): string[][] {
+export function readCsv(source: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';

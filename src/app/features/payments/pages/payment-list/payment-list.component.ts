@@ -2,6 +2,7 @@ import { RowActionComponent } from '@shared/components/row-action/row-action.com
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   LOCALE_ID,
   OnInit,
@@ -12,7 +13,7 @@ import {
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -22,6 +23,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Payment } from '@domain/models/payment.model';
+import { RECONCILIATION_PERMISSIONS } from '@features/marketplace-operations/reconciliation.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -69,6 +71,7 @@ import {
     RowActionComponent,
     MoneyPipe,
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     AlertComponent,
@@ -130,6 +133,12 @@ export class PaymentListComponent implements OnInit {
   readonly dash = translatedComputed(() => this.i18n.instant('payments.emptyValue'));
   readonly statusVariant = paymentStatusVariant;
   readonly awaitsCapture = awaitsManualCapture;
+  readonly canReadReconciliation = computed(() =>
+    this.permissions.has(
+      this.session.tenantAdmin()?.role,
+      RECONCILIATION_PERMISSIONS['payment-reconciliation'].show,
+    ),
+  );
 
   readonly rejectForm = this.fb.group({
     reason: ['', [Validators.required, Validators.maxLength(1000)]],

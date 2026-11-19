@@ -131,7 +131,9 @@ export class ApiClient {
             : undefined;
 
         if (items !== undefined) {
+          const { data: _data, items: _items, pagination: _pagination, meta: _meta, ...metadata } = data;
           return {
+            ...metadata,
             items,
             pagination: normalizePagination(block, items.length),
           } satisfies Paginated<unknown> as T;

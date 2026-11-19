@@ -1,3 +1,4 @@
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -61,14 +62,14 @@ import { cadenceLabels } from '../settlement-views';
  * setting answers 404, which this page reads as "not configured yet" and
  * offers a blank form for, because the upsert will happily create it.
  *
- * `closing_day` only means anything on a monthly cadence, so it is shown only
- * then — the backend accepts it either way but would silently ignore it.
+ * Weekly and biweekly schedules use an ISO weekday. Monthly schedules use a calendar day.
  */
 @Component({
   selector: 'app-settlement-setting-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LocalDateTimePipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -100,7 +101,6 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
 
   readonly cadences = SettlementCadenceValues;
   readonly closingDayMin = SETTLEMENT_CLOSING_DAY_MIN;
-  readonly closingDayMax = SETTLEMENT_CLOSING_DAY_MAX;
   readonly delayMax = SETTLEMENT_PAYOUT_DELAY_MAX;
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
@@ -109,6 +109,7 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
   readonly loadError = signal('errors.generic');
   /** The **vendor** id from the route, if any. */
   private readonly vendorId = signal<number | null>(null);
+  readonly closedThrough = signal<string | null>(null);
   /** True when the vendor has no setting yet and this will create one. */
   readonly unconfigured = signal(false);
 
@@ -131,10 +132,7 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
     currency_id: this.fb.control<number | null>(null, Validators.required),
     cadence: this.fb.control<SettlementCadence>(SettlementCadence.MONTHLY, Validators.required),
     timezone: ['', [Validators.required, Validators.maxLength(64)]],
-    closing_day: this.fb.control<number | null>(null, [
-      Validators.min(SETTLEMENT_CLOSING_DAY_MIN),
-      Validators.max(SETTLEMENT_CLOSING_DAY_MAX),
-    ]),
+    closing_day: this.fb.control<number | null>(null),
     payout_delay_days: this.fb.control<number | null>(null, [
       Validators.min(0),
       Validators.max(SETTLEMENT_PAYOUT_DELAY_MAX),
@@ -143,19 +141,43 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
     is_enabled: this.fb.control(true),
   });
 
-  /** Only a monthly cadence has a closing day to set. */
-  readonly showsClosingDay = computed(() => cadenceUsesClosingDay(this.cadenceValue()));
   private readonly cadenceValue = signal<SettlementCadence>(SettlementCadence.MONTHLY);
+  readonly showsClosingDay = computed(() => cadenceUsesClosingDay(this.cadenceValue()));
+  readonly closesOnWeekday = computed(
+    () =>
+      this.cadenceValue() === SettlementCadence.WEEKLY ||
+      this.cadenceValue() === SettlementCadence.BIWEEKLY,
+  );
+  readonly closingDayMax = computed(() =>
+    this.closesOnWeekday() ? 7 : SETTLEMENT_CLOSING_DAY_MAX,
+  );
 
   constructor() {
+    this.applyCadence(this.form.controls.cadence.value);
+    this.form.controls.cadence.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.applyCadence(value));
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.vendorId.set(numericRouteId(params.get('vendorId')));
       this.reload();
     });
+  }
 
-    this.form.controls.cadence.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.cadenceValue.set(value));
+  private applyCadence(cadence: SettlementCadence): void {
+    this.cadenceValue.set(cadence);
+    const day = this.form.controls.closing_day;
+    day.setValidators(
+      this.showsClosingDay()
+        ? [
+            Validators.required,
+            Validators.min(this.closingDayMin),
+            Validators.max(this.closingDayMax()),
+            Validators.pattern(/^\d+$/),
+          ]
+        : [],
+    );
+    day.updateValueAndValidity({ emitEvent: false });
   }
 
   hasUnsavedChanges(): boolean {
@@ -168,6 +190,7 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
 
   reload(): void {
     const vendorId = this.vendorId();
+    this.closedThrough.set(null);
     if (vendorId === null) {
       this.unconfigured.set(false);
       this.status.set('ready');
@@ -185,6 +208,7 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
             return;
           }
           this.patch(setting);
+          this.closedThrough.set(setting.schedule_closed_through ?? null);
           this.unconfigured.set(false);
           this.status.set('ready');
         },
@@ -248,7 +272,6 @@ export class SettlementSettingFormComponent implements CanLeaveWithUnsavedChange
 
   private patch(setting: SettlementSetting): void {
     const cadence = (setting.cadence as SettlementCadence) ?? SettlementCadence.MONTHLY;
-    this.cadenceValue.set(cadence);
     this.form.patchValue({
       vendor_id: setting.vendor_id,
       currency_id: setting.currency_id,

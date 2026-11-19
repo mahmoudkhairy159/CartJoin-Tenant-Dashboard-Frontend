@@ -21,6 +21,24 @@ Case lists and queues use `{items, pagination}` server responses. Case history u
 
 Current queues: late dispatch, document expiry, required evidence, participation needing attention, offers under review, open returns and payout exceptions. Under-review offers are not presented as rejected offers. Required evidence needs approved, non-expired metadata with a nonempty file reference and an expiry date where the store requires one.
 
+## Payment and refund reconciliation
+
+Finance read permissions expose the **Payment reconciliation** and **Refund
+reconciliation** queues. Open a row to see its status, review reason,
+currency and original case history. The payment link filters to the exact
+payment, while the refund link opens the exact refund leg. Each link retains
+the source record’s own permission check.
+
+When the case allows it and the operator has the review permission, assign the
+case to yourself, request verification or submit a recorded event ID or
+provider reference. A queued verification can remain under review while the
+provider outcome is unverified. Refresh to see the result. Replacing a failed
+refund leg requires the separate retry permission and confirmation.
+
+An interrupted retry keeps its request key. After a revision conflict,
+refresh the case before deciding again. Changing workspaces clears the
+previous selection and any finance row still loading.
+
 ## Verification
 
 Follow-up draft protection: the existing unsaved-changes guard now covers pending cases, policy edits, review notes and assignment changes. Refreshing a conflicted case preserves its explanation and requires choosing the outcome again. Selecting another case cannot silently discard a review. Twenty-one focused operations/translation checks pass after this refinement, and updated production/development builds pass.

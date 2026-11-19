@@ -116,3 +116,13 @@ export const settlementSettingsRoutes: Routes = [
     },
   },
 ];
+
+const loadSettlementExceptions = () =>
+  import('./pages/settlement-exceptions/settlement-exceptions.component').then(
+    (module) => module.SettlementExceptionsComponent,
+  );
+
+export const settlementExceptionsRoutes: Routes = [
+  { path: '', pathMatch: 'full', loadComponent: loadSettlementExceptions },
+  { path: ':id', loadComponent: loadSettlementExceptions },
+];

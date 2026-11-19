@@ -68,6 +68,7 @@ export interface Invoice {
   grand_total: string;
   tax_rate: string;
   status: InvoiceStatus | null;
+  document_status?: InvoiceStatus | null;
   status_label: string | null;
   issued_at: string | null;
   due_at: string | null;
@@ -157,6 +158,9 @@ export interface InvoiceSettings {
   /** Whether the store issues invoices at all. */
   is_enabled: boolean | 0 | 1;
   numbering_reset: InvoiceNumberingReset | null;
+  active_numbering_reset?: InvoiceNumberingReset | null;
+  active_numbering_policy_version?: number | null;
+  numbering_reset_effective_on?: string | null;
   /** Days from issue to due. Null means no due date is set. */
   due_days: number | null;
   legal_name: string | null;

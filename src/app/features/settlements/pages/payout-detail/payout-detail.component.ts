@@ -1,3 +1,12 @@
+import { fieldError } from '@shared/forms/form-errors';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { PayoutStatus } from '@domain/enums/payout-status';
+import { TenantVendorsApiService } from '@features/tenant-vendors/services/tenant-vendors-api.service';
+import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
+import { verifiedPayoutAccountsPicker } from '../../services/verified-payout-accounts-picker';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -63,7 +72,7 @@ import { PAYOUT_PERMISSIONS } from '../../settlements.permissions';
 import { payoutStatusLabels, payoutStatusVariant } from '../settlement-views';
 
 /** The two transitions that collect input before they run. */
-type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
+type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel' | 'recover';
 
 /**
  * One bank transfer, and the seven moves that drive it.
@@ -90,6 +99,7 @@ type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntitySelectComponent,
     DateTimeFieldComponent,
     LocalDateTimePipe,
     MoneyPipe,
@@ -125,6 +135,31 @@ export class PayoutDetailComponent {
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
 
+  private readonly session = inject(SessionStore);
+  private readonly permissionService = inject(PermissionService);
+  private readonly recoveryKeys = new Map<string, string>();
+
+  readonly payoutAccountSource = verifiedPayoutAccountsPicker(
+    inject(TenantVendorsApiService),
+    () => this.record()?.vendor_id,
+  );
+  readonly canRecover = computed(() => {
+    const record = this.record();
+    return (
+      record?.status === PayoutStatus.CANCELLED &&
+      record.settlement_id !== null &&
+      !record.replacement_payout_id &&
+      !record.transfer_reference &&
+      !record.transferred_at &&
+      !record.paid_at &&
+      this.permissionService.has(
+        this.session.tenantAdmin()?.role ?? null,
+        VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
+      )
+    );
+  });
+
+  readonly fieldError = fieldError;
   readonly permissions = PAYOUT_PERMISSIONS;
   readonly providerMaxLength = PAYOUT_PROVIDER_MAX_LENGTH;
   readonly referenceMaxLength = PAYOUT_REFERENCE_MAX_LENGTH;
@@ -214,13 +249,21 @@ export class PayoutDetailComponent {
     ],
   });
 
+  readonly recoverForm = this.fb.group({
+    vendor_payout_account_id: this.fb.control<number | null>(null, Validators.required),
+    reason: ['', [Validators.required, Validators.maxLength(SETTLEMENT_REASON_MAX_LENGTH)]],
+    transfer_confirmed_absent: [false, Validators.requiredTrue],
+  });
+
   readonly cancelForm = this.fb.group({
     reason: ['', Validators.maxLength(SETTLEMENT_REASON_MAX_LENGTH)],
   });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.recordId.set(numericRouteId(params.get('id')));
+      const id = numericRouteId(params.get('id'));
+      if (this.recordId() !== id) this.cancelAction();
+      this.recordId.set(id);
       this.reload();
     });
   }
@@ -277,11 +320,13 @@ export class PayoutDetailComponent {
   }
 
   startAction(action: PayoutFormAction): void {
+    if (action === 'recover') this.recoverForm.reset();
     this.pendingAction.set(action);
     this.actionSubmit.setFormError(null);
   }
 
   cancelAction(): void {
+    if (this.pendingAction() === 'recover') this.recoverForm.reset();
     this.pendingAction.set(null);
     this.actionSubmit.setFormError(null);
   }
@@ -378,6 +423,59 @@ export class PayoutDetailComponent {
         next: (updated) => this.applyResult(updated, 'settlements.payouts.hold.success'),
         error: (error: ApiError) =>
           this.actionSubmit.fail(error, { form: this.holdForm, defaultMessage: 'errors.generic' }),
+      });
+  }
+
+  submitRecovery(): void {
+    const id = this.recordId();
+    if (id === null || !this.actionSubmit.begin(this.recoverForm)) return;
+    const raw = this.recoverForm.getRawValue();
+    const account = raw.vendor_payout_account_id;
+    const reason = raw.reason.trim();
+    if (!account || !reason || !raw.transfer_confirmed_absent) {
+      this.actionSubmit.finish();
+      this.actionSubmit.setFormError('settlements.payouts.recover.required');
+      return;
+    }
+
+    const fingerprint = JSON.stringify([id, account, reason]);
+    const key = this.recoveryKeys.get(fingerprint) ?? newIdempotencyKey();
+    this.recoveryKeys.set(fingerprint, key);
+
+    this.api
+      .recoverPayout(
+        id,
+        {
+          vendor_payout_account_id: account,
+          reason,
+          transfer_confirmed_absent: true,
+          idempotency_key: key,
+        },
+        formWriteOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (replacement) => {
+          this.actionSubmit.finish();
+          if (this.recordId() !== id) return;
+          if (!replacement) {
+            this.actionSubmit.setFormError('errors.generic');
+            return;
+          }
+          this.recoveryKeys.delete(fingerprint);
+          this.cancelAction();
+          void this.router.navigate(['/payouts', replacement.id]);
+        },
+        error: (error: ApiError) => {
+          if (this.recordId() === id) {
+            this.actionSubmit.fail(error, {
+              form: this.recoverForm,
+              defaultMessage: 'errors.generic',
+            });
+          } else {
+            this.actionSubmit.finish();
+          }
+        },
       });
   }
 

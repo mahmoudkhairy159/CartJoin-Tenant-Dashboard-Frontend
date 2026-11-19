@@ -1,10 +1,19 @@
 import { I18nService } from '@core/i18n/i18n.service';
+import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { CreditNote, InvoiceItem } from '@domain/models/invoice.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { entityCommands } from '@shared/utils/entity-destinations';
-import { creditNoteColumns, invoiceItemColumns } from './invoice-views';
+import { creditNoteColumns, invoiceDocumentTitleKey, invoiceItemColumns } from './invoice-views';
 
 const i18n = { instant: (key: string) => key } as unknown as I18nService;
+
+describe('invoiceDocumentTitleKey', () => {
+  it('distinguishes unpaid, partially paid and fully paid invoices', () => {
+    expect(invoiceDocumentTitleKey(InvoiceStatus.ISSUED)).toBe('invoices.document.unpaid');
+    expect(invoiceDocumentTitleKey(InvoiceStatus.PARTIALLY_PAID)).toBe('invoices.document.partiallyPaid');
+    expect(invoiceDocumentTitleKey(InvoiceStatus.PAID)).toBe('invoices.document.paid');
+  });
+});
 
 function creditNoteColumn(key: string): DataTableColumn<CreditNote> {
   const found = creditNoteColumns(i18n, 'en').find((candidate) => candidate.key === key);

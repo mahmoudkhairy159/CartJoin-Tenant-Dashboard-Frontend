@@ -118,10 +118,9 @@
   @if (exportOpen()) {
     <section class="mb-25" data-testid="settlement-export-form">
       <h6 class="mb-8">{{ 'settlements.export.title' | translate }}</h6>
-      <!-- Queued in the background; the file does not arrive here. -->
       <p class="muted-color mb-15">{{ 'settlements.export.description' | translate }}</p>
 
-      <form [formGroup]="exportForm" (ngSubmit)="confirmExport()">
+      <form [formGroup]="exportForm">
         <div class="row">
           <div class="col-lg-3 col-md-6">
             <app-entity-select
@@ -166,14 +165,27 @@
           </div>
         </div>
 
-        <app-action-button
-          type="submit"
-          variant="secondary"
-          icon="ri-download-2-line"
-          testId="export-settlements"
-        >
-          {{ 'settlements.export.confirm' | translate }}
-        </app-action-button>
+        <app-export-button
+          [api]="statementExport"
+          [startDisabled]="exportForm.invalid"
+          [allowRestart]="true"
+          fileExtension="csv"
+          filenamePrefix="settlements"
+        />
+        @if (statementExport.lastRequested(); as requested) {
+          <p class="muted-color mt-8 mb-0" role="status">
+            {{
+              'settlements.export.requestedScope'
+                | translate
+                  : {
+                      vendor: requested.vendor_id,
+                      currency: requested.currency_id,
+                      from: requested.from,
+                      to: requested.to,
+                    }
+            }}
+          </p>
+        }
       </form>
     </section>
   }

@@ -39,3 +39,8 @@ export const SETTLEMENT_SETTING_PERMISSIONS = {
   show: 'settlement-settings.show',
   update: 'settlement-settings.update',
 } as const satisfies Record<string, PermissionKey>;
+
+export const SETTLEMENT_EXCEPTION_PERMISSIONS = {
+  show: 'settlement-exceptions.show',
+  review: 'settlement-exceptions.review',
+} as const satisfies Record<string, PermissionKey>;

@@ -1,0 +1,39 @@
+<section class="app-detail-tabs__panel" aria-live="polite">
+  @let current = state();
+  @if (current === 'loading') {
+    <p class="muted-color">{{ 'settlements.lines.loading' | translate }}</p>
+  } @else if (current === 'error') {
+    <p role="alert">{{ 'errors.generic' | translate }}</p>
+    <app-action-button variant="secondary" (clicked)="load()">
+      {{ 'actions.retry' | translate }}
+    </app-action-button>
+  } @else if (!current.items.length) {
+    <p class="muted-color">{{ 'settlements.lines.empty' | translate }}</p>
+  } @else {
+    <app-data-table
+      [data]="current"
+      [columns]="columns()"
+      [tableLabel]="'settlements.lines.title' | translate"
+      (pageChange)="load($event)"
+    >
+      <ng-template appDataTableCell="source" let-line>
+        @if (sourceEntity(line.source_type); as entityType) {
+          <app-entity-link [type]="entityType" [id]="line.source_id">
+            <bdi>{{ line.source_label ?? line.description }}</bdi>
+          </app-entity-link>
+        } @else {
+          <bdi>{{ line.source_label ?? line.description }}</bdi>
+        }
+      </ng-template>
+      <ng-template appDataTableCell="amount" let-line>
+        <bdi>{{ line.amount | money: line.currency?.code }}</bdi>
+        <span class="ms-8 muted-color">{{
+          direction(line.source_type, line.amount) | translate
+        }}</span>
+      </ng-template>
+      <ng-template appDataTableCell="effective_at" let-line>
+        {{ line.effective_at | localDateTime }}
+      </ng-template>
+    </app-data-table>
+  }
+</section>

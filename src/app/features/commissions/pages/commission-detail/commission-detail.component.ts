@@ -1,3 +1,4 @@
+import { CommissionRateTermsComponent } from '../../components/commission-rate-terms/commission-rate-terms.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,6 +55,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CommissionRateTermsComponent,
     MoneyPipe,
     TranslatePipe,
     MatButtonModule,

@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 0c99678f. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 56f1fa24. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 283 permission keys from 45 module tenant_acl.php files,
+// 288 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -113,6 +113,7 @@ export type PermissionKey =
   | 'inventory.movements.show'
   // Invoice
   | 'credit-notes.show'
+  | 'invoice-sequences.show'
   | 'invoice-settings.manage'
   | 'invoices.cancel'
   | 'invoices.export'
@@ -160,6 +161,8 @@ export type PermissionKey =
   | 'payment-gateways.destroy'
   | 'payment-gateways.show'
   | 'payment-gateways.update'
+  | 'payment-reconciliation.review'
+  | 'payment-reconciliation.show'
   | 'payments.capture.confirm'
   | 'payments.show'
   // PriceList
@@ -198,6 +201,9 @@ export type PermissionKey =
   | 'recommendations.manage'
   | 'recommendations.show'
   // Refund
+  | 'refund-reconciliation.retry'
+  | 'refund-reconciliation.review'
+  | 'refund-reconciliation.show'
   | 'refunds.create'
   | 'refunds.settle'
   | 'refunds.show'
@@ -237,6 +243,8 @@ export type PermissionKey =
   | 'settlements.approve'
   | 'settlements.create'
   | 'settlements.dispute'
+  | 'settlement-exceptions.show'
+  | 'settlement-exceptions.review'
   | 'settlements.export'
   | 'settlements.resolve-dispute'
   | 'settlements.show'
@@ -433,6 +441,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'inventory.locations.show',
   'inventory.locations.update',
   'inventory.movements.show',
+  'invoice-sequences.show',
   'invoice-settings.manage',
   'invoices.cancel',
   'invoices.export',
@@ -476,6 +485,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payment-gateways.destroy',
   'payment-gateways.show',
   'payment-gateways.update',
+  'payment-reconciliation.review',
+  'payment-reconciliation.show',
   'payments.capture.confirm',
   'payments.show',
   'payouts.retry',
@@ -498,6 +509,9 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'promotions.update',
   'recommendations.manage',
   'recommendations.show',
+  'refund-reconciliation.retry',
+  'refund-reconciliation.review',
+  'refund-reconciliation.show',
   'refunds.create',
   'refunds.settle',
   'refunds.show',
@@ -537,6 +551,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settlements.approve',
   'settlements.create',
   'settlements.dispute',
+  'settlement-exceptions.show',
+  'settlement-exceptions.review',
   'settlements.export',
   'settlements.resolve-dispute',
   'settlements.show',

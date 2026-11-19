@@ -88,6 +88,12 @@
               </dl>
             </app-entity-card>
 
+            @if (record.rate_snapshot; as rate) {
+              <app-entity-card [title]="'commissions.rateTerms.title' | translate">
+                <app-commission-rate-terms [rate]="rate" [currency]="currencyName()" />
+              </app-entity-card>
+            }
+
             <app-entity-card [title]="'commissions.detail.source' | translate">
               <dl class="entity-detail__facts commission-detail__facts">
                 <div class="entity-detail__fact">

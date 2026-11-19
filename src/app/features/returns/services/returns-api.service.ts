@@ -33,7 +33,12 @@ export interface ReturnListQuery {
 
 export interface BostaReturnPickup {
   available: boolean;
-  status: 'queued' | 'submitting' | 'booked' | 'review' | null;
+  operational?: boolean;
+  status: 'queued' | 'submitting' | 'booked' | 'review' | 'closed' | null;
+  revision?: number;
+  can_recover?: boolean;
+  manual_allowed?: boolean;
+  has_unresolved_pickup?: boolean;
   tracking_number?: string | null;
   carrier_state?: number | null;
   exception_code?: number | null;
@@ -149,6 +154,19 @@ export class ReturnsApiService {
 
   queueBostaPickup(id: number, options: ReturnWriteOptions = {}): Observable<BostaReturnPickup | undefined> {
     return this.api.post<BostaReturnPickup>(`${this.resourcePath}/${id}/bosta-pickup`, {}, options);
+  }
+
+  recoverBostaPickup(
+    id: number,
+    trackingNumber: string,
+    revision: number,
+    options: ReturnWriteOptions = {},
+  ): Observable<BostaReturnPickup | undefined> {
+    return this.api.post<BostaReturnPickup>(
+      `${this.resourcePath}/${id}/bosta-pickup/recover`,
+      { tracking_number: trackingNumber, revision },
+      options,
+    );
   }
 
   /**

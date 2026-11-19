@@ -14,6 +14,20 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { formatMoney } from '@shared/pipes/money.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
+const invoiceDocumentTitles: Readonly<Record<InvoiceStatus, string>> = {
+  [InvoiceStatus.DRAFT]: 'invoices.document.draft',
+  [InvoiceStatus.ISSUED]: 'invoices.document.unpaid',
+  [InvoiceStatus.PAID]: 'invoices.document.paid',
+  [InvoiceStatus.PARTIALLY_PAID]: 'invoices.document.partiallyPaid',
+  [InvoiceStatus.CANCELLED]: 'invoices.document.cancelled',
+  [InvoiceStatus.CREDITED]: 'invoices.document.credited',
+  [InvoiceStatus.PARTIALLY_CREDITED]: 'invoices.document.partiallyCredited',
+};
+
+export function invoiceDocumentTitleKey(status: InvoiceStatus | null | undefined): string {
+  return status ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice') : 'invoices.document.invoice';
+}
+
 export function invoiceColumns(
   i18n: I18nService,
   locale: string,

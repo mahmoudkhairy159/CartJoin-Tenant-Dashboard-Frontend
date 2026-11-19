@@ -34,6 +34,8 @@ export interface CreditNoteListQuery {
   per_page?: number;
   search?: string;
   invoiceId?: number;
+  orderId?: number;
+  refundId?: number;
 }
 
 /** What a PDF request came back with: the file, or word that it is not ready. */
@@ -151,6 +153,8 @@ export class InvoicesApiService {
         per_page: query.per_page,
         search: query.search,
         invoiceId: query.invoiceId,
+        orderId: query.orderId,
+        refundId: query.refundId,
       }),
     });
   }

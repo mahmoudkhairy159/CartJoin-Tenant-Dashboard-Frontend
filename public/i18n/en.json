@@ -1,6 +1,7 @@
 {
   "bostaBooking": {
     "title": "Bosta booking",
+    "disabled": "Bosta is paused. Saved booking information is available for review.",
     "refresh": "Refresh",
     "tracking": "Tracking number",
     "book": "Queue booking",
@@ -42,6 +43,43 @@
     "address-unavailable": "This order is unavailable for address correction.",
     "reduction-unavailable": "This order is unavailable for quantity reduction.",
     "failed": "The order amendment could not be completed. Refresh the order and check its current state.",
+    "buyer": {
+      "title": "Buyer change requests",
+      "requested-units": "Units to remove",
+      "requested-on": "Requested on",
+      "request-reason": "Buyer’s reason",
+      "review-decision": "Review decision",
+      "review-reason": "Response shared with the buyer",
+      "reason-instructions": "Reason shown to the buyer (required to decline)",
+      "amendment": "Quantity amendment",
+      "refund": "Refund progress",
+      "refund-parts": "{{settled}} of {{total}} refund parts settled · {{failed}} failed",
+      "approve": "Approve reduction",
+      "decline": "Decline request",
+      "empty": "No buyer change requests for this order.",
+      "failed": "The buyer request could not be reviewed. Refresh the order and try again.",
+      "loading": "Loading buyer requests…",
+      "previous": "Previous requests",
+      "next": "Next requests",
+      "decision": {
+        "pending": "Awaiting staff review",
+        "approved": "Approved",
+        "declined": "Declined"
+      },
+      "execution": {
+        "pending": "Reduction awaiting execution",
+        "settled": "Quantity reduction applied",
+        "attention": "Reduction needs review",
+        "abandoned": "Reduction abandoned"
+      },
+      "money": {
+        "not_started": "Refund has not started",
+        "pending": "Refund pending",
+        "partial": "Refund partially settled",
+        "attention": "Refund needs review",
+        "settled": "Refund settled"
+      }
+    },
     "fields": {
       "first_name": "First name",
       "last_name": "Last name",
@@ -88,6 +126,8 @@
   "actions": {
     "more": "More",
     "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
     "dismiss": "Dismiss",
     "retry": "Try again",
     "skipToContent": "Skip to main content",
@@ -3374,6 +3414,18 @@
       "revoke": "Revoke link",
       "empty": "No order drafts yet.",
       "conversion": "Last 30 days · {{created}} drafted · {{placed}} placed · {{paid}} paid",
+      "reminders": {
+        "opt-in": "Schedule a reminder in the buyer’s store inbox",
+        "help": "The store can send one reminder in the final six hours of an open draft.",
+        "counts": "Reminders · {{reminders_requested}} requested · {{reminders_sent}} sent · {{reminders_suppressed}} suppressed",
+        "cohort": "Counts reflect the outcomes to date of drafts created in the last 30 days.",
+        "empty-cohort": "No drafts were created in the last 30 days.",
+        "status": {
+          "scheduled": "Inbox reminder scheduled",
+          "sent": "Inbox reminder sent",
+          "suppressed": "Inbox reminder suppressed"
+        }
+      },
       "previous": "Previous",
       "next": "Next",
       "status": {
@@ -3463,6 +3515,8 @@
         "title": "Order not found",
         "description": "It may have been removed, or it belongs to another store"
       },
+      "downloadConfirmation": "Download order confirmation",
+      "confirmationFailed": "Could not download the order confirmation",
       "backToList": "Back to orders",
       "summary": "Summary",
       "items": "Items",
@@ -3536,7 +3590,59 @@
       }
     },
     "actions": {
-      "view": "View"
+      "view": "View",
+      "downloadConfirmation": "Download order confirmation"
+    }
+  },
+  "codStatements": {
+    "title": "COD statement reconciliation",
+    "instructions": "Select a version 2 CSV. Use the same carrier account and statement reference on every line. Preview the matches and exceptions before importing.",
+    "file": "Version 2 statement CSV",
+    "preview": "Preview statement",
+    "import": "Import reviewed statement",
+    "selected": "{{count}} lines for carrier account #{{binding}} in statement",
+    "working": "Reading or checking the statement…",
+    "invalidFile": "Use the version 2 CSV header shown above, with 1–100 lines from one account and statement.",
+    "previewReady": "Preview ready. No statement has been saved.",
+    "imported": "Saved as statement batch #{{id}}.",
+    "alreadyImported": "Batch #{{id}} was already saved. These results are from the original import.",
+    "recheck": "Recheck delivery and payment evidence",
+    "rechecked": "Rechecked available evidence for batch #{{id}}.",
+    "reviewReasons": "Reconciliation exceptions",
+    "noExceptions": "No reconciliation exceptions were found.",
+    "expected": "Expected COD",
+    "transferred": "Transferred",
+    "variance": "Difference",
+    "reviewReason": "Reason",
+    "lines": "Statement lines",
+    "line": "Line reference",
+    "amount": "Amount",
+    "related": "Related records",
+    "payment": "Payment",
+    "shipment": "Shipment",
+    "type": {
+      "collection": "Collection",
+      "transfer": "Transfer",
+      "fee": "Fee",
+      "adjustment": "Adjustment"
+    },
+    "disposition": {
+      "matched": "Matched",
+      "unmatched": "Needs review",
+      "replayed": "Already recorded"
+    },
+    "reason": {
+      "booking_not_found": "No matching carrier booking",
+      "ambiguous_booking": "More than one carrier booking matches",
+      "charge_mismatch": "The COD charge or currency differs",
+      "collection_unverified": "Collection evidence is missing",
+      "approval_missing": "Approved COD payment is missing",
+      "timing_mismatch": "Statement and delivery dates do not match",
+      "already_remitted": "Transfer already recorded",
+      "duplicate_collection": "Duplicate collection",
+      "transfer_short": "Transfer below expected amount",
+      "transfer_overage": "Transfer above expected amount",
+      "invalid_net": "Invalid net amount"
     }
   },
   "codRemittances": {
@@ -3599,12 +3705,22 @@
       "queue": "Request pickup",
       "refresh": "Refresh pickup",
       "carrierState": "Carrier status code {{state}}",
+      "exception": "Carrier exception code {{code}}",
+      "observed": "Last carrier update on {{time}}",
+      "disabled": "Bosta is paused. Saved pickup information is available for review.",
+      "tracking": "Existing Bosta tracking number",
+      "recover": "Verify existing pickup",
+      "recoveryHint": "Enter the tracking number from Bosta to verify and attach the existing pickup.",
+      "recoveryConflict": "The pickup could not be verified. Refresh the pickup before trying again.",
+      "manualReady": "The carrier has confirmed the pickup is closed. The return can proceed through manual handling.",
+      "manualBlocked": "Review the carrier pickup before recording the return as received.",
       "unavailable": "The Bosta return pickup is unavailable.",
       "status": {
         "queued": "Pickup request queued",
         "submitting": "Sending pickup request to Bosta",
         "booked": "Pickup booked",
-        "review": "Pickup needs review"
+        "review": "Pickup needs review",
+        "closed": "Pickup closed"
       }
     },
     "statuses": {
@@ -3756,6 +3872,14 @@
   },
   "payments": {
     "title": "Payments",
+    "orderContext": {
+      "invoiceTotal": "Invoice total",
+      "invoiceAmount": "Invoice payment amount",
+      "directAmount": "Order payment amount",
+      "allocatedAmount": "Amount allocated to this order",
+      "sharedAmount": "Order allocation unavailable for this shared invoice payment",
+      "invoiceRefunded": "Refunded against the invoice payment"
+    },
     "emptyValue": "—",
     "statuses": {
       "pending": "Pending",
@@ -4000,6 +4124,75 @@
     }
   },
   "invoices": {
+    "document": {
+      "invoice": "Invoice",
+      "draft": "Draft invoice",
+      "unpaid": "Unpaid invoice",
+      "paid": "Paid invoice",
+      "partiallyPaid": "Partially paid invoice",
+      "cancelled": "Cancelled invoice",
+      "credited": "Credited invoice",
+      "partiallyCredited": "Partially credited invoice"
+    },
+    "sequences": {
+      "heading": "Numbering integrity",
+      "title": "Invoice numbering",
+      "loading": "Loading numbering audit",
+      "description": "The scheduled audit checks numbered invoices and credit notes against the counter for each series and period.",
+      "columns": {
+        "series": "Series",
+        "period": "Period",
+        "lastNumber": "Counter",
+        "expectedCount": "Documents issued",
+        "state": "State"
+      },
+      "state": {
+        "ok": "Consistent",
+        "gap": "Exceptions"
+      },
+      "empty": {
+        "title": "No audited sequences",
+        "description": "Numbering sequences appear after a scheduled audit has completed."
+      },
+      "error": {
+        "title": "Could not load the numbering audit"
+      },
+      "snapshotAt": "Audit time (UTC)",
+      "latestSnapshotAt": "Latest audit (UTC)",
+      "policy": "Numbering policy",
+      "policyVersion": "v{{version}}",
+      "reset": {
+        "1": "Continuous",
+        "2": "Yearly",
+        "3": "Monthly"
+      },
+      "pending": {
+        "title": "Audit pending",
+        "description": "A scheduled audit has yet to complete for this selection."
+      },
+      "findings": {
+        "title": "Audit findings",
+        "kind": "Finding",
+        "range": "Ordinal range",
+        "document": "Source document",
+        "source": "Source evidence",
+        "relatedInvoice": "Related invoice",
+        "sourceUnavailable": "Could not load the source evidence",
+        "empty": "No exceptions in this snapshot",
+        "view": "View findings ({{count}})",
+        "filtered": "Findings for",
+        "all": "Show all findings"
+      },
+      "kind": {
+        "missingCounter": "Missing counter",
+        "orphanCounter": "Counter without documents",
+        "missingRange": "Missing ordinals",
+        "outOfRange": "Ordinal outside the counter",
+        "duplicateOrdinal": "Duplicate ordinal",
+        "unclassifiableDocument": "Document number could not be classified",
+        "unknown": "Unknown finding"
+      }
+    },
     "title": "Invoices",
     "emptyValue": "—",
     "statuses": {
@@ -4185,10 +4378,10 @@
     },
     "billingAddressNotice": "The billing address printed on your invoices is set outside this dashboard",
     "fields": {
-      "isEnabled": "Issue invoices for orders",
-      "isEnabledHint": "Turn this off and no new invoices are raised",
       "numberingReset": "Restart numbering",
-      "numberingResetHint": "When the invoice number sequence starts again from one",
+      "numberingResetHint": "Changes apply to a future numbering period. Issued numbers keep their original policy.",
+      "numberingEffectiveOn": "Scheduled change from (UTC)",
+      "activeNumbering": "Current policy",
       "dueDays": "Payment terms (days)",
       "dueDaysHint": "Days from issue until payment is due. Leave empty for no due date",
       "legalName": "Legal name",
@@ -6506,7 +6699,7 @@
     },
     "export": {
       "title": "Vendor statement export",
-      "description": "The file is prepared in the background. This API has no status or download route, so it is collected from the server rather than from here",
+      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
       "action": "Start export",
       "prompt": "The statement will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
@@ -6537,14 +6730,18 @@
       },
       "actions": {
         "create": "Add rule",
-        "backToList": "Back to rules"
+        "backToList": "Back to rules",
+        "view": "View rule",
+        "replace": "Schedule replacement"
       },
       "columns": {
         "scope": "Applies to",
         "type": "Type",
         "value": "Value",
         "priority": "Priority",
-        "status": "Status"
+        "status": "Status",
+        "id": "Rule ID",
+        "window": "Effective window (UTC)"
       },
       "filters": {
         "status": "Status",
@@ -6578,18 +6775,46 @@
           "title": "Rule unavailable"
         },
         "fields": {
-          "scope": "Applies to"
+          "scope": "Applies to",
+          "flat": "Additional flat fee",
+          "minimum": "Minimum fee",
+          "starts": "Starts (UTC)",
+          "ends": "Ends (UTC, exclusive)",
+          "replaces": "Rule ID to replace"
         },
         "hints": {
           "scope": "A rule covers the whole store or exactly one vendor, category or product — never more than one",
           "value": "A percentage rate, or a fixed amount, depending on the type",
-          "priority": "Higher priority wins when two rules could apply"
+          "priority": "Higher priority wins when two rules could apply",
+          "currency": "Select a currency for fixed amounts and minimums. A percentage alone can apply to all currencies.",
+          "replaces": "Optional. Choose a future start to end the previous rule at the same instant.",
+          "openWindow": "No scheduled bounds",
+          "locked": "This rule’s past terms are preserved. Schedule a replacement to change future rates."
         },
         "errors": {
-          "scopeRequired": "Choose what this rule applies to"
+          "scopeRequired": "Choose what this rule applies to",
+          "currencyRequired": "Choose a currency for this fixed amount or minimum.",
+          "windowInvalid": "Enter a valid UTC date and time. The end must be after the start.",
+          "replacementStart": "Enter a future UTC start for the replacement rule."
         }
       },
-      "actionsFor": "Actions for rule #{{id}}"
+      "actionsFor": "Actions for rule #{{id}}",
+      "windowStart": "From",
+      "windowEnd": "Until",
+      "windowStatus": {
+        "scheduled": "Scheduled",
+        "ended": "Ended"
+      },
+      "bulk": {
+        "title": "Bulk rate changes",
+        "add": "Add rule to batch",
+        "pending": "Rules in batch ({{count}})",
+        "apply": "Apply batch",
+        "saved": "Commission rules saved",
+        "remove": "Remove",
+        "row": "Rule {{number}}",
+        "unsaved": "Add the draft rule before applying the batch."
+      }
     },
     "adjustments": {
       "title": "Commission adjustments",
@@ -6613,7 +6838,8 @@
         "type": "Type",
         "amount": "Amount",
         "reason": "Reason",
-        "recordedAt": "Recorded"
+        "recordedAt": "Recorded",
+        "balanceEffect": "Vendor balance effect"
       },
       "filters": {
         "type": "Type"
@@ -6626,9 +6852,15 @@
         "description": "Refund and return adjustments are written by the refund pipeline and cannot be recorded here",
         "submit": "Record adjustment",
         "hints": {
-          "amount": "Positive amounts credit the vendor balance; negative amounts debit it. This manual balance entry is separate from platform commission fees and actual transfers."
-        }
+          "amount": "Positive amounts credit the vendor. Negative amounts debit the vendor."
+        },
+        "commission": "Linked commission"
       }
+    },
+    "rateTerms": {
+      "title": "Applicable rate terms",
+      "value": "Configured rate",
+      "asOf": "Rate evaluated at (UTC)"
     }
   },
   "settlements": {
@@ -6741,9 +6973,11 @@
       "elapsedWindowError": "Choose valid UTC dates with the end after the start and no later than today."
     },
     "export": {
+      "requestedScope": "Last request · Vendor #{{vendor}} · Currency #{{currency}} · {{from}} to {{to}} UTC",
+      "incompleteLedger": "The statement has incomplete financial evidence. Review the source records and request a new export.",
       "action": "Export",
       "title": "Export statements",
-      "description": "The file is prepared in the background. This API has no status or download route, so it is collected from the server rather than from here",
+      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
       "prompt": "The statements will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
       "queued": "Export queued"
@@ -6896,7 +7130,18 @@
         "success": "Payout cancelled"
       },
       "viewPayout": "View payout #{{id}}",
-      "actionsFor": "Actions for payout {{name}}"
+      "actionsFor": "Actions for payout {{name}}",
+      "recover": {
+        "action": "Replace canceled payout",
+        "availableAt": "Earliest transfer time",
+        "previous": "Replaces payout",
+        "replacement": "Replacement payout",
+        "account": "Verified payout account",
+        "reason": "Reason for replacement",
+        "verify": "I verified that no funds were transferred on the canceled attempt.",
+        "confirm": "Create replacement payout",
+        "required": "Select a verified account, enter a reason, and confirm that no funds were transferred."
+      }
     },
     "settings": {
       "title": "Settlement schedules",
@@ -6940,13 +7185,62 @@
         },
         "unconfigured": "This vendor has no schedule yet. Saving this form creates one",
         "hints": {
+          "closingWeekday": "Use 1 for Monday through 7 for Sunday.",
           "closingDay": "The day of the month the period closes",
           "delay": "Days to wait after closing before the payout is created",
           "minimum": "Below this the balance is carried into the next period instead"
         }
       },
       "editSetting": "Edit settings for vendor #{{id}}",
-      "actionsFor": "Actions for vendor #{{vendor}}"
+      "actionsFor": "Actions for vendor #{{vendor}}",
+      "closedThrough": "Schedule processed through"
+    },
+    "lines": {
+      "title": "Statement lines",
+      "loading": "Loading statement lines…",
+      "empty": "This statement has no lines.",
+      "credit": "Credit",
+      "debit": "Debit",
+      "carried": "Carried balance",
+      "neutral": "No balance effect",
+      "columns": {
+        "line_type_label": "Type",
+        "source": "Source",
+        "description": "Description",
+        "amount": "Vendor balance effect",
+        "effective_at": "Effective at"
+      }
+    },
+    "exceptions": {
+      "title": "Settlement exceptions",
+      "back": "Back to exceptions",
+      "allStatuses": "All statuses",
+      "loading": "Loading exceptions…",
+      "empty": "No settlement exceptions match this view.",
+      "view": "View exception",
+      "note": "Review note",
+      "history": "Review history",
+      "orderItem": "Order item",
+      "source": "Source record",
+      "evidenceHint": "Acknowledging records your review. Rechecking uses the current source evidence and clears the exception when eligibility is established.",
+      "columns": {
+        "id": "Exception",
+        "reason_label": "Reason",
+        "status_label": "Status",
+        "order_id": "Order",
+        "vendor_id": "Vendor ID",
+        "currency_id": "Currency ID",
+        "last_detected_at": "Last detected"
+      },
+      "action": {
+        "acknowledge": "Acknowledge",
+        "recheck": "Recheck evidence"
+      },
+      "status": {
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "resolved": "Resolved"
+      }
     }
   },
   "faqs": {
@@ -8461,6 +8755,15 @@
       "tenant_id": "Store ID",
       "vendor_slug": "Vendor",
       "vendor_id": "Vendor ID",
+      "currency_rows": "Financial figures by currency",
+      "closed_statement_movement": "Closed statement movement",
+      "vendor_paid": "Recorded vendor transfers",
+      "fee_summary_complete": "Fee evidence complete",
+      "unknown_automatic_adjustment_count": "Unproven fee reversals",
+      "pending_refund_effect_count": "Refunds awaiting fee effects",
+      "recorded_legacy_order_count": "Legacy recorded orders",
+      "unproven_captured_order_count": "Orders lacking funding proof",
+      "unproven_refund_count": "Refunds lacking funding proof",
       "currency_totals": "Totals by currency",
       "currency_code": "Currency",
       "currency_id": "Currency ID",
@@ -8482,7 +8785,9 @@
       "tenant_profit": "Store contribution before costs",
       "first_party_sales": "Store-owned sales net of refunds"
     },
-    "profitBasis": "These are recorded transaction and commission totals, not a full profit-and-loss statement. Product costs and operating costs are not deducted. Period commerce subtotals are not a cash balance or payment instruction; manual vendor adjustments, opening/carry balances and transfers are separate. Positive manual adjustments credit the vendor; negative adjustments debit it."
+    "snapshotGeneratedAt": "Snapshot generated at",
+    "snapshotRefreshQueued": "The report is being prepared for these dates. Refresh to check for the result.",
+    "profitBasis": "Sales, fee recognition, closed statement movement and recorded transfers use separate dates. Statement movement excludes carried balances. Product and operating costs are outside this report. Positive manual adjustments credit the vendor."
   },
   "referenceData": {
     "title": "Reference data",
@@ -8779,7 +9084,77 @@
       "4": "Identity document",
       "5": "Other document"
     },
+    "finance": {
+      "sourceHistory": "Reconciliation history",
+      "noSourceHistory": "No reconciliation cases for this record.",
+      "detail": "Reconciliation case",
+      "close": "Close case",
+      "openCase": "View reconciliation case",
+      "detailError": "Could not load this reconciliation case. Refresh to try again.",
+      "history": "Case history",
+      "emptyHistory": "No case events have been recorded.",
+      "status": "Status",
+      "category": "Case type",
+      "reason": "Review reason",
+      "reasonUnknown": "This case needs review.",
+      "invoiceLink": "Invoice",
+      "orderLink": "Order",
+      "refundLink": "Refund",
+      "provider": "Provider",
+      "amount": "Amount",
+      "openedAt": "Opened",
+      "state": {
+        "open": "Open",
+        "waiting_for_evidence": "Waiting for evidence",
+        "checking": "Checking evidence",
+        "needs_review": "Needs review",
+        "resolved": "Resolved"
+      },
+      "kind": {
+        "hosted_attempt_unknown": "Hosted payment outcome unknown",
+        "payment_event_review": "Payment event review",
+        "decline_cleanup": "Declined payment order cleanup",
+        "decline_invoice_finalization": "Declined payment invoice closure",
+        "refund_dispatch_unknown": "Refund outcome unknown",
+        "refund_event_review": "Refund event review",
+        "refund_source_attention": "Refund needs attention"
+      },
+      "reasons": {
+        "authoritative_provider_evidence_unavailable": "An authoritative provider result is unavailable.",
+        "decline_order_has_obligation": "The order has an outstanding obligation and needs review.",
+        "decline_other_attempt_unresolved": "Another payment attempt still needs verification.",
+        "merchant_binding_changed": "The provider account no longer matches the original attempt.",
+        "provider_dispatch_uncertain": "The provider has yet to confirm the refund outcome.",
+        "refund_rejected_final": "The provider confirmed this refund leg was rejected without issuing funds.",
+        "refund_replacement_queued": "The replacement refund leg was queued for dispatch.",
+        "capture_terms_unverified": "Payment details could not be verified.",
+        "duplicate_invoice_capture": "Possible second capture on this invoice.",
+        "refund_leg_unverified": "The event could not be matched to an exact refund.",
+        "provider_evidence_unavailable": "Provider evidence is unavailable.",
+        "exact_evidence_required": "Exact evidence is required to check this case."
+      },
+      "paymentLink": "Open payment",
+      "eventId": "Recorded provider event ID",
+      "providerReference": "Provider reference",
+      "evidenceHelp": "Enter a recorded event ID or a provider reference. The check requires verified evidence before the case can settle.",
+      "evidenceInvalid": "Enter a valid event ID or provider reference.",
+      "stale": "The case changed. Refresh it before retrying.",
+      "actionError": "Could not complete this action. Review the case and try again.",
+      "saved": "The action was accepted.",
+      "checkAccepted": "Verification is queued. Refresh this case to see the result.",
+      "replacementAccepted": "The replacement request is queued. Refresh this case to see the result.",
+      "replaceTitle": "Replace the failed refund leg?",
+      "replaceBody": "This requests a new refund leg for the same eligible amount. Previously settled refund legs are preserved.",
+      "actions": {
+        "assign": "Assign to me",
+        "request-check": "Request verification",
+        "submit-evidence": "Submit evidence",
+        "replace-failed-leg": "Request replacement refund"
+      }
+    },
     "queueLabels": {
+      "payment-reconciliation": "Payment reconciliation",
+      "refund-reconciliation": "Refund reconciliation",
       "late-dispatch": "Recorded late dispatch",
       "fulfillment-attention": "Fulfillment needs attention",
       "delivery-attention": "Carrier delivery exceptions",

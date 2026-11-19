@@ -446,23 +446,54 @@
               </app-entity-card>
             }
             @if (pickup(); as work) {
-              @if (work.status || canQueuePickup()) {
+              @if (work.status || canQueuePickup() || work.operational === false) {
                 <app-entity-card [title]="'returns.bostaPickup.title' | translate">
                   @if (pickupError(); as errorMessage) {
                     <p role="alert" class="text-danger">{{ errorMessage | translate }}</p>
+                  }
+                  @if (work.operational === false) {
+                    <p>{{ 'returns.bostaPickup.disabled' | translate }}</p>
                   }
                   @if (work.status; as status) {
                     <p>{{ ('returns.bostaPickup.status.' + status) | translate }}</p>
                     @if (work.tracking_number) {
                       <p><bdi>{{ work.tracking_number }}</bdi></p>
                     }
-                    @if (work.carrier_state) {
+                    @if (work.carrier_state != null) {
                       <p>{{ 'returns.bostaPickup.carrierState' | translate: { state: work.carrier_state } }}</p>
+                    }
+                    @if (work.exception_code != null) {
+                      <p>{{ 'returns.bostaPickup.exception' | translate: { code: work.exception_code } }}</p>
+                    }
+                    @if (work.observed_at; as observed) {
+                      <p>{{ 'returns.bostaPickup.observed' | translate: { time: formatDate(observed) } }}</p>
+                    }
+                    @if (work.manual_allowed) {
+                      <p>{{ 'returns.bostaPickup.manualReady' | translate }}</p>
+                    } @else if (work.has_unresolved_pickup) {
+                      <p>{{ 'returns.bostaPickup.manualBlocked' | translate }}</p>
                     }
                     <app-action-button variant="secondary" [disabled]="pickupBusy()" (clicked)="readPickup()">
                       {{ 'returns.bostaPickup.refresh' | translate }}
                     </app-action-button>
-                  } @else {
+                    @if (canRecoverPickup()) {
+                      <form class="return-detail__step" (submit)="$event.preventDefault(); recoverPickup()">
+                        <p>{{ 'returns.bostaPickup.recoveryHint' | translate }}</p>
+                        <div class="tagus-form-group">
+                          <label class="d-block mb-12 fw-medium gray-color" for="pickup-recovery-tracking">
+                            {{ 'returns.bostaPickup.tracking' | translate }}
+                          </label>
+                          <input #tracking id="pickup-recovery-tracking" class="input-control" dir="ltr"
+                            type="text" required maxlength="90" [disabled]="pickupBusy()"
+                            [value]="pickupTracking()" (input)="pickupTracking.set(tracking.value)" />
+                        </div>
+                        <app-action-button type="submit" variant="primary"
+                          [disabled]="pickupBusy() || !pickupTrackingValid()">
+                          {{ 'returns.bostaPickup.recover' | translate }}
+                        </app-action-button>
+                      </form>
+                    }
+                  } @else if (canQueuePickup()) {
                     <p>{{ 'returns.bostaPickup.hint' | translate }}</p>
                     <app-action-button variant="primary" [disabled]="pickupBusy()" (clicked)="queuePickup()">
                       {{ 'returns.bostaPickup.queue' | translate }}

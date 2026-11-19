@@ -14,6 +14,13 @@ import {
   ServicePolicy,
 } from './operations.models';
 import type { ServiceCaseStatus } from '@domain/enums';
+import {
+  ReconciliationAction,
+  ReconciliationCase,
+  ReconciliationCommand,
+  ReconciliationQueue,
+  ReconciliationSelection,
+} from './reconciliation.models';
 
 @Injectable({ providedIn: 'root' })
 export class OperationsApiService extends CrudApiService<ServiceCase> {
@@ -70,5 +77,25 @@ export class OperationsApiService extends CrudApiService<ServiceCase> {
     return this.api.get<OperationsPage<QueueItem>>(`${this.base}/queues/${key}`, {
       params: { page },
     });
+  }
+
+  reconciliationDetail({ queue, id }: ReconciliationSelection) {
+    return this.api.get<ReconciliationCase>(`${queue}/${encodeURIComponent(id)}`);
+  }
+
+  reconciliationHistory(queue: ReconciliationQueue, sourceId: number, page: number) {
+    const key = queue === 'payment-reconciliation' ? 'payment_id' : 'refund_id';
+
+    return this.api.get<OperationsPage<ReconciliationCase>>(queue, {
+      params: { [key]: sourceId, page },
+    });
+  }
+
+  reconciliationCommand(
+    { queue, id }: ReconciliationSelection,
+    action: ReconciliationAction,
+    input: ReconciliationCommand,
+  ) {
+    return this.api.post<ReconciliationCase>(`${queue}/${encodeURIComponent(id)}/${action}`, input);
   }
 }

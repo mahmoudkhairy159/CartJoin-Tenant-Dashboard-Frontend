@@ -155,7 +155,7 @@
       <app-empty-state
         icon="ri-bar-chart-box-line"
         [title]="'reports.unavailable.title' | translate"
-        [description]="'reports.unavailable.description' | translate"
+        [description]="(unavailableReason() === 'refresh_queued' ? 'reports.snapshotRefreshQueued' : 'reports.unavailable.description') | translate"
         [actionLabel]="'actions.retry' | translate"
         (action)="reload()"
       />
@@ -179,6 +179,12 @@
         <p class="muted-color mb-15" data-testid="profit-basis">
           {{ 'reports.profitBasis' | translate }}
         </p>
+        @if (record()?.generated_at; as timestamp) {
+          <p class="muted-color mb-15">
+            {{ 'reports.snapshotGeneratedAt' | translate }}
+            <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
+          </p>
+        }
       }
 
       @if (metrics().length > 0) {

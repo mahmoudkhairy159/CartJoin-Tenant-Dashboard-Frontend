@@ -50,6 +50,19 @@
           [source]="currencySource"
         />
       </div>
+      <div class="col-lg-3 col-md-6 tagus-form-group">
+        <label class="d-block mb-8 fw-medium" for="commission-preview-as-of">
+          {{ 'commissions.rateTerms.asOf' | translate }}
+        </label>
+        <input
+          id="commission-preview-as-of"
+          class="input-control"
+          type="datetime-local"
+          step="1"
+          dir="ltr"
+          formControlName="as_of"
+        />
+      </div>
 
       <div class="col-lg-3 col-md-6">
         @if (canReadProduct()) {
@@ -193,13 +206,13 @@
             {{ 'commissions.columns.commission' | translate }}
           </dt>
           <dd>
-            <bdi dir="ltr" class="app-money">{{ preview.commission_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ preview.commission.amount | money }}</bdi>
           </dd>
         </div>
         <div>
           <dt class="fw-medium gray-color">{{ 'commissions.fields.base' | translate }}</dt>
           <dd>
-            <bdi dir="ltr" class="app-money">{{ preview.commission_base_amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ preview.base.base | money }}</bdi>
           </dd>
         </div>
         <div>
@@ -209,6 +222,8 @@
           <dd>{{ resolutionLabel() }}</dd>
         </div>
       </dl>
+      <h6>{{ 'commissions.rateTerms.title' | translate }}</h6>
+      <app-commission-rate-terms [rate]="preview.resolution" />
 
       <!--
         The endpoint answers a plain service return value, not a resource, so
@@ -270,7 +285,11 @@
       </app-action-button>
 
       @if (capturedCount() !== null) {
-        <span class="muted-color" data-testid="capture-result"><app-bidi-translate [key]="'commissions.capture.result'" [params]="{ count: capturedCount() }" /></span>
+        <span class="muted-color" data-testid="capture-result"
+          ><app-bidi-translate
+            [key]="'commissions.capture.result'"
+            [params]="{ count: capturedCount() }"
+        /></span>
       }
     </div>
   </form>
@@ -280,14 +299,9 @@
   *appHasPermission="permissions.show"
   [title]="'commissions.export.title' | translate"
 >
-  <!--
-    ⚠️ The file is prepared in the background and does not arrive here: the
-    endpoint answers 202 with a message, and there is no status or download
-    route anywhere on this guard.
-  -->
   <p class="muted-color mb-15">{{ 'commissions.export.description' | translate }}</p>
 
-  <form [formGroup]="exportForm" (ngSubmit)="confirmExport()">
+  <form [formGroup]="exportForm">
     <div class="row">
       <div class="col-lg-3 col-md-6">
         <app-entity-select
@@ -335,13 +349,26 @@
       </div>
     </div>
 
-    <app-action-button
-      type="submit"
-      variant="secondary"
-      icon="ri-download-2-line"
-      testId="start-commission-export"
-    >
-      {{ 'commissions.export.action' | translate }}
-    </app-action-button>
+    <app-export-button
+      [api]="statementExport"
+      [startDisabled]="exportForm.invalid"
+      [allowRestart]="true"
+      fileExtension="csv"
+      filenamePrefix="commissions"
+    />
+    @if (statementExport.lastRequested(); as requested) {
+      <p class="muted-color mt-8 mb-0" role="status">
+        {{
+          'settlements.export.requestedScope'
+            | translate
+              : {
+                  vendor: requested.vendor_id,
+                  currency: requested.currency_id,
+                  from: requested.from,
+                  to: requested.to,
+                }
+        }}
+      </p>
+    }
   </form>
 </app-entity-card>

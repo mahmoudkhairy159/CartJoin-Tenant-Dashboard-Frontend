@@ -38,7 +38,7 @@ describe('ProfileComponent', () => {
     component.form.controls.name.markAsTouched();
     expect(component.fieldError('name')).toBe('validation.required');
 
-    component.form.controls.phone.setValue('01001001001');
+    component.form.controls.phone.setValue('0100-1001001');
     component.form.controls.phone.markAsTouched();
     expect(component.fieldError('phone')).toBe('validation.e164');
 

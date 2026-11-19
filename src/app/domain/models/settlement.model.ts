@@ -108,25 +108,14 @@ export interface SettlementDisputePayload {
 /**
  * `AdjustSettlementRequest`.
  *
- * ⚠️ **The adjustment is vendor- and currency-scoped, not settlement-scoped.**
- * A late correction never rewrites a closed statement (BR-SP-005); it lands in
- * a future period. The settlement in the path only identifies which statement
- * the operator was looking at, and it is still checked for tenant ownership.
- * The response is `{adjustment_id}` and nothing else.
+ * A correction posts in a future period for the source statement's vendor
+ * and currency. The response identifies the new adjustment.
  */
 export interface SettlementAdjustPayload {
-  vendor_id: number;
-  currency_id: number;
+  idempotency_key: string;
   /** Signed, `not_in:0`. */
   amount: string;
   reason: string;
-}
-
-export interface SettlementExportPayload {
-  vendor_id: number;
-  currency_id: number;
-  from: string;
-  to: string;
 }
 
 export const SETTLEMENT_REASON_MIN_LENGTH = 3;
@@ -212,6 +201,9 @@ export interface Payout {
   failure_code: string | null;
   failure_reason: string | null;
   hold_reason: string | null;
+  available_at?: string | null;
+  replaces_payout_id?: number | null;
+  replacement_payout_id?: number | null;
   processing_at: string | null;
   transferred_at: string | null;
   paid_at: string | null;
@@ -243,6 +235,13 @@ export interface PayoutFailPayload {
 
 export interface PayoutHoldPayload {
   reason: string;
+}
+
+export interface PayoutRecoveryPayload {
+  vendor_payout_account_id: number;
+  reason: string;
+  transfer_confirmed_absent: true;
+  idempotency_key: string;
 }
 
 export interface PayoutCancelPayload {
@@ -319,6 +318,7 @@ export interface SettlementSetting {
   timezone: string | null;
   /** Which day of the month closes the period; only meaningful for monthly. */
   closing_day: number | null;
+  schedule_closed_through?: string | null;
   payout_delay_days: number | null;
   minimum_payout_amount: string;
   /** A `0 | 1` tinyint, as everywhere else on this surface. */
@@ -342,7 +342,7 @@ export const SETTLEMENT_CLOSING_DAY_MIN = 1;
 export const SETTLEMENT_CLOSING_DAY_MAX = 31;
 export const SETTLEMENT_PAYOUT_DELAY_MAX = 365;
 
-/** `closing_day` only means anything on a monthly cadence. */
+/** Every automatic schedule has a closing day. */
 export function cadenceUsesClosingDay(cadence: number | null): boolean {
-  return cadence === SettlementCadence.MONTHLY;
+  return cadence === SettlementCadence.MONTHLY || cadence === SettlementCadence.WEEKLY || cadence === SettlementCadence.BIWEEKLY;
 }

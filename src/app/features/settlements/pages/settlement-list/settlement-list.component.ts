@@ -1,3 +1,5 @@
+import { FinanceStatementApi } from '@core/api/finance-statement-api.service';
+import { ExportButtonComponent } from '@shared/components/export-button/export-button.component';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import {
@@ -75,14 +77,14 @@ import {
  * The selected dates are exact UTC boundaries, with the end excluded.
  * Only elapsed windows can close; generation does not snap dates to a cadence.
  *
- * ⚠️ **The export does not arrive here** — it queues a job and answers 202
- * with a message, with no status route and no download.
+ * The statement is prepared in the background and downloaded here when ready.
  */
 @Component({
   selector: 'app-settlement-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ExportButtonComponent,
     RowActionComponent,
     DateRangeComponent,
     MoneyPipe,
@@ -203,6 +205,15 @@ export class SettlementListComponent implements OnInit {
     { validators: dateRangeValidator('from', 'to') },
   );
 
+  readonly statementExport = inject(FinanceStatementApi).source(
+    'settlements',
+    () => {
+      const { vendor_id, currency_id, from, to } = this.exportForm.getRawValue();
+      return { vendor_id: vendor_id!, currency_id: currency_id!, from, to };
+    },
+    formWriteOptions().context,
+  );
+
   ngOnInit(): void {
     this.list = new ListPageController<Settlement, SettlementFilters>(
       {
@@ -303,35 +314,6 @@ export class SettlementListComponent implements OnInit {
           this.list.retry();
         },
       },
-    );
-  }
-
-  confirmExport(): void {
-    this.exportForm.markAllAsTouched();
-    if (this.exportForm.invalid) {
-      return;
-    }
-
-    const raw = this.exportForm.getRawValue();
-
-    this.confirm.run(
-      {
-        title: 'settlements.export.title',
-        body: 'settlements.export.prompt',
-        confirmLabel: 'settlements.export.confirm',
-        destructive: false,
-      },
-      () =>
-        this.api.startSettlementExport(
-          {
-            vendor_id: raw.vendor_id as number,
-            currency_id: raw.currency_id as number,
-            from: raw.from,
-            to: raw.to,
-          },
-          formWriteOptions(),
-        ),
-      { success: 'settlements.export.queued' },
     );
   }
 }

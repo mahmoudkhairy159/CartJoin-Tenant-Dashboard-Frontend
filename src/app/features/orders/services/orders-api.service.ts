@@ -16,6 +16,7 @@ import {
   OrderNotePayload,
   OrderStatusPayload,
 } from '@domain/models/order.model';
+import { BuyerChangeRequest, BuyerChangeReview, CreateOrderDraft, OrderDraft, OrderDraftPage } from '../models/order-servicing.models';
 
 export interface OrderWriteOptions {
   context?: HttpContext;
@@ -49,9 +50,9 @@ export const ORDER_PAGE_SIZE = 15;
 /**
  * Orders, from `Modules/Order/routes/tenant-api.php`.
  *
- * The store cannot create, edit or delete an order — a customer places it.
- * What it can do is move the order through its lifecycle, cancel it, and
- * annotate it. Three verbs, three permission keys.
+ * A customer places an order, including when the store prepares a draft for
+ * them. Tenant permissions separately govern lifecycle actions, amendments,
+ * buyer request review and draft management.
  *
  * Unusually for this API, `index` forwards **the whole query string** into the
  * filter rather than a whitelist, so anything `OrderFilter` implements is
@@ -81,8 +82,8 @@ export class OrdersApiService {
     });
   }
 
-  orderOptions(search?: string) {
-    return this.list({ search }).pipe(
+  orderOptions(search?: string, scope: Pick<OrderListQuery, 'vendorId' | 'currencyId'> = {}) {
+    return this.list({ search, ...scope }).pipe(
       map(
         (page) =>
           page && {
@@ -98,6 +99,30 @@ export class OrdersApiService {
 
   show(id: number): Observable<Order | undefined> {
     return this.api.get<Order>(`${this.resourcePath}/${id}`);
+  }
+
+  buyerChangeRequests(orderId: number, page: number): Observable<Paginated<BuyerChangeRequest> | undefined> {
+    return this.api.get<Paginated<BuyerChangeRequest>>(`${this.resourcePath}/${orderId}/buyer-change-requests`, { params: { page } });
+  }
+
+  reviewBuyerChange(orderId: number, requestId: number, review: BuyerChangeReview): Observable<BuyerChangeRequest | undefined> {
+    return this.api.post<BuyerChangeRequest>(`${this.resourcePath}/${orderId}/buyer-change-requests/${requestId}/review`, review);
+  }
+
+  orderDrafts(page: number): Observable<OrderDraftPage | undefined> {
+    return this.api.get<OrderDraftPage>('order-drafts', { params: { page } });
+  }
+
+  createDraft(input: CreateOrderDraft): Observable<OrderDraft | undefined> {
+    return this.api.post<OrderDraft>('order-drafts', input);
+  }
+
+  revokeDraft(id: string): Observable<OrderDraft | undefined> {
+    return this.api.post<OrderDraft>(`order-drafts/${encodeURIComponent(id)}/revoke`);
+  }
+
+  confirmation(id: number): Observable<Blob> {
+    return this.api.getBlob(`${this.resourcePath}/${id}/confirmation`);
   }
 
   /**

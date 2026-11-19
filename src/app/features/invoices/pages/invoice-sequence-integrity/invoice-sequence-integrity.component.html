@@ -1,0 +1,94 @@
+@if (canRead()) {
+  <app-entity-card [title]="'invoices.sequences.heading' | translate">
+    <p class="muted-color">{{ 'invoices.sequences.description' | translate }}</p>
+    @if (rows() === undefined) {
+      <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+    } @else if (rows() === null) {
+      <app-error-state
+        [title]="'invoices.sequences.error.title' | translate"
+        [message]="'errors.generic' | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    } @else if (rows(); as cohorts) {
+      @if (cohorts.length > 0) {
+        <app-data-table
+          [rows]="cohorts"
+          [columns]="columns()"
+          [compact]="true"
+          [tableLabel]="'invoices.sequences.heading' | translate"
+        >
+          <ng-template appDataTableCell="series" let-row>
+            {{ 'invoices.series.' + row.series | translate }}
+          </ng-template>
+          <ng-template appDataTableCell="period" let-row
+            ><bdi dir="ltr">{{ row.period }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="last_number" let-row>
+            <bdi dir="ltr">{{ row.counter_exists === false ? '—' : row.last_number }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="audited_at" let-row>
+            <bdi dir="auto">{{ (row.audited_at | date: 'medium': 'UTC') ?? '—' }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="policy_version" let-row>
+            @if (row.numbering_reset) {
+              {{ 'invoices.sequences.reset.' + row.numbering_reset | translate }}
+            }
+            @if (row.policy_version) {
+              <bdi dir="ltr">{{
+                'invoices.sequences.policyVersion' | translate: { version: row.policy_version }
+              }}</bdi>
+            } @else {
+              <bdi dir="ltr">—</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="state" let-row>
+            <app-status-chip
+              [value]="
+                (row.gap ? 'invoices.sequences.state.gap' : 'invoices.sequences.state.ok')
+                  | translate
+              "
+              [variant]="row.gap ? 'warning' : 'muted'"
+            />
+          </ng-template>
+          <ng-template appDataTableCell="findings" let-row>
+            @if (row.exception_count) {
+              <button
+                type="button"
+                class="action-button action-button--secondary"
+                (click)="showFindings(row)"
+              >
+                {{ 'invoices.sequences.findings.view' | translate: { count: row.exception_count } }}
+              </button>
+            } @else {
+              <bdi dir="ltr">{{ row.exception_count ?? '—' }}</bdi>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-list-ordered"
+          [title]="'invoices.sequences.empty.title' | translate"
+          [description]="'invoices.sequences.empty.description' | translate"
+        />
+      }
+    }
+  </app-entity-card>
+
+  @if (selectedCohort(); as cohort) {
+    <p class="d-flex align-items-center gap-2 flex-wrap">
+      {{ 'invoices.sequences.findings.filtered' | translate }}
+      <bdi dir="auto"
+        >{{ 'invoices.series.' + cohort.series | translate }} · {{ cohort.period }}</bdi
+      >
+      <button
+        type="button"
+        class="action-button action-button--secondary"
+        (click)="selectedCohort.set(null)"
+      >
+        {{ 'invoices.sequences.findings.all' | translate }}
+      </button>
+    </p>
+  }
+  <app-invoice-sequence-findings [cohort]="selectedCohort()" [reloadVersion]="reloadVersion()" />
+}

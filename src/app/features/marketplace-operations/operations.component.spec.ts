@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, Subject, throwError } from 'rxjs';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
-import { ServiceCaseKind, ServiceCaseStatus } from '@domain/enums';
+import { ServiceCaseKind, ServiceCaseStatus, TenantRolePermissionType } from '@domain/enums';
+import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { OperationsComponent } from './operations.component';
 import { OperationsApiService } from './operations-api.service';
-import { ServiceCase } from './operations.models';
+import { OperationsPage, QueueItem, ServiceCase } from './operations.models';
 
 function serviceCase(id = 1): ServiceCase {
   return {
@@ -120,6 +122,40 @@ describe('Marketplace operations interaction safeguards', () => {
     newQueue.next({ ...page, pagination: { ...page.pagination, total: 7 } });
     oldQueue.next(page);
     expect(component.queue()?.pagination.total).toBe(7);
+  });
+  it('reloads finance from the new workspace and ignores old reconciliation rows', () => {
+    const session = TestBed.inject(SessionStore);
+    const actor = (tenant_id: number) =>
+      ({
+        id: 4,
+        tenant_id,
+        role: {
+          permission_type: TenantRolePermissionType.CUSTOM,
+          permissions: ['payment-reconciliation.show'],
+        },
+      }) as TenantAdmin;
+    expect(component.queueKeys()).not.toContain('payment-reconciliation');
+    session.setTenantAdmin(actor(8));
+    TestBed.tick();
+    expect(component.queueKeys()).toContain('payment-reconciliation');
+    expect(component.queueKeys()).not.toContain('refund-reconciliation');
+    component.selectTab('queues');
+    const oldQueue = new Subject<OperationsPage<QueueItem>>();
+    const newQueue = new Subject<OperationsPage<QueueItem>>();
+    api.queue.mockReturnValueOnce(oldQueue).mockReturnValueOnce(newQueue);
+    component.selectQueue('payment-reconciliation');
+    const oldRow = { tenant_id: 8, case_id: 'case-8' } as QueueItem;
+    oldQueue.next({ ...page, items: [oldRow] });
+    component.openReconciliation(oldRow);
+    expect(component.reconciliation()?.id).toBe('case-8');
+    session.setTenantAdmin(actor(9));
+    TestBed.tick();
+    expect(component.reconciliation()).toBeNull();
+    oldQueue.next({ ...page, items: [oldRow] });
+    expect(component.queue()).toBeNull();
+    newQueue.next(page);
+    component.openReconciliation(oldRow);
+    expect(component.reconciliation()).toBeNull();
   });
   it('removes an expiry requirement when its document type is no longer required', () => {
     component.toggleDocument(1, true);

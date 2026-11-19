@@ -2,15 +2,18 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Observable,
+  TimeoutError,
   catchError,
   concat,
   defer,
+  exhaustMap,
   map,
   of,
   switchMap,
   take,
   takeWhile,
   tap,
+  timeout,
   timer,
 } from 'rxjs';
 
@@ -26,6 +29,7 @@ import { JobRegistryService } from './job-registry.service';
 
 export const EXPORT_JOB_POLL_INTERVAL_MS = 3_000;
 export const EXPORT_JOB_MAX_POLLS = 40;
+const EXPORT_JOB_STATUS_TIMEOUT_MS = 30_000;
 
 export interface ExportJobPollOptions {
   destroyRef?: DestroyRef;
@@ -100,13 +104,14 @@ export class ExportJobService {
     const maxPolls = options.maxPolls ?? EXPORT_JOB_MAX_POLLS;
 
     return timer(0, intervalMs).pipe(
-      take(maxPolls),
-      switchMap((_, index) =>
+      exhaustMap((_, index) =>
         statusRequest(jobId).pipe(
+          timeout({ first: EXPORT_JOB_STATUS_TIMEOUT_MS }),
           map((response) => this.toStatusState(jobId, response, index + 1, maxPolls)),
           catchError((error: unknown) => of(this.toErrorState(error, jobId, index + 1))),
         ),
       ),
+      take(maxPolls),
       takeWhile((state) => state.phase === 'polling', true),
       this.registerInto(options),
       takeUntilDestroyed(options.destroyRef ?? this.destroyRef),
@@ -207,6 +212,10 @@ export class ExportJobService {
   }
 
   private toErrorState(error: unknown, jobId?: string, pollCount?: number): ExportJobState {
+    if (error instanceof TimeoutError && jobId !== undefined && pollCount !== undefined) {
+      return { phase: 'timeout', jobId, pollCount };
+    }
+
     const apiError = isApiError(error)
       ? error
       : {

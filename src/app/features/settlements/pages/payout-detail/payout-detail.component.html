@@ -111,6 +111,17 @@
             {{ 'settlements.payouts.cancel.action' | translate }}
           </app-action-button>
         }
+        @if (canRecover()) {
+          <app-action-button
+            *appHasPermission="permissions.retry"
+            variant="secondary"
+            icon="ri-restart-line"
+            testId="payout-recover"
+            (clicked)="startAction('recover')"
+          >
+            {{ 'settlements.payouts.recover.action' | translate }}
+          </app-action-button>
+        }
       </ng-template>
     </app-detail-header>
   }
@@ -171,6 +182,40 @@
             <div class="settlements-list__grid-item">
               <app-info-card [title]="'settlements.payouts.detail.timeline' | translate">
                 <ng-container infoCardRow>
+                  @if (record.available_at) {
+                    <div>
+                      <dt class="fw-medium">
+                        {{ 'settlements.payouts.recover.availableAt' | translate }}
+                      </dt>
+                      <dd>{{ record.available_at | localDateTime }}</dd>
+                    </div>
+                  }
+                  @if (record.replaces_payout_id || record.replacement_payout_id) {
+                    <div>
+                      @if (record.replaces_payout_id) {
+                        <dt class="fw-medium">
+                          {{ 'settlements.payouts.recover.previous' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="payout" [id]="record.replaces_payout_id"
+                            ><bdi dir="ltr">#{{ record.replaces_payout_id }}</bdi></app-entity-link
+                          >
+                        </dd>
+                      }
+                      @if (record.replacement_payout_id) {
+                        <dt class="fw-medium">
+                          {{ 'settlements.payouts.recover.replacement' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="payout" [id]="record.replacement_payout_id"
+                            ><bdi dir="ltr"
+                              >#{{ record.replacement_payout_id }}</bdi
+                            ></app-entity-link
+                          >
+                        </dd>
+                      }
+                    </div>
+                  }
                   <div>
                     <dt class="fw-medium">
                       {{ 'settlements.payouts.fields.processingAt' | translate }}
@@ -467,6 +512,51 @@
                       testId="cancel-payout-action"
                       (clicked)="cancelAction()"
                     >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'recover') {
+                <h6>{{ 'settlements.payouts.recover.action' | translate }}</h6>
+                <form [formGroup]="recoverForm" (ngSubmit)="submitRecovery()">
+                  <app-entity-select
+                    formControlName="vendor_payout_account_id"
+                    [label]="'settlements.payouts.recover.account' | translate"
+                    [placeholder]="'filters.selectPlaceholder' | translate"
+                    [source]="payoutAccountSource"
+                    [required]="true"
+                  />
+                  @if (fieldError(recoverForm.controls.vendor_payout_account_id); as error) {
+                    <p class="app-field-error" role="alert">{{ error | translate }}</p>
+                  }
+                  <label class="d-block mb-8 fw-medium" for="recovery-reason">
+                    {{ 'settlements.payouts.recover.reason' | translate }}
+                  </label>
+                  <textarea
+                    id="recovery-reason"
+                    class="input-control mb-12"
+                    rows="3"
+                    [maxLength]="reasonMaxLength"
+                    formControlName="reason"
+                  ></textarea>
+                  @if (fieldError(recoverForm.controls.reason); as error) {
+                    <p class="app-field-error" role="alert">{{ error | translate }}</p>
+                  }
+                  <label class="d-block mb-12">
+                    <input type="checkbox" formControlName="transfer_confirmed_absent" />
+                    {{ 'settlements.payouts.recover.verify' | translate }}
+                  </label>
+                  <div class="d-flex gap-2">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      [disabled]="recoverForm.invalid || actionBusy()"
+                    >
+                      {{ 'settlements.payouts.recover.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button variant="secondary" (clicked)="cancelAction()">
                       {{ 'actions.cancel' | translate }}
                     </app-action-button>
                   </div>

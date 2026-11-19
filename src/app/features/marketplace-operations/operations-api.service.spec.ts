@@ -16,6 +16,45 @@ describe('Marketplace operations tenant contract', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+
+  it.each([
+    ['payment-reconciliation', 'payment_id'],
+    ['refund-reconciliation', 'refund_id'],
+  ] as const)('filters the %s history by the exact source key', (queue, sourceKey) => {
+    api.reconciliationHistory(queue, 43, 2).subscribe();
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/' + queue));
+    expect(request.request.params.keys()).toEqual([sourceKey, 'page']);
+    expect(request.request.params.get(sourceKey)).toBe('43');
+    expect(request.request.params.get('page')).toBe('2');
+    request.flush({ success: true, statusCode: 200, data: { items: [], pagination: {} } });
+  });
+
+  it('uses the owning case endpoint and queues evidence without sending tenant identity', () => {
+    const id = '5c2aadce-1725-4db4-8051-eefc1802d888';
+    const selection = { queue: 'payment-reconciliation', id, tenantId: 8 } as const;
+    api.reconciliationDetail(selection).subscribe();
+    const detail = http.expectOne(apiUrl('/payment-reconciliation/' + id));
+    expect(detail.request.method).toBe('GET');
+    expect(detail.request.params.keys()).toEqual([]);
+    detail.flush({ success: true, statusCode: 200, data: { id, tenant_id: 8 } });
+
+    const input = {
+      request_key: 'f6e640a4-e40f-431d-afba-04b089a9a3bb',
+      revision: 3,
+      event_id: 45,
+    };
+    api
+      .reconciliationCommand(selection, 'submit-evidence', input)
+      .subscribe((item) => expect(item?.state).toBe('checking'));
+    const command = http.expectOne(apiUrl('/payment-reconciliation/' + id + '/submit-evidence'));
+    expect(command.request.method).toBe('POST');
+    expect(command.request.body).toEqual(input);
+    expect(command.request.headers.has('X-Tenant-ID')).toBe(false);
+    command.flush(
+      { success: true, statusCode: 202, data: { id, tenant_id: 8, state: 'checking' } },
+      { status: 202, statusText: 'Accepted' },
+    );
+  });
   it('sends the reviewed revision and durable key without tenant scope', () => {
     const command = {
       expected_revision: 8,

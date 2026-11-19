@@ -1,10 +1,12 @@
 import { EntityType } from '@shared/utils/entity-destinations';
 import { RelatedListTab } from '@shared/utils/related-list';
 import {
+  SHIPMENT_FILTER_SPEC,
   SHIPPING_METHOD_FILTER_SPEC,
   SHIPPING_RATE_FILTER_SPEC,
 } from '@features/shipping/models/shipping-filters.model';
 import {
+  SHIPMENT_PERMISSIONS,
   SHIPPING_METHOD_PERMISSIONS,
   SHIPPING_RATE_PERMISSIONS,
 } from '@features/shipping/shipping.permissions';
@@ -30,6 +32,8 @@ import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { FAQ_FILTER_SPEC } from '@features/faqs/models/faq-filters.model';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
+import { CREDIT_NOTE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { CREDIT_NOTE_FILTER_SPEC } from '@features/invoices/models/invoice-filters.model';
 
 const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
 
@@ -159,9 +163,6 @@ export function relatedDetailTabs(
         },
       ];
 
-    // `orderId` is a relationship-scope key on `PaymentFilters`,
-    // `RefundFilters` and `ReturnFilters` — verified against
-    // `PaymentFilter`/`RefundFilter`/`ReturnRequestFilter`.
     case 'order':
       return [
         {
@@ -198,6 +199,30 @@ export function relatedDetailTabs(
           load: () =>
             import('@features/returns/pages/return-list/return-list.component').then(
               (module) => module.ReturnListComponent,
+            ),
+        },
+        {
+          id: 'shipments',
+          labelKey: 'shipments.title',
+          icon: 'ri-truck-line',
+          permission: SHIPMENT_PERMISSIONS.show,
+          scope: { orderId: id },
+          filters: SHIPMENT_FILTER_SPEC,
+          load: () =>
+            import('@features/shipping/pages/shipment-list/shipment-list.component').then(
+              (module) => module.ShipmentListComponent,
+            ),
+        },
+        {
+          id: 'credit-notes',
+          labelKey: 'creditNotes.title',
+          icon: 'ri-file-reduce-line',
+          permission: CREDIT_NOTE_PERMISSIONS.show,
+          scope: { orderId: id },
+          filters: CREDIT_NOTE_FILTER_SPEC,
+          load: () =>
+            import('@features/invoices/pages/credit-note-list/credit-note-list.component').then(
+              (module) => module.CreditNoteListComponent,
             ),
         },
       ];

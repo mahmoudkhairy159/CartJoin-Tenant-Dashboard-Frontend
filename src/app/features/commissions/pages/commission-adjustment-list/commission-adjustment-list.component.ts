@@ -1,6 +1,6 @@
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { emptyPaginated } from '@shared/utils/list-query';
-import { map, of } from 'rxjs';
+import { map, merge, of } from 'rxjs';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { OrdersApiService } from '@features/orders/services/orders-api.service';
 import {
@@ -54,6 +54,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
@@ -141,14 +142,59 @@ export class CommissionAdjustmentListComponent implements OnInit {
   };
 
   constructor() {
-    this.form.controls.order_id.valueChanges
+    const controls = this.form.controls;
+    merge(controls.vendor_id.valueChanges, controls.currency_id.valueChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.form.controls.order_item_id.reset();
+        controls.order_id.reset();
+        controls.order_item_commission_id.reset();
+      });
+    controls.order_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
+      controls.order_item_id.reset();
+      if (id !== null) controls.order_item_commission_id.reset();
+    });
+    controls.order_item_commission_id.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((id) => {
+        if (id !== null) controls.order_id.reset();
       });
   }
 
-  readonly orderSource: EntitySelectSource = ({ search }) => this.orderLookup.orderOptions(search);
+  readonly orderSource: EntitySelectSource = ({ search }) => {
+    const { vendor_id, currency_id } = this.form.getRawValue();
+    if (!vendor_id || !currency_id) return of(undefined);
+    return this.orderLookup.orderOptions(search, { vendorId: vendor_id, currencyId: currency_id });
+  };
+
+  readonly commissionSource: EntitySelectSource = ({ search, per_page }) => {
+    const { vendor_id, currency_id } = this.form.getRawValue();
+    if (!vendor_id || !currency_id) return of(undefined);
+    return this.api
+      .listCommissions({ search, per_page, vendorId: vendor_id, currencyId: currency_id })
+      .pipe(
+        map(
+          (page) =>
+            page && {
+              ...page,
+              items: page.items.map((row) => ({
+                id: row.id,
+                name:
+                  '#' +
+                  row.id +
+                  ' · ' +
+                  this.i18n.instant('commissions.fields.orderId') +
+                  ' #' +
+                  row.order_id,
+              })),
+            },
+        ),
+      );
+  };
+
+  get sourceScope(): string {
+    const { vendor_id, currency_id } = this.form.getRawValue();
+    return vendor_id + ':' + currency_id;
+  }
 
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CommissionsApiService);
@@ -164,6 +210,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly adjustmentAttempts = new Map<string, string>();
 
   readonly permissions = COMMISSION_PERMISSIONS;
 
@@ -226,6 +273,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
     reason: ['', [Validators.required, Validators.maxLength(COMMISSION_REASON_MAX_LENGTH)]],
     order_id: this.fb.control<number | null>(null, Validators.min(1)),
     order_item_id: this.fb.control<number | null>(null, Validators.min(1)),
+    order_item_commission_id: this.fb.control<number | null>(null, Validators.min(1)),
   });
 
   ngOnInit(): void {
@@ -258,9 +306,8 @@ export class CommissionAdjustmentListComponent implements OnInit {
     return this.currencyCode(id);
   }
 
-  /** Negative gives commission back to the vendor, so it reads as a credit. */
   isNegative(row: CommissionAdjustment): boolean {
-    return row.amount.trim().startsWith('-');
+    return this.vendorBalanceEffect(row).startsWith('-');
   }
 
   openForm(): void {
@@ -268,6 +315,9 @@ export class CommissionAdjustmentListComponent implements OnInit {
   }
 
   closeForm(): void {
+    if (this.submitState.busy()) {
+      return;
+    }
     this.formOpen.set(false);
     this.form.reset({
       vendor_id: null,
@@ -277,6 +327,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
       reason: '',
       order_id: null,
       order_item_id: null,
+      order_item_commission_id: null,
     });
     this.submitState.setFormError(null);
   }
@@ -291,26 +342,34 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
     // `not_in:0,0.00,-0.00` — a zero adjustment says nothing and is refused.
     if (/^-?0*(\.0*)?$/.test(amount)) {
+      this.submitState.finish();
       this.submitState.setFormError('commissions.adjustments.errors.amountNonZero');
       return;
     }
 
+    const [whole = '', fraction = ''] = amount.split('.');
+    const payload = {
+      vendor_id: raw.vendor_id as number,
+      currency_id: raw.currency_id as number,
+      amount: `${whole.replace(/^(-?)0+(?=\d)/, '$1')}.${fraction.padEnd(2, '0')}`,
+      type: raw.type,
+      reason: raw.reason.trim(),
+      order_id: raw.order_item_commission_id !== null ? null : raw.order_id,
+      order_item_id: raw.order_item_commission_id !== null ? null : raw.order_item_id,
+      ...(raw.order_item_commission_id !== null && {
+        order_item_commission_id: raw.order_item_commission_id,
+      }),
+    };
+    const signature = JSON.stringify(payload);
+    const key = this.adjustmentAttempts.get(signature) ?? newIdempotencyKey();
+    this.adjustmentAttempts.set(signature, key);
+
     this.api
-      .createAdjustment(
-        {
-          vendor_id: raw.vendor_id as number,
-          currency_id: raw.currency_id as number,
-          amount,
-          type: raw.type,
-          reason: raw.reason.trim(),
-          order_id: raw.order_id,
-          order_item_id: raw.order_item_id,
-        },
-        formWriteOptions(),
-      )
+      .createAdjustment({ ...payload, idempotency_key: key }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          this.adjustmentAttempts.delete(signature);
           this.submitState.finish();
           this.toast.success('commissions.adjustments.created');
           this.closeForm();
@@ -320,5 +379,13 @@ export class CommissionAdjustmentListComponent implements OnInit {
           this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
         },
       });
+  }
+
+  vendorBalanceEffect(row: CommissionAdjustment): string {
+    const amount = row.amount.trim();
+    const reversal =
+      row.type === CommissionAdjustmentType.REFUND || row.type === CommissionAdjustmentType.RETURN;
+    if (!reversal || !/[1-9]/.test(amount)) return amount;
+    return amount.startsWith('-') ? amount.slice(1) : '-' + amount;
   }
 }

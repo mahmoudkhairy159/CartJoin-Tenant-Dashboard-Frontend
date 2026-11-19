@@ -105,16 +105,17 @@ describe('SettlementsApiService', () => {
 
     service
       .adjustSettlement(5, {
-        vendor_id: 4,
-        currency_id: 1,
+        idempotency_key: 'settlement-correction',
         amount: '-20.00',
         reason: 'Late correction',
       })
       .subscribe();
     const adjust = expectOne('/settlements/5/adjust', 'POST');
-    // Vendor- and currency-scoped: the statement id is context, not the target.
-    expect((adjust.request.body as Record<string, unknown>)['vendor_id']).toBe(4);
-    expect((adjust.request.body as Record<string, unknown>)['amount']).toBe('-20.00');
+    expect(adjust.request.body).toEqual({
+      idempotency_key: 'settlement-correction',
+      amount: '-20.00',
+      reason: 'Late correction',
+    });
   });
 
   it('drives the seven payout transitions on their own routes', () => {
@@ -235,9 +236,11 @@ describe('settlement and payout domain rules', () => {
     expect(canCancelPayout(null)).toBe(false);
   });
 
-  it('asks for a closing day only on a monthly cadence', () => {
+  it('asks for a closing day on every automatic cadence', () => {
     expect(cadenceUsesClosingDay(SettlementCadence.MONTHLY)).toBe(true);
-    expect(cadenceUsesClosingDay(SettlementCadence.WEEKLY)).toBe(false);
+    expect(cadenceUsesClosingDay(SettlementCadence.WEEKLY)).toBe(true);
+    expect(cadenceUsesClosingDay(SettlementCadence.BIWEEKLY)).toBe(true);
+    expect(cadenceUsesClosingDay(SettlementCadence.MANUAL)).toBe(false);
     expect(cadenceUsesClosingDay(null)).toBe(false);
   });
 });

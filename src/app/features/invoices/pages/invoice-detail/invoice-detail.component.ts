@@ -46,6 +46,7 @@ import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { createPdfDownloader } from '../../services/pdf-download';
 import {
+  invoiceDocumentTitleKey,
   invoiceItemColumns,
   invoiceOrderColumns,
   invoiceStatusLabels,
@@ -119,6 +120,7 @@ export class InvoiceDetailComponent {
   readonly refreshing = signal(false);
 
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
+  readonly documentTitleKey = invoiceDocumentTitleKey;
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
   readonly statusVariant = invoiceStatusVariant;
   readonly pdfBadgeLabels = translatedComputed(() => ({

@@ -47,24 +47,27 @@ describe('admin auth validator bundles', () => {
     expect(identity.valid).toBe(true);
   });
 
-  it('validates recovery email and alphanumeric code without account existence checks', () => {
-    const email = control('bad', recoveryEmailValidators());
+  it('validates recovery identity and alphanumeric code without account existence checks', () => {
+    const identity = control('bad', recoveryEmailValidators());
     const code = control('12 34', recoveryCodeValidators());
 
-    expect(email.hasError('email')).toBe(true);
+    expect(identity.hasError('pattern')).toBe(true);
     expect(code.hasError('pattern')).toBe(true);
 
-    email.setValue('admin@example.com');
+    identity.setValue('admin@example.com');
     code.setValue('A12345');
 
-    expect(email.valid).toBe(true);
+    expect(identity.valid).toBe(true);
     expect(code.valid).toBe(true);
+
+    identity.setValue('01001001001');
+    expect(identity.valid).toBe(true);
   });
 
   it('matches backend admin profile name, email and phone rules', () => {
     const name = control('short', adminNameValidators());
     const email = control('bad', adminEmailValidators());
-    const phone = control('01001001001', adminPhoneValidators());
+    const phone = control('0100-1001001', adminPhoneValidators());
 
     expect(name.hasError('minlength')).toBe(true);
     expect(email.hasError('email')).toBe(true);

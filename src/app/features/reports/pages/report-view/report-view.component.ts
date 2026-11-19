@@ -521,7 +521,7 @@ export class ReportViewComponent {
           this.stopPolling();
           if (status.status === 'ready') {
             this.toast.success('reports.export.ready');
-            if (this.type() === 'coupons') {
+            if (this.type() === 'coupons' || this.type() === 'profit') {
               this.reload();
             }
           } else {

@@ -1,0 +1,151 @@
+<app-entity-card [title]="'settlements.exceptions.title' | translate">
+  @if (showDetail()) {
+    <a entityCardActions [routerLink]="path">{{ 'settlements.exceptions.back' | translate }}</a>
+  } @else {
+    <label entityCardActions>
+      {{ 'settlements.exceptions.columns.status_label' | translate }}
+      <select
+        class="input-control"
+        [value]="statusFilter()"
+        (change)="filter($any($event.target).value)"
+      >
+        <option value="">{{ 'settlements.exceptions.allStatuses' | translate }}</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">
+            {{ 'settlements.exceptions.status.' + status | translate }}
+          </option>
+        }
+      </select>
+    </label>
+  }
+
+  @if (state() === 'loading') {
+    <p role="status">{{ 'settlements.exceptions.loading' | translate }}</p>
+  } @else if (state() === 'error') {
+    <app-alert tone="danger">{{ 'errors.generic' | translate }}</app-alert>
+    <app-action-button variant="secondary" (clicked)="load()">
+      {{ 'actions.retry' | translate }}
+    </app-action-button>
+  } @else if (detail(); as item) {
+    <h6>
+      {{ item.reason_label }} <bdi dir="ltr">#{{ item.id }}</bdi>
+    </h6>
+    <dl class="mb-20">
+      <dt>{{ 'settlements.exceptions.columns.status_label' | translate }}</dt>
+      <dd>{{ item.status_label }}</dd>
+      <dt>{{ 'settlements.exceptions.columns.vendor_id' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">#{{ item.vendor_id }}</bdi>
+      </dd>
+      <dt>{{ 'settlements.exceptions.columns.currency_id' | translate }}</dt>
+      <dd>
+        <bdi dir="ltr">#{{ item.currency_id }}</bdi>
+      </dd>
+      @if (item.order_id) {
+        <dt>{{ 'settlements.exceptions.columns.order_id' | translate }}</dt>
+        <dd>
+          <app-entity-link type="order" [id]="item.order_id"
+            ><bdi dir="ltr">#{{ item.order_id }}</bdi></app-entity-link
+          >
+        </dd>
+      }
+      @if (item.order_item_id) {
+        <dt>{{ 'settlements.exceptions.orderItem' | translate }}</dt>
+        <dd>
+          <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+        </dd>
+      }
+      @if (item.source_id) {
+        <dt>{{ 'settlements.exceptions.source' | translate }}</dt>
+        <dd>
+          <bdi dir="ltr">#{{ item.source_id }}</bdi>
+        </dd>
+      }
+      @if (item.period_start && item.period_end) {
+        <dt>{{ 'settlements.columns.period' | translate }}</dt>
+        <dd>{{ item.period_start | localDateTime }} – {{ item.period_end | localDateTime }}</dd>
+      }
+      <dt>{{ 'settlements.exceptions.columns.last_detected_at' | translate }}</dt>
+      <dd>{{ item.last_detected_at | localDateTime }}</dd>
+    </dl>
+
+    @if (item.status !== 'resolved') {
+      <form
+        *appHasPermission="permissions.review"
+        [formGroup]="form"
+        (ngSubmit)="review('recheck')"
+      >
+        <p class="muted-color">{{ 'settlements.exceptions.evidenceHint' | translate }}</p>
+        @if (formError(); as error) {
+          <app-alert tone="danger">{{ error | translate }}</app-alert>
+        }
+        <label class="d-block fw-medium mb-8" for="settlement-review-note">
+          {{ 'settlements.exceptions.note' | translate }}
+        </label>
+        <textarea
+          id="settlement-review-note"
+          class="input-control mb-12"
+          rows="3"
+          maxlength="1000"
+          formControlName="note"
+        ></textarea>
+        @if (form.controls.note.getError('api'); as noteError) {
+          <p class="app-field-error" role="alert">{{ noteError | translate }}</p>
+        }
+        <div class="d-flex gap-2 mb-20">
+          @if (item.status === 'open') {
+            <app-action-button
+              variant="secondary"
+              [disabled]="form.invalid || busy()"
+              (clicked)="review('acknowledge')"
+            >
+              {{ 'settlements.exceptions.action.acknowledge' | translate }}
+            </app-action-button>
+          }
+          <app-action-button variant="primary" type="submit" [disabled]="form.invalid || busy()">
+            {{ 'settlements.exceptions.action.recheck' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    }
+
+    @if (item.review_history?.length) {
+      <h6>{{ 'settlements.exceptions.history' | translate }}</h6>
+      <ul>
+        @for (review of item.review_history; track review.id) {
+          <li class="mb-8">
+            {{ 'settlements.exceptions.action.' + review.action | translate }}
+            · {{ 'settlements.exceptions.status.' + review.resulting_status | translate }} ·
+            <bdi dir="ltr">#{{ review.actor_id }}</bdi> · {{ review.created_at | localDateTime }}
+            <div>
+              <bdi>{{ review.note }}</bdi>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  } @else if (list(); as page) {
+    @if (page.items.length) {
+      <app-data-table
+        [data]="page"
+        [columns]="columns()"
+        [tableLabel]="'settlements.exceptions.title' | translate"
+        (pageChange)="load($event)"
+      >
+        <ng-template appDataTableCell="id" let-item>
+          <a
+            [routerLink]="[path, item.id]"
+            [attr.aria-label]="('settlements.exceptions.view' | translate) + ' #' + item.id"
+          >
+            <bdi dir="ltr">#{{ item.id }}</bdi>
+          </a>
+        </ng-template>
+        <ng-template appDataTableCell="last_detected_at" let-item>
+          {{ item.last_detected_at | localDateTime }}
+        </ng-template>
+      </app-data-table>
+    } @else {
+      <p>{{ 'settlements.exceptions.empty' | translate }}</p>
+    }
+  }
+</app-entity-card>

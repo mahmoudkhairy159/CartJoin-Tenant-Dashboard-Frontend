@@ -12,7 +12,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
 
@@ -23,6 +23,8 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Refund, canSettleOrWithdraw } from '@domain/models/payment.model';
+import { CREDIT_NOTE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { RECONCILIATION_PERMISSIONS } from '@features/marketplace-operations/reconciliation.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
@@ -68,6 +70,7 @@ import {
     NgTemplateOutlet,
     MoneyPipe,
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     MatExpansionModule,
     ActionButtonComponent,
@@ -120,6 +123,15 @@ export class RefundDetailComponent {
 
   readonly items = computed(() => this.refund()?.items ?? []);
   readonly history = computed(() => [...(this.refund()?.status_history ?? [])].reverse());
+  readonly canReadReconciliation = computed(() =>
+    this.permissions.has(
+      this.session.tenantAdmin()?.role,
+      RECONCILIATION_PERMISSIONS['refund-reconciliation'].show,
+    ),
+  );
+  readonly canReadCreditNotes = computed(() =>
+    this.permissions.has(this.session.tenantAdmin()?.role, CREDIT_NOTE_PERMISSIONS.show),
+  );
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },

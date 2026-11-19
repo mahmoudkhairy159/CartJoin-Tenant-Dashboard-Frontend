@@ -74,6 +74,27 @@ describe('ApiClient', () => {
     expect(result?.items).toEqual([{ id: 2 }]);
   });
 
+  it('keeps availability and cohort metrics alongside normalized pagination', () => {
+    type DraftPage = Paginated<{ id: string }> & { available: boolean; last_30_days: { created: number } };
+    let result: DraftPage | undefined;
+    client.get<DraftPage>('/order-drafts').subscribe((value) => (result = value));
+
+    http.expectOne(apiUrl('/order-drafts')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        available: true,
+        items: [],
+        pagination: { total: 0, current_page: 1, last_page: 1 },
+        last_30_days: { created: 0 },
+      },
+    });
+
+    expect(result?.available).toBe(true);
+    expect(result?.last_30_days).toEqual({ created: 0 });
+    expect(result?.pagination.total).toBe(0);
+  });
+
   // Commissions, commission adjustments, settlements and payouts return the
   // pager under `meta` rather than `pagination`, and omit `from`/`to` entirely.
   it('normalizes the meta pagination envelope', () => {

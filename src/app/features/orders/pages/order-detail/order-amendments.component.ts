@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin, Observable, Subscription } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
 import { OrderItem } from '@domain/models/order.model';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { BuyerChangeRequest, BuyerChangeReview } from '../../models/order-servicing.models';
+import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import { OrdersApiService } from '../../services/orders-api.service';
 
 const addressFields = ['first_name', 'last_name', 'phone', 'address_line_1', 'address_line_2', 'city', 'state', 'country', 'postal_code'] as const;
 type AddressField = (typeof addressFields)[number];
@@ -26,20 +34,39 @@ interface ReductionState {
 @Component({
   selector: 'app-order-amendments',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, LocalDateTimePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-amendments.component.html',
 })
 export class OrderAmendmentsComponent {
   private readonly api = inject(ApiClient);
+  private readonly ordersApi = inject(OrdersApiService);
   private readonly destroy = inject(DestroyRef);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   readonly orderId = input.required<number>();
   readonly items = input.required<readonly OrderItem[]>();
   readonly addressCorrected = output<void>();
   readonly addressState = signal<AddressState | undefined>(undefined);
   readonly reductionState = signal<ReductionState | undefined>(undefined);
-  readonly busy = signal(false);
+  private readonly amendmentBusy = signal(false);
+  private readonly buyerRequestsBusy = signal(false);
+  private readonly buyerReviewing = signal(false);
+  readonly busy = computed(() => this.amendmentBusy() || this.buyerReviewing());
+  readonly buyerBusy = computed(() => this.busy() || this.buyerRequestsBusy());
   readonly error = signal(false);
+  readonly buyerError = signal<string | null>(null);
+  private readonly scope = computed(() => {
+    const actor = this.session.tenantAdmin();
+    const credential = this.session.credential();
+    if (!actor || !credential || !this.permissions.has(actor.role, ORDER_PERMISSIONS.amend)) return null;
+    return `${actor.tenant_id}:${actor.id}:${credential.sessionId ?? ''}:${this.orderId()}`;
+  });
+  private readonly buyerPage = signal<{ scope: string; result: Paginated<BuyerChangeRequest> } | null>(null);
+  readonly buyerRequests = computed(() => {
+    const page = this.buyerPage();
+    return page?.scope === this.scope() ? page.result : null;
+  });
   readonly fields = addressFields;
   readonly optional = new Set<AddressField>(['address_line_2', 'state', 'postal_code']);
   address: ShippingAddress | null = null;
@@ -47,26 +74,38 @@ export class OrderAmendmentsComponent {
   reductionReason = '';
   quantities: Record<number, number | undefined> = {};
   abandonReasons: Record<number, string | undefined> = {};
+  buyerReviewReasons: Record<number, string | undefined> = {};
   private work?: Subscription;
+  private buyerWork?: Subscription;
   private requestVersion = 0;
+  private buyerRequestVersion = 0;
   private readonly commandKeys = new Map<string, { fingerprint: string; key: string }>();
 
   constructor() {
     effect(() => {
-      const orderId = this.orderId();
+      const scope = this.scope();
       untracked(() => {
         this.work?.unsubscribe();
+        this.buyerWork?.unsubscribe();
         this.addressState.set(undefined);
         this.reductionState.set(undefined);
+        this.buyerPage.set(null);
+        this.buyerError.set(null);
         this.commandKeys.clear();
         this.address = null;
         this.quantities = {};
         this.abandonReasons = {};
         this.addressReason = '';
         this.reductionReason = '';
-        this.load(orderId);
+        this.buyerReviewReasons = {};
+        if (scope) this.refresh();
       });
     });
+  }
+
+  refresh(): void {
+    this.load();
+    this.loadBuyerRequests();
   }
 
   load(orderId = this.orderId()): void {
@@ -78,6 +117,44 @@ export class OrderAmendmentsComponent {
       this.address = address?.address ? { ...address.address } : null;
       this.reductionState.set(reductions);
     });
+  }
+
+  loadBuyerRequests(page = this.buyerRequests()?.pagination.current_page ?? 1, clearError = true): void {
+    const scope = this.scope();
+    if (!scope) return;
+    if (clearError) this.buyerError.set(null);
+    this.runBuyerRequest(this.ordersApi.buyerChangeRequests(this.orderId(), page), (result) => {
+      if (result) this.buyerPage.set({ scope, result });
+    }, this.showBuyerError);
+  }
+
+  reviewBuyerRequest(id: number, decision: BuyerChangeReview['decision']): void {
+    const request = this.buyerRequests()?.items.find((item) => item.id === id && item.decision === 'pending');
+    const reason = this.buyerReviewReasons[id]?.trim();
+    if (!request || this.buyerBusy() || (decision === 'decline' && !reason) || (reason?.length ?? 0) > 500) return;
+
+    this.buyerError.set(null);
+    this.runBuyerRequest(this.ordersApi.reviewBuyerChange(this.orderId(), id, {
+      decision,
+      revision: request.revision,
+      ...(reason ? { reason } : {}),
+    }), (updated) => {
+      if (updated) {
+        this.buyerPage.update((page) => page && {
+          ...page,
+          result: { ...page.result, items: page.result.items.map((item) => item.id === id ? updated : item) },
+        });
+      }
+      delete this.buyerReviewReasons[id];
+      this.loadBuyerRequests();
+      if (decision === 'approve') this.load();
+    }, (error) => {
+      this.showBuyerError(error);
+      if (error.statusCode === 409) {
+        this.loadBuyerRequests(undefined, false);
+        this.load();
+      }
+    }, true);
   }
 
   correctAddress(): void {
@@ -138,15 +215,43 @@ export class OrderAmendmentsComponent {
   }
 
   private run<T>(request: Observable<T>, success: (result: T) => void): void {
+    const scope = this.scope();
+    if (!scope) return;
     const version = ++this.requestVersion;
-    this.busy.set(true);
+    this.work?.unsubscribe();
+    this.amendmentBusy.set(true);
     this.error.set(false);
     this.work = request.pipe(
       takeUntilDestroyed(this.destroy),
-      finalize(() => { if (version === this.requestVersion) this.busy.set(false); }),
+      finalize(() => { if (version === this.requestVersion) this.amendmentBusy.set(false); }),
     ).subscribe({
-      next: (value) => success(value),
-      error: () => this.error.set(true),
+      next: (value) => { if (scope === this.scope()) success(value); },
+      error: () => { if (scope === this.scope()) this.error.set(true); },
+    });
+  }
+
+  private readonly showBuyerError = (error: ApiError): void => {
+    this.buyerError.set(error.message || 'orderAmendments.buyer.failed');
+  };
+
+  private runBuyerRequest<T>(request: Observable<T>, success: (value: T) => void, failed: (error: ApiError) => void, reviewing = false): void {
+    const scope = this.scope();
+    if (!scope) return;
+    const version = ++this.buyerRequestVersion;
+    this.buyerWork?.unsubscribe();
+    this.buyerRequestsBusy.set(true);
+    this.buyerReviewing.set(reviewing);
+    this.buyerWork = request.pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => {
+        if (version === this.buyerRequestVersion) {
+          this.buyerRequestsBusy.set(false);
+          this.buyerReviewing.set(false);
+        }
+      }),
+    ).subscribe({
+      next: (value) => { if (scope === this.scope()) success(value); },
+      error: (error: ApiError) => { if (scope === this.scope()) failed(error); },
     });
   }
 }

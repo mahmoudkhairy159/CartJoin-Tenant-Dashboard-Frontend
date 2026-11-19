@@ -156,6 +156,16 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
             >
               {{ 'export.actions.download' | translate }}
             </app-action-button>
+            @if (allowRestart()) {
+              <app-action-button
+                variant="secondary"
+                testId="export-rerun"
+                [disabled]="startDisabled() || downloading()"
+                (clicked)="start()"
+              >
+                {{ 'export.actions.reRun' | translate }}
+              </app-action-button>
+            }
           }
           @case ('failed') {
             <span class="export-button__message" role="alert" data-testid="export-status">
@@ -165,6 +175,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
               variant="secondary"
               icon="ri-refresh-line"
               testId="export-retry"
+              [disabled]="startDisabled()"
               (clicked)="start()"
             >
               {{ 'export.actions.retry' | translate }}
@@ -180,6 +191,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
               variant="secondary"
               icon="ri-refresh-line"
               testId="export-retry"
+              [disabled]="startDisabled()"
               (clicked)="start()"
             >
               {{ 'export.actions.reRun' | translate }}
@@ -204,6 +216,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
           variant="secondary"
           icon="ri-download-2-line"
           testId="export-start"
+          [disabled]="startDisabled()"
           (clicked)="start()"
         >
           {{ 'export.actions.export' | translate }}
@@ -275,6 +288,8 @@ export class ExportButtonComponent {
   private subscription: Subscription | undefined;
 
   readonly api = input.required<ExportButtonSource>();
+  readonly startDisabled = input(false);
+  readonly allowRestart = input(false);
   /**
    * Which export pattern this resource uses (C4). `async` is the default so
    * every already-wired list keeps its behaviour unchanged.
@@ -313,6 +328,8 @@ export class ExportButtonComponent {
   }
 
   start(): void {
+    if (this.startDisabled() || this.downloading()) return;
+
     const api = this.api();
 
     if (this.mode() === 'sync' || !isAsyncApi(api)) {

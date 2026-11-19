@@ -37,6 +37,9 @@ interface BostaBooking {
                 {{ 'bostaBooking.refresh' | translate }}
               </button>
             </div>
+            @if (!value.available) {
+              <p>{{ 'bostaBooking.disabled' | translate }}</p>
+            }
             @if (value.status) {
               <p>{{ 'bostaBooking.status.' + value.status | translate }}</p>
             }
@@ -87,13 +90,14 @@ interface BostaBooking {
                 <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="withdraw()">
                   {{ 'bostaBooking.withdraw' | translate }}
                 </button>
-              } @else if (value.status === 'review') {
+              } @else if (value.available && value.status === 'review') {
                 <form class="row g-2 align-items-end" (ngSubmit)="recover()">
                   <label class="col-sm">{{ 'bostaBooking.tracking' | translate }}
-                    <input class="form-control" name="tracking" [(ngModel)]="tracking" dir="ltr" required />
+                    <input #trackingInput="ngModel" class="form-control" name="tracking" [(ngModel)]="tracking"
+                      dir="ltr" maxlength="90" pattern="[A-Za-z0-9_\\-]{1,90}" required />
                   </label>
                   <div class="col-sm-auto">
-                    <button type="submit" class="btn btn-primary" [disabled]="busy() || !tracking.trim()">
+                    <button type="submit" class="btn btn-primary" [disabled]="busy() || trackingInput.invalid">
                       {{ 'bostaBooking.recover' | translate }}
                     </button>
                   </div>
@@ -138,11 +142,19 @@ export class BostaBookingComponent {
   }
 
   request(): void {
-    if (!this.busy()) this.observe(this.api.post<BostaBooking>(this.path(), { district_id: this.district.trim(), size: this.size }));
+    const booking = this.booking();
+    const district = this.district.trim();
+    if (!this.busy() && booking?.available && (booking.status === null || booking.status === 'failed') && district) {
+      this.observe(this.api.post<BostaBooking>(this.path(), { district_id: district, size: this.size }));
+    }
   }
 
   recover(): void {
-    if (!this.busy()) this.observe(this.api.post<BostaBooking>(this.path() + '/recover', { tracking_number: this.tracking.trim() }));
+    const booking = this.booking();
+    const tracking = this.tracking.trim();
+    if (!this.busy() && booking?.available && booking.status === 'review' && /^[A-Za-z0-9_-]{1,90}$/.test(tracking)) {
+      this.observe(this.api.post<BostaBooking>(this.path() + '/recover', { tracking_number: tracking }));
+    }
   }
 
   withdraw(): void {

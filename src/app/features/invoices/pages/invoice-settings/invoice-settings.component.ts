@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
@@ -56,7 +55,6 @@ import { InvoicesApiService } from '../../services/invoices-api.service';
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -80,6 +78,8 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly loadError = signal('errors.generic');
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  readonly activeReset = signal<InvoiceNumberingReset | null>(null);
+  readonly numberingEffectiveOn = signal<string | null>(null);
 
   readonly resetLabels = translatedComputed<Readonly<Record<number, string>>>(() =>
     Object.fromEntries(
@@ -91,8 +91,7 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   );
 
   readonly form = this.fb.group({
-    is_enabled: this.fb.control(true),
-    numbering_reset: this.fb.control<InvoiceNumberingReset>(InvoiceNumberingResetValues[0]!),
+    numbering_reset: this.fb.control<InvoiceNumberingReset>(InvoiceNumberingReset.MONTHLY),
     due_days: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(65535)]),
     legal_name: this.fb.control<string>('', Validators.maxLength(255)),
     tax_registration_number: this.fb.control<string>('', Validators.maxLength(255)),
@@ -119,7 +118,6 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const payload: InvoiceSettingsPayload = {
-      is_enabled: raw.is_enabled,
       numbering_reset: raw.numbering_reset,
       due_days: raw.due_days,
       legal_name: raw.legal_name || null,
@@ -170,9 +168,10 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(settings: InvoiceSettings): void {
+    this.activeReset.set(settings.active_numbering_reset ?? settings.numbering_reset);
+    this.numberingEffectiveOn.set(settings.numbering_reset_effective_on ?? null);
     this.form.patchValue({
-      is_enabled: settings.is_enabled === true || settings.is_enabled === 1,
-      numbering_reset: settings.numbering_reset ?? InvoiceNumberingResetValues[0]!,
+      numbering_reset: settings.numbering_reset ?? InvoiceNumberingReset.MONTHLY,
       due_days: settings.due_days,
       legal_name: settings.legal_name ?? '',
       tax_registration_number: settings.tax_registration_number ?? '',

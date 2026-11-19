@@ -62,6 +62,7 @@ import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
+  SETTLEMENT_EXCEPTION_PERMISSIONS,
 } from '@features/settlements/settlements.permissions';
 import {
   GIFT_CARD_POLICY_PERMISSIONS,
@@ -110,6 +111,34 @@ export const routes: Routes = [
         canMatch: [permissionGuard],
         loadComponent: () => import('@features/growth/cart-recovery/cart-recovery.component').then((module) => module.CartRecoveryComponent),
         data: { permission: 'cart-recovery.show', title: 'cartRecovery.title', breadcrumb: 'cartRecovery.title' },
+      },
+      {
+        path: 'marketplace-operations/reconciliation/payment/:id',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/marketplace-operations/reconciliation-history.component').then(
+            (m) => m.ReconciliationHistoryComponent,
+          ),
+        data: {
+          permission: 'payment-reconciliation.show',
+          reconciliationArea: 'payment',
+          title: 'operations.finance.sourceHistory',
+          breadcrumb: 'operations.finance.sourceHistory',
+        },
+      },
+      {
+        path: 'marketplace-operations/reconciliation/refund/:id',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/marketplace-operations/reconciliation-history.component').then(
+            (m) => m.ReconciliationHistoryComponent,
+          ),
+        data: {
+          permission: 'refund-reconciliation.show',
+          reconciliationArea: 'refund',
+          title: 'operations.finance.sourceHistory',
+          breadcrumb: 'operations.finance.sourceHistory',
+        },
       },
       {
         path: 'marketplace-operations',
@@ -592,6 +621,19 @@ export const routes: Routes = [
           permission: SETTLEMENT_PERMISSIONS.show,
           title: 'settlements.title',
           breadcrumb: 'settlements.title',
+        },
+      },
+      {
+        path: 'settlement-exceptions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then(
+            (module) => module.settlementExceptionsRoutes,
+          ),
+        data: {
+          permission: SETTLEMENT_EXCEPTION_PERMISSIONS.show,
+          title: 'settlements.exceptions.title',
+          breadcrumb: 'settlements.exceptions.title',
         },
       },
       {

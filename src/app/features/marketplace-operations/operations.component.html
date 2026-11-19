@@ -2,7 +2,7 @@
   <div>
     <p>{{ 'operations.intro' | translate }}</p>
   </div>
-  <button mat-stroked-button [disabled]="busy()" (click)="loadCases(); loadSummary()">
+  <button mat-stroked-button [disabled]="busy()" (click)="refresh()">
     {{ 'operations.refresh' | translate }}
   </button>
 </header>
@@ -350,8 +350,8 @@
     <p>{{ 'operations.queueHelp' | translate }}</p>
     <mat-form-field
       ><mat-label>{{ 'operations.queue' | translate }}</mat-label
-      ><mat-select [(ngModel)]="queueKey" (ngModelChange)="loadQueue(1)">
-        @for (key of queueKeys; track key) {
+      ><mat-select [ngModel]="queueKey" (ngModelChange)="selectQueue($event)">
+        @for (key of queueKeys(); track key) {
           <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
         }
       </mat-select></mat-form-field
@@ -363,7 +363,9 @@
       <table>
         <thead>
           <tr>
-            <th>{{ 'operations.vendor' | translate }}</th>
+            @if (!isReconciliationQueue(queueKey)) {
+              <th>{{ 'operations.vendor' | translate }}</th>
+            }
             <th>{{ 'operations.reference' | translate }}</th>
             <th>{{ 'operations.evidence' | translate }}</th>
             <th>{{ 'operations.observed' | translate }}</th>
@@ -373,7 +375,9 @@
         <tbody>
           @for (row of queue()?.items ?? []; track row.queue_id + '-' + row.document_type) {
             <tr>
-              <td>{{ row.vendor_name }}</td>
+              @if (!isReconciliationQueue(queueKey)) {
+                <td>{{ row.vendor_name }}</td>
+              }
               <td>
                 @if (queueKey === 'offers-under-review' || queueKey === 'publication-corrections') {
                   <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
@@ -391,6 +395,20 @@
                 }
               </td>
               <td>
+                @if (isReconciliationQueue(queueKey) && row.state) {
+                  <p>{{ 'operations.finance.state.' + row.state | translate }}</p>
+                  @if (row.reason) {
+                    @let reasonKey = 'operations.finance.reasons.' + row.reason;
+                    @let reason = reasonKey | translate;
+                    <p [title]="row.reason">
+                      {{
+                        reason === reasonKey
+                          ? ('operations.finance.reasonUnknown' | translate)
+                          : reason
+                      }}
+                    </p>
+                  }
+                }
                 @if (row.review_action) {
                   <p>{{ publicationLabel(row.review_action) | translate }}</p>
                   <p>
@@ -414,19 +432,27 @@
               </td>
               <td>{{ row.observed_at | localDateTime }}</td>
               <td>
-                <button
-                  mat-button
-                  *appHasPermission="'marketplace-cases.create'"
-                  [disabled]="busy()"
-                  (click)="beginCase(row)"
-                >
-                  {{ 'operations.openConcern' | translate }}
-                </button>
+                @if (isReconciliationQueue(queueKey)) {
+                  @if (row.case_id) {
+                    <button mat-button type="button" (click)="openReconciliation(row)">
+                      {{ 'operations.finance.openCase' | translate }}
+                    </button>
+                  }
+                } @else {
+                  <button
+                    mat-button
+                    *appHasPermission="'marketplace-cases.create'"
+                    [disabled]="busy()"
+                    (click)="beginCase(row)"
+                  >
+                    {{ 'operations.openConcern' | translate }}
+                  </button>
+                }
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5">
+              <td [attr.colspan]="isReconciliationQueue(queueKey) ? 4 : 5">
                 {{ (loading() ? 'operations.loading' : 'operations.emptyQueue') | translate }}
               </td>
             </tr>
@@ -453,6 +479,15 @@
       </div>
     }
   </mat-card>
+  @if (reconciliation(); as selection) {
+    @for (selected of [selection]; track selected) {
+      <app-reconciliation-detail
+        [selection]="selected"
+        (closed)="reconciliation.set(null)"
+        (changed)="loadQueue(queuePage)"
+      />
+    }
+  }
 }
 @if (tab() === 'policies') {
   <mat-card class="operations-card"

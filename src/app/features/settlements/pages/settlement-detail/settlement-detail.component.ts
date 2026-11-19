@@ -1,3 +1,5 @@
+import { verifiedPayoutAccountsPicker } from '../../services/verified-payout-accounts-picker';
+import { SettlementLinesComponent } from './settlement-lines.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { SessionStore } from '@core/auth/session.store';
@@ -18,7 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize, map, of } from 'rxjs';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -47,18 +49,15 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import {
-  EntitySelectComponent,
-  EntitySelectSource,
-} from '@shared/components/entity-select/entity-select.component';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
 import { SettlementsApiService } from '../../services/settlements-api.service';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
@@ -70,19 +69,12 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
 /**
  * One vendor statement, and the four things a finance admin can do to it.
  *
- * ⚠️ **There are no line items.** `SettlementController::show` eager-loads
- * `lines` and `payouts`, but `SettlementResource` serialises neither, so the
- * breakdown behind the three totals is simply not readable from this guard.
- * The page shows the totals it does get and says the breakdown is unavailable
- * rather than leaving an empty table that looks broken.
- *
  * **Approving creates a payout**, and the response is that payout rather than
  * the statement — so the page re-reads the statement afterwards and links
  * straight to the payout it just created.
  *
- * ⚠️ **Adjusting does not touch this statement.** The adjustment is vendor- and
- * currency-scoped and lands in a *future* period (BR-SP-005); the id in the
- * path only records which statement was being reviewed. The panel says so.
+ * A correction uses this statement's vendor and currency and posts in a
+ * future period.
  */
 @Component({
   selector: 'app-settlement-detail',
@@ -90,6 +82,7 @@ type SettlementAction = 'approve' | 'dispute' | 'adjust';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DateRangeComponent,
+    SettlementLinesComponent,
     BidiTranslateComponent,
     LocalDateTimePipe,
     MoneyPipe,
@@ -115,7 +108,6 @@ export class SettlementDetailComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(SettlementsApiService);
   private readonly vendors = inject(TenantVendorsApiService);
-  private readonly currencies = inject(CurrencyLookupService);
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -125,6 +117,7 @@ export class SettlementDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
+  private readonly adjustmentAttempts = new Map<string, string>();
 
   readonly permissions = SETTLEMENT_PERMISSIONS;
   readonly reasonMaxLength = SETTLEMENT_REASON_MAX_LENGTH;
@@ -151,6 +144,7 @@ export class SettlementDetailComponent {
 
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    { id: 'lines', labelKey: 'settlements.lines.title', icon: 'ri-file-list-3-line' },
   ];
 
   readonly canApprove = computed(() =>
@@ -158,11 +152,6 @@ export class SettlementDetailComponent {
   );
   readonly canDispute = computed(() => canDisputeSettlement(this.record()?.status ?? null));
   readonly canResolve = computed(() => canResolveSettlementDispute(this.record()?.status ?? null));
-
-  readonly vendorSource: EntitySelectSource = this.vendors.pickerSource;
-
-  readonly currencySource: EntitySelectSource = (query) =>
-    this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });
 
   private readonly session = inject(SessionStore);
   private readonly permissionService = inject(PermissionService);
@@ -172,33 +161,10 @@ export class SettlementDetailComponent {
       VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
     ),
   );
-  readonly payoutAccountSource: EntitySelectSource = (query) => {
-    const vendorId = this.record()?.vendor_id;
-    if (!vendorId) {
-      return of(undefined);
-    }
-    return this.vendors
-      .listPayoutAccounts({
-        ...query,
-        vendorId,
-        isVerified: 1,
-      })
-      .pipe(
-        map(
-          (page) =>
-            page && {
-              ...page,
-              items: page.items.map((account) => ({
-                id: account.id,
-                name:
-                  [account.provider, account.external_account_reference_masked]
-                    .filter(Boolean)
-                    .join(' · ') || '#' + account.id,
-              })),
-            },
-        ),
-      );
-  };
+  readonly payoutAccountSource = verifiedPayoutAccountsPicker(
+    this.vendors,
+    () => this.record()?.vendor_id,
+  );
 
   readonly approveForm = this.fb.group({
     vendor_payout_account_id: this.fb.control<number | null>(null, [
@@ -220,8 +186,6 @@ export class SettlementDetailComponent {
   });
 
   readonly adjustForm = this.fb.group({
-    vendor_id: this.fb.control<number | null>(null, Validators.required),
-    currency_id: this.fb.control<number | null>(null, Validators.required),
     amount: ['', [Validators.required, Validators.pattern(SETTLEMENT_SIGNED_MONEY_PATTERN)]],
     reason: [
       '',
@@ -308,12 +272,6 @@ export class SettlementDetailComponent {
           }
           this.record.set(record);
           this.status.set('ready');
-          // Prefill the adjustment with this statement's own vendor and
-          // currency, which is what a late correction almost always targets.
-          this.adjustForm.patchValue({
-            vendor_id: record.vendor_id,
-            currency_id: record.currency_id,
-          });
         },
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
@@ -328,11 +286,20 @@ export class SettlementDetailComponent {
   }
 
   startAction(action: SettlementAction): void {
+    if (this.actionBusy()) {
+      return;
+    }
     this.pendingAction.set(action);
     this.actionSubmit.setFormError(null);
   }
 
   cancelAction(): void {
+    if (this.actionBusy()) {
+      return;
+    }
+    if (this.pendingAction() === 'adjust') {
+      this.adjustForm.reset();
+    }
     this.pendingAction.set(null);
     this.actionSubmit.setFormError(null);
   }
@@ -446,24 +413,26 @@ export class SettlementDetailComponent {
     const amount = raw.amount.trim();
 
     if (/^-?0*(\.0*)?$/.test(amount)) {
+      this.actionSubmit.finish();
       this.actionSubmit.setFormError('settlements.adjust.errors.amountNonZero');
       return;
     }
 
+    const [whole = '', fraction = ''] = amount.split('.');
+    const payload = {
+      amount: `${whole.replace(/^(-?)0+(?=\d)/, '$1')}.${fraction.padEnd(2, '0')}`,
+      reason: raw.reason.trim(),
+    };
+    const signature = JSON.stringify([id, payload]);
+    const key = this.adjustmentAttempts.get(signature) ?? newIdempotencyKey();
+    this.adjustmentAttempts.set(signature, key);
+
     this.api
-      .adjustSettlement(
-        id,
-        {
-          vendor_id: raw.vendor_id as number,
-          currency_id: raw.currency_id as number,
-          amount,
-          reason: raw.reason.trim(),
-        },
-        formWriteOptions(),
-      )
+      .adjustSettlement(id, { ...payload, idempotency_key: key }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          this.adjustmentAttempts.delete(signature);
           this.actionSubmit.finish();
           this.toast.success('settlements.adjust.success');
           this.cancelAction();

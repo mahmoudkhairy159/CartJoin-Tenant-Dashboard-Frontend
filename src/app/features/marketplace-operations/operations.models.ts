@@ -5,6 +5,7 @@ import type {
   ServiceCaseEventKind,
   OperationsActorType,
 } from '@domain/enums';
+import { ReconciliationQueue } from './reconciliation.models';
 
 export interface OperationsPage<T> {
   items: T[];
@@ -106,16 +107,20 @@ export type QueueKey =
   | 'offers-under-review'
   | 'publication-corrections'
   | 'open-returns'
-  | 'payout-exceptions';
+  | 'payout-exceptions'
+  | ReconciliationQueue;
 export interface QueueItem {
+  case_id?: string | null;
+  state?: string | null;
+  reason?: string | null;
   review_id?: number | null;
   review_action?: ProductReviewAction | null;
   review_revision?: number | null;
   reviewed_at?: string | null;
   queue_id: number;
   tenant_id: number;
-  vendor_id: number;
-  vendor_name: string;
+  vendor_id: number | null;
+  vendor_name: string | null;
   source_id: number;
   reference?: string | null;
   status?: number;

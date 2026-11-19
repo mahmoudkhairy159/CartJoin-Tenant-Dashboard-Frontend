@@ -86,6 +86,38 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.componentInstance.canProcess()).toBe(false);
   });
 
+  it('requires transfer absence and retains the replacement key on an identical retry', () => {
+    setUp();
+    render(PayoutStatus.CANCELLED);
+    const page = fixture.componentInstance;
+    expect(page.canRecover()).toBe(true);
+
+    page.startAction('recover');
+    page.recoverForm.setValue({
+      vendor_payout_account_id: 18,
+      reason: 'Bank confirmed no transfer',
+      transfer_confirmed_absent: false,
+    });
+    page.submitRecovery();
+    http.expectNone(apiUrl('/payouts/7/recover'));
+
+    page.recoverForm.controls.transfer_confirmed_absent.setValue(true);
+    page.submitRecovery();
+    const request = http.expectOne(apiUrl('/payouts/7/recover'));
+    expect(request.request.body).toEqual({
+      vendor_payout_account_id: 18,
+      reason: 'Bank confirmed no transfer',
+      transfer_confirmed_absent: true,
+      idempotency_key: expect.any(String),
+    });
+    request.flush({}, { status: 503, statusText: 'Service Unavailable' });
+
+    page.submitRecovery();
+    const retry = http.expectOne(apiUrl('/payouts/7/recover'));
+    expect(retry.request.body).toEqual(request.request.body);
+    retry.flush({}, { status: 503, statusText: 'Service Unavailable' });
+  });
+
   it('offers nothing but viewing once the transfer is paid', () => {
     setUp();
     render(PayoutStatus.PAID);

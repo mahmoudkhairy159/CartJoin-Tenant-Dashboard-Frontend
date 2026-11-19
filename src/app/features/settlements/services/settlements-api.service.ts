@@ -1,3 +1,4 @@
+import { SettlementLine } from '../models/settlement-line.model';
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -11,11 +12,11 @@ import {
   PayoutFailPayload,
   PayoutHoldPayload,
   PayoutPaidPayload,
+  PayoutRecoveryPayload,
   Settlement,
   SettlementAdjustPayload,
   SettlementApprovePayload,
   SettlementDisputePayload,
-  SettlementExportPayload,
   SettlementGeneratePayload,
   SettlementSetting,
   SettlementSettingPayload,
@@ -76,13 +77,14 @@ export class SettlementsApiService {
     });
   }
 
-  /**
-   * ⚠️ Answers no line items. The controller eager-loads `lines` and
-   * `payouts`, but `SettlementResource` serialises neither, so the breakdown
-   * behind the three totals is not readable from this guard.
-   */
   showSettlement(id: number): Observable<Settlement | undefined> {
     return this.api.get<Settlement>(`${this.settlementsPath}/${id}`);
+  }
+
+  listLines(id: number, page: number, perPage: number): Observable<Paginated<SettlementLine> | undefined> {
+    return this.api.get<Paginated<SettlementLine>>(this.settlementsPath + '/' + id + '/lines', {
+      params: toQueryParams({ page, per_page: perPage }),
+    });
   }
 
   /** `undefined` means "no activity in that window", not a failure. */
@@ -133,18 +135,6 @@ export class SettlementsApiService {
     );
   }
 
-  /**
-   * Queues `ExportSettlementStatementJob` and answers **202 with a message
-   * only** — no job id, no status route, no download, exactly like the
-   * commission export.
-   */
-  startSettlementExport(
-    payload: SettlementExportPayload,
-    options: SettlementWriteOptions = {},
-  ): Observable<void | undefined> {
-    return this.api.post<void>(`${this.settlementsPath}/export`, payload, options);
-  }
-
   // ------------------------------------------------------------------
   // Payouts — seven transitions over two permission keys
   // ------------------------------------------------------------------
@@ -189,6 +179,14 @@ export class SettlementsApiService {
   /** FAILED → PENDING. The one transition with its own permission key. */
   retryPayout(id: number): Observable<Payout | undefined> {
     return this.transition(id, 'retry');
+  }
+
+  recoverPayout(
+    id: number,
+    payload: PayoutRecoveryPayload,
+    options: SettlementWriteOptions = {},
+  ): Observable<Payout | undefined> {
+    return this.api.post<Payout>(this.payoutsPath + '/' + id + '/recover', payload, options);
   }
 
   holdPayout(

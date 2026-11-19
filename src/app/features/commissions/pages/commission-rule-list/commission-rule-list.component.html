@@ -17,6 +17,14 @@
       so a role that can see it can already do everything on it.
     -->
     <app-action-button
+      variant="secondary"
+      icon="ri-stack-line"
+      testId="bulk-commission-rules"
+      (clicked)="createBulk()"
+    >
+      {{ 'commissions.rules.bulk.title' | translate }}
+    </app-action-button>
+    <app-action-button
       variant="primary"
       icon="ri-add-fill"
       testId="create-commission-rule"
@@ -59,12 +67,37 @@
             <bdi dir="ltr" class="commissions-list__numeric fw-medium">{{ valueText(row) }}</bdi>
           </ng-template>
 
+          <ng-template appDataTableCell="window" let-row>
+            @if (row.effective_from || row.effective_until) {
+              <div class="d-flex flex-column">
+                @if (row.effective_from) {
+                  <span
+                    >{{ 'commissions.rules.windowStart' | translate }}
+                    <bdi dir="ltr">{{ windowText(row.effective_from) }}</bdi></span
+                  >
+                }
+                @if (row.effective_until) {
+                  <span
+                    >{{ 'commissions.rules.windowEnd' | translate }}
+                    <bdi dir="ltr">{{ windowText(row.effective_until) }}</bdi></span
+                  >
+                }
+              </div>
+            } @else {
+              {{ 'commissions.rules.form.hints.openWindow' | translate }}
+            }
+          </ng-template>
+
           <ng-template appDataTableCell="status" let-row>
-            <app-status-chip
-              enumName="CommissionRuleStatus"
-              [value]="row.status ?? ''"
-              [labelMap]="statusLabels()"
-            />
+            @if (row.window_status === 'scheduled' || row.window_status === 'ended') {
+              {{ 'commissions.rules.windowStatus.' + row.window_status | translate }}
+            } @else {
+              <app-status-chip
+                enumName="CommissionRuleStatus"
+                [value]="row.status ?? ''"
+                [labelMap]="statusLabels()"
+              />
+            }
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
@@ -83,11 +116,25 @@
                   [attr.data-testid]="'commission-rule-edit-' + row.id"
                 >
                   <i class="ri-pencil-line" aria-hidden="true"></i>
-                  <span>{{ 'commissions.actions.edit' | translate }}</span>
+                  <span>{{
+                    (isLocked(row) ? 'commissions.rules.actions.view' : 'commissions.actions.edit')
+                      | translate
+                  }}</span>
                 </a>
 
+                @if (canScheduleReplacement(row)) {
+                  <a
+                    mat-menu-item
+                    [routerLink]="['/commission-rules/new']"
+                    [queryParams]="{ replaceRule: row.id }"
+                  >
+                    <i class="ri-calendar-schedule-line" aria-hidden="true"></i>
+                    <span>{{ 'commissions.rules.actions.replace' | translate }}</span>
+                  </a>
+                }
+
                 <!-- Only the transition the rule's current status allows is offered. -->
-                @if (canActivate(row.status)) {
+                @if (canActivate(row)) {
                   <button
                     mat-menu-item
                     class="position-relative"
@@ -99,7 +146,7 @@
                     <span>{{ 'commissions.rules.activate.action' | translate }}</span>
                   </button>
                 }
-                @if (canDeactivate(row.status)) {
+                @if (canDeactivate(row)) {
                   <button
                     mat-menu-item
                     class="position-relative"
@@ -112,17 +159,19 @@
                   </button>
                 }
 
-                <mat-divider />
-                <button
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  [attr.data-testid]="'commission-rule-delete-' + row.id"
-                  (click)="confirmDelete(row)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'commissions.actions.delete' | translate }}</span>
-                </button>
+                @if (canDelete(row)) {
+                  <mat-divider />
+                  <button
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'commission-rule-delete-' + row.id"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'commissions.actions.delete' | translate }}</span>
+                  </button>
+                }
               </mat-menu>
             </span>
           </ng-template>

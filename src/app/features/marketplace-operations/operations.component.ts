@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +19,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
+import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -24,6 +35,13 @@ import {
   VendorDocumentTypeValues,
 } from '@domain/enums';
 import { OperationsApiService } from './operations-api.service';
+import { ReconciliationDetailComponent } from './reconciliation-detail.component';
+import {
+  RECONCILIATION_QUEUES,
+  ReconciliationSelection,
+  isReconciliationQueue,
+} from './reconciliation.models';
+import { RECONCILIATION_PERMISSIONS } from './reconciliation.permissions';
 import { productReviewActionLabel } from '@features/products/models/product-review.model';
 import {
   CaseOpening,
@@ -53,6 +71,7 @@ import {
     LocalDateTimePipe,
     EntityLinkComponent,
     DateTimeFieldComponent,
+    ReconciliationDetailComponent,
   ],
   templateUrl: './operations.component.html',
   styleUrl: './operations.component.scss',
@@ -60,6 +79,8 @@ import {
 export class OperationsComponent {
   private readonly api = inject(OperationsApiService);
   private readonly destroy = inject(DestroyRef);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
   readonly i18n = inject(I18nService);
   readonly summary = signal<OperationsSummary | null>(null);
   readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
@@ -91,7 +112,7 @@ export class OperationsComponent {
     ServiceCaseStatus.RESOLVED,
     ServiceCaseStatus.DISMISSED,
   ];
-  readonly queueKeys: QueueKey[] = [
+  private readonly standardQueueKeys: readonly QueueKey[] = [
     'late-dispatch',
     'fulfillment-attention',
     'delivery-attention',
@@ -106,6 +127,20 @@ export class OperationsComponent {
     'open-returns',
     'payout-exceptions',
   ];
+  readonly queueKeys = computed<readonly QueueKey[]>(() => [
+    ...this.standardQueueKeys,
+    ...RECONCILIATION_QUEUES.filter((key) =>
+      this.permissions.has(this.session.tenantAdmin()?.role, RECONCILIATION_PERMISSIONS[key].show),
+    ),
+  ]);
+  readonly isReconciliationQueue = isReconciliationQueue;
+  readonly reconciliation = signal<ReconciliationSelection | null>(null);
+  private readonly workspace = computed(() => {
+    const actor = this.session.tenantAdmin();
+    return actor
+      ? `${actor.tenant_id}:${actor.id}:${this.session.credential()?.sessionId ?? ''}`
+      : null;
+  });
   page = 1;
   queuePage = 1;
   queueKey: QueueKey = 'late-dispatch';
@@ -131,6 +166,16 @@ export class OperationsComponent {
   constructor() {
     this.loadCases();
     this.loadSummary();
+    effect(() => {
+      this.workspace();
+      this.queueKeys();
+      untracked(() => {
+        if (!isReconciliationQueue(this.queueKey)) return;
+        this.reconciliation.set(null);
+        if (!this.queueKeys().includes(this.queueKey)) this.queueKey = 'late-dispatch';
+        this.loadQueue();
+      });
+    });
   }
 
   loadSummary(): void {
@@ -141,6 +186,12 @@ export class OperationsComponent {
         next: (data) => this.summary.set(data ?? null),
         error: (error: ApiError) => this.fail(error),
       });
+  }
+
+  refresh(): void {
+    if (this.tab() === 'queues') this.loadQueue(this.queuePage);
+    else this.loadCases();
+    this.loadSummary();
   }
   loadCases(page = this.page): void {
     this.page = page;
@@ -165,6 +216,7 @@ export class OperationsComponent {
   selectTab(tab: 'cases' | 'queues' | 'policies'): void {
     if (this.busy()) return;
     this.tab.set(tab);
+    this.reconciliation.set(null);
     this.clearFeedback();
     if (tab === 'queues') this.loadQueue(1);
     if (tab === 'policies') {
@@ -297,6 +349,7 @@ export class OperationsComponent {
   }
   beginCase(item?: QueueItem): void {
     if (this.busy() || this.message.trim() || (item && this.loading())) return;
+    if (item?.vendor_id === null || (item && isReconciliationQueue(this.queueKey))) return;
     this.draft = this.newDraft();
     this.sourceLocked.set(Boolean(item));
     if (item) {
@@ -304,7 +357,7 @@ export class OperationsComponent {
       this.participantPage = 1;
       this.participantLast.set(1);
       this.draft.vendor_id = item.vendor_id;
-      this.participants.set([{ id: item.vendor_id, name: item.vendor_name }]);
+      this.participants.set([{ id: item.vendor_id, name: item.vendor_name ?? '' }]);
       if (this.queueKey === 'late-dispatch') {
         this.draft.kind = ServiceCaseKind.LATE_DISPATCH;
         this.draft.source_id = item.source_id;
@@ -356,22 +409,54 @@ export class OperationsComponent {
       this.keys.delete('open');
     });
   }
+  selectQueue(key: QueueKey): void {
+    if (!this.queueKeys().includes(key)) return;
+    this.queueKey = key;
+    this.reconciliation.set(null);
+    this.clearFeedback();
+    this.loadQueue();
+  }
+
+  openReconciliation(row: QueueItem): void {
+    const queue = this.queueKey;
+    if (
+      !isReconciliationQueue(queue) ||
+      this.loading() ||
+      !this.queueKeys().includes(queue) ||
+      !row.case_id ||
+      row.tenant_id !== this.session.tenantAdmin()?.tenant_id
+    )
+      return;
+    this.reconciliation.set({ queue, id: row.case_id, tenantId: row.tenant_id });
+  }
+
   loadQueue(page = 1): void {
+    const key = this.queueKey;
+    if (!this.queueKeys().includes(key)) return;
+    const workspace = this.workspace();
     this.queuePage = page;
     const version = ++this.queueVersion;
     this.loading.set(true);
     this.queue.set(null);
     this.api
-      .queue(this.queueKey, page)
+      .queue(key, page)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => {
-          if (version !== this.queueVersion) return;
+          if (
+            version !== this.queueVersion ||
+            (isReconciliationQueue(key) && workspace !== this.workspace())
+          )
+            return;
           this.queue.set(data ?? null);
           this.loading.set(false);
         },
         error: (error: ApiError) => {
-          if (version !== this.queueVersion) return;
+          if (
+            version !== this.queueVersion ||
+            (isReconciliationQueue(key) && workspace !== this.workspace())
+          )
+            return;
           this.loading.set(false);
           this.fail(error);
         },

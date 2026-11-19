@@ -1,3 +1,7 @@
+import { commissionUtcTimestamp } from '../../models/commission-effective-time';
+import { CommissionRateTermsComponent } from '../../components/commission-rate-terms/commission-rate-terms.component';
+import { FinanceStatementApi } from '@core/api/finance-statement-api.service';
+import { ExportButtonComponent } from '@shared/components/export-button/export-button.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { OrdersApiService } from '@features/orders/services/orders-api.service';
@@ -53,10 +57,7 @@ import { resolutionSourceLabels } from '../commission-views';
  * Capture shares its key with the rule editor, so a role that may only read
  * commissions can still try a what-if but cannot write any.
  *
- * ⚠️ **The export does not arrive here.** It queues `ExportVendorStatementJob`
- * and answers 202 with a message — no job id, no status route, no download —
- * so the confirmation says the file is prepared in the background. Recorded in
- * `tenant-dashboard-frontend-documentation/backend-patches/`.
+ * The statement is prepared in the background and downloaded here when ready.
  *
  * The preview result is whatever `CommissionService::preview` returns rather
  * than a resource, so the known fields are shown and the whole payload is
@@ -67,6 +68,8 @@ import { resolutionSourceLabels } from '../commission-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CommissionRateTermsComponent,
+    ExportButtonComponent,
     BidiTranslateComponent,
     MoneyPipe,
     ReactiveFormsModule,
@@ -137,6 +140,7 @@ export class CommissionPreviewComponent {
     shipping_share: ['', Validators.pattern(COMMISSION_MONEY_PATTERN)],
     quantity: this.fb.control<number | null>(null, Validators.min(1)),
     currency_id: this.fb.control<number | null>(null),
+    as_of: [''],
   });
 
   readonly captureForm = this.fb.group({
@@ -154,9 +158,18 @@ export class CommissionPreviewComponent {
     { validators: dateRangeValidator('from', 'to') },
   );
 
+  readonly statementExport = inject(FinanceStatementApi).source(
+    'commissions',
+    () => {
+      const { vendor_id, currency_id, from, to } = this.exportForm.getRawValue();
+      return { vendor_id: vendor_id!, currency_id: currency_id!, from, to };
+    },
+    formWriteOptions().context,
+  );
+
   /** The preview's own resolution source, which is the point of running it. */
   readonly resolutionLabel = () => {
-    const source = this.result()?.resolution_source;
+    const source = this.result()?.resolution.source;
     if (typeof source !== 'string' || source.length === 0) {
       return this.dash();
     }
@@ -173,6 +186,13 @@ export class CommissionPreviewComponent {
     }
 
     const raw = this.previewForm.getRawValue();
+    const asOf = commissionUtcTimestamp(raw.as_of);
+    if (raw.as_of && !asOf) {
+      this.result.set(null);
+      this.previewSubmit.finish();
+      this.previewSubmit.setFormError('commissions.rules.form.errors.windowInvalid');
+      return;
+    }
 
     this.api
       .preview({
@@ -184,6 +204,7 @@ export class CommissionPreviewComponent {
         shipping_share: blankToNull(raw.shipping_share),
         quantity: raw.quantity,
         currency_id: raw.currency_id,
+        as_of: asOf,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -234,37 +255,6 @@ export class CommissionPreviewComponent {
   // ------------------------------------------------------------------
   // Export — queued, and it does not come back here
   // ------------------------------------------------------------------
-
-  confirmExport(): void {
-    // No `createAsyncFormSubmit` here: `confirm.run` owns the request, its busy
-    // state and its error toast, so all this needs to do is guard the form.
-    this.exportForm.markAllAsTouched();
-    if (this.exportForm.invalid) {
-      return;
-    }
-
-    const raw = this.exportForm.getRawValue();
-
-    this.confirm.run(
-      {
-        title: 'commissions.export.title',
-        body: 'commissions.export.prompt',
-        confirmLabel: 'commissions.export.confirm',
-        destructive: false,
-      },
-      () =>
-        this.api.startExport(
-          {
-            vendor_id: raw.vendor_id as number,
-            currency_id: raw.currency_id as number,
-            from: raw.from,
-            to: raw.to,
-          },
-          formWriteOptions(),
-        ),
-      { success: 'commissions.export.queued' },
-    );
-  }
 
   clearResult(): void {
     this.result.set(null);

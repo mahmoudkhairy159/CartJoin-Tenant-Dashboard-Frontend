@@ -7,6 +7,18 @@ import { relatedDetailTabs } from './related-detail-tabs';
  * renders an unfiltered list that looks scoped — worse than no tab.
  */
 describe('relatedDetailTabs', () => {
+  it('offers exact order-scoped commerce tabs behind their own permissions', () => {
+    const tabs = relatedDetailTabs('order', 42);
+
+    expect(tabs.map(({ id, scope, permission }) => ({ id, scope, permission }))).toEqual([
+      { id: 'payments', scope: { orderId: 42 }, permission: 'payments.show' },
+      { id: 'refunds', scope: { orderId: 42 }, permission: 'refunds.show' },
+      { id: 'returns', scope: { orderId: 42 }, permission: 'returns.show' },
+      { id: 'shipments', scope: { orderId: 42 }, permission: 'shipments.show' },
+      { id: 'credit-notes', scope: { orderId: 42 }, permission: 'credit-notes.show' },
+    ]);
+  });
+
   it('scopes the FAQ tab by the parent category', () => {
     // `FaqFilter::faqCategoryId`, whitelisted by
     // `Tenant\FaqController::indexFilters()`.

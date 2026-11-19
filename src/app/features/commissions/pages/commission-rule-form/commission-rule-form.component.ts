@@ -29,6 +29,7 @@ import { CommissionRuleType, CommissionRuleTypeValues } from '@domain/enums/comm
 import {
   COMMISSION_MONEY_PATTERN,
   CommissionRule,
+  CommissionRulePayload,
   CommissionRuleScopeKind,
   ruleScopeKind,
 } from '@domain/models/commission.model';
@@ -49,6 +50,8 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { CategoriesApiService } from '../../../categories/services/categories-api.service';
 import { ProductsApiService } from '../../../products/services/products-api.service';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
+import { commissionUtcInput, commissionUtcTimestamp } from '../../models/commission-effective-time';
 import { CommissionsApiService } from '../../services/commissions-api.service';
 import { ruleTypeLabels } from '../commission-views';
 
@@ -90,6 +93,7 @@ const SCOPE_KINDS: readonly CommissionRuleScopeKind[] = ['tenant', 'vendor', 'ca
 export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CommissionsApiService);
+  private readonly currencies = inject(CurrencyLookupService);
   private readonly vendors = inject(TenantVendorsApiService);
   private readonly categories = inject(CategoriesApiService);
   private readonly products = inject(ProductsApiService);
@@ -115,9 +119,25 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly recordId = signal<number | null>(null);
   readonly scopeKind = signal<CommissionRuleScopeKind>('tenant');
 
+  readonly bulk = this.route.snapshot.data?.['bulk'] === true;
+  readonly batch = signal<readonly CommissionRulePayload[]>([]);
+  readonly bulkErrors = signal<readonly string[]>([]);
+  readonly maxBatch = 100;
+  readonly locked = signal(false);
+  readonly scopeLocked = signal(false);
+  private readonly predecessorId = numericRouteId(
+    this.route.snapshot.queryParamMap?.get('replaceRule') ?? null,
+  );
+  readonly percentage = CommissionRuleType.PERCENTAGE;
+  private originalLegacyFixed = false;
+
   readonly isCreateMode = computed(() => this.recordId() === null);
   readonly titleKey = computed(() =>
-    this.isCreateMode() ? 'commissions.rules.form.createTitle' : 'commissions.rules.form.editTitle',
+    this.bulk
+      ? 'commissions.rules.bulk.title'
+      : this.isCreateMode()
+        ? 'commissions.rules.form.createTitle'
+        : 'commissions.rules.form.editTitle',
   );
 
   readonly typeLabelMap = translatedComputed(() => ruleTypeLabels(this.i18n));
@@ -140,6 +160,8 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly categorySource: EntitySelectSource = this.categories.pickerSource;
 
   readonly productSource: EntitySelectSource = this.products.pickerSource;
+  readonly currencySource: EntitySelectSource = (query) =>
+    this.currencies.activeCurrencies({ search: query.search, per_page: query.per_page });
 
   readonly form = this.fb.group({
     type: this.fb.control<CommissionRuleType>(CommissionRuleType.PERCENTAGE, Validators.required),
@@ -149,9 +171,27 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
     vendor_id: this.fb.control<number | null>(null),
     category_id: this.fb.control<number | null>(null),
     product_id: this.fb.control<number | null>(null),
+    currency_id: this.fb.control<number | null>(null, Validators.min(1)),
+    fixed_amount: ['', Validators.pattern(COMMISSION_MONEY_PATTERN)],
+    minimum_amount: ['', Validators.pattern(COMMISSION_MONEY_PATTERN)],
+    effective_from: [''],
+    effective_until: [''],
+    replaces_rule_id: this.fb.control<number | null>(null, [
+      Validators.min(1),
+      Validators.pattern(/^\d+$/),
+    ]),
   });
 
   constructor() {
+    this.form.controls.type.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((type) => {
+        if (this.locked()) return;
+        const flat = this.form.controls.fixed_amount;
+        if (type === CommissionRuleType.FIXED) flat.disable({ emitEvent: false });
+        else flat.enable({ emitEvent: false });
+      });
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -159,7 +199,7 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty;
+    return this.form.dirty || this.batch().length > 0;
   }
 
   backToList(): void {
@@ -168,6 +208,7 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Switching scope clears the other two ids, so only one can ever be sent. */
   selectScope(kind: CommissionRuleScopeKind): void {
+    if (this.scopeLocked()) return;
     this.scopeKind.set(kind);
     this.form.patchValue({
       vendor_id: kind === 'vendor' ? this.form.controls.vendor_id.value : null,
@@ -178,7 +219,7 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   reload(): void {
-    const id = this.recordId();
+    const id = this.recordId() ?? this.predecessorId;
     if (id === null) {
       this.status.set('ready');
       return;
@@ -209,30 +250,27 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.locked()) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 
-    const raw = this.form.getRawValue();
-    const kind = this.scopeKind();
-
-    if (kind !== 'tenant' && this.scopeIdFor(kind) === null) {
-      this.submitState.setFormError('commissions.rules.form.errors.scopeRequired');
+    const payload = this.payload();
+    if (payload === null) {
+      this.submitState.finish();
       return;
     }
 
-    // Exactly one scope column, or none — never two. The other two go out as
-    // explicit nulls so an edit can also *clear* a scope.
-    const payload = {
-      type: raw.type,
-      value: raw.value.trim(),
-      priority: raw.priority,
-      status: raw.status,
-      vendor_id: kind === 'vendor' ? raw.vendor_id : null,
-      category_id: kind === 'category' ? raw.category_id : null,
-      product_id: kind === 'product' ? raw.product_id : null,
-    };
+    if (this.bulk) {
+      if (this.batch().length < this.maxBatch) {
+        this.batch.update((batch) => [...batch, payload]);
+        this.bulkErrors.set([]);
+        this.form.markAsPristine();
+      }
+      this.submitState.finish();
+      return;
+    }
 
     const id = this.recordId();
     const request =
@@ -241,22 +279,121 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
         : this.api.updateRule(id, payload, formWriteOptions());
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.form.markAsPristine();
-        this.toast.success(id === null ? 'commissions.rules.created' : 'commissions.rules.updated');
-        this.backToList();
-      },
-      error: (error: ApiError) => {
-        this.submitState.fail(error, {
-          form: this.form,
-          // `scope` is a synthetic field with no control; without this alias
-          // its message would be dropped on the floor.
-          validationAliases: { scope: 'vendor_id' },
-          defaultMessage: 'errors.generic',
-        });
-      },
+      next: () =>
+        this.saved(id === null ? 'commissions.rules.created' : 'commissions.rules.updated'),
+      error: (error: ApiError) => this.showFailure(error),
     });
+  }
+
+  removeFromBatch(index: number): void {
+    this.batch.update((batch) => batch.filter((_, rowIndex) => rowIndex !== index));
+    this.bulkErrors.set([]);
+  }
+
+  applyBatch(): void {
+    const rules = this.batch();
+    if (!rules.length || this.form.dirty || !this.submitState.beginRequest()) return;
+    this.bulkErrors.set([]);
+
+    this.api
+      .createRules(rules, formWriteOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.saved('commissions.rules.bulk.saved'),
+        error: (error: ApiError) => this.showFailure(error),
+      });
+  }
+
+  batchScope(rule: CommissionRulePayload): string {
+    if (rule.vendor_id != null) return this.scopeLabels()['vendor'] + ' #' + rule.vendor_id;
+    if (rule.product_id != null) return this.scopeLabels()['product'] + ' #' + rule.product_id;
+    if (rule.category_id != null) return this.scopeLabels()['category'] + ' #' + rule.category_id;
+    return this.scopeLabels()['tenant'] ?? '';
+  }
+
+  private payload(): CommissionRulePayload | null {
+    const raw = this.form.getRawValue();
+    const kind = this.scopeKind();
+    if (kind !== 'tenant' && this.scopeIdFor(kind) === null) {
+      return this.invalid('scopeRequired');
+    }
+
+    const fixed = raw.type === CommissionRuleType.FIXED;
+    const flat = fixed ? null : raw.fixed_amount.trim() || null;
+    const minimum = raw.minimum_amount.trim() || null;
+    if (
+      raw.currency_id === null &&
+      ((fixed && !this.originalLegacyFixed) || flat !== null || minimum !== null)
+    ) {
+      return this.invalid('currencyRequired');
+    }
+
+    const from = commissionUtcTimestamp(raw.effective_from);
+    const until = commissionUtcTimestamp(raw.effective_until);
+    if (
+      (raw.effective_from && !from) ||
+      (raw.effective_until && !until) ||
+      (from && until && from >= until)
+    ) {
+      return this.invalid('windowInvalid');
+    }
+    if (this.isCreateMode() && raw.replaces_rule_id !== null && from === null) {
+      return this.invalid('replacementStart');
+    }
+
+    return {
+      type: raw.type,
+      value: raw.value.trim(),
+      priority: raw.priority,
+      status: raw.status,
+      vendor_id: kind === 'vendor' ? raw.vendor_id : null,
+      category_id: kind === 'category' ? raw.category_id : null,
+      product_id: kind === 'product' ? raw.product_id : null,
+      currency_id: raw.currency_id,
+      fixed_amount: flat,
+      minimum_amount: minimum,
+      effective_from: from,
+      effective_until: until,
+      ...(this.isCreateMode() && raw.replaces_rule_id !== null
+        ? { replaces_rule_id: raw.replaces_rule_id }
+        : {}),
+    };
+  }
+
+  private invalid(key: string): null {
+    this.submitState.setFormError('commissions.rules.form.errors.' + key);
+    return null;
+  }
+
+  private saved(message: string): void {
+    this.submitState.finish();
+    this.batch.set([]);
+    this.form.markAsPristine();
+    this.toast.success(message);
+    this.backToList();
+  }
+
+  private showFailure(error: ApiError): void {
+    this.submitState.fail(error, { defaultMessage: 'errors.generic' });
+    if (error.statusCode !== 422 || !error.errors) return;
+
+    const messages = Object.entries(error.errors).flatMap(([field, messages]) => {
+      const index = /^rules\.(\d+)/.exec(field)?.[1];
+      return index === undefined
+        ? messages
+        : messages.map(
+            (message) =>
+              this.i18n.instant('commissions.rules.bulk.row', { number: Number(index) + 1 }) +
+              ' · ' +
+              message,
+          );
+    });
+    if (this.bulk && messages.length) {
+      this.bulkErrors.set(messages);
+      this.submitState.setFormError(null);
+    } else if (messages.length) {
+      this.submitState.setFormError(messages[0] ?? 'errors.generic');
+    }
   }
 
   private scopeIdFor(kind: CommissionRuleScopeKind): number | null {
@@ -289,14 +426,57 @@ export class CommissionRuleFormComponent implements CanLeaveWithUnsavedChanges {
         : null,
     );
     this.scopeKind.set(ruleScopeKind(rule));
+    const replacement = this.isCreateMode() && this.predecessorId !== null;
+    const locked =
+      !replacement &&
+      (rule.window_status === 'ended' ||
+        (rule.window_status === 'effective' &&
+          (rule.effective_from != null || rule.effective_until != null)));
+    this.locked.set(locked);
+    this.scopeLocked.set(
+      locked || replacement || rule.replaces_rule_id != null || !!rule.has_successor,
+    );
+    if (locked) {
+      this.form.disable();
+    } else {
+      this.form.enable();
+      if (this.scopeLocked()) {
+        for (const field of [
+          'vendor_id',
+          'product_id',
+          'category_id',
+          'currency_id',
+          'priority',
+          'status',
+        ] as const) {
+          this.form.controls[field].disable();
+        }
+      }
+      if (!replacement && this.scopeLocked()) {
+        this.form.controls.effective_from.disable();
+        if (rule.has_successor) this.form.controls.effective_until.disable();
+      }
+      if (replacement) this.form.controls.replaces_rule_id.disable();
+    }
+
+    this.originalLegacyFixed =
+      !replacement && rule.type === CommissionRuleType.FIXED && rule.currency_id == null;
     this.form.patchValue({
       type: (rule.type as CommissionRuleType) ?? CommissionRuleType.PERCENTAGE,
       value: rule.value,
       priority: rule.priority,
-      status: (rule.status as CommissionRuleStatus) ?? CommissionRuleStatus.ACTIVE,
+      status: replacement
+        ? CommissionRuleStatus.ACTIVE
+        : ((rule.status as CommissionRuleStatus) ?? CommissionRuleStatus.ACTIVE),
       vendor_id: rule.vendor_id,
       category_id: rule.category_id,
       product_id: rule.product_id,
+      currency_id: rule.currency_id ?? null,
+      fixed_amount: rule.fixed_amount ?? '',
+      minimum_amount: rule.minimum_amount ?? '',
+      effective_from: replacement ? '' : commissionUtcInput(rule.effective_from),
+      effective_until: replacement ? '' : commissionUtcInput(rule.effective_until),
+      replaces_rule_id: replacement ? rule.id : null,
     });
     this.form.markAsPristine();
   }

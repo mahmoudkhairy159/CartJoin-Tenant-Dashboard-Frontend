@@ -1,29 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { finalize, Observable, Subscription } from 'rxjs';
 
-import { ApiClient } from '@core/api/api-client.service';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
-
-interface OrderDraft {
-  id: string;
-  user_id: number;
-  status: 'open' | 'placed' | 'expired' | 'revoked';
-  share_url: string | null;
-  items: { variant_id: number; quantity: number; product_name: string; variant_name: string | null }[];
-}
-
-interface DraftPage {
-  available: boolean;
-  items: OrderDraft[];
-  pagination: { current_page: number; last_page: number };
-  last_30_days: { created: number; placed: number; paid: number };
-}
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { OrderDraft, OrderDraftPage } from '../../models/order-servicing.models';
+import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import { OrdersApiService } from '../../services/orders-api.service';
 
 function draftLine() {
   return new FormGroup({
@@ -35,15 +25,27 @@ function draftLine() {
 @Component({
   selector: 'app-order-drafts',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, EntitySelectComponent, VariantPickerComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, EntitySelectComponent, VariantPickerComponent, LocalDateTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-drafts.component.html',
 })
-export class OrderDraftsComponent implements OnInit {
-  private readonly api = inject(ApiClient);
+export class OrderDraftsComponent {
+  private readonly api = inject(OrdersApiService);
   private readonly destroy = inject(DestroyRef);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
   readonly customers = inject(UsersApiService).pickerSource;
-  readonly page = signal<DraftPage | null>(null);
+  private readonly scope = computed(() => {
+    const actor = this.session.tenantAdmin();
+    const credential = this.session.credential();
+    if (!actor || !credential || !this.permissions.has(actor.role, ORDER_PERMISSIONS.manageDrafts)) return null;
+    return `${actor.tenant_id}:${actor.id}:${credential.sessionId ?? ''}`;
+  });
+  private readonly draftPage = signal<{ scope: string; result: OrderDraftPage } | null>(null);
+  readonly page = computed(() => {
+    const page = this.draftPage();
+    return page?.scope === this.scope() ? page.result : null;
+  });
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal(false);
@@ -51,24 +53,43 @@ export class OrderDraftsComponent implements OnInit {
   readonly form = new FormGroup({
     user_id: new FormControl<number | null>(null, Validators.required),
     items: new FormArray([draftLine()]),
+    remind_buyer: new FormControl(false, { nonNullable: true }),
   });
 
   private submission: { fingerprint: string; key: string } | null = null;
+  private read?: Subscription;
+  private write?: Subscription;
 
-  ngOnInit(): void {
-    this.load();
+  constructor() {
+    effect(() => {
+      const scope = this.scope();
+      untracked(() => {
+        this.read?.unsubscribe();
+        this.write?.unsubscribe();
+        this.draftPage.set(null);
+        this.copied.set(null);
+        this.loading.set(false);
+        this.saving.set(false);
+        this.error.set(false);
+        this.resetDraft();
+        if (scope) this.load();
+      });
+    });
   }
 
   load(page = 1): void {
-    if (this.loading()) return;
+    const scope = this.scope();
+    if (!scope || this.loading()) return;
     this.loading.set(true);
     this.error.set(false);
-    this.api.get<DraftPage>('order-drafts', { params: { page } }).pipe(
+    this.read = this.api.orderDrafts(page).pipe(
       takeUntilDestroyed(this.destroy),
-      finalize(() => this.loading.set(false)),
+      finalize(() => { if (scope === this.scope()) this.loading.set(false); }),
     ).subscribe({
-      next: (data) => this.page.set(data ?? null),
-      error: () => this.error.set(true),
+      next: (result) => {
+        if (scope === this.scope()) this.draftPage.set(result ? { scope, result } : null);
+      },
+      error: () => { if (scope === this.scope()) this.error.set(true); },
     });
   }
 
@@ -78,49 +99,56 @@ export class OrderDraftsComponent implements OnInit {
 
   save(): void {
     if (this.form.invalid || this.saving() || !this.page()?.available) return;
-    const payload = this.form.getRawValue();
-    if (new Set(payload.items.map((line) => line.variant_id)).size !== payload.items.length) {
+    const { user_id, items, remind_buyer } = this.form.getRawValue();
+    const lines = items.flatMap(({ variant_id, quantity }) => variant_id === null ? [] : [{ variant_id, quantity }]);
+    if (user_id === null || lines.length !== items.length) return;
+    if (new Set(lines.map((line) => line.variant_id)).size !== lines.length) {
       this.form.controls.items.setErrors({ duplicate: true });
       return;
     }
+    const payload = { user_id, items: lines, ...(remind_buyer ? { remind_buyer: true as const } : {}) };
     const fingerprint = JSON.stringify(payload);
     if (this.submission?.fingerprint !== fingerprint) this.submission = { fingerprint, key: crypto.randomUUID() };
-    this.saving.set(true);
-    this.error.set(false);
-    this.api.post<OrderDraft>('order-drafts', { ...payload, request_key: this.submission.key }).pipe(
-      takeUntilDestroyed(this.destroy),
-      finalize(() => this.saving.set(false)),
-    ).subscribe({
-      next: () => {
-        this.form.controls.items.clear();
-        this.addLine();
-        this.form.controls.user_id.reset();
-        this.submission = null;
-        this.load();
-      },
-      error: () => this.error.set(true),
+    this.submit(this.api.createDraft({ ...payload, request_key: this.submission.key }), () => {
+      this.resetDraft();
+      this.load();
     });
   }
 
   revoke(draft: OrderDraft): void {
-    if (this.saving()) return;
-    this.saving.set(true);
-    this.api.post(`order-drafts/${encodeURIComponent(draft.id)}/revoke`).pipe(
-      takeUntilDestroyed(this.destroy),
-      finalize(() => this.saving.set(false)),
-    ).subscribe({
-      next: () => this.load(this.page()?.pagination.current_page),
-      error: () => this.error.set(true),
-    });
+    if (this.saving() || !this.page()?.items.some((item) => item.id === draft.id && item.status === 'open')) return;
+    this.submit(this.api.revokeDraft(draft.id), () => this.load(this.page()?.pagination.current_page));
   }
 
   async copy(draft: OrderDraft): Promise<void> {
-    if (!draft.share_url) return;
+    const scope = this.scope();
+    if (!scope || !draft.share_url || !this.page()?.items.some((item) => item.id === draft.id)) return;
     try {
       await navigator.clipboard.writeText(draft.share_url);
-      this.copied.set(draft.id);
+      if (scope === this.scope()) this.copied.set(draft.id);
     } catch {
-      this.error.set(true);
+      if (scope === this.scope()) this.error.set(true);
     }
+  }
+
+  private resetDraft(): void {
+    this.form.controls.items.clear();
+    this.addLine();
+    this.form.reset();
+    this.submission = null;
+  }
+
+  private submit(request: Observable<OrderDraft | undefined>, success: () => void): void {
+    const scope = this.scope();
+    if (!scope) return;
+    this.saving.set(true);
+    this.error.set(false);
+    this.write = request.pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { if (scope === this.scope()) this.saving.set(false); }),
+    ).subscribe({
+      next: () => { if (scope === this.scope()) success(); },
+      error: () => { if (scope === this.scope()) this.error.set(true); },
+    });
   }
 }

@@ -22,6 +22,18 @@ describe('OrdersApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('fetches the printable confirmation as a blob from the exact order', () => {
+    const received = vi.fn();
+    service.confirmation(4).subscribe(received);
+    const request = http.expectOne(apiUrl('/orders/4/confirmation'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    const confirmation = new Blob(['Order confirmation'], { type: 'text/html' });
+    request.flush(confirmation);
+    expect(received).toHaveBeenCalledWith(confirmation);
+  });
+
   it('uses the order paths and their verbs', () => {
     service.list().subscribe();
     expectOne('/orders', 'GET').flush(page());

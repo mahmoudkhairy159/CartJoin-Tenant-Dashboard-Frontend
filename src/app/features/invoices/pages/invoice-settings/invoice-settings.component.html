@@ -29,15 +29,6 @@
         }
 
         <div class="row">
-          <div class="col-lg-12">
-            <mat-checkbox formControlName="is_enabled" data-testid="invoice-settings-enabled">
-              {{ 'invoiceSettings.fields.isEnabled' | translate }}
-            </mat-checkbox>
-            <p class="muted-color mt-8 mb-0">
-              {{ 'invoiceSettings.fields.isEnabledHint' | translate }}
-            </p>
-          </div>
-
           <div class="col-lg-6">
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-medium gray-color" for="invoice-numbering-reset">
@@ -58,6 +49,16 @@
               <p class="muted-color mt-8 mb-0">
                 {{ 'invoiceSettings.fields.numberingResetHint' | translate }}
               </p>
+              @if (numberingEffectiveOn(); as effectiveOn) {
+                <p class="muted-color mt-8 mb-0" data-testid="invoice-numbering-effective-on">
+                  {{ 'invoiceSettings.fields.numberingEffectiveOn' | translate }}
+                  <bdi dir="ltr">{{ effectiveOn }}</bdi>
+                  @if (activeReset(); as active) {
+                    {{ 'invoiceSettings.fields.activeNumbering' | translate }}
+                    {{ resetLabels()[active] }}
+                  }
+                </p>
+              }
             </div>
           </div>
 

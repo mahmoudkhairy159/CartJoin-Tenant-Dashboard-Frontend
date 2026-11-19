@@ -4,6 +4,7 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import {
   CREDIT_NOTE_PERMISSIONS,
   INVOICE_PERMISSIONS,
+  INVOICE_SEQUENCE_PERMISSIONS,
   INVOICE_SETTINGS_PERMISSIONS,
 } from './invoices.permissions';
 
@@ -55,6 +56,19 @@ export const invoicesRoutes: Routes = [
       permission: INVOICE_SETTINGS_PERMISSIONS.manage,
       title: 'invoiceSettings.title',
       breadcrumb: 'invoiceSettings.title',
+    },
+  },
+  {
+    path: 'sequences',
+    loadComponent: () =>
+      import('./pages/invoice-sequence-integrity/invoice-sequence-integrity.component').then(
+        (module) => module.InvoiceSequenceIntegrityComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: INVOICE_SEQUENCE_PERMISSIONS.show,
+      title: 'invoices.sequences.title',
+      breadcrumb: 'invoices.sequences.title',
     },
   },
   {
