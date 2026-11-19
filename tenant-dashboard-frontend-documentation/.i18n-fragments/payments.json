@@ -113,7 +113,7 @@
           "providerLocked": "The provider cannot be changed after the method is created.",
           "label": "Name",
           "labelHint": "What customers see at checkout.",
-          "sortOrder": "Order at checkout",
+          "sortOrder": "Display order at checkout",
           "isActive": "Offer this method to customers"
         },
         "credentials": {
@@ -344,8 +344,8 @@
           "providerHint": "يمكن إعداد كل مزوّد مرة واحدة، ولا يمكن تغييره بعد ذلك.",
           "providerLocked": "لا يمكن تغيير المزوّد بعد إنشاء وسيلة الدفع.",
           "label": "الاسم",
-          "labelHint": "الاسم الذي يراه العملاء عند الدفع.",
-          "sortOrder": "الترتيب عند الدفع",
+          "labelHint": "الاسم الذي يراه العملاء عند إتمام الطلب.",
+          "sortOrder": "ترتيب الظهور عند إتمام الطلب",
           "isActive": "إتاحة هذه الوسيلة للعملاء"
         },
         "credentials": {

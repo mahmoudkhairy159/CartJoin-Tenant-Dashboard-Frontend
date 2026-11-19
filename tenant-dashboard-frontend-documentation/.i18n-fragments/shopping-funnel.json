@@ -28,7 +28,7 @@
       "notAvailable": "Not available",
       "window": "Retained snapshot window",
       "title": "Retained shopping funnel",
-      "description": "Follow recorded product displays through real cart additions, validated checkout submission, committed purchase and qualifying funding. These snapshots count measured journeys, not people or revenue.",
+      "description": "Follow recorded product views, items added to carts, validated checkouts, confirmed purchases and eligible payments. This report counts shopping journeys rather than people or revenue.",
       "storeScope": "Only explicitly admitted optional measurement is included. Missing earlier stages are never inferred from purchases, and unmeasured shopping is not captured here.",
       "vendorScope": "Only your own frozen product and cart-line stage chains in this approved store workspace are included. No store-wide viewing denominator or other seller activity is exposed.",
       "from": "First journey-entry day",
@@ -61,9 +61,9 @@
       "stages": {
         "product_viewed": "Product display reported",
         "item_added": "Actual item quantity added",
-        "checkout_submitted": "Validated checkout submitted",
+        "checkout_submitted": "Checkout submitted and validated",
         "purchase_placed": "Umbrella purchase committed",
-        "purchase_funded": "Purchase qualifying funding recorded"
+        "purchase_funded": "Eligible payment recorded"
       },
       "coverage": {
         "before_collection_days": "Entry days before collection",
@@ -124,7 +124,7 @@
       "notAvailable": "غير متاح",
       "window": "نافذة اللقطة المحفوظة",
       "title": "مراحل التسوق المحفوظة",
-      "description": "تابع عرض المنتج المُبلغ عنه، وإضافة المنتجات فعليًا إلى السلة، وتقديم طلب إتمام الشراء، وإنشاء عملية الشراء، وتمويلها المؤهل. تعد هذه اللقطات رحلات التسوق المقاسة، لا الأشخاص أو الإيرادات.",
+      "description": "تابع مراحل التسوق المسجّلة، من عرض المنتجات والإضافة إلى السلة، إلى تقديم الطلب والتحقّق منه وتأكيد الشراء وتسجيل الدفعات المستوفية للشروط. يقيس التقرير رحلات التسوق، وليس عدد الأشخاص أو قيمة الإيرادات.",
       "storeScope": "تشمل النتائج القياس الاختياري المقبول صراحة فقط. لا تُستنتج المراحل السابقة المفقودة من المشتريات ولا يُسجل التسوق غير المقاس هنا.",
       "vendorScope": "تشمل النتائج سلاسل المراحل الخاصة بمنتجاتك وبنود سلتك ذات الإسناد المحفوظ في مساحة المتجر المعتمدة فقط. لا يظهر مقام مشاهدات المتجر كله أو نشاط بائع آخر.",
       "from": "أول يوم دخول للرحلة",
@@ -157,9 +157,9 @@
       "stages": {
         "product_viewed": "الإبلاغ عن عرض المنتج",
         "item_added": "إضافة كمية فعلية من منتج",
-        "checkout_submitted": "تقديم طلب إتمام الشراء",
+        "checkout_submitted": "تقديم الطلب والتحقّق منه",
         "purchase_placed": "إنشاء عملية الشراء وطلباتها",
-        "purchase_funded": "تسجيل تمويل شراء مؤهل"
+        "purchase_funded": "تسجيل دفعة مستوفية للشروط"
       },
       "coverage": {
         "before_collection_days": "أيام دخول قبل الجمع",

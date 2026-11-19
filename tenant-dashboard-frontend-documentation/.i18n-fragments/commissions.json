@@ -87,8 +87,8 @@
         "loading": "Loading commissions…",
         "error": { "title": "Commissions unavailable" },
         "empty": {
-          "title": "No commissions captured",
-          "description": "A commission is written when an order with vendor items is captured."
+          "title": "No commissions recorded yet",
+          "description": "A commission is recorded when payment is captured for an order with vendor items."
         },
         "filteredEmpty": {
           "title": "No matching commissions",
@@ -123,13 +123,13 @@
         "hints": { "scope": "A product or category narrows which rule can win." }
       },
       "capture": {
-        "title": "Capture an order",
-        "description": "Writes the commission rows for every vendor item on one order.",
-        "action": "Capture",
-        "prompt": "Commissions will be captured for order {{order}}.",
-        "confirm": "Capture",
-        "success": "Capture finished.",
-        "result": "Rows written: {{count}}"
+        "title": "Record order commissions",
+        "description": "Record commissions for all vendor items in one order.",
+        "action": "Record commissions",
+        "prompt": "Record commissions for order {{order}}?.",
+        "confirm": "Record commissions",
+        "success": "Commissions recorded.",
+        "result": "Commission entries recorded: {{count}}"
       },
       "export": {
         "title": "Vendor statement export",
@@ -183,7 +183,7 @@
         },
         "delete": {
           "title": "Delete this rule?",
-          "prompt": "The rule is removed permanently. Commissions already captured keep the rate they were given.",
+          "prompt": "This rule will be deleted permanently. Previously recorded commissions keep their original rates.",
           "confirm": "Delete",
           "success": "Rule deleted."
         },
@@ -322,8 +322,8 @@
         "loading": "جارٍ تحميل العمولات…",
         "error": { "title": "العمولات غير متاحة" },
         "empty": {
-          "title": "لا توجد عمولات ملتقطة",
-          "description": "تُكتب العمولة عند التقاط طلب يحتوي بنود بائعين."
+          "title": "لا توجد عمولات مسجّلة بعد",
+          "description": "تُسجّل العمولة عند تحصيل قيمة طلب يحتوي على منتجات من البائعين."
         },
         "filteredEmpty": {
           "title": "لا توجد عمولات مطابقة",
@@ -358,13 +358,13 @@
         "hints": { "scope": "تحديد منتج أو فئة يضيّق القاعدة التي قد تفوز." }
       },
       "capture": {
-        "title": "التقاط طلب",
-        "description": "يكتب صفوف العمولة لكل بند بائع في طلب واحد.",
-        "action": "التقاط",
-        "prompt": "ستُلتقط العمولات للطلب {{order}}.",
-        "confirm": "التقاط",
-        "success": "انتهى الالتقاط.",
-        "result": "الصفوف المكتوبة: {{count}}"
+        "title": "تسجيل عمولات الطلب",
+        "description": "سجّل العمولات على كل منتجات البائعين في طلب واحد.",
+        "action": "تسجيل العمولات",
+        "prompt": "هل تريد تسجيل عمولات الطلب {{order}}؟.",
+        "confirm": "تسجيل العمولات",
+        "success": "تم تسجيل العمولات.",
+        "result": "عدد قيود العمولات المسجّلة: {{count}}"
       },
       "export": {
         "title": "تصدير كشف البائع",
@@ -418,7 +418,7 @@
         },
         "delete": {
           "title": "حذف هذه القاعدة؟",
-          "prompt": "تُحذف القاعدة نهائيًا. العمولات الملتقطة سابقًا تحتفظ بالنسبة التي مُنحت لها.",
+          "prompt": "ستُحذف القاعدة نهائيًا. تبقى نسب العمولات المسجّلة سابقًا كما هي.",
           "confirm": "حذف",
           "success": "تم حذف القاعدة."
         },

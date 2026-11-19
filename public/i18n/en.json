@@ -48,48 +48,48 @@
     "sidebarDark": "Dark sidebar",
     "sidebarHidden": "Hide sidebar",
     "sidebarRight": "Sidebar on the opposite side",
-    "useDark": "Use dark appearance",
-    "useLight": "Use light appearance"
+    "useDark": "Switch to dark mode",
+    "useLight": "Switch to light mode"
   },
   "auth": {
     "backToLogin": "Back to sign in",
     "login": {
-      "attemptWarning": "One more failed attempt can block this account. Contact another administrator if you need help",
+      "attemptWarning": "One more failed attempt may lock this account. Contact another administrator for help",
       "cooldown": "Try again in {{seconds}}s",
       "errors": {
         "blocked": "This account is blocked. Contact another administrator to restore access",
         "inactive": "This account is inactive. Contact another administrator",
-        "invalid": "The identity or password is incorrect",
-        "throttled": "Too many attempts. Wait for the countdown before trying again"
+        "invalid": "The sign-in details or password are incorrect",
+        "throttled": "Too many attempts. Try again when the timer ends"
       },
       "forgotPassword": "Forgot password?",
-      "identity": "Phone number or email",
+      "identity": "Email address, username or phone number",
       "password": "Password",
       "placeholders": {
         "identity": "+201012345678",
         "password": "Enter your password"
       },
       "submit": "Sign in",
-      "subtitle": "Use the email, username or phone your store account was created with",
+      "subtitle": "Use the email address, username or phone number registered to your store account",
       "title": "Sign in to your store",
       "resetDone": "Password reset. Sign in with your new password",
       "submitting": "Signing in"
     },
     "logout": "Sign out",
     "recovery": {
-      "code": "Code",
+      "code": "Verification code",
       "email": "Phone number or email",
       "placeholders": {
-        "code": "Enter the code you received",
+        "code": "Enter the verification code",
         "email": "+201012345678"
       },
       "request": {
-        "copy": "Enter your account phone number. A verification code is sent by SMS when the account is eligible. Legacy email-only accounts can still use email.",
-        "submit": "Send code",
+        "copy": "Enter the phone number linked to your account. Eligible accounts receive a verification code by SMS. Older email-only accounts can still receive a code by email.",
+        "submit": "Send verification code",
         "title": "Recover password"
       },
       "reset": {
-        "codeRejected": "That code is no longer valid. Request a new one",
+        "codeRejected": "This code is no longer valid. Request a new one",
         "confirmation": "Confirm new password",
         "copy": "Your new password must be different from any you have used before",
         "password": "New password",
@@ -97,7 +97,7 @@
           "confirmation": "Re-enter the new password",
           "password": "Enter a new password"
         },
-        "policyRejected": "That password does not meet the policy",
+        "policyRejected": "Your password does not meet the requirements",
         "restart": "Start over",
         "submit": "Reset password",
         "title": "Set new password",
@@ -111,22 +111,22 @@
         "resend": "Resend code",
         "resent": "A new code was requested if the account is eligible.",
         "submit": "Verify",
-        "title": "Verify code",
+        "title": "Verify your code",
         "submitting": "Verifying"
       }
     },
     "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard",
     "signingOut": "Signing out",
-    "signedOut": "You are signed out",
-    "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long",
-    "validationSummary": "Please check the highlighted fields"
+    "signedOut": "Signed out",
+    "signingOutCopy": "If signing out takes too long, you can return to the sign-in page",
+    "validationSummary": "Check the highlighted fields"
   },
   "contentViewer": {
     "empty": "This version has no content",
     "notes": {
-      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to source to read the raw markup",
-      "text": "Plain text, shown exactly as stored",
-      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content"
+      "html": "HTML added by the store. The preview disables scripts for safety. Choose Source to view the original code",
+      "text": "Plain text as saved",
+      "markdown": "Markdown added by the store. It is displayed as source text"
     },
     "modes": {
       "label": "Content view",
@@ -138,7 +138,7 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "unsavedChanges": {
-      "body": "Your changes to this page have not been saved",
+      "body": "You have unsaved changes on this page",
       "discard": "Discard changes",
       "stay": "Keep editing",
       "title": "Discard unsaved changes?"
@@ -147,7 +147,7 @@
   },
   "entitySelect": {
     "noMatches": "No matches",
-    "empty": "No options yet"
+    "empty": "No options available"
   },
   "errors": {
     "forbidden": {
@@ -157,20 +157,20 @@
     },
     "generic": "Something went wrong",
     "notFound": {
-      "message": "The page or record could not be found",
+      "message": "This page or record could not be found",
       "title": "Not found"
     },
-    "offline": "Cannot reach the server. Check your connection and try again",
-    "server": "The server could not complete the request. Try again shortly",
+    "offline": "Check your connection and try again",
+    "server": "The server could not complete your request. Try again in a moment",
     "backToDashboard": "Back to dashboard",
-    "throttled": "Too many attempts. Please try again in a moment"
+    "throttled": "Too many requests. Try again in a moment"
   },
   "export": {
     "actions": {
       "download": "Download",
       "export": "Export",
       "import": "Import",
-      "reRun": "Run export again",
+      "reRun": "Export again",
       "recheck": "Check status",
       "retry": "Try again"
     },
@@ -179,7 +179,7 @@
       "remaining": "Try again in {{seconds}}s"
     },
     "phase": {
-      "expired": "This export expired. Run it again for a fresh file",
+      "expired": "This export has expired. Export again for a new file",
       "failed": "Export failed",
       "polling": "Preparing your file",
       "ready": "Your file is ready",
@@ -297,7 +297,7 @@
     "searchPlaceholder": "Search",
     "jumpTo": "Search",
     "noJumpResults": "No pages match",
-    "apps": "Web apps",
+    "apps": "Apps",
     "notifications": "Notifications",
     "notificationsWithCount": "Notifications, {{count}} unread",
     "noNotifications": "No notifications yet",
@@ -693,7 +693,7 @@
     "removeSelected": "Remove {{name}}",
     "variant": {
       "product": "Product",
-      "variant": "Variant",
+      "variant": "Product option",
       "loading": "Loading variants",
       "none": "This product has no variants",
       "pickProduct": "Pick a product to choose one of its variants",
@@ -793,7 +793,7 @@
     "children": "Child categories",
     "loading": "Loading related records",
     "empty": "No related records",
-    "variant": "Variant ID",
+    "variant": "Product option ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
     "soldCount": "Sold",
@@ -1954,7 +1954,7 @@
     },
     "type": {
       "simple": "Simple",
-      "variable": "Variable"
+      "variable": "With options"
     },
     "weightUnit": {
       "g": "Grams",
@@ -2105,7 +2105,7 @@
       "success": "Product unpublished"
     },
     "variants": {
-      "title": "Variants",
+      "title": "Product options",
       "loading": "Loading variants",
       "error": {
         "title": "Variants could not be loaded"
@@ -2141,9 +2141,9 @@
           "title": "No attributes yet",
           "description": "Create an attribute with some values first, then come back here to generate variants from it"
         },
-        "hint": "Pick the values each variant should vary by. Every combination of the values you select becomes one variant",
+        "hint": "Choose the option values to combine. Each combination creates one variant",
         "noValues": "This attribute has no values yet",
-        "preview": "This will create {{count}} variant(s)",
+        "preview": "Product variants to create: {{count}}",
         "previewEmpty": "Select at least one value to generate variants"
       }
     },
@@ -2312,7 +2312,7 @@
         }
       },
       "columns": {
-        "variant": "Variant",
+        "variant": "Product option",
         "location": "Location",
         "onHand": "On hand",
         "reserved": "Reserved",
@@ -2435,7 +2435,7 @@
           "reason": "Reason",
           "notes": "Notes",
           "product": "Product",
-          "variant": "Variant",
+          "variant": "Product option",
           "quantityChange": "Change"
         },
         "lines": {
@@ -2466,7 +2466,7 @@
         "lines": {
           "title": "Lines",
           "empty": "This adjustment has no lines",
-          "variant": "Variant",
+          "variant": "Product option",
           "before": "Before",
           "change": "Change",
           "after": "After"
@@ -2499,7 +2499,7 @@
       "columns": {
         "when": "When",
         "type": "Type",
-        "variant": "Variant",
+        "variant": "Product option",
         "location": "Location",
         "quantity": "Quantity",
         "reason": "Reason",
@@ -2544,7 +2544,7 @@
       }
     },
     "columns": {
-      "variant": "Variant",
+      "variant": "Product option",
       "type": "Type",
       "price": "Price",
       "minQuantity": "From quantity",
@@ -2569,7 +2569,7 @@
       "activeNotice": "Price rules are created active. The dashboard cannot change that flag, because the API does not expose it",
       "fields": {
         "product": "Product",
-        "variant": "Variant",
+        "variant": "Product option",
         "type": "Type",
         "price": "Price",
         "priceHint": "Up to two decimal places, without a currency symbol",
@@ -2687,7 +2687,7 @@
       "syncNotice": "Saving replaces the whole list. A price removed here and then saved is deleted",
       "fields": {
         "product": "Product",
-        "variant": "Variant",
+        "variant": "Product option",
         "price": "Price",
         "minQuantity": "From quantity"
       },
@@ -3105,7 +3105,7 @@
   },
   "vendorPayoutAccounts": {
     "title": "Payout accounts",
-    "maskedNotice": "Account references are masked before they leave the server. The full value is never available here",
+    "maskedNotice": "For security, only part of each account reference is shown",
     "verified": {
       "yes": "Verified",
       "no": "Not verified"
@@ -3118,7 +3118,7 @@
       },
       "empty": {
         "title": "No payout accounts",
-        "description": "Vendors register their own payout details. Any they add appear here"
+        "description": "This page shows the payout accounts registered by your vendors"
       },
       "filteredEmpty": {
         "title": "No payout accounts match these filters",
@@ -3557,7 +3557,7 @@
         "providerLocked": "The provider cannot be changed after the method is created",
         "label": "Name",
         "labelHint": "What customers see at checkout",
-        "sortOrder": "Order at checkout",
+        "sortOrder": "Display order at checkout",
         "isActive": "Offer this method to customers"
       },
       "credentials": {
@@ -3890,7 +3890,7 @@
     },
     "shipmentStatuses": {
       "1": "Pending",
-      "2": "Picked",
+      "2": "Items picked",
       "3": "Packed",
       "4": "Dispatched",
       "5": "In transit",
@@ -3960,7 +3960,7 @@
       "createdAt": "Created",
       "updatedAt": "Updated",
       "regions": "Regions covered",
-      "noRegions": "This zone covers no regions yet, so nothing matches it at checkout"
+      "noRegions": "Add regions to offer shipping to customers in this zone at checkout"
     },
     "form": {
       "createTitle": "Add zone",
@@ -4383,7 +4383,7 @@
     },
     "form": {
       "createTitle": "Record a rate quote",
-      "description": "Quotes are written down here rather than fetched — this dashboard cannot call a carrier",
+      "description": "Enter the rate your carrier quoted. Rates are entered manually",
       "save": "Save quote",
       "created": "Quote recorded",
       "fields": {
@@ -4402,8 +4402,8 @@
     }
   },
   "shipmentLabels": {
-    "title": "Labels",
-    "empty": "No labels for this shipment yet",
+    "title": "Shipping labels",
+    "empty": "No shipping labels for this shipment yet",
     "uploaded": "Label uploaded",
     "actions": {
       "open": "Open",
@@ -4431,10 +4431,10 @@
       "tooLarge": "That file is larger than 10 MB",
       "unsupportedType": "Labels must be a PDF, ZPL, PNG or JPEG file",
       "fileRequired": "Choose a label file to upload",
-      "providerRequired": "Choose which carrier this label is for"
+      "providerRequired": "Choose the carrier for this shipping label"
     },
     "test": {
-      "notice": "Local test carrier. Generates a private sample PDF only; no real shipment, carrier booking or charge. No upload is needed.",
+      "notice": "This test carrier creates a private sample PDF. It does not book a shipment or charge you. You do not need to upload a file.",
       "generate": "Generate label",
       "marker": "TEST — not valid for shipping"
     }
@@ -4472,7 +4472,7 @@
       },
       "empty": {
         "title": "No coupons yet",
-        "description": "A coupon is a code a customer enters at checkout for a discount"
+        "description": "Customers enter the code at checkout to apply the coupon"
       },
       "filteredEmpty": {
         "title": "No coupons match these filters",
@@ -4564,7 +4564,7 @@
       },
       "hints": {
         "code": "Letters, numbers, hyphens and underscores only",
-        "value": "A percentage for percentage coupons, an amount otherwise",
+        "value": "Enter a percentage for a percentage discount or an amount for a fixed discount",
         "usageLimit": "Leave empty for no limit",
         "window": "Leave both empty for a coupon that is always valid"
       },
@@ -4730,7 +4730,7 @@
       },
       "rules": {
         "title": "Rules",
-        "description": "Use product IDs to target eligible products. Cart totals and category rules require basket evaluation.",
+        "description": "Enter the IDs of the products that qualify. Rules based on order totals or categories are checked against the cart.",
         "conditionType": "Condition",
         "add": "Add rule",
         "remove": "Remove this rule",
@@ -4763,7 +4763,7 @@
       },
       "empty": {
         "title": "No flash sales yet",
-        "description": "A flash sale discounts specific variants for a limited time"
+        "description": "Run a limited-time discount on selected product variants"
       },
       "filteredEmpty": {
         "title": "No flash sales match these filters",
@@ -4865,7 +4865,7 @@
       },
       "image": {
         "title": "Banner",
-        "locked": "The banner can only be set when the sale is created — the update endpoint cannot receive a file"
+        "locked": "You can only add the banner when you create the flash sale"
       },
       "dropzone": {
         "prompt": "Drop an image here, or click to browse",
@@ -4886,10 +4886,10 @@
     },
     "empty": {
       "title": "No items yet",
-      "description": "A flash sale discounts nothing until you add at least one variant"
+      "description": "Add at least one product variant to apply the discount"
     },
     "columns": {
-      "variant": "Variant",
+      "variant": "Product option",
       "salePrice": "Sale price",
       "stock": "Stock",
       "sold": "Sold",
@@ -4900,7 +4900,7 @@
       "remaining": "{{remaining}} of {{limit}}"
     },
     "fields": {
-      "variant": "Variant id",
+      "variant": "Product option ID",
       "variantHint": "The numeric id of one of your product variants",
       "salePrice": "Sale price",
       "stockLimit": "Stock limit",
@@ -4909,7 +4909,7 @@
     },
     "add": {
       "title": "Add an item",
-      "description": "The variant must belong to your store",
+      "description": "Choose a product variant from your store",
       "submit": "Add item",
       "success": "Item added to the sale",
       "invalid": "Enter a variant id and a sale price"
@@ -5089,7 +5089,7 @@
     },
     "issue": {
       "title": "Issue a gift card",
-      "description": "Issues a compensatory card — a goodwill credit. Cards customers buy are created at checkout",
+      "description": "Issue a gift card as compensation. Gift cards that customers buy are issued at checkout",
       "submit": "Issue card",
       "success": "Gift card issued",
       "fields": {
@@ -5102,11 +5102,11 @@
       },
       "hints": {
         "amount": "Up to two decimal places",
-        "reason": "Recorded against the card. Say what this is compensating for"
+        "reason": "Explain what the gift card compensates for. The reason is saved with the card"
       },
       "recipient": {
         "title": "Recipient",
-        "description": "Optional. Fill these in to send the card to someone directly"
+        "description": "Enter the recipient's details to send the card directly. This is optional"
       }
     },
     "suspend": {
@@ -6116,8 +6116,8 @@
         "title": "Commissions unavailable"
       },
       "empty": {
-        "title": "No commissions captured",
-        "description": "A commission is written when an order with vendor items is captured"
+        "title": "No commissions recorded yet",
+        "description": "A commission is recorded when payment is captured for an order with vendor items"
       },
       "filteredEmpty": {
         "title": "No matching commissions",
@@ -6158,13 +6158,13 @@
       }
     },
     "capture": {
-      "title": "Capture an order",
-      "description": "Writes the commission rows for every vendor item on one order",
-      "action": "Capture",
-      "prompt": "Commissions will be captured for order {{order}}",
-      "confirm": "Capture",
-      "success": "Capture finished",
-      "result": "Rows written: {{count}}"
+      "title": "Record order commissions",
+      "description": "Record commissions for all vendor items in one order",
+      "action": "Record commissions",
+      "prompt": "Record commissions for order {{order}}?",
+      "confirm": "Record commissions",
+      "success": "Commissions recorded",
+      "result": "Commission entries recorded: {{count}}"
     },
     "export": {
       "title": "Vendor statement export",
@@ -6228,7 +6228,7 @@
       },
       "delete": {
         "title": "Delete this rule?",
-        "prompt": "The rule is removed permanently. Commissions already captured keep the rate they were given",
+        "prompt": "This rule will be deleted permanently. Previously recorded commissions keep their original rates",
         "confirm": "Delete",
         "success": "Rule deleted"
       },
@@ -6412,14 +6412,14 @@
     },
     "approve": {
       "action": "Approve",
-      "title": "Approve and create the payout",
-      "description": "Approving is what creates the payout. Repeating it returns the payout that already exists rather than making a second one",
+      "title": "Approve and create payout",
+      "description": "Approving this statement creates one payout. If a payout already exists, approving again returns it",
       "confirm": "Approve",
       "success": "Statement approved",
       "payoutCreated": "Payout #{{id}} created",
       "viewPayouts": "View payout",
       "hints": {
-        "account": "The vendor's payout account id, shown on the payout accounts screen"
+        "account": "You can find the vendor's payout account ID on the payout accounts page"
       }
     },
     "dispute": {
@@ -6457,7 +6457,7 @@
       },
       "empty": {
         "title": "No payouts yet",
-        "description": "A payout is created when a statement is approved"
+        "description": "A payout is created when you approve a settlement statement"
       },
       "filteredEmpty": {
         "title": "No matching payouts",
@@ -6505,27 +6505,27 @@
         "summary": "Summary",
         "timeline": "Timeline",
         "destination": "Destination",
-        "noDestination": "This payout carries no destination snapshot"
+        "noDestination": "No payout destination was recorded for this transfer"
       },
       "process": {
         "action": "Start processing",
         "title": "Start processing?",
-        "prompt": "The payout moves to processing while the transfer is made",
+        "prompt": "The payout stays in progress while the transfer is being made",
         "confirm": "Start processing",
         "success": "Payout is processing"
       },
       "paid": {
-        "action": "Record payment",
+        "action": "Record transfer",
         "title": "Record the transfer",
-        "description": "The reference must be unique for this provider — reusing one is refused rather than overwriting the earlier transfer",
-        "confirm": "Record payment",
-        "success": "Payout recorded as paid"
+        "description": "Use a transfer reference that this provider has not used before",
+        "confirm": "Record transfer",
+        "success": "Transfer recorded as paid"
       },
       "fail": {
-        "action": "Mark failed",
+        "action": "Mark as failed",
         "title": "Mark this payout failed",
-        "description": "The payout can be retried afterwards",
-        "confirm": "Mark failed",
+        "description": "You can retry the payout after marking it as failed",
+        "confirm": "Mark as failed",
         "success": "Payout marked failed"
       },
       "retry": {
@@ -6533,7 +6533,7 @@
         "title": "Retry this payout?",
         "prompt": "It returns to pending and can be processed again",
         "confirm": "Retry",
-        "success": "Payout queued again"
+        "success": "Payout added to the queue again"
       },
       "hold": {
         "action": "Hold",
@@ -6552,8 +6552,8 @@
       "cancel": {
         "action": "Cancel",
         "title": "Cancel this payout",
-        "description": "A cancelled payout cannot be revived. The statement it came from stays as it is",
-        "prompt": "This payout will be cancelled and cannot be revived",
+        "description": "Cancelling a payout is permanent. Its settlement statement stays unchanged",
+        "prompt": "Cancel this payout permanently?",
         "confirm": "Cancel payout",
         "success": "Payout cancelled"
       },
@@ -6581,7 +6581,7 @@
       "columns": {
         "cadence": "Cadence",
         "closingDay": "Closing day",
-        "delay": "Payout delay",
+        "delay": "Days before payout",
         "minimum": "Minimum payout",
         "enabled": "Enabled"
       },
@@ -8038,8 +8038,8 @@
       "title": "Report unavailable"
     },
     "coverage": "Covers",
-    "periodHint": "Reports are prepared overnight for whole days, weeks and months. Pick a period that matches one of those, or the report will come back as not ready",
-    "emptySection": "No rows in this section",
+    "periodHint": "Reports run overnight for complete days, weeks and months. Select a date range that matches the chosen period",
+    "emptySection": "No data in this section",
     "otherData": "Other figures",
     "types": {
       "revenue": "Revenue",
@@ -8068,12 +8068,12 @@
       "range": "Use whole dates (YYYY-MM-DD), with the start on or before the end"
     },
     "unknownType": {
-      "title": "No such report",
-      "description": "The address names a report this store does not publish. Pick one from the list above"
+      "title": "Report not found",
+      "description": "This report is not available for your store. Choose a report from the list above"
     },
     "unavailable": {
       "title": "Not ready for this period",
-      "description": "Nothing has been prepared for exactly this report, period and date range. It may not have run yet, or there may have been no activity — the API does not distinguish the two"
+      "description": "There is no report for this date range yet. The report may still be pending, or there may have been no activity for the selected period"
     },
     "export": {
       "action": "Export",
@@ -8081,7 +8081,7 @@
       "ready": "Your export is ready",
       "failed": "The export failed",
       "timeout": "The export is taking longer than expected. Try again in a few minutes",
-      "expired": "That export is no longer available. Start a new one",
+      "expired": "This export is no longer available. Request a new export",
       "status": {
         "queued": "Export queued",
         "processing": "Preparing your export",
@@ -8092,7 +8092,7 @@
     "metrics": {
       "commission_adjustments": "Automatic commission fee reversals",
       "net_commission": "Net platform commission",
-      "vendor_payable": "Period commerce subtotal for vendors",
+      "vendor_payable": "Vendor sales subtotal for the period",
       "vendor_earnings": "Sales after commission fees",
       "manual_vendor_adjustments": "Manual vendor balance adjustments",
       "manual_vendor_adjustment_count": "Manual adjustment entries",
@@ -8193,14 +8193,14 @@
     "code": "Six-digit phone code",
     "password": "Choose a password (new accounts)",
     "passwordHint": "Use at least 10 characters for a new account. If you already have an account, leave this blank; your password stays unchanged.",
-    "checkoutNotice": "You are checking out as a guest. Your phone is required; email and account creation are optional. Guest purchases use cash on delivery.",
+    "checkoutNotice": "You are placing an order as a guest. Enter your phone number to continue. Email and account creation are optional. Pay when your order arrives.",
     "phone": "Phone number",
     "checkoutTitle": "Guest checkout",
     "enableCheckout": "Allow eligible guest purchases",
-    "checkoutPolicy": "Guests can build a basket without signing in and buy with cash on delivery. A phone number is required; email is optional. Wallet, loyalty, gift cards and coupons require sign-in. Existing guest receipts remain accessible when this setting is disabled.",
+    "checkoutPolicy": "Guests can add items to the cart and pay on delivery without signing in. A phone number is required and email is optional. Wallet, loyalty, gift cards and coupons require sign-in. Past guest receipts remain available if you turn off guest checkout.",
     "enabled": "Guest checkout enabled",
     "disabled": "Sign-in required to purchase",
-    "benefits": "Sign in for coupons, gift cards, wallet and loyalty benefits. Your guest basket will be added to your account basket.",
+    "benefits": "Sign in to use coupons, gift cards, your wallet and loyalty points. We’ll add items from your guest cart to your account cart.",
     "orderBadge": "Guest purchase"
   },
   "billing": {
@@ -8260,20 +8260,20 @@
       "staff": "Active staff"
     },
     "choosePlan": "Choose your next package",
-    "quoteHelp": "Review the server quote before confirming. Eligible upgrades use the remaining period; downgrades wait until renewal and are checked against usage and obligations.",
+    "quoteHelp": "Review your price before confirming. Eligible upgrades are priced for the remaining period. Downgrades take effect at renewal after usage and obligations are checked.",
     "plan": "Package version",
     "test": "Test package",
     "startTrial": "Enroll in this trial",
-    "reviewQuote": "Review change quote",
+    "reviewQuote": "Review price for this change",
     "downgradeQuote": "Change at renewal",
     "upgradeQuote": "Review your activation or upgrade",
     "effectiveAt": "Effective from:",
     "quoteExpires": "This quote expires:",
     "scheduleHelp": "The current package stays active until the period ends. Usage and obligations are checked again before switching.",
     "invoiceHelp": "Confirmation creates a separate platform billing invoice. Activation follows a successful payment; this test environment makes no real charge.",
-    "confirmQuote": "Confirm this quote",
+    "confirmQuote": "Confirm this price",
     "setup": "Setup checklist",
-    "setupHelp": "Complete the store setup, then run a full checkout and fulfillment check. Test/manual providers do not prove a live integration.",
+    "setupHelp": "Complete your store setup, then test checkout and order fulfilment from start to finish. Test and manual providers do not verify a live integration.",
     "done": "Complete",
     "todo": "To do",
     "steps": {
@@ -8286,7 +8286,7 @@
       "package": "Package enrollment"
     },
     "invoices": "Platform subscription invoices",
-    "invoiceSeparation": "These are CartJoin service bills. They are separate from customer purchases and vendor settlements.",
+    "invoiceSeparation": "These invoices cover CartJoin services. They are separate from customer orders and vendor settlements.",
     "invoiceNumber": "Invoice",
     "status": "Status",
     "total": "Total",
@@ -8351,7 +8351,7 @@
     "openConcern": "Review a concern",
     "emptyQueue": "No matching records in this queue.",
     "newPolicy": "Publish a new version",
-    "policyHelp": "Published versions are retained. Vendors accept the exact version. New terms do not rewrite earlier order targets or automatically change approval, commission or payouts.",
+    "policyHelp": "Published versions are kept on record. Each vendor accepts a specific version. New terms do not change past deadlines or automatically change approval, commission or payouts.",
     "policyTitle": "Policy title",
     "policyBody": "Operating rules",
     "dispatchHours": "Dispatch target in hours (optional)",
@@ -8486,15 +8486,15 @@
   "packing": {
     "title": "Packing and parcels",
     "back": "Back to order",
-    "refresh": "Refresh from server",
-    "intro": "Assign each remaining item to a parcel, save your draft, then confirm complete packing. Packing confirmation does not dispatch an order or record a payment.",
-    "loading": "Loading packing…",
+    "refresh": "Refresh",
+    "intro": "Assign the remaining items to parcels, save your draft and confirm packing. Confirming packing does not ship the order or record a payment.",
+    "loading": "Loading packing details…",
     "notFound": "This order is unavailable in your workspace.",
     "loadError": "Could not load packing. Try refreshing.",
     "writeError": "The change could not be confirmed. Your quantities and explanation are still here. Retry the same action, or refresh to check the latest receipt.",
     "historyError": "Could not load older receipts. Try again.",
     "conflict": "This order changed. Refresh and review its current quantities and parcels before submitting again. Your draft and explanation are still here.",
-    "saved": "Packing change recorded.",
+    "saved": "Packing details saved.",
     "state": "Packing status",
     "revision": "Revision",
     "sealedRevision": "Confirmed revision",
@@ -8511,7 +8511,7 @@
     "refundHint": "Only settled unit refunds reduce the quantity to pack. A monetary adjustment alone does not remove physical items.",
     "parcels": "Order parcels",
     "parcel": "Parcel",
-    "noTracking": "No tracking reference",
+    "noTracking": "No tracking number",
     "voided": "Voided — retained in history",
     "handoff": "Handoff recorded",
     "void": "Void unused parcel",
@@ -8554,14 +8554,14 @@
     "createParcel": "Add empty parcel",
     "createParcelTitle": "Add a parcel to this order?",
     "createParcelBody": "This creates an empty parcel only. It does not book a carrier, assign items, dispatch the order or collect payment. Save or discard your draft first.",
-    "createUncertain": "The parcel creation could not be confirmed. Refresh and inspect the parcel list before adding another, to avoid duplicates.",
+    "createUncertain": "Check the parcel list before trying again so you don’t create a duplicate.",
     "store": "Store",
     "seller": "Seller",
     "storeOwned": "Store-owned order",
     "backShipments": "Back to shipments",
     "retainedHandoff": "Handoff evidence is retained. Changing parcel status does not erase it.",
     "testEvidence": "Test observation — no live carrier action.",
-    "incompleteExplanation": "Allocate every purchased unit remaining after settled quantity refunds exactly once, and use or void every parcel before confirming complete packing.",
+    "incompleteExplanation": "Assign each remaining unit to a parcel once. Only settled refunds for specific units reduce the quantity to pack. Fill or cancel every parcel before confirming packing.",
     "orderStateExplanation": "This order cannot be packed in its current state. Resolve any inventory settlement review first. Packing does not advance pending, cancelled, refunded or completed orders."
   },
   "featurePolicies": {
@@ -8619,24 +8619,24 @@
     }
   },
   "cartRecovery": {
-    "title": "Cart recovery checks",
-    "description": "Review cart reminder eligibility and test attempts for this store.",
+    "title": "Abandoned cart reminder checks",
+    "description": "Check which carts qualify for reminders and review test attempts for your store.",
     "testOnly": "Test adapter only. Acceptance records are not delivered messages, recovered orders or revenue.",
     "disabled": "Cart recovery is disabled. No new customer activity is observed while disabled.",
     "refresh": "Refresh",
-    "loading": "Loading recovery checks…",
-    "error": "Recovery checks could not be loaded. Retry after checking your access and connection.",
-    "cart": "Basket",
+    "loading": "Loading reminder checks…",
+    "error": "Could not load reminder checks. Check your connection and permissions, then try again.",
+    "cart": "Cart",
     "attempts": "Attempts",
     "action": "Last observed buyer action",
     "deadline": "Fixed deadline",
     "acceptedAt": "Test accepted at",
     "retry": "Retry failed test",
-    "confirm": "Retry uses the same deadline and remaining attempt budget. Consent, contact and basket state will be checked again.",
+    "confirm": "The deadline and the remaining number of attempts stay the same. We’ll check consent, contact details and the cart again.",
     "queued": "Queued for eligibility checks",
     "reason": "Why are you retrying?",
     "reasonHint": "Explain the reviewed issue in 3–500 characters. Do not include customer contact details or secrets.",
-    "empty": "No recovery checks yet. Only newly observed signed-in customer actions can create an episode; historical baskets are not backfilled.",
+    "empty": "There are no reminder checks yet. Only new actions from signed-in customers are included. Older carts are excluded.",
     "pagination": "Recovery pages",
     "previous": "Previous",
     "next": "Next",
@@ -8651,10 +8651,10 @@
     "reasons": {
       "disabled": "Recovery disabled",
       "source_test": "Test source excluded",
-      "cart_missing": "Basket no longer exists",
-      "cart_changed": "Basket changed after scheduling",
-      "cart_empty": "Basket is empty",
-      "cart_expired": "Basket expired",
+      "cart_missing": "Cart no longer exists",
+      "cart_changed": "Cart changed after scheduling",
+      "cart_empty": "Cart is empty",
+      "cart_expired": "Cart has expired",
       "account_ineligible": "Customer account is ineligible",
       "relationship_ineligible": "Customer is blocked or inactive at this store",
       "consent_missing": "Current cart reminder permission is missing",
@@ -8907,7 +8907,7 @@
     "notAvailable": "Not available",
     "window": "Retained snapshot window",
     "title": "Retained shopping funnel",
-    "description": "Follow recorded product displays through real cart additions, validated checkout submission, committed purchase and qualifying funding. These snapshots count measured journeys, not people or revenue.",
+    "description": "Follow recorded product views, items added to carts, validated checkouts, confirmed purchases and eligible payments. This report counts shopping journeys rather than people or revenue.",
     "storeScope": "Only explicitly admitted optional measurement is included. Missing earlier stages are never inferred from purchases, and unmeasured shopping is not captured here.",
     "vendorScope": "Only your own frozen product and cart-line stage chains in this approved store workspace are included. No store-wide viewing denominator or other seller activity is exposed.",
     "from": "First journey-entry day",
@@ -8940,9 +8940,9 @@
     "stages": {
       "product_viewed": "Product display reported",
       "item_added": "Actual item quantity added",
-      "checkout_submitted": "Validated checkout submitted",
+      "checkout_submitted": "Checkout submitted and validated",
       "purchase_placed": "Umbrella purchase committed",
-      "purchase_funded": "Purchase qualifying funding recorded"
+      "purchase_funded": "Eligible payment recorded"
     },
     "coverage": {
       "before_collection_days": "Entry days before collection",

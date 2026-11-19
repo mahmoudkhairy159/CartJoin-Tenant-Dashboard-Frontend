@@ -47,7 +47,7 @@
           }
         },
         "columns": {
-          "variant": "Variant",
+          "variant": "Product option",
           "location": "Location",
           "onHand": "On hand",
           "reserved": "Reserved",
@@ -163,7 +163,7 @@
             "reason": "Reason",
             "notes": "Notes",
             "product": "Product",
-            "variant": "Variant",
+            "variant": "Product option",
             "quantityChange": "Change"
           },
           "lines": {
@@ -192,7 +192,7 @@
           "lines": {
             "title": "Lines",
             "empty": "This adjustment has no lines.",
-            "variant": "Variant",
+            "variant": "Product option",
             "before": "Before",
             "change": "Change",
             "after": "After"
@@ -223,7 +223,7 @@
         "columns": {
           "when": "When",
           "type": "Type",
-          "variant": "Variant",
+          "variant": "Product option",
           "location": "Location",
           "quantity": "Quantity",
           "reason": "Reason",
@@ -276,7 +276,7 @@
           "error": { "title": "تعذّر تحميل أرصدة المخزون" },
           "empty": {
             "title": "لا يوجد مخزون مسجّل بعد",
-            "description": "يظهر الرصيد بمجرد توفّر كمية من المتغيّر في أحد المواقع. أنشئ تسوية لتسجيل كمية افتتاحية.",
+            "description": "يظهر الرصيد بمجرد توفّر كمية من خيار المنتج في أحد المواقع. أنشئ تسوية لتسجيل كمية افتتاحية.",
             "action": "تسوية المخزون"
           },
           "filteredEmpty": {
@@ -285,7 +285,7 @@
           }
         },
         "columns": {
-          "variant": "المتغيّر",
+          "variant": "خيار المنتج",
           "location": "الموقع",
           "onHand": "المتوفر",
           "reserved": "المحجوز",
@@ -296,10 +296,10 @@
         },
         "filters": {
           "location": "الموقع",
-          "lowStock": "مستوى المخزون",
+          "lowStock": "رصيد المخزون",
           "lowStockOnly": "الأوشك على النفاد فقط",
           "allStock": "كل المخزون",
-          "searchHint": "يبحث في أكواد المواقع وأسمائها، لا في أكواد المتغيّرات."
+          "searchHint": "يبحث في أكواد المواقع وأسمائها، لا في أكواد خيارات المنتج."
         },
         "status": {
           "low": "منخفض",
@@ -401,20 +401,20 @@
             "reason": "السبب",
             "notes": "ملاحظات",
             "product": "المنتج",
-            "variant": "المتغيّر",
+            "variant": "خيار المنتج",
             "quantityChange": "التغيير"
           },
           "lines": {
             "title": "البنود",
             "add": "إضافة بند",
             "remove": "حذف البند",
-            "hint": "اختر منتجًا لتحديد أحد متغيّراته. القيمة الموجبة تضيف مخزونًا والسالبة تخصم منه.",
-            "loadingVariants": "جارٍ تحميل المتغيّرات…",
-            "noVariants": "لا توجد متغيّرات لهذا المنتج."
+            "hint": "اختر منتجًا لتحديد أحد خياراته. القيمة الموجبة تضيف مخزونًا والسالبة تخصم منه.",
+            "loadingVariants": "جارٍ تحميل خيارات المنتج…",
+            "noVariants": "هذا المنتج ليس له خيارات."
           },
           "errors": {
             "zeroQuantity": "التغيير بمقدار صفر لا يفعل شيئًا. أدخل كمية موجبة أو سالبة.",
-            "unknownVariant": "أحد المتغيّرات المختارة غير متاح. اختره من جديد."
+            "unknownVariant": "أحد الخيارات التي حدّدتها غير متاح. اختره من جديد."
           }
         },
         "detail": {
@@ -430,7 +430,7 @@
           "lines": {
             "title": "البنود",
             "empty": "لا توجد بنود في هذه التسوية.",
-            "variant": "المتغيّر",
+            "variant": "خيار المنتج",
             "before": "قبل",
             "change": "التغيير",
             "after": "بعد"
@@ -461,7 +461,7 @@
         "columns": {
           "when": "التاريخ",
           "type": "النوع",
-          "variant": "المتغيّر",
+          "variant": "خيار المنتج",
           "location": "الموقع",
           "quantity": "الكمية",
           "reason": "السبب",

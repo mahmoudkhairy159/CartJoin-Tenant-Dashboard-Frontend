@@ -120,7 +120,7 @@
     },
     "vendorPayoutAccounts": {
       "title": "Payout accounts",
-      "maskedNotice": "Account references are masked before they leave the server. The full value is never available here.",
+      "maskedNotice": "For security, only part of each account reference is shown.",
       "verified": { "yes": "Verified", "no": "Not verified" },
       "list": {
         "title": "Payout accounts",
@@ -128,7 +128,7 @@
         "error": { "title": "Payout accounts could not be loaded" },
         "empty": {
           "title": "No payout accounts",
-          "description": "Vendors register their own payout details. Any they add appear here."
+          "description": "This page shows the payout accounts registered by your vendors."
         },
         "filteredEmpty": {
           "title": "No payout accounts match these filters",
@@ -152,10 +152,10 @@
   },
   "ar": {
     "nav": {
-      "marketplace": "السوق",
+      "marketplace": "السوق الإلكتروني",
       "vendors": "البائعون",
       "vendorAddresses": "عناوين البائعين",
-      "vendorPayoutAccounts": "حسابات التحويل"
+      "vendorPayoutAccounts": "حسابات تحويل المستحقات"
     },
     "tenantVendors": {
       "title": "البائعون",
@@ -270,16 +270,16 @@
       }
     },
     "vendorPayoutAccounts": {
-      "title": "حسابات التحويل",
-      "maskedNotice": "تُخفى بيانات الحسابات قبل مغادرتها الخادم، والقيمة الكاملة غير متاحة هنا إطلاقًا.",
+      "title": "حسابات تحويل المستحقات",
+      "maskedNotice": "للحفاظ على أمان الحساب، يظهر جزء فقط من مرجعه.",
       "verified": { "yes": "موثّق", "no": "غير موثّق" },
       "list": {
-        "title": "حسابات التحويل",
-        "loading": "جارٍ تحميل حسابات التحويل…",
-        "error": { "title": "تعذّر تحميل حسابات التحويل" },
+        "title": "حسابات تحويل المستحقات",
+        "loading": "جارٍ تحميل حسابات تحويل المستحقات…",
+        "error": { "title": "تعذّر تحميل حسابات تحويل المستحقات" },
         "empty": {
-          "title": "لا توجد حسابات تحويل",
-          "description": "يسجّل البائعون بيانات التحويل الخاصة بهم، وتظهر هنا أي حسابات يضيفونها."
+          "title": "لا توجد حسابات تحويل المستحقات",
+          "description": "تظهر هنا حسابات تحويل المستحقات التي سجّلها البائعون لديك."
         },
         "filteredEmpty": {
           "title": "لا توجد حسابات مطابقة لعوامل التصفية",

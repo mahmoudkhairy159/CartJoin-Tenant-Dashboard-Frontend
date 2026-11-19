@@ -160,7 +160,7 @@
     }
   },
   "ar": {
-    "nav": { "webhooks": "الويب هوك" },
+    "nav": { "webhooks": "إشعارات Webhook" },
     "webhooks": {
       "title": "الويب هوك",
       "emptyValue": "—",

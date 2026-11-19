@@ -19,7 +19,7 @@
       },
       "shipmentStatuses": {
         "1": "Pending",
-        "2": "Picked",
+        "2": "Items picked",
         "3": "Packed",
         "4": "Dispatched",
         "5": "In transit",
@@ -85,7 +85,7 @@
         "createdAt": "Created",
         "updatedAt": "Updated",
         "regions": "Regions covered",
-        "noRegions": "This zone covers no regions yet, so nothing matches it at checkout."
+        "noRegions": "Add regions to offer shipping to customers in this zone at checkout."
       },
       "form": {
         "createTitle": "Add zone",
@@ -478,7 +478,7 @@
       },
       "form": {
         "createTitle": "Record a rate quote",
-        "description": "Quotes are written down here rather than fetched — this dashboard cannot call a carrier.",
+        "description": "Enter the rate your carrier quoted. Rates are entered manually.",
         "save": "Save quote",
         "created": "Quote recorded.",
         "fields": {
@@ -496,8 +496,8 @@
       }
     },
     "shipmentLabels": {
-      "title": "Labels",
-      "empty": "No labels for this shipment yet.",
+      "title": "Shipping labels",
+      "empty": "No shipping labels for this shipment yet.",
       "uploaded": "Label uploaded.",
       "actions": {
         "open": "Open",
@@ -520,7 +520,7 @@
         "tooLarge": "That file is larger than 10 MB.",
         "unsupportedType": "Labels must be a PDF, ZPL, PNG or JPEG file.",
         "fileRequired": "Choose a label file to upload.",
-        "providerRequired": "Choose which carrier this label is for."
+        "providerRequired": "Choose the carrier for this shipping label."
       }
     }
   },
@@ -528,7 +528,7 @@
     "nav": {
       "shipping": "الشحن",
       "shipments": "الشحنات",
-      "shippingZones": "المناطق",
+      "shippingZones": "مناطق الشحن",
       "shippingMethods": "طرق الشحن",
       "shippingRates": "أسعار الشحن",
       "shippingProviders": "شركات الشحن",
@@ -544,7 +544,7 @@
       },
       "shipmentStatuses": {
         "1": "قيد الانتظار",
-        "2": "تم التجهيز",
+        "2": "تم جمع المنتجات",
         "3": "تم التغليف",
         "4": "تم الإرسال",
         "5": "في الطريق",
@@ -610,7 +610,7 @@
         "createdAt": "تاريخ الإنشاء",
         "updatedAt": "تاريخ التحديث",
         "regions": "النطاقات المشمولة",
-        "noRegions": "لا تشمل هذه المنطقة أي نطاق بعد، فلن تنطبق على أي طلب."
+        "noRegions": "أضف مناطق ليظهر الشحن للعملاء فيها عند إتمام الطلب."
       },
       "form": {
         "createTitle": "إضافة منطقة",
@@ -626,7 +626,7 @@
           "isActive": "مفعّلة"
         },
         "hints": {
-          "sortOrder": "الأرقام الأصغر تظهر أولًا عند إتمام الشراء."
+          "sortOrder": "تظهر الأرقام الأصغر أولًا عند إتمام الطلب."
         },
         "regions": {
           "title": "النطاقات المشمولة",
@@ -823,7 +823,7 @@
         "order": "الطلب",
         "status": "الحالة",
         "carrier": "شركة الشحن",
-        "tracking": "رقم التتبّع",
+        "tracking": "رقم التتبع",
         "shippedAt": "تاريخ الإرسال",
         "deliveredAt": "تاريخ التسليم"
       },
@@ -887,7 +887,7 @@
         "error": { "title": "تعذّر تحميل شركات الشحن" },
         "empty": {
           "title": "لا توجد شركات شحن مرتبطة",
-          "description": "اربط شركة شحن بمعرّفها لتخزين بياناتها وإنشاء بطاقات الشحن عبرها."
+          "description": "اربط شركة شحن بمعرّفها لتخزين بياناتها وإنشاء بوالص الشحن عبرها."
         },
         "filteredEmpty": {
           "title": "لا توجد شركات مطابقة لعوامل التصفية",
@@ -907,7 +907,7 @@
         "searchHint": "يبحث في أسماء شركات الشحن ورموزها."
       },
       "capabilities": {
-        "labels": "بطاقات الشحن",
+        "labels": "بوالص الشحن",
         "tracking": "التتبّع",
         "none": "لا شيء معلن"
       },
@@ -1003,7 +1003,7 @@
       },
       "form": {
         "createTitle": "تسجيل عرض سعر",
-        "description": "تُسجَّل العروض هنا يدويًا ولا تُجلب، فلوحة التحكم هذه لا تتصل بشركات الشحن.",
+        "description": "أدخل سعر الشحن الذي قدّمته شركة الشحن. تُسجَّل الأسعار يدويًا.",
         "save": "حفظ العرض",
         "created": "تم تسجيل العرض.",
         "fields": {
@@ -1021,31 +1021,31 @@
       }
     },
     "shipmentLabels": {
-      "title": "بطاقات الشحن",
-      "empty": "لا توجد بطاقات لهذه الشحنة بعد.",
-      "uploaded": "تم رفع البطاقة.",
+      "title": "بوالص الشحن",
+      "empty": "لا توجد بوالص شحن لهذه الشحنة بعد.",
+      "uploaded": "تم رفع البوليصة.",
       "actions": {
         "open": "فتح",
         "delete": "حذف"
       },
       "delete": {
-        "title": "حذف البطاقة",
-        "prompt": "هل تحذف هذه البطاقة؟ سيُحذف الملف معها.",
-        "success": "تم حذف البطاقة."
+        "title": "حذف البوليصة",
+        "prompt": "هل تحذف هذه البوليصة؟ سيُحذف الملف معها.",
+        "success": "تم حذف البوليصة."
       },
       "upload": {
-        "title": "إضافة بطاقة",
+        "title": "إضافة بوليصة",
         "description": "لا يمكن اختيار سوى شركات الشحن المرتبطة بمتجرك.",
         "provider": "شركة الشحن",
-        "file": "ملف البطاقة",
+        "file": "ملف البوليصة",
         "hint": "بصيغة PDF أو ZPL أو PNG أو JPEG، بحد أقصى ١٠ ميغابايت.",
-        "submit": "رفع البطاقة"
+        "submit": "رفع البوليصة"
       },
       "errors": {
         "tooLarge": "حجم الملف يتجاوز ١٠ ميغابايت.",
-        "unsupportedType": "يجب أن تكون البطاقة بصيغة PDF أو ZPL أو PNG أو JPEG.",
-        "fileRequired": "اختر ملف البطاقة المراد رفعه.",
-        "providerRequired": "اختر شركة الشحن التي تخصّها هذه البطاقة."
+        "unsupportedType": "يجب أن تكون البوليصة بصيغة PDF أو ZPL أو PNG أو JPEG.",
+        "fileRequired": "اختر ملف البوليصة المراد رفعه.",
+        "providerRequired": "اختر شركة الشحن الخاصة بهذه البوليصة."
       }
     }
   }

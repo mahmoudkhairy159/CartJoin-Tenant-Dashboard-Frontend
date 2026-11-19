@@ -149,7 +149,7 @@
         "createRoleFirst": "إنشاء دور",
         "roleUnavailable": "تعذّر تحميل الأدوار، لذا لا يمكن اختيار أي دور. قراءة الأدوار تحتاج صلاحية خاصة."
       },
-      "status": { "owner": "مالك المتجر" },
+      "status": { "owner": "صاحب المتجر" },
       "lifecycle": {
         "activateTitle": "تنشيط هذا العضو؟",
         "activateSuccess": "تم تنشيط العضو.",

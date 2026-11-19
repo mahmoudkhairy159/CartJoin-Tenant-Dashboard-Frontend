@@ -7,8 +7,8 @@
       "loading": "Loading the report…",
       "error": { "title": "Report unavailable" },
       "coverage": "Covers",
-      "periodHint": "Reports are prepared overnight for whole days, weeks and months. Pick a period that matches one of those, or the report will come back as not ready.",
-      "emptySection": "No rows in this section.",
+      "periodHint": "Reports run overnight for complete days, weeks and months. Select a date range that matches the chosen period.",
+      "emptySection": "No data in this section.",
       "otherData": "Other figures",
       "types": {
         "revenue": "Revenue",
@@ -29,7 +29,7 @@
       },
       "unavailable": {
         "title": "Not ready for this period",
-        "description": "Nothing has been prepared for exactly this report, period and date range. It may not have run yet, or there may have been no activity — the API does not distinguish the two."
+        "description": "There is no report for this date range yet. The report may still be pending, or there may have been no activity for the selected period."
       },
       "export": {
         "action": "Export",
@@ -37,7 +37,7 @@
         "ready": "Your export is ready.",
         "failed": "The export failed.",
         "timeout": "The export is taking longer than expected. Try again in a few minutes.",
-        "expired": "That export is no longer available. Start a new one.",
+        "expired": "This export is no longer available. Request a new export.",
         "status": {
           "queued": "Export queued…",
           "processing": "Preparing your export…",
@@ -55,19 +55,19 @@
       "loading": "جارٍ تحميل التقرير…",
       "error": { "title": "التقرير غير متاح" },
       "coverage": "يغطي",
-      "periodHint": "تُجهَّز التقارير ليلًا لأيام وأسابيع وأشهر كاملة. اختر فترة تطابق إحداها، وإلا سيعود التقرير بأنه غير جاهز.",
-      "emptySection": "لا توجد صفوف في هذا القسم.",
+      "periodHint": "تُجهّز التقارير كل ليلة لأيام وأسابيع وأشهر كاملة. اختر نطاق تواريخ يناسب الفترة المحددة.",
+      "emptySection": "لا توجد بيانات في هذا القسم.",
       "otherData": "أرقام أخرى",
       "types": {
         "revenue": "الإيرادات",
         "orders": "الطلبات",
         "inventory": "المخزون",
-        "coupons": "الكوبونات",
+        "coupons": "كوبونات الخصم",
         "payments": "المدفوعات",
         "shipping": "الشحن",
         "products": "المنتجات",
         "users": "العملاء",
-        "refunds": "المبالغ المُعادة",
+        "refunds": "المبالغ المستردة",
         "profit": "الأرباح"
       },
       "periods": { "daily": "يوم", "weekly": "أسبوع", "monthly": "شهر" },
@@ -77,7 +77,7 @@
       },
       "unavailable": {
         "title": "غير جاهز لهذه الفترة",
-        "description": "لم يُجهَّز شيء لهذا التقرير بهذه الفترة وهذا النطاق تحديدًا. قد لا يكون قد صدر بعد، أو لم يكن هناك نشاط — والواجهة لا تفرّق بين الحالتين."
+        "description": "لا يوجد تقرير لهذا النطاق الزمني حتى الآن. قد يكون قيد التجهيز أو لم يُسجَّل أي نشاط خلال الفترة المحددة."
       },
       "export": {
         "action": "تصدير",
@@ -85,7 +85,7 @@
         "ready": "التصدير جاهز.",
         "failed": "فشل التصدير.",
         "timeout": "يستغرق التصدير وقتًا أطول من المعتاد. أعد المحاولة بعد دقائق.",
-        "expired": "لم يعد هذا التصدير متاحًا. ابدأ تصديرًا جديدًا.",
+        "expired": "لم يعد هذا الملف متاحًا. اطلب تصديرًا جديدًا.",
         "status": {
           "queued": "التصدير في قائمة الانتظار…",
           "processing": "جارٍ تجهيز التصدير…",

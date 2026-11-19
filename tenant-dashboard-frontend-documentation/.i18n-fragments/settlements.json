@@ -110,14 +110,14 @@
       },
       "approve": {
         "action": "Approve",
-        "title": "Approve and create the payout",
-        "description": "Approving is what creates the payout. Repeating it returns the payout that already exists rather than making a second one.",
+        "title": "Approve and create payout",
+        "description": "Approving this statement creates one payout. If a payout already exists, approving again returns it.",
         "confirm": "Approve",
         "success": "Statement approved.",
         "payoutCreated": "Payout #{{id}} created.",
         "viewPayouts": "View payouts",
         "hints": {
-          "account": "The vendor's payout account id, shown on the payout accounts screen."
+          "account": "You can find the vendor's payout account ID on the payout accounts page."
         }
       },
       "dispute": {
@@ -149,7 +149,7 @@
         "error": { "title": "Payouts unavailable" },
         "empty": {
           "title": "No payouts yet",
-          "description": "A payout is created when a statement is approved."
+          "description": "A payout is created when you approve a settlement statement."
         },
         "filteredEmpty": {
           "title": "No matching payouts",
@@ -193,27 +193,27 @@
           "summary": "Summary",
           "timeline": "Timeline",
           "destination": "Destination",
-          "noDestination": "This payout carries no destination snapshot."
+          "noDestination": "No payout destination was recorded for this transfer."
         },
         "process": {
           "action": "Start processing",
           "title": "Start processing?",
-          "prompt": "The payout moves to processing while the transfer is made.",
+          "prompt": "The payout stays in progress while the transfer is being made.",
           "confirm": "Start processing",
           "success": "Payout is processing."
         },
         "paid": {
-          "action": "Record payment",
+          "action": "Record transfer",
           "title": "Record the transfer",
-          "description": "The reference must be unique for this provider — reusing one is refused rather than overwriting the earlier transfer.",
-          "confirm": "Record payment",
-          "success": "Payout recorded as paid."
+          "description": "Use a transfer reference that this provider has not used before.",
+          "confirm": "Record transfer",
+          "success": "Transfer recorded as paid."
         },
         "fail": {
-          "action": "Mark failed",
+          "action": "Mark as failed",
           "title": "Mark this payout failed",
-          "description": "The payout can be retried afterwards.",
-          "confirm": "Mark failed",
+          "description": "You can retry the payout after marking it as failed.",
+          "confirm": "Mark as failed",
           "success": "Payout marked failed."
         },
         "retry": {
@@ -221,7 +221,7 @@
           "title": "Retry this payout?",
           "prompt": "It returns to pending and can be processed again.",
           "confirm": "Retry",
-          "success": "Payout queued again."
+          "success": "Payout added to the queue again."
         },
         "hold": {
           "action": "Hold",
@@ -240,8 +240,8 @@
         "cancel": {
           "action": "Cancel",
           "title": "Cancel this payout",
-          "description": "A cancelled payout cannot be revived. The statement it came from stays as it is.",
-          "prompt": "This payout will be cancelled and cannot be revived.",
+          "description": "Cancelling a payout is permanent. Its settlement statement stays unchanged.",
+          "prompt": "Cancel this payout permanently?.",
           "confirm": "Cancel payout",
           "success": "Payout cancelled."
         }
@@ -263,7 +263,7 @@
         "columns": {
           "cadence": "Cadence",
           "closingDay": "Closing day",
-          "delay": "Payout delay",
+          "delay": "Days before payout",
           "minimum": "Minimum payout",
           "enabled": "Enabled"
         },
@@ -287,7 +287,7 @@
   "ar": {
     "nav": {
       "settlements": "التسويات",
-      "payouts": "المدفوعات",
+      "payouts": "تحويلات المستحقات",
       "settlementSettings": "جداول التسوية"
     },
     "settlements": {
@@ -298,7 +298,7 @@
         "1": "قيد الإنشاء",
         "2": "مُغلقة",
         "3": "معتمدة",
-        "4": "بانتظار الدفع",
+        "4": "بانتظار تحويل المستحقات",
         "5": "مدفوعة",
         "6": "متنازع عليها",
         "7": "فاشلة"
@@ -306,10 +306,10 @@
       "payoutStatuses": {
         "1": "قيد الانتظار",
         "2": "قيد المعالجة",
-        "3": "معلّقة",
-        "4": "مدفوعة",
-        "5": "فاشلة",
-        "6": "ملغاة"
+        "3": "معلّق",
+        "4": "مدفوع",
+        "5": "تعذّر التحويل",
+        "6": "ملغى"
       },
       "cadences": {
         "1": "أسبوعيًا",
@@ -342,7 +342,7 @@
         "disputeReason": "سبب النزاع",
         "approvalNote": "ملاحظة الاعتماد",
         "calculationHash": "بصمة الحساب",
-        "payoutAccountId": "رقم حساب الدفع"
+        "payoutAccountId": "معرّف حساب تحويل المستحقات"
       },
       "filters": {
         "status": "الحالة",
@@ -395,13 +395,13 @@
       },
       "approve": {
         "action": "اعتماد",
-        "title": "الاعتماد وإنشاء الدفعة",
-        "description": "الاعتماد هو ما يُنشئ الدفعة. تكراره يُعيد الدفعة الموجودة بدل إنشاء ثانية.",
+        "title": "اعتماد التسوية وإنشاء تحويل المستحقات",
+        "description": "عند اعتماد الكشف يُنشأ تحويل واحد للمستحقات. إذا كان التحويل موجودًا بالفعل، يعرضه الاعتماد مرة أخرى.",
         "confirm": "اعتماد",
         "success": "تم اعتماد الكشف.",
-        "payoutCreated": "أُنشئت الدفعة رقم {{id}}.",
-        "viewPayouts": "عرض المدفوعات",
-        "hints": { "account": "رقم حساب الدفع الخاص بالبائع، ويظهر في شاشة حسابات الدفع." }
+        "payoutCreated": "أُنشئ تحويل المستحقات رقم {{id}}.",
+        "viewPayouts": "عرض تحويلات المستحقات",
+        "hints": { "account": "ستجد معرّف حساب البائع في صفحة حسابات تحويل المستحقات." }
       },
       "dispute": {
         "action": "نزاع",
@@ -427,106 +427,106 @@
         "errors": { "amountNonZero": "أدخل مبلغًا مختلفًا عن الصفر." }
       },
       "payouts": {
-        "title": "المدفوعات",
-        "loading": "جارٍ تحميل المدفوعات…",
-        "error": { "title": "المدفوعات غير متاحة" },
+        "title": "تحويلات المستحقات",
+        "loading": "جارٍ تحميل تحويلات المستحقات…",
+        "error": { "title": "تحويلات المستحقات غير متاحة" },
         "empty": {
-          "title": "لا توجد مدفوعات بعد",
-          "description": "تُنشأ الدفعة عند اعتماد كشف."
+          "title": "لا توجد تحويلات للمستحقات بعد",
+          "description": "يُنشأ تحويل المستحقات عند اعتماد كشف التسوية."
         },
         "filteredEmpty": {
-          "title": "لا توجد مدفوعات مطابقة",
-          "description": "لا تطابق أي دفعة عوامل التصفية الحالية."
+          "title": "لا توجد تحويلات للمستحقات مطابقة",
+          "description": "لا يوجد تحويل مستحقات يطابق عوامل التصفية الحالية."
         },
         "notFound": {
-          "title": "الدفعة غير موجودة",
-          "description": "هذه الدفعة غير موجودة أو تخصّ متجرًا آخر."
+          "title": "تحويل المستحقات غير موجود",
+          "description": "هذا التحويل غير موجود أو يخصّ متجرًا آخر."
         },
-        "actions": { "backToList": "العودة إلى المدفوعات" },
+        "actions": { "backToList": "العودة إلى تحويلات المستحقات" },
         "columns": {
-          "number": "الدفعة",
+          "number": "تحويل المستحقات",
           "amount": "المبلغ",
           "reference": "مرجع التحويل",
           "createdAt": "تاريخ الإنشاء"
         },
         "fields": {
-          "settlement": "الكشف",
+          "settlement": "كشف التسوية",
           "provider": "المزوّد",
           "proofReference": "مرجع الإثبات",
           "transferredAt": "تاريخ التحويل",
           "processingAt": "قيد المعالجة منذ",
           "heldAt": "تاريخ التعليق",
           "holdReason": "سبب التعليق",
-          "failure": "الإخفاق",
-          "failureCode": "رمز الإخفاق",
-          "failureReason": "سبب الإخفاق"
+          "failure": "تعذّر التحويل",
+          "failureCode": "رمز الخطأ",
+          "failureReason": "سبب تعذّر التحويل"
         },
         "filters": {
           "status": "الحالة",
-          "stale": "عالقة في المعالجة",
+          "stale": "تحويلات تأخّر تنفيذها",
           "staleOption": "أكثر من {{hours}} ساعة",
           "missingEvidence": "الإثبات",
-          "missingOnly": "مدفوعة بلا مرجع",
-          "searchHint": "يبحث في رقم الدفعة ومرجع التحويل."
+          "missingOnly": "تحويلات مدفوعة بلا مرجع",
+          "searchHint": "يبحث في رقم تحويل المستحقات ومرجع التحويل."
         },
         "detail": {
-          "title": "الدفعة",
-          "loading": "جارٍ تحميل الدفعة…",
-          "error": { "title": "الدفعة غير متاحة" },
+          "title": "تحويل المستحقات",
+          "loading": "جارٍ تحميل تحويل المستحقات…",
+          "error": { "title": "تحويل المستحقات غير متاح" },
           "summary": "الملخص",
           "timeline": "التسلسل الزمني",
-          "destination": "الوجهة",
-          "noDestination": "لا تحمل هذه الدفعة لقطة وجهة."
+          "destination": "جهة التحويل",
+          "noDestination": "لم تُسجَّل بيانات جهة التحويل لهذه العملية."
         },
         "process": {
           "action": "بدء المعالجة",
           "title": "بدء المعالجة؟",
-          "prompt": "تنتقل الدفعة إلى المعالجة أثناء تنفيذ التحويل.",
+          "prompt": "يبقى تحويل المستحقات قيد التنفيذ حتى اكتماله.",
           "confirm": "بدء المعالجة",
-          "success": "الدفعة قيد المعالجة."
+          "success": "تحويل المستحقات قيد المعالجة."
         },
         "paid": {
-          "action": "تسجيل الدفع",
+          "action": "تسجيل التحويل",
           "title": "تسجيل التحويل",
-          "description": "يجب أن يكون المرجع فريدًا لهذا المزوّد — إعادة استخدامه تُرفض بدل الكتابة فوق التحويل السابق.",
-          "confirm": "تسجيل الدفع",
-          "success": "تم تسجيل الدفعة كمدفوعة."
+          "description": "استخدم مرجع تحويل لم يُسجّل من قبل لدى هذا المزوّد.",
+          "confirm": "تسجيل التحويل",
+          "success": "تم تسجيل تحويل المستحقات على أنه مدفوع."
         },
         "fail": {
-          "action": "تسجيل الإخفاق",
-          "title": "تسجيل إخفاق هذه الدفعة",
-          "description": "يمكن إعادة محاولة الدفعة بعد ذلك.",
-          "confirm": "تسجيل الإخفاق",
-          "success": "تم تسجيل إخفاق الدفعة."
+          "action": "تسجيل تعذّر التحويل",
+          "title": "تسجيل تعذّر هذا التحويل",
+          "description": "يمكنك إعادة محاولة التحويل بعد تسجيل تعذّره.",
+          "confirm": "تسجيل تعذّر التحويل",
+          "success": "تم تسجيل تعذّر تحويل المستحقات."
         },
         "retry": {
           "action": "إعادة المحاولة",
-          "title": "إعادة محاولة هذه الدفعة؟",
-          "prompt": "تعود إلى الانتظار ويمكن معالجتها من جديد.",
+          "title": "إعادة محاولة هذا التحويل؟",
+          "prompt": "يعود التحويل إلى قائمة الانتظار ويمكن تنفيذه مرة أخرى.",
           "confirm": "إعادة المحاولة",
-          "success": "أُعيد إدراج الدفعة."
+          "success": "أُضيف تحويل المستحقات إلى قائمة الانتظار مرة أخرى."
         },
         "hold": {
           "action": "تعليق",
-          "title": "تعليق هذه الدفعة",
+          "title": "تعليق هذا التحويل",
           "description": "لا يُحوَّل شيء أثناء التعليق، ويُسجَّل السبب.",
           "confirm": "تعليق",
-          "success": "تم تعليق الدفعة."
+          "success": "تم تعليق تحويل المستحقات."
         },
         "release": {
           "action": "رفع التعليق",
-          "title": "رفع التعليق عن هذه الدفعة؟",
-          "prompt": "تعود إلى الانتظار ويمكن معالجتها من جديد.",
+          "title": "رفع التعليق عن هذا التحويل؟",
+          "prompt": "يعود التحويل إلى قائمة الانتظار ويمكن تنفيذه مرة أخرى.",
           "confirm": "رفع التعليق",
           "success": "تم رفع التعليق."
         },
         "cancel": {
           "action": "إلغاء",
-          "title": "إلغاء هذه الدفعة",
-          "description": "الدفعة الملغاة لا يمكن إحياؤها. يبقى الكشف الذي جاءت منه كما هو.",
-          "prompt": "ستُلغى هذه الدفعة ولا يمكن إحياؤها.",
-          "confirm": "إلغاء الدفعة",
-          "success": "تم إلغاء الدفعة."
+          "title": "إلغاء هذا التحويل",
+          "description": "إلغاء تحويل المستحقات نهائي. يظل كشف التسوية كما هو.",
+          "prompt": "هل تريد إلغاء تحويل المستحقات نهائيًا؟.",
+          "confirm": "إلغاء تحويل المستحقات",
+          "success": "تم إلغاء تحويل المستحقات."
         }
       },
       "settings": {
@@ -546,8 +546,8 @@
         "columns": {
           "cadence": "الوتيرة",
           "closingDay": "يوم الإغلاق",
-          "delay": "تأجيل الدفع",
-          "minimum": "الحد الأدنى للدفع",
+          "delay": "عدد الأيام قبل تحويل المستحقات",
+          "minimum": "الحد الأدنى لتحويل المستحقات",
           "enabled": "مفعّل"
         },
         "fields": { "timezone": "المنطقة الزمنية", "enabled": "إنشاء الكشوف وفق هذا الجدول" },
@@ -560,7 +560,7 @@
           "unconfigured": "لا يملك هذا البائع جدولًا بعد. حفظ هذا النموذج يُنشئ واحدًا.",
           "hints": {
             "closingDay": "يوم الشهر الذي تُغلق فيه الفترة.",
-            "delay": "أيام الانتظار بعد الإغلاق قبل إنشاء الدفعة.",
+            "delay": "عدد أيام الانتظار بعد الإغلاق وقبل إنشاء تحويل المستحقات.",
             "minimum": "دون هذا المبلغ يُرحَّل الرصيد إلى الفترة التالية."
           }
         }

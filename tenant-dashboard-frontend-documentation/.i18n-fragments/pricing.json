@@ -9,7 +9,7 @@
     "pickers": {
       "variant": {
         "product": "Product",
-        "variant": "Variant",
+        "variant": "Product option",
         "loading": "Loading variants…",
         "none": "This product has no variants.",
         "pickProduct": "Pick a product to choose one of its variants.",
@@ -45,7 +45,7 @@
         }
       },
       "columns": {
-        "variant": "Variant",
+        "variant": "Product option",
         "type": "Type",
         "price": "Price",
         "minQuantity": "From quantity",
@@ -68,7 +68,7 @@
         "activeNotice": "Price rules are created active. The dashboard cannot change that flag, because the API does not expose it.",
         "fields": {
           "product": "Product",
-          "variant": "Variant",
+          "variant": "Product option",
           "type": "Type",
           "price": "Price",
           "priceHint": "Up to two decimal places, without a currency symbol.",
@@ -176,7 +176,7 @@
         "syncNotice": "Saving replaces the whole list. A price removed here and then saved is deleted.",
         "fields": {
           "product": "Product",
-          "variant": "Variant",
+          "variant": "Product option",
           "price": "Price",
           "minQuantity": "From quantity"
         },
@@ -310,11 +310,11 @@
     "pickers": {
       "variant": {
         "product": "المنتج",
-        "variant": "المتغيّر",
-        "loading": "جارٍ تحميل المتغيّرات…",
-        "none": "لا توجد متغيّرات لهذا المنتج.",
-        "pickProduct": "اختر منتجًا لتحديد أحد متغيّراته.",
-        "unresolved": "المتغيّر الحالي رقم {{id}}. اختر منتجًا لتغييره."
+        "variant": "خيار المنتج",
+        "loading": "جارٍ تحميل خيارات المنتج…",
+        "none": "هذا المنتج ليس له خيارات.",
+        "pickProduct": "اختر منتجًا لتحديد أحد خياراته.",
+        "unresolved": "خيار المنتج الحالي رقم {{id}}. اختر منتجًا لتغييره."
       }
     },
     "productPrices": {
@@ -338,7 +338,7 @@
         "error": { "title": "تعذّر تحميل قواعد الأسعار" },
         "empty": {
           "title": "لا توجد قواعد أسعار بعد",
-          "description": "تحدّد القاعدة سعر المتغيّر، ويمكن ربطها بكمية معيّنة أو بفترة زمنية."
+          "description": "تحدّد القاعدة سعر خيار المنتج، ويمكن ربطها بكمية معيّنة أو بفترة زمنية."
         },
         "filteredEmpty": {
           "title": "لا توجد قواعد مطابقة لعوامل التصفية",
@@ -346,7 +346,7 @@
         }
       },
       "columns": {
-        "variant": "المتغيّر",
+        "variant": "خيار المنتج",
         "type": "النوع",
         "price": "السعر",
         "minQuantity": "ابتداءً من كمية",
@@ -357,7 +357,7 @@
       "filters": {
         "type": "النوع",
         "status": "الحالة",
-        "searchHint": "يبحث في أكواد المتغيّرات."
+        "searchHint": "يبحث في أكواد خيارات المنتج."
       },
       "form": {
         "createTitle": "قاعدة سعر جديدة",
@@ -369,7 +369,7 @@
         "activeNotice": "تُنشأ قواعد الأسعار مفعّلة، ولا يمكن للوحة التحكم تغيير ذلك لأن واجهة البرمجة لا تتيحه.",
         "fields": {
           "product": "المنتج",
-          "variant": "المتغيّر",
+          "variant": "خيار المنتج",
           "type": "النوع",
           "price": "السعر",
           "priceHint": "حتى خانتين عشريتين، بدون رمز العملة.",
@@ -477,7 +477,7 @@
         "syncNotice": "الحفظ يستبدل القائمة بالكامل، فأي سعر تحذفه هنا ثم تحفظ سيُحذف نهائيًا.",
         "fields": {
           "product": "المنتج",
-          "variant": "المتغيّر",
+          "variant": "خيار المنتج",
           "price": "السعر",
           "minQuantity": "ابتداءً من كمية"
         },
@@ -489,7 +489,7 @@
         },
         "delete": {
           "title": "حذف السعر",
-          "prompt": "هل تريد حذف سعر المتغيّر {{variant}}؟ يتم ذلك فورًا دون حفظ بقية التعديلات.",
+          "prompt": "هل تريد حذف سعر خيار المنتج {{variant}}؟ يتم ذلك فورًا دون حفظ بقية التعديلات.",
           "confirm": "حذف السعر",
           "success": "تم حذف السعر."
         },

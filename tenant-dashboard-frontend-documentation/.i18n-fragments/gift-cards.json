@@ -58,7 +58,7 @@
       },
       "issue": {
         "title": "Issue a gift card",
-        "description": "Issues a compensatory card — a goodwill credit. Cards customers buy are created at checkout.",
+        "description": "Issue a gift card as compensation. Gift cards that customers buy are issued at checkout.",
         "submit": "Issue card",
         "success": "Gift card issued.",
         "fields": {
@@ -71,11 +71,11 @@
         },
         "hints": {
           "amount": "Up to two decimal places.",
-          "reason": "Recorded against the card. Say what this is compensating for."
+          "reason": "Explain what the gift card compensates for. The reason is saved with the card."
         },
         "recipient": {
           "title": "Recipient",
-          "description": "Optional. Fill these in to send the card to someone directly."
+          "description": "Enter the recipient's details to send the card directly. This is optional."
         }
       },
       "suspend": {
@@ -258,10 +258,10 @@
         "backToList": "العودة إلى بطاقات الهدايا"
       },
       "issue": {
-        "title": "إصدار بطاقة هدية",
-        "description": "يصدر بطاقة تعويضية كرصيد حسن نية، أما البطاقات التي يشتريها العملاء فتُنشأ عند إتمام الشراء.",
+        "title": "إصدار بطاقة هدايا",
+        "description": "أصدر بطاقة هدايا تعويضًا للعميل. تصدر بطاقات الهدايا التي يشتريها العملاء عند إتمام الطلب.",
         "submit": "إصدار البطاقة",
-        "success": "تم إصدار بطاقة الهدية.",
+        "success": "تم إصدار بطاقة الهدايا.",
         "fields": {
           "amount": "المبلغ",
           "currency": "العملة",
@@ -272,11 +272,11 @@
         },
         "hints": {
           "amount": "بحد أقصى رقمان عشريان.",
-          "reason": "يُسجَّل مع البطاقة. اذكر ما الذي تعوّضه هذه البطاقة."
+          "reason": "اذكر سبب التعويض. سيُحفظ السبب مع البطاقة."
         },
         "recipient": {
           "title": "المستلم",
-          "description": "اختياري. املأ هذه الحقول لإرسال البطاقة إلى شخص مباشرة."
+          "description": "أدخل بيانات المستلم لإرسال البطاقة إليه مباشرةً. هذه البيانات اختيارية."
         }
       },
       "suspend": {
@@ -312,7 +312,7 @@
         "queued": "تم وضع التصدير في الطابور."
       },
       "detail": {
-        "title": "بطاقة الهدية",
+        "title": "بطاقة الهدايا",
         "loading": "جارٍ تحميل البطاقة…",
         "error": { "title": "تعذّر تحميل البطاقة" },
         "notFound": {
@@ -383,7 +383,7 @@
       },
       "hints": {
         "expiryDays": "اتركه فارغًا للبطاقات التي لا تنتهي.",
-        "reservationTtl": "مدة حجز رصيد البطاقة أثناء إتمام الشراء، بين ٥ و١٤٤٠ دقيقة."
+        "reservationTtl": "مدة حجز رصيد البطاقة أثناء إتمام الطلب، بين ٥ و١٤٤٠ دقيقة."
       },
       "amounts": { "title": "المبالغ" },
       "behaviour": { "title": "السلوك" },

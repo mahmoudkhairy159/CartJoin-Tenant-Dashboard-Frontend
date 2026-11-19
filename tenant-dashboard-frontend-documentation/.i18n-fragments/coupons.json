@@ -35,7 +35,7 @@
         "error": { "title": "Coupons could not be loaded" },
         "empty": {
           "title": "No coupons yet",
-          "description": "A coupon is a code a customer enters at checkout for a discount."
+          "description": "Customers enter the code at checkout to apply the coupon."
         },
         "filteredEmpty": {
           "title": "No coupons match these filters",
@@ -123,7 +123,7 @@
         },
         "hints": {
           "code": "Letters, numbers, hyphens and underscores only.",
-          "value": "A percentage for percentage coupons, an amount otherwise.",
+          "value": "Enter a percentage for a percentage discount or an amount for a fixed discount.",
           "usageLimit": "Leave empty for no limit.",
           "window": "Leave both empty for a coupon that is always valid."
         },
@@ -176,10 +176,10 @@
   "ar": {
     "nav": {
       "marketing": "التسويق",
-      "coupons": "أكواد الخصم"
+      "coupons": "كوبونات الخصم"
     },
     "coupons": {
-      "title": "أكواد الخصم",
+      "title": "كوبونات الخصم",
       "emptyValue": "—",
       "yes": "نعم",
       "no": "لا",
@@ -204,15 +204,15 @@
         "until": "حتى {{to}}"
       },
       "list": {
-        "title": "أكواد الخصم",
-        "loading": "جارٍ تحميل أكواد الخصم…",
-        "error": { "title": "تعذّر تحميل أكواد الخصم" },
+        "title": "كوبونات الخصم",
+        "loading": "جارٍ تحميل كوبونات الخصم…",
+        "error": { "title": "تعذّر تحميل كوبونات الخصم" },
         "empty": {
-          "title": "لا توجد أكواد خصم بعد",
-          "description": "كود الخصم هو رمز يدخله العميل عند إتمام الشراء للحصول على تخفيض."
+          "title": "لا توجد كوبونات خصم بعد",
+          "description": "يُدخل العميل كود الخصم عند إتمام الطلب لاستخدام الكوبون."
         },
         "filteredEmpty": {
-          "title": "لا توجد أكواد مطابقة لعوامل التصفية",
+          "title": "لا توجد كوبونات خصم تطابق عوامل التصفية",
           "description": "جرّب نوعًا أو حالة مختلفة، أو امسح عوامل التصفية."
         },
         "actionsFor": "إجراءات {{code}}"
@@ -236,25 +236,25 @@
         "searchHint": "يبحث في أكواد الخصم وأسمائها."
       },
       "actions": {
-        "create": "إضافة كود",
+        "create": "إضافة كوبون خصم",
         "view": "عرض",
         "edit": "تعديل",
         "delete": "حذف",
-        "backToList": "العودة إلى أكواد الخصم"
+        "backToList": "العودة إلى كوبونات الخصم"
       },
       "delete": {
-        "title": "حذف كود الخصم",
+        "title": "حذف كوبون الخصم",
         "prompt": "هل تحذف {{code}}؟",
-        "promptRedeemed": "سبق استخدام {{code}}. لا يمكن حذف الأكواد التي استعملها العملاء لأن ذلك يزيلها من سجل الطلبات، وسيرفض الخادم هذه العملية.",
-        "success": "تم حذف كود الخصم.",
-        "notFound": "لم يعد هذا الكود موجودًا."
+        "promptRedeemed": "استُخدم الكوبون {{code}} بالفعل. يجب الاحتفاظ بالكوبونات المستخدمة في سجل الطلبات.",
+        "success": "تم حذف كوبون الخصم.",
+        "notFound": "لم يعد هذا الكوبون موجودًا."
       },
       "detail": {
-        "title": "كود الخصم",
-        "loading": "جارٍ تحميل كود الخصم…",
-        "error": { "title": "تعذّر تحميل كود الخصم" },
+        "title": "كوبون الخصم",
+        "loading": "جارٍ تحميل كوبون الخصم…",
+        "error": { "title": "تعذّر تحميل كوبون الخصم" },
         "notFound": {
-          "title": "كود الخصم غير موجود",
+          "title": "كوبون الخصم غير موجود",
           "description": "ربما حُذف، أو أنه يخصّ متجرًا آخر."
         },
         "discount": "التخفيض",
@@ -270,13 +270,13 @@
         "updatedAt": "تاريخ التحديث"
       },
       "form": {
-        "createTitle": "إضافة كود خصم",
-        "editTitle": "تعديل كود الخصم",
-        "loading": "جارٍ تحميل كود الخصم…",
-        "error": { "title": "تعذّر تحميل كود الخصم" },
+        "createTitle": "إضافة كوبون خصم",
+        "editTitle": "تعديل كوبون الخصم",
+        "loading": "جارٍ تحميل كوبون الخصم…",
+        "error": { "title": "تعذّر تحميل كوبون الخصم" },
         "save": "حفظ الكود",
-        "created": "تم إنشاء كود الخصم.",
-        "updated": "تم تحديث كود الخصم.",
+        "created": "تم إنشاء كوبون الخصم.",
+        "updated": "تم تحديث كوبون الخصم.",
         "fields": {
           "code": "الكود",
           "type": "النوع",
@@ -297,7 +297,7 @@
         },
         "hints": {
           "code": "حروف وأرقام وشرطات وشرطات سفلية فقط.",
-          "value": "نسبة مئوية لأكواد النسبة، ومبلغ فيما عدا ذلك.",
+          "value": "أدخل نسبة للخصم المئوي أو مبلغًا للخصم الثابت.",
           "usageLimit": "اتركه فارغًا لعدم وضع حد.",
           "window": "اترك الحقلين فارغين ليكون الكود ساريًا دائمًا."
         },
@@ -323,7 +323,7 @@
       "error": { "title": "تعذّر تحميل سجل الاستخدام" },
       "empty": {
         "title": "لم يُستخدم بعد",
-        "description": "تظهر هنا كل مرة يستخدم فيها عميل هذا الكود."
+        "description": "تظهر هنا كل مرة يستخدم فيها أحد العملاء هذا الكوبون."
       },
       "filteredEmpty": {
         "title": "لا توجد سجلات مطابقة لعوامل التصفية",

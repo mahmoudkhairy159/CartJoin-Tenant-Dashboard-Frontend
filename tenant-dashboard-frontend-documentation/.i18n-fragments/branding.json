@@ -5,7 +5,7 @@
     "auth": {
       "login": {
         "title": "Sign in to your store",
-        "subtitle": "Use the email, username or phone your store account was created with."
+        "subtitle": "Use the email address, username or phone number registered to your store account."
       }
     }
   },
@@ -15,7 +15,7 @@
     "auth": {
       "login": {
         "title": "تسجيل الدخول إلى متجرك",
-        "subtitle": "استخدم البريد الإلكتروني أو اسم المستخدم أو الهاتف المسجّل لحساب متجرك."
+        "subtitle": "استخدم البريد الإلكتروني أو اسم المستخدم أو رقم الهاتف المسجّل في حساب متجرك."
       }
     }
   }

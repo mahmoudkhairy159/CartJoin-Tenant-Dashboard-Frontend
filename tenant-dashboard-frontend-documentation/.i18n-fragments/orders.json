@@ -222,7 +222,7 @@
           "phone": "الهاتف",
           "placedAt": "تاريخ الطلب",
           "vendor": "البائع",
-          "coupon": "قسيمة الخصم",
+          "coupon": "كوبون الخصم",
           "invoice": "الفاتورة"
         }
       },
@@ -236,7 +236,7 @@
       "totals": {
         "subtotal": "المجموع الفرعي",
         "discount": "الخصم",
-        "couponDiscount": "قسيمة الخصم",
+        "couponDiscount": "خصم الكوبون",
         "tax": "الضريبة",
         "shipping": "الشحن",
         "grandTotal": "الإجمالي",
