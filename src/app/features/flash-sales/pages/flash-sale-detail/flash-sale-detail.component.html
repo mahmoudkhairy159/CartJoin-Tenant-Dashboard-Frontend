@@ -19,6 +19,7 @@
       icon="ri-flashlight-line"
     >
       <ng-container detailHeaderChips>
+        @if (current.phase; as phase) { <span class="badge text-bg-light">{{ ('flashOperations.phase.' + phase) | translate }}</span> }
         <app-status-chip
           enumName="FlashSaleStatus"
           [value]="current.status"
@@ -39,7 +40,7 @@
       </ng-container>
       <ng-template detailHeaderMenu>
         <!-- Three verbs, three keys, each offered only from its own state. -->
-        @if (canActivate(current.status)) {
+        @if (canActivate(current.status) && current.phase !== 'scheduled') {
           <button
             mat-menu-item
             type="button"
@@ -213,6 +214,11 @@
                 </ng-template>
 
                 <ng-template appDataTableCell="actions" let-row>
+                  @if (!row.archived_at && !row.vendor_proposal_id && enrollmentsEditable()) {
+                    <button *appHasPermission="permissions.update" type="button" class="btn btn-sm" (click)="editProduct(row)">
+                      {{ 'flashSales.actions.edit' | translate }}
+                    </button>
+                  }
                   <app-row-action
                     *appHasPermission="permissions.update"
                     [testId]="'flash-sale-product-remove-' + row.variant_id"
@@ -231,9 +237,11 @@
             }
           }
 
+          <app-flash-sale-operations [campaignId]="current.id" [enrollmentsEditable]="enrollmentsEditable()" (enrollmentsChanged)="retryProducts()" />
+          @if (enrollmentsEditable()) {
           <!-- Adding a line is `flash-sales.update`; the sub-resource has no key. -->
           <section *appHasPermission="permissions.update" class="mt-25">
-            <h6 class="mb-8">{{ 'flashSaleProducts.add.title' | translate }}</h6>
+            <h6 class="mb-8">{{ (editingVariant() ? 'flashOperations.editOffer' : 'flashSaleProducts.add.title') | translate }}</h6>
             <p class="muted-color mb-15">
               {{ 'flashSaleProducts.add.description' | translate }}
             </p>
@@ -248,7 +256,9 @@
 
               <div class="row">
                 <div class="col-12">
-                  @if (canReadProduct()) {
+                  @if (editingVariant(); as variantId) {
+                    <p>{{ 'flashSaleProducts.fields.variant' | translate }} #{{ variantId }}</p>
+                  } @else if (canReadProduct()) {
                     <app-variant-picker
                       formControlName="variant_id"
                       testId="sale-product-variant"
@@ -313,6 +323,8 @@
                   </div>
                 </div>
                 <div class="col-lg-3 col-md-6 d-flex align-items-center">
+                  <label for="sale-product-limit">{{ 'flashOperations.perBuyerLimit' | translate }}</label>
+                  <input id="sale-product-limit" class="input-control" type="number" min="1" formControlName="per_buyer_limit" />
                   <mat-checkbox formControlName="is_active" data-testid="sale-product-active">
                     {{ 'flashSaleProducts.fields.isActive' | translate }}
                   </mat-checkbox>
@@ -327,10 +339,14 @@
                 [disabled]="adding() || !!access.reason('tenant.flash-sales.create')"
                 [ariaDescribedBy]="access.reason('tenant.flash-sales.create') ? 'flash-sale-product-plan' : null"
               >
-                {{ 'flashSaleProducts.add.submit' | translate }}
+                {{ (editingVariant() ? 'flashSales.form.save' : 'flashSaleProducts.add.submit') | translate }}
               </app-action-button>
+              @if (editingVariant()) {
+                <button class="btn" type="button" [disabled]="adding()" (click)="resetProductForm()">{{ 'actions.cancel' | translate }}</button>
+              }
             </form>
           </section>
+          }
         </div>
       </ng-template>
     </app-detail-tabs>

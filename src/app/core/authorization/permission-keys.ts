@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 276 permission keys from 45 module tenant_acl.php files,
+// 277 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -85,6 +85,7 @@ export type PermissionKey =
   | 'faqs.update'
   // FlashSale
   | 'flash-sales.activate'
+  | 'flash-sales.approve-proposals'
   | 'flash-sales.cancel'
   | 'flash-sales.create'
   | 'flash-sales.destroy'
@@ -401,6 +402,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'faqs.update',
   'feature-policies.manage',
   'flash-sales.activate',
+  'flash-sales.approve-proposals',
   'flash-sales.cancel',
   'flash-sales.create',
   'flash-sales.destroy',

@@ -107,7 +107,15 @@
         </div>
 
         <section class="mt-25">
-          <h6 class="mb-15">{{ 'flashSales.form.window.title' | translate }}</h6>
+          <h6 class="mb-15">{{ 'flashSales.form.window.title' | translate }} · {{ scheduleTimezone() }}</h6>
+          @if (tenantTimezone() !== 'UTC') {
+            <button class="btn mb-15" type="button" (click)="toggleScheduleTimezone()">
+              {{ (scheduleTimezone() === 'UTC' ? 'flashOperations.editTenantTime' : 'flashOperations.editUtc') | translate }}
+            </button>
+          }
+          @if (form.hasError('scheduleTime')) {
+            <app-alert tone="danger">{{ 'flashOperations.scheduleTimeInvalid' | translate }}</app-alert>
+          }
           @if (hasDateRangeError()) {
             <app-alert tone="danger" data-testid="flash-sale-form__date-range">
               {{ 'flashSales.form.window.invalid' | translate }}
@@ -139,8 +147,10 @@
         <section class="mt-25">
           <h6 class="mb-15">{{ 'flashSales.form.image.title' | translate }}</h6>
 
-          @if (isCreateMode()) {
-            <div class="tagus-form-group without-icon">
+          @if (currentImageUrl(); as imageUrl) {
+            <img [src]="imageUrl" alt="" class="flash-sale-form__preview" loading="lazy" />
+          }
+          <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="flash-sale-image">
                 {{ 'flashSales.form.fields.image' | translate }}
               </label>
@@ -185,27 +195,12 @@
               }
               <p class="muted-color mt-8 mb-0">{{ 'flashSales.form.hints.image' | translate }}</p>
             </div>
-          } @else {
-            <!--
-              No file input on edit: the update route is a plain PUT, and a
-              multipart body on PUT never reaches the server. Offering the
-              control would silently discard the file.
-            -->
-            @if (currentImageUrl(); as imageUrl) {
-              <img
-                [src]="imageUrl"
-                alt=""
-                class="flash-sale-form__preview"
-                loading="lazy"
-                data-testid="flash-sale-current-image"
-              />
-            }
-            <p class="muted-color mt-8 mb-0">
-              {{ 'flashSales.form.image.locked' | translate }}
-            </p>
-          }
         </section>
 
+        <div class="tagus-form-group">
+          <label><input type="checkbox" formControlName="allows_stacking" /> {{ 'flashOperations.allowStacking' | translate }}</label>
+          <label><input type="checkbox" formControlName="accepts_vendor_proposals" /> {{ 'flashOperations.acceptProposals' | translate }}</label>
+        </div>
         <div class="app-form-actions">
           <app-action-button
             type="submit"

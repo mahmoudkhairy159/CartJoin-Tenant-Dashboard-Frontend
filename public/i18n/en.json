@@ -9296,5 +9296,44 @@
       "unknown": "Source evidence is incomplete or unavailable; no raw internal reason is displayed."
     },
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
+  },
+  "flashOperations": {
+    "editUtc": "Edit schedule in UTC",
+    "editTenantTime": "Edit schedule in store time",
+    "scheduleTimeInvalid": "This clock time occurs twice or does not exist. Switch to UTC and enter the exact time.",
+    "held": "Held units",
+    "bulkValidate": "Validate these offers",
+    "allowStacking": "Allow other eligible discounts to stack",
+    "acceptProposals": "Accept vendor-funded proposals",
+    "updated": "Flash-sale offers updated.",
+    "editOffer": "Edit enrolled variant",
+    "perBuyerLimit": "Units per buyer",
+    "bulkTitle": "Bulk enrollment",
+    "bulkHint": "Enter one variant per line as variant ID, sale price, allocation, and per-buyer limit. Leave optional limits blank.",
+    "bulkPreview": "Review {{count}} variants",
+    "bulkApply": "Enroll these variants",
+    "bulkInvalid": "Enter unique variant IDs, decimal prices, and optional positive integer limits.",
+    "proposals": "Review vendor proposals",
+    "vendorTerms": "Vendor #{{vendor}} · price {{price}} · allocation {{stock}} · maximum markdown {{markdown}} per unit",
+    "yes": "Yes",
+    "no": "No",
+    "reason": "Decision reason",
+    "approve": "Approve terms",
+    "reject": "Reject proposal",
+    "noProposals": "No vendor proposals.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "report": "View campaign report",
+    "reportRow": "Variant #{{variant}} · held {{held}} · COD accepted {{cod}} · paid {{paid}} · legacy {{legacy}} · released {{released}} · refunded {{refunded}} · available {{available}}",
+    "reportTotal": "Currency #{{currency}} · sale revenue {{sales}} · discount cost {{cost}}",
+    "rejectionReason": "Enter a reason before rejecting.",
+    "phase": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "active": "Live",
+      "ended": "Ended",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    }
   }
 }

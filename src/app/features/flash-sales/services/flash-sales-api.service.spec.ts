@@ -86,16 +86,25 @@ describe('FlashSalesApiService', () => {
     expect(error?.errors?.['image']).toEqual(['flashSales.errors.imageUnsupported']);
   });
 
-  /**
-   * A plain `PUT` cannot carry multipart in PHP, and there is no `_method`
-   * spoof route — so an image never rides on an update, even if one is passed.
-   */
-  it('never sends multipart on update', () => {
-    service.updateRecord(3, { name: { en: 'Weekend' }, image: imageFile('hero.png') }).subscribe();
+  it('replaces a campaign image via a method-spoofed multipart update', () => {
+    const image = imageFile('hero.png');
+    service.updateRecord(3, { name: { en: 'Weekend' }, image }).subscribe();
 
-    const body = expectOne('/flash-sales/3', 'PUT').request.body;
-    expect(body instanceof FormData).toBe(false);
-    expect(Object.keys(body as object)).not.toContain('image');
+    const body = expectOne('/flash-sales/3', 'POST').request.body as FormData;
+    expect(body.get('_method')).toBe('PUT');
+    expect(body.get('en[name]')).toBe('Weekend');
+    expect(body.get('image')).toEqual(image);
+  });
+
+  it('updates the existing enrollment by variant and sends atomic bulk rows', () => {
+    service.updateProduct(3, 77, { sale_price: '19.99', per_buyer_limit: 2, is_active: 0 }).subscribe();
+    expect(expectOne('/flash-sales/3/products/77', 'PATCH').request.body).toEqual({
+      sale_price: '19.99', per_buyer_limit: 2, is_active: 0,
+    });
+
+    const products = [{ variant_id: 77, sale_price: '19.99', stock_limit: 20 }];
+    service.addProducts(3, products).subscribe();
+    expect(expectOne('/flash-sales/3/products/bulk', 'POST').request.body).toEqual({ products });
   });
 
   it('drives the three lifecycle routes separately', () => {

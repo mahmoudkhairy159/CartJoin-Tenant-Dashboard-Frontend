@@ -105,6 +105,8 @@ export function flashSaleProductColumns(
       header: i18n.instant('flashSaleProducts.columns.sold'),
       align: 'end',
     },
+    { key: 'held_count', header: i18n.instant('flashOperations.held'), align: 'end' },
+    { key: 'per_buyer_limit', header: i18n.instant('flashOperations.perBuyerLimit'), align: 'end' },
     { key: 'is_active', header: i18n.instant('flashSaleProducts.columns.status') },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];

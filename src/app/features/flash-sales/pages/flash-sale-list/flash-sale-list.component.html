@@ -65,6 +65,9 @@
               [value]="row.status"
               [labelMap]="statusLabels()"
             />
+            @if (row.phase === 'scheduled' || row.phase === 'archived') {
+              <span class="badge text-bg-light">{{ ('flashOperations.phase.' + row.phase) | translate }}</span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
@@ -93,7 +96,7 @@
                 </a>
 
                 <!-- Three verbs, three keys, each offered only from its own state. -->
-                @if (canActivate(row.status)) {
+                @if (canActivate(row.status) && row.phase !== 'scheduled') {
                   <button
                     *appHasPermission="permissionsMap.activate"
                     mat-menu-item
