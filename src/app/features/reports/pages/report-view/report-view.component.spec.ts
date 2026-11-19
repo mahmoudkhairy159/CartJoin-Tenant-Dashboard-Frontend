@@ -273,7 +273,7 @@ describe('Profit fee/balance semantics with real localized catalogs', () => {
         locale === 'en' ? 'Automatic commission fee reversals' : 'عكس رسوم العمولة التلقائي',
       );
       expect(text).toContain(
-        locale === 'en' ? 'Manual vendor balance adjustments' : 'تسويات رصيد المورد اليدوية',
+        locale === 'en' ? 'Manual vendor balance adjustments' : 'تسويات رصيد البائع اليدوية',
       );
       expect(text).toContain('-4.25');
       const basis = fixture.nativeElement.querySelector('[data-testid="profit-basis"]');

@@ -25,7 +25,10 @@ export function provideActivatedRouteStub(
     useValue: {
       paramMap: of(convertToParamMap(params)),
       queryParamMap: of(convertToParamMap(queryParams)),
-      snapshot: { paramMap: convertToParamMap(params) },
+      snapshot: {
+        paramMap: convertToParamMap(params),
+        queryParamMap: convertToParamMap(queryParams),
+      },
     },
   };
 }

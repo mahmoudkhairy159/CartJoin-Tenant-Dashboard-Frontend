@@ -37,7 +37,14 @@ describe('ReportViewComponent snapshot-read cancellation', () => {
         provideTranslateStub(),
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ type: 'revenue' })) },
+          useValue: {
+            paramMap: of(convertToParamMap({ type: 'revenue' })),
+            queryParamMap: of(convertToParamMap({})),
+            snapshot: {
+              paramMap: convertToParamMap({ type: 'revenue' }),
+              queryParamMap: convertToParamMap({}),
+            },
+          },
         },
         {
           provide: ReportsApiService,
