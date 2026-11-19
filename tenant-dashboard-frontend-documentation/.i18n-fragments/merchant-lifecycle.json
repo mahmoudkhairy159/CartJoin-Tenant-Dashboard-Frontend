@@ -1,0 +1,336 @@
+{
+  "en": {
+    "merchantLifecycle": {
+      "apply": "Apply dates",
+      "applyFirst": "Apply the selected days before generating or exporting.",
+      "cutoff": "Observations strictly before",
+      "download": "Download private JSON",
+      "expectedCutoff": "Server's expected cutoff",
+      "export": "Export this snapshot",
+      "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+      "exportState": {
+        "queued": "Private snapshot export is queued.",
+        "processing": "Private snapshot export is processing.",
+        "ready": "The private export is ready for an authorized download.",
+        "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      },
+      "generate": "Request generation",
+      "generated": "Snapshot generated",
+      "generation": {
+        "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
+        "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
+        "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
+        "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      },
+      "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+      "notAvailable": "Not available",
+      "recheckExport": "Recheck export",
+      "refresh": "Refresh status",
+      "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+      "utcExclusive": "UTC (exclusive cutoff)",
+      "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
+      "window": "Retained snapshot window",
+      "title": "Recorded merchant progress",
+      "description": "Read application outcomes, store and seller-workspace milestones, commercial activity and subscription recovery as separate populations. Current setup checks are not retained lifecycle history.",
+      "storeScope": "Only this authorized store scope is included. Applications, provisioned stores and first-approved seller workspaces are different units; do not combine them as one merchant total.",
+      "vendorScope": "Only your own currently approved workspace is included. Tenant applications, business-owner access, subscription recovery and store-wide totals are not applicable here, not zero.",
+      "from": "First selected UTC month",
+      "to": "Last selected UTC month",
+      "windowHint": "Choose up to 12 inclusive UTC months, including the current partial month. Default: the last 12 months including this month. Later achievements remain observed through the saved exclusive cutoff.",
+      "rangeError": "Choose 1–12 consecutive valid months, ending no later than the current UTC month.",
+      "loading": "Loading the saved merchant-progress snapshot…",
+      "error": "Unable to read a supported merchant-progress snapshot. Check the selected months and your access.",
+      "missing": "No saved merchant-progress snapshot exists for these exact months yet. Missing does not mean zero businesses or activity.",
+      "jump": "Jump to a report section",
+      "notApplicable": "Not applicable to this scope. No zero population or missing achievement is implied.",
+      "supported": "Supported recorded evidence",
+      "incomplete": "Incomplete evidence — known counts only",
+      "knownPopulation": "Known inception population",
+      "noRecordedCohorts": "No supported inception cohorts are recorded for this section. Review coverage before interpreting the count.",
+      "inceptionCaption": "Separate inception cohorts and their recorded evidence completeness.",
+      "cohortMonth": "Inception month",
+      "evidence": "Evidence",
+      "activationLimits": "These milestones are independent, not a nested sales funnel. Observed does not always mean proven first-ever. Exact durations use complete proven inception/first clocks, nearest-rank P50/P90, floored to whole seconds. A statement reconciliation does not send money. Checkout still checks stock and payment separately.",
+      "activationCaption": "Independent achievements, applicability, first-ever proof and supported timing samples.",
+      "milestone": "Milestone",
+      "observed": "Observed",
+      "notObserved": "Not observed by cutoff",
+      "unknown": "Unknown",
+      "naCount": "Not applicable",
+      "provenFirst": "Proven first-ever",
+      "sampleCount": "Supported samples",
+      "seconds": "seconds",
+      "retentionMeasure": "Choose the commercial measure",
+      "activity": "Activity share",
+      "repeat": "Month-zero repeat retention",
+      "activityDefinition": "Activity share uses all known inception members as its denominator. First activity in a later month can count here. Only qualifying funded commerce counts, not login, account status or subscription payment.",
+      "repeatDefinition": "Repeat retention uses only members commercially active in month zero. A member first active in month three does not enter this baseline. Partial, future and incomplete observations have no final rate.",
+      "retentionCaption": "Known counts and server-defined rates, with both denominators shown. Current/future/incomplete cells are not final and do not prove inactivity or churn.",
+      "inceptionBaseline": "Known inception members",
+      "monthZeroBaseline": "Active in month zero",
+      "offset": "M",
+      "billingEventsTitle": "Billing observations during the selected months",
+      "billingEventsHint": "These are event-date observations, not unique episodes, merchants or recovered cash. Keep them separate from episodes opened during the period; no notice-caused recovery is claimed.",
+      "noSources": "No source participation was read here. Missing sources do not mean zero or complete history.",
+      "legacyScopeUnknown": "Some historical scope cannot be established. Do not infer missing merchant counts or inactivity.",
+      "rollout": "Retained source start (UTC)",
+      "sourceUnknownBaseline": "Unknown inception baseline",
+      "sourceUnknownTime": "Unsupported or unknown clocks",
+      "sourceUnknownProvenance": "Unknown provenance",
+      "sections": {
+        "applications": "Submitted application outcomes",
+        "businesses": "Provisioned stores",
+        "workspaces": "First-approved seller workspaces",
+        "activation": "Independent activation milestones",
+        "commercial_retention": "Commercial activity and repeat retention",
+        "billing_recovery": "Subscription billing recovery",
+        "coverage": "Retained evidence coverage"
+      },
+      "hints": {
+        "applications": "Starts at retained submission, not page visits or unfinished forms. Provisioned, rejected, still open and unknown remain distinct as-of outcomes. No final drop-off probability is calculated.",
+        "businesses": "One business per retained provisioned-tenant inception. Renewals and mode changes do not start another business.",
+        "workspaces": "One tenant/vendor pair per retained first approval. The same vendor in two stores has two workspaces; reapproval does not restart inception.",
+        "activation": "Business and workspace populations stay separate. Owner access means successful merchant-owner authentication, not customer login. Eligible offers, qualifying funding, complete dispatch, complete delivery and reconciled statements each need their own evidence.",
+        "commercial_retention": "Twelve calendar-month offsets start at inception month zero. Each business/workspace counts at most once in a cell. Later refunds do not erase historical qualifying activity; unknown history is not churn.",
+        "billing_recovery": "Episodes opened in selected months are separate from inception cohorts and event-date counts. Renewal gaps, initial payment failures and paid-but-unprovisioned exceptions are different categories. Positive linked payment and service restoration are separate; no-charge resolution is not cash recovery.",
+        "coverage": "Read source history and unknown baselines before interpreting counts or times. Diagnostics overlap and are not extra unique merchants. Current setup flags, current status and optional browsing permission cannot reconstruct retained history."
+      },
+      "applications": {
+        "submitted": "Submitted applications",
+        "provisioned": "Provisioning observed",
+        "rejected": "Rejection observed",
+        "open": "Still open at cutoff",
+        "unknown": "Outcome unknown"
+      },
+      "milestones": {
+        "owner_access": "Successful owner access",
+        "eligible_offer": "First recorded eligible offer",
+        "funded_purchase": "Qualifying funded purchase",
+        "complete_dispatch": "Supported complete dispatch",
+        "complete_delivery": "Supported complete delivery",
+        "reconciled_statement": "Reconciled vendor statement"
+      },
+      "episodes": {
+        "renewal_gap": "Accepted paid-term renewal gap",
+        "initial_payment_failure": "Initial payment failure",
+        "paid_unprovisioned": "Paid but not provisioned"
+      },
+      "episodeFields": {
+        "opened": "Episodes opened",
+        "payment_recovered": "Linked genuine payment recovered",
+        "service_restored": "Subscription term applied",
+        "resolved_without_capture": "Resolved without capture",
+        "open": "Open at cutoff",
+        "terminal": "Terminal outcome at cutoff",
+        "unknown": "Unknown outcome"
+      },
+      "billingEvents": {
+        "opened": "Episode opened",
+        "payment_failed": "Payment failure observed",
+        "payment_recovered": "Qualifying recovery observed",
+        "service_restored": "Service access restored",
+        "term_applied": "Accepted term applied",
+        "resolved_no_charge": "No-charge resolution",
+        "voided": "Obligation voided",
+        "intentional_cancel": "Intentional cancellation"
+      },
+      "sources": {
+        "businesses": "Provisioned business evidence",
+        "workspaces": "Seller workspace evidence",
+        "applications": "Submitted application evidence",
+        "billing_episodes": "Billing episode evidence",
+        "billing_events": "Billing event observations",
+        "offers": "Eligible offer evidence",
+        "commerce": "Qualified commerce evidence",
+        "statements": "Statement reconciliation evidence"
+      },
+      "coverage": {
+        "unknown_baselines": "Unknown inception baselines",
+        "unknown_time": "Unknown or unsupported timing",
+        "unknown_provenance": "Unknown provenance",
+        "test_excluded": "Trusted test evidence excluded"
+      },
+      "groups": {
+        "businesses": "Businesses",
+        "workspaces": "Seller workspaces"
+      },
+      "observation": {
+        "complete": "Closed observation month",
+        "partial": "Partial month",
+        "future": "Future month"
+      },
+      "sourceReason": {
+        "source_incomplete": "This source reports incomplete retained evidence.",
+        "unknown": "Source evidence is incomplete or unavailable; no raw internal reason is displayed."
+      },
+      "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
+    }
+  },
+  "ar": {
+    "merchantLifecycle": {
+      "apply": "تطبيق الفترة",
+      "applyFirst": "طبّق الأيام المختارة قبل طلب التوليد أو التصدير.",
+      "cutoff": "الملاحظات السابقة حصريًا للوقت",
+      "download": "تنزيل ملف خاص",
+      "expectedCutoff": "الحد المتوقع لدى الخادم",
+      "export": "تصدير هذه اللقطة",
+      "exportError": "تعذر طلب التصدير أو فحصه أو تنزيله. قد تكون صلاحية الوصول انتهت أو تغيرت، ولا يُستخدم رابط تنزيل عام.",
+      "exportState": {
+        "queued": "تصدير اللقطة الخاصة في الطابور.",
+        "processing": "يجري تصدير اللقطة الخاصة.",
+        "ready": "التصدير الخاص جاهز للتنزيل المصرح به.",
+        "failed": "فشل إنشاء التصدير. راجع إتاحة اللقطة الحالية قبل طلب تصدير آخر."
+      },
+      "generate": "طلب توليد التقرير",
+      "generated": "وقت توليد اللقطة",
+      "generation": {
+        "queued": "سُجل التوليد في الطابور الدائم وقد يبقى كذلك أثناء انتظار الإعادة التلقائية.",
+        "processing": "يجري توليد التقرير وتظل اللقطة المحفوظة إن وُجدت مرتبطة بحدها الزمني.",
+        "ready": "مهمة التوليد جاهزة؛ راجع الحد الزمني وتغطية اللقطة.",
+        "failed": "يحتاج التوليد مراجعة مسؤول بعد استنفاد محاولاته التلقائية المحدودة. تكرار الطلب لا يعيد ضبط المهمة، ويمكن ليوم متابعة جديد إنشاء مهمة جديدة."
+      },
+      "generationError": "تعذر طلب التوليد أو قراءة حالته. حدّث الحالة وراجع صلاحيتك؛ لا يُفترض إنشاء مهمة جديدة.",
+      "notAvailable": "غير متاح",
+      "recheckExport": "إعادة فحص التصدير",
+      "refresh": "تحديث الحالة",
+      "stale": "هذه اللقطة المحفوظة أقدم من حد المتابعة الحالي لدى الخادم. تبقى قيمها مرتبطة بالحد أدناه. اطلب التوليد إذا كنت مخولًا.",
+      "utcExclusive": "بالتوقيت العالمي، والحد غير مشمول",
+      "waiting": "انتهت مدة انتظار الحالة المحدودة والمهمة ما زالت معلقة. حدّث الحالة؛ هذا لا يعني فشل المهمة.",
+      "window": "نافذة اللقطة المحفوظة",
+      "title": "تقدّم التجار المسجّل",
+      "description": "اقرأ نتائج طلبات الانضمام ومراحل المتاجر ومساحات البائعين والنشاط التجاري واستعادة الاشتراك كمجتمعات قياس مستقلة. فحوص الإعداد الحالية ليست سجلًا محفوظًا لدورة الحياة.",
+      "storeScope": "يُعرض نطاق المتجر المصرح به فقط. طلبات الانضمام والمتاجر المنشأة ومساحات البائعين المعتمدة لأول مرة وحدات مختلفة؛ لا تجمعها كعدد موحد للتجار.",
+      "vendorScope": "تظهر مساحة متجرك المعتمدة حاليًا فقط. لا تنطبق هنا طلبات انضمام المتاجر ودخول مالك النشاط واستعادة الاشتراك وأعداد المتجر الكلية؛ ولا تعني صفرًا.",
+      "from": "أول شهر مختار بالتوقيت العالمي",
+      "to": "آخر شهر مختار بالتوقيت العالمي",
+      "windowHint": "اختر حتى ١٢ شهرًا متتاليًا بالتوقيت العالمي، بما فيها الشهر الحالي غير المكتمل. الافتراضي آخر ١٢ شهرًا مع هذا الشهر. تُرصد الإنجازات اللاحقة حتى حد المتابعة المحفوظ غير الشامل.",
+      "rangeError": "اختر من شهر إلى ١٢ شهرًا صحيحًا متتاليًا، دون تجاوز الشهر الحالي بالتوقيت العالمي.",
+      "loading": "جارٍ تحميل لقطة تقدّم التجار المحفوظة…",
+      "error": "تعذرت قراءة لقطة مدعومة لتقدّم التجار. راجع الأشهر المختارة وصلاحيات الوصول.",
+      "missing": "لا توجد لقطة محفوظة لتقدّم التجار لهذه الأشهر المحددة بعد. غيابها لا يعني صفر متاجر أو غياب النشاط.",
+      "jump": "انتقل إلى قسم في التقرير",
+      "notApplicable": "لا ينطبق على هذا النطاق. لا يعني ذلك مجتمعًا صفريًا أو إنجازًا مفقودًا.",
+      "supported": "أدلة مسجّلة مثبتة",
+      "incomplete": "أدلة غير مكتملة — الأعداد المثبتة فقط",
+      "knownPopulation": "مجتمع البداية المثبت",
+      "noRecordedCohorts": "لا توجد مجموعات بداية مثبتة مسجّلة لهذا القسم. راجع التغطية قبل تفسير العدد.",
+      "inceptionCaption": "مجموعات البداية المستقلة ومدى اكتمال أدلتها المسجّلة.",
+      "cohortMonth": "شهر البداية",
+      "evidence": "الأدلة",
+      "activationLimits": "هذه المراحل مستقلة وليست مسار مبيعات متداخلًا. المرصود لا يعني دائمًا أول حدث مثبت على الإطلاق. تستخدم المدد الدقيقة أوقات بداية وأولية مثبتة مكتملة، وP50 وP90 بطريقة الرتبة الأقرب بعد التقريب لأسفل إلى ثوانٍ كاملة. مطابقة كشف الحساب لا ترسل أموالًا. ما زال إتمام الشراء يتحقق من المخزون والدفع بصورة مستقلة.",
+      "activationCaption": "إنجازات مستقلة ومدى انطباقها وإثبات أوليتها وعينات توقيت مثبتة.",
+      "milestone": "المرحلة",
+      "observed": "مرصود",
+      "notObserved": "لم يُرصد حتى الحد الزمني",
+      "unknown": "مجهول",
+      "naCount": "لا ينطبق",
+      "provenFirst": "أولية مثبتة",
+      "sampleCount": "العينات المثبتة",
+      "seconds": "ثوانٍ",
+      "retentionMeasure": "اختر مقياس النشاط التجاري",
+      "activity": "حصة النشاط",
+      "repeat": "استمرار نشاط مجموعة الشهر صفر",
+      "activityDefinition": "تستخدم حصة النشاط جميع أعضاء مجموعة البداية المثبتين مقامًا لها. يمكن احتساب أول نشاط في شهر لاحق هنا. يُحتسب النشاط التجاري المؤهل المحصّل فقط، وليس الدخول أو حالة الحساب أو سداد الاشتراك.",
+      "repeatDefinition": "يستخدم استمرار النشاط الأعضاء ذوي النشاط التجاري في الشهر صفر فقط مقامًا له. لا يدخل فيه عضو بدأ نشاطه في الشهر الثالث. الملاحظات الجزئية والمستقبلية وغير المكتملة ليس لها معدل نهائي.",
+      "retentionCaption": "أعداد مثبتة ومعدلات يحددها الخادم مع إظهار المقامين. خلايا الشهر الحالي والمستقبل والأدلة الناقصة ليست نهائية ولا تثبت غياب النشاط أو التسرب.",
+      "inceptionBaseline": "أعضاء البداية المثبتون",
+      "monthZeroBaseline": "نشطون في الشهر صفر",
+      "offset": "ش",
+      "billingEventsTitle": "ملاحظات الفوترة خلال الأشهر المختارة",
+      "billingEventsHint": "هذه ملاحظات بحسب تاريخ الحدث، وليست حلقات أو تجارًا فريدين أو نقدًا مستردًا. افصلها عن الحلقات المفتوحة خلال الفترة؛ لا تُنسب الاستعادة إلى إشعار.",
+      "noSources": "لم تُقرأ مشاركة مصادر هنا. غياب المصدر لا يعني صفرًا أو تاريخًا مكتملًا.",
+      "legacyScopeUnknown": "لا يمكن إثبات نطاق بعض السجل التاريخي. لا تستنتج منه أعداد تجار مفقودة أو غياب النشاط.",
+      "rollout": "بداية حفظ المصدر بالتوقيت العالمي",
+      "sourceUnknownBaseline": "بداية مرجعية مجهولة",
+      "sourceUnknownTime": "أوقات غير مثبتة أو مجهولة",
+      "sourceUnknownProvenance": "أصل غير مثبت",
+      "sections": {
+        "applications": "نتائج طلبات الانضمام المقدّمة",
+        "businesses": "المتاجر المنشأة",
+        "workspaces": "مساحات البائعين المعتمدة لأول مرة",
+        "activation": "مراحل التفعيل المستقلة",
+        "commercial_retention": "النشاط التجاري واستمراره",
+        "billing_recovery": "استعادة فوترة الاشتراك",
+        "coverage": "تغطية الأدلة المحفوظة"
+      },
+      "hints": {
+        "applications": "تبدأ من تقديم محفوظ، لا من زيارة صفحة أو نموذج غير مكتمل. تبقى نتائج الإنشاء والرفض وما يزال مفتوحًا والمجهول مستقلة عند حد الرصد. لا تُحسب احتمالية تسرب نهائية.",
+        "businesses": "نشاط واحد لكل بداية إنشاء متجر محفوظة. التجديدات وتغييرات النمط لا تبدأ نشاطًا جديدًا.",
+        "workspaces": "مساحة واحدة لكل علاقة متجر وبائع عند أول اعتماد محفوظ. للبائع نفسه مساحتان في متجرين؛ إعادة الاعتماد لا تبدأ التاريخ من جديد.",
+        "activation": "يبقى مجتمعا المتاجر والمساحات منفصلين. دخول المالك يعني مصادقة ناجحة لمالك النشاط، لا دخول عميل. تحتاج العروض المؤهلة والتحصيل المؤهل والشحن الكامل والتسليم الكامل والكشوف المطابقة إلى أدلة مستقلة.",
+        "commercial_retention": "تبدأ ١٢ إزاحة شهرية من شهر البداية صفر. يُحتسب النشاط أو المساحة مرة واحدة كحد أقصى في كل خلية. لا يمحو الاسترداد اللاحق نشاطًا تاريخيًا مؤهلًا؛ والسجل المجهول ليس تسربًا.",
+        "billing_recovery": "الحلقات المفتوحة في الأشهر المختارة مستقلة عن مجموعات البداية وأعداد تواريخ الأحداث. فجوات التجديد وفشل الدفع الأولي وحالات السداد دون تهيئة فئات مختلفة. السداد الإيجابي المرتبط واستعادة الخدمة حقيقتان منفصلتان؛ والتسوية دون تحصيل ليست استعادة نقدية.",
+        "coverage": "راجع سجل المصادر والبدايات المجهولة قبل تفسير الأعداد أو الأوقات. تتداخل التشخيصات وليست تجارًا فريدين إضافيين. لا تعيد فحوص الإعداد أو الحالة الحالية أو إذن التصفح الاختياري إنشاء تاريخ محفوظ."
+      },
+      "applications": {
+        "submitted": "طلبات مقدّمة",
+        "provisioned": "إنشاء مرصود",
+        "rejected": "رفض مرصود",
+        "open": "ما يزال مفتوحًا عند حد الرصد",
+        "unknown": "النتيجة مجهولة"
+      },
+      "milestones": {
+        "owner_access": "دخول ناجح للمالك",
+        "eligible_offer": "أول عرض مؤهل مسجّل",
+        "funded_purchase": "شراء ذو تحصيل مؤهل",
+        "complete_dispatch": "شحن كامل بدليل مثبت",
+        "complete_delivery": "تسليم كامل بدليل مثبت",
+        "reconciled_statement": "كشف حساب بائع تمت مطابقته"
+      },
+      "episodes": {
+        "renewal_gap": "فجوة تجديد مدة مدفوعة مقبولة",
+        "initial_payment_failure": "فشل الدفع الأولي",
+        "paid_unprovisioned": "مدفوع دون تهيئة"
+      },
+      "episodeFields": {
+        "opened": "حلقات مفتوحة",
+        "payment_recovered": "استعادة سداد فعلي مرتبط",
+        "service_restored": "تطبيق مدة الاشتراك",
+        "resolved_without_capture": "تسوية دون تحصيل",
+        "open": "مفتوح عند حد الرصد",
+        "terminal": "نتيجة نهائية عند حد الرصد",
+        "unknown": "نتيجة مجهولة"
+      },
+      "billingEvents": {
+        "opened": "فتح حلقة",
+        "payment_failed": "فشل دفع مرصود",
+        "payment_recovered": "استعادة مؤهلة مرصودة",
+        "service_restored": "استعادة الوصول إلى الخدمة",
+        "term_applied": "تطبيق مدة مقبولة",
+        "resolved_no_charge": "تسوية دون رسوم",
+        "voided": "إبطال التزام",
+        "intentional_cancel": "إلغاء مقصود"
+      },
+      "sources": {
+        "businesses": "أدلة إنشاء المتاجر",
+        "workspaces": "أدلة مساحات البائعين",
+        "applications": "أدلة طلبات الانضمام المقدّمة",
+        "billing_episodes": "أدلة حلقات الفوترة",
+        "billing_events": "ملاحظات أحداث الفوترة",
+        "offers": "أدلة العروض المؤهلة",
+        "commerce": "أدلة التجارة المؤهلة",
+        "statements": "أدلة مطابقة كشوف الحساب"
+      },
+      "coverage": {
+        "unknown_baselines": "بدايات مرجعية مجهولة",
+        "unknown_time": "توقيت مجهول أو غير مثبت",
+        "unknown_provenance": "أصل مجهول",
+        "test_excluded": "أدلة اختبار مثبتة مستبعدة"
+      },
+      "groups": {
+        "businesses": "المتاجر",
+        "workspaces": "مساحات البائعين"
+      },
+      "observation": {
+        "complete": "شهر رصد مكتمل",
+        "partial": "شهر جزئي",
+        "future": "شهر مستقبلي"
+      },
+      "sourceReason": {
+        "source_incomplete": "يبلغ هذا المصدر عن أدلة محفوظة غير مكتملة.",
+        "unknown": "أدلة المصدر غير مكتملة أو غير متاحة؛ لا يُعرض سبب داخلي خام."
+      },
+      "billingTermHint": "توضح الحلقة ما إذا كانت مدة الاشتراك المرتبطة بها قد طُبّقت. قد يستمر التعليق الإداري في منع الوصول. أما حدث استعادة الوصول المنفصل فيُحسب فقط عند رصد انتقال الوصول من غير متاح إلى متاح."
+    }
+  }
+}

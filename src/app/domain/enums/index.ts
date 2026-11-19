@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit f8946a00. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -73,6 +73,14 @@ export * from './loyalty-risk-alert-status';
 export * from './loyalty-tier-status';
 export * from './loyalty-transaction-type';
 export * from './marketing-test-acceptance-kind';
+export * from './merchant-application-event-kind';
+export * from './merchant-billing-lifecycle-episode-kind';
+export * from './merchant-billing-lifecycle-event-kind';
+export * from './merchant-billing-lifecycle-term-kind';
+export * from './merchant-funding-event';
+export * from './merchant-funding-state';
+export * from './merchant-lifecycle-event-kind';
+export * from './merchant-workspace-event-kind';
 export * from './navigation-menu-item-link-type';
 export * from './notification-action';
 export * from './notification-target';

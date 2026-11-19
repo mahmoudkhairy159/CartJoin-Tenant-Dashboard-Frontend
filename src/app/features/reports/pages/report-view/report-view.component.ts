@@ -80,6 +80,7 @@ const MONEY_METRIC_KEYS: ReadonlySet<string> = new Set([
   'cost_total',
   'pending_total',
   'average_order_value',
+  'manual_vendor_adjustments',
 ]);
 
 /** How often the export job is polled, and how long before giving up. */
@@ -297,10 +298,9 @@ export class ReportViewComponent {
   }
 
   metricLabel(key: string): string {
-    // The keys are the generator's own (`paid_total`, `payment_count`), and
-    // there are too many across ten types to translate one by one — so they
-    // are humanised rather than left as identifiers or faked as translations.
-    return key.replace(/_/g, ' ');
+    const label = `reports.metrics.${key}`;
+    const translated = this.i18n.instant(label);
+    return translated === label ? key.replace(/_/g, ' ') : translated;
   }
 
   /**
@@ -311,7 +311,9 @@ export class ReportViewComponent {
   readonly isMoneyMetric = (key: string): boolean => MONEY_METRIC_KEYS.has(key);
 
   metricTone(key: string): StatCardTone {
-    return MONEY_METRIC_KEYS.has(key) ? 'success' : 'neutral';
+    return MONEY_METRIC_KEYS.has(key) && key !== 'manual_vendor_adjustments'
+      ? 'success'
+      : 'neutral';
   }
 
   metricIcon(key: string): string {

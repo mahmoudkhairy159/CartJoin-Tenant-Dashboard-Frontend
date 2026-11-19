@@ -1,0 +1,74 @@
+{
+  "en": {
+    "reports": {
+      "metrics": {
+        "commission_adjustments": "Automatic commission fee reversals",
+        "net_commission": "Net platform commission",
+        "vendor_payable": "Period commerce subtotal for vendors",
+        "vendor_earnings": "Sales after commission fees",
+        "manual_vendor_adjustments": "Manual vendor balance adjustments",
+        "manual_vendor_adjustment_count": "Manual adjustment entries",
+        "commission_charged": "Net commission fees charged",
+        "platform_profit": "Recorded platform fees",
+        "tenant_profit": "Store contribution before costs",
+        "first_party_sales": "Store-owned sales net of refunds"
+      },
+      "profitBasis": "These are recorded transaction and commission totals, not a full profit-and-loss statement. Product costs and operating costs are not deducted. Period commerce subtotals are not a cash balance or payment instruction; manual vendor adjustments, opening/carry balances and transfers are separate. Positive manual adjustments credit the vendor; negative adjustments debit it."
+    },
+    "settlements": {
+      "generate": {
+        "description": "Choose a vendor, currency and an elapsed UTC window to prepare its settlement statement.",
+        "utcWindow": "Start is included; end is excluded. The end must be no later than today at 00:00 UTC. Dates are used exactly as selected; this does not record a payment.",
+        "elapsedWindowError": "Choose valid UTC dates with the end after the start and no later than today."
+      }
+    },
+    "commissions": {
+      "adjustments": {
+        "form": {
+          "hints": {
+            "amount": "Positive amounts credit the vendor balance; negative amounts debit it. This manual balance entry is separate from platform commission fees and actual transfers."
+          }
+        },
+        "empty": {
+          "description": "This list contains manual vendor balance entries and automatic refund/return commission fee reversals."
+        }
+      }
+    }
+  },
+  "ar": {
+    "reports": {
+      "metrics": {
+        "commission_adjustments": "عكس رسوم العمولة التلقائي",
+        "net_commission": "صافي عمولة المنصة",
+        "vendor_payable": "المجموع التجاري للفترة للموردين",
+        "vendor_earnings": "صافي المبيعات بعد رسوم العمولة",
+        "manual_vendor_adjustments": "تسويات رصيد المورد اليدوية",
+        "manual_vendor_adjustment_count": "عدد قيود التسوية اليدوية",
+        "commission_charged": "صافي رسوم العمولة المخصومة",
+        "platform_profit": "رسوم المنصة المسجلة",
+        "tenant_profit": "مساهمة المتجر قبل التكاليف",
+        "first_party_sales": "مبيعات المتجر بعد خصم المبالغ المستردة"
+      },
+      "profitBasis": "هذه مجاميع للمعاملات والعمولات المسجلة، وليست قائمة أرباح وخسائر كاملة. لا تُخصم منها تكلفة البضائع أو تكاليف التشغيل. هذه المجاميع التجارية للفترة ليست رصيدًا نقديًا أو أمرًا بالدفع؛ فالتسويات اليدوية والأرصدة السابقة والمبالغ المرحّلة والتحويلات منفصلة. التسوية الموجبة تضيف إلى رصيد المورد، والسالبة تخصم منه."
+    },
+    "settlements": {
+      "generate": {
+        "description": "اختر المورد والعملة وفترة منتهية بتوقيت UTC لإعداد كشف التسوية.",
+        "utcWindow": "بداية الفترة مشمولة ونهايتها غير مشمولة. يجب ألا تتجاوز النهاية الساعة 00:00 بتوقيت UTC من اليوم. تُستخدم التواريخ كما اخترتها، ولا يُسجَّل دفع بإنشاء الكشف.",
+        "elapsedWindowError": "اختر تاريخين صحيحين بتوقيت UTC؛ تكون النهاية بعد البداية ولا تتجاوز اليوم."
+      }
+    },
+    "commissions": {
+      "adjustments": {
+        "form": {
+          "hints": {
+            "amount": "المبلغ الموجب يضيف إلى رصيد المورد، والسالب يخصم منه. هذا قيد يدوي للرصيد منفصل عن رسوم عمولة المنصة والتحويلات الفعلية."
+          }
+        },
+        "empty": {
+          "description": "تعرض هذه القائمة قيود رصيد المورد اليدوية وقيود عكس رسوم العمولة التلقائية الناتجة عن الاسترداد أو الإرجاع."
+        }
+      }
+    }
+  }
+}

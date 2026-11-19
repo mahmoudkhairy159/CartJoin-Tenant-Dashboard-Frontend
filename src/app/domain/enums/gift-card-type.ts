@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit f8946a00. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e9cac475. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/GiftCard/App/Enums/GiftCardType.php  (backed by int)

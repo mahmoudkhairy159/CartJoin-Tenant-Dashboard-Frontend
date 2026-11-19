@@ -17,6 +17,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { EMPTY } from 'rxjs';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { SessionStore } from '@core/auth/session.store';
@@ -70,9 +72,8 @@ import {
  * activity the API answers 200 with a message and no statement — so the
  * confirmation reports that outcome rather than treating it as a failure.
  *
- * **The window is a hint**: `resolvePeriodForWindow` snaps it to the vendor's
- * configured cadence before generating, which is why the settings screen
- * matters more than the dates typed here.
+ * The selected dates are exact UTC boundaries, with the end excluded.
+ * Only elapsed windows can close; generation does not snap dates to a cadence.
  *
  * ⚠️ **The export does not arrive here** — it queues a job and answers 202
  * with a message, with no status route and no download.
@@ -179,14 +180,17 @@ export class SettlementListComponent implements OnInit {
   /** What the last generate produced: a statement, or nothing at all. */
   readonly generateOutcome = signal<'created' | 'no-activity' | null>(null);
 
+  readonly generateLatestEnd = signal(utcDay());
+  private readonly defaultWindow = previousClosedMonth();
+
   readonly generateForm = this.fb.group(
     {
       vendor_id: this.fb.control<number | null>(null, Validators.required),
       currency_id: this.fb.control<number | null>(null, Validators.required),
-      from: ['', Validators.required],
-      to: ['', Validators.required],
+      from: [this.defaultWindow.from, Validators.required],
+      to: [this.defaultWindow.to, Validators.required],
     },
-    { validators: dateRangeValidator('from', 'to') },
+    { validators: [dateRangeValidator('from', 'to'), closedWindowValidator] },
   );
 
   readonly exportForm = this.fb.group(
@@ -234,6 +238,8 @@ export class SettlementListComponent implements OnInit {
   }
 
   toggleGenerate(): void {
+    this.generateLatestEnd.set(utcDay());
+    this.generateForm.updateValueAndValidity();
     this.generateOpen.update((open) => !open);
     this.generateOutcome.set(null);
   }
@@ -242,7 +248,20 @@ export class SettlementListComponent implements OnInit {
     this.exportOpen.update((open) => !open);
   }
 
+  generateMinimumEnd(): string | null {
+    const from = this.generateForm.controls.from.value;
+    return validDay(from) ? shiftDay(from, 1) : null;
+  }
+
+  generateMaximumStart(): string {
+    const to = this.generateForm.controls.to.value;
+    const end = validDay(to) && to <= this.generateLatestEnd() ? to : this.generateLatestEnd();
+    return shiftDay(end, -1);
+  }
+
   confirmGenerate(): void {
+    this.generateLatestEnd.set(utcDay());
+    this.generateForm.updateValueAndValidity();
     this.generateForm.markAllAsTouched();
     if (this.generateForm.invalid) {
       return;
@@ -257,8 +276,15 @@ export class SettlementListComponent implements OnInit {
         confirmLabel: 'settlements.generate.confirm',
         destructive: false,
       },
-      () =>
-        this.api.generateSettlement(
+      () => {
+        // The confirmation can remain open across a clock correction or form edit.
+        // Recheck the frozen submitted window, without substituting a different one.
+        if (!validClosedWindow(raw.from, raw.to)) {
+          this.generateLatestEnd.set(utcDay());
+          this.generateForm.setErrors({ ...this.generateForm.errors, elapsedWindow: true });
+          return EMPTY;
+        }
+        return this.api.generateSettlement(
           {
             vendor_id: raw.vendor_id as number,
             currency_id: raw.currency_id as number,
@@ -266,7 +292,8 @@ export class SettlementListComponent implements OnInit {
             to: raw.to,
           },
           formWriteOptions(),
-        ),
+        );
+      },
       {
         success: 'settlements.generate.success',
         onSuccess: (settlement) => {
@@ -307,4 +334,36 @@ export class SettlementListComponent implements OnInit {
       { success: 'settlements.export.queued' },
     );
   }
+}
+
+function utcDay(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+function validDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function shiftDay(day: string, amount: number): string {
+  const date = new Date(day + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
+function previousClosedMonth(): { from: string; to: string } {
+  const now = new Date(),
+    year = now.getUTCFullYear(),
+    month = now.getUTCMonth();
+  return {
+    from: new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10),
+    to: new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10),
+  };
+}
+function validClosedWindow(from: string, to: string): boolean {
+  return validDay(from) && validDay(to) && from < to && to <= utcDay();
+}
+function closedWindowValidator(control: AbstractControl): ValidationErrors | null {
+  const from = control.get('from')?.value,
+    to = control.get('to')?.value;
+  if (!from || !to) return null;
+  return validClosedWindow(from, to) ? null : { elapsedWindow: true };
 }

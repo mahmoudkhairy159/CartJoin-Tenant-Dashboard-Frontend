@@ -1,0 +1,447 @@
+{
+  "report_type": "merchant-lifecycle",
+  "available": true,
+  "period_start": "2026-08-01",
+  "period_end": "2026-10-31",
+  "as_of": "2026-11-19T00:00:00+00:00",
+  "definition_version": 1,
+  "generated_at": "2026-11-19T10:00:00+00:00",
+  "data": {
+    "applications": {
+      "applicable": true,
+      "basis": "submitted_application",
+      "submitted": 0,
+      "provisioned": 0,
+      "rejected": 0,
+      "open": 0,
+      "unknown": 0,
+      "complete": true
+    },
+    "businesses": {
+      "applicable": true,
+      "basis": "provisioned_tenant",
+      "count": 1,
+      "cohorts": [
+        {
+          "month": "2026-08",
+          "count": 1,
+          "complete": true
+        }
+      ],
+      "complete": true
+    },
+    "workspaces": {
+      "applicable": true,
+      "basis": "first_approved_workspace",
+      "count": 0,
+      "cohorts": [],
+      "complete": true
+    },
+    "activation": {
+      "businesses": {
+        "applicable": true,
+        "population": 1,
+        "milestones": {
+          "owner_access": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "eligible_offer": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "funded_purchase": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "complete_dispatch": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "complete_delivery": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "reconciled_statement": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 1,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": false,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          }
+        },
+        "complete": false
+      },
+      "workspaces": {
+        "applicable": true,
+        "population": 0,
+        "milestones": {
+          "owner_access": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "eligible_offer": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "funded_purchase": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "complete_dispatch": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "complete_delivery": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          },
+          "reconciled_statement": {
+            "observed": 0,
+            "not_observed": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "proven_first": 0,
+            "complete": true,
+            "latency": {
+              "sample_count": 0,
+              "percentile_method": "nearest_rank",
+              "duration_rounding": "floor_to_whole_seconds",
+              "p50_seconds": null,
+              "p90_seconds": null
+            }
+          }
+        },
+        "complete": true
+      }
+    },
+    "commercial_retention": {
+      "businesses": {
+        "applicable": true,
+        "basis": "inception_month",
+        "offset_months": 12,
+        "cohorts": [
+          {
+            "month": "2026-08",
+            "merchants": 1,
+            "month_zero_active": 1,
+            "complete": true,
+            "cells": [
+              {
+                "offset": 0,
+                "month": "2026-08",
+                "observation": "complete",
+                "active": 1,
+                "repeat_active": 1,
+                "complete": true,
+                "activity_share_pct": "100.00",
+                "repeat_retention_pct": "100.00"
+              },
+              {
+                "offset": 1,
+                "month": "2026-09",
+                "observation": "complete",
+                "active": 1,
+                "repeat_active": 1,
+                "complete": true,
+                "activity_share_pct": "100.00",
+                "repeat_retention_pct": "100.00"
+              },
+              {
+                "offset": 2,
+                "month": "2026-10",
+                "observation": "complete",
+                "active": 0,
+                "repeat_active": 0,
+                "complete": true,
+                "activity_share_pct": "0.00",
+                "repeat_retention_pct": "0.00"
+              },
+              {
+                "offset": 3,
+                "month": "2026-11",
+                "observation": "partial",
+                "active": 0,
+                "repeat_active": 0,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 4,
+                "month": "2026-12",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 5,
+                "month": "2027-01",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 6,
+                "month": "2027-02",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 7,
+                "month": "2027-03",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 8,
+                "month": "2027-04",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 9,
+                "month": "2027-05",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 10,
+                "month": "2027-06",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              },
+              {
+                "offset": 11,
+                "month": "2027-07",
+                "observation": "future",
+                "active": null,
+                "repeat_active": null,
+                "complete": true,
+                "activity_share_pct": null,
+                "repeat_retention_pct": null
+              }
+            ]
+          }
+        ],
+        "complete": true
+      },
+      "workspaces": {
+        "applicable": true,
+        "basis": "inception_month",
+        "offset_months": 12,
+        "cohorts": [],
+        "complete": true
+      }
+    },
+    "billing_recovery": {
+      "applicable": true,
+      "basis": "episode_opened_in_period",
+      "episodes": {
+        "renewal_gap": {
+          "opened": 0,
+          "payment_recovered": 0,
+          "service_restored": 0,
+          "resolved_without_capture": 0,
+          "open": 0,
+          "terminal": 0,
+          "unknown": 0,
+          "complete": true
+        },
+        "initial_payment_failure": {
+          "opened": 0,
+          "payment_recovered": 0,
+          "service_restored": 0,
+          "resolved_without_capture": 0,
+          "open": 0,
+          "terminal": 0,
+          "unknown": 0,
+          "complete": true
+        },
+        "paid_unprovisioned": {
+          "opened": 0,
+          "payment_recovered": 0,
+          "service_restored": 0,
+          "resolved_without_capture": 0,
+          "open": 0,
+          "terminal": 0,
+          "unknown": 0,
+          "complete": true
+        }
+      },
+      "event_counts": {
+        "opened": 0,
+        "payment_failed": 0,
+        "payment_recovered": 0,
+        "service_restored": 0,
+        "term_applied": 0,
+        "resolved_no_charge": 0,
+        "voided": 0,
+        "intentional_cancel": 0
+      },
+      "complete": true
+    },
+    "coverage": {
+      "complete": true,
+      "sources": {
+        "businesses": {
+          "complete": true,
+          "source_rollout_at": null,
+          "legacy_scope_unresolved": false,
+          "unknown_baseline": 0,
+          "unknown_time": 0,
+          "unknown_provenance": 0,
+          "reason": null
+        }
+      },
+      "unknown_baselines": 0,
+      "unknown_time": 0,
+      "unknown_provenance": 0,
+      "test_excluded": 0
+    }
+  }
+}

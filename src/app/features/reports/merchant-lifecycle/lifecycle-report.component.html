@@ -1,0 +1,580 @@
+<app-entity-card [title]="'merchantLifecycle.title' | translate">
+  <p class="intro">{{ 'merchantLifecycle.description' | translate }}</p>
+  <p class="notice">
+    {{
+      (audience === 'vendor' ? 'merchantLifecycle.vendorScope' : 'merchantLifecycle.storeScope')
+        | translate
+    }}
+  </p>
+  <form class="filters" (ngSubmit)="apply()">
+    <label
+      >{{ 'merchantLifecycle.from' | translate
+      }}<input
+        type="month"
+        name="lifecycleFrom"
+        [ngModel]="fromMonth()"
+        (ngModelChange)="fromMonth.set($event)"
+        [max]="maxMonth"
+        required
+    /></label>
+    <label
+      >{{ 'merchantLifecycle.to' | translate
+      }}<input
+        type="month"
+        name="lifecycleTo"
+        [ngModel]="toMonth()"
+        (ngModelChange)="toMonth.set($event)"
+        [max]="maxMonth"
+        required
+    /></label>
+    <app-action-button type="submit" variant="secondary">{{
+      'merchantLifecycle.apply' | translate
+    }}</app-action-button>
+    <app-action-button
+      type="button"
+      variant="secondary"
+      [disabled]="dirty() || loading()"
+      (clicked)="load()"
+      >{{ 'merchantLifecycle.refresh' | translate }}</app-action-button
+    >
+  </form>
+  <p class="hint">{{ 'merchantLifecycle.windowHint' | translate }}</p>
+  @if (rangeError()) {
+    <p role="alert">{{ 'merchantLifecycle.rangeError' | translate }}</p>
+  }
+  @if (dirty()) {
+    <p role="status">{{ 'merchantLifecycle.applyFirst' | translate }}</p>
+  }
+  <div class="actions">
+    <app-action-button
+      *appHasPermission="generatePermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      (clicked)="requestGeneration()"
+      >{{ 'merchantLifecycle.generate' | translate }}</app-action-button
+    >
+    <app-action-button
+      *appHasPermission="exportPermission"
+      variant="secondary"
+      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      (clicked)="requestExport()"
+      >{{ 'merchantLifecycle.export' | translate }}</app-action-button
+    >
+  </div>
+  @if (generation(); as job) {
+    <p class="notice" [attr.role]="job.status === 'failed' ? 'alert' : 'status'">
+      {{ 'merchantLifecycle.generation.' + job.status | translate }}
+    </p>
+  }
+  @if (generationWaiting()) {
+    <p role="status">{{ 'merchantLifecycle.waiting' | translate }}</p>
+  }
+  @if (generationError()) {
+    <p role="alert">{{ 'merchantLifecycle.generationError' | translate }}</p>
+  }
+  @if (exportJob(); as job) {
+    <p role="status">{{ 'merchantLifecycle.exportState.' + job.status | translate }}</p>
+    @if (job.status === 'ready') {
+      <app-action-button
+        *appHasPermission="exportPermission"
+        variant="secondary"
+        [disabled]="downloading() || dirty()"
+        (clicked)="download()"
+        >{{ 'merchantLifecycle.download' | translate }}</app-action-button
+      >
+    }
+  }
+  @if (exportWaiting()) {
+    <p>
+      {{ 'merchantLifecycle.waiting' | translate }}
+      <button type="button" (click)="recheckExport()">
+        {{ 'merchantLifecycle.recheckExport' | translate }}
+      </button>
+    </p>
+  }
+  @if (exportError()) {
+    <p role="alert">{{ 'merchantLifecycle.exportError' | translate }}</p>
+  }
+  @if (loading()) {
+    <p role="status">{{ 'merchantLifecycle.loading' | translate }}</p>
+  } @else if (error()) {
+    <p role="alert">{{ 'merchantLifecycle.error' | translate }}</p>
+  } @else if (snapshot(); as report) {
+    @if (!report.available) {
+      <p class="notice">{{ 'merchantLifecycle.missing' | translate }}</p>
+    } @else {
+      @if (report.stale) {
+        <p class="notice" role="status">{{ 'merchantLifecycle.stale' | translate }}</p>
+      }
+      <dl class="metadata">
+        <div>
+          <dt>{{ 'merchantLifecycle.window' | translate }}</dt>
+          <dd>
+            <bdi
+              >{{ report.period_start + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }} –
+              {{ report.period_end + 'T00:00:00Z' | date: 'mediumDate' : 'UTC' : language() }}</bdi
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'merchantLifecycle.cutoff' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.as_of | date: 'medium' : 'UTC' : language() }}</bdi>
+            {{ 'merchantLifecycle.utcExclusive' | translate }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'merchantLifecycle.generated' | translate }}</dt>
+          <dd>
+            <bdi>{{ report.generated_at | date: 'medium' : 'UTC' : language() }}</bdi> UTC
+          </dd>
+        </div>
+        @if (report.stale) {
+          <div>
+            <dt>{{ 'merchantLifecycle.expectedCutoff' | translate }}</dt>
+            <dd>{{ report.expected_as_of | date: 'medium' : 'UTC' : language() }} UTC</dd>
+          </div>
+        }
+      </dl>
+      @if (report.data; as data) {
+        <nav class="section-links" [attr.aria-label]="'merchantLifecycle.jump' | translate">
+          @for (key of sectionKeys; track key) {
+            <a [href]="'#lifecycle-' + key">{{
+              'merchantLifecycle.sections.' + key | translate
+            }}</a>
+          }
+        </nav>
+        <section aria-labelledby="lifecycle-applications">
+          <h2 id="lifecycle-applications">
+            {{ 'merchantLifecycle.sections.applications' | translate }}
+          </h2>
+          <p class="basis">{{ 'merchantLifecycle.hints.applications' | translate }}</p>
+          @if (!data.applications.applicable) {
+            <p class="notice">{{ 'merchantLifecycle.notApplicable' | translate }}</p>
+          } @else {
+            <p>
+              {{
+                (data.applications.complete
+                  ? 'merchantLifecycle.supported'
+                  : 'merchantLifecycle.incomplete'
+                ) | translate
+              }}
+            </p>
+            <dl class="population">
+              @for (field of applicationFields; track field) {
+                <div>
+                  <dt>{{ 'merchantLifecycle.applications.' + field | translate }}</dt>
+                  <dd>{{ data.applications[field] }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </section>
+        @for (group of groups; track group) {
+          <section [attr.aria-labelledby]="'lifecycle-' + group">
+            <h2 [id]="'lifecycle-' + group">
+              {{ 'merchantLifecycle.sections.' + group | translate }}
+            </h2>
+            <p class="basis">{{ 'merchantLifecycle.hints.' + group | translate }}</p>
+            @if (!data[group].applicable) {
+              <p class="notice">{{ 'merchantLifecycle.notApplicable' | translate }}</p>
+            } @else {
+              <p>
+                {{
+                  (data[group].complete
+                    ? 'merchantLifecycle.supported'
+                    : 'merchantLifecycle.incomplete'
+                  ) | translate
+                }}
+              </p>
+              <p>
+                <strong>{{ 'merchantLifecycle.knownPopulation' | translate }}: </strong
+                ><bdi>{{ data[group].count }}</bdi>
+              </p>
+              @if (data[group].cohorts.length === 0) {
+                <p>{{ 'merchantLifecycle.noRecordedCohorts' | translate }}</p>
+              } @else {
+                <div
+                  class="matrix-scroll"
+                  tabindex="0"
+                  role="region"
+                  [attr.aria-label]="'merchantLifecycle.sections.' + group | translate"
+                >
+                  <table class="matrix compact-matrix">
+                    <caption>
+                      {{
+                        'merchantLifecycle.inceptionCaption' | translate
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'merchantLifecycle.cohortMonth' | translate }}</th>
+                        <th scope="col">{{ 'merchantLifecycle.knownPopulation' | translate }}</th>
+                        <th scope="col">{{ 'merchantLifecycle.evidence' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (cohort of data[group].cohorts; track cohort.month) {
+                        <tr>
+                          <th scope="row">
+                            {{
+                              cohort.month + '-01T00:00:00Z' | date: 'MMM y' : 'UTC' : language()
+                            }}
+                          </th>
+                          <td>{{ cohort.count }}</td>
+                          <td>
+                            {{
+                              (cohort.complete
+                                ? 'merchantLifecycle.supported'
+                                : 'merchantLifecycle.incomplete'
+                              ) | translate
+                            }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+          </section>
+        }
+        <section aria-labelledby="lifecycle-activation">
+          <h2 id="lifecycle-activation">
+            {{ 'merchantLifecycle.sections.activation' | translate }}
+          </h2>
+          <p class="basis">{{ 'merchantLifecycle.hints.activation' | translate }}</p>
+          <p class="notice">{{ 'merchantLifecycle.activationLimits' | translate }}</p>
+          @for (group of groups; track group) {
+            <h3>{{ 'merchantLifecycle.groups.' + group | translate }}</h3>
+            @if (!data.activation[group].applicable) {
+              <p>{{ 'merchantLifecycle.notApplicable' | translate }}</p>
+            } @else {
+              <p>
+                {{ 'merchantLifecycle.knownPopulation' | translate }}:
+                <bdi>{{ data.activation[group].population }}</bdi> ·
+                {{
+                  (data.activation[group].complete
+                    ? 'merchantLifecycle.supported'
+                    : 'merchantLifecycle.incomplete'
+                  ) | translate
+                }}
+              </p>
+              <div
+                class="matrix-scroll"
+                tabindex="0"
+                role="region"
+                [attr.aria-label]="'merchantLifecycle.groups.' + group | translate"
+              >
+                <table class="matrix activation-matrix">
+                  <caption>
+                    {{
+                      'merchantLifecycle.activationCaption' | translate
+                    }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'merchantLifecycle.milestone' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.observed' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.notObserved' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.unknown' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.naCount' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.provenFirst' | translate }}</th>
+                      <th scope="col">{{ 'merchantLifecycle.sampleCount' | translate }}</th>
+                      <th scope="col">P50 ({{ 'merchantLifecycle.seconds' | translate }})</th>
+                      <th scope="col">P90 ({{ 'merchantLifecycle.seconds' | translate }})</th>
+                      <th scope="col">{{ 'merchantLifecycle.evidence' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of data.activation[group].milestones; track row.key) {
+                      <tr>
+                        <th scope="row">
+                          {{ 'merchantLifecycle.milestones.' + row.key | translate }}
+                        </th>
+                        <td>{{ row.observed }}</td>
+                        <td>{{ row.not_observed }}</td>
+                        <td>{{ row.unknown }}</td>
+                        <td>{{ row.not_applicable }}</td>
+                        <td>{{ row.proven_first }}</td>
+                        <td>{{ row.latency.sample_count }}</td>
+                        <td>
+                          {{
+                            row.latency.p50_seconds === null
+                              ? ('merchantLifecycle.notAvailable' | translate)
+                              : row.latency.p50_seconds
+                          }}
+                        </td>
+                        <td>
+                          {{
+                            row.latency.p90_seconds === null
+                              ? ('merchantLifecycle.notAvailable' | translate)
+                              : row.latency.p90_seconds
+                          }}
+                        </td>
+                        <td>
+                          {{
+                            (row.complete
+                              ? 'merchantLifecycle.supported'
+                              : 'merchantLifecycle.incomplete'
+                            ) | translate
+                          }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </section>
+        <section aria-labelledby="lifecycle-commercial_retention">
+          <h2 id="lifecycle-commercial_retention">
+            {{ 'merchantLifecycle.sections.commercial_retention' | translate }}
+          </h2>
+          <p class="basis">{{ 'merchantLifecycle.hints.commercial_retention' | translate }}</p>
+          <fieldset class="retention-modes">
+            <legend>{{ 'merchantLifecycle.retentionMeasure' | translate }}</legend>
+            <label
+              ><input
+                type="radio"
+                name="lifecycleRetention"
+                value="activity"
+                [checked]="retentionMode() === 'activity'"
+                (change)="retentionMode.set('activity')"
+              />{{ 'merchantLifecycle.activity' | translate }}</label
+            ><label
+              ><input
+                type="radio"
+                name="lifecycleRetention"
+                value="repeat"
+                [checked]="retentionMode() === 'repeat'"
+                (change)="retentionMode.set('repeat')"
+              />{{ 'merchantLifecycle.repeat' | translate }}</label
+            >
+          </fieldset>
+          <p class="notice">
+            {{
+              (retentionMode() === 'activity'
+                ? 'merchantLifecycle.activityDefinition'
+                : 'merchantLifecycle.repeatDefinition'
+              ) | translate
+            }}
+          </p>
+          @for (group of groups; track group) {
+            <h3>{{ 'merchantLifecycle.groups.' + group | translate }}</h3>
+            @if (!data.commercial_retention[group].applicable) {
+              <p>{{ 'merchantLifecycle.notApplicable' | translate }}</p>
+            } @else {
+              <p>
+                {{
+                  (data.commercial_retention[group].complete
+                    ? 'merchantLifecycle.supported'
+                    : 'merchantLifecycle.incomplete'
+                  ) | translate
+                }}
+              </p>
+              @if (data.commercial_retention[group].cohorts.length === 0) {
+                <p>{{ 'merchantLifecycle.noRecordedCohorts' | translate }}</p>
+              } @else {
+                <div
+                  class="matrix-scroll"
+                  tabindex="0"
+                  role="region"
+                  [attr.aria-label]="
+                    ('merchantLifecycle.groups.' + group | translate) +
+                    ' — ' +
+                    ((retentionMode() === 'activity'
+                      ? 'merchantLifecycle.activity'
+                      : 'merchantLifecycle.repeat'
+                    ) | translate)
+                  "
+                >
+                  <table class="matrix retention-matrix">
+                    <caption>
+                      {{
+                        'merchantLifecycle.retentionCaption' | translate
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'merchantLifecycle.cohortMonth' | translate }}</th>
+                        <th scope="col">{{ 'merchantLifecycle.inceptionBaseline' | translate }}</th>
+                        <th scope="col">{{ 'merchantLifecycle.monthZeroBaseline' | translate }}</th>
+                        @for (offset of offsets; track offset) {
+                          <th scope="col">
+                            {{ 'merchantLifecycle.offset' | translate }}{{ offset }}
+                          </th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        cohort of data.commercial_retention[group].cohorts;
+                        track cohort.month
+                      ) {
+                        <tr>
+                          <th scope="row">
+                            {{ cohort.month + '-01T00:00:00Z' | date: 'MMM y' : 'UTC' : language()
+                            }}<span class="cell-status">{{
+                              (cohort.complete
+                                ? 'merchantLifecycle.supported'
+                                : 'merchantLifecycle.incomplete'
+                              ) | translate
+                            }}</span>
+                          </th>
+                          <td>{{ cohort.merchants }}</td>
+                          <td>{{ cohort.month_zero_active }}</td>
+                          @for (cell of cohort.cells; track cell.offset) {
+                            <td [attr.title]="cell.month">
+                              <span class="cell-count">{{
+                                (retentionMode() === 'activity'
+                                  ? cell.active
+                                  : cell.repeat_active) === null
+                                  ? ('merchantLifecycle.notAvailable' | translate)
+                                  : retentionMode() === 'activity'
+                                    ? cell.active
+                                    : cell.repeat_active
+                              }}</span
+                              ><span class="cell-rate">{{
+                                (retentionMode() === 'activity'
+                                  ? cell.activity_share_pct
+                                  : cell.repeat_retention_pct) === null
+                                  ? ('merchantLifecycle.notAvailable' | translate)
+                                  : (retentionMode() === 'activity'
+                                      ? cell.activity_share_pct
+                                      : cell.repeat_retention_pct) + '%'
+                              }}</span
+                              ><span class="cell-status">{{
+                                'merchantLifecycle.observation.' + cell.observation | translate
+                              }}</span>
+                              @if (!cell.complete) {
+                                <span class="cell-status">{{
+                                  'merchantLifecycle.incomplete' | translate
+                                }}</span>
+                              }
+                            </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+          }
+        </section>
+        <section aria-labelledby="lifecycle-billing_recovery">
+          <h2 id="lifecycle-billing_recovery">
+            {{ 'merchantLifecycle.sections.billing_recovery' | translate }}
+          </h2>
+          <p class="basis">{{ 'merchantLifecycle.hints.billing_recovery' | translate }}</p>
+          <p class="basis" data-testid="billing-term-basis">
+            {{ 'merchantLifecycle.billingTermHint' | translate }}
+          </p>
+          @if (!data.billing_recovery.applicable) {
+            <p class="notice">{{ 'merchantLifecycle.notApplicable' | translate }}</p>
+          } @else {
+            <p>
+              {{
+                (data.billing_recovery.complete
+                  ? 'merchantLifecycle.supported'
+                  : 'merchantLifecycle.incomplete'
+                ) | translate
+              }}
+            </p>
+            @for (episode of data.billing_recovery.episodes; track episode.key) {
+              <h3>{{ 'merchantLifecycle.episodes.' + episode.key | translate }}</h3>
+              <p>
+                {{
+                  (episode.complete
+                    ? 'merchantLifecycle.supported'
+                    : 'merchantLifecycle.incomplete'
+                  ) | translate
+                }}
+              </p>
+              <dl class="population">
+                @for (field of episodeFields; track field) {
+                  <div>
+                    <dt>{{ 'merchantLifecycle.episodeFields.' + field | translate }}</dt>
+                    <dd>{{ episode[field] }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            <h3>{{ 'merchantLifecycle.billingEventsTitle' | translate }}</h3>
+            <p>{{ 'merchantLifecycle.billingEventsHint' | translate }}</p>
+            <dl class="population">
+              @for (event of data.billing_recovery.event_counts; track event.key) {
+                <div>
+                  <dt>{{ 'merchantLifecycle.billingEvents.' + event.key | translate }}</dt>
+                  <dd>{{ event.count }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </section>
+        <section aria-labelledby="lifecycle-coverage">
+          <h2 id="lifecycle-coverage">{{ 'merchantLifecycle.sections.coverage' | translate }}</h2>
+          <p class="basis">{{ 'merchantLifecycle.hints.coverage' | translate }}</p>
+          <p class="notice">
+            {{
+              (data.coverage.complete
+                ? 'merchantLifecycle.supported'
+                : 'merchantLifecycle.incomplete'
+              ) | translate
+            }}
+          </p>
+          <dl class="population">
+            @for (field of coverageFields; track field) {
+              <div>
+                <dt>{{ 'merchantLifecycle.coverage.' + field | translate }}</dt>
+                <dd>{{ data.coverage[field] }}</dd>
+              </div>
+            }
+          </dl>
+          @if (data.coverage.sources.length === 0) {
+            <p>{{ 'merchantLifecycle.noSources' | translate }}</p>
+          }
+          @for (source of data.coverage.sources; track source.key) {
+            <h3>{{ 'merchantLifecycle.sources.' + source.key | translate }}</h3>
+            <p>
+              {{
+                (source.complete ? 'merchantLifecycle.supported' : 'merchantLifecycle.incomplete')
+                  | translate
+              }}
+            </p>
+            @if (source.reason) {
+              <p>{{ 'merchantLifecycle.sourceReason.' + source.reason | translate }}</p>
+            }
+            @if (source.legacy_scope_unresolved) {
+              <p>{{ 'merchantLifecycle.legacyScopeUnknown' | translate }}</p>
+            }
+            <p>
+              {{ 'merchantLifecycle.rollout' | translate }}:
+              <bdi>{{
+                source.source_rollout_at === null
+                  ? ('merchantLifecycle.notAvailable' | translate)
+                  : (source.source_rollout_at | date: 'medium' : 'UTC' : language())
+              }}</bdi>
+            </p>
+            <dl class="population">
+              <div>
+                <dt>{{ 'merchantLifecycle.sourceUnknownBaseline' | translate }}</dt>
+                <dd>{{ source.unknown_baseline }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'merchantLifecycle.sourceUnknownTime' | translate }}</dt>
+                <dd>{{ source.unknown_time }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'merchantLifecycle.sourceUnknownProvenance' | translate }}</dt>
+                <dd>{{ source.unknown_provenance }}</dd>
+              </div>
+            </dl>
+          }
+        </section>
+      }
+    }
+  }
+</app-entity-card>

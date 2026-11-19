@@ -39,6 +39,9 @@
       <h6 class="mb-8">{{ 'settlements.generate.title' | translate }}</h6>
       <!-- The window is snapped to the vendor's cadence before generating. -->
       <p class="muted-color mb-15">{{ 'settlements.generate.description' | translate }}</p>
+      <p class="muted-color mb-15" data-testid="settlement-window-basis">
+        {{ 'settlements.generate.utcWindow' | translate }}
+      </p>
 
       @if (generateOutcome() === 'no-activity') {
         <p class="muted-color mb-15" data-testid="settlement-generate-no-activity">
@@ -71,6 +74,7 @@
               formControlName="from"
               inputId="generate-from"
               testId="generate-from"
+              [max]="generateMaximumStart()"
               [label]="'settlements.fields.from' | translate"
               [required]="true"
             />
@@ -80,9 +84,16 @@
               formControlName="to"
               inputId="generate-to"
               testId="generate-to"
+              [min]="generateMinimumEnd()"
+              [max]="generateLatestEnd()"
               [label]="'settlements.fields.to' | translate"
               [required]="true"
             />
+            @if (generateForm.errors?.['elapsedWindow']) {
+              <p class="settlements-list__error mt-8 mb-0" data-testid="settlement-window-error">
+                {{ 'settlements.generate.elapsedWindowError' | translate }}
+              </p>
+            }
             @if (generateForm.errors?.['dateRange']) {
               <p class="settlements-list__error mt-8 mb-0">
                 {{ 'settlements.errors.dateRange' | translate }}
@@ -96,6 +107,7 @@
           variant="primary"
           icon="ri-file-add-line"
           testId="generate-settlement"
+          [disabled]="generateForm.invalid"
         >
           {{ 'settlements.generate.confirm' | translate }}
         </app-action-button>

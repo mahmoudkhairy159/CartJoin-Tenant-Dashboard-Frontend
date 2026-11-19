@@ -159,6 +159,12 @@
         a decimal string and is printed exactly as received — no pipe, no
         parseFloat, no locale grouping.
       -->
+      @if (type() === 'profit') {
+        <p class="muted-color mb-15" data-testid="profit-basis">
+          {{ 'reports.profitBasis' | translate }}
+        </p>
+      }
+
       @if (metrics().length > 0) {
         <div class="row report-view__kpis" data-testid="report-metrics">
           @for (metric of metrics(); track metric.key) {
