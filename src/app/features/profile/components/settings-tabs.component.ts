@@ -97,7 +97,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
     @media (max-width: 767px) {
       a {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
       }
     }
   `,

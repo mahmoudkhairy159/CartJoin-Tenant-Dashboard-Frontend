@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 54fbcbd0. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -45,11 +45,19 @@ export * from './flash-sale-status';
 export * from './fulfillment-actor-type';
 export * from './fulfillment-projection-state';
 export * from './gateway-kind';
+export * from './gift-card-approval-action';
+export * from './gift-card-approval-status';
+export * from './gift-card-case-kind';
+export * from './gift-card-case-severity';
+export * from './gift-card-case-status';
+export * from './gift-card-delivery-status';
 export * from './gift-card-policy-status';
+export * from './gift-card-purchase-status';
 export * from './gift-card-reservation-status';
 export * from './gift-card-status';
 export * from './gift-card-transaction-type';
 export * from './gift-card-type';
+export * from './gift-card-work-status';
 export * from './import-job-status';
 export * from './inventory-adjustment-status';
 export * from './inventory-location-type';
@@ -123,6 +131,7 @@ export * from './recommendation-exclusion-scope';
 export * from './recommendation-placement';
 export * from './recommendation-rail';
 export * from './refund-destination';
+export * from './refund-funding-rail';
 export * from './refund-status';
 export * from './report-granularity';
 export * from './return-item-condition';

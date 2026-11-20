@@ -131,7 +131,7 @@ let nextDateFieldErrorId = 0;
 
     .date-field__error {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--dangerColor);
     }
 
@@ -146,7 +146,7 @@ let nextDateFieldErrorId = 0;
     .date-field__suffix-icon {
       position: static;
       inset: auto;
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       line-height: 1;
     }
     :host,

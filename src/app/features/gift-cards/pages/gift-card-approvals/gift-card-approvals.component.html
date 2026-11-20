@@ -1,0 +1,42 @@
+<app-entity-card [title]="'giftCardApprovals.title' | translate" [count]="page()?.pagination?.total ?? null">
+  @if (loading()) {
+    <app-loading-block [label]="'giftCardApprovals.loading' | translate" />
+  } @else if (error(); as message) {
+    <app-error-state [title]="'giftCardApprovals.loadError' | translate" [message]="message | translate"
+      [retryLabel]="'actions.retry' | translate" (retry)="reload()" />
+  } @else if (page(); as approvalPage) {
+    @if (approvalPage.items.length > 0) {
+      <app-data-table [columns]="columns()" [data]="approvalPage"
+        [tableLabel]="'giftCardApprovals.title' | translate" (pageChange)="loadPage($event)">
+        <ng-template appDataTableCell="action" let-row>
+          {{ ('giftCardApprovals.actions.' + row.action) | translate }}
+        </ng-template>
+        <ng-template appDataTableCell="status" let-row>
+          {{ ('giftCardApprovals.statuses.' + row.status) | translate }}
+        </ng-template>
+        <ng-template appDataTableCell="amount" let-row>
+          <bdi dir="ltr">{{ row.amount | money }} {{ currencyCode(row.currency_id) }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="actions" let-row>
+          <div class="d-flex align-items-center gap-2">
+            @if (row.card_public_id) {
+              <a [routerLink]="['/gift-cards', row.card_public_id]">{{ 'giftCardApprovals.viewCard' | translate }}</a>
+            }
+            @if (row.status_id === pending && !isOwnRequest(row)) {
+              <app-action-button *appHasPermission="reviewPermission" variant="secondary" (clicked)="review(row, 'approve')">
+                {{ 'giftCardApprovals.approve' | translate }}
+              </app-action-button>
+              <app-action-button *appHasPermission="reviewPermission" variant="secondary" (clicked)="review(row, 'reject')">
+                {{ 'giftCardApprovals.reject' | translate }}
+              </app-action-button>
+            }
+          </div>
+        </ng-template>
+      </app-data-table>
+    } @else {
+      <app-empty-state [title]="'giftCardApprovals.empty' | translate" />
+    }
+  } @else {
+    <app-empty-state [title]="'giftCardApprovals.empty' | translate" />
+  }
+</app-entity-card>

@@ -1,23 +1,25 @@
 import * as enums from '@domain/enums';
 import { CouponType, ProductStatus } from '@domain/enums';
-import { enumColor } from './enum-colors';
+import { enumColor, enumTone } from './enum-colors';
+
+const TONES = ['success', 'warning', 'danger', 'info', 'neutral'];
 
 describe('enum colors', () => {
-  it('gives every member of every generated enum a distinct color', () => {
+  it('paints every member of every generated enum with one of the five semantic tones', () => {
     for (const [name, source] of Object.entries(enums)) {
       if (!source || typeof source !== 'object' || Array.isArray(source) || name.endsWith('Labels'))
         continue;
-      const values = Object.values(source) as (string | number)[];
-      expect(new Set(values.map((value) => enumColor(name, value, {}))).size, name).toBe(
-        values.length,
-      );
+      for (const value of Object.values(source) as (string | number)[]) {
+        expect(TONES, `${name}.${value}`).toContain(enumTone(name, value, {}));
+      }
     }
   });
 
-  it('reserves semantic colors before allocating categories', () => {
-    expect(enumColor('ProductStatus', ProductStatus.ACTIVE, {})).toBe('var(--appEnumGreen)');
-    expect(enumColor('ProductStatus', ProductStatus.DRAFT, {})).toContain('--appEnumGrey');
-    expect(enumColor('ProductStatus', ProductStatus.UNDER_REVIEW, {})).toBe('var(--appEnumAmber)');
+  it('maps known states semantically and leaves the rest neutral', () => {
+    expect(enumColor('ProductStatus', ProductStatus.ACTIVE, {})).toBe('var(--cj-success)');
+    expect(enumTone('ProductStatus', ProductStatus.DRAFT, {})).toBe('neutral');
+    expect(enumColor('ProductStatus', ProductStatus.UNDER_REVIEW, {})).toBe('var(--cj-warning)');
+    expect(enumTone('CouponType', CouponType.FIXED, {})).toBe('neutral');
   });
 
   it('keeps colors stable across locale, label order and legacy variant overrides', () => {
@@ -31,7 +33,7 @@ describe('enum colors', () => {
   });
 
   it('keeps disabled boolean chips neutral and inverted blocked flags negative', () => {
-    expect(enumColor('', 0, { 0: 'Disabled', 1: 'Enabled' })).toBe('var(--appEnumGrey)');
-    expect(enumColor('', 1, { 0: 'Allowed', 1: 'Blocked' }, 'danger')).toBe('var(--appEnumRose)');
+    expect(enumTone('', 0, { 0: 'Disabled', 1: 'Enabled' })).toBe('neutral');
+    expect(enumColor('', 1, { 0: 'Allowed', 1: 'Blocked' }, 'danger')).toBe('var(--cj-danger)');
   });
 });

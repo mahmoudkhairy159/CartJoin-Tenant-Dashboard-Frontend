@@ -90,6 +90,16 @@
                 />
               </div>
             </div>
+            <div class="col-lg-4">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-medium" for="gift-card-approval-threshold">
+                  {{ 'giftCardApprovals.threshold' | translate }}
+                </label>
+                <input id="gift-card-approval-threshold" class="input-control" type="text" inputmode="decimal" dir="ltr"
+                  formControlName="approval_threshold" aria-describedby="gift-card-approval-threshold-help" />
+                <p id="gift-card-approval-threshold-help" class="muted-color">{{ 'giftCardApprovals.thresholdHelp' | translate }}</p>
+              </div>
+            </div>
             <div class="col-lg-3 col-md-6">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-medium gray-color" for="policy-expiry">

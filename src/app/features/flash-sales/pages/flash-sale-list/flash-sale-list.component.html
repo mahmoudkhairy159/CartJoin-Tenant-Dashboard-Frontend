@@ -66,7 +66,7 @@
               [labelMap]="statusLabels()"
             />
             @if (row.phase === 'scheduled' || row.phase === 'archived') {
-              <span class="badge text-bg-light">{{ ('flashOperations.phase.' + row.phase) | translate }}</span>
+              <app-status-chip variant="neutral" [value]="row.phase" [displayLabel]="('flashOperations.phase.' + row.phase) | translate" />
             }
           </ng-template>
 

@@ -1,0 +1,143 @@
+<mat-card class="tagus-card mb-25">
+  <mat-card-header><h5 class="mb-0">{{ 'cmsEditorial.title' | translate }}</h5></mat-card-header>
+  <mat-card-content class="editorial">
+    @if (error()) {
+      <app-alert tone="danger">{{ error() }}</app-alert>
+    }
+    @if (record().moderation_held_at) {
+      <app-alert tone="danger">
+        {{ 'cmsEditorial.held' | translate }}
+        <bdi>{{ record().moderation_reason }}</bdi>
+      </app-alert>
+    }
+    <div class="editorial-actions">
+      <app-action-button variant="secondary" [disabled]="busy()" (clicked)="historyForRecord()">
+        {{ 'cmsEditorial.history' | translate }}
+      </app-action-button>
+      @if (page(); as previewPage) {
+        @if (!previewPage.moderation_held_at) {
+        <app-action-button *appHasPermission="editPermission()" variant="secondary" [disabled]="busy()" (clicked)="preparePreview()">
+          {{ 'cmsEditorial.preparePreview' | translate }}
+        </app-action-button>
+        @if (previewLink(); as preview) {
+          <a [href]="preview.url" target="_blank" rel="noopener noreferrer">
+            {{ 'cmsEditorial.openPreview' | translate }}
+          </a>
+        }
+        }
+      }
+      @if (block(); as currentBlock) {
+        @if (!currentBlock.moderation_held_at && (currentBlock.has_unpublished_changes || currentBlock.is_active !== 1)) {
+          <app-action-button *appHasPermission="editPermission()" variant="primary" [disabled]="busy()" (clicked)="publishReusable()">
+            {{ 'cmsEditorial.publishBlock' | translate }}
+          </app-action-button>
+        }
+      }
+      @if (menu(); as currentMenu) {
+        @if (!currentMenu.moderation_held_at && (currentMenu.has_unpublished_changes || currentMenu.is_active !== 1)) {
+          <app-action-button *appHasPermission="editPermission()" variant="primary" [disabled]="busy()" (clicked)="publishReusable()">
+            {{ 'cmsEditorial.publishMenu' | translate }}
+          </app-action-button>
+        }
+      }
+    </div>
+    @if (history(); as rows) {
+      <section>
+        <h6>{{ 'cmsEditorial.history' | translate }}</h6>
+        @if (rows.length) {
+          <ul class="editorial-list">
+            @for (row of rows; track row.id ?? row.revision) {
+              <li>
+                <span><bdi>#{{ row.revision }}</bdi> · {{ row.created_at | date: 'medium' }}
+                  @if (row.actor_id || row.created_by_id) { <bdi>· #{{ row.actor_id || row.created_by_id }}</bdi> }
+                </span>
+                <app-action-button *appHasPermission="editPermission()" variant="secondary" [disabled]="busy()" (clicked)="restore(row)">
+                  {{ 'cmsEditorial.restore' | translate }}
+                </app-action-button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>{{ 'cmsEditorial.emptyHistory' | translate }}</p>
+        }
+      </section>
+    }
+    @if (page(); as currentPage) {
+      @if (currentPage.has_unpublished_changes) {
+        <p>{{ 'cmsEditorial.unpublished' | translate }}</p>
+      }
+      <section *appHasPermission="'cms-pages.publish'">
+        @if (currentPage.schedule_error) {
+          <app-alert tone="danger">{{ 'cmsEditorial.scheduleFailed' | translate }}</app-alert>
+        }
+        @if (currentPage.scheduled_at) {
+          <p>{{ 'cmsEditorial.scheduledFor' | translate }} {{ scheduledLabel(currentPage.scheduled_at) }}</p>
+          <app-action-button variant="secondary" [disabled]="busy()" (clicked)="cancelSchedule()">
+            {{ 'cmsEditorial.cancelSchedule' | translate }}
+          </app-action-button>
+        } @else if (!currentPage.moderation_held_at && (currentPage.status === pageStatus.DRAFT || (currentPage.status === pageStatus.PUBLISHED && currentPage.has_unpublished_changes))) {
+          <label for="cms-scheduled-datetime">{{ 'cmsEditorial.schedule' | translate }} ({{ currentPage.editor_timezone || 'UTC' }})</label>
+          <div class="editorial-actions">
+            <input #when id="cms-scheduled-datetime" class="input-control" type="datetime-local" />
+            <app-action-button variant="secondary" [disabled]="busy()" (clicked)="schedule(when.value)">
+              {{ 'cmsEditorial.schedule' | translate }}
+            </app-action-button>
+          </div>
+        }
+      </section>
+      <section *appHasPermission="editPermission()">
+        <h6>{{ 'cmsEditorial.assets' | translate }}</h6>
+        <div class="editorial-actions">
+          <label for="cms-asset-file">{{ 'cmsEditorial.image' | translate }}</label>
+          <input #file id="cms-asset-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+        </div>
+        <div class="editorial-actions">
+          <label for="cms-asset-alt-en">{{ 'cmsEditorial.altEn' | translate }}</label>
+          <input #altEn id="cms-asset-alt-en" class="input-control" maxlength="255" dir="ltr" />
+          <label for="cms-asset-alt-ar">{{ 'cmsEditorial.altAr' | translate }}</label>
+          <input #altAr id="cms-asset-alt-ar" class="input-control" maxlength="255" dir="rtl" />
+          <label><input #social type="checkbox" /> {{ 'cmsEditorial.socialImage' | translate }}</label>
+          <app-action-button variant="secondary" [disabled]="busy()" (clicked)="attach(file.files?.item(0), altEn.value, altAr.value, social.checked)">
+            {{ 'cmsEditorial.attach' | translate }}
+          </app-action-button>
+        </div>
+        <ul class="editorial-list">
+          @for (media of currentPage.media; track media.id) {
+            <li>
+              <bdi>{{ media.file_name || media.id }}</bdi>
+              <label>
+                {{ 'cmsEditorial.altEn' | translate }}
+                <input #altEditEn class="input-control" [value]="media.alt_text_en ?? media.alt_text ?? ''" maxlength="255" dir="ltr" />
+              </label>
+              <label>
+                {{ 'cmsEditorial.altAr' | translate }}
+                <input #altEditAr class="input-control" [value]="media.alt_text_ar ?? ''" maxlength="255" dir="rtl" />
+              </label>
+              <label>
+                {{ 'cmsPages.columns.order' | translate }}
+                <input #mediaOrder class="input-control" type="number" min="0" [value]="media.sort_order ?? 0" />
+              </label>
+              <app-action-button variant="secondary" [disabled]="busy()" (clicked)="updateMedia(media, altEditEn.value, altEditAr.value, mediaOrder.value)">
+                {{ 'actions.save' | translate }}
+              </app-action-button>
+              @if (media.is_social) {
+                <span>{{ 'cmsEditorial.socialImage' | translate }}</span>
+              } @else {
+                <app-action-button variant="secondary" [disabled]="busy()" (clicked)="selectSocial(media)">
+                  {{ 'cmsEditorial.useSocial' | translate }}
+                </app-action-button>
+              }
+              <app-action-button variant="danger" [disabled]="busy()" (clicked)="detach(media)">
+                {{ 'cmsEditorial.removeImage' | translate }}
+              </app-action-button>
+            </li>
+          }
+        </ul>
+      </section>
+      <section *appHasPermission="editPermission()">
+        <h6>{{ 'cmsEditorial.placements' | translate }}</h6>
+        <app-cms-placement-editor *appHasPermission="'content-blocks.show'" [page]="currentPage" (updated)="placementsUpdated()" />
+      </section>
+    }
+  </mat-card-content>
+</mat-card>

@@ -87,16 +87,16 @@
   @if (exportWaiting()) {
     <p>
       {{ 'orderOperations.waiting' | translate }}
-      <button type="button" (click)="recheckExport()">
+      <app-action-button variant="text" icon="ri-refresh-line" (clicked)="recheckExport()">
         {{ 'orderOperations.recheckExport' | translate }}
-      </button>
+      </app-action-button>
     </p>
   }
   @if (exportError()) {
     <p role="alert">{{ 'orderOperations.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <p role="status">{{ 'orderOperations.loading' | translate }}</p>
+    <app-loading-block [label]="'orderOperations.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'orderOperations.error' | translate }}</p>
   } @else if (snapshot(); as report) {

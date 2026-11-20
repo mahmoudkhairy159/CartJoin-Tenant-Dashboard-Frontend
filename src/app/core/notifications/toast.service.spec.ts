@@ -66,4 +66,14 @@ describe('ToastService', () => {
 
     expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive');
   });
+
+  it('keeps errors on screen until dismissed while success toasts time out', () => {
+    const service = TestBed.inject(ToastService);
+    service.error('Boom');
+    service.success('Saved');
+
+    const [errorCall, successCall] = snackBar.openFromComponent.mock.calls;
+    expect(errorCall?.[1].duration).toBeUndefined();
+    expect(successCall?.[1].duration).toBe(5000);
+  });
 });

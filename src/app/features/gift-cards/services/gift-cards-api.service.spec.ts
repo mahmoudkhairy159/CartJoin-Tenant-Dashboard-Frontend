@@ -69,11 +69,15 @@ describe('GiftCardsApiService', () => {
     service.showRecord(PUBLIC_ID).subscribe();
     expectOne(`/gift-cards/${PUBLIC_ID}`, 'GET');
 
-    service.suspend(PUBLIC_ID).subscribe();
-    expectOne(`/gift-cards/${PUBLIC_ID}/suspend`, 'POST');
+    service.suspend(PUBLIC_ID, 'Fraud review').subscribe();
+    expect(expectOne(`/gift-cards/${PUBLIC_ID}/suspend`, 'POST').request.body).toEqual({
+      reason: 'Fraud review',
+    });
 
-    service.cancel(PUBLIC_ID).subscribe();
-    expectOne(`/gift-cards/${PUBLIC_ID}/cancel`, 'POST');
+    service.cancel(PUBLIC_ID, 'Issued in error').subscribe();
+    expect(expectOne(`/gift-cards/${PUBLIC_ID}/cancel`, 'POST').request.body).toEqual({
+      reason: 'Issued in error',
+    });
   });
 
   /** Issuing credit is a money movement, so a retry must be recognisable. */
@@ -160,10 +164,12 @@ describe('GiftCardsApiService', () => {
 
 /** Hints for which lifecycle buttons to offer; the server re-checks each. */
 describe('gift card lifecycle', () => {
-  it('suspends only an active card', () => {
+  /** Depleted is still operable server-side (`GiftCardStateService::OPERABLE`), so it can be suspended. */
+  it('suspends an active or depleted card', () => {
     expect(canSuspendGiftCard(GiftCardStatus.ACTIVE)).toBe(true);
+    expect(canSuspendGiftCard(GiftCardStatus.DEPLETED)).toBe(true);
     expect(canSuspendGiftCard(GiftCardStatus.SUSPENDED)).toBe(false);
-    expect(canSuspendGiftCard(GiftCardStatus.DEPLETED)).toBe(false);
+    expect(canSuspendGiftCard(GiftCardStatus.CANCELLED)).toBe(false);
     expect(canSuspendGiftCard(null)).toBe(false);
   });
 
@@ -176,8 +182,9 @@ describe('gift card lifecycle', () => {
     expect(canCancelGiftCard(null)).toBe(false);
   });
 
-  it('treats depleted, expired and cancelled as finished', () => {
-    expect(isTerminalGiftCardStatus(GiftCardStatus.DEPLETED)).toBe(true);
+  /** A depleted card can be topped up back to active, so it is not finished. */
+  it('treats expired and cancelled as finished, but not depleted', () => {
+    expect(isTerminalGiftCardStatus(GiftCardStatus.DEPLETED)).toBe(false);
     expect(isTerminalGiftCardStatus(GiftCardStatus.EXPIRED)).toBe(true);
     expect(isTerminalGiftCardStatus(GiftCardStatus.CANCELLED)).toBe(true);
     expect(isTerminalGiftCardStatus(GiftCardStatus.ACTIVE)).toBe(false);

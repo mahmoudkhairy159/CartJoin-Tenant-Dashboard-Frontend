@@ -99,7 +99,7 @@
                   mat-menu-item
                   class="position-relative"
                   type="button"
-                  [disabled]="togglingId() !== null"
+                  [disabled]="togglingId() !== null || !!row.moderation_held_at"
                   [attr.data-testid]="'navigation-menu-toggle-' + row.id"
                   (click)="toggleActive(row)"
                 >

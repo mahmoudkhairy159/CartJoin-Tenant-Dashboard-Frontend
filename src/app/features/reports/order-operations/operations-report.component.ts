@@ -26,11 +26,13 @@ import {
   lastClosedDay,
   dayQuery,
 } from './operations.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-order-operations',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,

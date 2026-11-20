@@ -35,7 +35,7 @@
   padding: 4px 10px;
   border: 1px solid var(--appHairlineColor);
   border-radius: var(--appRadiusPill);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .attribute-list__swatch {

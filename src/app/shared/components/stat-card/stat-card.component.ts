@@ -22,8 +22,9 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
  * through a JS `number` (CLAUDE.md hard rule 6). The caller formats; this
  * component only presents.
  *
- * The tile is not actionable. Figures share primary ink; money uses the receipt face.
- * Legacy icon/tone inputs remain compatible with existing callers.
+ * The tile is not actionable. Counts and money share one figure style (Plex Sans
+ * 600, tabular). `icon` renders a muted glyph beside the label; `tone` colours the
+ * hint line (success / warning / danger) so it can carry a delta.
  *
  * Set `flat` when the card is already inside another card — the dashboard
  * nests one of these per KPI tile — so it drops its own shadow and bottom
@@ -46,7 +47,12 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       /></mat-card>
     }
     <ng-template #content>
-      <span class="app-stat-card__label">{{ label() }}</span>
+      <span class="app-stat-card__label">
+        @if (icon(); as iconClass) {
+          <i [class]="iconClass" aria-hidden="true"></i>
+        }
+        {{ label() }}
+      </span>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
         <bdi [attr.dir]="valueDir()"
           >{{ displayValue() }}
@@ -56,7 +62,9 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         </bdi>
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint">{{ hint() }}</span>
+        <span class="app-stat-card__hint" [attr.data-tone]="tone()"
+          ><bdi dir="auto">{{ hint() }}</bdi></span
+        >
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </ng-template>
@@ -74,25 +82,52 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       block-size: 100%;
       min-block-size: var(--appStatMinHeight);
       padding: var(--appSpace5) !important;
+      container-type: inline-size;
     }
-    .app-stat-card__label,
+    .app-stat-card__label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cj-space-2);
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      line-height: var(--cj-leading-normal);
+    }
+    .app-stat-card__label i {
+      font-size: var(--cj-text-base);
+      line-height: 1;
+    }
     .app-stat-card__hint {
-      color: var(--appMutedTextColor);
-      font-size: var(--appTextSmall);
-      line-height: 1.5;
+      color: var(--cj-muted);
+      font-size: var(--cj-text-xs);
+      font-weight: var(--cj-weight-medium);
+      line-height: var(--cj-leading-normal);
     }
+    .app-stat-card__hint[data-tone='success'] {
+      color: var(--cj-success);
+    }
+    .app-stat-card__hint[data-tone='warning'] {
+      color: var(--cj-warning);
+    }
+    .app-stat-card__hint[data-tone='danger'] {
+      color: var(--cj-danger);
+    }
+    /* One figure style per row: Plex Sans 600 tabular for counts and money alike. */
     .app-stat-card__value {
-      color: var(--appHeadingColor);
-      font-family: var(--fontFamily);
-      font-size: var(--appStatSize);
-      font-weight: 500;
+      color: var(--cj-ink);
+      font-family: var(--appFontSans);
+      /* 30px by default; long figures (billions, money with decimals) in a
+         narrow two-up phone card step down to 20px before they ever wrap. */
+      font-size: clamp(var(--cj-text-xl), 13cqi, var(--cj-text-3xl));
+      font-weight: var(--cj-weight-semibold);
       font-variant-numeric: tabular-nums;
-      line-height: 1.25;
+      line-height: var(--cj-leading-snug);
       overflow-wrap: anywhere;
     }
-    .app-stat-card__value--money {
-      font-family: var(--appFontMono);
-      font-size: var(--appSalesSize);
+    .app-stat-card__value .app-money__currency {
+      margin-inline-start: var(--cj-space-1);
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      font-weight: var(--cj-weight-medium);
     }
     .app-stat-card__action {
       margin-block-start: auto;

@@ -9,6 +9,8 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { OrderItem } from '@domain/models/order.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BuyerChangeRequest, BuyerChangeReview } from '../../models/order-servicing.models';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
@@ -34,7 +36,7 @@ interface ReductionState {
 @Component({
   selector: 'app-order-amendments',
   standalone: true,
-  imports: [FormsModule, LocalDateTimePipe, TranslatePipe],
+  imports: [ActionButtonComponent, FormsModule, LoadingBlockComponent, LocalDateTimePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-amendments.component.html',
 })

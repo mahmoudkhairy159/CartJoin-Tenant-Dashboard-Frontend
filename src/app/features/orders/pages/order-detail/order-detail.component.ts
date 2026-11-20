@@ -16,6 +16,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -113,6 +114,7 @@ import {
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
+    MatButtonModule,
     RouterLink,
     StatusChipComponent,
   ],
@@ -166,6 +168,26 @@ export class OrderDetailComponent {
           if (record.id === this.orderId()) this.reload();
         },
         error: (error) => {
+          this.settlementBusy.set(false);
+          this.toast.error(error.message || 'errors.generic');
+          if (record.id === this.orderId()) this.reload();
+        },
+      });
+  }
+
+  retryGiftCardSettlement(reason: string): void {
+    const record = this.order();
+    if (!record?.gift_card_settlement_blocked_at || record.gift_card_settlement_attempts == null || !reason.trim() || this.settlementBusy()) {
+      return;
+    }
+    this.settlementBusy.set(true);
+    this.api.retryGiftCardSettlement(record.id, record.gift_card_settlement_attempts, reason.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.settlementBusy.set(false);
+          if (record.id === this.orderId()) this.reload();
+        },
+        error: (error: ApiError) => {
           this.settlementBusy.set(false);
           this.toast.error(error.message || 'errors.generic');
           if (record.id === this.orderId()) this.reload();

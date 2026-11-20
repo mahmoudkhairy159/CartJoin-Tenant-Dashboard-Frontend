@@ -110,7 +110,7 @@ import { TimeFieldComponent } from '@shared/components/time-field/time-field.com
 
     .date-time-field__error {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .date-time-field__required,

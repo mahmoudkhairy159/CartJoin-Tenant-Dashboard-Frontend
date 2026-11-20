@@ -17,7 +17,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -26,6 +25,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
@@ -49,7 +51,6 @@ import {
   imports: [
     FormsModule,
     RouterLink,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -57,6 +58,9 @@ import {
     DetailHeaderComponent,
     EntityCardComponent,
     HasPermissionDirective,
+    ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
   ],
   templateUrl: './packing-page.component.html',
   styleUrl: './packing-page.component.scss',

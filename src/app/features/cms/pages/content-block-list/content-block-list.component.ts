@@ -1,3 +1,4 @@
+import { CmsPlacementEditorComponent } from '../../components/cms-placement-editor/cms-placement-editor.component';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -70,6 +71,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsPlacementEditorComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
@@ -101,7 +103,7 @@ export class ContentBlockListComponent implements OnInit {
 
   private readonly actions = createCmsActions('contentBlocks', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    changeVisibility: (target) => this.api.changeVisibility(target.id, target.revision, target.active),
   });
 
   readonly permissions = CONTENT_BLOCK_PERMISSIONS;
@@ -242,8 +244,9 @@ export class ContentBlockListComponent implements OnInit {
   }
 
   toggleActive(row: ContentBlock): void {
+    if (row.moderation_held_at) return;
     this.actions.toggleActive(
-      { id: row.id, label: row.key },
+      { id: row.id, label: row.key, active: row.is_active !== 1, revision: row.revision ?? 0 },
       { onSuccess: () => this.list.retry() },
     );
   }

@@ -125,7 +125,8 @@ export const loyaltyRoutes: Routes = [
       ),
     canMatch: [permissionGuard],
     data: {
-      permission: LOYALTY_PERMISSIONS.liabilityView,
+      permission: [LOYALTY_PERMISSIONS.liabilityView, LOYALTY_PERMISSIONS.reportsView,
+        LOYALTY_PERMISSIONS.reconcile, LOYALTY_PERMISSIONS.export],
       title: 'loyalty.reports.title',
       breadcrumb: 'loyalty.reports.title',
     },

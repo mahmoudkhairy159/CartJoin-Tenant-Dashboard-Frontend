@@ -10,6 +10,7 @@ export const NavigationMenuItemLinkType = {
   CATEGORY: 2,
   EXTERNAL: 3,
   NONE: 4,
+  PRODUCT: 5,
 } as const;
 
 export type NavigationMenuItemLinkType = (typeof NavigationMenuItemLinkType)[keyof typeof NavigationMenuItemLinkType];
@@ -25,6 +26,7 @@ export const NavigationMenuItemLinkTypeLabels: Record<NavigationMenuItemLinkType
   [NavigationMenuItemLinkType.CATEGORY]: 'Category',
   [NavigationMenuItemLinkType.EXTERNAL]: 'External',
   [NavigationMenuItemLinkType.NONE]: 'None',
+  [NavigationMenuItemLinkType.PRODUCT]: 'Product',
 };
 
 export function isNavigationMenuItemLinkType(value: unknown): value is NavigationMenuItemLinkType {

@@ -86,7 +86,7 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
   styles: `
     .rich-text-input__error {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--dangerColor);
     }
 
@@ -95,7 +95,7 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
       border-end-start-radius: 5px;
       border-end-end-radius: 5px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
     }
 
     .rich-text-input__editor ::ng-deep .ql-toolbar,

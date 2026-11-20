@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.placements {
+  margin-block: 0.75rem 1rem;
+}
+
+.placement-actions,
+li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+select {
+  max-inline-size: 20rem;
+}
+
+ol {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1rem;
+  margin-block: 0.5rem;
+}
+
+
+.placement-workspace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.placement-workspace section {
+  flex: 1 1 18rem;
+}
+
+.placement-workspace app-cms-live-preview {
+  flex: 2 1 24rem;
+  min-inline-size: 0;
+}

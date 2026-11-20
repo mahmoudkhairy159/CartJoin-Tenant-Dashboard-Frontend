@@ -3,9 +3,6 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
-import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
-import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -17,30 +14,20 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  providers: [CustomizerStateService],
   imports: [
     RouterOutlet,
     SidebarComponent,
     HeaderComponent,
     FooterComponent,
-    CustomizerComponent,
     PageHeaderComponent,
     SuspensionBannerComponent,
     TranslatePipe,
   ],
   template: `
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
-    <div
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
-    >
+    <div>
       <app-sidebar />
-      <div
-        class="main-content d-flex flex-column"
-        [class.active]="collapse.collapsed()"
-        [class.right-sidebar]="theme.state().sidebarRight"
-        [class.hide-sidebar]="theme.state().sidebarHidden"
-      >
+      <div class="main-content d-flex flex-column" [class.active]="collapse.collapsed()">
         <app-header />
         <main id="app-main-content" tabindex="-1" class="flex-grow-1">
           <app-suspension-banner />
@@ -49,7 +36,6 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
         </main>
         <app-footer />
       </div>
-      <app-customizer />
     </div>
     <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">
       {{ routeFocus.announcement() }}
@@ -58,9 +44,9 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
   styles: `
     /*
      * Ported from Tagus's root app.scss: the shell is a padded content column
-     * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
-     * hide-sidebar states change its inline padding only. Logical properties
-     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     * beside a fixed sidebar; the burger collapse (".active") changes its inline
+     * padding only. Logical properties collapse Tagus's mirrored ".rtl-enabled"
+     * copy into these single rules.
      */
     .skip-link {
       position: fixed;
@@ -69,7 +55,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       z-index: 9999;
       padding: 10px 20px;
       color: var(--blackColor);
-      background: var(--whiteColor);
+      background: var(--appSurfaceColor);
       border-radius: 8px;
       text-decoration: none;
     }
@@ -97,28 +83,6 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       &.active {
         padding-inline-start: 85px;
       }
-
-      &.right-sidebar {
-        padding: {
-          inline-start: 25px;
-          inline-end: 285px;
-        }
-
-        &.active {
-          padding-inline-end: 85px;
-        }
-      }
-
-      &.hide-sidebar {
-        padding-inline-start: 85px;
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 85px;
-          }
-        }
-      }
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
@@ -129,17 +93,8 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
           inline: 25px;
         }
 
-        &.active,
-        &.hide-sidebar {
+        &.active {
           padding-inline: 25px;
-        }
-
-        &.right-sidebar {
-          padding-inline: 25px;
-
-          &.active {
-            padding-inline: 25px;
-          }
         }
       }
     }
@@ -157,17 +112,8 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
           inline: 15px;
         }
 
-        &.active,
-        &.hide-sidebar {
+        &.active {
           padding-inline: 15px;
-        }
-
-        &.right-sidebar {
-          padding-inline: 15px;
-
-          &.active {
-            padding-inline: 15px;
-          }
         }
       }
     }
@@ -178,28 +124,6 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
 
         &.active {
           padding-inline-start: 85px;
-        }
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 265px;
-          }
-
-          &.active {
-            padding-inline-end: 85px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 85px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 25px;
-              inline-end: 85px;
-            }
-          }
         }
       }
     }
@@ -214,34 +138,11 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
         &.active {
           padding-inline-start: 85px;
         }
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 325px;
-          }
-
-          &.active {
-            padding-inline-end: 85px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 85px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 25px;
-              inline-end: 85px;
-            }
-          }
-        }
       }
     }
   `,
 })
 export class DashboardLayoutComponent {
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
   readonly routeFocus = inject(RouteFocusService);
 

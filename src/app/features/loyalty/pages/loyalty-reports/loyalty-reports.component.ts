@@ -113,6 +113,7 @@ export class LoyaltyReportsComponent {
   readonly engagement = signal<LoyaltyEngagement | null>(null);
 
   readonly reconciliation = signal<number | null>(null);
+  readonly reconciliationStatus = signal<number | null>(null);
   readonly exportState = signal<LoyaltyExportStatusResponse | null>(null);
   readonly exportBusy = signal(false);
   readonly exportError = signal<string | null>(null);
@@ -254,7 +255,10 @@ export class LoyaltyReportsComponent {
       () => this.api.runReconciliation(),
       {
         success: 'loyalty.reports.reconciliation.success',
-        onSuccess: (result) => this.reconciliation.set(result?.mismatches ?? 0),
+        onSuccess: (result) => {
+          this.reconciliation.set(result?.mismatches ?? null);
+          this.reconciliationStatus.set(result?.status ?? null);
+        },
       },
     );
   }
@@ -262,6 +266,16 @@ export class LoyaltyReportsComponent {
   // ------------------------------------------------------------------
   // Export
   // ------------------------------------------------------------------
+
+  refreshReconciliation(): void {
+    this.api.latestReconciliation().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (run) => {
+        this.reconciliation.set(run?.mismatches ?? null);
+        this.reconciliationStatus.set(run?.status ?? null);
+      },
+      error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),
+    });
+  }
 
   startExport(): void {
     if (this.exportBusy()) {

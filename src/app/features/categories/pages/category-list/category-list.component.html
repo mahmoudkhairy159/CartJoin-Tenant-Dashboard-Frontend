@@ -72,12 +72,7 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <span class="category-list__name">
-            @if (row.icon_url; as iconUrl) {
-              <img [src]="iconUrl" alt="" class="category-list__thumb" loading="lazy" />
-            }
-            <bdi dir="auto">{{ row.name }}</bdi>
-          </span>
+          <app-media-cell [name]="row.name" [imageUrl]="row.icon_url" icon="ri-folder-line" />
         </ng-template>
 
         <ng-template appDataTableCell="slug" let-row>

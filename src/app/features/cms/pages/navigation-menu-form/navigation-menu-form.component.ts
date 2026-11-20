@@ -1,3 +1,7 @@
+import { CmsLivePreviewComponent } from '../../components/cms-live-preview/cms-live-preview.component';
+import { CmsMenuLocation, CmsPreviewDraft, CmsPreviewLocale, CmsPreviewMenuItem } from '../../components/cms-live-preview/cms-live-preview.model';
+import { map } from 'rxjs';
+import { ProductsApiService } from '@features/products/services/products-api.service';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -8,7 +12,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -57,16 +61,12 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { cmsSafeUrl } from '../../cms-url';
 import { CmsPagesApiService, NavigationMenusApiService } from '../../services/cms-api.service';
 
 const LOCALES = ['en', 'ar'] as const;
 
 /** One already-saved item, offered as a parent for the others. */
-export interface ParentOption {
-  id: number;
-  label: string;
-}
-
 /**
  * Create or edit one navigation menu, together with its items.
  *
@@ -95,6 +95,7 @@ export interface ParentOption {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsLivePreviewComponent,
     BidiTranslateComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -112,7 +113,7 @@ export interface ParentOption {
     TranslatableInputComponent,
   ],
   templateUrl: './navigation-menu-form.component.html',
-  styleUrl: './navigation-menu-form.component.scss',
+  styleUrls: ['./navigation-menu-form.component.scss', '../_cms-live-workspace.scss'],
 })
 export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -135,15 +136,18 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   readonly linkKinds: readonly NavigationMenuItemLinkKind[] = ['entity', 'external', 'none'];
   readonly cmsPageType = NavigationMenuItemLinkType.CMS_PAGE;
   readonly categoryType = NavigationMenuItemLinkType.CATEGORY;
+  readonly productType = NavigationMenuItemLinkType.PRODUCT;
+  readonly productSource = inject(ProductsApiService).pickerSource;
+  private sequence = 0;
+  private revision = 0;
+  readonly legacyLocation = signal<string | null>(null);
 
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
-  private readonly recordId = signal<number | null>(null);
-  /** Items that existed when the form loaded — the only legal parents. */
-  readonly parentOptions = signal<readonly ParentOption[]>([]);
+  readonly recordId = signal<number | null>(null);
 
   readonly isCreateMode = computed(() => this.recordId() === null);
   readonly titleKey = computed(() =>
@@ -174,6 +178,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       [NavigationMenuItemLinkType.CMS_PAGE]: this.i18n.instant(
         `navigationMenus.linkTypes.${NavigationMenuItemLinkType.CMS_PAGE}`,
       ),
+      [NavigationMenuItemLinkType.PRODUCT]: this.i18n.instant('cmsEditorial.product'),
       [NavigationMenuItemLinkType.CATEGORY]: this.i18n.instant(
         `navigationMenus.linkTypes.${NavigationMenuItemLinkType.CATEGORY}`,
       ),
@@ -195,7 +200,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
         Validators.pattern(CMS_MACHINE_KEY_PATTERN),
       ],
     ],
-    is_active: this.fb.control(true),
+    is_active: this.fb.control(false),
     en: this.localeGroup(),
     ar: this.localeGroup(),
     items: this.fb.array<ReturnType<NavigationMenuFormComponent['itemGroup']>>([]),
@@ -204,6 +209,45 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   get items() {
     return this.form.controls.items;
   }
+
+  private readonly liveForm = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+
+  readonly liveDraft = computed<CmsPreviewDraft>(() => {
+    const form = this.liveForm();
+    const location: CmsMenuLocation =
+      form.location === 'footer' || form.location === 'mobile' ? form.location : 'header';
+    const ids = new Map(form.items.map((item, index) => [item.client_id, index + 1]));
+    const variant = (locale: CmsPreviewLocale) => {
+      const items = form.items.map((item, index): CmsPreviewMenuItem => {
+        const entityUnchanged = item.entity_id === item.preview_entity && item.entity_type === item.preview_type;
+        const href = item.link_kind === 'external'
+          ? cmsSafeUrl(item.url)
+          : item.link_kind === 'entity' && entityUnchanged ? cmsSafeUrl(item.preview_href) : null;
+        return {
+          id: index + 1,
+          parent_id: item.parent_client_id ? ids.get(item.parent_client_id) ?? null : null,
+          label: locale === 'ar' ? item.label_ar.trim() || item.label.trim() : item.label.trim(),
+          href,
+          url: item.link_kind === 'external' ? href : null,
+          sort_order: index,
+          target: item.target,
+          link_type: item.link_kind === 'entity' ? item.entity_type ?? 4 : item.link_kind === 'external' ? 3 : 4,
+          is_active: item.is_active ? 1 : 0,
+        };
+      }).filter((entry) => entry.is_active === 1 && entry.label);
+      const childrenOf = (parent: number | null, depth = 0): MenuPreviewNode[] =>
+        depth === 3 ? [] : items.filter((child) => child.parent_id === parent).map((child) => ({
+          ...child,
+          children: childrenOf(child.id, depth + 1),
+        }));
+      type MenuPreviewNode = CmsPreviewMenuItem & { children: MenuPreviewNode[] };
+      return { location, menu: { location, name: form[locale].name, items, tree: childrenOf(null) } };
+    };
+    return { en: variant('en'), ar: variant('ar') };
+  });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -257,7 +301,11 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   removeItem(index: number): void {
+    const removed = this.items.at(index).controls.client_id.value;
     this.items.removeAt(index);
+    for (const item of this.items.controls) {
+      if (item.controls.parent_client_id.value === removed) item.controls.parent_client_id.setValue(null);
+    }
     this.form.markAsDirty();
   }
 
@@ -274,10 +322,11 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.markAsDirty();
   }
 
-  /** Parents other than the row itself — and only items that already exist. */
-  parentsFor(index: number): readonly ParentOption[] {
-    const ownId = this.items.at(index).controls.id.value;
-    return this.parentOptions().filter((option) => option.id !== ownId);
+  parentsFor(index: number) {
+    return this.items.controls.filter((_, itemIndex) => itemIndex !== index).map((group) => ({
+      id: group.controls.client_id.value,
+      label: group.controls.label.value.trim() || group.controls.client_id.value,
+    }));
   }
 
   submit(): void {
@@ -289,6 +338,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
     const raw = this.form.getRawValue();
     const payload: NavigationMenuPayload = {
       location: raw.location.trim(),
+      ...(this.recordId() !== null ? { revision: this.revision } : {}),
       is_active: (raw.is_active ? 1 : 0) as 0 | 1,
       en: this.localePayload(raw.en),
       ar: this.localePayload(raw.ar),
@@ -304,11 +354,16 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
         : this.api.updateRecord(id, payload, formWriteOptions());
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (saved) => {
         this.submitState.finish();
         this.form.markAsPristine();
-        this.toast.success(id === null ? 'navigationMenus.created' : 'navigationMenus.updated');
-        this.backToList();
+        this.toast.success('cmsLive.draftSaved');
+        const savedId = saved?.id ?? id;
+        if (savedId !== null) {
+          void this.router.navigate(['/cms/navigation-menus', savedId]);
+        } else {
+          this.backToList();
+        }
       },
       error: (error: ApiError) =>
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
@@ -327,8 +382,14 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
 
     return this.fb.group({
       id: this.fb.control<number | null>(item?.id ?? null),
+      client_id: this.fb.control(item ? 'saved-' + item.id : 'new-' + ++this.sequence),
+      preview_href: this.fb.control<string | null>(item?.href ?? null),
+      preview_entity: this.fb.control<number | null>(item?.entity_id ?? null),
+      preview_type: this.fb.control<number | null>(item?.entity_type ?? null),
+      label_ar: this.fb.control(item?.translations?.['ar']?.label ?? '', Validators.maxLength(NAVIGATION_MENU_ITEM_LABEL_MAX_LENGTH)),
+      unavailable: this.fb.control(!!item?.entity_type && (item.target_available === false || item.href === null)),
       label: [
-        item?.label ?? '',
+        item?.translations?.['en']?.label ?? item?.label ?? '',
         [Validators.required, Validators.maxLength(NAVIGATION_MENU_ITEM_LABEL_MAX_LENGTH)],
       ],
       /** Form-only: decides which of the three link fields is submitted. */
@@ -338,9 +399,27 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       url: this.fb.control<string>(item?.url ?? '', [
         Validators.maxLength(NAVIGATION_MENU_ITEM_URL_MAX_LENGTH),
       ]),
-      parent_id: this.fb.control<number | null>(item?.parent_id ?? null),
+      parent_client_id: this.fb.control<string | null>(item?.parent_id ? 'saved-' + item.parent_id : null),
       target: this.fb.control<string>(item?.target ?? '_self'),
       is_active: this.fb.control(item ? item.is_active === 1 : true),
+    }, {
+      validators: (control) => {
+        const kind = control.get('link_kind')?.value;
+        if (kind === 'entity') {
+          const entityType = control.get('entity_type')?.value;
+          const entityId = control.get('entity_id')?.value;
+          return this.entityTypes.some((type) => type === entityType) && Number(entityId) > 0
+            ? null
+            : { missingDestination: true };
+        }
+        if (kind === 'external') {
+          const url = String(control.get('url')?.value ?? '').trim();
+          return cmsSafeUrl(url) !== null
+            ? null
+            : { missingDestination: true };
+        }
+        return null;
+      },
     });
   }
 
@@ -353,12 +432,14 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   private itemPayload(
     raw: {
       id: number | null;
+      client_id: string;
       label: string;
+      label_ar: string;
       link_kind: NavigationMenuItemLinkKind;
       entity_type: number | null;
       entity_id: number | null;
       url: string;
-      parent_id: number | null;
+      parent_client_id: string | null;
       target: string;
       is_active: boolean;
     },
@@ -369,11 +450,14 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
 
     return {
       ...(raw.id === null ? {} : { id: raw.id }),
+      client_id: raw.client_id,
       label: raw.label.trim(),
+      translations: { en: { label: raw.label.trim() }, ...(raw.label_ar.trim() ? { ar: { label: raw.label_ar.trim() } } : {}) },
       entity_type: isEntity ? raw.entity_type : null,
       entity_id: isEntity ? raw.entity_id : null,
       url: isExternal ? raw.url.trim() : null,
-      parent_id: raw.parent_id,
+      parent_id: raw.parent_client_id?.startsWith('saved-') ? Number(raw.parent_client_id.slice(6)) : null,
+      parent_client_id: raw.parent_client_id?.startsWith('new-') ? raw.parent_client_id : null,
       sort_order: index,
       target: raw.target,
       is_active: (raw.is_active ? 1 : 0) as 0 | 1,
@@ -385,6 +469,9 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(menu: NavigationMenu): void {
+    this.revision = menu.revision ?? 0;
+    const location = menu.location;
+    this.legacyLocation.set(location && !['header', 'footer', 'mobile'].includes(location) ? location : null);
     this.form.patchValue({
       location: menu.location ?? '',
       is_active: menu.is_active === 1,
@@ -405,9 +492,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       this.items.push(this.itemGroup(item));
     }
 
-    this.parentOptions.set(
-      (menu.items ?? []).map((item) => ({ id: item.id, label: item.label ?? `#${item.id}` })),
-    );
+
 
     this.form.markAsPristine();
   }

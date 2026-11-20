@@ -81,8 +81,8 @@ export class CmsPagesApiService extends CrudApiService<CmsPage, number, CmsPage>
   }
 
   /** `POST /publish` — draft → published. No body. */
-  publish(id: number, options: CmsWriteOptions = {}): Observable<void | undefined> {
-    return this.api.post<void>(`cms/pages/${id}/publish`, undefined, options);
+  publish(id: number, options: CmsWriteOptions = {}, revision?: number): Observable<void | undefined> {
+    return this.api.post<void>(`cms/pages/${id}/publish`, revision === undefined ? undefined : { revision }, options);
   }
 
   /** `POST /archive` — takes the page off the storefront. No body. */
@@ -141,6 +141,13 @@ export class ContentBlocksApiService extends CrudApiService<ContentBlock, number
     super(api, 'cms/content-blocks', { toggleActiveVerb: 'PATCH' });
   }
 
+  changeVisibility(id: number, revision: number, active: boolean): Observable<void | undefined> {
+    const path = 'cms/content-blocks/' + id;
+    return active
+      ? this.api.post<void>(path + '/publish', { revision })
+      : this.api.put<void>(path, { revision, is_active: 0 });
+  }
+
   listRecords(query: ContentBlockListQuery = {}): Observable<Paginated<ContentBlock> | undefined> {
     return this.list({
       page: query.page,
@@ -185,6 +192,13 @@ export class NavigationMenusApiService extends CrudApiService<
 > {
   constructor(api: ApiClient) {
     super(api, 'cms/navigation-menus', { toggleActiveVerb: 'PATCH' });
+  }
+
+  changeVisibility(id: number, revision: number, active: boolean): Observable<void | undefined> {
+    const path = 'cms/navigation-menus/' + id;
+    return active
+      ? this.api.post<void>(path + '/publish', { revision })
+      : this.api.put<void>(path, { revision, is_active: 0 });
   }
 
   listRecords(

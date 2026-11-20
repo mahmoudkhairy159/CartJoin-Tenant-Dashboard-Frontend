@@ -16,16 +16,16 @@
 .filter-bar-menu {
   .tagus-form-group {
     .mat-mdc-text-field-wrapper {
-      border-radius: 8px;
-      background-color: var(--whiteColor);
+      border-radius: var(--cj-radius-sm);
+      background-color: var(--appSurfaceColor);
       min-height: 41px;
     }
 
     .mat-mdc-form-field-infix {
       min-height: 41px;
       padding: {
-        top: 10px;
-        bottom: 10px;
+        top: var(--cj-space-3);
+        bottom: var(--cj-space-3);
       }
     }
 
@@ -34,7 +34,7 @@
     .mat-mdc-select-min-line,
     input.mat-mdc-input-element {
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
     }
 
     .mat-mdc-select-placeholder,
@@ -43,12 +43,12 @@
     }
   }
 
-  // Form groups use padding-inline: 15px for `.without-icon` (_form.scss).
+  // Form groups use padding-inline: var(--cj-space-4) for `.without-icon` (_form.scss).
   // Keep the same inset here so the compact filter selects stay aligned with
   // the rest of the form family in both directions.
   .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper,
   .filter-bar__control .entity-select.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
-    padding-inline: 15px;
+    padding-inline: var(--cj-space-4);
   }
 
   // The `fill` appearance lifts the arrow 8px to clear a floating label.
@@ -108,7 +108,7 @@ body.dark-theme {
 
     .tagus-form-group .mat-mdc-text-field-wrapper {
       background-color: var(--appElevatedSurfaceColor);
-      border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
+      border-color: color-mix(in srgb, var(--appHeadingColor) 15%, transparent);
     }
 
     // Tagus sets `.mat-mdc-select-min-line {} color: var(--blackColor) ` for
@@ -118,7 +118,7 @@ body.dark-theme {
       .mat-mdc-select-value,
       .mat-mdc-select-min-line,
       input.mat-mdc-input-element {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
       }
 
       .mat-mdc-select-placeholder,
@@ -170,7 +170,7 @@ body.dark-theme {
       inline: 42px 14px;
     }
 
-    border-radius: 6px;
+    border-radius: var(--cj-radius-sm);
     // The row is a flex line so the endonym's own bdi cannot drag the
     // check out of its gutter.
     display: flex;
@@ -184,7 +184,7 @@ body.dark-theme {
       inset-block-start: 50%;
       transform: translateY(-50%);
       color: var(--heraBlueColor);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
       opacity: 0;
     }
@@ -192,7 +192,7 @@ body.dark-theme {
     &[aria-current='true'] {
       color: var(--heraBlueColor);
       font-weight: 500;
-      background-color: color-mix(in srgb, var(--appAccentFillColor) 8%, transparent);
+      background-color: var(--appAccentSoftColor);
 
       i {
         opacity: 1;
@@ -202,19 +202,6 @@ body.dark-theme {
 
   .mat-mdc-menu-content {
     padding: 8px;
-  }
-}
-
-body.dark-theme {
-  .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
-    &[aria-current='true'] {
-      color: var(--whiteColor);
-      background-color: var(--appAccentFillColor);
-
-      i {
-        color: var(--whiteColor);
-      }
-    }
   }
 }
 
@@ -232,7 +219,7 @@ body.dark-theme {
 
   .tenant-scope-menu__search {
     position: relative;
-    padding: 12px 15px;
+    padding: 12px var(--cj-space-4);
     border-bottom: 1px solid var(--appBorderColor);
 
     i {
@@ -241,7 +228,7 @@ body.dark-theme {
       inset-block-start: 50%;
       transform: translateY(-50%);
       color: var(--paragraphColor);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
       pointer-events: none;
     }
@@ -251,10 +238,10 @@ body.dark-theme {
       height: 40px;
       padding-inline: 38px 12px;
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 6px;
-      background-color: var(--whiteColor);
+      border-radius: var(--cj-radius-sm);
+      background-color: var(--appSurfaceColor);
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-family: inherit;
 
       &::placeholder {
@@ -282,15 +269,15 @@ body.dark-theme {
   .tenant-scope-menu__row.mat-mdc-menu-item {
     position: relative;
     min-height: 44px;
-    padding-inline: 10px 36px;
-    border-radius: 6px;
+    padding-inline: var(--cj-space-3) 36px;
+    border-radius: var(--cj-radius-sm);
     color: var(--blackColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
 
     .mat-mdc-menu-item-text {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--cj-space-3);
       min-width: 0;
       width: 100%;
     }
@@ -298,7 +285,7 @@ body.dark-theme {
     &.is-active {
       color: var(--heraBlueColor);
       font-weight: 500;
-      background-color: color-mix(in srgb, var(--appAccentFillColor) 8%, transparent);
+      background-color: var(--appAccentSoftColor);
 
       .tenant-scope-menu__check {
         opacity: 1;
@@ -316,7 +303,7 @@ body.dark-theme {
     border-radius: 50%;
     color: var(--whiteColor);
     background-color: var(--appAccentFillColor);
-    font-size: 11px;
+    font-size: var(--cj-text-xs);
     font-weight: 500;
     line-height: 1;
 
@@ -329,7 +316,7 @@ body.dark-theme {
     &--all {
       color: var(--heraBlueColor);
       background-color: var(--appNeutralSoftColor);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
     }
   }
 
@@ -348,7 +335,7 @@ body.dark-theme {
     inset-block-start: 50%;
     transform: translateY(-50%);
     color: var(--heraBlueColor);
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     line-height: 1;
     opacity: 0;
   }
@@ -361,7 +348,7 @@ body.dark-theme {
     margin: 0;
     padding: 14px 12px;
     color: var(--paragraphColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     text-align: center;
 
     &--error {
@@ -373,10 +360,10 @@ body.dark-theme {
     cursor: pointer;
     padding: 4px 12px;
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 6px;
+    border-radius: var(--cj-radius-sm);
     background-color: transparent;
     color: var(--heraBlueColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
 
     &:hover,
@@ -386,42 +373,7 @@ body.dark-theme {
   }
 }
 
-body.dark-theme {
-  .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
-    .tenant-scope-menu__search {
-      border-bottom-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-
-      input {
-        border-color: var(--appBorderColor);
-        background-color: var(--appElevatedSurfaceColor);
-        color: var(--whiteColor);
-      }
-    }
-
-    .tenant-scope-menu__row.mat-mdc-menu-item {
-      color: var(--whiteColor);
-
-      &.is-active {
-        color: var(--whiteColor);
-        background-color: var(--appAccentFillColor);
-
-        .tenant-scope-menu__check,
-        .tenant-scope-menu__avatar--all {
-          color: var(--whiteColor);
-        }
-      }
-    }
-
-    .tenant-scope-menu__state {
-      color: color-mix(in srgb, var(--whiteColor) 70%, transparent);
-    }
-
-    .tenant-scope-menu__retry {
-      border-color: var(--appBorderColor);
-      color: var(--whiteColor);
-    }
-  }
-} /*
+/*
  * Shared chrome for the record-editing dialogs (vendor addresses, documents,
  * payout accounts). These live in the CDK overlay, outside any feature's
  * component tree, so the rules are global rather than repeated per dialog.
@@ -464,7 +416,7 @@ body.dark-theme {
 .app-dialog__section-title {
   margin: 0 0 16px;
   color: var(--blackColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 } /*
  * `geo-cascade` lays itself out on the full-page grid (`col-lg-4`), which
@@ -489,23 +441,23 @@ body.dark-theme {
   }
 
   .app-dialog__section-title {
-    color: var(--whiteColor);
+    color: var(--appHeadingColor);
   }
 }
 
 .app-dialog__error {
   margin-bottom: 20px;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: var(--cj-space-3) 14px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appNegativeSoftColor);
   color: var(--appNegativeColor);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
 .app-dialog__error-text {
   color: var(--appNegativeColor);
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
 } /* Tagus drop zone — same tokens as avatar-field / import-dialog. */
 
 .app-dialog__drop {
@@ -518,7 +470,7 @@ body.dark-theme {
   text-align: center;
   background: color-mix(in srgb, var(--appAccentFillColor) 4%, transparent);
   border: 1px dashed var(--appControlBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   transition:
     border-color var(--app-motion-duration) var(--app-motion-ease),
     background var(--app-motion-duration) var(--app-motion-ease),
@@ -545,7 +497,7 @@ body.dark-theme {
   border-radius: 50%;
   background: color-mix(in srgb, var(--appAccentFillColor) 12%, transparent);
   color: var(--heraBlueColor);
-  font-size: 1.75rem;
+  font-size: var(--cj-text-2xl);
   line-height: 1;
 } /*
  * Tagus parks every `.tagus-form-group i` as a leading glyph
@@ -563,7 +515,7 @@ body.dark-theme {
   inset-inline-end: auto;
   display: block;
   color: var(--heraBlueColor);
-  font-size: 1.75rem;
+  font-size: var(--cj-text-2xl);
   font-weight: normal;
   line-height: 1;
 }
@@ -596,7 +548,7 @@ body.dark-theme {
   margin: 0;
   max-width: 28rem;
   color: var(--blackColor);
-  font-size: 0.875rem;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   line-height: 1.45;
 }
@@ -605,20 +557,20 @@ body.dark-theme {
   margin: 0;
   max-width: 28rem;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
   line-height: 1.45;
 }
 
 .app-dialog__chosen {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--cj-space-3);
   margin: 12px 0 0;
-  padding: 10px 14px;
+  padding: var(--cj-space-3) 14px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appTintSurfaceColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .app-dialog__chosen-name {
@@ -664,7 +616,7 @@ body.dark-theme {
 
   .app-dialog__prompt,
   .app-dialog__chosen-name {
-    color: var(--whiteColor);
+    color: var(--appHeadingColor);
   }
 
   .app-dialog__chosen {
@@ -679,8 +631,8 @@ body.dark-theme {
 // The real toast content is `ToastComponent`; this global shell only removes
 // Material's default snackbar chrome because snackbars live in the CDK overlay.
 .mat-mdc-snack-bar-container.app-toast-shell {
-  --mdc-snackbar-container-color: transparent;
-  --mdc-snackbar-supporting-text-color: inherit;
+  --mat-snack-bar-container-color: transparent;
+  --mat-snack-bar-supporting-text-color: inherit;
   --mat-snack-bar-button-color: inherit;
 
   margin: 16px;
@@ -779,7 +731,7 @@ body.dark-theme {
 
     > i {
       color: var(--heraBlueColor);
-      font-size: 24px;
+      font-size: var(--cj-text-2xl);
     }
   }
 
@@ -803,7 +755,7 @@ body.dark-theme {
 
     p {
       margin: 4px 0 0;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
     }
   }
 
@@ -836,7 +788,7 @@ body.dark-theme {
     border-radius: var(--appRadiusControl);
     color: var(--appHeadingColor);
     background: transparent;
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
     cursor: pointer;
     transition: background-color var(--app-motion-duration) var(--app-motion-ease);
     &:hover:not(:disabled) {
@@ -978,7 +930,7 @@ body.dark-theme {
       display: grid;
       grid-template-columns: 24px minmax(0, 1fr) 18px;
       align-items: center;
-      gap: 10px;
+      gap: var(--cj-space-3);
       inline-size: 100%;
     }
     &:hover,
@@ -986,8 +938,8 @@ body.dark-theme {
       background: var(--appHoverSurfaceColor);
     }
     &.is-active {
-      color: var(--appHeadingColor);
-      background: var(--appRaisedSurfaceColor);
+      color: var(--appAccentTextColor);
+      background: var(--appAccentSoftColor);
     }
   }
   .tenant-scope-menu__avatar {
@@ -1006,23 +958,14 @@ body.dark-theme {
     text-align: end;
   }
 }
-body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
-  .tenant-scope-menu__row.mat-mdc-menu-item.is-active {
-    background: var(--appRaisedSurfaceColor);
-    color: var(--appHeadingColor);
-    .tenant-scope-menu__check,
-    .tenant-scope-menu__avatar--all {
-      color: var(--appMutedTextColor);
-    }
-  }
-}
 
 // Shared dialog chrome wins over the legacy Tagus title band and Material shape.
 .mat-mdc-dialog-container {
-  --mat-dialog-container-shape: 12px;
-  --mdc-dialog-container-shape: 12px;
+  --mat-dialog-container-shape: var(--cj-radius-lg);
+  --mat-dialog-container-elevation-shadow: var(--cj-elevation-3);
   .mat-mdc-dialog-surface {
-    border-radius: 12px !important;
+    border-radius: var(--cj-radius-lg) !important;
+    box-shadow: var(--cj-elevation-3), var(--cj-inset-highlight);
   }
   .app-dialog-shell {
     max-inline-size: 100%;
@@ -1032,8 +975,9 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
     }
     .app-dialog-shell__heading h2.mat-mdc-dialog-title {
       color: var(--appHeadingColor) !important;
-      font-family: var(--appFontDisplay) !important;
-      font-weight: 500;
+      font-family: var(--appFontSans) !important;
+      font-size: var(--cj-text-xl);
+      font-weight: var(--cj-weight-semibold);
     }
     .app-dialog-shell__close {
       color: var(--appMutedTextColor) !important;
@@ -1072,9 +1016,6 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
       gap: 8px;
       padding-block: 16px;
       button {
-        --mdc-filled-button-container-height: 40px;
-        --mdc-protected-button-container-height: 40px;
-        --mdc-outlined-button-container-height: 40px;
         --mat-button-filled-container-height: 40px;
         --mat-button-outlined-container-height: 40px;
         min-block-size: var(--appTouchTarget);
@@ -1168,7 +1109,7 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
 
 // Tenant dialogs retain the shared Tagus title/content/actions anatomy.
 .app-dialog-panel {
-  --mat-dialog-container-shape: var(--appRadiusCard);
+  --mat-dialog-container-shape: var(--appRadiusDialog);
   .mat-mdc-dialog-surface {
     background: var(--appSurfaceColor);
     border: var(--appHairlineWidth) solid var(--appHairlineColor);
@@ -1184,8 +1125,9 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
       h4,
       h2 {
         color: var(--appHeadingColor) !important;
-        font-family: var(--appFontDisplay) !important;
-        font-weight: 500;
+        font-family: var(--appFontSans) !important;
+        font-size: var(--cj-text-xl);
+        font-weight: var(--cj-weight-semibold);
       }
       .close-btn {
         color: var(--appMutedTextColor) !important;
@@ -1226,7 +1168,6 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
 .app-dialog-panel .app-dialog__destructive,
 .app-dialog-panel .action-button.app-dialog__destructive,
 .app-dialog-panel .action-button.app-dialog__destructive:hover:not(:disabled) {
-  --mdc-filled-button-container-color: var(--appDangerFillColor);
   --mat-button-filled-container-color: var(--appDangerFillColor);
   --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
 }

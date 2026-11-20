@@ -1,8 +1,8 @@
 <app-entity-card [title]="'coupons.batches.title' | translate" [count]="page()?.pagination?.total ?? null">
   <div entityCardActions class="d-flex flex-wrap gap-2 align-items-center">
-    <a mat-stroked-button routerLink="/coupons">{{ 'coupons.actions.backToList' | translate }}</a>
-    <a *appHasPermission="'reports.show'" mat-stroked-button routerLink="/reports/coupons">{{ 'coupons.batches.report' | translate }}</a>
-    <a *appHasPermission="permissions.create" mat-flat-button routerLink="/coupons/batches/new"
+    <a mat-flat-button class="action-button action-button--secondary gray small app-pressable" routerLink="/coupons">{{ 'coupons.actions.backToList' | translate }}</a>
+    <a *appHasPermission="'reports.show'" mat-flat-button class="action-button action-button--secondary gray small app-pressable" routerLink="/reports/coupons">{{ 'coupons.batches.report' | translate }}</a>
+    <a *appHasPermission="permissions.create" mat-flat-button class="action-button action-button--primary tagus small app-pressable" routerLink="/coupons/batches/new"
       [disabled]="!!access.reason('tenant.coupons.create')"
       [attr.aria-describedby]="access.reason('tenant.coupons.create') ? 'batch-plan-status' : null">
       {{ 'coupons.batches.create' | translate }}

@@ -596,6 +596,11 @@
               </div>
             </div>
 
+            <div class="tagus-form-group mb-15">
+              <label for="first-order-bonus">{{ 'loyalty.firstOrderBonusPoints' | translate }}</label>
+              <input id="first-order-bonus" class="input-control" type="number" min="0" step="1"
+                formControlName="first_order_bonus_points" />
+            </div>
             <div class="d-flex flex-wrap gap-3 mb-15">
               <mat-checkbox formControlName="maker_checker_required" data-testid="maker-checker">
                 {{ 'loyalty.versions.fields.makerChecker' | translate }}

@@ -17,12 +17,12 @@
     />
 
     <div class="banner-list__actions-group d-flex align-items-center">
-      <a *appHasPermission="'reports.show'" mat-stroked-button routerLink="/reports/banner-performance">
+      <a *appHasPermission="'reports.show'" mat-flat-button class="action-button action-button--secondary gray small app-pressable" routerLink="/reports/banner-performance">
         {{ 'bannerPerformance.title' | translate }}
       </a>
       <a
         *appHasPermission="'storefront.settings.manage'"
-        mat-stroked-button
+        mat-flat-button class="action-button action-button--secondary gray small app-pressable"
         routerLink="/storefront/design"
       >
         {{ 'banners.actions.previewAndPublish' | translate }}
@@ -66,18 +66,15 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="title" let-row>
-            <span class="banner-list__name">
-              @if (row.image_url; as imageUrl) {
-                <img [src]="imageUrl" alt="" class="banner-list__thumb" loading="lazy" />
-              }
-              <bdi dir="auto">
-                {{
-                  row.translations?.['en']?.title ??
-                    row.translations?.['ar']?.title ??
-                    ('banners.emptyValue' | translate)
-                }}
-              </bdi>
-            </span>
+            <app-media-cell
+              [name]="
+                row.translations?.['en']?.title ??
+                row.translations?.['ar']?.title ??
+                ('banners.emptyValue' | translate)
+              "
+              [imageUrl]="row.image_url"
+              icon="ri-image-line"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>

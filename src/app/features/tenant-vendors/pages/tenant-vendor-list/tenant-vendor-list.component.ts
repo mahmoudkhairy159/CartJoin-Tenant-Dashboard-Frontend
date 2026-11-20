@@ -41,6 +41,7 @@ import {
   tenantVendorStatusLabels,
   tenantVendorStatusVariant,
 } from '../tenant-vendor-views';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 /**
  * Vendors selling through this store.
@@ -58,6 +59,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

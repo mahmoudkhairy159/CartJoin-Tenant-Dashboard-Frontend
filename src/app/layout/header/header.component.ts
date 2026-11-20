@@ -24,7 +24,6 @@ import { MyStoreApiService } from '@features/my-store/services/my-store-api.serv
 import { MyStoreStore } from '@features/my-store/services/my-store.store';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
-import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -50,18 +49,12 @@ import { personInitials } from '@shared/utils/person-initials';
     LanguageSwitcherComponent,
     NavSearchComponent,
     NotificationBellComponent,
-    CustomizerTriggerComponent,
   ],
   template: `
     <header
       class="header-area bg-white border-bottom-radius box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
-      [class.dark-header]="theme.state().headerDark"
       [class.component-dark-theme]="theme.state().appearance === 'dark'"
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
       [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
       <div class="header-toolbar">
@@ -163,8 +156,6 @@ import { personInitials } from '@shared/utils/person-initials';
               ></i>
             </button>
           </li>
-
-          <li><app-customizer-trigger /></li>
 
           @if (myStore.name(); as storeName) {
             <li class="header-store-item">

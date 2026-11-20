@@ -1,0 +1,116 @@
+<header class="gift-ops-heading">
+  <h1>{{ (finance ? 'giftCardOps.reconciliation' : 'giftCardOps.security') | translate }}</h1>
+  <button type="button" (click)="refresh()">{{ 'giftCardOps.refresh' | translate }}</button>
+</header>
+@if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
+
+@if (finance && runs(); as history) {
+  <section class="gift-ops-panel">
+    <header class="gift-ops-heading">
+      <h2>{{ 'giftCardOps.runs' | translate }}</h2>
+      @if (history.can_manage) {
+        <button type="button" (click)="startRun()" [disabled]="busy()">{{ 'giftCardOps.runNow' | translate }}</button>
+      }
+    </header>
+    <p>{{ 'giftCardOps.lastSuccessful' | translate }} · {{ history.last_successful_run_at ? (history.last_successful_run_at | date:'medium') : ('giftCardOps.none' | translate) }}</p>
+    <ul>
+      @for (run of history.runs.items; track run.public_id) {
+        <li><button type="button" class="gift-ops-link" (click)="openRun(run.public_id)">{{ run.as_of | date:'medium' }}</button>
+          · {{ label(run.status) }} · {{ run.cards_checked }} {{ 'giftCardOps.checked' | translate }} · {{ run.finding_count }} {{ 'giftCardOps.cases' | translate }}</li>
+      } @empty { <li>{{ 'giftCardOps.noRuns' | translate }}</li> }
+    </ul>
+    @if (history.runs.pagination; as pagination) {
+      <div class="gift-ops-actions">
+        <button type="button" [disabled]="pagination.current_page <= 1" (click)="loadRuns(pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
+        <button type="button" [disabled]="pagination.current_page >= pagination.last_page" (click)="loadRuns(pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+      </div>
+    }
+    @if (detailRun(); as run) {
+      <h3>{{ 'giftCardOps.runDetails' | translate }} · {{ run.as_of | date:'medium' }}</h3>
+      @if (run.liability; as liability) {
+        <p>{{ 'giftCardOps.period' | translate }} · {{ liability.period_start | date:'mediumDate':'UTC' }} – {{ liability.period_end | date:'mediumDate':'UTC' }}</p>
+        <div class="gift-ops-table"><table>
+          <thead><tr><th>{{ 'giftCardOps.currencyId' | translate }}</th><th>{{ 'giftCardOps.opening' | translate }}</th>
+            <th>{{ 'giftCardOps.movement' | translate }}</th><th>{{ 'giftCardOps.closing' | translate }}</th></tr></thead>
+          <tbody>
+            @for (row of liability.currencies; track row.currency_id) {
+              <tr>
+                <td>{{ currencyCode(row.currency_id) }}</td><td>{{ row.opening }}</td>
+                <td><details><summary>{{ row.net_movement }}</summary>
+                  @for (entry of row.movements | keyvalue; track entry.key) { <p>{{ label(entry.key) }} · {{ entry.value }}</p> }
+                </details></td><td>{{ row.closing }}</td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+      }
+      @for (finding of run.findings?.items ?? []; track finding.case_public_id) {
+        <p><button type="button" class="gift-ops-link" (click)="openCase(finding.case_public_id)">{{ label(finding.rule) }}</button></p>
+      }
+      @if (run.findings?.pagination; as pagination) {
+        <div class="gift-ops-actions">
+          <button type="button" [disabled]="pagination.current_page <= 1" (click)="openRun(run.public_id, pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
+          <button type="button" [disabled]="pagination.current_page >= pagination.last_page" (click)="openRun(run.public_id, pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+        </div>
+      }
+    }
+  </section>
+}
+
+<section class="gift-ops-panel">
+  <header class="gift-ops-heading">
+    <h2>{{ 'giftCardOps.cases' | translate }}</h2>
+    <label>{{ 'giftCardOps.status' | translate }}
+      <select [ngModel]="status()" (ngModelChange)="status.set($event); loadCases()">
+        <option value="">{{ 'giftCardOps.all' | translate }}</option>
+        @for (option of ['open', 'acknowledged', 'investigating', 'resolved', 'dismissed']; track option) {
+          <option [value]="option">{{ ('giftCardOps.' + option) | translate }}</option>
+        }
+      </select>
+    </label>
+  </header>
+  @if (cases(); as page) {
+    <ul>
+      @for (item of page.items; track item.public_id) {
+        <li><button type="button" class="gift-ops-link" (click)="openCase(item.public_id)">{{ label(item.rule) }}</button>
+          · {{ ('giftCardOps.' + item.status) | translate }} · {{ ('giftCardOps.' + item.severity) | translate }} · {{ item.first_seen_at | date:'mediumDate' }}</li>
+      } @empty { <li>{{ 'giftCardOps.noCases' | translate }}</li> }
+    </ul>
+    <div class="gift-ops-actions">
+      <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="loadCases(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
+      <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="loadCases(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+    </div>
+  } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+</section>
+
+@if (selected(); as item) {
+  <section class="gift-ops-panel" aria-live="polite">
+    <h2>{{ label(item.rule) }}</h2>
+    @if (item.card_public_id) { <a [routerLink]="['/gift-cards', item.card_public_id]">{{ 'giftCardOps.viewCard' | translate }}</a> }
+    @if (item.expected_amount) { <p>{{ 'giftCardOps.expected' | translate }} · {{ item.expected_amount }} · {{ 'giftCardOps.actual' | translate }} · {{ item.actual_amount }}</p> }
+    @if (item.order_id) { <p>{{ 'giftCardOps.order' | translate }} #{{ item.order_id }}</p> }
+    @if (item.assignee_id) { <p>{{ 'giftCardOps.assignee' | translate }} #{{ item.assignee_id }}</p> }
+    @if (item.evidence) { <details><summary>{{ 'giftCardOps.evidence' | translate }}</summary><pre>{{ item.evidence | json }}</pre></details> }
+    @if (item.history?.length) {
+      <h3>{{ 'giftCardOps.history' | translate }}</h3>
+      <ul>@for (event of item.history; track $index) {
+        <li>{{ label(event.action) }} · {{ event.created_at | date:'medium' }} @if (event.reason) { · {{ event.reason }} }</li>
+      }</ul>
+    }
+    @if (actions().length) {
+      <form class="gift-ops-form" (ngSubmit)="updateCase()">
+        <label>{{ 'giftCardOps.action' | translate }}
+          <select name="action" [ngModel]="action()" (ngModelChange)="action.set($event)" required>
+            <option value="">{{ 'giftCardOps.choose' | translate }}</option>
+            @for (option of actions(); track option) { <option [value]="option">{{ ('giftCardOps.' + option) | translate }}</option> }
+          </select>
+        </label>
+        @if (action() === 'assign') {
+          <label>{{ 'giftCardOps.assignee' | translate }} <input name="assignee" type="number" min="1" [ngModel]="assignee()" (ngModelChange)="assignee.set($event)" required /></label>
+        }
+        <label>{{ 'giftCardOps.reason' | translate }} <input name="reason" maxlength="500" [required]="reasonRequired()" [ngModel]="reason()" (ngModelChange)="reason.set($event)" /></label>
+        <button type="submit" [disabled]="!action() || busy() || (reasonRequired() && !reason().trim())">{{ 'giftCardOps.submit' | translate }}</button>
+      </form>
+    }
+  </section>
+}

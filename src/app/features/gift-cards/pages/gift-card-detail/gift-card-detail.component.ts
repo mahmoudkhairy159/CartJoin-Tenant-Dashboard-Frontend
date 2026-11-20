@@ -2,10 +2,11 @@ import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecy
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { filter, finalize, switchMap } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -18,10 +19,12 @@ import {
   GIFT_CARD_REASON_MAX_LENGTH,
   GiftCard,
   canCancelGiftCard,
+  canResumeGiftCard,
   canSuspendGiftCard,
+  isGiftCardApprovalOutcome,
 } from '@domain/models/gift-card.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { GiftCardReasonDialogComponent, GiftCardReasonDialogData } from '../../gift-card-reason-dialog.component';
 import {
   DetailHeaderComponent,
   DetailHeaderMenuDirective,
@@ -66,6 +69,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LifecycleCardComponent,
+    RouterLink,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
@@ -97,11 +101,12 @@ export class GiftCardDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly confirm = createConfirmAction();
+  private readonly dialog = inject(MatDialog);
 
   readonly permissions = GIFT_CARD_PERMISSIONS;
   readonly reasonMaxLength = GIFT_CARD_REASON_MAX_LENGTH;
   readonly canSuspend = canSuspendGiftCard;
+  readonly canResume = canResumeGiftCard;
   readonly canCancel = canCancelGiftCard;
 
   readonly status = signal<PageStatus>('loading');
@@ -163,42 +168,35 @@ export class GiftCardDetailComponent {
   // Lifecycle — two verbs, two keys
   // ------------------------------------------------------------------
 
-  confirmSuspend(card: GiftCard): void {
-    this.confirm.run(
-      {
-        title: 'giftCards.suspend.title',
-        body: 'giftCards.suspend.prompt',
-        bodyParams: { code: card.masked_code ?? '' },
-        confirmLabel: 'giftCards.actions.suspend',
-        destructive: false,
+  confirmLifecycle(card: GiftCard, action: 'suspend' | 'resume' | 'cancel'): void {
+    const data: GiftCardReasonDialogData = {
+      title: action === 'resume' ? 'giftCardApprovals.resume' : `giftCards.${action}.title`,
+      body: action === 'resume' ? undefined : `giftCards.${action}.prompt`,
+      bodyParams: { code: card.masked_code ?? '', balance: card.current_balance },
+      confirmLabel: action === 'resume' ? 'giftCardApprovals.resume' : `giftCards.actions.${action}`,
+      destructive: action === 'cancel',
+    };
+    this.dialog.open<GiftCardReasonDialogComponent, GiftCardReasonDialogData, string>(GiftCardReasonDialogComponent, {
+      data, panelClass: 'app-dialog-panel',
+    }).afterClosed().pipe(
+      filter((reason): reason is string => typeof reason === 'string'),
+      switchMap((reason) => this.api[action](card.public_id, reason)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (result) => {
+        if (isGiftCardApprovalOutcome(result)) {
+          this.toast.success('giftCardApprovals.requested');
+          return;
+        }
+        this.toast.success(action === 'resume' ? 'giftCardApprovals.resumed' : `giftCards.${action}.success`);
+        this.reload();
       },
-      () => this.api.suspend(card.public_id),
-      {
-        success: 'giftCards.suspend.success',
-        // Both routes answer with the updated card, but re-reading also picks
-        // up whatever else the suspension changed.
-        onSuccess: () => this.reload(),
-        onError: (error) => this.handleMutationNotFound(error),
+      error: (error: ApiError) => {
+        if (!this.handleMutationNotFound(error)) {
+          this.toast.error(error.message || 'errors.generic');
+        }
       },
-    );
-  }
-
-  confirmCancel(card: GiftCard): void {
-    this.confirm.run(
-      {
-        title: 'giftCards.cancel.title',
-        body: 'giftCards.cancel.prompt',
-        bodyParams: { code: card.masked_code ?? '', balance: card.current_balance },
-        confirmLabel: 'giftCards.actions.cancel',
-        destructive: true,
-      },
-      () => this.api.cancel(card.public_id),
-      {
-        success: 'giftCards.cancel.success',
-        onSuccess: () => this.reload(),
-        onError: (error) => this.handleMutationNotFound(error),
-      },
-    );
+    });
   }
 
   // ------------------------------------------------------------------
@@ -246,6 +244,10 @@ export class GiftCardDetailComponent {
           // A new adjustment from here on; reusing the token would be a no-op
           // server-side and the second correction would silently not apply.
           this.adjustmentKey = newIdempotencyKey();
+          if (isGiftCardApprovalOutcome(card)) {
+            this.toast.success('giftCardApprovals.requested');
+            return;
+          }
           this.toast.success('giftCards.adjust.success');
           if (card) {
             this.record.set(card);

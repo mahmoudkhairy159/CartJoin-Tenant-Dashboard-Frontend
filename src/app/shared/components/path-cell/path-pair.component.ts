@@ -44,7 +44,7 @@ import { PathCellComponent } from './path-cell.component';
 
     .app-path-pair__arrow {
       flex: 0 0 auto;
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
       color: var(--paragraphColor);
     }

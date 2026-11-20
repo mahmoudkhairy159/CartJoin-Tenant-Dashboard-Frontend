@@ -42,6 +42,7 @@ describe('GiftCardIssueComponent', () => {
       amount: '50.00',
       currency_id: 1,
       reason: 'Delivery delay',
+      owner_user_id: 12,
     });
   }
 
@@ -60,6 +61,7 @@ describe('GiftCardIssueComponent', () => {
     expect(body['amount']).toBe('50.00');
     expect(body['reason']).toBe('Delivery delay');
     expect(body['currency_id']).toBe(1);
+    expect(body['owner_user_id']).toBe(12);
     expect(Object.keys(body)).not.toContain('tenant_id');
   });
 
@@ -117,6 +119,18 @@ describe('GiftCardIssueComponent', () => {
     expect(body['recipient_email']).toBeNull();
     expect(body['recipient_name']).toBeNull();
     expect(body['gift_message']).toBeNull();
+  });
+
+  it('requires an email or an existing customer account', () => {
+    setUp();
+    render();
+    fillRequired();
+    fixture.componentInstance.form.controls.owner_user_id.setValue(null);
+
+    fixture.componentInstance.submit();
+
+    http.expectNone((r) => r.url === apiUrl('/gift-cards') && r.method === 'POST');
+    expect(fixture.componentInstance.formError()).toBe('giftCardApprovals.recipientRequired');
   });
 
   it('refuses to submit without a reason', () => {

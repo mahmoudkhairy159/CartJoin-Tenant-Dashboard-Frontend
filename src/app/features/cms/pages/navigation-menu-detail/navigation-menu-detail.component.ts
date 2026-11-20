@@ -1,3 +1,4 @@
+import { CmsEditorialControlsComponent } from '../../components/cms-editorial-controls/cms-editorial-controls.component';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { NgTemplateOutlet } from '@angular/common';
@@ -68,6 +69,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsEditorialControlsComponent,
     LifecycleCardComponent,
     MatMenuModule,
     NgTemplateOutlet,
@@ -104,7 +106,7 @@ export class NavigationMenuDetailComponent {
 
   private readonly actions = createCmsActions('navigationMenus', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    changeVisibility: (target) => this.api.changeVisibility(target.id, target.revision, target.active),
   });
   readonly togglingId = this.actions.togglingId;
 
@@ -165,8 +167,9 @@ export class NavigationMenuDetailComponent {
   }
 
   toggleActive(record: NavigationMenu): void {
+    if (record.moderation_held_at) return;
     this.actions.toggleActive(
-      { id: record.id, label: record.name },
+      { id: record.id, label: record.name, active: record.is_active !== 1, revision: record.revision ?? 0 },
       {
         onSuccess: () => this.reload(),
         onError: (error) => this.handleMutationNotFound(error),

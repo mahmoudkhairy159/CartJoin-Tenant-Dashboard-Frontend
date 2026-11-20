@@ -2,12 +2,14 @@ import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ApiError } from '@core/models/api-error.model';
 import {
   DiscoveryApiService,
@@ -20,11 +22,13 @@ import {
   imports: [
     FormsModule,
     MatCardModule,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
+    ActionButtonComponent,
+    AlertComponent,
+    TranslatePipe,
   ],
   templateUrl: './discovery.component.html',
   styleUrl: './discovery.component.scss',
@@ -49,18 +53,17 @@ export class DiscoveryComponent {
     this.load();
     this.find();
   }
-  t(en: string, ar: string) {
-    return this.i18n.language() === 'ar' ? ar : en;
-  }
+  /** Localised product name; empty when the record carries none (the template shows a fallback). */
   name(value: Record<string, string>) {
-    return value[this.i18n.language()] ?? value['en'] ?? value['ar'] ?? this.t('Product', 'منتج');
+    return value[this.i18n.language()] ?? value['en'] ?? value['ar'] ?? '';
   }
+  /** Translation key for a publication status (1 = pending, 2 = approved, otherwise rejected). */
   status(value: number) {
     return value === 1
-      ? this.t('Awaiting review', 'بانتظار المراجعة')
+      ? 'discovery.status.pending'
       : value === 2
-        ? this.t('Approved; eligibility checked separately', 'معتمد؛ تُفحص الأهلية بصورة مستقلة')
-        : this.t('Rejected', 'مرفوض');
+        ? 'discovery.status.approved'
+        : 'discovery.status.rejected';
   }
   load(page = 1) {
     this.loading.set(true);
@@ -143,11 +146,7 @@ export class DiscoveryComponent {
     this.error.set(
       Object.values(error.errors ?? {})
         .flat()
-        .join(' ') ||
-        this.t(
-          'The action could not finish. Check your permissions and retry.',
-          'تعذر إكمال الإجراء. تحقق من صلاحياتك وأعد المحاولة.',
-        ),
+        .join(' ') || 'discovery.errors.actionFailed',
     );
   }
 }

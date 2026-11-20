@@ -27,11 +27,13 @@ import {
   lastClosedDay,
   dayQuery,
 } from './funnel.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-shopping-funnel',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,

@@ -17,6 +17,7 @@ import { toQueryParams } from '@core/api/query-params.util';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -41,6 +42,7 @@ interface RemittancePage extends Paginated<RemittanceLine> {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     ActionButtonComponent,
     CodStatementsComponent,
     EntityCardComponent,

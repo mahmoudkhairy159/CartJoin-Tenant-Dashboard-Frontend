@@ -1,3 +1,4 @@
+import { GiftCardApprovalStatus } from '@domain/enums/gift-card-approval-status';
 import { GiftCardPolicyStatus } from '@domain/enums/gift-card-policy-status';
 import { GiftCardStatus } from '@domain/enums/gift-card-status';
 import { GiftCardType } from '@domain/enums/gift-card-type';
@@ -57,6 +58,7 @@ export interface GiftCardIssuePayload {
   currency_id: number;
   reason: string;
   idempotency_key?: string;
+  owner_user_id?: number | null;
   recipient_email?: string | null;
   recipient_name?: string | null;
   gift_message?: string | null;
@@ -90,7 +92,6 @@ export const GIFT_CARD_REASON_MAX_LENGTH = 500;
  * buttons — the server decides.
  */
 export const TERMINAL_GIFT_CARD_STATUSES: readonly GiftCardStatus[] = [
-  GiftCardStatus.DEPLETED,
   GiftCardStatus.EXPIRED,
   GiftCardStatus.CANCELLED,
 ];
@@ -100,7 +101,11 @@ export function isTerminalGiftCardStatus(status: GiftCardStatus | null): boolean
 }
 
 export function canSuspendGiftCard(status: GiftCardStatus | null): boolean {
-  return status === GiftCardStatus.ACTIVE;
+  return status === GiftCardStatus.ACTIVE || status === GiftCardStatus.DEPLETED;
+}
+
+export function canResumeGiftCard(status: GiftCardStatus | null): boolean {
+  return status === GiftCardStatus.SUSPENDED;
 }
 
 export function canCancelGiftCard(status: GiftCardStatus | null): boolean {
@@ -130,6 +135,7 @@ export interface GiftCardPolicy {
   denominations: readonly string[];
   minimum_amount: string | null;
   maximum_amount: string | null;
+  approval_threshold?: string | null;
   expiry_days: number | null;
   purchase_refundable: boolean;
   stacking_enabled: boolean;
@@ -155,6 +161,7 @@ export interface GiftCardPolicyPayload {
   denominations?: readonly string[] | null;
   minimum_amount?: string;
   maximum_amount?: string;
+  approval_threshold?: string | null;
   expiry_days?: number | null;
   purchase_refundable?: 0 | 1;
   stacking_enabled?: 0 | 1;
@@ -209,3 +216,33 @@ export interface GiftCardLiabilityRow {
 
 /** The ordered aging buckets, for rendering. */
 export const GIFT_CARD_AGING_BUCKETS = ['0_30', '31_90', '91_365', 'over_365'] as const;
+
+
+export interface GiftCardStaffApproval {
+  public_id: string;
+  card_public_id?: string | null;
+  action: string;
+  status: string;
+  status_id: GiftCardApprovalStatus;
+  amount: string;
+  currency_id: number;
+  reason: string;
+  review_reason: string | null;
+  requested_by_id: number;
+  reviewed_by_id: number | null;
+  reviewed_at: string | null;
+  created_at: string | null;
+}
+
+export interface GiftCardApprovalOutcome {
+  approval_required: true;
+  approval: GiftCardStaffApproval;
+}
+
+export type GiftCardStaffWriteResult = GiftCard | GiftCardApprovalOutcome;
+
+export function isGiftCardApprovalOutcome(
+  result: GiftCardStaffWriteResult | undefined,
+): result is GiftCardApprovalOutcome {
+  return result !== undefined && 'approval_required' in result;
+}

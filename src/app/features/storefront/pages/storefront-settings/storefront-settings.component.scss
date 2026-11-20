@@ -28,7 +28,7 @@
 
 .storefront-settings__hint {
   margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--cj-text-md);
 }
 
 .storefront-settings__toggle,
@@ -50,7 +50,7 @@
 
   span {
     color: var(--appTextColor);
-    font-size: 0.875rem;
+    font-size: var(--cj-text-md);
   }
 
   p {

@@ -44,12 +44,11 @@
             and degrading to plain text when it cannot resolve.
           -->
           <ng-template appDataTableCell="vendor" let-row>
-            <span class="vendor-list__name">
-              @if (row.vendor?.logo_url; as logo) {
-                <img [src]="logo" alt="" class="vendor-list__logo" loading="lazy" />
-              }
-              <bdi dir="auto">{{ row.vendor?.name || '#' + row.vendor_id }}</bdi>
-            </span>
+            <app-media-cell
+              [name]="row.vendor?.name || '#' + row.vendor_id"
+              [imageUrl]="row.vendor?.logo_url"
+              icon="ri-store-2-line"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="contact" let-row>

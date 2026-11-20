@@ -1,3 +1,4 @@
+<div class="cms-live-workspace">
 <mat-card class="mb-25 tagus-card">
   <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
     <h5 class="mb-0">{{ titleKey() | translate }}</h5>
@@ -58,6 +59,12 @@
           </h6>
 
           <div class="row">
+            <div class="col-lg-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12" for="cms-page-slug">{{ 'cmsEditorial.canonicalSlug' | translate }}</label>
+                <input id="cms-page-slug" class="input-control" formControlName="slug" dir="ltr" maxlength="255" />
+              </div>
+            </div>
             <div class="col-lg-6">
               <div class="tagus-form-group">
                 <label class="d-block mb-12 fw-medium gray-color" for="cms-page-sort-order">
@@ -128,7 +135,7 @@
             testId="save-cms-page"
             [loading]="busy()"
           >
-            {{ 'actions.save' | translate }}
+            {{ 'cmsLive.saveDraft' | translate }}
           </app-action-button>
           <app-action-button
             type="button"
@@ -144,3 +151,7 @@
     }
   </mat-card-content>
 </mat-card>
+  @if (status() === 'ready') {
+    <app-cms-live-preview kind="pages" [recordId]="recordId()" [draft]="liveDraft()" />
+  }
+</div>

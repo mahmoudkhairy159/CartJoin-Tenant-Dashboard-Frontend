@@ -6,6 +6,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { LoyaltyApiService, OrderRewardWork } from '../../services/loyalty-api.service';
 
@@ -18,8 +21,61 @@ import { LoyaltyApiService, OrderRewardWork } from '../../services/loyalty-api.s
     TranslatePipe,
     EntityCardComponent,
     ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
   ],
   templateUrl: './order-reward-work.component.html',
+  styles: `
+    .reward-work__intro {
+      margin-block-end: var(--cj-space-4);
+      color: var(--cj-muted);
+      font-size: var(--cj-text-md);
+    }
+    .reward-work__list {
+      margin-block-start: var(--cj-space-4);
+    }
+    .reward-work__row {
+      display: grid;
+      justify-items: start;
+      gap: var(--cj-space-2);
+      padding-block: var(--cj-space-4);
+      border-block-end: 1px solid var(--cj-hairline);
+    }
+    .reward-work__row:last-child {
+      border-block-end: 0;
+    }
+    .reward-work__meta,
+    .reward-work__state {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--cj-space-2);
+      margin: 0;
+      color: var(--cj-text);
+      font-size: var(--cj-text-md);
+      font-variant-numeric: tabular-nums;
+    }
+    .reward-work__ref {
+      color: var(--cj-ink);
+      font-family: var(--cj-font-mono);
+    }
+    .reward-work__form {
+      display: grid;
+      justify-items: start;
+      gap: var(--cj-space-2);
+      width: 100%;
+    }
+    .reward-work__label {
+      color: var(--cj-text);
+      font-size: var(--cj-text-sm);
+      font-weight: var(--cj-weight-medium);
+    }
+    .reward-work__empty {
+      margin: 0;
+      color: var(--cj-muted);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderRewardWorkComponent {
@@ -31,7 +87,7 @@ export class OrderRewardWorkComponent {
   readonly error = signal(false);
   readonly selected = signal<number | null>(null);
   readonly form = inject(NonNullableFormBuilder).group({
-    reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
+    reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(255)]],
   });
 
   constructor() {

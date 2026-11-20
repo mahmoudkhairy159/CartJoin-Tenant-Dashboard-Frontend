@@ -1,54 +1,75 @@
 <app-entity-card [title]="'loyalty.rewardWork.title' | translate">
-  <p>{{ 'loyalty.rewardWork.description' | translate }}</p>
-  <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">{{
-    'loyalty.rewardWork.refresh' | translate
-  }}</app-action-button>
-  @if (loading()) {
-    <p role="status">{{ 'loyalty.rewardWork.loading' | translate }}</p>
-  } @else if (error()) {
-    <p role="alert">{{ 'loyalty.rewardWork.error' | translate }}</p>
-  } @else {
-    @for (row of rows(); track row.order_id) {
-      <article class="py-15" data-testid="order-reward-work">
-        <p>
-          {{ 'loyalty.rewardWork.order' | translate }} <bdi>{{ row.order_id }}</bdi> ·
-          {{ 'loyalty.rewardWork.attempts' | translate }} <bdi>{{ row.attempts }}/5</bdi>
-        </p>
-        <p>
-          {{
-            (row.needs_attention ? 'loyalty.rewardWork.attention' : 'loyalty.rewardWork.scheduled')
-              | translate
-          }}
-          @if (row.next_retry_at) {
-            <bdi>{{ row.next_retry_at | date: 'medium' }}</bdi>
-          }
-        </p>
-        <app-action-button variant="secondary" (clicked)="select(row.order_id)">{{
-          'loyalty.rewardWork.retry' | translate
-        }}</app-action-button>
-        @if (selected() === row.order_id) {
-          <form [formGroup]="form" (ngSubmit)="retry()">
-            <label class="d-block mt-15" for="reward-retry-reason">{{
-              'loyalty.rewardWork.reason' | translate
-            }}</label>
-            <textarea
-              id="reward-retry-reason"
-              class="input-control d-block w-100"
-              formControlName="reason"
-              rows="3"
-              maxlength="1000"
-            ></textarea>
-            @if (form.controls.reason.touched && form.controls.reason.invalid) {
-              <p role="alert">{{ 'loyalty.rewardWork.reasonHint' | translate }}</p>
+  <p class="reward-work__intro">{{ 'loyalty.rewardWork.description' | translate }}</p>
+  <app-action-button
+    variant="secondary"
+    icon="ri-refresh-line"
+    [disabled]="loading()"
+    (clicked)="load()"
+    >{{ 'loyalty.rewardWork.refresh' | translate }}</app-action-button
+  >
+  <div class="reward-work__list" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <app-loading-block [label]="'loyalty.rewardWork.loading' | translate" [repeat]="3" />
+    } @else if (error()) {
+      <app-alert tone="danger">{{ 'loyalty.rewardWork.error' | translate }}</app-alert>
+    } @else {
+      @for (row of rows(); track row.order_id) {
+        <article class="reward-work__row" data-testid="order-reward-work">
+          <p class="reward-work__meta">
+            {{ 'loyalty.rewardWork.order' | translate }}
+            <bdi class="reward-work__ref">{{ row.order_id }}</bdi> ·
+            {{ 'loyalty.rewardWork.attempts' | translate }} <bdi>{{ row.attempts }}/5</bdi>
+          </p>
+          <p class="reward-work__state">
+            @if (row.needs_attention) {
+              <app-status-chip
+                value="attention"
+                variant="warning"
+                [displayLabel]="'loyalty.rewardWork.attention' | translate"
+              />
+            } @else {
+              {{ 'loyalty.rewardWork.scheduled' | translate }}
             }
-            <app-action-button type="submit" variant="secondary" [disabled]="form.invalid">{{
+            @if (row.next_retry_at) {
+              <bdi>{{ row.next_retry_at | date: 'medium' }}</bdi>
+            }
+          </p>
+          @if (selected() !== row.order_id) {
+            <app-action-button variant="secondary" (clicked)="select(row.order_id)">{{
               'loyalty.rewardWork.retry' | translate
             }}</app-action-button>
-          </form>
-        }
-      </article>
-    } @empty {
-      <p class="mt-15">{{ 'loyalty.rewardWork.empty' | translate }}</p>
+          } @else {
+            <form class="reward-work__form" [formGroup]="form" (ngSubmit)="retry()">
+              <label class="reward-work__label" for="reward-retry-reason">{{
+                'loyalty.rewardWork.reason' | translate
+              }}</label>
+              <textarea
+                id="reward-retry-reason"
+                class="input-control d-block w-100"
+                formControlName="reason"
+                rows="3"
+                maxlength="255"
+                aria-describedby="reward-retry-reason-hint"
+                [attr.aria-invalid]="form.controls.reason.touched && form.controls.reason.invalid"
+              ></textarea>
+              @if (form.controls.reason.touched && form.controls.reason.invalid) {
+                <p class="app-field-error" id="reward-retry-reason-hint" role="alert">
+                  {{ 'loyalty.rewardWork.reasonHint' | translate }}
+                </p>
+              } @else {
+                <p class="app-field-hint" id="reward-retry-reason-hint">
+                  {{ 'loyalty.rewardWork.reasonHint' | translate }}
+                </p>
+              }
+              <app-action-button type="submit" variant="primary" [disabled]="form.invalid">{{
+                'loyalty.rewardWork.retry' | translate
+              }}</app-action-button>
+            </form>
+          }
+        </article>
+      } @empty {
+        <p class="reward-work__empty">{{ 'loyalty.rewardWork.empty' | translate }}</p>
+      }
     }
-  }
+  </div>
 </app-entity-card>

@@ -1,0 +1,52 @@
+@if (error()) {
+  <app-alert tone="danger">{{ error() }}</app-alert>
+}
+<app-action-button variant="secondary" [disabled]="working()" (clicked)="open()">
+  {{ (placements() ? 'actions.cancel' : page() ? 'cmsEditorial.editPlacements' : 'cmsEditorial.journalEdit') | translate }}
+</app-action-button>
+@if (placements(); as placed) {
+  <div class="placement-workspace">
+  <section class="placements">
+    <div class="placement-actions">
+      <input #searchBlock type="search" class="input-control" [attr.aria-label]="'cmsLive.findBlock' | translate"
+        [placeholder]="'cmsLive.findBlock' | translate" (keydown.enter)="$event.preventDefault(); search(searchBlock.value)" />
+      <app-action-button variant="secondary" [disabled]="working()" (clicked)="search(searchBlock.value)">
+        {{ 'cmsLive.findBlock' | translate }}
+      </app-action-button>
+    </div>
+    <div class="placement-actions">
+      <select #blockToPlace class="input-control" [attr.aria-label]="'cmsEditorial.addBlock' | translate">
+        <option value="0">{{ 'cmsEditorial.selectBlock' | translate }}</option>
+        @for (option of options(); track option.id) {
+          @if (option.is_active === 1) { <option [value]="option.id">{{ option.key }}</option> }
+        }
+      </select>
+      <app-action-button variant="secondary" [disabled]="working() || placed.length >= 12" (clicked)="add(blockToPlace.value)">
+        {{ 'cmsEditorial.addBlock' | translate }}
+      </app-action-button>
+    </div>
+    <ol>
+      @for (row of placed; track row.block_id) {
+        <li>
+          <bdi>{{ label(row.block_id) }}</bdi>
+          <app-action-button variant="secondary" [disabled]="$first" (clicked)="move($index, -1)">
+            {{ 'navigationMenus.form.items.moveUp' | translate }}
+          </app-action-button>
+          <app-action-button variant="secondary" [disabled]="$last" (clicked)="move($index, 1)">
+            {{ 'navigationMenus.form.items.moveDown' | translate }}
+          </app-action-button>
+          <app-action-button variant="secondary" (clicked)="remove($index)">
+            {{ 'navigationMenus.form.items.remove' | translate }}
+          </app-action-button>
+        </li>
+      }
+    </ol>
+    <app-action-button variant="primary" [disabled]="working()" (clicked)="save()">
+      {{ 'actions.save' | translate }}
+    </app-action-button>
+  </section>
+  @if (page(); as editedPage) {
+    <app-cms-live-preview kind="pages" [recordId]="editedPage.id" [draft]="liveDraft()" />
+  }
+  </div>
+}

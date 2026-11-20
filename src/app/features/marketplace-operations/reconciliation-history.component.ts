@@ -7,14 +7,17 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { numericRouteId } from '@shared/utils/route-params';
 import { OperationsApiService } from './operations-api.service';
 import { OperationsPage } from './operations.models';
@@ -31,7 +34,15 @@ interface HistoryScope {
 @Component({
   selector: 'app-reconciliation-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntityCardComponent, MatButtonModule, ReconciliationDetailComponent, TranslatePipe],
+  imports: [
+    ActionButtonComponent,
+    AlertComponent,
+    EntityCardComponent,
+    LoadingBlockComponent,
+    ReconciliationDetailComponent,
+    StatusChipComponent,
+    TranslatePipe,
+  ],
   templateUrl: './reconciliation-history.component.html',
 })
 export class ReconciliationHistoryComponent {

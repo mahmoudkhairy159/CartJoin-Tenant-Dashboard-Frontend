@@ -87,10 +87,12 @@ interface Crumb {
     .page-header__title {
       min-inline-size: 0;
       margin: 0;
-      font-size: clamp(1.375rem, 1.125rem + 1vw, 2rem);
-      font-family: var(--appFontDisplay);
-      font-weight: 500;
-      line-height: 1.25;
+      color: var(--cj-ink);
+      font-size: var(--cj-text-2xl);
+      font-family: var(--appFontSans);
+      font-weight: var(--cj-weight-semibold);
+      line-height: var(--cj-leading-snug);
+      letter-spacing: -0.01em;
       overflow-wrap: anywhere;
     }
 
@@ -108,7 +110,7 @@ interface Crumb {
       padding: 0;
       list-style: none;
       color: var(--appTextColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-sm);
       overflow-wrap: anywhere;
     }
 

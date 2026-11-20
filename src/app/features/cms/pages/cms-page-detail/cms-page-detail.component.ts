@@ -1,3 +1,4 @@
+import { CmsEditorialControlsComponent } from '../../components/cms-editorial-controls/cms-editorial-controls.component';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { MatMenuModule } from '@angular/material/menu';
@@ -72,6 +73,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsEditorialControlsComponent,
     LifecycleCardComponent,
     RelativeDateComponent,
     MatMenuModule,
@@ -167,7 +169,7 @@ export class CmsPageDetailComponent {
   }
 
   canPublish(record: CmsPage): boolean {
-    return cmsPageTransitions(record.status).includes(CmsPageStatus.PUBLISHED);
+    return !record.moderation_held_at && (cmsPageTransitions(record.status).includes(CmsPageStatus.PUBLISHED) || !!record.has_unpublished_changes && record.status === CmsPageStatus.PUBLISHED);
   }
 
   canArchive(record: CmsPage): boolean {
@@ -175,11 +177,11 @@ export class CmsPageDetailComponent {
   }
 
   canRestore(record: CmsPage): boolean {
-    return cmsPageTransitions(record.status).includes(CmsPageStatus.DRAFT);
+    return !record.moderation_held_at && cmsPageTransitions(record.status).includes(CmsPageStatus.DRAFT);
   }
 
   publish(record: CmsPage): void {
-    this.runTransition(record, 'publish', () => this.api.publish(record.id));
+    this.runTransition(record, 'publish', () => this.api.publish(record.id, {}, record.revision));
   }
 
   archive(record: CmsPage): void {

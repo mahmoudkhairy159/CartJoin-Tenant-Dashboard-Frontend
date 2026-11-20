@@ -11,71 +11,46 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--appSpace4);
+  gap: var(--cj-space-4);
 }
 
 .dashboard-header h2 {
-  font-size: var(--appTextTitle);
-  font-family: var(--appFontDisplay);
-  font-weight: 500;
+  color: var(--cj-ink);
+  font-family: var(--cj-font-sans);
+  font-size: var(--cj-text-2xl);
+  font-weight: var(--cj-weight-semibold);
+  line-height: var(--cj-leading-tight);
 }
 
 .dashboard-header__copy p {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-block-start: var(--cj-space-1);
+  color: var(--cj-muted);
+  font-size: var(--cj-text-sm);
 }
 
 .dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--appSpace3);
+  gap: var(--cj-space-3);
 }
 
-.dashboard-header__refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  block-size: var(--appTouchTarget);
-  padding-inline: var(--appSpace4);
-  border: 1px solid var(--appControlBorderColor);
-  border-radius: var(--appRadiusButton);
-  color: var(--appHeadingColor);
-  background: var(--appControlSurfaceColor);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease);
-}
-
-.dashboard-header__refresh:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-.dashboard-header__refresh:focus-visible,
-.dashboard-header__refresh:hover:not(:disabled) {
-  color: var(--heraBlueColor);
-  border-color: var(--heraBlueColor);
-}
 
 /* ---- Jump strip (replaces the quick-access card grid) --------------- */
 .dashboard-jump {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--appSpace3) var(--appSpace4);
+  gap: var(--cj-space-3) var(--cj-space-4);
 }
 
 .dashboard-jump__label {
   display: inline-flex;
   align-items: center;
-  gap: var(--appSpace2);
-  color: var(--appTextColor);
-  font-size: 12px;
-  font-weight: 500;
+  gap: var(--cj-space-2);
+  color: var(--cj-muted);
+  font-size: var(--cj-text-xs);
+  font-weight: var(--cj-weight-medium);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -83,7 +58,7 @@
 .dashboard-jump__list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--cj-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -92,39 +67,35 @@
 .dashboard-jump__chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--appSpace2);
+  gap: var(--cj-space-2);
   box-sizing: border-box;
-  block-size: var(--appTouchTarget);
-  padding-inline: var(--appSpace3);
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusPill);
-  color: var(--appHeadingColor);
-  background: var(--appSurfaceColor);
-  font-size: var(--appTextSmall);
-  font-weight: 500;
+  block-size: var(--cj-size-touch);
+  padding-inline: var(--cj-space-3);
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-full);
+  color: var(--cj-ink);
+  background: var(--cj-surface);
+  font-size: var(--cj-text-sm);
+  font-weight: var(--cj-weight-medium);
   text-decoration: none;
   transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease);
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    border-color var(--cj-duration-fast) var(--cj-ease-out),
+    background-color var(--cj-duration-fast) var(--cj-ease-out);
 }
 
 .dashboard-jump__chip i {
   display: grid;
-  width: 22px;
-  height: 22px;
   place-items: center;
-  border-radius: var(--appRadiusControl);
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  font-size: 13px;
+  color: var(--cj-accent-text);
+  font-size: var(--cj-text-base);
 }
 
 .dashboard-jump__chip:focus-visible,
 .dashboard-jump__chip:hover {
-  color: var(--heraBlueColor);
-  border-color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
+  color: var(--cj-accent-text);
+  border-color: var(--cj-control);
+  background: var(--cj-accent-soft);
 }
 
 /* ---- KPI row -------------------------------------------------------- */
@@ -152,9 +123,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--appHairlineColor);
+  gap: var(--cj-space-3);
+  padding-block: var(--cj-space-3);
+  border-block-start: 1px solid var(--cj-hairline);
 }
 
 .dashboard-attention__item:first-child {
@@ -162,36 +133,33 @@
   border-top: 0;
 }
 
-.dashboard-attention__icon {
-  display: none;
-}
-
 .dashboard-attention__count {
   min-width: 2ch;
-  color: var(--appHeadingColor);
-  font-size: 18px;
-  font-weight: 500;
+  color: var(--cj-ink);
+  font-size: var(--cj-text-lg);
+  font-weight: var(--cj-weight-semibold);
+  font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
 .dashboard-attention__link {
   display: grid;
-  inline-size: var(--appTouchTarget);
-  block-size: var(--appTouchTarget);
+  inline-size: var(--cj-size-touch);
+  block-size: var(--cj-size-touch);
   place-items: center;
-  border-radius: var(--appRadiusControl);
-  color: var(--appTextColor);
-  background: var(--appMutedFillColor);
-  font-size: 18px;
+  border-radius: var(--cj-radius-sm);
+  color: var(--cj-text);
+  background: var(--cj-sunken);
+  font-size: var(--cj-text-lg);
   transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease);
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    background-color var(--cj-duration-fast) var(--cj-ease-out);
 }
 
 .dashboard-attention__link:hover,
 .dashboard-attention__link:focus-visible {
-  color: var(--whiteColor);
-  background: var(--appAccentFillColor);
+  color: var(--cj-on-accent);
+  background: var(--cj-accent);
 }
 
 /* The way out of an extract tile: "View all", in the tile's header actions
@@ -199,17 +167,17 @@
 .dashboard-tile__action {
   display: inline-flex;
   align-items: center;
-  gap: var(--appSpace2);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--appTextColor);
+  gap: var(--cj-space-2);
+  font-size: var(--cj-text-sm);
+  font-weight: var(--cj-weight-medium);
+  color: var(--cj-text);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .dashboard-tile__action:hover,
 .dashboard-tile__action:focus-visible {
-  color: var(--heraBlueColor);
+  color: var(--cj-accent-text);
 }
 
 /* ---- Extract-table trim (top products, recent orders) ---------------
@@ -221,16 +189,16 @@
    Also used by the low-stock list, which is not a table. */
 .dashboard-meta {
   display: block;
-  margin-block-start: var(--appSpace1);
-  color: var(--appMutedTextColor);
-  font-size: 12px;
+  margin-block-start: var(--cj-space-1);
+  color: var(--cj-muted);
+  font-size: var(--cj-text-xs);
   overflow-wrap: anywhere;
 }
 
 .dashboard-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--appSpace2);
+  gap: var(--cj-space-2);
 }
 
 /* ---- Low-stock list ------------------------------------------------- */
@@ -244,9 +212,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding-block: var(--appSpace3);
-  border-top: 1px solid var(--appHairlineColor);
+  gap: var(--cj-space-3);
+  padding-block: var(--cj-space-3);
+  border-block-start: 1px solid var(--cj-hairline);
 }
 
 .dashboard-stock__item:first-child {
@@ -256,9 +224,9 @@
 
 .dashboard-stock__name {
   min-width: 0;
-  color: var(--appHeadingColor);
-  font-size: var(--appTextSmall);
-  font-weight: 500;
+  color: var(--cj-ink);
+  font-size: var(--cj-text-sm);
+  font-weight: var(--cj-weight-medium);
 }
 
 .dashboard-stock__counts {
@@ -269,43 +237,11 @@
 /* Scarcity is the point of the row, so the number carries the alarm. */
 .dashboard-stock__available {
   display: block;
-  color: var(--appNegativeColor);
-  font-size: 18px;
-  font-weight: 500;
+  color: var(--cj-danger);
+  font-size: var(--cj-text-lg);
+  font-weight: var(--cj-weight-semibold);
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
-}
-
-/* ---- Staggered reveal on load -----------------------------------------
-   Reuses the route-level `app-fade-rise` keyframe from `styles/_motion.scss`
-   (kept there, not redefined here, so there's one source of truth for the
-   animation curve) and staggers its direct children by `nth-child` instead
-   of a per-item binding, since this grid is a fixed, static template rather
-   than an `@for` loop. Capped at 6 children / 50ms apart so a 4-tile grid
-   settles in ~250ms — orchestrated, not sluggish. The global
-   `prefers-reduced-motion` guard in `_motion.scss` already zeroes
-   `animation-delay`/`animation-duration` on every element via a `*`
-   selector, so it covers this without a local override. */
-.dashboard-stagger > * {
-  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
-}
-
-.dashboard-stagger > *:nth-child(1) {
-  animation-delay: 0ms;
-}
-.dashboard-stagger > *:nth-child(2) {
-  animation-delay: 50ms;
-}
-.dashboard-stagger > *:nth-child(3) {
-  animation-delay: 100ms;
-}
-.dashboard-stagger > *:nth-child(4) {
-  animation-delay: 150ms;
-}
-.dashboard-stagger > *:nth-child(5) {
-  animation-delay: 200ms;
-}
-.dashboard-stagger > *:nth-child(n + 6) {
-  animation-delay: 250ms;
 }
 
 /* ---- RTL, responsive, motion --------------------------------------- */
@@ -314,9 +250,9 @@
   letter-spacing: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .dashboard-header h2 {
-    font-size: 22px;
+    font-size: var(--cj-text-xl);
   }
 
   .dashboard-header__controls,
@@ -324,23 +260,10 @@
   .dashboard-header__refresh {
     width: 100%;
   }
-
-  .dashboard-header__refresh {
-    justify-content: center;
-  }
-
-  .dashboard-attention__item {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .dashboard-attention__link {
-    grid-column: 3;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-jump__chip,
-  .dashboard-header__refresh,
   .dashboard-attention__link {
     transition: none;
   }
@@ -359,41 +282,40 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: var(--appSpace2) var(--appSpace4);
-  padding-block: var(--appSpace3);
-  color: var(--appTextColor);
-  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+  gap: var(--cj-space-2) var(--cj-space-4);
+  padding-block: var(--cj-space-3);
+  color: var(--cj-text);
+  border-block-end: var(--appHairlineWidth) solid var(--cj-hairline);
 }
 .dashboard-ranked__item:last-child {
   border-block-end: 0;
 }
 .dashboard-ranked__value {
   text-align: end;
-  color: var(--appHeadingColor);
+  color: var(--cj-ink);
   font-variant-numeric: tabular-nums;
 }
 .dashboard-ranked__bar {
   grid-column: 1 / -1;
-  block-size: var(--appSpace1);
-  background: var(--appMutedSurfaceColor);
+  block-size: var(--cj-space-1);
+  background: var(--cj-sunken);
 }
 .dashboard-ranked__bar > span {
   display: block;
   block-size: 100%;
-  background: var(--appMutedTextColor);
+  background: var(--cj-muted);
 }
 .dashboard-ranked--products {
-  padding-inline: var(--appSpace5);
+  padding-inline: var(--cj-space-5);
 }
 .dashboard-ranked__item > span {
   min-inline-size: 0;
 }
-@media (pointer: coarse), (max-width: 575px) {
+@media (pointer: coarse), (max-width: 479.98px) {
   .dashboard-attention__link,
-  .dashboard-jump__chip,
-  .dashboard-header__refresh {
-    min-block-size: var(--appTouchTarget);
-    min-inline-size: var(--appTouchTarget);
+  .dashboard-jump__chip {
+    min-block-size: var(--cj-size-touch);
+    min-inline-size: var(--cj-size-touch);
   }
 }
 
@@ -401,8 +323,8 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--appSpace6);
-  margin-block-end: var(--appSpace6);
+  gap: var(--cj-space-6);
+  margin-block-end: var(--cj-space-6);
   align-items: stretch;
 }
 .dashboard-grid__revenue-trend {
@@ -412,10 +334,10 @@
   grid-column: 1 / -1;
 }
 .dashboard-kpis {
-  margin-block-end: var(--appSpace6);
-  row-gap: var(--appSpace6);
+  margin-block-end: var(--cj-space-6);
+  row-gap: var(--cj-space-6);
 }
-@media (max-width: 991px) {
+@media (max-width: 1023.98px) {
   .dashboard-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -424,7 +346,7 @@
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 575px) {
+@media (max-width: 479.98px) {
   .dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
   }

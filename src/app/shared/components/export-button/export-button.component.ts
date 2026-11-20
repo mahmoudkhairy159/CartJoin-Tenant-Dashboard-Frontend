@@ -237,19 +237,19 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
       align-items: center;
       gap: 8px;
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .export-button__message {
       color: var(--dangerColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     /* Informational, not a failure — an empty filtered export is a legitimate
        result, so it must not read as an error. */
     .export-button__note {
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .export-button__spinner {

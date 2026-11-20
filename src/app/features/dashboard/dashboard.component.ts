@@ -39,6 +39,7 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import {
@@ -182,6 +183,7 @@ function metricIcon(metric: keyof DashboardSummaryMetrics): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    ActionButtonComponent,
     MoneyPipe,
     BidiTranslateComponent,
     RouterLink,

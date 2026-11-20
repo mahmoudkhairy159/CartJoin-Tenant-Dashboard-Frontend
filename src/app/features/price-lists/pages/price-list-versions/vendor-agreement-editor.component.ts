@@ -4,13 +4,14 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { PricingContractsApi, VendorAgreement } from '../../services/pricing-contracts-api.service';
 import { PriceListVersion } from '../../models/price-list-versions.model';
 
 @Component({
   selector: 'app-vendor-agreement-editor',
-  imports: [ReactiveFormsModule, TranslatePipe, VariantPickerComponent],
+  imports: [ActionButtonComponent, ReactiveFormsModule, TranslatePipe, VariantPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card p-20 mb-20">
@@ -25,10 +26,10 @@ import { PriceListVersion } from '../../models/price-list-versions.model';
       }
       @if (page()?.pagination; as pagination) {
         @if (pagination.current_page > 1) {
-          <button class="btn" type="button" [disabled]="busy()" (click)="load(pagination.current_page - 1)">{{ 'pricingContracts.previous' | translate }}</button>
+          <app-action-button [disabled]="busy()" (clicked)="load(pagination.current_page - 1)">{{ 'pricingContracts.previous' | translate }}</app-action-button>
         }
         @if (pagination.current_page < pagination.last_page) {
-          <button class="btn" type="button" [disabled]="busy()" (click)="load(pagination.current_page + 1)">{{ 'pricingContracts.next' | translate }}</button>
+          <app-action-button [disabled]="busy()" (clicked)="load(pagination.current_page + 1)">{{ 'pricingContracts.next' | translate }}</app-action-button>
         }
       }
       @if (editable()) {
@@ -53,7 +54,7 @@ import { PriceListVersion } from '../../models/price-list-versions.model';
             </label>
           }
           <label class="col-md-4"><input type="checkbox" formControlName="allow_stacking" /> {{ 'pricingContracts.stacking' | translate }}</label>
-          <div><button type="submit" class="btn btn-primary mt-15" [disabled]="form.invalid || busy() || blocked()">{{ 'pricingContracts.requestApproval' | translate }}</button></div>
+          <div class="mt-3"><app-action-button variant="primary" type="submit" [disabled]="form.invalid || blocked()" [loading]="busy()">{{ 'pricingContracts.requestApproval' | translate }}</app-action-button></div>
         </form>
       }
     </section>

@@ -64,19 +64,19 @@
 .badge.text-bg-light {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--cj-space-1);
   padding: 4px 11px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedSoftColor) !important;
   color: var(--appTextColor) !important;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
 
   i {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1;
   }
 }

@@ -9,6 +9,8 @@ export const ContentBlockType = {
   HTML: 1,
   TEXT: 2,
   MARKDOWN: 3,
+  IMAGE_CTA: 4,
+  PRODUCT_LIST: 5,
 } as const;
 
 export type ContentBlockType = (typeof ContentBlockType)[keyof typeof ContentBlockType];
@@ -23,6 +25,8 @@ export const ContentBlockTypeLabels: Record<ContentBlockType, string> = {
   [ContentBlockType.HTML]: 'Html',
   [ContentBlockType.TEXT]: 'Text',
   [ContentBlockType.MARKDOWN]: 'Markdown',
+  [ContentBlockType.IMAGE_CTA]: 'Image and call to action',
+  [ContentBlockType.PRODUCT_LIST]: 'Product list',
 };
 
 export function isContentBlockType(value: unknown): value is ContentBlockType {

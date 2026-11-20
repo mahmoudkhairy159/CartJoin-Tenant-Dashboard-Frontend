@@ -349,7 +349,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-field-error {
       margin: 8px 0 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__template {
@@ -362,7 +362,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       border: 1px solid var(--appBorderColor);
       border-radius: 8px;
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__template i {
@@ -407,7 +407,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     .app-dialog__drop i {
       color: var(--heraBlueColor);
-      font-size: 1.75rem;
+      font-size: var(--cj-text-2xl);
       line-height: 1;
     }
 
@@ -432,14 +432,14 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__prompt {
       margin: 0;
       color: var(--blackColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
     .app-dialog__hint {
       margin: 0;
       color: var(--paragraphColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__chosen {
@@ -447,7 +447,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       align-items: center;
       gap: 10px;
       margin: 12px 0 0;
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__chosen-name {
@@ -497,7 +497,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       border: 1px solid var(--appBorderColor);
       border-radius: 8px;
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__status i {
@@ -551,7 +551,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       border-radius: 8px;
       color: var(--heraBlueColor);
       background: var(--appMutedSurfaceColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__spinner {
@@ -573,7 +573,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       .app-dialog__chosen-name,
       .app-dialog__preview h3,
       .app-dialog__preview-row dd {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
       }
 
       .app-dialog__drop {

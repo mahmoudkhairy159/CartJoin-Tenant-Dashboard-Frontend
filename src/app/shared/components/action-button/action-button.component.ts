@@ -8,8 +8,8 @@ import { RouterLink } from '@angular/router';
 export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
 
 /**
- * Shared Tagus toolbar action control. Primary matches products-list Create
- * (`.default-btn.tagus.small`); secondary matches the gray Export/Import pills;
+ * Shared Tagus toolbar action control. Primary is the products-list Create
+ * gold fill (`.action-button--primary`); secondary matches the gray Export/Import pills;
  * danger uses Tagus pink (`var(--appNegativeColor)`) for destructive actions.
  * Renders as a button by default, or as a router link when `routerLink` is set,
  * so Create stays an `<a>` while Import/Export stay `<button>`s — one style API.
@@ -79,7 +79,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
       display: inline-block;
       margin-inline-end: 8px;
       vertical-align: middle;
-      --mdc-circular-progress-active-indicator-color: currentColor;
+      --mat-progress-spinner-active-indicator-color: currentColor;
     }
 
     :host a.action-button.is-disabled,
@@ -117,7 +117,7 @@ export class ActionButtonComponent {
     const base = 'action-button app-pressable';
     switch (this.variant()) {
       case 'primary':
-        return `${base} action-button--primary default-btn tagus small`;
+        return `${base} action-button--primary tagus small`;
       case 'text':
         return `${base} action-button--text`;
       case 'danger':

@@ -17,6 +17,9 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ProductReviewAction } from '@domain/enums/product-review-action';
@@ -42,6 +45,9 @@ import {
     TranslatePipe,
     EntityCardComponent,
     ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
     LocalDateTimePipe,
   ],
   templateUrl: './product-review.component.html',

@@ -1,4 +1,119 @@
 {
+  "cmsLive": {
+    "saveDraft": "Save draft",
+    "draftSaved": "Draft saved.",
+    "findBlock": "Find a block",
+    "title": "Live storefront preview",
+    "description": "Changes appear here as you edit. Visitors see them after you publish.",
+    "device": "Preview device",
+    "desktop": "Desktop",
+    "tablet": "Tablet",
+    "mobile": "Mobile",
+    "language": "Preview language",
+    "en": "EN",
+    "ar": "العربية",
+    "connecting": "Opening the storefront…",
+    "unavailable": "The storefront preview could not connect. Retry or ask an administrator to check the store’s preview origin."
+  },
+  "cmsEditorial": {
+    "chooseDestination": "Choose a destination or enter a valid URL.",
+    "invalidImageUrl": "Enter a path starting with / or a full https:// address, with no spaces or backslashes.",
+    "invalidLinkUrl": "Enter a path starting with / or a full http:// or https:// address, with no spaces or backslashes.",
+    "altEn": "English alternative text",
+    "altAr": "Arabic alternative text",
+    "ctaLabel": "Button label",
+    "ctaDestination": "Button destination",
+    "addProduct": "Add product",
+    "publishMenu": "Publish menu",
+    "publishMenuPrompt": "Publish this menu and replace the current storefront placement.",
+    "slug": "Localized URL slug",
+    "canonicalSlug": "Canonical URL slug",
+    "imageUrl": "Image URL",
+    "blockTitle": "Block heading",
+    "blockBody": "Block content",
+    "alt": "Alternative text",
+    "labelEn": "English label",
+    "labelAr": "Arabic label",
+    "unavailableTarget": "This destination is not available to visitors.",
+    "parentHint": "Choose a parent from this menu, including new items.",
+    "product": "Product",
+    "title": "Editorial tools",
+    "held": "This content is on a platform moderation hold.",
+    "history": "Revision history",
+    "restore": "Restore revision",
+    "restorePrompt": "Restore this revision for review. Check the result after the record reloads.",
+    "saved": "CMS changes saved.",
+    "preparePreview": "Create private preview link",
+    "openPreview": "Open storefront preview",
+    "previewUnavailable": "The preview address is unavailable.",
+    "chooseFuture": "Choose a future publication time.",
+    "schedule": "Schedule publication",
+    "cancelSchedule": "Cancel scheduled publication",
+    "scheduleFailed": "The scheduled publication failed. Review the page before trying again.",
+    "scheduledFor": "Publication scheduled for",
+    "publishBlock": "Publish block",
+    "publishBlockPrompt": "Make this block revision available in the storefront.",
+    "emptyHistory": "There are no recorded revisions yet.",
+    "unpublished": "This page has changes awaiting publication.",
+    "assets": "Page images",
+    "image": "Choose image",
+    "socialImage": "Social sharing image",
+    "attach": "Attach image",
+    "useSocial": "Use for social sharing",
+    "removeImage": "Remove image",
+    "removeImagePrompt": "Remove this image from the page draft.",
+    "placements": "Page blocks",
+    "addBlock": "Add block",
+    "selectBlock": "Choose a published block",
+    "editPlacements": "Edit page blocks",
+    "journal": "Journal blocks",
+    "journalEdit": "Edit Journal placement",
+    "locationHeader": "Header",
+    "locationFooter": "Footer",
+    "locationMobile": "Mobile menu"
+  },
+  "discovery": {
+    "title": "Global discovery",
+    "intro": "Choose whether CartJoin may show your store and selected offers. Your shop, checkout and private customer records remain separate.",
+    "refresh": "Refresh",
+    "saved": "Saved. Publication still requires independent approval and current eligibility.",
+    "productFallback": "Product",
+    "previous": "Previous",
+    "next": "Next",
+    "store": {
+      "title": "1. Store permission",
+      "optIn": "Allow my store to appear in global discovery",
+      "website": "Store website",
+      "websiteHint": "Use your approved shop domain only. A domain change or renewed opt-in requires a fresh platform review. Withdrawing hides offers immediately.",
+      "save": "Save store choice"
+    },
+    "choose": {
+      "title": "2. Choose an offer",
+      "hint": "Only explicitly selected and reviewed offers can appear. Vendor offers also need that vendor’s consent in this workspace. Changed content or variant prices require a fresh review; the directory never quotes a checkout price.",
+      "findProduct": "Find a product",
+      "search": "Search",
+      "product": "Product",
+      "submit": "Submit selected offer",
+      "pages": "Product pages"
+    },
+    "offers": {
+      "title": "Your selected offers",
+      "withdrawn": "Withdrawn",
+      "ineligible": "Not currently eligible. Check store approval, source changes, vendor consent, publication, stock and billing.",
+      "withdraw": "Withdraw offer",
+      "resubmit": "Resubmit",
+      "empty": "No offers selected yet.",
+      "pages": "Offer pages"
+    },
+    "status": {
+      "pending": "Awaiting review",
+      "approved": "Approved; eligibility checked separately",
+      "rejected": "Rejected"
+    },
+    "errors": {
+      "actionFailed": "The action could not finish. Check your permissions and retry."
+    }
+  },
   "shippingCharges": {
     "priority": "Rate priority",
     "priorityHint": "If several rate bands match, the highest priority applies. Overlapping bands require different priorities.",
@@ -28,6 +143,11 @@
     "receiptInvalid": "Select the received parcel and enter valid quantities.",
     "savePartial": "Record parcel receipt",
     "finalizeReceipt": "Finish receiving",
+    "missing": "Closed as missing",
+    "missingTitle": "Record missing parcel",
+    "missingParcel": "Missing parcel",
+    "missingHint": "Confirm the outcome with the carrier before closing this parcel. Received quantities and refunds are handled separately.",
+    "missingSaved": "Missing parcel recorded",
     "restockLocation": "Restock location (optional)",
     "withdrawPickup": "Withdraw queued pickup",
     "pickupAttention": "The carrier reported a pickup issue. Review the tracking evidence.",
@@ -35,7 +155,7 @@
     "pending": "Pending restock",
     "restocked": "Restocked",
     "not_restocked": "Not restocked",
-    "refundId": "Existing refund ID",
+    "refundId": "Existing refund number",
     "reconcileTitle": "Link an existing refund",
     "reconcileSuccess": "Existing refund linked",
     "reconciledRefund": "Linked refund command"
@@ -100,7 +220,7 @@
     "closing_balance": "Closing balance",
     "from": "From",
     "to": "To",
-    "currencyId": "Currency ID",
+    "currencyId": "Currency number",
     "apply": "Apply",
     "download": "Download CSV",
     "caseActions": "Case actions",
@@ -109,7 +229,7 @@
     "assign": "Assign",
     "dismiss": "Dismiss with evidence",
     "compensate": "Request compensating adjustment",
-    "assignee": "Assignee ID (optional)",
+    "assignee": "Assign to staff number (optional)",
     "amount": "Amount",
     "direction": "Direction",
     "reason": "Reason code",
@@ -159,7 +279,8 @@
     "book": "Queue booking",
     "recover": "Verify existing Bosta booking",
     "withdraw": "Withdraw queued booking",
-    "district": "Bosta district ID",
+    "district": "Bosta district number",
+    "districtHint": "Find it in the list of districts in your Bosta account.",
     "size": "Parcel size",
     "waybill": "Download waybill",
     "waybill-review": "The waybill needs carrier review.",
@@ -293,14 +414,8 @@
     "title": "CartJoin store"
   },
   "appearance": {
-    "cardBorder": "Card borders",
-    "cardRounded": "Rounded cards",
-    "headerDark": "Dark header",
     "languageArabic": "العربية",
     "languageEnglish": "English",
-    "sidebarDark": "Dark sidebar",
-    "sidebarHidden": "Hide sidebar",
-    "sidebarRight": "Sidebar on the opposite side",
     "useDark": "Switch to dark mode",
     "useLight": "Switch to light mode"
   },
@@ -408,13 +523,13 @@
       "title": "Not permitted",
       "toast": "You do not have permission to do that"
     },
-    "generic": "Something went wrong",
+    "generic": "Couldn't finish that. Try again",
     "notFound": {
       "message": "This page or record could not be found",
       "title": "Not found"
     },
     "offline": "Check your connection and try again",
-    "server": "The server could not complete your request. Try again in a moment",
+    "server": "Couldn't finish that right now. Try again in a moment",
     "backToDashboard": "Back to dashboard",
     "throttled": "Too many requests. Try again in a moment"
   },
@@ -486,7 +601,7 @@
         "action": "Download template",
         "downloading": "Preparing",
         "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "The template file is not available on the server. Ask an operator to publish it"
+        "missing": "This template isn't available yet. Contact support to get it"
       },
       "title": "Import staff"
     },
@@ -538,7 +653,6 @@
   },
   "nav": {
     "account": "Account",
-    "appearance": "Appearance settings",
     "brand": "CartJoin store",
     "dashboard": "Dashboard",
     "branches": "Branches",
@@ -950,7 +1064,7 @@
       "loading": "Loading variants",
       "none": "This product has no variants",
       "pickProduct": "Pick a product to choose one of its variants",
-      "unresolved": "Currently variant #{{id}}. Pick a product to change it"
+      "unresolved": "Currently product option #{{id}}. Pick a product to change it"
     },
     "primary": "Primary"
   },
@@ -1046,7 +1160,7 @@
     "children": "Child categories",
     "loading": "Loading related records",
     "empty": "No related records",
-    "variant": "Product option ID",
+    "variant": "Product option",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
     "soldCount": "Sold",
@@ -1068,7 +1182,7 @@
     },
     "file": {
       "empty": "No file set",
-      "readOnly": "File settings are read-only until the API exposes an upload flow"
+      "readOnly": "File settings can't be changed here yet"
     },
     "locales": {
       "en": "English",
@@ -1748,10 +1862,10 @@
       },
       "placeholders": {},
       "hints": {
-        "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server",
+        "image": "JPG, PNG, GIF, BMP or WebP, up to 5 MB. SVG files are not accepted",
         "slugFixed": "Slugs are generated at creation and never change — even after renaming",
         "tenantLocked": "Brands belong to your store and cannot be moved",
-        "website": "Must include the scheme, e.g. Https://example.com. Optional",
+        "website": "Include https://, e.g. https://example.com. Optional",
         "sortOrder": "Display order among brands (1 by default)"
       },
       "imageInvalidType": "Only JPG, PNG, GIF, bmp and WebP images are accepted (SVG is not)",
@@ -1869,7 +1983,7 @@
         "slug": "Required per language and unique within your store. It is used in storefront URLs",
         "tenantLocked": "Categories belong to your store and cannot be moved",
         "parent": "The parent must be one of your own categories, and cannot be the category itself or one of its descendants",
-        "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server",
+        "image": "JPG, PNG, GIF, BMP or WebP, up to 5 MB. SVG files are not accepted",
         "icon": "Same rules as the image",
         "sortOrder": "Siblings are ordered by this value (1 by default)"
       },
@@ -2000,7 +2114,7 @@
         "rate": "Rate"
       },
       "hints": {
-        "code": "The backend currently validates this code globally across the platform",
+        "code": "Each code can be used only once across all CartJoin stores, so pick one specific to your store",
         "rate": "Enter a percentage from 0 to 100 with up to four decimal places"
       },
       "loading": "Loading tax form",
@@ -2149,12 +2263,12 @@
         "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
         "mobileImage": "Mobile banner image — same rules",
         "tenantLocked": "Banners belong to your store and cannot be moved",
-        "link": "Use a storefront path like /shop or a full HTTP or HTTPS link.",
+        "link": "Use a storefront path like /shop, or a full link starting with https://",
         "period": "Times use your browser’s time zone. After publication, a blank start makes an enabled banner eligible immediately and a blank end leaves it eligible until paused.",
         "draft": "Save your changes, then open Storefront Design to preview and publish."
       },
       "errors": {
-        "linkUrl": "Enter a storefront path beginning with / or a valid HTTP or HTTPS link.",
+        "linkUrl": "Enter a storefront path starting with /, or a full link starting with http:// or https://",
         "wholeNumber": "Enter a whole number",
         "period": "End date must be the same as or later than the start date"
       },
@@ -2317,8 +2431,8 @@
         "categories": "Search"
       },
       "hints": {
-        "sku": "Unique within your store. A duplicate is rejected by the server as an internal error — pick carefully",
-        "slug": "Auto-suffixed on collision within your store; the stored value may differ from what you type",
+        "sku": "Must be unique in your store. If another product already uses it, the product won’t save",
+        "slug": "If another product in your store already uses this slug, a number is added to the end to keep it unique",
         "status": "Status changes fire platform events. Some transitions affect storefront visibility",
         "categories": "The first category becomes the primary one. Only your own categories can be chosen",
         "image": "JPG, PNG, WEBP, GIF or SVG, up to 5 MB",
@@ -2844,7 +2958,7 @@
       },
       "created": "Price rule created",
       "updated": "Price rule updated",
-      "activeNotice": "Price rules are created active. The dashboard cannot change that flag, because the API does not expose it",
+      "activeNotice": "New price rules start active. This can’t be changed from the dashboard yet",
       "fields": {
         "product": "Product",
         "variant": "Product option",
@@ -3034,7 +3148,7 @@
       "cancelScheduleConfirm": "Cancel this upcoming publication? It will remain in the history.",
       "scheduleCancelled": "Scheduled publication cancelled.",
       "draft": "Draft",
-      "draftInfo": "Draft ID and revision",
+      "draftInfo": "Draft number and revision",
       "noDraft": "Open a draft to prepare changes without affecting current prices.",
       "openDraft": "Open draft",
       "draftOpened": "Draft opened.",
@@ -4956,7 +5070,7 @@
       },
       "empty": {
         "title": "No carriers connected",
-        "description": "Connect a carrier by its id to store credentials and create labels through it"
+        "description": "Connect a carrier to save its sign-in details and create shipping labels through it"
       },
       "filteredEmpty": {
         "title": "No carriers match these filters",
@@ -5090,7 +5204,7 @@
         "provider": "Carrier",
         "currency": "Currency",
         "amount": "Amount",
-        "shipment": "Shipment id",
+        "shipment": "Shipment number",
         "expiresAt": "Valid until"
       },
       "hints": {
@@ -5225,7 +5339,7 @@
     "delete": {
       "title": "Delete coupon",
       "prompt": "Delete {{code}}?",
-      "promptRedeemed": "{{code}} has already been redeemed. Coupons that customers have used cannot be deleted, because that would remove them from the order history — the server will refuse this",
+      "promptRedeemed": "{{code}} has already been used by customers, so it can’t be deleted — it has to stay in your order history. Pause it instead",
       "success": "Coupon deleted",
       "notFound": "That coupon no longer exists"
     },
@@ -5428,8 +5542,8 @@
       "save": "Save promotion",
       "created": "Promotion created as a draft",
       "updated": "Promotion updated",
-      "payload": "Settings (JSON)",
-      "payloadInvalid": "This must be a JSON object, or left empty",
+      "payload": "Advanced settings (JSON)",
+      "payloadInvalid": "Enter the settings in JSON format, starting with { and ending with }, or leave this empty",
       "fields": {
         "name": "Name",
         "type": "Type",
@@ -5450,7 +5564,7 @@
       },
       "rules": {
         "title": "Rules",
-        "description": "Enter the IDs of the products that qualify. Rules based on order totals or categories are checked against the cart.",
+        "description": "Enter the numbers of the products that qualify. Rules based on order totals or categories are checked against the cart.",
         "conditionType": "Condition",
         "add": "Add rule",
         "remove": "Remove this rule",
@@ -5620,8 +5734,8 @@
       "remaining": "{{remaining}} of {{limit}}"
     },
     "fields": {
-      "variant": "Product option ID",
-      "variantHint": "The numeric id of one of your product variants",
+      "variant": "Product option",
+      "variantHint": "The number of one of your product options",
       "salePrice": "Sale price",
       "stockLimit": "Stock limit",
       "stockHint": "Leave empty for no limit",
@@ -5632,7 +5746,7 @@
       "description": "Choose a product variant from your store",
       "submit": "Add item",
       "success": "Item added to the sale",
-      "invalid": "Enter a variant id and a sale price"
+      "invalid": "Enter a product option number and a sale price"
     },
     "remove": {
       "title": "Remove item",
@@ -5706,7 +5820,7 @@
     },
     "pins": {
       "title": "Pinned pairs",
-      "noListing": "Pins cannot be listed: this API offers no way to read back which products are pinned. Use the form below to pin or unpin a pair — you will need to know both products",
+      "noListing": "Pinned products can’t be listed here yet. Use the form below to pin or unpin a pair of products",
       "fields": {
         "product": "Shown on",
         "productHint": "The product whose recommendations you are curating",
@@ -5751,6 +5865,145 @@
         "window": "Period",
         "days": "Last {{days}} days"
       }
+    }
+  },
+  "giftCardOps": {
+    "reconciliation": "Gift card reconciliation",
+    "security": "Gift card security",
+    "refresh": "Refresh",
+    "runs": "Reconciliation runs",
+    "runNow": "Run reconciliation",
+    "lastSuccessful": "Last successful run",
+    "none": "None yet",
+    "checked": "cards checked",
+    "cases": "Cases",
+    "noRuns": "No runs have been recorded.",
+    "previous": "Previous",
+    "next": "Next",
+    "runDetails": "Run details",
+    "period": "UTC close period",
+    "opening": "Opening liability",
+    "movement": "Net movement",
+    "closing": "Closing liability",
+    "status": "Status",
+    "all": "All",
+    "noCases": "No cases match these filters.",
+    "loading": "Loading…",
+    "viewCard": "View gift card",
+    "expected": "Expected",
+    "actual": "Actual",
+    "order": "Order",
+    "assignee": "Assigned staff member ID",
+    "evidence": "Evidence",
+    "history": "History",
+    "action": "Action",
+    "choose": "Choose an action",
+    "reason": "Reason",
+    "submit": "Submit",
+    "open": "Open",
+    "acknowledged": "Acknowledged",
+    "investigating": "Investigating",
+    "resolved": "Resolved",
+    "dismissed": "Dismissed",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "assign": "Assign",
+    "recheck": "Recheck",
+    "verify": "Verify",
+    "acknowledge": "Acknowledge",
+    "investigate": "Investigate",
+    "resolve": "Resolve",
+    "dismiss": "Dismiss",
+    "hold": "Hold card",
+    "release": "Release card hold",
+    "deliveries": "Gift card delivery",
+    "deliveryScheduled": "Scheduled delivery",
+    "attempts": "attempts",
+    "nextAttempt": "Next attempt",
+    "sentAt": "Sent",
+    "unconfirmed": "Send not confirmed",
+    "noDeliveries": "There is no delivery history for this card.",
+    "reissue": "Send a replacement code",
+    "reissueEffect": "This replaces the previous code and keeps the same balance.",
+    "exports": "Gift card exports",
+    "createExport": "Prepare CSV",
+    "download": "Download",
+    "expires": "Expires",
+    "noExports": "You have no gift card exports.",
+    "queued": "Queued",
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "expired": "Expired",
+    "sending": "Sending",
+    "sent": "Sent",
+    "cancelled": "Cancelled",
+    "purchases": "Digital gift card sales",
+    "offers": "Storefront offers",
+    "newOffer": "New offer",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "noOffers": "This store has no gift card offers.",
+    "name": "Name",
+    "amount": "Amount",
+    "currencyId": "Store currency ID",
+    "save": "Save",
+    "cancelAction": "Cancel",
+    "purchaseHistory": "Purchase history",
+    "noPurchases": "There are no gift card purchases.",
+    "viewOrder": "View order",
+    "processorReference": "Processor case reference",
+    "reportChargeback": "Open chargeback review",
+    "confirmChargeback": "Confirm processor chargeback",
+    "chargebackDecisionNote": "A second staff member must verify the processor evidence. Confirming writes off only the card’s remaining balance.",
+    "reversed": "Reversed",
+    "pending_payment": "Awaiting payment",
+    "refund_pending": "Refund pending",
+    "refunded": "Refunded",
+    "review": "Needs review"
+  },
+  "giftCardApprovals": {
+    "title": "Gift card approvals",
+    "loading": "Loading gift card approvals",
+    "loadError": "Could not load approvals",
+    "empty": "No gift card approval requests",
+    "reason": "Reason",
+    "approve": "Approve",
+    "reject": "Reject",
+    "requested": "Gift card change sent for approval.",
+    "reviewed": "Gift card approval reviewed.",
+    "resume": "Resume gift card",
+    "resumed": "Gift card resumed.",
+    "viewCard": "View card",
+    "delivery": "Delivery status",
+    "ownerId": "Customer account ID",
+    "recipientHelp": "Send the card by email or attach it directly to a customer account.",
+    "recipientRequired": "Enter a recipient email or a customer account ID.",
+    "threshold": "Staff approval threshold",
+    "thresholdHelp": "Enter an amount to require approval earlier than the platform threshold. Leave blank to use the platform threshold.",
+    "retrySettlement": "Gift card settlement review",
+    "actions": {
+      "issue": "Issue",
+      "adjust": "Adjust balance",
+      "cancel": "Cancel"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "refundDestination": {
+      "original_gift_card": "Original gift card",
+      "replacement_gift_card": "Replacement gift card"
+    },
+    "columns": {
+      "action": "Action",
+      "status": "Status",
+      "amount": "Amount",
+      "review": "Review reason",
+      "createdAt": "Requested at"
     }
   },
   "giftCards": {
@@ -5879,7 +6132,7 @@
   },
   "giftCardLiability": {
     "title": "Gift card liability",
-    "description": "Credit your customers still hold, by currency. Every figure is calculated by the server",
+    "description": "Credit your customers still hold on gift cards, by currency",
     "loading": "Loading liability",
     "error": {
       "title": "Liability could not be loaded"
@@ -5963,6 +6216,8 @@
     }
   },
   "loyalty": {
+    "firstOrderBonusPoints": "First-order bonus points (0 disables the bonus)",
+    "runStatus": { "1": "Queued", "2": "Running", "3": "Completed", "4": "Failed" },
     "title": "Loyalty",
     "emptyValue": "—",
     "actions": {
@@ -6025,7 +6280,7 @@
     "program": {
       "title": "Loyalty programme",
       "loading": "Loading the programme",
-      "unavailable": "The programme could not be read. This store may not have one set up yet, or the server may have failed — the API answers the same way for both",
+      "unavailable": "Couldn’t load the loyalty programme. If you haven’t set one up yet, use Set up programme below; otherwise try again",
       "error": {
         "title": "Programme unavailable"
       },
@@ -6220,8 +6475,8 @@
           "threshold": "Points or spend a customer must reach to qualify",
           "multiplier": "Points earned in this tier, as a ratio of the base rate",
           "benefitCodes": "A comma-separated list. Each code is at most 64 characters",
-          "metricFixed": "The API returns this as a name and does not accept it back, so it cannot be changed here",
-          "sortOrderUnknown": "The API does not return the stored order, so this is blank. Fill it in only to change it"
+          "metricFixed": "The measure a tier is based on is set when it’s created and can’t be changed",
+          "sortOrderUnknown": "Leave blank to keep the current order. Fill it in only to change it"
         },
         "errors": {
           "translationRequired": "Give the tier a name in at least one language",
@@ -6390,11 +6645,11 @@
       },
       "reconciliation": {
         "title": "Reconciliation",
-        "description": "Checks every account's balance against its ledger. This writes: it records each mismatch and clears alerts that no longer apply",
+        "description": "Queues a balance check against the ledger, point lots, and reservations. Refresh the status to see the result.",
         "action": "Run reconciliation",
-        "prompt": "Reconciliation records a mismatch for every account that has drifted and resolves alerts that no longer drift",
+        "prompt": "Queue a balance check for this store? It records discrepancies and clears matching balance alerts after verification.",
         "confirm": "Run reconciliation",
-        "success": "Reconciliation finished",
+        "success": "Reconciliation requested",
         "result": "Mismatches found: {{count}}"
       },
       "export": {
@@ -6572,7 +6827,7 @@
     },
     "lifecycle": {
       "title": "Change the account's status",
-      "description": "A reason code is required and is recorded in the audit trail. It is free text — this API has no catalogue of codes",
+      "description": "A reason is required and is saved in the audit log. Write it in your own words",
       "confirm": "Confirm",
       "fields": {
         "reasonCode": "Reason code",
@@ -6708,7 +6963,7 @@
         "amounts": "Amounts",
         "timeline": "Timeline",
         "evidence": "Evidence",
-        "noEvidence": "This case carries no evidence payload"
+        "noEvidence": "No supporting documents were added to this case"
       },
       "notFound": {
         "title": "Case not found",
@@ -6816,10 +7071,10 @@
       "currency": "Currency",
       "amount": "Amount",
       "base": "Commission base",
-      "orderId": "Order ID",
+      "orderId": "Order number",
       "orderItem": "Order item",
-      "productId": "Product ID",
-      "categoryId": "Category ID",
+      "productId": "Product number",
+      "categoryId": "Category number",
       "category": "Category",
       "product": "Product",
       "taxAmount": "Tax amount",
@@ -6881,7 +7136,7 @@
       "description": "Runs the live rule cascade against these inputs without writing anything",
       "submit": "Preview",
       "clear": "Clear",
-      "raw": "Full response",
+      "raw": "All details",
       "hints": {
         "scope": "A product or category narrows which rule can win"
       }
@@ -6897,7 +7152,7 @@
     },
     "export": {
       "title": "Vendor statement export",
-      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
+      "description": "Choose one currency. Dates are in UTC; the start date is included and the end date is not. Download the CSV when it is ready.",
       "action": "Start export",
       "prompt": "The statement will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
@@ -6939,7 +7194,7 @@
         "priority": "Priority",
         "status": "Status",
         "id": "Rule ID",
-        "window": "Effective window (UTC)"
+        "window": "Active period (UTC)"
       },
       "filters": {
         "status": "Status",
@@ -6977,8 +7232,8 @@
           "flat": "Additional flat fee",
           "minimum": "Minimum fee",
           "starts": "Starts (UTC)",
-          "ends": "Ends (UTC, exclusive)",
-          "replaces": "Rule ID to replace"
+          "ends": "Ends (UTC, not included)",
+          "replaces": "Rule number to replace"
         },
         "hints": {
           "scope": "A rule covers the whole store or exactly one vendor, category or product — never more than one",
@@ -6992,8 +7247,8 @@
         "errors": {
           "scopeRequired": "Choose what this rule applies to",
           "currencyRequired": "Choose a currency for this fixed amount or minimum.",
-          "windowInvalid": "Enter a valid UTC date and time. The end must be after the start.",
-          "replacementStart": "Enter a future UTC start for the replacement rule."
+          "windowInvalid": "Enter a valid date and time (UTC). The end must be after the start.",
+          "replacementStart": "Enter a start time in the future (UTC) for the replacement rule."
         }
       },
       "actionsFor": "Actions for rule #{{id}}",
@@ -7058,7 +7313,7 @@
     "rateTerms": {
       "title": "Applicable rate terms",
       "value": "Configured rate",
-      "asOf": "Rate evaluated at (UTC)"
+      "asOf": "Rate checked at (UTC)"
     }
   },
   "settlements": {
@@ -7076,7 +7331,7 @@
       "movementReference": "Provider movement reference for a shared payment",
       "movementAmount": "Total provider movement for a shared payment",
       "sellerPrincipal": "Seller-held merchandise amount for mixed tender",
-      "reverses": "Original debit evidence ID",
+      "reverses": "Original debit reference",
       "refund": "Refund ID",
       "hash": "Source document SHA-256",
       "submit": "Submit evidence",
@@ -7107,8 +7362,8 @@
     "reconciliation": {
       "title": "Bank reconciliation",
       "refresh": "Refresh",
-      "importLabel": "Import a normalized bank statement (JSON)",
-      "invalidFile": "Choose a valid JSON file smaller than 1 MB.",
+      "importLabel": "Import a bank statement file (JSON)",
+      "invalidFile": "Choose a bank statement file in JSON format, smaller than 1 MB.",
       "imports": "Bank statement imports",
       "importStatus": {
         "queued": "Queued",
@@ -7202,7 +7457,7 @@
       "disputeReason": "Dispute reason",
       "approvalNote": "Approval note",
       "calculationHash": "Calculation hash",
-      "payoutAccountId": "Payout account ID"
+      "payoutAccountId": "Payout account number"
     },
     "filters": {
       "status": "Status",
@@ -7242,7 +7497,7 @@
       },
       "amounts": "Totals",
       "timeline": "Timeline",
-      "noLines": "This API returns the totals only — the line-by-line breakdown is not available here"
+      "noLines": "Only the totals are available for this settlement. A line-by-line breakdown isn’t shown here"
     },
     "generate": {
       "queued": "Settlement close queued.",
@@ -7257,20 +7512,20 @@
       },
       "action": "Generate",
       "title": "Generate a statement",
-      "description": "Choose a vendor, currency and an elapsed UTC window to prepare its settlement statement.",
+      "description": "Choose a vendor, a currency and a past date range to prepare their settlement statement.",
       "prompt": "A statement will be generated for the chosen vendor and period",
       "confirm": "Generate",
       "success": "Generation finished",
       "noActivity": "That period held no activity, so no statement was created",
-      "utcWindow": "Start is included; end is excluded. The end must be no later than today at 00:00 UTC. Dates are used exactly as selected; this does not record a payment.",
-      "elapsedWindowError": "Choose valid UTC dates with the end after the start and no later than today."
+      "utcWindow": "The start is included; the end is excluded. Dates are in UTC, and the end can be no later than today. Preparing a statement does not record a payment.",
+      "elapsedWindowError": "Choose valid dates, with the end after the start and no later than today."
     },
     "export": {
-      "requestedScope": "Last request · Vendor #{{vendor}} · Currency #{{currency}} · {{from}} to {{to}} UTC",
+      "requestedScope": "Last request · Vendor #{{vendor}} · Currency #{{currency}} · {{from}} to {{to}} (UTC)",
       "incompleteLedger": "The statement has incomplete financial evidence. Review the source records and request a new export.",
       "action": "Export",
       "title": "Export statements",
-      "description": "Choose one currency. The UTC range includes the start date and excludes the end date. Download the CSV when it is ready.",
+      "description": "Choose one currency. Dates are in UTC; the start date is included and the end date is not. Download the CSV when it is ready.",
       "prompt": "The statements will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
       "queued": "Export queued"
@@ -7284,7 +7539,7 @@
       "payoutCreated": "Payout #{{id}} created",
       "viewPayouts": "View payout",
       "hints": {
-        "account": "You can find the vendor's payout account ID on the payout accounts page"
+        "account": "Find the vendor's payout account number under Payout accounts"
       }
     },
     "dispute": {
@@ -7452,7 +7707,7 @@
         "bankAccount": "Bank funding account identifier",
         "bankTransaction": "Bank transaction identifier",
         "destination": "Beneficiary reference on bank record",
-        "transferredAt": "Bank transfer time with UTC offset",
+        "transferredAt": "Bank transfer time, with time zone",
         "confirm": "Verify evidence",
         "success": "Bank evidence verified",
         "destinationReview": "This payout needs a newly approved destination. If processing has started, verify the bank outcome before replacing it.",
@@ -7612,7 +7867,7 @@
     "reorder": {
       "action": "Reorder",
       "save": "Save order",
-      "hint": "Use the arrows to arrange this page, then save. One request carries the rows shown here, so paging is disabled until you save or cancel",
+      "hint": "Use the arrows to arrange this page, then save. Paging is turned off until you save or cancel",
       "moveUp": "Move up",
       "moveDown": "Move down"
     },
@@ -8044,7 +8299,7 @@
         "checkout": "Checkout"
       },
       "validation": {
-        "announcementLink": "Enter a storefront path starting with / or a valid HTTP or HTTPS address",
+        "announcementLink": "Enter a storefront path starting with /, or a full link starting with http:// or https://",
         "brandingUrl": "Enter a valid HTTPS image URL"
       },
       "socialLinks": {
@@ -8179,7 +8434,7 @@
     "reject": {
       "action": "Reject",
       "title": "Reject this review",
-      "description": "The reason is kept for the audit trail. This API does not return it, so it will not appear on this page afterwards",
+      "description": "The reason is saved in the audit log, but it won’t be shown on this page afterwards",
       "confirm": "Reject",
       "success": "Review rejected"
     },
@@ -8331,9 +8586,9 @@
     },
     "delete": {
       "title": "Delete this page?",
-      "prompt": "{{name}} will be removed along with its content in every language",
+      "prompt": "Remove {{name}}? Published pages are archived and can be restored. Drafts that have never been published are deleted.",
       "confirm": "Delete",
-      "success": "Page deleted"
+      "success": "Page removed from publication or deleted."
     },
     "publish": {
       "action": "Publish",
@@ -8378,7 +8633,9 @@
     "types": {
       "1": "HTML",
       "2": "Plain text",
-      "3": "Markdown"
+      "3": "Markdown",
+      "4": "Image and call to action",
+      "5": "Product list"
     },
     "columns": {
       "key": "Key",
@@ -8665,7 +8922,7 @@
       "summary": "Summary",
       "request": "What was asked",
       "attachment": "Open the attached file",
-      "noThread": "This API returns only the original message, so any later replies between you and the customer are not shown here",
+      "noThread": "Only the customer’s first message is shown here. Later replies aren’t shown",
       "currentResponse": "Your reply so far"
     },
     "notFound": {
@@ -8735,7 +8992,7 @@
       "blockedOnly": "Blocked only",
       "notBlocked": "Not blocked",
       "event": "Event",
-      "searchHint": "Searches the endpoint address"
+      "searchHint": "Searches the webhook address"
     },
     "actions": {
       "create": "Add webhook",
@@ -8774,7 +9031,7 @@
       },
       "hints": {
         "url": "Must start with https:// and be reachable from the internet. Local and private addresses are rejected",
-        "events": "Pick at least one. Your endpoint receives a signed request whenever one of these happens",
+        "events": "Pick at least one. Your address receives a signed message whenever one of these happens",
         "secretOnce": "The signing secret is shown once, right after you save. Copy it then — it cannot be read back later"
       },
       "errors": {
@@ -8801,7 +9058,7 @@
       "dismiss": "I have copied it"
     },
     "blocked": {
-      "description": "The platform has stopped sending to this endpoint. It cannot be re-enabled from here — contact support"
+      "description": "CartJoin has stopped sending to this address. Contact support to turn it back on"
     },
     "delete": {
       "title": "Delete this webhook?",
@@ -8812,7 +9069,7 @@
     "test": {
       "action": "Send test",
       "title": "Send a test event?",
-      "prompt": "A test payload is queued to this endpoint straight away",
+      "prompt": "A test event is sent to this address right away",
       "confirm": "Send test",
       "success": "Test queued. It appears under deliveries once it has been attempted"
     },
@@ -9149,7 +9406,7 @@
       }
     },
     "tags": {
-      "activeOnly": "Only active tags are listed — this API does not return retired ones",
+      "activeOnly": "Only active tags are listed. Retired tags are not shown here",
       "empty": {
         "title": "No tags",
         "description": "The platform has published no tags yet"
@@ -9158,7 +9415,7 @@
     "templates": {
       "hint": "Use these spreadsheets as the starting point for an import; the column order is what the importer expects",
       "download": "Download",
-      "missing": "That template file is not available on the server",
+      "missing": "That template file isn't available yet",
       "empty": {
         "title": "No templates",
         "description": "No import template is published for your store"
@@ -9359,7 +9616,7 @@
     "evidence": "Evidence summary",
     "observed": "Source last updated",
     "actions": "Actions",
-    "currencyReference": "Currency ID",
+    "currencyReference": "Currency number",
     "openConcern": "Review a concern",
     "emptyQueue": "No matching records in this queue.",
     "newPolicy": "Publish a new version",
@@ -9460,10 +9717,10 @@
         "exact_evidence_required": "Exact evidence is required to check this case."
       },
       "paymentLink": "Open payment",
-      "eventId": "Recorded provider event ID",
+      "eventId": "Payment provider event number",
       "providerReference": "Provider reference",
-      "evidenceHelp": "Enter a recorded event ID or a provider reference. The check requires verified evidence before the case can settle.",
-      "evidenceInvalid": "Enter a valid event ID or provider reference.",
+      "evidenceHelp": "Enter the payment provider's event number or reference. The case can only settle once this is verified.",
+      "evidenceInvalid": "Enter a valid event number or provider reference.",
       "stale": "The case changed. Refresh it before retrying.",
       "actionError": "Could not complete this action. Review the case and try again.",
       "saved": "The action was accepted.",
@@ -9625,7 +9882,7 @@
     "receipt": "View recorded quantities",
     "noHistory": "No packing actions have been recorded.",
     "refreshTitle": "Replace unsaved quantities?",
-    "refreshBody": "Refresh replaces your draft quantities with the server record. Your explanation is kept so you can review and try again.",
+    "refreshBody": "Refreshing replaces your draft quantities with the saved ones. Your explanation is kept so you can review and try again.",
     "voidTitle": "Void this unused parcel?",
     "voidBody": "This keeps an audit record and removes its current item allocations. It cannot cancel a carrier booking. Enter an explanation before confirming.",
     "eventSaved": "Draft saved",
@@ -9642,7 +9899,7 @@
     "createParcelTitle": "Add a parcel to this order?",
     "createParcelBody": "This creates an empty parcel only. It does not book a carrier, assign items, dispatch the order or collect payment. Save or discard your draft first.",
     "retryCreateParcel": "Retry parcel creation",
-    "createUncertain": "The parcel creation could not be confirmed. Retry to recover the same request.",
+    "createUncertain": "Couldn’t confirm the parcel was created. Retry — it won’t create a second parcel.",
     "store": "Store",
     "seller": "Seller",
     "storeOwned": "Store-owned order",
@@ -9681,14 +9938,14 @@
     "overrideHelp": "Individual changes save immediately. Allow follows the package limits, store switch and existing permissions.",
     "saveBeforeOverrides": "Save or discard your default edits before changing individual access.",
     "searchLabel": {
-      "vendor": "Find an approved vendor by name or ID",
-      "customer": "Find a store customer by name or ID"
+      "vendor": "Find an approved vendor by name or number",
+      "customer": "Find a store customer by name or number"
     },
     "search": "Search",
     "loadingSubjects": "Loading matching accounts",
     "subjectsFailed": "Matching accounts could not be loaded",
     "noSubjects": "No accounts match this search.",
-    "searchLimit": "Showing up to 25 matches. Search by name or ID to find a specific account.",
+    "searchLimit": "Showing up to 25 matches. Search by name or number to find a specific account.",
     "overrideFor": "Access for {{name}}",
     "subjectChoice": {
       "inherit": "Use default",
@@ -9902,11 +10159,11 @@
     "apply": "Apply months",
     "refresh": "Refresh status",
     "windowHint": "Monthly cohorts only, up to 12 cohort months. Current-month cohort membership is provisional. Observation months M1–M12 follow each cohort month.",
-    "rangeError": "Choose 1–12 consecutive cohort months ending no later than the current UTC month.",
+    "rangeError": "Choose 1 to 12 months in a row, ending no later than this month.",
     "applyFirst": "Apply the chosen months before generating or exporting a snapshot.",
-    "generate": "Request generation",
-    "export": "Export this snapshot",
-    "download": "Download private JSON",
+    "generate": "Update report",
+    "export": "Export this report",
+    "download": "Download data file",
     "recheckExport": "Recheck export",
     "generation": {
       "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
@@ -9915,21 +10172,21 @@
       "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
     },
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t update this report. Refresh the status and try again.",
     "exportState": {
       "queued": "Private snapshot export is queued.",
       "processing": "Private snapshot export is processing.",
       "ready": "The private export is ready for an authorized download.",
       "failed": "Export generation failed. Check current snapshot availability before requesting another export."
     },
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "exportError": "Couldn’t prepare or download this export. The download may have expired — export again.",
     "loading": "Loading the retained cohort snapshot…",
     "error": "Unable to read a supported cohort snapshot. Refresh after checking the selected months and access.",
     "missing": "No snapshot is available for this exact monthly window yet. Missing does not mean zero customers or purchases.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
     "cutoff": "Observations strictly before",
-    "utcExclusive": "UTC (exclusive cutoff)",
-    "generated": "Snapshot generated",
+    "utcExclusive": "UTC (not included)",
+    "generated": "Report prepared",
     "expectedCutoff": "Server's expected cutoff",
     "acquisition": "Registration origin and store relationships",
     "acquisitionHint": "These retained event counts are separate populations. Do not add them together to calculate unique customers.",
@@ -9975,10 +10232,10 @@
     "apply": "Apply dates",
     "loading": "Loading banner performance…",
     "error": "Could not load banner performance. Try again.",
-    "invalidRange": "Choose up to 180 calendar days, ending today or earlier in UTC.",
+    "invalidRange": "Choose up to 180 days, ending today or earlier.",
     "period": "Showing {{from}} through {{to}} (UTC)",
     "collectionOff": "Optional shopping measurement is off. Previously recorded activity can still appear.",
-    "retainedFrom": "The retention window starts on {{from}} (UTC).",
+    "retainedFrom": "Data is kept from {{from}} (UTC).",
     "byPlacement": "Performance by placement",
     "byBanner": "Performance by banner and placement",
     "banner": "Banner",
@@ -10001,95 +10258,95 @@
     "apply": "Apply dates",
     "refresh": "Refresh status",
     "applyFirst": "Apply the selected days before generating or exporting.",
-    "generate": "Request generation",
-    "export": "Export this snapshot",
-    "download": "Download private JSON",
+    "generate": "Update report",
+    "export": "Export this report",
+    "download": "Download data file",
     "recheckExport": "Recheck export",
-    "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "waiting": "Still preparing the report. Refresh the status in a moment — this doesn’t mean it failed.",
+    "generationError": "Couldn’t update this report. Refresh the status and try again.",
     "exportState": {
-      "queued": "Private snapshot export is queued.",
-      "processing": "Private snapshot export is processing.",
-      "ready": "The private export is ready for an authorized download.",
-      "failed": "Export generation failed. Check current snapshot availability before requesting another export."
+      "queued": "Your export is queued.",
+      "processing": "Preparing your export.",
+      "ready": "Your export is ready to download.",
+      "failed": "The export failed. Refresh the report, then export again."
     },
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
-    "loading": "Loading the retained shopping-funnel snapshot…",
-    "error": "Unable to read a supported shopping-funnel snapshot. Check the selected entry days and access.",
-    "missing": "No snapshot is available for this exact journey-entry window yet. Missing does not mean zero shopping.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
-    "cutoff": "Observations strictly before",
-    "utcExclusive": "UTC (exclusive cutoff)",
-    "generated": "Snapshot generated",
-    "expectedCutoff": "Server's expected cutoff",
+    "exportError": "Couldn’t prepare or download this export. The download may have expired — export again.",
+    "loading": "Loading the shopping funnel…",
+    "error": "Couldn’t load the shopping funnel. Check the selected days and try again.",
+    "missing": "There’s no report for these days yet. Request one to see the figures.",
+    "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
+    "cutoff": "Includes activity before",
+    "utcExclusive": "UTC (not included)",
+    "generated": "Report prepared",
+    "expectedCutoff": "Latest available cutoff",
     "notAvailable": "Not available",
-    "window": "Retained snapshot window",
-    "title": "Retained shopping funnel",
-    "description": "Follow recorded product views, items added to carts, validated checkouts, confirmed purchases and eligible payments. This report counts shopping journeys rather than people or revenue.",
-    "storeScope": "Only explicitly admitted optional measurement is included. Missing earlier stages are never inferred from purchases, and unmeasured shopping is not captured here.",
-    "vendorScope": "Only your own frozen product and cart-line stage chains in this approved store workspace are included. No store-wide viewing denominator or other seller activity is exposed.",
-    "from": "First journey-entry day",
-    "to": "Last journey-entry day",
-    "windowHint": "Default: the last 30 fully mature UTC entry days. Yesterday remains selectable but is provisional. Choose up to 93 days; entry is capability admission and each journey has a fixed 24-hour conversion horizon.",
-    "rangeError": "Choose 1–93 consecutive valid calendar days ending no later than the last closed UTC day.",
-    "unitHint": "An admitted journey is not a verified person. Reported product displays do not prove human attention. Unpaid COD is not qualifying funding; later refunds do not erase historical funding.",
-    "provisionalHint": "This population is still provisional or coverage is incomplete. Final conversion rates are unavailable; missing evidence does not mean abandonment.",
-    "orderedTitle": "Ordered measured stages",
-    "orderedHint": "Each later stage requires its own observed, causally linked earlier stages within the same 24-hour journey window. Zero or unknown denominators have no final rate.",
-    "matrixCaption": "Recorded journey counts and server-defined conversion rates. No rate is calculated from raw stage totals.",
-    "stageLabel": "Recorded stage",
-    "orderedCount": "Ordered journeys",
-    "fromView": "Rate from recorded view",
-    "fromPrevious": "Rate from previous stage",
-    "rawTitle": "Raw observations and missing prior stages",
-    "rawHint": "These are admitted observations before ordered-chain checks. They can have missing earlier stages and must not be divided by store traffic or compared as a complete conversion funnel.",
-    "rawCount": "Raw observed journeys",
-    "missingPrior": "Journeys missing a prior stage",
-    "coverageTitle": "Retained coverage and exclusions",
-    "coverageHint": "Collection begins forward only and raw records expire after 180 days. Unknown linkage and provenance are explicit; no historical browsing is reconstructed.",
-    "collectionStart": "Collection started (UTC)",
-    "retainedFrom": "Retained evidence begins (UTC)",
+    "window": "Report period",
+    "title": "Shopping funnel",
+    "description": "Follow shopping visits from product view to add to cart, checkout, purchase and payment. This report counts shopping visits, not people or revenue.",
+    "storeScope": "Only shoppers who agreed to measurement are counted, so other shopping in your store isn’t included.",
+    "vendorScope": "Only your own products are included. Store-wide figures and other sellers’ activity aren’t shown.",
+    "from": "First day",
+    "to": "Last day",
+    "windowHint": "Days are in UTC. By default this shows the last 30 complete days. Yesterday’s figures may still change. Choose up to 93 days; each visit is followed for 24 hours.",
+    "rangeError": "Choose 1 to 93 days in a row, ending no later than yesterday.",
+    "unitHint": "A visit isn’t necessarily one person, and a product view doesn’t mean the shopper looked closely. Unpaid cash on delivery doesn’t count as paid; later refunds don’t change past payments.",
+    "provisionalHint": "Some of these visits are still being followed, so final rates aren’t shown yet. A missing step doesn’t mean the shopper gave up.",
+    "orderedTitle": "Funnel steps",
+    "orderedHint": "A visit counts at a step only if it also reached every earlier step within 24 hours. A rate is shown only when there is something to compare it to.",
+    "matrixCaption": "Visits at each step and the conversion rate between steps.",
+    "stageLabel": "Step",
+    "orderedCount": "Visits",
+    "fromView": "Rate from product view",
+    "fromPrevious": "Rate from previous step",
+    "rawTitle": "All recorded activity",
+    "rawHint": "Everything recorded, including visits that skipped an earlier step. Don’t compare these to your total store traffic.",
+    "rawCount": "Recorded visits",
+    "missingPrior": "Visits that skipped an earlier step",
+    "coverageTitle": "What’s included",
+    "coverageHint": "Recording starts from the day measurement is turned on, and activity is kept for 180 days. Earlier browsing isn’t recovered.",
+    "collectionStart": "Recording started (UTC)",
+    "retainedFrom": "Data kept from (UTC)",
     "population": {
-      "admitted": "Admitted journeys",
-      "observed": "Journeys with recorded stages",
-      "mature": "Journeys with completed 24-hour horizons",
-      "provisional": "Journeys still provisional"
+      "admitted": "Visits counted",
+      "observed": "Visits with recorded steps",
+      "mature": "Visits followed for the full 24 hours",
+      "provisional": "Visits still being followed"
     },
     "stages": {
-      "product_viewed": "Product display reported",
-      "item_added": "Actual item quantity added",
-      "checkout_submitted": "Checkout submitted and validated",
-      "purchase_placed": "Umbrella purchase committed",
-      "purchase_funded": "Eligible payment recorded"
+      "product_viewed": "Viewed a product",
+      "item_added": "Added to cart",
+      "checkout_submitted": "Submitted checkout",
+      "purchase_placed": "Placed an order",
+      "purchase_funded": "Paid"
     },
     "coverage": {
-      "before_collection_days": "Entry days before collection",
-      "expired_entry_days": "Entry days outside retained evidence",
-      "unknown_linkage_journeys": "Journeys with uncertain linkage",
-      "test_excluded_journeys": "Known test journeys excluded",
-      "provenance_not_established_journeys": "Journeys without established provenance",
-      "collection_ended_early_journeys": "Journeys where optional collection ended early",
-      "event_limited_journeys": "Journeys that reached the recorded-event limit"
+      "before_collection_days": "Days before recording started",
+      "expired_entry_days": "Days older than 180 days",
+      "unknown_linkage_journeys": "Visits that couldn’t be fully linked",
+      "test_excluded_journeys": "Test visits left out",
+      "provenance_not_established_journeys": "Visits from an unknown source",
+      "collection_ended_early_journeys": "Visits where recording stopped early",
+      "event_limited_journeys": "Visits that hit the recording limit"
     },
     "coverageReason": {
-      "not_started": "Optional collection has not started for this scope.",
-      "before_rollout": "Part of the selected entry window predates collection.",
-      "outside_retention": "Part of this window is outside retained source coverage.",
-      "no_eligible_participation": "No eligible measured participation is retained for this scope. This is not a store-wide zero.",
-      "unknown": "Source coverage is unavailable or incomplete.",
-      "collection_ended_early": "Optional collection ended before some 24-hour horizons completed. No final conversion rate is inferred.",
-      "unknown_linkage": "Some retained observations cannot be linked with certainty. Final rates remain unavailable.",
-      "event_limit_reached": "A retained event limit ended collection for some journeys. Final rates are unavailable."
+      "not_started": "Measurement hasn’t been turned on yet.",
+      "before_rollout": "Part of the selected period is before recording started.",
+      "outside_retention": "Part of the selected period is older than 180 days.",
+      "no_eligible_participation": "No shoppers agreed to measurement in this period. This doesn’t mean your store had no sales.",
+      "unknown": "Some data for this period is missing.",
+      "collection_ended_early": "Recording stopped before some visits were followed for 24 hours, so final rates aren’t shown.",
+      "unknown_linkage": "Some activity couldn’t be linked to a visit, so final rates aren’t shown.",
+      "event_limit_reached": "Some visits hit the recording limit, so final rates aren’t shown."
     },
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Your report request is queued.",
+      "processing": "Preparing your report. The figures shown stay as they are until it’s ready.",
+      "ready": "Your report is ready.",
+      "failed": "Couldn’t prepare the report. Contact support — requesting it again won’t fix this."
     },
-    "collectionEnabled": "This store’s availability at the snapshot cutoff",
-    "enabledAtCutoff": "Enabled (does not imply all traffic was measured)",
-    "offAtCutoff": "Off (retained historical observations can still exist)"
+    "collectionEnabled": "Measurement at the report cutoff",
+    "enabledAtCutoff": "On (only shoppers who agreed are counted)",
+    "offAtCutoff": "Off (earlier recorded activity may still appear)"
   },
   "shoppingMeasurementPolicy": {
     "title": "Optional storefront measurement",
@@ -10104,55 +10361,55 @@
     "conflict": "Another operator changed this policy. The current version was refreshed; review it and explicitly apply again.",
     "error": "Unable to read or save the policy. No change is assumed.",
     "retry": "Refresh policy",
-    "saved": "The server confirmed this measurement policy."
+    "saved": "Measurement settings saved."
   },
   "orderOperations": {
     "apply": "Apply dates",
     "applyFirst": "Apply the selected days before generating or exporting.",
     "cutoff": "Observations strictly before",
-    "download": "Download private JSON",
+    "download": "Download data file",
     "error": "Unable to read a supported order-operations snapshot. Check the selected reporting days and your access.",
     "expectedCutoff": "Server's expected cutoff",
-    "export": "Export this snapshot",
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "export": "Export this report",
+    "exportError": "Couldn’t prepare or download this export. The download may have expired — export again.",
     "exportState": {
       "queued": "Private snapshot export is queued.",
       "processing": "Private snapshot export is processing.",
       "ready": "The private export is ready for an authorized download.",
       "failed": "Export generation failed. Check current snapshot availability before requesting another export."
     },
-    "generate": "Request generation",
-    "generated": "Snapshot generated",
+    "generate": "Update report",
+    "generated": "Report prepared",
     "generation": {
       "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
       "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
       "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
       "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
     },
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t update this report. Refresh the status and try again.",
     "loading": "Loading the saved order-operations snapshot…",
     "missing": "No saved snapshot is available for these exact operational days yet. Missing does not mean zero orders or cancellations.",
     "notAvailable": "Not available",
-    "rangeError": "Choose 1–93 consecutive valid calendar days ending no later than the last closed UTC day.",
+    "rangeError": "Choose 1 to 93 days in a row, ending no later than yesterday.",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
-    "utcExclusive": "UTC (exclusive cutoff)",
+    "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
+    "utcExclusive": "UTC (not included)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
     "title": "Recorded order operations",
     "description": "Review child-order cancellations, lifecycle, whole-order dispatch and original accepted vendor commitments. These are saved operational observations, not customers, revenue or fault assessments.",
     "storeScope": "This scope includes first-party and vendor child orders with retained original ownership. Split purchases can contribute multiple orders. Each section names its own population; do not combine denominators.",
-    "vendorScope": "Only your frozen child orders in this currently approved store workspace are included. No other seller or store-wide population is exposed. Order ownership and cancellation initiation do not establish fault.",
-    "from": "First selected UTC day",
-    "to": "Last selected UTC day",
-    "windowHint": "Default: the last 30 closed UTC days, including yesterday. Select at most 93 days. Placement-day, cancellation-event-day and commitment-due-day populations remain separate.",
+    "vendorScope": "Only your own orders in this store are included. Who owns an order or who cancelled it doesn’t show who was at fault.",
+    "from": "First day",
+    "to": "Last day",
+    "windowHint": "Days are in UTC. By default this shows the last 30 full days, up to yesterday. You can choose up to 93 days. Orders placed, cancellations and vendor deadlines are counted separately.",
     "supported": "Supported recorded population; review its evidence limits below.",
     "incomplete": "Evidence is incomplete. Supported counts remain visible; unknown is not zero, inactivity or a breach.",
     "unavailable": "No supported population is available for this section. Recorded diagnostics remain visible.",
     "noEligibleCommitment": "No eligible original accepted vendor commitment is available. This does not remove order dispatch or cancellation observations.",
     "legacyScopeUnknown": "Some historical commitment scope cannot be established. This uncertainty is not a count of due orders or seller breaches.",
-    "rollout": "Retained source rollout (UTC)",
+    "rollout": "Data available from (UTC)",
     "cancellationRate": "Observed cancellation share at cutoff",
     "timelinessRate": "Recorded on-time share of assessed commitments",
     "noSupportedRows": "No supported entries in this sparse breakdown; missing categories are not reconstructed.",
@@ -10254,40 +10511,40 @@
     "apply": "Apply dates",
     "applyFirst": "Apply the selected days before generating or exporting.",
     "cutoff": "Observations strictly before",
-    "download": "Download private JSON",
+    "download": "Download data file",
     "expectedCutoff": "Server's expected cutoff",
-    "export": "Export this snapshot",
-    "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
+    "export": "Export this report",
+    "exportError": "Couldn’t prepare or download this export. The download may have expired — export again.",
     "exportState": {
       "queued": "Private snapshot export is queued.",
       "processing": "Private snapshot export is processing.",
       "ready": "The private export is ready for an authorized download.",
       "failed": "Export generation failed. Check current snapshot availability before requesting another export."
     },
-    "generate": "Request generation",
-    "generated": "Snapshot generated",
+    "generate": "Update report",
+    "generated": "Report prepared",
     "generation": {
       "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
       "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
       "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
       "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
     },
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Couldn’t update this report. Refresh the status and try again.",
     "notAvailable": "Not available",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
-    "utcExclusive": "UTC (exclusive cutoff)",
+    "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
+    "utcExclusive": "UTC (not included)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
     "title": "Recorded merchant progress",
     "description": "Read application outcomes, store and seller-workspace milestones, commercial activity and subscription recovery as separate populations. Current setup checks are not retained lifecycle history.",
     "storeScope": "Only this authorized store scope is included. Applications, provisioned stores and first-approved seller workspaces are different units; do not combine them as one merchant total.",
     "vendorScope": "Only your own currently approved workspace is included. Tenant applications, business-owner access, subscription recovery and store-wide totals are not applicable here, not zero.",
-    "from": "First selected UTC month",
-    "to": "Last selected UTC month",
-    "windowHint": "Choose up to 12 inclusive UTC months, including the current partial month. Default: the last 12 months including this month. Later achievements remain observed through the saved exclusive cutoff.",
-    "rangeError": "Choose 1–12 consecutive valid months, ending no later than the current UTC month.",
+    "from": "First month",
+    "to": "Last month",
+    "windowHint": "Months are in UTC. Choose up to 12 months, including this month so far. By default this shows the last 12 months.",
+    "rangeError": "Choose 1 to 12 months in a row, ending no later than this month.",
     "loading": "Loading the saved merchant-progress snapshot…",
     "error": "Unable to read a supported merchant-progress snapshot. Check the selected months and your access.",
     "missing": "No saved merchant-progress snapshot exists for these exact months yet. Missing does not mean zero businesses or activity.",
@@ -10315,7 +10572,7 @@
     "repeat": "Month-zero repeat retention",
     "activityDefinition": "Activity share uses all known inception members as its denominator. First activity in a later month can count here. Only qualifying funded commerce counts, not login, account status or subscription payment.",
     "repeatDefinition": "Repeat retention uses only members commercially active in month zero. A member first active in month three does not enter this baseline. Partial, future and incomplete observations have no final rate.",
-    "retentionCaption": "Known counts and server-defined rates, with both denominators shown. Current/future/incomplete cells are not final and do not prove inactivity or churn.",
+    "retentionCaption": "Counts and rates, with the totals each rate is based on. Recent months are still filling in, so a low number there doesn’t mean a merchant has stopped.",
     "inceptionBaseline": "Known inception members",
     "monthZeroBaseline": "Active in month zero",
     "offset": "M",
@@ -10323,7 +10580,7 @@
     "billingEventsHint": "These are event-date observations, not unique episodes, merchants or recovered cash. Keep them separate from episodes opened during the period; no notice-caused recovery is claimed.",
     "noSources": "No source participation was read here. Missing sources do not mean zero or complete history.",
     "legacyScopeUnknown": "Some historical scope cannot be established. Do not infer missing merchant counts or inactivity.",
-    "rollout": "Retained source start (UTC)",
+    "rollout": "Data available from (UTC)",
     "sourceUnknownBaseline": "Unknown inception baseline",
     "sourceUnknownTime": "Unsupported or unknown clocks",
     "sourceUnknownProvenance": "Unknown provenance",
@@ -10418,7 +10675,7 @@
   "flashOperations": {
     "editUtc": "Edit schedule in UTC",
     "editTenantTime": "Edit schedule in store time",
-    "scheduleTimeInvalid": "This clock time occurs twice or does not exist. Switch to UTC and enter the exact time.",
+    "scheduleTimeInvalid": "This time happens twice or is skipped on that day because of a clock change. Switch to UTC and enter the exact time.",
     "held": "Held units",
     "bulkValidate": "Validate these offers",
     "allowStacking": "Allow other eligible discounts to stack",
@@ -10427,10 +10684,10 @@
     "editOffer": "Edit enrolled variant",
     "perBuyerLimit": "Units per buyer",
     "bulkTitle": "Bulk enrollment",
-    "bulkHint": "Enter one variant per line as variant ID, sale price, allocation, and per-buyer limit. Leave optional limits blank.",
+    "bulkHint": "Enter one product option per line: option number, sale price, quantity on offer, and per-buyer limit. Leave the optional limits blank.",
     "bulkPreview": "Review {{count}} variants",
     "bulkApply": "Enroll these variants",
-    "bulkInvalid": "Enter unique variant IDs, decimal prices, and optional positive integer limits.",
+    "bulkInvalid": "Use each product option once, enter prices as numbers, and enter limits as whole numbers above zero.",
     "proposals": "Review vendor proposals",
     "vendorTerms": "Vendor #{{vendor}} · price {{price}} · allocation {{stock}} · maximum markdown {{markdown}} per unit",
     "yes": "Yes",
@@ -10466,9 +10723,11 @@
     "company": "Company",
     "location": "Location",
     "channel": "Storefront channel",
-    "customer": "Customer ID",
-    "product": "Product ID",
-    "host": "Storefront API hostname",
+    "customer": "Customer number",
+    "product": "Product number",
+    "customerHint": "The number on the customer's profile under Customers.",
+    "productHint": "The number shown next to the product under Products.",
+    "host": "Storefront domain",
     "addCompany": "Add company",
     "addLocation": "Add location",
     "addChannel": "Save storefront channel",

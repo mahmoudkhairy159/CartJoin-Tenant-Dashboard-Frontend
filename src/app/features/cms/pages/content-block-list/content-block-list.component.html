@@ -24,6 +24,8 @@
     </app-action-button>
   </div>
 
+  <app-cms-placement-editor *appHasPermission="permissions.update" />
+
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'contentBlocks.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
@@ -101,7 +103,7 @@
                   mat-menu-item
                   class="position-relative"
                   type="button"
-                  [disabled]="togglingId() !== null"
+                  [disabled]="togglingId() !== null || !!row.moderation_held_at"
                   [attr.data-testid]="'content-block-toggle-' + row.id"
                   (click)="toggleActive(row)"
                 >

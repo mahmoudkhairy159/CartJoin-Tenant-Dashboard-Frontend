@@ -15,7 +15,7 @@
 .banner-form__hint {
   margin: 6px 0 0;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .banner-form__field-error {
@@ -38,13 +38,13 @@
 
   h6 {
     color: var(--appHeadingColor);
-    font-size: 15px;
+    font-size: var(--cj-text-md);
   }
 
   p {
     margin: 4px 0 0;
     color: var(--paragraphColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
   }
 }
 
@@ -57,7 +57,7 @@
   color: var(--heraBlueColor);
   background: var(--appNeutralSoftColor);
   border-radius: 8px;
-  font-size: 20px;
+  font-size: var(--cj-text-xl);
 }
 
 .banner-form__translation-section ::ng-deep .translatable-input__tabs .mat-mdc-tab-header {

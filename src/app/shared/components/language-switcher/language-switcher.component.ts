@@ -99,7 +99,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       background: transparent;
       border: none;
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       cursor: pointer;
       transition:
@@ -117,7 +117,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
 
     .language-switcher .is-active {
       color: var(--heraBlueColor);
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
       font-weight: 500;
       box-shadow: var(--appCardShadow);
     }
@@ -132,11 +132,11 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       }
 
       .language-switcher button:hover:not(.is-active) {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
       }
 
       .language-switcher .is-active {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
         background-color: var(--heraBlueColor);
       }
     }

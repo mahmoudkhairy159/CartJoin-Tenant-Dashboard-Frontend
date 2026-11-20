@@ -95,7 +95,7 @@ export class NavigationMenuListComponent implements OnInit {
 
   private readonly actions = createCmsActions('navigationMenus', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    changeVisibility: (target) => this.api.changeVisibility(target.id, target.revision, target.active),
   });
 
   readonly permissions = NAVIGATION_MENU_PERMISSIONS;
@@ -235,8 +235,9 @@ export class NavigationMenuListComponent implements OnInit {
   }
 
   toggleActive(row: NavigationMenu): void {
+    if (row.moderation_held_at) return;
     this.actions.toggleActive(
-      { id: row.id, label: row.name ?? row.location },
+      { id: row.id, label: row.name ?? row.location, active: row.is_active !== 1, revision: row.revision ?? 0 },
       { onSuccess: () => this.list.retry() },
     );
   }

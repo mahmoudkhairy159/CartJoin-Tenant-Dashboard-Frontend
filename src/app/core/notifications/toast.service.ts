@@ -38,7 +38,8 @@ export class ToastService {
         kind,
         message: translatedMessage,
       },
-      duration: 5000,
+      // Errors are assertive and persist until dismissed, so they are never missed.
+      duration: kind === 'error' ? undefined : 5000,
       direction: this.direction.isRtl() ? 'rtl' : 'ltr',
       horizontalPosition: 'end',
       verticalPosition: 'bottom',

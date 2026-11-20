@@ -47,6 +47,7 @@ export interface ReturnShipment {
   tracking_url: string | null;
   shipped_at: string | null;
   received_at: string | null;
+  missing_at?: string | null;
 }
 
 /**

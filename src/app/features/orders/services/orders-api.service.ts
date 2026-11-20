@@ -68,6 +68,10 @@ export const ORDER_PAGE_SIZE = 15;
  */
 @Injectable({ providedIn: 'root' })
 export class OrdersApiService {
+  retryGiftCardSettlement(id: number, attempts: number, reason: string) {
+    return this.api.post<Order>(`orders/${id}/gift-card-settlement/retry`, { expected_attempts: attempts, reason });
+  }
+
   retryWalletSettlement(id: number, attempts: number, reason: string) {
     return this.api.post<Order>(`orders/${id}/wallet-settlement/retry`, {
       expected_attempts: attempts,

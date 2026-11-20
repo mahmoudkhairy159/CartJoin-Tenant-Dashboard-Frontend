@@ -12,6 +12,8 @@ import {
   GiftCardLiabilityRow,
   GiftCardPolicy,
   GiftCardPolicyPayload,
+  GiftCardStaffApproval,
+  GiftCardStaffWriteResult,
   GiftCardPolicyType,
 } from '@domain/models/gift-card.model';
 import { newIdempotencyKey } from '@shared/utils/idempotency';
@@ -92,8 +94,8 @@ export class GiftCardsApiService {
   issue(
     payload: GiftCardIssuePayload,
     options: GiftCardWriteOptions = {},
-  ): Observable<GiftCard | undefined> {
-    return this.api.post<GiftCard>(
+  ): Observable<GiftCardStaffWriteResult | undefined> {
+    return this.api.post<GiftCardStaffWriteResult>(
       this.cardsPath,
       // Spread first so an explicitly-supplied key is not clobbered by the
       // generated one.
@@ -102,13 +104,26 @@ export class GiftCardsApiService {
     );
   }
 
-  /** Answers with the card, so callers do not need to re-read. */
-  suspend(publicId: string): Observable<GiftCard | undefined> {
-    return this.api.post<GiftCard>(`${this.cardsPath}/${publicId}/suspend`, undefined);
+  suspend(publicId: string, reason: string): Observable<GiftCard | undefined> {
+    return this.api.post<GiftCard>(`${this.cardsPath}/${publicId}/suspend`, { reason });
   }
 
-  cancel(publicId: string): Observable<GiftCard | undefined> {
-    return this.api.post<GiftCard>(`${this.cardsPath}/${publicId}/cancel`, undefined);
+  resume(publicId: string, reason: string): Observable<GiftCard | undefined> {
+    return this.api.post<GiftCard>(`${this.cardsPath}/${publicId}/resume`, { reason });
+  }
+
+  cancel(publicId: string, reason: string): Observable<GiftCardStaffWriteResult | undefined> {
+    return this.api.post<GiftCardStaffWriteResult>(`${this.cardsPath}/${publicId}/cancel`, { reason });
+  }
+
+  approvals(page: number, perPage: number): Observable<Paginated<GiftCardStaffApproval> | undefined> {
+    return this.api.get<Paginated<GiftCardStaffApproval>>('gift-card-approvals', {
+      params: toQueryParams({ page, per_page: perPage }),
+    }).pipe(map((result) => withRequestedPageSize(result, perPage)));
+  }
+
+  review(publicId: string, decision: 'approve' | 'reject', reason: string): Observable<GiftCardStaffApproval | undefined> {
+    return this.api.post<GiftCardStaffApproval>(`gift-card-approvals/${publicId}/${decision}`, { reason });
   }
 
   /**
@@ -119,8 +134,8 @@ export class GiftCardsApiService {
     publicId: string,
     payload: GiftCardAdjustPayload,
     options: GiftCardWriteOptions = {},
-  ): Observable<GiftCard | undefined> {
-    return this.api.post<GiftCard>(
+  ): Observable<GiftCardStaffWriteResult | undefined> {
+    return this.api.post<GiftCardStaffWriteResult>(
       `${this.cardsPath}/${publicId}/adjustments`,
       { ...payload, idempotency_key: payload.idempotency_key ?? newIdempotencyKey() },
       options,

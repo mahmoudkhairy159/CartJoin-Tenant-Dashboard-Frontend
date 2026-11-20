@@ -204,6 +204,7 @@ export class LoyaltyProgramComponent {
       Validators.max(LOYALTY_VERSION_LIMITS.maxReservationMinutes),
     ]),
     adjustment_threshold_points: this.fb.control<number | null>(null, Validators.min(0)),
+    first_order_bonus_points: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(2147483647)]),
     maker_checker_required: this.fb.control(true),
     tenant_funded: this.fb.control(true),
     stacking_allowed: this.fb.control(false),
@@ -400,6 +401,8 @@ export class LoyaltyProgramComponent {
           maker_checker_required: raw.maker_checker_required ? 1 : 0,
           tenant_funded: raw.tenant_funded ? 1 : 0,
           stacking_allowed: raw.stacking_allowed ? 1 : 0,
+          first_order_bonus_enabled: (raw.first_order_bonus_points ?? 0) > 0 ? 1 : 0,
+          first_order_bonus_points: raw.first_order_bonus_points ?? 0,
         },
         formWriteOptions(),
       )
