@@ -1,21 +1,29 @@
-<mat-card class="operations-card">
-  <div class="operations-actions">
-    <h3>{{ 'operations.finance.detail' | translate }}</h3>
-    <button mat-stroked-button type="button" [disabled]="loading() || busy()" (click)="reload()">
-      {{ 'operations.refreshCase' | translate }}
-    </button>
-    <button mat-button type="button" [disabled]="busy()" (click)="closed.emit()">
-      {{ 'operations.finance.close' | translate }}
-    </button>
-  </div>
+<mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="loading() || null">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'operations.finance.detail' | translate }}</h5>
+    <div class="operations-header-actions">
+      <app-action-button
+        icon="ri-refresh-line"
+        [disabled]="loading() || busy()"
+        (clicked)="reload()"
+      >
+        {{ 'operations.refreshCase' | translate }}
+      </app-action-button>
+      <app-action-button variant="text" [disabled]="busy()" (clicked)="closed.emit()">
+        {{ 'operations.finance.close' | translate }}
+      </app-action-button>
+    </div>
+  </mat-card-header>
   @if (error()) {
-    <p class="operations-alert" role="alert">{{ error() | translate }}</p>
+    <app-alert class="operations-feedback" tone="danger">{{ error() | translate }}</app-alert>
   }
   @if (saved()) {
-    <p role="status">{{ 'operations.finance.saved' | translate }}</p>
+    <app-alert class="operations-feedback" tone="success">{{
+      'operations.finance.saved' | translate
+    }}</app-alert>
   }
   @if (loading()) {
-    <p role="status">{{ 'operations.loading' | translate }}</p>
+    <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
   } @else if (record(); as item) {
     <dl class="operations-details">
       <div>
@@ -24,7 +32,12 @@
       </div>
       <div>
         <dt>{{ 'operations.finance.status' | translate }}</dt>
-        <dd>{{ 'operations.finance.state.' + item.state | translate }}</dd>
+        <dd>
+          <app-status-chip
+            [value]="item.state"
+            [displayLabel]="'operations.finance.state.' + item.state | translate"
+          />
+        </dd>
       </div>
       <div>
         <dt>{{ 'operations.finance.reason' | translate }}</dt>
@@ -104,32 +117,37 @@
       }
     </div>
     @if (item.state === 'checking') {
-      <p role="status">{{ checkingMessage() | translate }}</p>
+      <app-alert class="operations-feedback" tone="info">{{
+        checkingMessage() | translate
+      }}</app-alert>
     }
     <div class="operations-actions">
       @if (can('assign')) {
-        <button mat-stroked-button type="button" (click)="submit('assign')">
+        <app-action-button icon="ri-user-add-line" (clicked)="submit('assign')">
           {{ 'operations.finance.actions.assign' | translate }}
-        </button>
+        </app-action-button>
       }
       @if (can('request-check')) {
-        <button mat-stroked-button type="button" (click)="submit('request-check')">
+        <app-action-button icon="ri-search-eye-line" (clicked)="submit('request-check')">
           {{ 'operations.finance.actions.request-check' | translate }}
-        </button>
+        </app-action-button>
       }
       @if (can('replace-failed-leg')) {
-        <button mat-stroked-button type="button" (click)="confirmReplacement()">
+        <app-action-button variant="danger" (clicked)="confirmReplacement()">
           {{ 'operations.finance.actions.replace-failed-leg' | translate }}
-        </button>
+        </app-action-button>
       }
     </div>
     @if (can('submit-evidence')) {
-      <form (ngSubmit)="submit('submit-evidence')">
-        <p>{{ 'operations.finance.evidenceHelp' | translate }}</p>
+      <form class="operations-evidence" (ngSubmit)="submit('submit-evidence')">
+        <p class="app-field-hint" id="operations-evidence-hint">
+          {{ 'operations.finance.evidenceHelp' | translate }}
+        </p>
         <mat-form-field>
           <mat-label>{{ 'operations.finance.eventId' | translate }}</mat-label>
           <input
             matInput
+            aria-describedby="operations-evidence-hint"
             type="number"
             min="1"
             step="1"
@@ -142,6 +160,7 @@
           <mat-label>{{ 'operations.finance.providerReference' | translate }}</mat-label>
           <input
             matInput
+            aria-describedby="operations-evidence-hint"
             name="reference"
             maxlength="128"
             dir="ltr"
@@ -149,12 +168,12 @@
             (ngModelChange)="reference.set($event)"
           />
         </mat-form-field>
-        <button mat-flat-button type="submit" [disabled]="!validEvidence()">
+        <app-action-button variant="primary" type="submit" [disabled]="!validEvidence()">
           {{ 'operations.finance.actions.submit-evidence' | translate }}
-        </button>
+        </app-action-button>
       </form>
     }
-    <h3>{{ 'operations.finance.history' | translate }}</h3>
+    <h6 class="operations-subheading">{{ 'operations.finance.history' | translate }}</h6>
     <ol class="operations-history">
       @for (event of item.events ?? []; track event.id) {
         <li>

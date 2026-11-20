@@ -22,6 +22,10 @@ import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -49,6 +53,10 @@ import { RECONCILIATION_PERMISSIONS } from './reconciliation.permissions';
     HasPermissionDirective,
     EntityLinkComponent,
     LocalDateTimePipe,
+    ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
   ],
   templateUrl: './reconciliation-detail.component.html',
   styleUrl: './operations.component.scss',

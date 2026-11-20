@@ -26,7 +26,7 @@
 
 .cms-detail__section-title {
   margin-block-end: 12px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--appHeadingColor);
 }
@@ -61,7 +61,7 @@
 }
 
 .cms-detail__media-name {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
   overflow-wrap: anywhere;
 }
@@ -91,7 +91,7 @@
 
 .cms-detail__item-icon {
   flex: none;
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1.4;
   color: var(--paragraphColor);
 }
@@ -109,7 +109,7 @@
 }
 
 .cms-detail__item-target {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
   overflow-wrap: anywhere;
 }

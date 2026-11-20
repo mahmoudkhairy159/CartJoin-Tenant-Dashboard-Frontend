@@ -52,7 +52,7 @@
 
     dd {
       margin: 0;
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       font-variant-numeric: tabular-nums;
     }
   }

@@ -12,7 +12,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -27,6 +26,10 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
 import {
   ServiceCaseKind,
@@ -61,7 +64,6 @@ import {
     FormsModule,
     RouterLink,
     MatCardModule,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -72,6 +74,10 @@ import {
     EntityLinkComponent,
     DateTimeFieldComponent,
     ReconciliationDetailComponent,
+    ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
   ],
   templateUrl: './operations.component.html',
   styleUrl: './operations.component.scss',

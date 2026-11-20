@@ -1,46 +1,51 @@
 <app-entity-card [title]="'operations.finance.sourceHistory' | translate">
   @if (!scope()) {
-    <p role="alert">{{ 'operations.finance.detailError' | translate }}</p>
+    <app-alert tone="danger">{{ 'operations.finance.detailError' | translate }}</app-alert>
   } @else if (result(); as response) {
     @if (response.cases; as cases) {
       @if (cases.items.length) {
         <ul class="list-unstyled mb-3">
           @for (item of cases.items; track item.id) {
             <li class="d-flex align-items-center gap-2 flex-wrap">
-              <button mat-button type="button" (click)="select(item.id)">
+              <app-action-button variant="text" (clicked)="select(item.id)">
                 {{ 'operations.finance.kind.' + item.kind | translate }}
-              </button>
-              <span>{{ 'operations.finance.state.' + item.state | translate }}</span>
+              </app-action-button>
+              <app-status-chip
+                [value]="item.state"
+                [displayLabel]="'operations.finance.state.' + item.state | translate"
+              />
             </li>
           }
         </ul>
         @if (cases.pagination.last_page > 1) {
-          <button
-            mat-button
-            type="button"
-            [disabled]="response.page <= 1"
-            (click)="loadPage(response.page - 1)"
-          >
-            {{ 'operations.previous' | translate }}
-          </button>
-          <button
-            mat-button
-            type="button"
-            [disabled]="response.page >= cases.pagination.last_page"
-            (click)="loadPage(response.page + 1)"
-          >
-            {{ 'operations.next' | translate }}
-          </button>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <app-action-button
+              variant="text"
+              [disabled]="response.page <= 1"
+              (clicked)="loadPage(response.page - 1)"
+            >
+              {{ 'operations.previous' | translate }}
+            </app-action-button>
+            <app-action-button
+              variant="text"
+              [disabled]="response.page >= cases.pagination.last_page"
+              (clicked)="loadPage(response.page + 1)"
+            >
+              {{ 'operations.next' | translate }}
+            </app-action-button>
+          </div>
         }
       } @else {
-        <p>{{ 'operations.finance.noSourceHistory' | translate }}</p>
+        <p class="mb-0">{{ 'operations.finance.noSourceHistory' | translate }}</p>
       }
     } @else {
-      <p role="alert">{{ 'operations.finance.detailError' | translate }}</p>
-      <button mat-button type="button" (click)="retry()">{{ 'actions.retry' | translate }}</button>
+      <app-alert tone="danger">{{ 'operations.finance.detailError' | translate }}</app-alert>
+      <app-action-button icon="ri-refresh-line" (clicked)="retry()">{{
+        'actions.retry' | translate
+      }}</app-action-button>
     }
   } @else {
-    <p role="status">{{ 'operations.loading' | translate }}</p>
+    <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
   }
 </app-entity-card>
 

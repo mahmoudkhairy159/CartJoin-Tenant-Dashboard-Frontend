@@ -1,50 +1,51 @@
 <header class="operations-heading">
-  <div>
-    <p>{{ 'operations.intro' | translate }}</p>
-  </div>
-  <button mat-stroked-button [disabled]="busy()" (click)="refresh()">
+  <p>{{ 'operations.intro' | translate }}</p>
+  <app-action-button icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
     {{ 'operations.refresh' | translate }}
-  </button>
+  </app-action-button>
 </header>
 @if (error()) {
-  <div class="operations-alert" role="alert">
-    <p>{{ error() | translate }}</p>
+  <app-alert class="operations-feedback" tone="danger">
+    <p class="mb-0">{{ error() | translate }}</p>
     @for (field of validation(); track $index) {
-      <p>{{ field }}</p>
+      <p class="mb-0">{{ field }}</p>
     }
     @if (conflict()) {
-      <p>{{ 'operations.conflict' | translate }}</p>
+      <p class="mb-0">{{ 'operations.conflict' | translate }}</p>
     }
-  </div>
+  </app-alert>
 }
 @if (saved()) {
-  <p role="status">{{ 'operations.saved' | translate }}</p>
+  <app-alert class="operations-feedback" tone="success">{{
+    'operations.saved' | translate
+  }}</app-alert>
 }
 @if (summary(); as data) {
   <div class="operations-metrics">
-    <mat-card
+    <mat-card class="tagus-card operations-metric"
       ><span>{{ 'operations.open' | translate }}</span
       ><strong>{{ data.cases.open + data.cases.response_received }}</strong></mat-card
     >
-    <mat-card
+    <mat-card class="tagus-card operations-metric"
       ><span>{{ 'operations.warnings' | translate }}</span
       ><strong>{{ data.cases.warning }}</strong></mat-card
     >
-    <mat-card
+    <mat-card class="tagus-card operations-metric"
       ><span>{{ 'operations.overdueCases' | translate }}</span
       ><strong>{{ data.cases.overdue }}</strong></mat-card
     >
   </div>
   @if (data.pending_order_projections) {
-    <p class="operations-notice">
+    <app-alert class="operations-feedback" tone="warning">
       {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
-    </p>
+    </app-alert>
   }
 }
 <nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
   @for (section of sections; track section) {
     <button
-      mat-button
+      type="button"
+      class="operations-tab"
       [attr.aria-current]="tab() === section ? 'page' : null"
       [disabled]="busy()"
       (click)="selectTab(section)"
@@ -54,8 +55,10 @@
   }
 </nav>
 @if (composing()) {
-  <mat-card class="operations-card">
-    <h3>{{ 'operations.newCase' | translate }}</h3>
+  <mat-card class="tagus-card mb-25 operations-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ 'operations.newCase' | translate }}</h5>
+    </mat-card-header>
     <p>{{ 'operations.caseHelp' | translate }}</p>
     <form #caseForm="ngForm" (ngSubmit)="openCase()">
       <div class="operations-actions">
@@ -63,9 +66,9 @@
           ><mat-label>{{ 'operations.vendorSearch' | translate }}</mat-label
           ><input matInput name="participantSearch" [(ngModel)]="participantSearch" maxlength="160"
         /></mat-form-field>
-        <button mat-stroked-button type="button" [disabled]="busy()" (click)="loadParticipants()">
+        <app-action-button icon="ri-search-line" [disabled]="busy()" (clicked)="loadParticipants()">
           {{ 'operations.search' | translate }}
-        </button>
+        </app-action-button>
       </div>
       <mat-form-field
         ><mat-label>{{ 'operations.vendor' | translate }}</mat-label
@@ -81,22 +84,20 @@
         </mat-select></mat-form-field
       >
       <div class="operations-actions">
-        <button
-          mat-button
-          type="button"
+        <app-action-button
+          variant="text"
           [disabled]="participantPage <= 1 || busy()"
-          (click)="loadParticipants(participantPage - 1)"
+          (clicked)="loadParticipants(participantPage - 1)"
         >
-          {{ 'operations.previous' | translate }}</button
-        ><span>{{ participantPage }} / {{ participantLast() }}</span
-        ><button
-          mat-button
-          type="button"
+          {{ 'operations.previous' | translate }}</app-action-button
+        ><span class="operations-page">{{ participantPage }} / {{ participantLast() }}</span
+        ><app-action-button
+          variant="text"
           [disabled]="participantPage >= participantLast() || busy()"
-          (click)="loadParticipants(participantPage + 1)"
+          (clicked)="loadParticipants(participantPage + 1)"
         >
           {{ 'operations.next' | translate }}
-        </button>
+        </app-action-button>
       </div>
       <p>{{ 'operations.kind.' + draft.kind | translate }}</p>
       <mat-form-field
@@ -124,33 +125,33 @@
         ></textarea>
       </mat-form-field>
       <div class="operations-actions">
-        <button
-          mat-flat-button
+        <app-action-button
+          variant="primary"
           type="submit"
-          [disabled]="busy() || caseForm.invalid || !draft.vendor_id"
+          [disabled]="busy() || !!caseForm.invalid || !draft.vendor_id"
         >
-          {{ 'operations.openCase' | translate }}</button
-        ><button mat-button type="button" [disabled]="busy()" (click)="composing.set(false)">
+          {{ 'operations.openCase' | translate }}</app-action-button
+        ><app-action-button variant="text" [disabled]="busy()" (clicked)="composing.set(false)">
           {{ 'operations.cancel' | translate }}
-        </button>
+        </app-action-button>
       </div>
     </form>
   </mat-card>
 }
 @if (tab() === 'cases') {
   <div class="operations-columns">
-    <mat-card class="operations-card">
-      <div class="operations-actions">
-        <h3>{{ 'operations.cases' | translate }}</h3>
-        <button
-          mat-stroked-button
+    <mat-card class="tagus-card mb-25 operations-card">
+      <mat-card-header>
+        <h5 class="mb-0">{{ 'operations.cases' | translate }}</h5>
+        <app-action-button
+          icon="ri-add-line"
           *appHasPermission="'marketplace-cases.create'"
           [disabled]="busy()"
-          (click)="beginCase()"
+          (clicked)="beginCase()"
         >
           {{ 'operations.newCase' | translate }}
-        </button>
-      </div>
+        </app-action-button>
+      </mat-card-header>
       <form class="operations-filters" (ngSubmit)="loadCases(1)">
         <mat-form-field
           ><mat-label>{{ 'operations.search' | translate }}</mat-label
@@ -167,14 +168,14 @@
             }
           </mat-select></mat-form-field
         >
-        <button mat-stroked-button type="submit" [disabled]="loading()">
+        <app-action-button type="submit" icon="ri-search-line" [disabled]="loading()">
           {{ 'operations.search' | translate }}
-        </button>
+        </app-action-button>
       </form>
       @if (loading()) {
-        <p role="status">{{ 'operations.loading' | translate }}</p>
+        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
-      <div class="operations-case-list">
+      <div class="operations-case-list" [attr.aria-busy]="loading() || null">
         @for (item of cases()?.items ?? []; track item.id) {
           <button
             class="operations-case"
@@ -183,47 +184,64 @@
             (click)="selectCase(item.id)"
           >
             <span dir="auto">{{ item.title }}</span
-            ><small
-              >{{ item.vendor_name }} · {{ 'operations.status.' + item.status | translate }}</small
+            ><small class="operations-case__meta"
+              ><bdi>{{ item.vendor_name }}</bdi
+              ><app-status-chip
+                enumName="ServiceCaseStatus"
+                [value]="item.status"
+                [displayLabel]="'operations.status.' + item.status | translate" /></small
             ><small>{{ item.created_at | localDateTime }}</small>
           </button>
         } @empty {
           @if (!loading()) {
-            <p>{{ 'operations.emptyCases' | translate }}</p>
+            <p class="operations-empty">{{ 'operations.emptyCases' | translate }}</p>
           }
         }
       </div>
       @if (cases(); as result) {
         <div class="operations-actions">
-          <button mat-button [disabled]="page <= 1 || loading()" (click)="loadCases(page - 1)">
-            {{ 'operations.previous' | translate }}</button
-          ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-          ><button
-            mat-button
+          <app-action-button
+            variant="text"
+            [disabled]="page <= 1 || loading()"
+            (clicked)="loadCases(page - 1)"
+          >
+            {{ 'operations.previous' | translate }}</app-action-button
+          ><span class="operations-page"
+            >{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
+          ><app-action-button
+            variant="text"
             [disabled]="page >= result.pagination.last_page || loading()"
-            (click)="loadCases(page + 1)"
+            (clicked)="loadCases(page + 1)"
           >
             {{ 'operations.next' | translate }}
-          </button>
+          </app-action-button>
         </div>
       }
     </mat-card>
-    <mat-card class="operations-card">
+    <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="detailLoading() || null">
       @if (detailLoading()) {
-        <p role="status">{{ 'operations.loading' | translate }}</p>
+        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {
-        <div class="operations-actions">
-          <h3 dir="auto">{{ item.title }}</h3>
-          <button
-            mat-button
+        <mat-card-header>
+          <h5 class="mb-0" dir="auto">{{ item.title }}</h5>
+          <app-action-button
+            variant="text"
+            icon="ri-refresh-line"
             [disabled]="busy() || detailLoading()"
-            (click)="selectCase(item.id, true)"
+            (clicked)="selectCase(item.id, true)"
           >
             {{ 'operations.refreshCase' | translate }}
-          </button>
-        </div>
-        <p>{{ item.vendor_name }} · {{ 'operations.status.' + item.status | translate }}</p>
+          </app-action-button>
+        </mat-card-header>
+        <p class="operations-case__meta">
+          <bdi>{{ item.vendor_name }}</bdi
+          ><app-status-chip
+            enumName="ServiceCaseStatus"
+            [value]="item.status"
+            [displayLabel]="'operations.status.' + item.status | translate"
+          />
+        </p>
         <p class="operations-copy" dir="auto">{{ item.message }}</p>
         <dl class="operations-details">
           <div>
@@ -247,11 +265,11 @@
             <bdi>{{ item.source_reference }}</bdi> · {{ 'operations.documentPrivacy' | translate }}
           </p>
         }
-        <h4>{{ 'operations.history' | translate }}</h4>
+        <h6 class="operations-subheading">{{ 'operations.history' | translate }}</h6>
         @if (item.history_before_id) {
-          <button mat-stroked-button [disabled]="busy()" (click)="olderEvents()">
+          <app-action-button icon="ri-history-line" [disabled]="busy()" (clicked)="olderEvents()">
             {{ 'operations.olderEvents' | translate }}
-          </button>
+          </app-action-button>
         }
         <ol class="operations-history">
           @for (event of item.events ?? []; track event.id) {
@@ -272,12 +290,12 @@
           item.status === status.WARNING
         ) {
           <section *appHasPermission="'marketplace-cases.review'">
-            <h4>{{ 'operations.review' | translate }}</h4>
+            <h6 class="operations-subheading">{{ 'operations.review' | translate }}</h6>
             @if (message.trim()) {
               <p>{{ 'operations.draftHelp' | translate }}</p>
-              <button mat-button [disabled]="busy()" (click)="discardReview()">
+              <app-action-button variant="text" [disabled]="busy()" (clicked)="discardReview()">
                 {{ 'operations.discardReview' | translate }}
-              </button>
+              </app-action-button>
             }
             <p>{{ 'operations.reviewHelp' | translate }}</p>
             <mat-form-field
@@ -300,13 +318,13 @@
                 }
               </mat-select></mat-form-field
             >
-            <button
-              mat-flat-button
+            <app-action-button
+              variant="primary"
               [disabled]="busy() || !outcome || message.trim().length < 10"
-              (click)="review()"
+              (clicked)="review()"
             >
               {{ 'operations.saveReview' | translate }}
-            </button>
+            </app-action-button>
             <details
               class="operations-assignment"
               (toggle)="reviewers().length === 0 && loadReviewers()"
@@ -326,27 +344,28 @@
                 #dueControl="ngModel"
                 (ngModelChange)="dueChanged = true"
                 [disabled]="busy()"
-              /><button
-                mat-stroked-button
-                [disabled]="busy() || !ownerId || message.trim().length < 10 || dueControl.invalid"
-                (click)="assign()"
+              /><app-action-button
+                [disabled]="busy() || !ownerId || message.trim().length < 10 || !!dueControl.invalid"
+                (clicked)="assign()"
               >
                 {{ 'operations.saveAssignment' | translate }}
-              </button>
+              </app-action-button>
             </details>
           </section>
         }
       } @else {
         @if (!detailLoading()) {
-          <p>{{ 'operations.selectCase' | translate }}</p>
+          <p class="operations-empty">{{ 'operations.selectCase' | translate }}</p>
         }
       }
     </mat-card>
   </div>
 }
 @if (tab() === 'queues') {
-  <mat-card class="operations-card"
-    ><h3>{{ 'operations.queues' | translate }}</h3>
+  <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="loading() || null">
+    <mat-card-header>
+      <h5 class="mb-0">{{ 'operations.queues' | translate }}</h5>
+    </mat-card-header>
     <p>{{ 'operations.queueHelp' | translate }}</p>
     <mat-form-field
       ><mat-label>{{ 'operations.queue' | translate }}</mat-label
@@ -357,19 +376,19 @@
       </mat-select></mat-form-field
     >
     @if (loading()) {
-      <p role="status">{{ 'operations.loading' | translate }}</p>
+      <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
     }
     <div class="operations-table-wrap">
-      <table>
+      <table class="operations-table" [attr.aria-label]="'operations.queues' | translate">
         <thead>
           <tr>
             @if (!isReconciliationQueue(queueKey)) {
-              <th>{{ 'operations.vendor' | translate }}</th>
+              <th scope="col">{{ 'operations.vendor' | translate }}</th>
             }
-            <th>{{ 'operations.reference' | translate }}</th>
-            <th>{{ 'operations.evidence' | translate }}</th>
-            <th>{{ 'operations.observed' | translate }}</th>
-            <th>{{ 'operations.actions' | translate }}</th>
+            <th scope="col">{{ 'operations.reference' | translate }}</th>
+            <th scope="col">{{ 'operations.evidence' | translate }}</th>
+            <th scope="col">{{ 'operations.observed' | translate }}</th>
+            <th scope="col">{{ 'operations.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -434,19 +453,19 @@
               <td>
                 @if (isReconciliationQueue(queueKey)) {
                   @if (row.case_id) {
-                    <button mat-button type="button" (click)="openReconciliation(row)">
+                    <app-action-button variant="text" (clicked)="openReconciliation(row)">
                       {{ 'operations.finance.openCase' | translate }}
-                    </button>
+                    </app-action-button>
                   }
                 } @else {
-                  <button
-                    mat-button
+                  <app-action-button
+                    variant="text"
                     *appHasPermission="'marketplace-cases.create'"
                     [disabled]="busy()"
-                    (click)="beginCase(row)"
+                    (clicked)="beginCase(row)"
                   >
                     {{ 'operations.openConcern' | translate }}
-                  </button>
+                  </app-action-button>
                 }
               </td>
             </tr>
@@ -462,20 +481,21 @@
     </div>
     @if (queue(); as result) {
       <div class="operations-actions">
-        <button
-          mat-button
+        <app-action-button
+          variant="text"
           [disabled]="queuePage <= 1 || loading()"
-          (click)="loadQueue(queuePage - 1)"
+          (clicked)="loadQueue(queuePage - 1)"
         >
-          {{ 'operations.previous' | translate }}</button
-        ><span>{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-        ><button
-          mat-button
+          {{ 'operations.previous' | translate }}</app-action-button
+        ><span class="operations-page"
+          >{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
+        ><app-action-button
+          variant="text"
           [disabled]="queuePage >= result.pagination.last_page || loading()"
-          (click)="loadQueue(queuePage + 1)"
+          (clicked)="loadQueue(queuePage + 1)"
         >
           {{ 'operations.next' | translate }}
-        </button>
+        </app-action-button>
       </div>
     }
   </mat-card>
@@ -490,25 +510,25 @@
   }
 }
 @if (tab() === 'policies') {
-  <mat-card class="operations-card"
-    ><div class="operations-actions">
-      <h3>{{ 'operations.policies' | translate }}</h3>
-      <button
-        mat-stroked-button
+  <mat-card class="tagus-card mb-25 operations-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ 'operations.policies' | translate }}</h5>
+      <app-action-button
+        icon="ri-add-line"
         *appHasPermission="'marketplace-policies.publish'"
         [disabled]="busy()"
-        (click)="publishing.set(!publishing())"
+        (clicked)="publishing.set(!publishing())"
       >
         {{ 'operations.newPolicy' | translate }}
-      </button>
-    </div>
+      </app-action-button>
+    </mat-card-header>
     <p>{{ 'operations.policyHelp' | translate }}</p>
     @if (publishing()) {
       <form #policyForm="ngForm" (ngSubmit)="publish()">
         <div class="operations-policy-copy">
           @for (locale of locales; track locale) {
             <section [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
-              <h4>{{ locale === 'ar' ? 'العربية' : 'English' }}</h4>
+              <h6 class="operations-subheading">{{ locale === 'ar' ? 'العربية' : 'English' }}</h6>
               <mat-form-field
                 ><mat-label>{{ 'operations.policyTitle' | translate }}</mat-label
                 ><input
@@ -566,20 +586,24 @@
           }
         </fieldset>
         <div class="operations-actions">
-          <button mat-flat-button type="submit" [disabled]="busy() || policyForm.invalid">
-            {{ 'operations.publish' | translate }}</button
-          ><button mat-button type="button" [disabled]="busy()" (click)="publishing.set(false)">
+          <app-action-button
+            variant="primary"
+            type="submit"
+            [disabled]="busy() || !!policyForm.invalid"
+          >
+            {{ 'operations.publish' | translate }}</app-action-button
+          ><app-action-button variant="text" [disabled]="busy()" (clicked)="publishing.set(false)">
             {{ 'operations.cancel' | translate }}
-          </button>
+          </app-action-button>
         </div>
       </form>
     }
     @for (policy of policies(); track policy.id) {
       <article class="operations-policy">
-        <h4>
+        <h6 class="operations-subheading">
           {{ policy.translations[i18n.language()].title }} · {{ 'operations.version' | translate }}
           {{ policy.version }}
-        </h4>
+        </h6>
         <p>{{ policy.published_at | localDateTime }}</p>
         <p class="operations-copy">{{ policy.translations[i18n.language()].body }}</p>
         <p>
@@ -601,7 +625,7 @@
         </p>
       </article>
     } @empty {
-      <p>{{ 'operations.noPolicy' | translate }}</p>
+      <p class="operations-empty">{{ 'operations.noPolicy' | translate }}</p>
     }
   </mat-card>
 }

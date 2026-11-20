@@ -4,7 +4,7 @@
 
 .flash-sale-detail__grid {
   display: grid;
-  gap: 25px;
+  gap: var(--cj-space-6);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
@@ -15,12 +15,12 @@
 .flash-sale-detail__hero {
   max-width: 320px;
   height: auto;
-  border-radius: var(--appRadiusCard);
+  border-radius: var(--cj-radius-md);
 }
 
 .flash-sale-detail__error {
-  margin-bottom: 15px;
-  color: var(--appNegativeColor);
+  margin-block-end: var(--cj-space-4);
+  color: var(--cj-danger);
 }
 
 /*
@@ -28,11 +28,11 @@
  * negative role — the same treatment the shipment label delete uses.
  */
 .flash-sale-detail__remove {
-  color: var(--appNegativeColor);
+  color: var(--cj-danger);
 
   &:hover,
   &:focus-visible {
-    color: var(--whiteColor);
-    background-color: var(--appNegativeColor);
+    color: var(--cj-danger);
+    background-color: var(--cj-danger-soft);
   }
 }

@@ -75,7 +75,7 @@
 }
 
 .bg-white {
-  background-color: var(--whiteColor) !important;
+  background-color: var(--appSurfaceColor) !important;
 }
 
 .bg-transparent {
@@ -87,15 +87,15 @@
 }
 
 .border-top-radius {
-  border-radius: 12px 12px 0 0 !important;
+  border-radius: var(--cj-radius-md) var(--cj-radius-md) 0 0 !important;
 }
 
 .border-bottom-radius {
-  border-radius: 0 0 12px 12px !important;
+  border-radius: 0 0 var(--cj-radius-md) var(--cj-radius-md) !important;
 }
 
 .border-radius {
-  border-radius: 12px !important;
+  border-radius: var(--cj-radius-md) !important;
 }
 
 .rounded-circle {
@@ -115,19 +115,19 @@
 }
 
 .mt-5 {
-  margin-top: 5px !important;
+  margin-top: var(--cj-space-1) !important;
 }
 
 .mb-5 {
-  margin-bottom: 5px !important;
+  margin-bottom: var(--cj-space-1) !important;
 }
 
 .pt-50 {
-  padding-top: 50px !important;
+  padding-top: var(--cj-space-12) !important;
 }
 
 .pb-50 {
-  padding-bottom: 50px !important;
+  padding-bottom: var(--cj-space-12) !important;
 }
 
 .m-0 {
@@ -265,32 +265,10 @@ small {
 }
 
 .lead {
-  font-size: 1.25rem;
+  font-size: var(--cj-text-xl);
   font-weight: 400;
 }
 
-// Dark Mode CSS
-.dark-theme {
-  .bg-white {
-    background-color: var(--appSurfaceColor) !important;
-  }
-
-  .box-shadow {
-    box-shadow: unset !important;
-  }
-
-  .bg-gray {
-    background-color: var(--appMutedSurfaceColor) !important;
-  }
-
-  .gray-color {
-    color: var(--appMutedTextColor) !important;
-  }
-
-  .muted-color {
-    color: var(--appMutedTextColor) !important;
-  }
-}
 
 // RTL CSS
 .rtl-enabled {
@@ -303,11 +281,11 @@ small {
   }
 
   .border-top-radius {
-    border-radius: 12px 12px 0 0 !important;
+    border-radius: var(--cj-radius-md) var(--cj-radius-md) 0 0 !important;
   }
 
   .border-bottom-radius {
-    border-radius: 0 0 12px 12px !important;
+    border-radius: 0 0 var(--cj-radius-md) var(--cj-radius-md) !important;
   }
 
   .ps-0 {
@@ -455,7 +433,7 @@ small {
 .app-money-suffix {
   margin-inline-start: 6px;
   color: var(--appMutedTextColor);
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
 }
 

@@ -28,9 +28,9 @@
               </label>
               <div class="col-md-2">
                 @if (form.controls.items.length > 1) {
-                  <button type="button" class="btn btn-outline-secondary" (click)="form.controls.items.removeAt(i)">
+                  <app-action-button variant="text" icon="ri-delete-bin-line" (clicked)="form.controls.items.removeAt(i)">
                     {{ 'orders.drafts.remove' | translate }}
-                  </button>
+                  </app-action-button>
                 }
               </div>
             </div>
@@ -46,19 +46,19 @@
           <p class="form-text" id="draft-reminder-help">{{ 'orders.drafts.reminders.help' | translate }}</p>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary" (click)="addLine()" [disabled]="form.controls.items.length >= 50">
+          <app-action-button icon="ri-add-line" (clicked)="addLine()" [disabled]="form.controls.items.length >= 50">
             {{ 'orders.drafts.add' | translate }}
-          </button>
-          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+          </app-action-button>
+          <app-action-button variant="primary" type="submit" [disabled]="form.invalid" [loading]="saving()">
             {{ 'orders.drafts.create' | translate }}
-          </button>
+          </app-action-button>
         </div>
       </form>
     } @else if (page()) {
       <p>{{ 'orders.drafts.unavailable' | translate }}</p>
     }
     @if (loading()) {
-      <p role="status">{{ 'orders.list.loading' | translate }}</p>
+      <app-loading-block [label]="'orders.list.loading' | translate" [repeat]="3" />
     }
     @if (error()) {
       <p class="text-danger" role="alert">{{ 'orders.drafts.failed' | translate }}</p>
@@ -87,12 +87,15 @@
           @if (draft.status === 'open') {
             <div class="d-flex flex-wrap gap-2">
               @if (draft.share_url) {
-                <a class="btn btn-outline-secondary" [href]="draft.share_url" target="_blank" rel="noopener noreferrer">{{ 'orders.drafts.open-link' | translate }}</a>
-                <button class="btn btn-outline-secondary" type="button" (click)="copy(draft)">
+                <!-- External share link: app-action-button only routes internally, so the anchor wears its secondary classes. -->
+                <a mat-flat-button class="action-button action-button--secondary app-pressable" [href]="draft.share_url" target="_blank" rel="noopener noreferrer">
+                  <i class="ri-external-link-line" aria-hidden="true"></i>{{ 'orders.drafts.open-link' | translate }}
+                </a>
+                <app-action-button icon="ri-file-copy-line" (clicked)="copy(draft)">
                   {{ (copied() === draft.id ? 'orders.drafts.copied' : 'orders.drafts.copy') | translate }}
-                </button>
+                </app-action-button>
               }
-              <button class="btn btn-outline-danger" type="button" [disabled]="saving()" (click)="revoke(draft)">{{ 'orders.drafts.revoke' | translate }}</button>
+              <app-action-button variant="danger" [disabled]="saving()" (clicked)="revoke(draft)">{{ 'orders.drafts.revoke' | translate }}</app-action-button>
             </div>
           }
         </section>
@@ -101,12 +104,12 @@
       }
       @if (result.pagination.last_page > 1) {
         <nav class="d-flex gap-2 mt-3">
-          <button type="button" class="btn btn-outline-secondary" [disabled]="loading() || saving() || result.pagination.current_page === 1" (click)="load(result.pagination.current_page - 1)">
+          <app-action-button [disabled]="loading() || saving() || result.pagination.current_page === 1" (clicked)="load(result.pagination.current_page - 1)">
             {{ 'orders.drafts.previous' | translate }}
-          </button>
-          <button type="button" class="btn btn-outline-secondary" [disabled]="loading() || saving() || result.pagination.current_page === result.pagination.last_page" (click)="load(result.pagination.current_page + 1)">
+          </app-action-button>
+          <app-action-button [disabled]="loading() || saving() || result.pagination.current_page === result.pagination.last_page" (clicked)="load(result.pagination.current_page + 1)">
             {{ 'orders.drafts.next' | translate }}
-          </button>
+          </app-action-button>
         </nav>
       }
     </div>

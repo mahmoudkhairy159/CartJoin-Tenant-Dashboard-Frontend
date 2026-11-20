@@ -5,20 +5,21 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 @use 'sass:meta';
+@use './styles/cartjoin-material-palettes' as cj;
 
 html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$yellow-palette,
-        tertiary: mat.$green-palette,
+        primary: cj.$cj-primary-palette,
+        tertiary: cj.$cj-tertiary-palette,
       ),
       typography: (
-        plain-family: 'Public Sans',
-        brand-family: 'Public Sans',
+        plain-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
+        brand-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
         regular-weight: 400,
         medium-weight: 500,
-        bold-weight: 500,
+        bold-weight: 600,
       ),
       density: 0,
     )
@@ -26,25 +27,20 @@ html {
 } /* You can add global styles to this file, and also import other style files */
 
 :root {
-  /* Self-hosted bilingual UI pairing; geometry remains the Tagus port. */
-  --appFontSans:
-    'Public Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --appFontDisplay: 'Fraunces', 'IBM Plex Sans Arabic', Georgia, serif;
-  --appFontArabic: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  /* IBM Plex everywhere; Fraunces is reserved for the brand wordmark (sidebar logo, auth). */
+  --appFontSans: var(--cj-font-sans);
+  --appFontDisplay: var(--cj-font-display);
+  --appFontArabic: var(--cj-font-arabic);
   --fontFamily: var(--appFontSans);
   --headingFontFamily: var(--appFontSans);
-  --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --fontSize: 15px;
+  --fontFamilyMono: var(--cj-font-mono);
+  --fontSize: var(--cj-text-md);
   --transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
-  --borderBoxShadow:
-    color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent) 0px 6px 24px 0px,
-    color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent) 0px 0px 0px 1px;
-  --borderWhiteBoxShadow:
-    color-mix(in srgb, var(--whiteColor) 5%, transparent) 0px 6px 24px 0px,
-    color-mix(in srgb, var(--whiteColor) 8%, transparent) 0px 0px 0px 1px;
+  --borderBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
+  --borderWhiteBoxShadow: var(--borderBoxShadow);
 }
 
 *,
@@ -56,8 +52,10 @@ html {
 body {
   margin: 0;
   padding: 0;
-  color: var(--blackColor);
+  color: var(--appTextColor);
   background-color: var(--appCanvasColor);
+  line-height: var(--cj-leading-normal);
+  -webkit-font-smoothing: antialiased;
   font: {
     size: var(--fontSize);
     family: var(--fontFamily) !important;
@@ -78,13 +76,14 @@ h5,
 h6 {
   color: var(--blackColor);
   font: {
-    weight: 500;
+    weight: var(--cj-weight-semibold);
     family: var(--headingFontFamily) !important;
   }
+  line-height: var(--cj-leading-snug);
 
   margin: {
     top: 0;
-    bottom: 15px;
+    bottom: var(--cj-space-4);
   }
 
   &:last-child {
@@ -92,34 +91,35 @@ h6 {
   }
 }
 
+/* Dashboard heading scale: page title 24 · card title 20 · section 18/16 · label 14. */
 .h1,
 h1 {
-  font-size: 38px;
+  font-size: var(--cj-text-2xl);
 }
 
 .h2,
 h2 {
-  font-size: 30px;
+  font-size: var(--cj-text-xl);
 }
 
 .h3,
 h3 {
-  font-size: 26px;
+  font-size: var(--cj-text-lg);
 }
 
 .h4,
 h4 {
-  font-size: 22px;
+  font-size: var(--cj-text-base);
 }
 
 .h5,
 h5 {
-  font-size: 18px;
+  font-size: var(--cj-text-base);
 }
 
 .h6,
 h6 {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 a {
@@ -154,10 +154,10 @@ img {
 p {
   color: var(--paragraphColor);
   font-size: var(--fontSize);
-  line-height: 1.8;
+  line-height: var(--cj-leading-normal);
   margin: {
     top: 0;
-    bottom: 15px;
+    bottom: var(--cj-space-4);
   }
 
   &:last-child {
@@ -191,7 +191,7 @@ html:has(body.rtl-enabled) {
 
 body.rtl-enabled,
 html[lang='ar'] body {
-  line-height: 1.7;
+  line-height: var(--cj-leading-relaxed);
 
   &,
   * {
@@ -235,10 +235,10 @@ button {
 // Default BTN
 .default-btn {
   border: 0;
-  font-size: 13.5px;
-  border-radius: 8px;
+  font-size: var(--cj-text-md);
+  border-radius: var(--cj-radius-sm);
   color: var(--whiteColor);
-  padding: 11px 31px 11px 15px;
+  padding: 11px 31px 11px var(--cj-space-4);
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -283,7 +283,7 @@ button {
       width: 330px;
       min-width: unset;
       max-width: unset;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -292,18 +292,18 @@ button {
 
       .menu-header {
         background-color: var(--appAccentFillColor);
-        border-radius: 8px 8px 0 0;
-        padding: 15px;
+        border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
+        padding: var(--cj-space-4);
 
         h5 {
           color: var(--whiteColor);
-          font-size: 18px;
+          font-size: var(--cj-text-lg);
         }
 
         button {
           color: var(--whiteColor);
           cursor: pointer;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
         }
       }
 
@@ -321,7 +321,7 @@ button {
             color var(--app-motion-duration) var(--app-motion-ease),
             background-color var(--app-motion-duration) var(--app-motion-ease),
             border-color var(--app-motion-duration) var(--app-motion-ease);
-          padding: 15px 35px 15px 15px;
+          padding: var(--cj-space-4) var(--cj-space-8) var(--cj-space-4) var(--cj-space-4);
 
           img {
             width: 50px;
@@ -340,7 +340,7 @@ button {
             }
 
             span {
-              font-size: 13px;
+              font-size: var(--cj-text-sm);
               position: relative;
               padding-inline-start: 18px;
               color: var(--paragraphColor);
@@ -376,7 +376,7 @@ button {
 
           .icon {
             position: relative;
-            font-size: 30px;
+            font-size: var(--cj-text-3xl);
             top: 2px;
           }
 
@@ -402,12 +402,12 @@ button {
 
           span {
             margin-top: 4px;
-            font-size: 14px;
+            font-size: var(--cj-text-md);
           }
 
           i {
             display: block;
-            font-size: 28px;
+            font-size: var(--cj-text-2xl);
             line-height: 1;
             color: var(--heraBlueColor);
           }
@@ -428,12 +428,12 @@ button {
         border-top: 1px solid var(--appBorderColor);
         text-align: center;
         padding: {
-          top: 15px;
+          top: var(--cj-space-4);
           bottom: 16px;
         }
 
         a {
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           padding-inline-end: 18px;
           color: var(--heraBlueColor);
 
@@ -468,7 +468,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -482,7 +482,7 @@ button {
         li {
           a {
             display: block;
-            font-size: 15px;
+            font-size: var(--cj-text-md);
             position: relative;
             padding: 7px 13px 7px 37px;
             color: var(--paragraphColor);
@@ -502,7 +502,7 @@ button {
       }
 
       .mat-mdc-menu-content {
-        padding: 10px 0;
+        padding: var(--cj-space-3) 0;
       }
     }
   }
@@ -515,7 +515,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -563,7 +563,7 @@ button {
       }
 
       .mat-mdc-menu-content {
-        padding: 10px 0;
+        padding: var(--cj-space-3) 0;
       }
     }
   }
@@ -576,9 +576,9 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       border: 1px solid var(--appBorderColor);
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -595,7 +595,7 @@ button {
           height: auto;
           line-height: 1.3;
           padding: 8px 18px;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           color: var(--paragraphColor);
           background-color: transparent;
           border: none;
@@ -614,7 +614,7 @@ button {
 
           i {
             color: var(--appMutedTextColor);
-            font-size: 16px;
+            font-size: var(--cj-text-base);
             line-height: 1;
             transition:
               color var(--app-motion-duration) var(--app-motion-ease),
@@ -690,11 +690,11 @@ button {
       min-width: unset;
       max-width: calc(100vw - 32px);
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       border: 1px solid var(--appBorderColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: hidden;
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
 
       .mat-mdc-menu-content {
         padding: 0;
@@ -705,13 +705,13 @@ button {
 
 .filter-bar-select-panel {
   &.mat-mdc-select-panel {
-    border-radius: 12px;
+    border-radius: var(--cj-radius-md);
     box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
     border: 1px solid var(--appBorderColor);
 
     .mat-mdc-option {
       min-height: 40px;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
 
       &:hover:not(.mdc-list-item--disabled),
       &.mat-mdc-option-active {
@@ -730,15 +730,15 @@ button {
 .mat-mdc-card {
   &.tagus-card {
     box-shadow: var(--appCardShadow);
-    background-color: var(--whiteColor) !important;
-    border-radius: 12px !important;
+    background-color: var(--appSurfaceColor) !important;
+    border-radius: var(--cj-radius-md) !important;
     display: block !important;
-    border: none !important;
-    padding: 25px;
+    border: 1px solid var(--appHairlineColor) !important;
+    padding: var(--cj-space-5);
 
     .mat-mdc-card-header {
       padding: 0;
-      margin-bottom: 20px;
+      margin-bottom: var(--cj-space-4);
       align-items: center;
       justify-content: space-between;
 
@@ -785,7 +785,7 @@ button {
         max-height: unset;
         padding: 0 !important;
         height: auto !important;
-        font-size: 25px !important;
+        font-size: var(--cj-text-2xl) !important;
         min-width: unset !important;
         color: var(--paragraphColor);
         transition:
@@ -809,7 +809,7 @@ button {
       }
 
       .default-btn {
-        padding: 14px 25px 14px 46px !important;
+        padding: 14px var(--cj-space-6) 14px 46px !important;
         font: {
           weight: 500 !important;
           size: 14px !important;
@@ -826,7 +826,7 @@ button {
           inset-inline-end: auto;
           margin-top: 0;
           line-height: 1;
-          font-size: 18px;
+          font-size: var(--cj-text-lg);
           position: absolute;
           transform: translateY(-50%);
         }
@@ -836,7 +836,7 @@ button {
 
           i {
             inset-inline-start: 18px;
-            font-size: 16px;
+            font-size: var(--cj-text-base);
           }
         }
       }
@@ -846,9 +846,9 @@ button {
 
         .input-search {
           background-color: var(--appMutedSurfaceColor);
-          padding: 0 15px 2px 15px;
+          padding: 0 var(--cj-space-4) 2px var(--cj-space-4);
           color: var(--blackColor);
-          border-radius: 8px;
+          border-radius: var(--cj-radius-sm);
           height: 41px;
           width: 100%;
           border: 0;
@@ -876,7 +876,7 @@ button {
           line-height: 1;
           cursor: pointer;
           position: absolute;
-          font-size: 22px !important;
+          font-size: var(--cj-text-xl) !important;
           transform: translateY(-50%);
           color: var(--heraBlueColor);
           background-color: transparent;
@@ -901,7 +901,7 @@ button {
       }
 
       .filter-bar {
-        gap: 10px;
+        gap: var(--cj-space-3);
 
         .tagus-form-group {
           margin-bottom: 0;
@@ -949,7 +949,7 @@ button {
             .mdc-data-table__row {
               .mdc-data-table__cell {
                 overflow: unset;
-                padding: 15px 20px;
+                padding: var(--cj-space-4) 20px;
                 text-align: start;
 
                 &.app-datatable__cell--end {
@@ -960,9 +960,9 @@ button {
                 border-bottom-color: var(--appTintSurfaceColor);
 
                 .badge {
-                  font-size: 14px;
-                  border-radius: 4px;
-                  padding: 4px 13px 5px;
+                  font-size: var(--cj-text-md);
+                  border-radius: var(--cj-radius-xs);
+                  padding: 4px 13px var(--cj-space-1);
                   color: var(--heraBlueColor);
                   background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
 
@@ -996,9 +996,9 @@ button {
                   padding: 0 !important;
                   height: 30px !important;
                   color: var(--blackColor);
-                  font-size: 18px !important;
+                  font-size: var(--cj-text-lg) !important;
                   min-width: unset !important;
-                  border-radius: 4px !important;
+                  border-radius: var(--cj-radius-xs) !important;
                   display: inline-block !important;
                   background-color: var(--appMutedFillColor) !important;
                 }
@@ -1022,7 +1022,7 @@ button {
                     border-radius: 50%;
                     display: inline-block;
                     border: 1px solid var(--appBorderColor);
-                    background-color: var(--whiteColor);
+                    background-color: var(--appSurfaceColor);
                     margin: {
                       inline-start: 2px;
                       inline-end: 2px;
@@ -1099,14 +1099,14 @@ button {
         }
 
         &::-webkit-scrollbar-thumb {
-          border-radius: 12px;
+          border-radius: var(--cj-radius-md);
           border: 2px solid var(--whiteColor);
           background-color: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent);
         }
 
         &::-webkit-scrollbar-track {
-          border-radius: 12px;
-          background-color: var(--whiteColor);
+          border-radius: var(--cj-radius-md);
+          background-color: var(--appSurfaceColor);
         }
       }
 
@@ -1170,21 +1170,21 @@ button {
   }
 
   .apexcharts-legend-marker {
-    margin-inline-end: 5px;
+    margin-inline-end: var(--cj-space-1);
   }
 
   .apexcharts-legend-series {
-    margin: 0 10px !important;
+    margin: 0 var(--cj-space-3) !important;
   }
 
   .apexcharts-tooltip {
     &.apexcharts-theme-light {
       border: none;
-      background: var(--whiteColor);
+      background: var(--appSurfaceColor);
       box-shadow: var(--appCardShadow);
 
       .apexcharts-tooltip-title {
-        padding: 8px 10px;
+        padding: 8px var(--cj-space-3);
         border-bottom: none;
         margin-bottom: 3px;
         background: var(--appTintSurfaceColor);
@@ -1220,7 +1220,7 @@ button {
   .apexcharts-xaxistooltip,
   .apexcharts-yaxistooltip {
     border: 0;
-    background-color: var(--whiteColor);
+    background-color: var(--appSurfaceColor);
     box-shadow: var(--appCardShadow);
 
     .apexcharts-xaxistooltip-text {
@@ -1249,7 +1249,7 @@ quill-editor {
   .ql-toolbar {
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 12px 12px 0 0;
+      border-radius: var(--cj-radius-md) var(--cj-radius-md) 0 0;
       font-family: var(--fontFamily);
     }
   }
@@ -1262,7 +1262,7 @@ quill-editor {
 
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 0 0 12px 12px;
+      border-radius: 0 0 var(--cj-radius-md) var(--cj-radius-md);
     }
   }
 
@@ -1330,8 +1330,8 @@ quill-editor {
       }
 
       margin: {
-        inline-start: 10px;
-        inline-end: 10px;
+        inline-start: var(--cj-space-3);
+        inline-end: var(--cj-space-3);
       }
 
       &::before {
@@ -1363,12 +1363,12 @@ quill-editor {
 
         a {
           position: relative;
-          padding-inline-start: 22px;
+          padding-inline-start: var(--cj-space-6);
 
           i {
             inset-inline-start: 0;
             top: 50%;
-            font-size: 16px;
+            font-size: var(--cj-text-base);
             position: absolute;
             transform: translateY(-50%);
           }
@@ -1386,14 +1386,14 @@ quill-editor {
 .create-dialog-box {
   .title {
     background: var(--appMutedSurfaceColor);
-    padding: 25px;
+    padding: var(--cj-space-6);
 
     .close-btn {
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
-      font-size: 18px !important;
+      font-size: var(--cj-text-lg) !important;
       cursor: pointer;
       line-height: 1;
 
@@ -1404,14 +1404,14 @@ quill-editor {
   }
 
   form {
-    padding: 25px;
+    padding: var(--cj-space-6);
 
     .form-group {
-      margin-bottom: 25px;
+      margin-bottom: var(--cj-space-6);
 
       label {
         color: var(--blackColor);
-        margin-bottom: 10px;
+        margin-bottom: var(--cj-space-3);
       }
 
       .input-control {
@@ -1419,7 +1419,7 @@ quill-editor {
         height: 55px;
         display: block;
         box-shadow: unset;
-        border-radius: 12px;
+        border-radius: var(--cj-radius-md);
         color: var(--blackColor);
         font-size: var(--fontSize);
         border: 1px solid var(--appControlBorderColor);
@@ -1460,11 +1460,11 @@ quill-editor {
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
-      padding: 15px 28px 15px 50px;
+      padding: var(--cj-space-4) 28px var(--cj-space-4) 50px;
       color: var(--whiteColor);
       display: inline-block;
       position: relative;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       cursor: pointer;
       border: 0;
       font: {
@@ -1476,7 +1476,7 @@ quill-editor {
         top: 50%;
         inset-inline-start: 25px;
         line-height: 1;
-        font-size: 18px;
+        font-size: var(--cj-text-lg);
         position: absolute;
         transform: translateY(-50%);
       }
@@ -1489,7 +1489,7 @@ quill-editor {
       &.gray {
         background-color: var(--appMutedSurfaceColor);
         color: var(--blackColor);
-        margin-inline-end: 15px;
+        margin-inline-end: var(--cj-space-4);
 
         &:hover {
           background-color: var(--appMutedSurfaceColor);
@@ -1503,609 +1503,6 @@ quill-editor {
     height: 338px;
     width: 100%;
     border: 0;
-  }
-}
-
-// Dark Mode
-.dark-theme {
-  background-color: var(--appCanvasColor);
-  color: var(--whiteColor);
-
-  .h1,
-  .h2,
-  .h3,
-  .h4,
-  .h5,
-  .h6,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    color: var(--whiteColor);
-  }
-
-  p {
-    color: var(--appMutedTextColor);
-  }
-
-  input {
-    color: var(--whiteColor);
-    background-color: var(--appTintSurfaceColor);
-
-    &::placeholder {
-      color: var(--appMutedTextColor);
-    }
-  }
-
-  a {
-    color: var(--whiteColor);
-
-    &:hover {
-      color: var(--heraBlueColor);
-    }
-  }
-
-  // Default BTN
-  .default-btn {
-    &:hover {
-      color: var(--whiteColor);
-    }
-  }
-
-  // Mat Card
-  .mat-mdc-card {
-    --mdc-elevated-card-container-color: var(--appSurfaceColor);
-
-    .mat-mdc-card-subtitle {
-      color: var(--appMutedTextColor);
-    }
-
-    &.tagus-card {
-      box-shadow: unset;
-      background-color: var(--appSurfaceColor) !important;
-
-      .mat-mdc-card-header {
-        .btn {
-          color: var(--appMutedTextColor);
-
-          &::before {
-            color: var(--appMutedTextColor);
-          }
-        }
-
-        .dot-btn {
-          color: var(--appMutedTextColor);
-
-          &:hover {
-            color: var(--heraBlueColor);
-          }
-        }
-
-        .sub-title {
-          color: var(--appMutedTextColor);
-        }
-
-        .search-box {
-          .input-search {
-            background-color: var(--appElevatedSurfaceColor);
-            color: var(--whiteColor);
-
-            &::placeholder {
-              color: var(--appMutedTextColor);
-            }
-
-            &:focus {
-              &::placeholder {
-                color: transparent;
-              }
-            }
-          }
-
-          button {
-            &:hover {
-              color: var(--whiteColor);
-            }
-          }
-        }
-
-        &.border-bottom {
-          border-bottom-color: var(--appBorderColor);
-        }
-      }
-
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                .mat-mdc-checkbox {
-                  .mdc-checkbox {
-                    .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
-                        [data-indeterminate='true']
-                      )
-                      ~ .mdc-checkbox__background {
-                      border-color: var(--appMutedTextColor);
-                    }
-                  }
-                }
-              }
-            }
-
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  color: var(--appMutedTextColor);
-                  border-bottom-color: var(--appBorderColor);
-
-                  .mat-mdc-checkbox {
-                    .mdc-checkbox {
-                      .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
-                          [data-indeterminate='true']
-                        )
-                        ~ .mdc-checkbox__background {
-                        border-color: var(--appMutedTextColor);
-                      }
-                    }
-                  }
-
-                  .dot-btn {
-                    color: var(--whiteColor);
-                    background-color: var(--appMutedFillColor) !important;
-                  }
-                }
-
-                &:last-child {
-                  .mdc-data-table__cell {
-                    border-bottom-color: var(--appBorderColor);
-                  }
-                }
-              }
-            }
-          }
-
-          &::-webkit-scrollbar-thumb {
-            border-color: var(--appBorderColor);
-            background-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
-          }
-
-          &::-webkit-scrollbar-track {
-            background-color: var(--appBorderColor);
-          }
-        }
-      }
-
-      .mat-mdc-checkbox {
-        &.mat-accent {
-          .mdc-form-field {
-            color: var(--appMutedTextColor);
-          }
-        }
-      }
-    }
-  }
-
-  // Breadcrumb CSS
-  .breadcrumb-card {
-    .breadcrumb {
-      .breadcrumb-item {
-        &::before {
-          background: var(--appMutedTextColor);
-        }
-
-        a {
-          color: var(--appMutedTextColor);
-
-          &:hover {
-            color: var(--heraBlueColor);
-          }
-        }
-      }
-    }
-  }
-
-  // Chart CSS
-  .chart {
-    .apexcharts {
-      &-datalabel {
-        color: var(--whiteColor);
-      }
-
-      &-text {
-        color: var(--appMutedTextColor);
-        fill: var(--appMutedTextColor);
-      }
-
-      &-pie-label {
-        color: var(--whiteColor);
-        fill: var(--whiteColor);
-      }
-
-      &-tooltip {
-        &.apexcharts-theme-light {
-          background: var(--appElevatedSurfaceColor);
-
-          .apexcharts-tooltip-title {
-            background: var(--appCanvasColor);
-            color: var(--whiteColor);
-          }
-
-          .apexcharts-tooltip-text {
-            color: var(--appMutedTextColor);
-
-            .apexcharts-tooltip-text-y-value {
-              color: var(--whiteColor);
-            }
-          }
-        }
-      }
-
-      &-xaxistooltip,
-      &-yaxistooltip {
-        background-color: var(--appElevatedSurfaceColor);
-
-        .apexcharts-xaxistooltip-text {
-          color: var(--whiteColor);
-        }
-      }
-
-      &-legend-text {
-        color: var(--whiteColor) !important;
-      }
-
-      &-grid-borders {
-        line {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-gridlines-horizontal {
-        line {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-gridlines-vertical {
-        line {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-yaxis {
-        line {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-menu {
-        background: var(--appElevatedSurfaceColor);
-        border-color: var(--appBorderColor);
-      }
-
-      &-menu-icon,
-      &-reset-icon,
-      &-zoom-icon,
-      &-zoomin-icon,
-      &-zoomout-icon {
-        svg {
-          fill: var(--whiteColor) !important;
-        }
-      }
-
-      &-pie {
-        line,
-        circle {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-radar-series {
-        line,
-        polygon {
-          stroke: var(--appTextColor);
-        }
-      }
-
-      &-title-text {
-        fill: var(--whiteColor);
-      }
-    }
-  }
-
-  quill-editor {
-    width: 100%;
-
-    .ql-toolbar {
-      &.ql-snow {
-        border-color: var(--appBorderColor);
-      }
-    }
-
-    .ql-snow {
-      .ql-stroke {
-        stroke: var(--whiteColor);
-      }
-    }
-
-    .ql-snow .ql-fill,
-    .ql-snow .ql-stroke.ql-fill {
-      fill: var(--whiteColor);
-    }
-
-    .ql-snow .ql-picker {
-      color: var(--whiteColor);
-    }
-
-    .ql-container {
-      &.ql-snow {
-        border-color: var(--appBorderColor);
-      }
-    }
-
-    .ql-editor {
-      &.ql-blank {
-        &::before {
-          color: color-mix(in srgb, var(--whiteColor) 60%, transparent);
-        }
-      }
-    }
-  }
-
-  // Borderd Card Theme
-  &.card-borderd-theme {
-    .mat-mdc-card {
-      &.tagus-card {
-        box-shadow: var(--borderWhiteBoxShadow);
-      }
-    }
-  }
-
-  // Menu Dropdown CSS
-  .menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        .menu-body {
-          li {
-            border-bottom-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-
-            .title {
-              span {
-                color: var(--whiteColor);
-              }
-            }
-
-            .close-btn {
-              color: var(--whiteColor);
-
-              &:hover {
-                color: red;
-              }
-            }
-
-            &:hover {
-              background-color: var(--appMutedSurfaceColor);
-            }
-          }
-
-          .dropdown-item {
-            color: var(--whiteColor);
-
-            &:hover {
-              color: var(--heraBlueColor);
-            }
-          }
-        }
-
-        .menu-footer {
-          border-top-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
-        }
-      }
-    }
-  }
-
-  .language-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            button {
-              color: var(--whiteColor);
-
-              &:hover {
-                background-color: var(--appMutedSurfaceColor);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            a {
-              color: var(--whiteColor);
-
-              &:hover {
-                background-color: var(--appMutedSurfaceColor);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .monthMenu {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        background-color: var(--appCanvasColor);
-        border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-        box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
-
-        .mat-mdc-menu-content {
-          a,
-          button {
-            color: var(--whiteColor);
-
-            .mdc-list-item__primary-text {
-              color: var(--whiteColor);
-            }
-
-            i {
-              color: var(--appMutedTextColor);
-            }
-
-            &:hover {
-              background-color: color-mix(in srgb, var(--appAccentFillColor) 12%, transparent);
-
-              .mdc-list-item__primary-text {
-                color: var(--heraBlueColor);
-              }
-
-              i {
-                color: var(--heraBlueColor);
-              }
-            }
-          }
-        }
-
-        &.dotMenu {
-          .mat-mdc-menu-content {
-            .mat-divider {
-              border-top-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
-            }
-
-            .menu-item--danger {
-              i {
-                color: var(--appNegativeColor);
-              }
-
-              &:hover {
-                background-color: color-mix(in srgb, var(--appNegativeColor) 14%, transparent);
-
-                .mdc-list-item__primary-text,
-                i {
-                  color: var(--appNegativeColor);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .filter-bar-menu {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        background-color: var(--appCanvasColor);
-        border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-        box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
-
-        .filter-bar__header {
-          background-color: var(--appSurfaceColor);
-          border-bottom-color: color-mix(in srgb, var(--whiteColor) 8%, transparent);
-        }
-
-        .filter-bar__header-title {
-          color: var(--whiteColor);
-        }
-
-        .filter-bar__label {
-          color: var(--appMutedTextColor);
-        }
-
-        .filter-bar__field.is-active .filter-bar__label {
-          color: var(--heraBlueColor);
-        }
-
-        .filter-bar__footer {
-          border-top-color: color-mix(in srgb, var(--whiteColor) 8%, transparent);
-        }
-
-        .filter-bar__clear {
-          background-color: transparent;
-          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-          color: var(--appMutedTextColor);
-
-          &:not(:disabled):hover {
-            border-color: var(--heraBlueColor);
-            color: var(--heraBlueColor);
-          }
-        }
-
-        .tagus-form-group .mat-mdc-text-field-wrapper {
-          background-color: var(--appElevatedSurfaceColor);
-          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-        }
-
-        .tagus-form-group {
-          .mat-mdc-select-value,
-          .mat-mdc-select-min-line,
-          input.mat-mdc-input-element {
-            color: var(--whiteColor);
-          }
-
-          .mat-mdc-select-placeholder,
-          input.mat-mdc-input-element::placeholder {
-            color: var(--appMutedTextColor);
-          }
-        }
-      }
-    }
-  }
-
-  .filter-bar-select-panel {
-    &.mat-mdc-select-panel {
-      background-color: var(--appCanvasColor);
-      border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
-    }
-  }
-
-  // Create Dialog Box
-  .create-dialog-box {
-    .title {
-      background: var(--appMutedSurfaceColor);
-
-      .close-btn {
-        color: var(--whiteColor);
-
-        &:hover {
-          color: var(--heraBlueColor);
-        }
-      }
-    }
-
-    form {
-      .form-group {
-        label {
-          color: var(--whiteColor);
-        }
-
-        .input-control {
-          color: var(--whiteColor);
-          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-
-          &::placeholder {
-            color: var(--whiteColor);
-          }
-
-          &:focus {
-            border-color: var(--heraBlueColor);
-
-            &::placeholder {
-              color: transparent;
-            }
-          }
-        }
-      }
-    }
   }
 }
 
@@ -2138,7 +1535,7 @@ quill-editor {
   .default-btn {
     padding: {
       inline-end: 31px;
-      inline-start: 15px;
+      inline-start: var(--cj-space-4);
     }
 
     i {
@@ -2204,7 +1601,7 @@ quill-editor {
                   .mdc-checkbox {
                     margin: {
                       inline-start: -10px;
-                      inline-end: 10px;
+                      inline-end: var(--cj-space-3);
                     }
                   }
                 }
@@ -2217,7 +1614,7 @@ quill-editor {
                   .mat-mdc-checkbox {
                     .mdc-checkbox {
                       margin: {
-                        inline-end: 10px;
+                        inline-end: var(--cj-space-3);
                         inline-start: -10px;
                       }
                     }
@@ -2250,7 +1647,7 @@ quill-editor {
     .apexcharts-legend-marker {
       margin: {
         inline-start: 0;
-        inline-end: 5px;
+        inline-end: var(--cj-space-1);
       }
     }
 
@@ -2320,14 +1717,14 @@ quill-editor {
 
         &:first-child {
           margin: {
-            inline-end: 10px;
+            inline-end: var(--cj-space-3);
             inline-start: 0;
           }
 
           a {
             padding: {
               inline-end: 0;
-              inline-start: 22px;
+              inline-start: var(--cj-space-6);
             }
 
             i {
@@ -2339,7 +1736,7 @@ quill-editor {
 
         &:last-child {
           margin: {
-            inline-start: 10px;
+            inline-start: var(--cj-space-3);
             inline-end: 0;
           }
         }
@@ -2376,8 +1773,8 @@ quill-editor {
 
           li {
             padding: {
-              inline-start: 15px;
-              inline-end: 35px;
+              inline-start: var(--cj-space-4);
+              inline-end: var(--cj-space-8);
             }
 
             .title {
@@ -2523,7 +1920,7 @@ quill-editor {
 
         &.gray {
           margin: {
-            inline-end: 15px;
+            inline-end: var(--cj-space-4);
             inline-start: 0;
           }
         }
@@ -2553,55 +1950,55 @@ quill-editor {
 
 @media only screen and (max-width: 767px) {
   body {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   input {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   .h1,
   h1 {
-    font-size: 36px;
+    font-size: var(--cj-text-3xl);
   }
 
   .h2,
   h2 {
-    font-size: 28px;
+    font-size: var(--cj-text-2xl);
   }
 
   .h3,
   h3 {
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
   }
 
   .h4,
   h4 {
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
   }
 
   .h5,
   h5 {
-    font-size: 16px;
+    font-size: var(--cj-text-base);
   }
 
   .h6,
   h6 {
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
   }
 
   button {
-    font-size: 14px !important;
+    font-size: var(--cj-text-md) !important;
   }
 
   // Default BTN
   .default-btn {
-    font-size: 13px;
-    padding: 11px 31px 11px 15px;
+    font-size: var(--cj-text-sm);
+    padding: 11px 31px 11px var(--cj-space-4);
 
     i {
       margin-top: 2px;
@@ -2613,25 +2010,25 @@ quill-editor {
   .menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
-        border-radius: 8px 8px 0 0;
+        border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
         width: 250px;
 
         .menu-header {
-          border-radius: 8px 8px 0 0;
+          border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
           padding: 12px;
 
           h5 {
-            font-size: 15px;
+            font-size: var(--cj-text-md);
           }
 
           button {
-            font-size: 13px;
+            font-size: var(--cj-text-sm);
           }
         }
 
         .menu-body {
           li {
-            padding: 10px 28px 10px 12px;
+            padding: var(--cj-space-3) 28px var(--cj-space-3) 12px;
 
             img {
               width: 45px;
@@ -2641,11 +2038,11 @@ quill-editor {
               margin-inline-start: 12px;
 
               h6 {
-                font-size: 13.5px;
+                font-size: var(--cj-text-md);
               }
 
               span {
-                font-size: 12px;
+                font-size: var(--cj-text-xs);
                 padding-inline-start: 16px;
 
                 i {
@@ -2659,25 +2056,25 @@ quill-editor {
             }
 
             .icon {
-              font-size: 25px;
+              font-size: var(--cj-text-2xl);
             }
           }
 
           .dropdown-item {
             padding: {
-              top: 5px;
-              bottom: 5px;
+              top: var(--cj-space-1);
+              bottom: var(--cj-space-1);
             }
 
             span {
               margin-top: 3px;
-              font-size: 13px;
+              font-size: var(--cj-text-sm);
             }
           }
 
           .d-flex {
             &.flex-wrap {
-              padding: 5px;
+              padding: var(--cj-space-1);
             }
           }
         }
@@ -2689,8 +2086,8 @@ quill-editor {
           }
 
           a {
-            font-size: 13px;
-            padding-inline-end: 15px;
+            font-size: var(--cj-text-sm);
+            padding-inline-end: var(--cj-space-4);
           }
         }
       }
@@ -2705,8 +2102,8 @@ quill-editor {
         ul {
           li {
             a {
-              font-size: 14px;
-              padding: 6px 10px 6px 31px;
+              font-size: var(--cj-text-md);
+              padding: 6px var(--cj-space-3) 6px 31px;
 
               i {
                 inset-inline-start: 10px;
@@ -2716,7 +2113,7 @@ quill-editor {
         }
 
         .mat-mdc-menu-content {
-          padding: 5px 0;
+          padding: var(--cj-space-1) 0;
         }
       }
     }
@@ -2730,8 +2127,8 @@ quill-editor {
         ul {
           li {
             button {
-              padding: 8px 15px 8px 40px;
-              font-size: 14px;
+              padding: 8px var(--cj-space-4) 8px 40px;
+              font-size: var(--cj-text-md);
 
               img {
                 width: 18px;
@@ -2751,8 +2148,8 @@ quill-editor {
 
         .mat-mdc-menu-content {
           button {
-            padding: 5px 15px;
-            font-size: 14px;
+            padding: var(--cj-space-1) var(--cj-space-4);
+            font-size: var(--cj-text-md);
           }
         }
 
@@ -2760,7 +2157,7 @@ quill-editor {
           .mat-mdc-menu-content {
             a,
             button {
-              padding-inline-start: 35px;
+              padding-inline-start: var(--cj-space-8);
             }
           }
         }
@@ -2771,40 +2168,40 @@ quill-editor {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
-      padding: 15px;
+      padding: var(--cj-space-4);
 
       .mat-mdc-card-header {
-        margin-bottom: 15px;
+        margin-bottom: var(--cj-space-3);
 
         .btn {
           padding: 0 0 2px 18px !important;
-          font-size: 14px !important;
+          font-size: var(--cj-text-md) !important;
 
           &::before {
-            font-size: 12px;
+            font-size: var(--cj-text-xs);
             margin-top: -1px;
           }
         }
 
         .dot-btn {
           top: 1px;
-          font-size: 22px !important;
+          font-size: var(--cj-text-xl) !important;
         }
 
         &.border-bottom {
-          padding-bottom: 15px;
+          padding-bottom: var(--cj-space-4);
           border-bottom: 1px solid var(--appBorderColor);
         }
 
         .default-btn {
-          padding: 12px 18px 12px 35px !important;
+          padding: 12px 18px 12px var(--cj-space-8) !important;
           font: {
             size: 13px !important;
           }
 
           i {
             inset-inline-start: 15px;
-            font-size: 15px;
+            font-size: var(--cj-text-md);
           }
         }
       }
@@ -2820,7 +2217,7 @@ quill-editor {
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
-                padding: 12px 15px;
+                padding: 12px var(--cj-space-4);
                 white-space: nowrap;
 
                 &::after {
@@ -2832,12 +2229,12 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  font-size: 13.5px;
-                  padding: 12px 15px;
+                  font-size: var(--cj-text-md);
+                  padding: 12px var(--cj-space-4);
                   white-space: nowrap;
 
                   .badge {
-                    font-size: 13px;
+                    font-size: var(--cj-text-sm);
                   }
                 }
               }
@@ -2845,14 +2242,14 @@ quill-editor {
           }
 
           .mat-mdc-paginator-outer-container {
-            margin-top: 5px;
+            margin-top: var(--cj-space-1);
 
             .mat-mdc-paginator-container {
               .mat-mdc-icon-button {
                 &.mat-mdc-button-base {
                   width: 38px;
                   height: 38px;
-                  padding: 5px;
+                  padding: var(--cj-space-1);
                 }
               }
             }
@@ -2913,25 +2310,25 @@ quill-editor {
   // Create Dialog Box
   .create-dialog-box {
     .title {
-      padding: 15px;
+      padding: var(--cj-space-4);
 
       .close-btn {
-        font-size: 14px !important;
+        font-size: var(--cj-text-md) !important;
       }
     }
 
     form {
-      padding: 15px;
+      padding: var(--cj-space-4);
 
       .form-group {
-        margin-bottom: 15px;
+        margin-bottom: var(--cj-space-4);
 
         .input-control {
           height: 48px;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           padding: {
-            inline-start: 15px;
-            inline-end: 15px;
+            inline-start: var(--cj-space-4);
+            inline-end: var(--cj-space-4);
           }
 
           &[type='file'] {
@@ -2941,12 +2338,12 @@ quill-editor {
       }
 
       button {
-        padding: 14px 22px 14px 41px;
-        font-size: 13px !important;
+        padding: 14px var(--cj-space-6) 14px 41px;
+        font-size: var(--cj-text-sm) !important;
 
         i {
           inset-inline-start: 20px;
-          font-size: 16px;
+          font-size: var(--cj-text-base);
         }
       }
     }
@@ -2966,7 +2363,7 @@ quill-editor {
     .default-btn {
       padding: {
         inline-end: 11px;
-        inline-start: 15px;
+        inline-start: var(--cj-space-4);
       }
 
       i {
@@ -3084,7 +2481,7 @@ quill-editor {
             a {
               padding: {
                 inline-start: 0;
-                inline-end: 15px;
+                inline-end: var(--cj-space-4);
               }
             }
           }
@@ -3099,7 +2496,7 @@ quill-editor {
             li {
               a {
                 padding: {
-                  inline-end: 10px;
+                  inline-end: var(--cj-space-3);
                   inline-start: 31px;
                 }
 
@@ -3121,7 +2518,7 @@ quill-editor {
             li {
               button {
                 padding: {
-                  inline-end: 15px;
+                  inline-end: var(--cj-space-4);
                   inline-start: 40px;
                 }
 
@@ -3145,7 +2542,7 @@ quill-editor {
               button {
                 padding: {
                   inline-end: 18px;
-                  inline-start: 35px;
+                  inline-start: var(--cj-space-8);
                 }
               }
             }
@@ -3159,7 +2556,7 @@ quill-editor {
       form {
         button {
           padding: {
-            inline-end: 22px;
+            inline-end: var(--cj-space-6);
             inline-start: 41px;
           }
 
@@ -3178,19 +2575,19 @@ quill-editor {
 
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   body {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   input {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   button {
-    font-size: 14px !important;
+    font-size: var(--cj-text-md) !important;
   }
 
   // Menu Dropdown CSS
@@ -3199,11 +2596,11 @@ quill-editor {
       &.mat-mdc-menu-panel {
         .menu-header {
           h5 {
-            font-size: 16px;
+            font-size: var(--cj-text-base);
           }
 
           button {
-            font-size: 13px;
+            font-size: var(--cj-text-sm);
           }
         }
 
@@ -3213,7 +2610,7 @@ quill-editor {
               margin-inline-start: 12px;
 
               h6 {
-                font-size: 14px;
+                font-size: var(--cj-text-md);
               }
 
               span {
@@ -3234,7 +2631,7 @@ quill-editor {
         ul {
           li {
             a {
-              font-size: 14px;
+              font-size: var(--cj-text-md);
             }
           }
         }
@@ -3248,7 +2645,7 @@ quill-editor {
         ul {
           li {
             button {
-              font-size: 14px;
+              font-size: var(--cj-text-md);
             }
           }
         }
@@ -3266,7 +2663,7 @@ quill-editor {
 
         .btn {
           padding: 0 0 2px 23px !important;
-          font-size: 14px !important;
+          font-size: var(--cj-text-md) !important;
 
           &::before {
             font: {
@@ -3276,7 +2673,7 @@ quill-editor {
         }
 
         &.border-bottom {
-          padding-bottom: 15px;
+          padding-bottom: var(--cj-space-4);
         }
       }
 
@@ -3291,7 +2688,7 @@ quill-editor {
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
-                padding: 15px 20px;
+                padding: var(--cj-space-4) 20px;
                 white-space: nowrap;
 
                 &::after {
@@ -3303,7 +2700,7 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  padding: 15px 20px;
+                  padding: var(--cj-space-4) 20px;
                   white-space: nowrap;
                 }
               }
@@ -3551,8 +2948,8 @@ quill-editor {
 @media only screen and (min-width: 1600px) {
   // Default BTN
   .default-btn {
-    font-size: 14px;
-    padding: 11px 42px 11px 22px;
+    font-size: var(--cj-text-md);
+    padding: 11px 42px 11px var(--cj-space-6);
 
     i {
       inset-inline-end: 22px;
@@ -3584,7 +2981,7 @@ quill-editor {
     .default-btn {
       padding: {
         inline-end: 42px;
-        inline-start: 22px;
+        inline-start: var(--cj-space-6);
       }
 
       i {
@@ -3677,10 +3074,14 @@ strong {
   align-items: flex-start;
   gap: 8px;
 
+  h1,
   h5 {
-    font-family: var(--appFontDisplay) !important;
-    font-size: 28px;
-    font-weight: 500;
+    margin: 0;
+    font-family: var(--appFontSans);
+    font-size: var(--cj-text-2xl);
+    font-weight: var(--cj-weight-semibold);
+    line-height: var(--cj-leading-snug);
+    letter-spacing: -0.01em;
   }
 
   .breadcrumb {
@@ -3693,14 +3094,9 @@ strong {
 }
 
 .sidebar-area .logo a,
-.sidebar-area .logo-text,
-.dashboard-header h2 {
-  font-family: var(--appFontDisplay) !important;
+.sidebar-area .logo-text {
+  font-family: var(--appFontDisplay);
   font-weight: 500;
-}
-
-html[lang='ar'] {
-  --appFontDisplay: var(--appFontArabic);
 }
 
 .dashboard-header__period {
@@ -3901,25 +3297,25 @@ body.dark-theme,
       border-block-end: 2px solid var(--appPrintTextColor) !important;
       border-radius: 0 !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px !important;
+      padding: 0 0 var(--cj-space-3) !important;
       margin: 0 0 14px !important;
     }
 
     .invoice-parties__masthead-label {
       color: var(--appPrintMutedColor) !important;
-      font-size: 11px !important;
+      font-size: var(--cj-text-xs) !important;
     }
 
     .invoice-parties__masthead-value {
       color: var(--appPrintTextColor) !important;
-      font-size: 13px !important;
+      font-size: var(--cj-text-sm) !important;
     }
 
     .invoice-parties__card {
       border: none;
       border-radius: 0;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px;
+      padding: 0 0 var(--cj-space-3);
     }
 
     .invoice-parties__role {
@@ -3928,12 +3324,12 @@ body.dark-theme,
 
     .invoice-parties__name {
       color: var(--appPrintTextColor) !important;
-      font-size: 15px !important;
+      font-size: var(--cj-text-md) !important;
     }
 
     .invoice-parties__line {
       color: var(--appPrintTextColor) !important;
-      font-size: 11.5px !important;
+      font-size: var(--cj-text-xs) !important;
     }
 
     .tagus-mat-table,
@@ -3950,7 +3346,7 @@ body.dark-theme,
       width: 100% !important;
       max-width: 100% !important;
       table-layout: fixed !important;
-      font-size: 11px !important;
+      font-size: var(--cj-text-xs) !important;
       color: var(--appPrintTextColor) !important;
       border-collapse: collapse !important;
     }
@@ -3966,13 +3362,13 @@ body.dark-theme,
       border-block-end: 1.5px solid var(--appPrintTextColor) !important;
       color: var(--appPrintTextColor) !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 5px 6px !important;
+      padding: var(--cj-space-1) 6px !important;
       white-space: nowrap !important;
     }
 
     tbody td {
       border-block-end: 1px solid var(--appPrintBorderColor) !important;
-      padding: 5px 6px !important;
+      padding: var(--cj-space-1) 6px !important;
       background: var(--appPrintSurfaceColor) !important;
       color: var(--appPrintTextColor) !important;
     }
@@ -3994,8 +3390,8 @@ body.dark-theme,
 
     .invoice-summary {
       width: 62mm !important;
-      margin: 10px 0 0 auto !important;
-      font-size: 11px;
+      margin: var(--cj-space-3) 0 0 auto !important;
+      font-size: var(--cj-text-xs);
       break-inside: avoid;
     }
 
@@ -4013,7 +3409,7 @@ body.dark-theme,
     }
 
     .invoice-summary__row--total dd {
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .invoice-summary__due {
@@ -4033,21 +3429,60 @@ body.dark-theme,
   }
 }
 
-// Match Material's semantic roles to the same runtime theme tokens.
+// Match every Material system role to the Noir & Ivory roles. Declared on <body> so
+// the `var()`s resolve against `body.dark-theme` as well as the light :root roles.
 body {
   @include mat.theme-overrides(
     (
-      primary: var(--appLinkColor),
-      on-primary: var(--appMaterialOnPrimaryColor),
-      primary-container: var(--appPrimarySoftColor),
-      on-primary-container: var(--appLinkColor),
-      surface: var(--appSurfaceColor),
-      on-surface: var(--appHeadingColor),
-      on-surface-variant: var(--appTextColor),
-      outline: var(--appControlBorderColor),
-      tertiary: var(--appPositiveColor),
-      error: var(--appNegativeColor),
-      on-error: var(--appMaterialOnErrorColor),
+      primary: var(--cj-accent),
+      on-primary: var(--cj-on-accent),
+      primary-container: var(--cj-accent-soft),
+      on-primary-container: var(--cj-accent-text),
+      primary-fixed: var(--cj-accent-soft),
+      primary-fixed-dim: var(--cj-accent-soft),
+      on-primary-fixed: var(--cj-accent-text),
+      on-primary-fixed-variant: var(--cj-accent-text),
+      inverse-primary: var(--cj-gold-300),
+      secondary: var(--cj-text),
+      on-secondary: var(--cj-surface),
+      secondary-container: var(--cj-sunken),
+      on-secondary-container: var(--cj-ink),
+      secondary-fixed: var(--cj-sunken),
+      secondary-fixed-dim: var(--cj-sunken),
+      on-secondary-fixed: var(--cj-ink),
+      on-secondary-fixed-variant: var(--cj-text),
+      tertiary: var(--cj-success),
+      on-tertiary: var(--cj-on-accent),
+      tertiary-container: var(--cj-success-soft),
+      on-tertiary-container: var(--cj-success),
+      tertiary-fixed: var(--cj-success-soft),
+      tertiary-fixed-dim: var(--cj-success-soft),
+      on-tertiary-fixed: var(--cj-success),
+      on-tertiary-fixed-variant: var(--cj-success),
+      error: var(--cj-danger),
+      on-error: var(--cj-on-accent),
+      error-container: var(--cj-danger-soft),
+      on-error-container: var(--cj-danger),
+      background: var(--cj-canvas),
+      on-background: var(--cj-ink),
+      surface: var(--cj-surface),
+      surface-dim: var(--cj-canvas),
+      surface-bright: var(--cj-elevated),
+      surface-tint: transparent,
+      surface-variant: var(--cj-sunken),
+      on-surface: var(--cj-ink),
+      on-surface-variant: var(--cj-muted),
+      surface-container-lowest: var(--cj-surface),
+      surface-container-low: var(--cj-surface),
+      surface-container: var(--cj-elevated),
+      surface-container-high: var(--cj-elevated),
+      surface-container-highest: var(--cj-sunken),
+      inverse-surface: var(--cj-ink),
+      inverse-on-surface: var(--cj-surface),
+      outline: var(--cj-control),
+      outline-variant: var(--cj-border),
+      shadow: var(--cj-stone-1000),
+      scrim: var(--cj-stone-1000),
     )
   );
 }
@@ -4139,15 +3574,7 @@ button.rounded-circle,
   min-inline-size: 0;
   max-inline-size: 100%;
 }
-body.dark-theme {
-  --boxShadow: none;
-  --borderBoxShadow: none;
-  --borderWhiteBoxShadow: none;
-  .mat-elevation-z8,
-  .box-shadow {
-    box-shadow: none !important;
-  }
-}
+
 .invoice-print-header {
   display: none;
 }

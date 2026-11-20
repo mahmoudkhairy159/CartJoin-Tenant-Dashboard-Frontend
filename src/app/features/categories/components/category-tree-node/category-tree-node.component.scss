@@ -43,7 +43,7 @@
   background: transparent;
   color: var(--appMutedTextColor);
   cursor: pointer;
-  font-size: 20px;
+  font-size: var(--cj-text-xl);
   line-height: 1;
 
   &:focus-visible {
@@ -98,14 +98,14 @@
   max-width: 220px;
   overflow: hidden;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .category-tree-node__order {
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .category-tree-node__children {

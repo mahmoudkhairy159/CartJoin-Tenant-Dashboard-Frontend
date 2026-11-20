@@ -41,12 +41,12 @@
   gap: 16px;
 }
 h2 {
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
 h3 {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   margin-block: 24px 12px;
 }
 p {
@@ -63,12 +63,12 @@ dl {
   margin: 16px 0;
 }
 dt {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   opacity: 0.8;
 }
 dd {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .channels {
   list-style: none;
@@ -81,7 +81,7 @@ dd {
   justify-content: space-between;
   gap: 8px 16px;
   margin-block: 8px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .detail {
   padding-inline-start: 24px;
@@ -100,7 +100,7 @@ dd {
 }
 .history p {
   margin-block: 4px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .pagination {
   display: flex;
@@ -130,7 +130,7 @@ textarea {
   background: var(--appSurfaceColor);
 }
 .retry-form p {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 @media (max-width: 1100px) {
   .operations-layout.has-detail {

@@ -13,6 +13,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -62,6 +63,7 @@ interface SettlementException {
   selector: 'app-settlement-exceptions',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     ActionButtonComponent,
     AlertComponent,
     DataTableCellDirective,

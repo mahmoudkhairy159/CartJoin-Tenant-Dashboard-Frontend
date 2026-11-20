@@ -25,7 +25,7 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
   template: `
     @if (status() !== 'hidden') {
       <mat-card
-        class="tagus-card mb-25 dashboard-tile"
+        class="tagus-card mb-4 dashboard-tile"
         [class.dashboard-tile--flush]="flush()"
         [attr.data-testid]="'dashboard-widget-' + widgetKey()"
       >
@@ -90,19 +90,20 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
     .dashboard-tile__heading {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: var(--cj-space-1);
       min-width: 0;
     }
 
     .dashboard-tile__subtitle {
-      font-size: 12.5px;
+      font-size: var(--cj-text-xs);
+      color: var(--cj-muted);
     }
 
     .dashboard-tile__unavailable {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      gap: var(--cj-space-2);
+      font-size: var(--cj-text-sm);
     }
 
     /* Tables sit edge to edge inside the card, like Tagus recent-orders. */

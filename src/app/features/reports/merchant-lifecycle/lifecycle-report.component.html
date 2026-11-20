@@ -87,16 +87,16 @@
   @if (exportWaiting()) {
     <p>
       {{ 'merchantLifecycle.waiting' | translate }}
-      <button type="button" (click)="recheckExport()">
+      <app-action-button variant="text" icon="ri-refresh-line" (clicked)="recheckExport()">
         {{ 'merchantLifecycle.recheckExport' | translate }}
-      </button>
+      </app-action-button>
     </p>
   }
   @if (exportError()) {
     <p role="alert">{{ 'merchantLifecycle.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <p role="status">{{ 'merchantLifecycle.loading' | translate }}</p>
+    <app-loading-block [label]="'merchantLifecycle.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'merchantLifecycle.error' | translate }}</p>
   } @else if (snapshot(); as report) {

@@ -6,13 +6,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
 import { CatalogKind, ContractCatalog, PricingContractsApi } from '../../services/pricing-contracts-api.service';
 
 @Component({
   selector: 'app-pricing-contracts',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ActionButtonComponent, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './pricing-contracts.component.html',
 })
 export class PricingContractsComponent {

@@ -111,7 +111,7 @@ export interface JsonViewerRow {
       border-radius: 8px;
       background-color: var(--whiteColor, var(--appOnPrimaryColor));
       border: 1px solid var(--appBorderColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       white-space: pre-wrap;
       word-break: break-word;
     }

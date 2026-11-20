@@ -12,14 +12,14 @@ input[type='file'] {
 
   &::file-selector-button {
     margin-inline-end: 14px;
-    padding: 10px 20px;
+    padding: var(--cj-space-3) 20px;
     color: var(--whiteColor);
     background-color: var(--appAccentFillColor);
     border: none;
     border-radius: var(--appRadiusButton);
     font-family: var(--fontFamily);
     font-weight: 500;
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     cursor: pointer;
     transition: background-color var(--app-motion-duration) var(--app-motion-ease);
   }
@@ -76,7 +76,7 @@ input[type='file'] {
            chain. */
 
     border: none;
-    border-radius: 12px;
+    border-radius: var(--cj-radius-md);
     background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent) !important;
     padding-inline: 12px;
     transition:
@@ -93,15 +93,15 @@ input[type='file'] {
 
   .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
   .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
-    background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
+    border-color: var(--cj-accent);
     box-shadow: none;
-    outline: 2px solid var(--appFocusRingColor);
-    outline-offset: 0;
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: 2px;
   }
 
   .date-input {
     .mat-mdc-text-field-wrapper {
-      padding: 0 15px 0 20px;
+      padding: 0 var(--cj-space-4) 0 20px;
     }
 
     .mat-mdc-icon-button {
@@ -130,7 +130,7 @@ input[type='file'] {
   }
 
   i {
-    top: 15px;
+    top: var(--cj-space-4);
     inset-inline-start: -38px;
     line-height: 1;
     color: var(--appMutedTextColor);
@@ -156,7 +156,7 @@ input[type='file'] {
   .mat-mdc-form-field-icon-suffix {
     padding: {
       inline-start: 0;
-      inline-end: 10px;
+      inline-end: var(--cj-space-3);
     }
 
     i {
@@ -166,8 +166,8 @@ input[type='file'] {
 
   input[type='file'] {
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 12px;
-    padding: 15px 25px;
+    border-radius: var(--cj-radius-md);
+    padding: var(--cj-space-4) var(--cj-space-6);
     cursor: pointer;
     display: block;
     width: 100%;
@@ -203,7 +203,7 @@ input[type='file'] {
       // Symmetric inset: mat-select's arrow sits on the inline-end edge,
       // so a one-sided physical padding leaves it flush against the border
       // in RTL (see filter-bar's same fix in _overlays.scss).
-      padding-inline: 15px;
+      padding-inline: var(--cj-space-4);
     }
   }
 
@@ -218,9 +218,9 @@ input[type='file'] {
   &.custom-style {
     .mat-mdc-text-field-wrapper {
       border: none;
-      border-radius: 0 0 8px 8px;
+      border-radius: 0 0 var(--cj-radius-sm) var(--cj-radius-sm);
       border-bottom: 1px solid var(--appBorderColor);
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
       padding: {
         inline-start: 0;
         inline-end: 0;
@@ -228,7 +228,7 @@ input[type='file'] {
 
       &:not(.mdc-text-field--outlined) {
         .mat-mdc-form-field-infix {
-          padding-top: 22px;
+          padding-top: var(--cj-space-6);
         }
       }
     }
@@ -256,7 +256,7 @@ input[type='file'] {
     }
 
     .mat-calendar-controls {
-      margin: 0 0 15px;
+      margin: 0 0 var(--cj-space-4);
     }
 
     .mat-calendar-period-button {
@@ -280,7 +280,7 @@ input[type='file'] {
     }
 
     .mat-calendar-content {
-      padding: 25px 10px 10px 10px;
+      padding: var(--cj-space-6) var(--cj-space-3) var(--cj-space-3) var(--cj-space-3);
       background: var(--appMutedSurfaceColor);
     }
 
@@ -328,14 +328,14 @@ input[type='file'] {
       outline-offset: 2px;
     }
 
-    border-radius: 8px;
+    border-radius: var(--cj-radius-sm);
     display: block;
     height: 50px;
     border: none;
     width: 100%;
     padding: {
-      inline-start: 22px;
-      inline-end: 22px;
+      inline-start: var(--cj-space-6);
+      inline-end: var(--cj-space-6);
     }
 
     &::placeholder {
@@ -351,7 +351,7 @@ input[type='file'] {
     cursor: pointer;
     margin-top: 1px;
     position: absolute;
-    font-size: 22px !important;
+    font-size: var(--cj-text-xl) !important;
     transform: translateY(-50%);
     color: var(--heraBlueColor);
     background-color: transparent;
@@ -385,7 +385,7 @@ input[type='file'] {
 
     &.mdc-button {
       font-size: var(--fontSize) !important;
-      border-radius: 8px !important;
+      border-radius: var(--cj-radius-sm) !important;
       height: 50px !important;
       margin-top: 0;
       height: 50px;
@@ -425,9 +425,9 @@ input[type='file'] {
   }
 
   .mat-step-text-label {
-    margin-inline-start: 15px;
-    padding-inline-end: 15px;
-    background: var(--whiteColor);
+    margin-inline-start: var(--cj-space-4);
+    padding-inline-end: var(--cj-space-4);
+    background: var(--appSurfaceColor);
     font: {
       size: var(--fontSize);
       weight: 500;
@@ -468,7 +468,7 @@ input[type='file'] {
     }
 
     .mat-vertical-content {
-      padding: 0 0 0 25px;
+      padding: 0 0 0 var(--cj-space-6);
     }
 
     .mat-step-icon {
@@ -542,138 +542,13 @@ input[type='file'] {
   }
 }
 
-// Dark Mode
-.dark-theme {
-  .tagus-form-group {
-    .mat-mdc-text-field-wrapper {
-      border-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
-    }
-
-    // Restated so it beats the dark border above; the tokens themselves
-    // already carry their dark values.
-    .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
-    .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
-      border-color: var(--heraBlueColor);
-    }
-
-    .mdc-text-field {
-      &:not(.mdc-text-field--disabled) {
-        .mdc-floating-label {
-          color: var(--appMutedTextColor);
-        }
-      }
-    }
-
-    i {
-      color: var(--appMutedTextColor);
-    }
-
-    input[type='file'] {
-      border-color: var(--appBorderColor);
-    }
-
-    &.custom-style {
-      .mat-mdc-text-field-wrapper {
-        border-bottom-color: var(--appBorderColor);
-        background-color: var(--appSurfaceColor);
-      }
-    }
-
-    .mat-calendar {
-      .mat-calendar-content {
-        background: var(--appElevatedSurfaceColor);
-      }
-
-      .mat-calendar-table-header {
-        th {
-          color: var(--whiteColor);
-        }
-      }
-    }
-  }
-
-  .tagus-search-box {
-    .input-search {
-      background-color: var(--appElevatedSurfaceColor);
-      color: var(--whiteColor);
-
-      &::placeholder {
-        color: var(--appMutedTextColor);
-      }
-    }
-
-    button {
-      &.bg-color {
-        background-color: var(--appAccentFillColor) !important;
-      }
-    }
-  }
-
-  .tagus-wizard {
-    &.mat-stepper-horizontal,
-    &.mat-stepper-vertical {
-      background-color: var(--appSurfaceColor);
-    }
-
-    .mat-horizontal-stepper-header {
-      .mat-step-icon {
-        background-color: var(--appElevatedSurfaceColor);
-      }
-    }
-
-    .mat-step-text-label {
-      background: var(--appSurfaceColor);
-    }
-
-    &.mat-stepper-vertical {
-      .mat-step-icon {
-        background-color: var(--appElevatedSurfaceColor);
-      }
-    }
-  }
-
-  .tagus-form {
-    .mat-mdc-checkbox {
-      .mdc-checkbox {
-        margin: {
-          inline-start: -10px;
-          inline-end: -5px;
-        }
-      }
-
-      .mdc-form-field {
-        color: var(--appMutedTextColor);
-      }
-
-      .mdc-button__ripple,
-      .mat-mdc-button-persistent-ripple,
-      .mat-ripple {
-        display: none;
-      }
-    }
-
-    .login-with-socials {
-      .mdc-button {
-        &.gray {
-          &.mat-mdc-unelevated-button {
-            .mat-mdc-button-persistent-ripple {
-              &::before {
-                display: none;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
 
 // RTL CSS
 .rtl-enabled {
   .tagus-form-group {
     .mat-mdc-text-field-wrapper {
       padding: {
-        inline-end: 15px;
+        inline-end: var(--cj-space-4);
         inline-start: 60px;
       }
     }
@@ -681,7 +556,7 @@ input[type='file'] {
     .date-input {
       .mat-mdc-text-field-wrapper {
         padding: {
-          inline-end: 15px;
+          inline-end: var(--cj-space-4);
           inline-start: 20px;
         }
       }
@@ -712,7 +587,7 @@ input[type='file'] {
 
     .mat-mdc-form-field-icon-suffix {
       padding: {
-        inline-end: 10px;
+        inline-end: var(--cj-space-3);
         inline-start: 0;
       }
     }
@@ -722,7 +597,7 @@ input[type='file'] {
         // Keep both sides at 15px — do not zero the physical left.
         // In RTL the select arrow lives on the left; padding-left: 0
         // was Tagus's text-input default and parks the caret on the border.
-        padding-inline: 15px;
+        padding-inline: var(--cj-space-4);
       }
     }
 
@@ -777,13 +652,13 @@ input[type='file'] {
   .tagus-wizard {
     .mat-step-text-label {
       padding: {
-        inline-end: 15px;
+        inline-end: var(--cj-space-4);
         inline-start: 0;
       }
 
       margin: {
         inline-end: 0;
-        inline-start: 15px;
+        inline-start: var(--cj-space-4);
       }
     }
 
@@ -794,7 +669,7 @@ input[type='file'] {
       }
 
       .mat-vertical-content {
-        padding: 0 25px 0 0;
+        padding: 0 var(--cj-space-6) 0 0;
       }
 
       .mat-stepper-vertical-line {
@@ -833,7 +708,7 @@ input[type='file'] {
 .tagus-form {
   .mdc-button {
     margin-top: 20px;
-    padding: 17px 35px !important;
+    padding: 17px var(--cj-space-8) !important;
     font: {
       size: 18px !important;
       family: var(--headingFontFamily) !important;
@@ -841,7 +716,7 @@ input[type='file'] {
   }
 
   .info {
-    margin-top: 15px;
+    margin-top: var(--cj-space-4);
 
     a:hover {
       color: var(--blackColor) !important;
@@ -849,7 +724,7 @@ input[type='file'] {
   }
 
   .back-to-login {
-    margin-top: 25px;
+    margin-top: var(--cj-space-6);
 
     a {
       padding-inline-start: 20px;
@@ -858,7 +733,7 @@ input[type='file'] {
         top: 50%;
         inset-inline-start: -5px;
         line-height: 1;
-        font-size: 18px;
+        font-size: var(--cj-text-lg);
         margin-top: 2px;
         position: absolute;
         transform: translateY(-50%);
@@ -875,7 +750,7 @@ body.dark-theme {
   .tagus-form {
     .info a:hover,
     .back-to-login a:hover {
-      color: var(--whiteColor) !important;
+      color: var(--appHeadingColor) !important;
     }
   } /* --blackColor inverts on the dark surface, but the autofill rule sets
        -webkit-text-fill-color, which wins over `color` and so must be restated. */
@@ -885,8 +760,8 @@ body.dark-theme {
     &:-webkit-autofill:hover,
     &:-webkit-autofill:focus,
     &:-webkit-autofill:active {
-      -webkit-text-fill-color: var(--whiteColor);
-      caret-color: var(--whiteColor);
+      -webkit-text-fill-color: var(--appHeadingColor);
+      caret-color: var(--appHeadingColor);
     }
   }
 }
@@ -894,13 +769,13 @@ body.dark-theme {
 @media (max-width: 767px) {
   .tagus-form {
     .mdc-button {
-      margin-top: 15px;
-      font-size: 15px !important;
-      padding: 17px 30px !important;
+      margin-top: var(--cj-space-4);
+      font-size: var(--cj-text-md) !important;
+      padding: 17px var(--cj-space-8) !important;
     }
 
     .back-to-login {
-      margin-top: 15px;
+      margin-top: var(--cj-space-4);
     }
   }
 }
@@ -908,8 +783,8 @@ body.dark-theme {
 @media (min-width: 768px) and (max-width: 991px) {
   .tagus-form {
     .mdc-button {
-      margin-top: 15px;
-      font-size: 16px !important;
+      margin-top: var(--cj-space-4);
+      font-size: var(--cj-text-base) !important;
     }
 
     .back-to-login {
@@ -923,7 +798,7 @@ body.dark-theme {
 .app-field-error {
   margin: 6px 0 0;
   color: var(--dangerColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 // ── App date/time pickers ───────────────────────────────────────────────────
@@ -996,7 +871,7 @@ form .mat-mdc-form-field-subscript-wrapper {
   min-block-size: 20px;
 }
 
-// One 44px control system. Existing Material labels sit above the surface,
+// One 40px control system. Existing Material labels sit above the surface,
 // remain associated with their controls, and never move into the value area.
 form,
 .tagus-form-group,
@@ -1005,20 +880,20 @@ form,
 .settings-form__locale-panel {
   min-inline-size: 0;
   .mat-mdc-form-field {
-    --mat-form-field-container-height: 44px;
-    --mat-form-field-container-vertical-padding: 10px;
-    --mat-form-field-filled-with-label-container-padding-top: 10px;
-    --mat-form-field-filled-with-label-container-padding-bottom: 10px;
+    --mat-form-field-container-height: var(--cj-size-control);
+    --mat-form-field-container-vertical-padding: var(--cj-space-3);
+    --mat-form-field-filled-with-label-container-padding-top: var(--cj-space-3);
+    --mat-form-field-filled-with-label-container-padding-bottom: var(--cj-space-3);
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: 100%;
   }
   .mat-mdc-form-field .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
     overflow: visible;
-    min-block-size: 44px;
+    min-block-size: var(--cj-size-control);
     padding-inline: 12px !important;
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 8px;
+    border-radius: var(--cj-radius-sm);
     background: var(--appControlSurfaceColor) !important;
   }
   .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
@@ -1033,7 +908,7 @@ form,
   .mdc-floating-label.mdc-floating-label {
     max-inline-size: 100%;
     line-height: 20px;
-    font-size: 13px !important;
+    font-size: var(--cj-text-sm) !important;
     font-weight: 500;
     color: var(--appTextColor) !important;
     overflow: visible;
@@ -1092,7 +967,7 @@ form,
   display: block;
   margin-block-end: 8px;
   color: var(--appTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
   line-height: 20px;
   overflow-wrap: anywhere;
@@ -1158,11 +1033,11 @@ form,
       display: block;
       inline-size: 100%;
       min-inline-size: 0;
-      block-size: 44px;
+      block-size: var(--cj-size-control);
       margin: 0;
-      padding: 10px 12px;
+      padding: var(--cj-space-3) 12px;
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: var(--appControlSurfaceColor);
       color: var(--appHeadingColor);
       line-height: 22px;
@@ -1224,14 +1099,14 @@ form,
   }
 }
 .input-control:not(textarea) {
-  block-size: var(--appControlMinSize);
-  min-block-size: var(--appControlMinSize);
+  block-size: var(--cj-size-control);
+  min-block-size: var(--cj-size-control);
 }
 .tagus-form-group > label {
   font-size: var(--appTextSmall);
   font-weight: 500;
   line-height: var(--appSpace5);
-  color: var(--appTextColor);
+  color: var(--cj-ink);
   margin-block-end: var(--appSpace2) !important;
 }
 
@@ -1268,8 +1143,8 @@ form,
 }
 .tagus-form-group .mat-mdc-form-field:not(:has(mat-label, textarea)) {
   .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
-    block-size: var(--appTouchTarget);
-    min-block-size: var(--appTouchTarget);
+    block-size: var(--cj-size-control);
+    min-block-size: var(--cj-size-control);
     padding-block: 0;
   }
   .mat-mdc-form-field-flex {
@@ -1279,7 +1154,7 @@ form,
   .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
     display: flex;
     align-items: center;
-    block-size: calc(var(--appTouchTarget) - 2 * var(--appHairlineWidth));
+    block-size: calc(var(--cj-size-control) - 2 * var(--appHairlineWidth));
     min-block-size: 0;
     padding-block: 0;
   }
@@ -1333,8 +1208,8 @@ form,
     align-items: center;
     inline-size: 100%;
     min-inline-size: 0;
-    block-size: var(--appTouchTarget);
-    min-block-size: var(--appTouchTarget);
+    block-size: var(--cj-size-control);
+    min-block-size: var(--cj-size-control);
     padding-inline: var(--appSpace3);
     border: var(--appHairlineWidth) solid var(--appControlBorderColor);
     border-radius: var(--appRadiusControl);
@@ -1356,8 +1231,8 @@ form,
   }
   .mat-mdc-form-field .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
     box-sizing: border-box;
-    block-size: var(--appTouchTarget);
-    min-block-size: var(--appTouchTarget);
+    block-size: var(--cj-size-control);
+    min-block-size: var(--cj-size-control);
     padding-block: 0;
   }
   .mat-mdc-form-field-flex {
@@ -1367,7 +1242,7 @@ form,
   .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
     display: flex;
     align-items: center;
-    block-size: calc(var(--appTouchTarget) - 2 * var(--appHairlineWidth));
+    block-size: calc(var(--cj-size-control) - 2 * var(--appHairlineWidth));
     min-block-size: 0;
     padding-block: 0;
   }
@@ -1443,7 +1318,7 @@ form,
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  block-size: var(--appTouchTarget);
+  block-size: var(--cj-size-control);
   padding-inline: var(--appSpace3);
   border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--appRadiusControl);

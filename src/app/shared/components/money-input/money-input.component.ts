@@ -117,7 +117,7 @@ export function moneyStringValidator(
     .app-money-input__format {
       margin-block-start: 4px;
       margin-bottom: 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .app-money-input__affix {

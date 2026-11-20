@@ -29,7 +29,7 @@
 
 .invoice-detail__hint {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 12px;
 }
 
@@ -93,7 +93,7 @@
 
 .invoice-detail__snapshot-title {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -112,7 +112,7 @@
 
   dt {
     color: var(--paragraphColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
     word-break: break-word;
   }

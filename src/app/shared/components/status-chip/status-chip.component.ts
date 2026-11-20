@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { enumColor, StatusChipVariant } from './enum-colors';
+import { enumColor, enumTone, StatusChipVariant } from './enum-colors';
 export type { StatusChipVariant } from './enum-colors';
 
 /**
@@ -15,7 +15,7 @@ export type { StatusChipVariant } from './enum-colors';
   host: {
     '[class]': '"app-status-chip app-status-chip--" + resolvedVariant()',
     '[class.app-status-chip--outline]': 'outline()',
-    '[style.--chip-color]': 'color()',
+    '[attr.data-tone]': 'tone()',
   },
   template: `<span
     class="badge app-status-chip__badge"
@@ -29,9 +29,27 @@ export type { StatusChipVariant } from './enum-colors';
   </span>`,
   styles: `
     :host {
+      --chip-color: var(--cj-text);
+      --chip-soft: var(--cj-sunken);
       display: inline-flex;
       max-width: 100%;
       vertical-align: middle;
+    }
+    :host([data-tone='success']) {
+      --chip-color: var(--cj-success);
+      --chip-soft: var(--cj-success-soft);
+    }
+    :host([data-tone='warning']) {
+      --chip-color: var(--cj-warning);
+      --chip-soft: var(--cj-warning-soft);
+    }
+    :host([data-tone='danger']) {
+      --chip-color: var(--cj-danger);
+      --chip-soft: var(--cj-danger-soft);
+    }
+    :host([data-tone='info']) {
+      --chip-color: var(--cj-info);
+      --chip-soft: var(--cj-info-soft);
     }
 
     .badge {
@@ -42,17 +60,17 @@ export type { StatusChipVariant } from './enum-colors';
       padding: var(--appSpace1) var(--appSpace2) !important;
       border: var(--appHairlineWidth) solid transparent;
       border-radius: var(--appRadiusBadge) !important;
-      background: color-mix(in srgb, var(--chip-color) 11%, transparent) !important;
+      background: var(--chip-soft) !important;
       color: var(--chip-color) !important;
-      font-size: var(--appTextMeta) !important;
-      font-weight: 500 !important;
-      line-height: 1.5;
+      font-size: var(--cj-text-xs) !important;
+      font-weight: var(--cj-weight-medium) !important;
+      line-height: var(--cj-leading-normal);
       white-space: nowrap;
     }
     .badge::before {
       content: '';
-      inline-size: var(--appSpace1);
-      block-size: var(--appSpace1);
+      inline-size: 6px;
+      block-size: 6px;
       flex: none;
       border-radius: 50%;
       background: currentColor;
@@ -77,6 +95,10 @@ export type { StatusChipVariant } from './enum-colors';
 export class StatusChipComponent {
   readonly displayLabel = input<string | null>(null);
   readonly enumName = input('');
+  readonly tone = computed(() =>
+    enumTone(this.enumName(), this.value(), this.labelMap(), this.variant()),
+  );
+  /** Strong text/dot colour for the resolved tone (kept for existing consumers). */
   readonly color = computed(() =>
     enumColor(this.enumName(), this.value(), this.labelMap(), this.variant()),
   );

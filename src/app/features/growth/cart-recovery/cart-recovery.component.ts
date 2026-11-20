@@ -7,6 +7,8 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { I18nService } from '@core/i18n/i18n.service';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { CartRecoveryApiService, CartRecoveryPage } from './cart-recovery-api.service';
@@ -21,6 +23,8 @@ import { CartRecoveryApiService, CartRecoveryPage } from './cart-recovery-api.se
     HasPermissionDirective,
     EntityCardComponent,
     ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
   ],
   templateUrl: './cart-recovery.component.html',
   styleUrl: './cart-recovery.component.scss',

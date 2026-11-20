@@ -19,7 +19,9 @@
       icon="ri-flashlight-line"
     >
       <ng-container detailHeaderChips>
-        @if (current.phase; as phase) { <span class="badge text-bg-light">{{ ('flashOperations.phase.' + phase) | translate }}</span> }
+        @if (current.phase; as phase) {
+          <app-status-chip variant="neutral" [value]="phase" [displayLabel]="('flashOperations.phase.' + phase) | translate" />
+        }
         <app-status-chip
           enumName="FlashSaleStatus"
           [value]="current.status"
@@ -159,8 +161,8 @@
           </div>
 
           @if (current.image_url; as imageUrl) {
-            <section class="mt-25">
-              <h6 class="mb-15">{{ 'flashSales.detail.image' | translate }}</h6>
+            <section class="mt-4">
+              <h6 class="mb-3">{{ 'flashSales.detail.image' | translate }}</h6>
               <img
                 [src]="imageUrl"
                 alt=""
@@ -215,9 +217,9 @@
 
                 <ng-template appDataTableCell="actions" let-row>
                   @if (!row.archived_at && !row.vendor_proposal_id && enrollmentsEditable()) {
-                    <button *appHasPermission="permissions.update" type="button" class="btn btn-sm" (click)="editProduct(row)">
+                    <app-action-button *appHasPermission="permissions.update" variant="text" icon="ri-pencil-line" (clicked)="editProduct(row)">
                       {{ 'flashSales.actions.edit' | translate }}
-                    </button>
+                    </app-action-button>
                   }
                   <app-row-action
                     *appHasPermission="permissions.update"
@@ -240,9 +242,9 @@
           <app-flash-sale-operations [campaignId]="current.id" [enrollmentsEditable]="enrollmentsEditable()" (enrollmentsChanged)="retryProducts()" />
           @if (enrollmentsEditable()) {
           <!-- Adding a line is `flash-sales.update`; the sub-resource has no key. -->
-          <section *appHasPermission="permissions.update" class="mt-25">
+          <section *appHasPermission="permissions.update" class="mt-4">
             <h6 class="mb-8">{{ (editingVariant() ? 'flashOperations.editOffer' : 'flashSaleProducts.add.title') | translate }}</h6>
-            <p class="muted-color mb-15">
+            <p class="muted-color mb-3">
               {{ 'flashSaleProducts.add.description' | translate }}
             </p>
             <app-plan-action-status action="tenant.flash-sales.create" descriptionId="flash-sale-product-plan" />
@@ -342,7 +344,7 @@
                 {{ (editingVariant() ? 'flashSales.form.save' : 'flashSaleProducts.add.submit') | translate }}
               </app-action-button>
               @if (editingVariant()) {
-                <button class="btn" type="button" [disabled]="adding()" (click)="resetProductForm()">{{ 'actions.cancel' | translate }}</button>
+                <app-action-button [disabled]="adding()" (clicked)="resetProductForm()">{{ 'actions.cancel' | translate }}</app-action-button>
               }
             </form>
           </section>

@@ -201,14 +201,14 @@ const MAX_BYTES = 5 * 1024 * 1024;
     .product-images__summary h6 {
       margin: 0 0 4px;
       color: var(--appHeadingColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
     .product-images__summary p {
       margin: 0;
       color: var(--appTextColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     /* The cover gets real visual weight — a wide hero, not a tile the same
@@ -243,13 +243,13 @@ const MAX_BYTES = 5 * 1024 * 1024;
       border-radius: var(--appRadiusPill);
       background-color: var(--appWarningSoftColor);
       color: var(--appWarningColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       box-shadow: var(--appCardShadow);
     }
 
     .product-images__hero-badge i {
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .product-images__hero-nav {
@@ -281,7 +281,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
     }
 
     .product-images__hero-nav i {
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
     }
 
     .product-images__hero-nav--prev {
@@ -365,7 +365,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
       border-radius: var(--appRadiusPill);
       background-color: var(--appElevatedSurfaceColor);
       color: var(--appTextColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       line-height: 1.6;
       text-align: center;

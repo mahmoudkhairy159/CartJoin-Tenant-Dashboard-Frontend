@@ -69,7 +69,6 @@
   .burger-menu,
   .menu-btn,
   .header-right-side .btn {
-    --mdc-icon-button-state-layer-size: var(--appTouchTarget);
     --mat-icon-button-touch-target-size: var(--appTouchTarget);
     display: inline-flex;
     align-items: center;
@@ -220,13 +219,14 @@
       display: grid;
       place-items: center;
       flex: none;
-      inline-size: var(--appNavRowHeight);
-      block-size: var(--appNavRowHeight);
+      inline-size: var(--cj-avatar-md);
+      block-size: var(--cj-avatar-md);
       overflow: hidden;
-      background: var(--appRaisedSurfaceColor);
-      color: var(--appHeadingColor);
-      font-size: var(--appTextSmall);
-      font-weight: 500;
+      border-radius: var(--cj-radius-full);
+      background: var(--cj-accent-soft);
+      color: var(--cj-accent-text);
+      font-size: var(--cj-text-sm);
+      font-weight: var(--cj-weight-semibold);
       img {
         inline-size: 100%;
         block-size: 100%;

@@ -60,7 +60,7 @@ export class DetailHeaderMenuDirective {
 
             <div class="app-detail-header__headline">
               <h1
-                class="fw-medium mb-0 app-detail-header__title"
+                class="mb-0 app-detail-header__title"
                 [title]="title()"
                 [class.app-order-reference]="isIdReference(title())"
                 [class.app-reference--muted]="isIdReference(title())"

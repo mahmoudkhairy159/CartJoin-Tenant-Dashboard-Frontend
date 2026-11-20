@@ -1,30 +1,40 @@
 <app-detail-header [title]="'packing.title' | translate" icon="ri-archive-line">
   <div detailHeaderActions>
-    <a mat-button routerLink="/shipments">{{ 'packing.backShipments' | translate }}</a>
-    <a mat-button *appHasPermission="orderPermissions.show" [routerLink]="['/orders', orderId]">{{
-      'packing.back' | translate
-    }}</a>
-    <button mat-stroked-button type="button" [disabled]="busy() || loading()" (click)="refresh()">
+    <app-action-button variant="text" icon="ri-arrow-go-back-line" routerLink="/shipments">{{
+      'packing.backShipments' | translate
+    }}</app-action-button>
+    <app-action-button
+      *appHasPermission="orderPermissions.show"
+      variant="text"
+      [routerLink]="['/orders', orderId]"
+      >{{ 'packing.back' | translate }}</app-action-button
+    >
+    <app-action-button
+      variant="secondary"
+      icon="ri-refresh-line"
+      [disabled]="busy() || loading()"
+      (clicked)="refresh()"
+    >
       {{ 'packing.refresh' | translate }}
-    </button>
+    </app-action-button>
   </div>
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
 @if (loading()) {
-  <p role="status">{{ 'packing.loading' | translate }}</p>
+  <app-loading-block [label]="'packing.loading' | translate" [repeat]="3" />
 }
 @if (error()) {
-  <div class="packing-notice packing-notice--error" role="alert">{{ error() | translate }}</div>
+  <app-alert tone="danger">{{ error() | translate }}</app-alert>
 }
 @if (validation().length) {
-  <ul role="alert">
+  <ul class="packing-validation" role="alert">
     @for (message of validation(); track $index) {
       <li dir="auto">{{ message }}</li>
     }
   </ul>
 }
 @if (saved()) {
-  <p class="packing-notice" role="status">{{ 'packing.saved' | translate }}</p>
+  <app-alert tone="success">{{ 'packing.saved' | translate }}</app-alert>
 }
 @if (state(); as record) {
   <app-entity-card [title]="record.order_number">
@@ -95,11 +105,11 @@
       <table class="packing-table">
         <thead>
           <tr>
-            <th>{{ 'packing.item' | translate }}</th>
-            <th>{{ 'packing.ordered' | translate }}</th>
-            <th>{{ 'packing.refunded' | translate }}</th>
-            <th>{{ 'packing.required' | translate }}</th>
-            <th>{{ 'packing.assigned' | translate }}</th>
+            <th scope="col">{{ 'packing.item' | translate }}</th>
+            <th scope="col">{{ 'packing.ordered' | translate }}</th>
+            <th scope="col">{{ 'packing.refunded' | translate }}</th>
+            <th scope="col">{{ 'packing.required' | translate }}</th>
+            <th scope="col">{{ 'packing.assigned' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -107,7 +117,7 @@
             <tr>
               <th scope="row">
                 <span dir="auto">{{ item.product_name }}</span
-                ><small dir="auto">{{ item.sku }}</small>
+                ><small class="packing-sku" dir="auto">{{ item.sku }}</small>
               </th>
               <td>{{ item.quantity }}</td>
               <td>{{ item.refunded_quantity }}</td>
@@ -125,14 +135,14 @@
 
   <app-entity-card [title]="'packing.parcels' | translate">
     @if (record.can_create_parcel) {
-      <button
-        mat-stroked-button
-        type="button"
+      <app-action-button
+        variant="secondary"
+        icon="ri-add-line"
         [disabled]="busy() || loading() || dirty() || conflict()"
-        (click)="createParcel()"
+        (clicked)="createParcel()"
       >
         {{ (creationUncertain() ? 'packing.retryCreateParcel' : 'packing.createParcel') | translate }}
-      </button>
+      </app-action-button>
     }
     @for (parcel of record.parcels; track parcel.id) {
       <div class="packing-parcel" [class.packing-parcel--void]="!!parcel.voided_at">
@@ -159,14 +169,13 @@
           !parcel.delivered_at &&
           !parcel.has_handoff_evidence
         ) {
-          <button
-            mat-stroked-button
-            type="button"
+          <app-action-button
+            variant="danger"
             [disabled]="busy() || loading() || dirty() || conflict()"
-            (click)="voidParcel(parcel.id)"
+            (clicked)="voidParcel(parcel.id)"
           >
             {{ 'packing.void' | translate }}
-          </button>
+          </app-action-button>
         }
       </div>
     } @empty {
@@ -218,32 +227,32 @@
           />
         </mat-form-field>
         @if (record.can_save) {
-          <button
-            mat-button
-            type="button"
+          <app-action-button
+            variant="text"
+            icon="ri-delete-bin-line"
             [disabled]="!editable()"
-            (click)="removeRow(index)"
-            [attr.aria-label]="('packing.removeRow' | translate) + ' ' + (index + 1)"
+            (clicked)="removeRow(index)"
+            [ariaLabel]="('packing.removeRow' | translate) + ' ' + (index + 1)"
           >
             {{ 'packing.remove' | translate }}
-          </button>
+          </app-action-button>
         }
       </div>
     } @empty {
       <p>{{ 'packing.noAllocations' | translate }}</p>
     }
     @if (record.can_save) {
-      <button
-        mat-stroked-button
-        type="button"
+      <app-action-button
+        variant="secondary"
+        icon="ri-add-line"
         [disabled]="!editable() || !activeParcels().length || !record.items.length"
-        (click)="addRow()"
+        (clicked)="addRow()"
       >
         {{ 'packing.add' | translate }}
-      </button>
+      </app-action-button>
     }
     @if (problem()) {
-      <p class="packing-notice packing-notice--error" role="alert">{{ problem()! | translate }}</p>
+      <app-alert tone="danger" [autofocus]="false">{{ problem()! | translate }}</app-alert>
     }
     @if (!dirty()) {
       @for (message of readinessMessages(record); track $index) {
@@ -270,7 +279,7 @@
         <mat-hint>{{ 'packing.reasonHint' | translate }}</mat-hint>
       </mat-form-field>
       @if (record.can_confirm_physical) {
-        <h3>{{ physicalCopy().confirm }}</h3><p>{{ physicalCopy().confirmHint }}</p>
+        <h3 class="packing-subheading">{{ physicalCopy().confirm }}</h3><p>{{ physicalCopy().confirmHint }}</p>
         <div class="physical-confirmation-fields">
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().parcel }}</mat-label><mat-select [ngModel]="physicalParcel()" (ngModelChange)="physicalParcel.set($event)" [disabled]="busy() || loading()">
             @for (parcel of activeParcels(); track parcel.id) { <mat-option [value]="parcel.id">#{{ parcel.id }}</mat-option> }
@@ -283,42 +292,53 @@
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().time }}</mat-label><input matInput type="datetime-local" [ngModel]="physicalTime()" (ngModelChange)="physicalTime.set($event)" [disabled]="busy() || loading()" /></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().mode }}</mat-label><mat-select [ngModel]="physicalMode()" (ngModelChange)="physicalMode.set($event)" [disabled]="busy() || loading()"><mat-option value="live">{{ physicalCopy().live }}</mat-option><mat-option value="test">{{ physicalCopy().preview }}</mat-option></mat-select></mat-form-field>
         </div>
-        <button mat-flat-button type="button" [disabled]="busy() || loading() || conflict() || dirty()" (click)="command('confirm-physical')">{{ physicalCopy().submit }}</button>
+        <app-action-button
+          variant="secondary"
+          [disabled]="busy() || loading() || conflict() || dirty()"
+          (clicked)="command('confirm-physical')"
+          >{{ physicalCopy().submit }}</app-action-button
+        >
       }
       @if (record.can_retry_fulfillment) {
         <p>{{ physicalCopy().retryHint }}</p>
-        <button mat-stroked-button type="button" [disabled]="busy() || loading() || conflict() || dirty()" (click)="command('retry-fulfillment')">{{ physicalCopy().retry }}</button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-refresh-line"
+          [disabled]="busy() || loading() || conflict() || dirty()"
+          (clicked)="command('retry-fulfillment')"
+          >{{ physicalCopy().retry }}</app-action-button
+        >
       }
       <div class="packing-actions">
         @if (record.can_save) {
-          <button
-            mat-flat-button
-            type="button"
+          <app-action-button
+            variant="primary"
+            icon="ri-save-line"
             [disabled]="!editable() || !!problem()"
-            (click)="command('save')"
+            (clicked)="command('save')"
           >
             {{ 'packing.save' | translate }}
-          </button>
+          </app-action-button>
         }
         @if (record.can_seal) {
-          <button
-            mat-flat-button
-            type="button"
+          <app-action-button
+            [variant]="record.can_save ? 'secondary' : 'primary'"
+            icon="ri-lock-line"
             [disabled]="busy() || loading() || conflict() || dirty()"
-            (click)="command('seal')"
+            (clicked)="command('seal')"
           >
             {{ 'packing.seal' | translate }}
-          </button>
+          </app-action-button>
         }
         @if (record.can_reopen) {
-          <button
-            mat-stroked-button
-            type="button"
+          <app-action-button
+            variant="secondary"
+            icon="ri-lock-unlock-line"
             [disabled]="busy() || loading() || conflict() || dirty()"
-            (click)="command('reopen')"
+            (clicked)="command('reopen')"
           >
             {{ 'packing.reopen' | translate }}
-          </button>
+          </app-action-button>
         }
       </div>
     </app-entity-card>
@@ -326,14 +346,14 @@
 
   <app-entity-card [title]="'packing.history' | translate">
     @if (historyBefore()) {
-      <button
-        mat-stroked-button
-        type="button"
+      <app-action-button
+        variant="text"
         [disabled]="historyBusy() || busy() || loading()"
-        (click)="moreHistory()"
+        [loading]="historyBusy()"
+        (clicked)="moreHistory()"
       >
         {{ 'packing.older' | translate }}
-      </button>
+      </app-action-button>
     }
     <ol class="packing-history">
       @for (event of history(); track event.id) {

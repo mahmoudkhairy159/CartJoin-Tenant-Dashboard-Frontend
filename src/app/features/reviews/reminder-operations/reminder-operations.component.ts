@@ -9,6 +9,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import {
   ReminderDetail,
@@ -61,6 +62,7 @@ const reasons = new Set([
   selector: 'app-review-reminder-operations',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     ReactiveFormsModule,
     TranslatePipe,

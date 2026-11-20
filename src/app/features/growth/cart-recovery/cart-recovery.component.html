@@ -1,13 +1,13 @@
-<app-entity-card [title]="'cartRecovery.title' | translate">
+<app-entity-card [title]="'cartRecovery.title' | translate" [attr.aria-busy]="loading()">
   <p class="recovery-intro">{{ 'cartRecovery.description' | translate }}</p>
   <p class="recovery-notice">{{ 'cartRecovery.testOnly' | translate }}</p>
-  <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">{{
+  <app-action-button variant="secondary" icon="ri-refresh-line" [disabled]="loading()" (clicked)="load()">{{
     'cartRecovery.refresh' | translate
   }}</app-action-button>
   @if (loading()) {
-    <p role="status">{{ 'cartRecovery.loading' | translate }}</p>
+    <app-loading-block [label]="'cartRecovery.loading' | translate" [repeat]="3" />
   } @else if (error()) {
-    <p role="alert">{{ 'cartRecovery.error' | translate }}</p>
+    <app-alert tone="danger">{{ 'cartRecovery.error' | translate }}</app-alert>
   } @else if (data(); as result) {
     @if (!result.enabled) {
       <p class="recovery-notice">{{ 'cartRecovery.disabled' | translate }}</p>
@@ -15,9 +15,9 @@
     @for (row of result.items; track row.id) {
       <article class="recovery-row" data-testid="cart-recovery-work">
         <div>
-          <h2>
-            {{ 'cartRecovery.cart' | translate }} <bdi>#{{ row.cart_reference }}</bdi>
-          </h2>
+          <h3 class="recovery-title">
+            {{ 'cartRecovery.cart' | translate }} <bdi class="recovery-ref">#{{ row.cart_reference }}</bdi>
+          </h3>
           <p class="recovery-state">{{ 'cartRecovery.status.' + row.status | translate }}</p>
           @if (row.reason) {
             <p>{{ 'cartRecovery.reasons.' + row.reason | translate }}</p>
@@ -71,8 +71,8 @@
               maxlength="500"
               [attr.aria-describedby]="'recovery-hint-' + row.id"
             ></textarea>
-            <p [id]="'recovery-hint-' + row.id">{{ 'cartRecovery.reasonHint' | translate }}</p>
-            <app-action-button type="submit" variant="secondary" [disabled]="form.invalid">{{
+            <p class="recovery-hint" [id]="'recovery-hint-' + row.id">{{ 'cartRecovery.reasonHint' | translate }}</p>
+            <app-action-button type="submit" variant="primary" [disabled]="form.invalid">{{
               'cartRecovery.retry' | translate
             }}</app-action-button>
           </form>

@@ -1,11 +1,11 @@
 @if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
+  <mat-card class="mb-4 tagus-card">
     <mat-card-content>
       <app-loading-block [label]="'flashSales.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
+  <mat-card class="mb-4 tagus-card">
     <mat-card-content>
       <app-error-state
         [title]="'flashSales.detail.notFound.title' | translate"
@@ -16,7 +16,7 @@
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
+  <mat-card class="mb-4 tagus-card">
     <mat-card-content>
       <app-error-state
         [title]="'flashSales.form.error.title' | translate"
@@ -27,7 +27,7 @@
     </mat-card-content>
   </mat-card>
 } @else {
-  <mat-card class="mb-25 tagus-card">
+  <mat-card class="mb-4 tagus-card">
     <mat-card-header class="border-bottom">
       <h5 class="mb-0">{{ titleKey() | translate }}</h5>
     </mat-card-header>
@@ -106,12 +106,12 @@
           </div>
         </div>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'flashSales.form.window.title' | translate }} · {{ scheduleTimezone() }}</h6>
+        <section class="mt-4">
+          <h6 class="mb-3">{{ 'flashSales.form.window.title' | translate }} · {{ scheduleTimezone() }}</h6>
           @if (tenantTimezone() !== 'UTC') {
-            <button class="btn mb-15" type="button" (click)="toggleScheduleTimezone()">
+            <app-action-button class="mb-3" icon="ri-time-zone-line" (clicked)="toggleScheduleTimezone()">
               {{ (scheduleTimezone() === 'UTC' ? 'flashOperations.editTenantTime' : 'flashOperations.editUtc') | translate }}
-            </button>
+            </app-action-button>
           }
           @if (form.hasError('scheduleTime')) {
             <app-alert tone="danger">{{ 'flashOperations.scheduleTimeInvalid' | translate }}</app-alert>
@@ -144,8 +144,8 @@
           </div>
         </section>
 
-        <section class="mt-25">
-          <h6 class="mb-15">{{ 'flashSales.form.image.title' | translate }}</h6>
+        <section class="mt-4">
+          <h6 class="mb-3">{{ 'flashSales.form.image.title' | translate }}</h6>
 
           @if (currentImageUrl(); as imageUrl) {
             <img [src]="imageUrl" alt="" class="flash-sale-form__preview" loading="lazy" />

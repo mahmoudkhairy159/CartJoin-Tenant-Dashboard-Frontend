@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--appSpace2);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .product-detail__featured {
@@ -20,6 +20,6 @@
   border-radius: var(--appRadiusBadge);
   background: var(--appRaisedSurfaceColor);
   color: var(--appTextColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
 }

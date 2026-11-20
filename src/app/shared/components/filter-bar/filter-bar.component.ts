@@ -491,7 +491,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       line-height: 1;
       cursor: pointer;
@@ -503,7 +503,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     }
 
     .filter-bar__pill i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -524,12 +524,12 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: 8px;
       background-color: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
     .filter-bar__chevron {
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       margin-inline-end: -4px;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
@@ -599,7 +599,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
@@ -649,7 +649,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       height: 18px;
       border-radius: 50%;
       color: var(--appMutedTextColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
       cursor: help;
     }
@@ -682,7 +682,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: var(--appRadiusControl);
       background-color: var(--appControlSurfaceColor);
       color: var(--appTextColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       line-height: 1.2;
       cursor: pointer;
       transition:
@@ -736,13 +736,13 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       align-items: center;
       column-gap: 8px;
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       line-height: 1;
     }
 
     .filter-bar__header-title i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       color: var(--heraBlueColor);
     }
 
@@ -756,7 +756,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-radius: 8px;
       background-color: var(--heraBlueColor);
       color: var(--whiteColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
@@ -782,7 +782,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__label {
       margin: 0;
       color: var(--appHeadingColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1.2;
     }
@@ -817,7 +817,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       cursor: pointer;
       transition:
@@ -828,7 +828,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     }
 
     .filter-bar__clear i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 

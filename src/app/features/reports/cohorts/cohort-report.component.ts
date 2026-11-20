@@ -26,11 +26,13 @@ import {
   defaultMonths,
   monthQuery,
 } from './cohort.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-customer-cohorts',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,

@@ -168,7 +168,7 @@ export type ContentViewerMode = 'source' | 'rendered';
     }
 
     .content-viewer__note {
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       color: var(--paragraphColor);
       min-width: 0;
     }
@@ -190,7 +190,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       border: 1px solid var(--appSubtleBorderColor);
       border-radius: 8px;
       color: var(--paragraphColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1;
       cursor: pointer;
@@ -224,7 +224,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       overflow: auto;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       line-height: 1.7;
       color: var(--appHeadingColor);
       background: transparent;
@@ -235,12 +235,12 @@ export type ContentViewerMode = 'source' | 'rendered';
       inline-size: 100%;
       block-size: 460px;
       border: 0;
-      background-color: var(--whiteColor);
+      background-color: var(--cj-stone-0);
     }
 
     .content-viewer__empty {
       padding: 18px 14px;
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       color: var(--paragraphColor);
     }
 

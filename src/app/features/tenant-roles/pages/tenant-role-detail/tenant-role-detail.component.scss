@@ -29,7 +29,7 @@
   border-radius: var(--appRadiusPill);
   background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   line-height: 18px;
 }
@@ -54,6 +54,6 @@
 
   i {
     color: var(--heraBlueColor);
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
   }
 }

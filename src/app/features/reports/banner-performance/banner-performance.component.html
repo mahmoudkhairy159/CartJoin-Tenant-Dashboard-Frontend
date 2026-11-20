@@ -10,16 +10,16 @@
       {{ 'bannerPerformance.to' | translate }}
       <input type="date" name="to" [(ngModel)]="to" [min]="from" [max]="today" required />
     </label>
-    <button mat-stroked-button type="submit" [disabled]="loading()">
+    <app-action-button variant="primary" type="submit" [loading]="loading()">
       {{ 'bannerPerformance.apply' | translate }}
-    </button>
+    </app-action-button>
   </form>
 
   @if (loading()) {
-    <p role="status">{{ 'bannerPerformance.loading' | translate }}</p>
+    <app-loading-block [label]="'bannerPerformance.loading' | translate" [repeat]="3" />
   }
   @if (error(); as message) {
-    <p role="alert">{{ message | translate }}</p>
+    <app-alert tone="danger">{{ message | translate }}</app-alert>
   }
 
   @if (report(); as snapshot) {
@@ -27,7 +27,7 @@
       {{ 'bannerPerformance.period' | translate: { from: snapshot.from, to: snapshot.to } }}
     </p>
     @if (!snapshot.collection_enabled) {
-      <p role="status">{{ 'bannerPerformance.collectionOff' | translate }}</p>
+      <app-alert tone="info">{{ 'bannerPerformance.collectionOff' | translate }}</app-alert>
     }
     @if (snapshot.from < snapshot.retained_from) {
       <p>{{ 'bannerPerformance.retainedFrom' | translate: { from: snapshot.retained_from } }}</p>
@@ -108,22 +108,18 @@
     }
     @if (snapshot.banners.page > 1 || snapshot.banners.has_more) {
       <div class="pages">
-        <button
-          mat-stroked-button
-          type="button"
+        <app-action-button
           [disabled]="loading() || snapshot.banners.page <= 1"
-          (click)="changePage(snapshot, snapshot.banners.page - 1)"
+          (clicked)="changePage(snapshot, snapshot.banners.page - 1)"
         >
           {{ 'bannerPerformance.previous' | translate }}
-        </button>
-        <button
-          mat-stroked-button
-          type="button"
+        </app-action-button>
+        <app-action-button
           [disabled]="loading() || !snapshot.banners.has_more"
-          (click)="changePage(snapshot, snapshot.banners.page + 1)"
+          (clicked)="changePage(snapshot, snapshot.banners.page + 1)"
         >
           {{ 'bannerPerformance.next' | translate }}
-        </button>
+        </app-action-button>
       </div>
     }
   }

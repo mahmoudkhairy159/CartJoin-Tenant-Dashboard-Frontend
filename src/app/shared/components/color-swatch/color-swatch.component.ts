@@ -25,9 +25,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       padding: 5px 10px;
       border: 1px solid var(--appBorderColor);
       border-radius: 8px;
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
       color: var(--blackColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1.2;
       unicode-bidi: isolate;
@@ -60,7 +60,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     :host-context(body.dark-theme) .color-swatch {
       background-color: var(--appElevatedSurfaceColor);
       border-color: var(--appBorderColor);
-      color: var(--whiteColor);
+      color: var(--appHeadingColor);
     }
 
     :host-context(body.dark-theme) .color-swatch__sample {

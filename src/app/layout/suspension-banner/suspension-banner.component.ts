@@ -62,7 +62,7 @@ import { MyStoreStore } from '@features/my-store/services/my-store.store';
     }
 
     .suspension-banner i {
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       line-height: 1;
       color: var(--appNegativeColor);
     }
@@ -70,7 +70,7 @@ import { MyStoreStore } from '@features/my-store/services/my-store.store';
     .suspension-banner__detail {
       margin-block-start: 4px;
       color: var(--appMutedTextColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
   `,
 })

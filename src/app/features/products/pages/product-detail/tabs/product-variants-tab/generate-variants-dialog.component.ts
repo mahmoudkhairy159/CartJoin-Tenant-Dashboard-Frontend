@@ -168,13 +168,13 @@ const ATTRIBUTE_PAGE_SIZE = 200;
     .app-dialog__hint {
       margin: 0 0 15px;
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-field-error {
       margin: 12px 0 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .generate-variants__groups {
@@ -194,7 +194,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
     .generate-variants__group legend {
       padding: 0 6px;
       color: var(--appHeadingColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
@@ -208,12 +208,12 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       cursor: pointer;
     }
 
     .generate-variants__no-values {
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .generate-variants__preview {
@@ -222,7 +222,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
       border: 1px solid var(--appBorderColor);
       border-radius: 8px;
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       font-variant-numeric: tabular-nums;
     }
   `,
