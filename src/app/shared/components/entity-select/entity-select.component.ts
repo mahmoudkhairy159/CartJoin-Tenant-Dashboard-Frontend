@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   OnInit,
+  computed,
   effect,
   inject,
   input,
@@ -25,6 +26,7 @@ import { Subscription, finalize } from 'rxjs';
 
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { fieldError } from '@shared/forms/form-errors';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 import {
   EntitySelectOptionsService,
@@ -49,6 +51,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
@@ -127,12 +130,20 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
-              <span class="entity-select__option">
-                @if (option.image_url; as imageUrl) {
-                  <img [src]="imageUrl" alt="" />
-                }
-                <span>{{ option.name }}</span>
-              </span>
+              @if (optionsHaveMedia()) {
+                <!-- One fixed avatar slot per option once any option has an
+                     image, so names line up at the inline-start. -->
+                <app-media-cell
+                  class="entity-select__option"
+                  shape="circle"
+                  [name]="option.name"
+                  [imageUrl]="option.image_url"
+                />
+              } @else {
+                <span class="entity-select__option">
+                  <bdi>{{ option.name }}</bdi>
+                </span>
+              }
             </mat-option>
           }
         </mat-autocomplete>
@@ -163,14 +174,6 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       align-items: center;
       min-width: 0;
       gap: 8px;
-    }
-
-    .entity-select__option img {
-      width: 24px;
-      height: 24px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      object-fit: cover;
     }
 
     .entity-select__chevron {
@@ -269,6 +272,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
+  readonly optionsHaveMedia = computed(() => this.options().some((option) => !!option.image_url));
   readonly loading = signal(false);
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');

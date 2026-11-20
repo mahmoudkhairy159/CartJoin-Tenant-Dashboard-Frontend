@@ -66,18 +66,15 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="title" let-row>
-            <span class="banner-list__name">
-              @if (row.image_url; as imageUrl) {
-                <img [src]="imageUrl" alt="" class="banner-list__thumb" loading="lazy" />
-              }
-              <bdi dir="auto">
-                {{
-                  row.translations?.['en']?.title ??
-                    row.translations?.['ar']?.title ??
-                    ('banners.emptyValue' | translate)
-                }}
-              </bdi>
-            </span>
+            <app-media-cell
+              [name]="
+                row.translations?.['en']?.title ??
+                row.translations?.['ar']?.title ??
+                ('banners.emptyValue' | translate)
+              "
+              [imageUrl]="row.image_url"
+              icon="ri-image-line"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>

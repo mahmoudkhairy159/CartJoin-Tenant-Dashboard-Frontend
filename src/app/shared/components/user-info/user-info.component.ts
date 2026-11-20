@@ -1,38 +1,35 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { personInitials } from '@shared/utils/person-initials';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 /**
- * Tagus products-customers `.user-info` cell: round avatar (or initials) beside
- * a two-line name/subtitle block. Project extra chips into the title row.
+ * Tagus products-customers identity cell: round avatar (photo, or initials
+ * when there is none or it fails to load) at the inline-start, beside a
+ * name/subtitle block. Project extra chips into the title row.
+ *
+ * A thin people preset over `app-media-cell`; the `user-info` class keeps the
+ * defensive RTL direction pin in `styles/_tables.scss` applying here too.
  */
 @Component({
   selector: 'app-user-info',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MediaCellComponent],
+  host: { class: 'app-user-info' },
   template: `
-    <div class="user-info d-flex align-items-center">
-      @if (imageUrl(); as url) {
-        <img [src]="url" alt="" />
-      } @else {
-        <span class="user-info__initials" aria-hidden="true">{{ initials() }}</span>
-      }
-      <div class="title">
-        <h5 class="fw-medium mb-5" [title]="name()">
-          {{ name() }}
-          <ng-content />
-        </h5>
-        @if (subtitle()) {
-          <span class="d-block muted-color" [title]="subtitle()">{{ subtitle() }}</span>
-        }
-      </div>
-    </div>
+    <app-media-cell
+      class="user-info"
+      shape="circle"
+      size="md"
+      [name]="name()"
+      [subtitle]="subtitle()"
+      [imageUrl]="imageUrl()"
+      ><ng-content
+    /></app-media-cell>
   `,
 })
 export class UserInfoComponent {
   readonly name = input.required<string>();
-  readonly subtitle = input('');
-  readonly imageUrl = input<string | null>(null);
-
-  readonly initials = computed(() => personInitials(this.name()));
+  readonly subtitle = input<string | null | undefined>('');
+  readonly imageUrl = input<string | null | undefined>(null);
 }

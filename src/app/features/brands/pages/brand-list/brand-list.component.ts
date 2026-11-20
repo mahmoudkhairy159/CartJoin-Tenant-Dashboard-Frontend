@@ -54,12 +54,14 @@ import {
   brandSortDefinition,
   brandStatusLabels,
 } from '../brand-list-view';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 @Component({
   selector: 'app-brand-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
