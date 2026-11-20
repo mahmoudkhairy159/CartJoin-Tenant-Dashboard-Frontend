@@ -14,6 +14,7 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MatDialog } from '@angular/material/dialog';
 import { map, Observable, of, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
@@ -26,6 +27,10 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { StatusChipVariant } from '@shared/components/status-chip/enum-colors';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import type { DropdownOption } from '@domain/models/dropdown-option.model';
 import { BillingApiService } from './billing-api.service';
@@ -74,6 +79,7 @@ interface QuoteReview {
 export class BillingComponent {
   private readonly api = inject(BillingApiService);
   private readonly access = inject(TenantFeatureAccessStore);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly sections = signal<Record<BillingSection, SectionState>>({
@@ -257,8 +263,40 @@ export class BillingComponent {
   cancelChange(): void {
     this.write(this.api.cancelChange());
   }
+
+  /**
+   * Scheduling (or revoking) the end-of-period cancellation asks first — it is
+   * a one-way-looking billing change and the toggle label can be stale if
+   * another admin got there first, so the dialog states which of the two will
+   * actually be sent and the write only runs on an explicit confirm.
+   */
   cancel(): void {
-    this.write(this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end));
+    if (this.busy() || this.confirmRetry()) return;
+    const revoking = this.overview()?.subscription?.cancel_at_period_end === true;
+    const data: ConfirmDialogData = revoking
+      ? {
+          title: 'billing.revokeCancelTitle',
+          body: 'billing.revokeCancelPrompt',
+          confirmLabel: 'billing.revokeCancel',
+        }
+      : {
+          title: 'billing.cancelTitle',
+          body: 'billing.cancelPrompt',
+          confirmLabel: 'billing.cancelAtEnd',
+          destructive: true,
+        };
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data,
+        panelClass: 'app-dialog-panel',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.write(this.api.cancel(!revoking));
+        }
+      });
   }
   private write(operation: Observable<unknown>, confirming = false): void {
     if (this.busy() || (this.confirmRetry() && !confirming)) return;

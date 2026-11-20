@@ -9,7 +9,7 @@ import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { InvoiceSettingsComponent } from './invoice-settings.component';
 
 describe('InvoiceSettingsComponent', () => {
-  it('shows the scheduled policy while omitting the legacy toggle from edits', () => {
+  function configure(): HttpTestingController {
     TestBed.configureTestingModule({
       imports: [InvoiceSettingsComponent],
       providers: [
@@ -19,10 +19,11 @@ describe('InvoiceSettingsComponent', () => {
         provideTranslateStub(),
       ],
     });
-    const http = TestBed.inject(HttpTestingController);
-    const fixture = TestBed.createComponent(InvoiceSettingsComponent);
-    fixture.detectChanges();
-    const settings = {
+    return TestBed.inject(HttpTestingController);
+  }
+
+  function loadedSettings() {
+    return {
       is_enabled: 0,
       numbering_reset: InvoiceNumberingReset.YEARLY,
       active_numbering_reset: InvoiceNumberingReset.MONTHLY,
@@ -30,6 +31,13 @@ describe('InvoiceSettingsComponent', () => {
       numbering_reset_effective_on: '2027-01-01',
       due_days: 30,
     };
+  }
+
+  it('shows the scheduled policy while omitting the legacy toggle from edits', () => {
+    const http = configure();
+    const fixture = TestBed.createComponent(InvoiceSettingsComponent);
+    fixture.detectChanges();
+    const settings = loadedSettings();
     const url = apiUrl('/invoice-settings');
     http.expectOne({ url, method: 'GET' }).flush({ data: settings, success: true });
     fixture.detectChanges();
@@ -51,6 +59,38 @@ describe('InvoiceSettingsComponent', () => {
     });
     expect(save.request.body).not.toHaveProperty('is_enabled');
     save.flush({ data: settings, success: true });
+    http.verify();
+  });
+
+  it('asks for confirmation only when the operator alters the loaded numbering policy', async () => {
+    const http = configure();
+    const fixture = TestBed.createComponent(InvoiceSettingsComponent);
+    fixture.detectChanges();
+    const settings = loadedSettings();
+    const url = apiUrl('/invoice-settings');
+    http.expectOne({ url, method: 'GET' }).flush({ data: settings, success: true });
+    fixture.detectChanges();
+
+    // Switching the select to a new policy schedules a real legal change —
+    // the dialog asks first, and nothing is sent while it is open.
+    fixture.componentInstance.form.controls.numbering_reset.setValue(InvoiceNumberingReset.NEVER);
+    fixture.componentInstance.submit();
+    await fixture.whenStable();
+    http.expectNone({ url, method: 'PUT' });
+
+    // Accepting the dialog sends the PUT with the new policy.
+    const confirm = document.querySelector(
+      'app-confirm-dialog button.tagus',
+    ) as HTMLButtonElement | null;
+    expect(confirm).not.toBeNull();
+    confirm!.click();
+    await fixture.whenStable();
+    const save = http.expectOne({ url, method: 'PUT' });
+    expect(save.request.body).toMatchObject({ numbering_reset: InvoiceNumberingReset.NEVER });
+    save.flush({
+      data: { ...settings, numbering_reset: InvoiceNumberingReset.NEVER },
+      success: true,
+    });
     http.verify();
   });
 });

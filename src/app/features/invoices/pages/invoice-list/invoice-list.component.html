@@ -55,9 +55,14 @@
             No anchor here: the column's `reference` already wraps this cell in
             `app-entity-link`, and nesting a second one is invalid markup
             (CLAUDE.md forbids nested anchors). Same destination either way.
+            A draft has no number yet — numbering happens at issuance.
           -->
           <ng-template appDataTableCell="invoice_number" let-row>
-            <bdi dir="ltr" class="invoice-list__number">{{ row.invoice_number }}</bdi>
+            @if (row.invoice_number) {
+              <bdi dir="ltr" class="invoice-list__number">{{ row.invoice_number }}</bdi>
+            } @else {
+              <span class="muted-color">{{ 'invoices.list.draftNumber' | translate }}</span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -70,7 +75,7 @@
 
           <ng-template appDataTableCell="grand_total" let-row>
             <bdi dir="ltr" class="app-money invoice-list__numeric">{{
-              row.grand_total | money
+              row.grand_total | money: currencyCode(row)
             }}</bdi>
           </ng-template>
 

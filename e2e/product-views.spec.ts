@@ -11,9 +11,20 @@ test('a product view restores its filters after navigation and a language switch
     ),
   );
   const publications: unknown[] = [];
+  const exportedIds: string[][] = [];
+  let currencyReads = 0;
   await page.route('**/api/**', async (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    const path = url.pathname;
     const arabic = route.request().headers()['accept-language']?.startsWith('ar');
+    if (path.endsWith('/product/products/export')) {
+      exportedIds.push(url.searchParams.getAll('product_ids[]'));
+      await route.fulfill({
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        body: Buffer.from([0x50, 0x4b, 0x03, 0x04]),
+      });
+      return;
+    }
     let data: unknown = [];
     if (path.endsWith('/auth/get-info')) {
       data = {
@@ -23,6 +34,17 @@ test('a product view restores its filters after navigation and a language switch
         name: 'Demo',
         is_owner: 1,
         role: { id: 1, permission_type: 1, permissions: null },
+      };
+    } else if (path.endsWith('/feature-access')) {
+      data = { actions: [], quotas: {} };
+    } else if (
+      path.endsWith('/brands') ||
+      path.endsWith('/list-dropdown') ||
+      path.endsWith('/notifications')
+    ) {
+      data = {
+        data: [],
+        pagination: { total: 0, current_page: 1, per_page: 20, last_page: 1, from: null, to: null },
       };
     } else if (path.endsWith('/tenant-workspaces')) {
       data = [{ tenant: { id: 1, name: 'Demo store' } }];
@@ -41,6 +63,28 @@ test('a product view restores its filters after navigation and a language switch
     } else if (path.endsWith('/publish')) {
       publications.push({ path, ...route.request().postDataJSON() });
       data = { receipt: { id: 9 } };
+    } else if (path.endsWith('/currencies')) {
+      currencyReads++;
+      data = {
+        data: [],
+        pagination: { total: 0, current_page: 1, per_page: 20, last_page: 1, from: null, to: null },
+      };
+    } else if (path.endsWith('/orders')) {
+      data = {
+        data: [
+          {
+            id: 42,
+            order_number: 'CJ-DEMO-0042',
+            status: 'pending',
+            payment_status: 'paid',
+            shipping_status: 'pending',
+            grand_total: '250.00',
+            currency_id: 1,
+            currency: { id: 1, code: 'EGP' },
+          },
+        ],
+        pagination: { total: 1, current_page: 1, per_page: 15, last_page: 1, from: 1, to: 1 },
+      };
     } else if (path.endsWith('/orders/42')) {
       data = {
         id: 42,
@@ -86,7 +130,8 @@ test('a product view restores its filters after navigation and a language switch
   await row.check();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export selected (1)' }).click();
-  expect((await download).suggestedFilename()).toContain('.csv');
+  expect((await download).suggestedFilename()).toBe('selected-products.xlsx');
+  expect(exportedIds).toEqual([['1']]);
   const imageDir = process.env['CJ_SCREENSHOT_DIR'];
   if (imageDir) {
     if ((await views.locator('details').getAttribute('open')) === null)
@@ -136,4 +181,9 @@ test('a product view restores its filters after navigation and a language switch
   await page.getByTestId('language-toggle').click();
   await expect(page.getByText('Payment settlement needs review')).toBeVisible();
   if (imageDir) await page.screenshot({ path: join(imageDir, 'tenant-order-settlement-en.jpg') });
+  const readsBeforeOrders = currencyReads;
+  await page.goto('/orders');
+  const orders = page.getByRole('table', { name: 'Orders' });
+  await expect(orders.getByRole('cell', { name: '250.00 EGP', exact: true })).toBeVisible();
+  expect(currencyReads).toBe(readsBeforeOrders);
 });

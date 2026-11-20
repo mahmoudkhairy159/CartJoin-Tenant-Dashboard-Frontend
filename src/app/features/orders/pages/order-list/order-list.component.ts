@@ -33,13 +33,17 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { ExportButtonComponent, type ExportButtonApi } from '@shared/components/export-button/export-button.component';
+import {
+  ExportButtonComponent,
+  type ExportButtonApi,
+} from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
@@ -99,6 +103,7 @@ export class OrderListComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   private readonly session = inject(SessionStore);
+  private readonly currencyLookup = inject(CurrencyLookup);
   private readonly transport = inject(ApiClient);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
@@ -122,7 +127,13 @@ export class OrderListComponent implements OnInit {
     return this.list.filterQuery;
   }
 
-  readonly columns = translatedComputed(() => orderColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    orderColumns(this.i18n, this.locale, (row) => this.currencyCode(row)),
+  );
+
+  currencyCode(row: OrderListItem): string | undefined {
+    return row.currency?.code?.trim() || this.currencyLookup.codeFor(row.currency_id);
+  }
   readonly filterDefinitions = translatedComputed(() => orderFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
@@ -144,7 +155,13 @@ export class OrderListComponent implements OnInit {
     return [] as number[];
   });
   readonly documentsBusy = signal(false);
-  readonly documentResults = signal<readonly { order: string; status: 'ready' | 'pending' | 'unavailable' | 'failed'; url: string | null }[]>([]);
+  readonly documentResults = signal<
+    readonly {
+      order: string;
+      status: 'ready' | 'pending' | 'unavailable' | 'failed';
+      url: string | null;
+    }[]
+  >([]);
   private readonly documentUrls = new Set<string>();
   private documentRequest?: Subscription;
   readonly exportApi: ExportButtonApi = {
@@ -166,11 +183,14 @@ export class OrderListComponent implements OnInit {
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );
-    effect(() => {
-      this.selectedIds();
-      this.savedViewScope();
-      untracked(() => this.clearDocuments());
-    }, { injector: this.injector });
+    effect(
+      () => {
+        this.selectedIds();
+        this.savedViewScope();
+        untracked(() => this.clearDocuments());
+      },
+      { injector: this.injector },
+    );
     this.destroyRef.onDestroy(() => this.clearDocuments());
   }
 
@@ -183,37 +203,57 @@ export class OrderListComponent implements OnInit {
   }
 
   toggleSelection(id: number): void {
-    this.selectedIds.update((ids) => ids.includes(id) ? ids.filter((selected) => selected !== id) : [...ids, id]);
+    this.selectedIds.update((ids) =>
+      ids.includes(id) ? ids.filter((selected) => selected !== id) : [...ids, id],
+    );
   }
 
   prepareDocuments(): void {
     if (this.documentsBusy()) return;
-    const selected = this.page()?.items.filter((item) => this.selectedIds().includes(item.id)) ?? [];
+    const selected =
+      this.page()?.items.filter((item) => this.selectedIds().includes(item.id)) ?? [];
     if (selected.length === 0) return;
     this.clearDocuments();
-    const invoices = [...new Set(selected.flatMap((order) => order.invoice_id ? [order.invoice_id] : []))];
+    const invoices = [
+      ...new Set(selected.flatMap((order) => (order.invoice_id ? [order.invoice_id] : []))),
+    ];
     if (invoices.length === 0) {
-      this.documentResults.set(selected.map((order) => ({ order: order.order_number, status: 'unavailable', url: null })));
+      this.documentResults.set(
+        selected.map((order) => ({ order: order.order_number, status: 'unavailable', url: null })),
+      );
       return;
     }
     this.documentsBusy.set(true);
-    this.documentRequest = forkJoin(invoices.map((invoice) => this.transport.getBlob(`invoices/${invoice}/pdf`).pipe(
-      map((blob) => {
-        if (blob.type !== 'application/pdf') return { invoice, status: 'pending' as const, url: null };
-        const url = URL.createObjectURL(blob);
-        this.documentUrls.add(url);
-        return { invoice, status: 'ready' as const, url };
-      }),
-      catchError(() => of({ invoice, status: 'failed' as const, url: null })),
-    ))).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.documentsBusy.set(false)),
-    ).subscribe((results) => {
-      this.documentResults.set(selected.map((order) => {
-        const document = results.find((candidate) => candidate.invoice === order.invoice_id);
-        return { order: order.order_number, status: document?.status ?? 'unavailable', url: document?.url ?? null };
-      }));
-    });
+    this.documentRequest = forkJoin(
+      invoices.map((invoice) =>
+        this.transport.getBlob(`invoices/${invoice}/pdf`).pipe(
+          map((blob) => {
+            if (blob.type !== 'application/pdf')
+              return { invoice, status: 'pending' as const, url: null };
+            const url = URL.createObjectURL(blob);
+            this.documentUrls.add(url);
+            return { invoice, status: 'ready' as const, url };
+          }),
+          catchError(() => of({ invoice, status: 'failed' as const, url: null })),
+        ),
+      ),
+    )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.documentsBusy.set(false)),
+      )
+      .subscribe((results) => {
+        this.documentResults.set(
+          selected.map((order) => {
+            const document = results.find((candidate) => candidate.invoice === order.invoice_id);
+            return {
+              order: order.order_number,
+              status: document?.status ?? 'unavailable',
+              url: document?.url ?? null,
+            };
+          }),
+        );
+      });
   }
 
   private clearDocuments(): void {

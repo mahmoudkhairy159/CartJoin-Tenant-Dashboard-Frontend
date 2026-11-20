@@ -9,12 +9,12 @@ import {
   inject,
 } from '@angular/core';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { CreditNote } from '@domain/models/invoice.model';
+import { CreditNote, isRefundCreditNote } from '@domain/models/invoice.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -26,12 +26,13 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CREDIT_NOTE_FILTER_SPEC, CreditNoteFilters } from '../../models/invoice-filters.model';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { createPdfDownloader } from '../../services/pdf-download';
-import { creditNoteColumns, pdfLabels } from '../invoice-views';
+import { creditNoteColumns, creditNoteSourceLabel, pdfLabels } from '../invoice-views';
 
 /**
  * Credit notes — the documents that reverse part or all of an invoice.
@@ -47,6 +48,7 @@ import { creditNoteColumns, pdfLabels } from '../invoice-views';
   imports: [
     RowActionComponent,
     MoneyPipe,
+    RouterLink,
     TranslatePipe,
     DataTableCellDirective,
     DataTableComponent,
@@ -69,6 +71,7 @@ export class CreditNoteListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly currencyLookup = inject(CurrencyLookup);
   private readonly pdf = createPdfDownloader();
 
   readonly pdfBusyId = this.pdf.busyId;
@@ -91,12 +94,36 @@ export class CreditNoteListComponent implements OnInit {
     return this.list.filterQuery;
   }
 
-  readonly columns = translatedComputed(() => creditNoteColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    creditNoteColumns(this.i18n, this.locale, (row) => this.currencyCode(row)),
+  );
   readonly pdfStateLabels = translatedComputed(() => pdfLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
 
   /** No filter controls: the only whitelisted key is a relationship scope. */
   readonly filterDefinitions = translatedComputed(() => []);
+
+  /** The credit-note payload carries a `currency_id`, not a code. */
+  currencyCode(row: CreditNote): string | undefined {
+    return this.currencyLookup.codeFor(row.currency_id);
+  }
+
+  /** "Refund" or "Order cancellation"; the template links the source id. */
+  sourceLabel(row: CreditNote): string {
+    return creditNoteSourceLabel(row, this.i18n);
+  }
+
+  /** Refund-sourced notes link to their refund when the id arrived. */
+  refundLink(row: CreditNote): (string | number)[] | null {
+    return isRefundCreditNote(row) && row.refund_id ? ['/refunds', row.refund_id] : null;
+  }
+
+  /** Cancellation-sourced notes link to their order when the id arrived. */
+  orderLink(row: CreditNote): (string | number)[] | null {
+    return row.source_type === 'order_cancellation' && row.source_id
+      ? ['/orders', row.source_id]
+      : null;
+  }
 
   ngOnInit(): void {
     this.list = new ListPageController<CreditNote, CreditNoteFilters>(

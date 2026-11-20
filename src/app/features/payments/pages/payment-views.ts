@@ -8,7 +8,13 @@ import {
   PaymentPaymentStatusValues,
 } from '@domain/enums/payment-payment-status';
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
-import { Payment, PaymentGateway, Refund, RefundItem } from '@domain/models/payment.model';
+import {
+  PAYMENT_STATUS_EXPIRED,
+  Payment,
+  PaymentGateway,
+  Refund,
+  RefundItem,
+} from '@domain/models/payment.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -65,7 +71,7 @@ export function paymentFilters(i18n: I18nService): readonly FilterDefinition[] {
     {
       key: 'status',
       label: i18n.instant('payments.filters.status'),
-      options: PaymentPaymentStatusValues.map((value) => ({
+      options: [...PaymentPaymentStatusValues, PAYMENT_STATUS_EXPIRED].map((value) => ({
         label: i18n.instant(`payments.statuses.${value}`),
         value,
       })),
@@ -89,23 +95,40 @@ export function paymentStatusVariant(status: string | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PaymentPaymentStatus.PAID],
     negative: [PaymentPaymentStatus.FAILED],
-    pending: [PaymentPaymentStatus.PENDING_APPROVAL, PaymentPaymentStatus.PENDING, PaymentPaymentStatus.AWAITING_CONFIRMATION],
+    pending: [
+      PaymentPaymentStatus.PENDING_APPROVAL,
+      PaymentPaymentStatus.PENDING,
+      PaymentPaymentStatus.AWAITING_CONFIRMATION,
+    ],
     neutral: [PaymentPaymentStatus.REFUNDED],
-    inactive: [PaymentPaymentStatus.PARTIAL_REFUND],
+    inactive: [PaymentPaymentStatus.PARTIAL_REFUND, PAYMENT_STATUS_EXPIRED],
   });
 }
 
 export function paymentStatusLabels(i18n: I18nService): Record<string, string> {
   return Object.fromEntries(
-    PaymentPaymentStatusValues.map((value) => [value, i18n.instant(`payments.statuses.${value}`)]),
+    [...PaymentPaymentStatusValues, PAYMENT_STATUS_EXPIRED].map((value) => [
+      value,
+      i18n.instant(`payments.statuses.${value}`),
+    ]),
   );
 }
 
-/** Approving or rejecting only makes sense while a capture is waiting. */
+/**
+ * Approving or rejecting makes sense while a capture is waiting on the store —
+ * the bank-transfer proof under `pending_approval`, **and** cash on delivery
+ * under `awaiting_confirmation`, which the backend accepts from the same
+ * approve/reject routes because a COD gateway never has proof to look at.
+ */
 export function awaitsManualCapture(payment: Payment): boolean {
-  return payment.status === PaymentPaymentStatus.PENDING_APPROVAL;
+  return (
+    payment.status === PaymentPaymentStatus.PENDING_APPROVAL ||
+    payment.status === PaymentPaymentStatus.AWAITING_CONFIRMATION
+  );
 }
 
+// ---------------------------------------------------------------------------
+// Gateways
 // ---------------------------------------------------------------------------
 // Gateways
 // ---------------------------------------------------------------------------
@@ -201,6 +224,8 @@ export function takenProviders(
 export function refundColumns(
   i18n: I18nService,
   locale: string,
+  /** Row → currency code; the payload carries only `currency_id`. */
+  currency: (row: Refund) => string | undefined = () => undefined,
 ): readonly DataTableColumn<Refund>[] {
   const dash = i18n.instant('payments.emptyValue');
 
@@ -215,14 +240,24 @@ export function refundColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('refunds.columns.order'),
-      cell: (row) => (row.order_number || `#${row.order_id}`),
+      cell: (row) => row.order_number || `#${row.order_id}`,
     },
-    { key: 'amount', header: i18n.instant('refunds.columns.amount'), align: 'end' },
+    {
+      key: 'amount',
+      header: i18n.instant('refunds.columns.amount'),
+      align: 'end',
+      cell: (row) => formatMoney(row.amount, locale, currency(row), dash),
+    },
     { key: 'status', header: i18n.instant('refunds.columns.status') },
     {
       key: 'destination',
       header: i18n.instant('refunds.columns.destination'),
       cell: (row) => row.destination_label ?? dash,
+    },
+    {
+      key: 'settlement',
+      header: i18n.instant('refunds.columns.settlement'),
+      cell: (row) => row.settlement_reference ?? dash,
     },
     {
       key: 'reason',
@@ -242,11 +277,13 @@ export function refundColumns(
  * The lines of one refund, for `app-data-table`.
  *
  * Money stays the decimal string the API sent; `formatMoney` only groups
- * digits for display.
+ * digits for display and appends the currency code resolved from the parent
+ * refund's `currency_id`.
  */
 export function refundItemColumns(
   i18n: I18nService,
   locale: string,
+  currency: () => string | undefined = () => undefined,
 ): readonly DataTableColumn<RefundItem>[] {
   const dash = i18n.instant('payments.emptyValue');
 
@@ -255,7 +292,7 @@ export function refundItemColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('refunds.items.orderItem'),
-      cell: (row) => (row.product_name || row.sku || `#${row.order_item_id}`),
+      cell: (row) => row.product_name || row.sku || `#${row.order_item_id}`,
     },
     {
       key: 'quantity',
@@ -267,13 +304,13 @@ export function refundItemColumns(
       key: 'amount',
       header: i18n.instant('refunds.items.amount'),
       align: 'end',
-      cell: (row) => formatMoney(row.amount, locale, null, dash),
+      cell: (row) => formatMoney(row.amount, locale, currency(), dash),
     },
     {
       key: 'tax_amount',
       header: i18n.instant('refunds.items.tax'),
       align: 'end',
-      cell: (row) => formatMoney(row.tax_amount, locale, null, dash),
+      cell: (row) => formatMoney(row.tax_amount, locale, currency(), dash),
     },
   ];
 }
@@ -291,6 +328,12 @@ export function refundFilters(i18n: I18nService): readonly FilterDefinition[] {
   ];
 }
 
+export function refundStatusLabels(i18n: I18nService): Record<string | number, string> {
+  return Object.fromEntries(
+    RefundStatusValues.map((value) => [value, i18n.instant(`refunds.statuses.${value}`)]),
+  );
+}
+
 /**
  * `manual_pending` is the only status that needs a human, so it is the only one
  * that prompts.
@@ -301,10 +344,4 @@ export function refundStatusVariant(status: RefundStatus | null): StatusChipVari
     negative: [RefundStatus.FAILED],
     pending: [RefundStatus.MANUAL_PENDING, RefundStatus.PENDING],
   });
-}
-
-export function refundStatusLabels(i18n: I18nService): Record<string | number, string> {
-  return Object.fromEntries(
-    RefundStatusValues.map((value) => [value, i18n.instant(`refunds.statuses.${value}`)]),
-  );
 }

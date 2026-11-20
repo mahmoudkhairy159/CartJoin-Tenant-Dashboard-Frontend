@@ -26,9 +26,16 @@
     }
     <div *appHasPermission="permissionsMap.export" class="d-flex align-items-center gap-2">
       @if (selectedIds().length) {
-        <span aria-live="polite">{{ 'orders.export.selected' | translate: { count: selectedIds().length } }}</span>
-        <button *appHasPermission="'invoices.show'" class="btn btn-outline-secondary" type="button"
-          [disabled]="documentsBusy()" (click)="prepareDocuments()">
+        <span aria-live="polite">{{
+          'orders.export.selected' | translate: { count: selectedIds().length }
+        }}</span>
+        <button
+          *appHasPermission="'invoices.show'"
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="documentsBusy()"
+          (click)="prepareDocuments()"
+        >
           {{ 'orders.export.prepareDocuments' | translate }}
         </button>
       }
@@ -42,7 +49,9 @@
         <li class="list-group-item d-flex gap-2 align-items-center">
           <bdi>{{ result.order }}</bdi>
           @if (result.url) {
-            <a [href]="result.url" target="_blank" rel="noopener noreferrer">{{ 'orders.export.print' | translate }}</a>
+            <a [href]="result.url" target="_blank" rel="noopener noreferrer">{{
+              'orders.export.print' | translate
+            }}</a>
           } @else {
             <span>{{ 'orders.export.documents.' + result.status | translate }}</span>
           }
@@ -123,9 +132,11 @@
             }
           </ng-template>
 
-          <!-- A decimal string, rendered exactly as the API sent it. -->
+          <!-- A decimal string, rendered exactly as the API sent it, with its currency. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money order-list__numeric">{{ row.grand_total | money }}</bdi>
+            <bdi dir="ltr" class="app-money order-list__numeric">{{
+              row.grand_total | money: currencyCode(row)
+            }}</bdi>
           </ng-template>
 
           <!--

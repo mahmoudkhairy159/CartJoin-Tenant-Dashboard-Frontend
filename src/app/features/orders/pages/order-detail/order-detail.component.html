@@ -19,8 +19,12 @@
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
-        @if (record.settlement_review_at) { <app-status-chip [value]="'orders.settlementReview' | translate" variant="warning" /> }
-        @if (record.is_guest_checkout) { <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" /> }
+        @if (record.settlement_review_at) {
+          <app-status-chip [value]="'orders.settlementReview' | translate" variant="warning" />
+        }
+        @if (record.is_guest_checkout) {
+          <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" />
+        }
         <app-status-chip
           enumName="OrderStatus"
           [value]="record.status"
@@ -117,8 +121,8 @@
     </ng-template>
 
     <!--
-      Every figure is the decimal string the API sent. Nothing here is summed
-      or reformatted client-side.
+      Every figure is the decimal string the API sent, with its currency code.
+      Nothing here is summed or reformatted client-side.
     -->
     <ng-template #totalsContent>
       <dl class="order-detail__totals">
@@ -126,7 +130,9 @@
           <div [class.order-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money order-detail__numeric">{{ row.value | money }}</bdi>
+              <bdi dir="ltr" class="app-money order-detail__numeric">{{
+                row.value | money: currencyCode()
+              }}</bdi>
             </dd>
           </div>
         }
@@ -168,10 +174,18 @@
         @if (record.wallet_settlement_blocked_at) {
           <section class="card p-3">
             <h3>{{ 'walletOps.retrySettlement' | translate }}</h3>
-            <p>{{ record.wallet_settlement_error }} · {{ record.wallet_settlement_blocked_at }} · #{{ record.wallet_settlement_attempts }}</p>
+            <p>
+              {{ record.wallet_settlement_error }} · {{ record.wallet_settlement_blocked_at }} · #{{
+                record.wallet_settlement_attempts
+              }}
+            </p>
             <div *appHasPermission="permissionsMap.updateStatus">
-              <label>{{ 'walletOps.reason' | translate }} <input #retryReason maxlength="500" required /></label>
-              <button [disabled]="settlementBusy()" (click)="retrySettlement(retryReason.value)">{{ 'actions.retry' | translate }}</button>
+              <label
+                >{{ 'walletOps.reason' | translate }} <input #retryReason maxlength="500" required
+              /></label>
+              <button [disabled]="settlementBusy()" (click)="retrySettlement(retryReason.value)">
+                {{ 'actions.retry' | translate }}
+              </button>
             </div>
           </section>
         }
@@ -189,7 +203,11 @@
           </section>
         }
         @for (target of [record]; track target.id) {
-          <app-order-refund *appHasPermission="'refunds.show'" [order]="target" (issued)="reload()" />
+          <app-order-refund
+            *appHasPermission="'refunds.show'"
+            [order]="target"
+            (issued)="reload()"
+          />
         }
         <app-order-amendments
           *appHasPermission="permissionsMap.amend"

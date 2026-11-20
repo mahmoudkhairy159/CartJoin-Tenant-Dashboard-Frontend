@@ -1,4 +1,7 @@
-<app-entity-card [title]="'shoppingFunnel.title' | translate">
+<app-entity-card
+  [title]="'shoppingFunnel.title' | translate"
+  [attr.aria-busy]="loading()"
+>
   <p class="intro">{{ 'shoppingFunnel.description' | translate }}</p>
   <p class="notice">
     {{
@@ -56,7 +59,7 @@
     <app-action-button
       *appHasPermission="exportPermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      [disabled]="dirty() || loading() || error() || commandBusy() || exporting() || !snapshot()?.available"
       (clicked)="requestExport()"
       >{{ 'shoppingFunnel.export' | translate }}</app-action-button
     >
@@ -95,10 +98,11 @@
   @if (exportError()) {
     <p role="alert">{{ 'shoppingFunnel.exportError' | translate }}</p>
   }
-  @if (loading()) {
-    <app-loading-block layout="cards" [label]="'shoppingFunnel.loading' | translate" [repeat]="3" />
-  } @else if (error()) {
+  @if (error()) {
     <p role="alert">{{ 'shoppingFunnel.error' | translate }}</p>
+  }
+  @if (loading() && !snapshot()) {
+    <app-loading-block layout="cards" [label]="'shoppingFunnel.loading' | translate" [repeat]="3" />
   } @else if (snapshot(); as report) {
     @if (!report.available) {
       <p class="notice">{{ 'shoppingFunnel.missing' | translate }}</p>

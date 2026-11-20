@@ -233,6 +233,7 @@
     "amount": "Amount",
     "direction": "Direction",
     "reason": "Reason code",
+    "refundReason": "Reason (optional)",
     "saved": "Action recorded.",
     "cashbackPolicy": "Cashback policy",
     "rate": "Rate in basis points (100 = 1%, 0 disables cashback)",
@@ -254,7 +255,9 @@
     "destination": {
       "1": "Original payment",
       "2": "Wallet"
-    }
+    },
+    "refundableQuantity": "Still refundable: {{count}}",
+    "totalRefundable": "Total refundable: {{amount}}"
   },
   "dhlTracking": {
     "lookup": "Check DHL tracking",
@@ -4119,7 +4122,8 @@
       "success": "Refund submitted. Check its settlement status.",
       "errors": {
         "unavailable": "That refund method is not switched on for your store. Pick another one"
-      }
+      },
+      "confirmBody": "The system will refund {{amount}} to the customer via {{method}}. This moves the money and cannot be undone here."
     },
     "notes": {
       "title": "Internal notes",
@@ -4156,7 +4160,8 @@
       "paid": "Paid",
       "failed": "Failed",
       "refunded": "Refunded",
-      "partial_refund": "Partly refunded"
+      "partial_refund": "Partly refunded",
+      "expired": "Expired"
     },
     "providers": {
       "cod": "Cash on delivery",
@@ -4328,7 +4333,8 @@
       "status": "Status",
       "destination": "Goes back to",
       "reason": "Reason",
-      "createdAt": "Raised"
+      "createdAt": "Raised",
+      "settlement": "Settlement reference"
     },
     "filters": {
       "status": "Status",
@@ -4358,7 +4364,10 @@
         "reason": "Reason",
         "settledAt": "Settled",
         "failureReason": "Why it failed",
-        "withdrawnAt": "Withdrawn"
+        "withdrawnAt": "Withdrawn",
+        "settlementReference": "Settlement reference",
+        "settlementProof": "Proof of settlement",
+        "verifiedNonExecutionAt": "Gateway confirmed non-execution"
       }
     },
     "items": {
@@ -4373,7 +4382,17 @@
     },
     "settle": {
       "comment": "Note (optional)",
-      "success": "Refund marked as settled"
+      "success": "Refund marked as settled",
+      "title": "Mark as settled",
+      "reference": "Settlement reference",
+      "proof": "Proof of settlement (optional)",
+      "proofHint": "PDF, JPG or PNG, up to 5 MB",
+      "proofAttached": "Proof attached",
+      "errors": {
+        "referenceRequired": "A settlement reference is required",
+        "proofType": "The proof must be a PDF, JPG or PNG file",
+        "proofSize": "The proof must be 5 MB or smaller"
+      }
     },
     "withdraw": {
       "reason": "Why are you withdrawing it?",
@@ -4388,7 +4407,11 @@
     "actions": {
       "view": "View",
       "settle": "Mark as settled",
-      "withdraw": "Withdraw"
+      "withdraw": "Withdraw",
+      "verify": "Verify with gateway"
+    },
+    "verify": {
+      "success": "Gateway verification requested"
     }
   },
   "invoices": {
@@ -4500,7 +4523,8 @@
         "description": "Try a different status, or clear the filters to see everything"
       },
       "viewInvoice": "View invoice {{number}}",
-      "downloadPdf": "Download invoice {{number}} as PDF"
+      "downloadPdf": "Download invoice {{number}} as PDF",
+      "draftNumber": "Draft — not yet issued"
     },
     "columns": {
       "number": "Invoice",
@@ -4541,7 +4565,9 @@
         "taxRate": "Tax rate",
         "series": "Series",
         "createdAt": "Created",
-        "updatedAt": "Last updated"
+        "updatedAt": "Last updated",
+        "cancelledAt": "Cancelled",
+        "cancelReason": "Cancellation reason"
       },
       "snapshots": {
         "title": "Snapshots",
@@ -4553,7 +4579,8 @@
       "readOnlyNote": "Invoices are system-generated records. They can be read, downloaded and (while still fresh) cancelled — never edited",
       "totals": {
         "title": "Invoice summary"
-      }
+      },
+      "draftNumber": "Draft — not yet issued"
     },
     "items": {
       "name": "Description",
@@ -4575,7 +4602,9 @@
       "shipping": "Shipping",
       "grandTotal": "Total",
       "dueAmount": "Due amount",
-      "dueNote": "Included all items"
+      "dueNote": "Included all items",
+      "paidAmount": "Paid amount",
+      "creditedAmount": "Credited amount"
     },
     "cancel": {
       "reason": "Why are you cancelling it?",
@@ -4622,13 +4651,18 @@
       "invoice": "Invoice",
       "total": "Total",
       "issuedAt": "Issued",
-      "pdf": "PDF"
+      "pdf": "PDF",
+      "source": "Source"
     },
     "filters": {
       "searchHint": "Searches credit note numbers"
     },
     "actions": {
       "pdf": "PDF"
+    },
+    "source": {
+      "refund": "Refund",
+      "orderCancellation": "Order cancellation"
     }
   },
   "invoiceSettings": {
@@ -4657,6 +4691,10 @@
       "footerTerms": "Footer text",
       "logoPath": "Logo file path",
       "logoPathHint": "A path to a file already in storage. There is no upload here yet"
+    },
+    "numberingResetConfirm": {
+      "title": "Change invoice numbering?",
+      "body": "Invoice numbering will switch to \"{{reset}}\" from the first invoice issued after the change takes effect. Already issued invoices keep their numbers."
     }
   },
   "shipping": {
@@ -6807,7 +6845,11 @@
         "title": "Unfreeze this wallet",
         "success": "Wallet unfrozen"
       },
-      "abortClosing": {"action": "Cancel closing", "title": "Cancel wallet closure", "success": "Closure cancelled"},
+      "abortClosing": {
+        "action": "Cancel closing",
+        "title": "Cancel wallet closure",
+        "success": "Closure cancelled"
+      },
       "beginClosing": {
         "action": "Begin closing",
         "title": "Begin closing this wallet",
@@ -9521,7 +9563,11 @@
     "noInvoices": "No platform subscription invoices yet.",
     "previous": "Previous",
     "next": "Next",
-    "cancelChange": "Cancel scheduled package change"
+    "cancelChange": "Cancel scheduled package change",
+    "cancelTitle": "Cancel at period end?",
+    "cancelPrompt": "The subscription will be scheduled to end with the current paid period. Until then everything keeps working, and you can keep the subscription afterwards.",
+    "revokeCancelTitle": "Keep the subscription?",
+    "revokeCancelPrompt": "The scheduled cancellation will be withdrawn and the subscription continues as usual."
   },
   "operations": {
     "title": "Marketplace operations",

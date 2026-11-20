@@ -164,11 +164,13 @@ export type OrderListItem = Pick<
   | 'payment_status'
   | 'shipping_status'
   | 'grand_total'
+  | 'currency_id'
   | 'placed_at'
   | 'invoice_id'
   | 'created_at'
 > & {
   user?: Pick<OrderCustomerSummary, 'id' | 'name'> | null;
+  currency?: { code: string } | null;
 };
 
 /**

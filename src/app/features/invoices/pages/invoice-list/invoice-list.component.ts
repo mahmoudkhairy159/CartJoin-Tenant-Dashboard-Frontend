@@ -29,6 +29,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
@@ -85,6 +86,7 @@ export class InvoiceListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly currencyLookup = inject(CurrencyLookup);
   private readonly confirm = createConfirmAction();
   private readonly pdf = createPdfDownloader();
 
@@ -109,12 +111,19 @@ export class InvoiceListComponent implements OnInit {
     return this.list.filterQuery;
   }
 
-  readonly columns = translatedComputed(() => invoiceColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    invoiceColumns(this.i18n, this.locale, (row) => this.currencyCode(row)),
+  );
   readonly filterDefinitions = translatedComputed(() => invoiceFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly pdfStateLabels = translatedComputed(() => pdfLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
   readonly statusVariant = invoiceStatusVariant;
+
+  /** The invoice payload carries a `currency_id`, not a code. */
+  currencyCode(row: Invoice): string | undefined {
+    return this.currencyLookup.codeFor(row.currency_id);
+  }
 
   ngOnInit(): void {
     this.list = new ListPageController<Invoice, InvoiceFilters>(

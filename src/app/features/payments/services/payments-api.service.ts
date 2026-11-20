@@ -239,13 +239,46 @@ export class PaymentsApiService {
    * Only valid from `manual_pending`: the service locks the row and re-checks,
    * so a refund the gateway settled in the meantime is rejected rather than
    * double-counted.
+   *
+   * ⚠️ **The settlement reference is required** (max 255). An attached proof
+   * file (pdf/jpg/png, ≤5 MB) switches the request to `multipart/form-data` —
+   * the browser sets the boundary header, so no explicit Content-Type is sent.
+   * When the settler is the refund's initiator and lacks `refunds.self-settle`
+   * the backend answers **403 with a message**, which the callers surface
+   * instead of treating it as a session problem.
    */
   settleRefund(
     id: number,
-    payload: RefundSettlePayload = {},
+    payload: RefundSettlePayload,
     options: PaymentWriteOptions = {},
   ): Observable<Refund | undefined> {
-    return this.api.post<Refund>(`${this.refundsPath}/${id}/settle`, payload, options);
+    if (!payload.proof) {
+      return this.api.post<Refund>(
+        `${this.refundsPath}/${id}/settle`,
+        {
+          settlement_reference: payload.settlement_reference,
+          comment: payload.comment ?? null,
+        },
+        options,
+      );
+    }
+
+    const form = new FormData();
+    form.set('settlement_reference', payload.settlement_reference);
+    if (payload.comment) {
+      form.set('comment', payload.comment);
+    }
+    form.set('proof', payload.proof);
+    return this.api.post<Refund>(`${this.refundsPath}/${id}/settle`, form, options);
+  }
+
+  /**
+   * Asks the gateway to re-check a **pending** online refund. Answers with the
+   * refund, possibly having moved to a new status — the caller re-renders
+   * whatever comes back rather than assuming a transition.
+   */
+  verifyRefund(id: number, options: PaymentWriteOptions = {}): Observable<Refund | undefined> {
+    return this.api.post<Refund>(`${this.refundsPath}/${id}/verify`, {}, options);
   }
 
   /** Abandons a manual refund. Also only valid from `manual_pending`. */

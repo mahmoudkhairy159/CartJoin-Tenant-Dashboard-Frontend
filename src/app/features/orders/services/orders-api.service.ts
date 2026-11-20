@@ -17,7 +17,13 @@ import {
   OrderNotePayload,
   OrderStatusPayload,
 } from '@domain/models/order.model';
-import { BuyerChangeRequest, BuyerChangeReview, CreateOrderDraft, OrderDraft, OrderDraftPage } from '../models/order-servicing.models';
+import {
+  BuyerChangeRequest,
+  BuyerChangeReview,
+  CreateOrderDraft,
+  OrderDraft,
+  OrderDraftPage,
+} from '../models/order-servicing.models';
 
 export interface OrderWriteOptions {
   context?: HttpContext;
@@ -68,7 +74,10 @@ export class OrdersApiService {
   }
 
   retryWalletSettlement(id: number, attempts: number, reason: string) {
-    return this.api.post<Order>(`orders/${id}/wallet-settlement/retry`, {expected_attempts: attempts, reason});
+    return this.api.post<Order>(`orders/${id}/wallet-settlement/retry`, {
+      expected_attempts: attempts,
+      reason,
+    });
   }
 
   private readonly api = inject(ApiClient);
@@ -106,16 +115,29 @@ export class OrdersApiService {
     );
   }
 
-  show(id: number): Observable<Order | undefined> {
-    return this.api.get<Order>(`${this.resourcePath}/${id}`);
+  show(id: number, options: OrderWriteOptions = {}): Observable<Order | undefined> {
+    return this.api.get<Order>(`${this.resourcePath}/${id}`, options);
   }
 
-  buyerChangeRequests(orderId: number, page: number): Observable<Paginated<BuyerChangeRequest> | undefined> {
-    return this.api.get<Paginated<BuyerChangeRequest>>(`${this.resourcePath}/${orderId}/buyer-change-requests`, { params: { page } });
+  buyerChangeRequests(
+    orderId: number,
+    page: number,
+  ): Observable<Paginated<BuyerChangeRequest> | undefined> {
+    return this.api.get<Paginated<BuyerChangeRequest>>(
+      `${this.resourcePath}/${orderId}/buyer-change-requests`,
+      { params: { page } },
+    );
   }
 
-  reviewBuyerChange(orderId: number, requestId: number, review: BuyerChangeReview): Observable<BuyerChangeRequest | undefined> {
-    return this.api.post<BuyerChangeRequest>(`${this.resourcePath}/${orderId}/buyer-change-requests/${requestId}/review`, review);
+  reviewBuyerChange(
+    orderId: number,
+    requestId: number,
+    review: BuyerChangeReview,
+  ): Observable<BuyerChangeRequest | undefined> {
+    return this.api.post<BuyerChangeRequest>(
+      `${this.resourcePath}/${orderId}/buyer-change-requests/${requestId}/review`,
+      review,
+    );
   }
 
   orderDrafts(page: number): Observable<OrderDraftPage | undefined> {
@@ -177,13 +199,23 @@ export class OrdersApiService {
     return this.api.post<OrderNote>(`${this.resourcePath}/${id}/notes`, payload, options);
   }
 
-  startExport(query: OrderListQuery, selectedIds: readonly number[] = []): Observable<ExportJobDispatch | undefined> {
+  startExport(
+    query: OrderListQuery,
+    selectedIds: readonly number[] = [],
+  ): Observable<ExportJobDispatch | undefined> {
     const { page: _page, ...filters } = query;
-    return this.api.post<ExportJobStatusResponse>('orders/exports', {
-      ...filters,
-      ...(selectedIds.length ? { selected_ids: selectedIds } : {}),
-      request_key: globalThis.crypto.randomUUID(),
-    }).pipe(map((job) => job && { job_id: job.job_id, status: job.status, estimated_count: selectedIds.length }));
+    return this.api
+      .post<ExportJobStatusResponse>('orders/exports', {
+        ...filters,
+        ...(selectedIds.length ? { selected_ids: selectedIds } : {}),
+        request_key: globalThis.crypto.randomUUID(),
+      })
+      .pipe(
+        map(
+          (job) =>
+            job && { job_id: job.job_id, status: job.status, estimated_count: selectedIds.length },
+        ),
+      );
   }
 
   exportStatus(id: string): Observable<ExportJobStatusResponse | undefined> {

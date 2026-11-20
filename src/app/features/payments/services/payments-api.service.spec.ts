@@ -141,11 +141,36 @@ describe('PaymentsApiService', () => {
   });
 
   it('settles and withdraws on their own routes', () => {
-    service.settleRefund(9, { comment: 'Sent by bank transfer' }).subscribe();
-    expectOne('/refunds/9/settle', 'POST').flush(envelope(refund()));
+    service
+      .settleRefund(9, { settlement_reference: 'TRX-9', comment: 'Sent by bank transfer' })
+      .subscribe();
+    const settle = expectOne('/refunds/9/settle', 'POST');
+    const body = settle.request.body as Record<string, unknown>;
+    expect(body['settlement_reference']).toBe('TRX-9');
+    expect(body['comment']).toBe('Sent by bank transfer');
+    settle.flush(envelope(refund()));
 
     service.withdrawRefund(9, { reason: 'Customer changed their mind' }).subscribe();
     expectOne('/refunds/9/withdraw', 'POST').flush(envelope(refund()));
+  });
+
+  /** An attached proof switches the settle to multipart; the browser sets the boundary. */
+  it('sends the settle as multipart when a proof file is attached', () => {
+    const proof = new File(['proof'], 'receipt.pdf', { type: 'application/pdf' });
+    service.settleRefund(9, { settlement_reference: 'TRX-9', proof }).subscribe();
+
+    const settle = expectOne('/refunds/9/settle', 'POST');
+    const body = settle.request.body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get('settlement_reference')).toBe('TRX-9');
+    expect(body.get('proof')).toBe(proof);
+    expect(settle.request.headers.get('Content-Type')).toBeNull();
+    settle.flush(envelope(refund()));
+  });
+
+  it('asks the gateway to verify a pending refund', () => {
+    service.verifyRefund(9).subscribe();
+    expectOne('/refunds/9/verify', 'POST').flush(envelope(refund()));
   });
 
   it('sends only the whitelisted filters', () => {
