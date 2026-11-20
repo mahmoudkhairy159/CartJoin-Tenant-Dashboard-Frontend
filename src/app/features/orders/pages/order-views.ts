@@ -13,7 +13,7 @@ import { statusTone } from '@shared/utils/status-tone';
 export function orderColumns(
   i18n: I18nService,
   locale: string,
-  /** Row → currency code; the payload carries only `currency_id`. */
+  /** Resolve the currency for a row's total. */
   currency: (row: OrderListItem) => string | undefined = () => undefined,
 ): readonly DataTableColumn<OrderListItem>[] {
   const dash = i18n.instant('orders.emptyValue');

@@ -131,9 +131,8 @@ export class OrderListComponent implements OnInit {
     orderColumns(this.i18n, this.locale, (row) => this.currencyCode(row)),
   );
 
-  /** The order payload carries a `currency_id`, not a code. */
   currencyCode(row: OrderListItem): string | undefined {
-    return this.currencyLookup.codeFor(row.currency_id);
+    return row.currency?.code?.trim() || this.currencyLookup.codeFor(row.currency_id);
   }
   readonly filterDefinitions = translatedComputed(() => orderFilters(this.i18n));
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));

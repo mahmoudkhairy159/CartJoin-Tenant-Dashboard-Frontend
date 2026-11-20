@@ -170,6 +170,7 @@ export type OrderListItem = Pick<
   | 'created_at'
 > & {
   user?: Pick<OrderCustomerSummary, 'id' | 'name'> | null;
+  currency?: { code: string } | null;
 };
 
 /**
