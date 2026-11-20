@@ -303,3 +303,12 @@
     </app-entity-card>
   </div>
 </ng-template>
+
+@if (record(); as editable) {
+  <app-cms-editorial-controls
+    resource="pages"
+    [record]="editable"
+    [editPermission]="permissions.update"
+    (updated)="reload()"
+  />
+}

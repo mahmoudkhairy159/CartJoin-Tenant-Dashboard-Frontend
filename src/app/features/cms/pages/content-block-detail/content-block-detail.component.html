@@ -48,7 +48,7 @@
           type="button"
           *appHasPermission="permissions.update"
           data-testid="content-block-toggle"
-          [disabled]="togglingId() !== null"
+          [disabled]="togglingId() !== null || !!current.moderation_held_at"
           (click)="toggleActive(current)"
         >
           <i class="ri-toggle-line" aria-hidden="true"></i>
@@ -184,3 +184,12 @@
     </div>
   }
 </ng-template>
+
+@if (record(); as editable) {
+  <app-cms-editorial-controls
+    resource="content-blocks"
+    [record]="editable"
+    [editPermission]="permissions.update"
+    (updated)="reload()"
+  />
+}

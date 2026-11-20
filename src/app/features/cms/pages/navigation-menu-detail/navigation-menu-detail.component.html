@@ -43,7 +43,7 @@
           type="button"
           *appHasPermission="permissions.update"
           data-testid="navigation-menu-toggle"
-          [disabled]="togglingId() !== null"
+          [disabled]="togglingId() !== null || !!current.moderation_held_at"
           (click)="toggleActive(current)"
         >
           <i class="ri-toggle-line" aria-hidden="true"></i>
@@ -234,3 +234,12 @@
     </app-entity-card>
   </div>
 </ng-template>
+
+@if (record(); as editable) {
+  <app-cms-editorial-controls
+    resource="navigation-menus"
+    [record]="editable"
+    [editPermission]="permissions.update"
+    (updated)="reload()"
+  />
+}

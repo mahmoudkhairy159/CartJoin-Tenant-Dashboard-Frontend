@@ -15,10 +15,14 @@ export interface CmsActionTarget {
   label: string | null;
 }
 
+export interface CmsVisibilityTarget extends CmsActionTarget {
+  active: boolean;
+  revision: number;
+}
+
 export interface CmsMutations {
   destroy(id: number): Observable<unknown>;
-  /** Absent for pages: they have no `toggle-is-active` route. */
-  toggleActive?(id: number): Observable<unknown>;
+  changeVisibility?(target: CmsVisibilityTarget): Observable<unknown>;
 }
 
 export interface CmsActionOutcome {
@@ -26,13 +30,6 @@ export interface CmsActionOutcome {
   onError?: (error: ApiError) => boolean | void;
 }
 
-/**
- * Shared confirm/toggle behaviour for the three CMS screens.
- *
- * `toggle-is-active` is PATCH and **not idempotent** (`is_active ? 0 : 1`), so
- * an in-flight guard prevents a double-submit flip, and the response carries
- * no state, so every success refetches.
- */
 export function createCmsActions(namespace: CmsNamespace, api: CmsMutations) {
   const confirm = createConfirmAction();
   const toast = inject(ToastService);
@@ -58,15 +55,14 @@ export function createCmsActions(namespace: CmsNamespace, api: CmsMutations) {
       });
     },
 
-    toggleActive(target: CmsActionTarget, outcome: CmsActionOutcome): void {
-      // Pages have no toggle route, so the mutation is optional here.
-      if (!api.toggleActive || togglingId() !== null) {
+    toggleActive(target: CmsVisibilityTarget, outcome: CmsActionOutcome): void {
+      if (!api.changeVisibility || togglingId() !== null) {
         return;
       }
 
       togglingId.set(target.id);
       api
-        .toggleActive(target.id)
+        .changeVisibility(target)
         .pipe(takeUntilDestroyed(destroyRef))
         .subscribe({
           next: () => {

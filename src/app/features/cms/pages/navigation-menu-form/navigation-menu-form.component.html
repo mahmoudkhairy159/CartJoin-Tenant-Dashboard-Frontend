@@ -1,3 +1,4 @@
+<div class="cms-live-workspace">
 <mat-card class="mb-25 tagus-card">
   <mat-card-header>
     <h5 class="mb-0">{{ titleKey() | translate }}</h5>
@@ -34,26 +35,19 @@
               <label class="d-block mb-12 fw-medium gray-color" for="navigation-menu-location">
                 {{ 'navigationMenus.form.fields.location' | translate }}<span>*</span>
               </label>
-              <input
-                id="navigation-menu-location"
-                class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="locationMaxLength"
-                formControlName="location"
-                data-testid="navigation-menu-location"
-              />
+              <mat-select id="navigation-menu-location" class="input-control" formControlName="location" data-testid="navigation-menu-location">
+                <mat-option value="header">{{ 'cmsEditorial.locationHeader' | translate }}</mat-option>
+                <mat-option value="footer">{{ 'cmsEditorial.locationFooter' | translate }}</mat-option>
+                <mat-option value="mobile">{{ 'cmsEditorial.locationMobile' | translate }}</mat-option>
+                @if (legacyLocation(); as location) { <mat-option [value]="location">{{ location }}</mat-option> }
+              </mat-select>
               <p class="muted-color mt-8 mb-0">
                 {{ 'navigationMenus.form.hints.location' | translate }}
               </p>
             </div>
           </div>
 
-          <div class="col-lg-6 d-flex align-items-center">
-            <mat-checkbox formControlName="is_active" data-testid="navigation-menu-is-active">
-              {{ 'navigationMenus.form.fields.isActive' | translate }}
-            </mat-checkbox>
-          </div>
+
         </div>
 
         <!--
@@ -91,7 +85,7 @@
             <p class="muted-color mb-15">{{ 'navigationMenus.form.items.empty' | translate }}</p>
           }
 
-          @for (item of items.controls; track $index) {
+          @for (item of items.controls; track item) {
             <article class="cms-list__item" [formGroup]="item">
               <div class="cms-list__item-header">
                 <span class="fw-medium">
@@ -141,7 +135,7 @@
                       class="d-block mb-12 fw-medium gray-color"
                       [attr.for]="'navigation-item-label-' + $index"
                     >
-                      {{ 'navigationMenus.form.items.label' | translate }}<span>*</span>
+                      {{ 'cmsEditorial.labelEn' | translate }}<span>*</span>
                     </label>
                     <input
                       [id]="'navigation-item-label-' + $index"
@@ -178,6 +172,18 @@
                   </div>
                 </div>
 
+                <div class="col-lg-6">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12" [attr.for]="'navigation-item-ar-' + $index">{{ 'cmsEditorial.labelAr' | translate }}</label>
+                    <input [id]="'navigation-item-ar-' + $index" class="input-control" formControlName="label_ar" dir="rtl" [maxlength]="labelMaxLength" />
+                  </div>
+                </div>
+                @if (item.touched && item.hasError('missingDestination')) {
+                  <p role="alert">{{ 'cmsEditorial.chooseDestination' | translate }}</p>
+                }
+                @if (item.controls.unavailable.value) {
+                  <p class="muted-color">{{ 'cmsEditorial.unavailableTarget' | translate }}</p>
+                }
                 @if (item.controls.link_kind.value === 'entity') {
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
@@ -191,6 +197,7 @@
                         [id]="'navigation-item-entity-type-' + $index"
                         class="input-control"
                         formControlName="entity_type"
+                        (selectionChange)="item.controls.entity_id.setValue(null)"
                         [attr.data-testid]="'navigation-item-entity-type-' + $index"
                       >
                         @for (type of entityTypes; track type) {
@@ -213,6 +220,13 @@
                         [label]="'navigationMenus.form.items.page' | translate"
                         [placeholder]="'filters.selectPlaceholder' | translate"
                         [source]="pageSource"
+                      />
+                    } @else if (item.controls.entity_type.value === productType) {
+                      <app-entity-select
+                        formControlName="entity_id"
+                        [label]="'cmsEditorial.product' | translate"
+                        [placeholder]="'filters.selectPlaceholder' | translate"
+                        [source]="productSource"
                       />
                     } @else {
                       <app-entity-select
@@ -255,10 +269,11 @@
                       <input
                         [id]="'navigation-item-url-' + $index"
                         class="input-control"
-                        type="url"
+                        type="text"
                         dir="ltr"
                         [maxlength]="urlMaxLength"
                         formControlName="url"
+                        [attr.aria-invalid]="item.touched && item.hasError('missingDestination')"
                         [attr.data-testid]="'navigation-item-url-' + $index"
                       />
                       <p class="muted-color mt-8 mb-0">
@@ -283,7 +298,7 @@
                     <mat-select
                       [id]="'navigation-item-parent-' + $index"
                       class="input-control"
-                      formControlName="parent_id"
+                      formControlName="parent_client_id"
                       [attr.data-testid]="'navigation-item-parent-' + $index"
                     >
                       <mat-option [value]="null">
@@ -296,7 +311,7 @@
                       }
                     </mat-select>
                     <p class="muted-color mt-8 mb-0">
-                      {{ 'navigationMenus.form.items.parentHint' | translate }}
+                      {{ 'cmsEditorial.parentHint' | translate }}
                     </p>
                   </div>
                 </div>
@@ -347,7 +362,7 @@
             testId="save-navigation-menu"
             [loading]="busy()"
           >
-            {{ 'actions.save' | translate }}
+            {{ 'cmsLive.saveDraft' | translate }}
           </app-action-button>
           <app-action-button
             type="button"
@@ -363,3 +378,7 @@
     }
   </mat-card-content>
 </mat-card>
+  @if (status() === 'ready') {
+    <app-cms-live-preview kind="navigation-menus" [recordId]="recordId()" [draft]="liveDraft()" />
+  }
+</div>

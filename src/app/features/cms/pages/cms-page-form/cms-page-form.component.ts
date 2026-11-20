@@ -1,3 +1,7 @@
+import { CmsLivePreviewComponent } from '../../components/cms-live-preview/cms-live-preview.component';
+import { CmsPreviewBlock, CmsPreviewDraft } from '../../components/cms-live-preview/cms-live-preview.model';
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { ApiClient } from '@core/api/api-client.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +11,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -71,6 +75,7 @@ const LOCALES = ['en', 'ar'] as const;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsLivePreviewComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -85,7 +90,7 @@ const LOCALES = ['en', 'ar'] as const;
     TranslatableInputComponent,
   ],
   templateUrl: './cms-page-form.component.html',
-  styleUrl: './cms-page-form.component.scss',
+  styleUrls: ['./cms-page-form.component.scss', '../_cms-live-workspace.scss'],
 })
 export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -110,7 +115,7 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
   readonly record = signal<CmsPage | null>(null);
-  private readonly recordId = signal<number | null>(null);
+  readonly recordId = signal<number | null>(null);
 
   readonly isCreateMode = computed(() => this.recordId() === null);
   readonly titleKey = computed(() =>
@@ -146,6 +151,7 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
       label: this.i18n.instant('cmsPages.form.fields.title'),
       required: true,
     },
+    { controlName: 'slug', label: this.i18n.instant('cmsEditorial.slug') },
     { controlName: 'meta_title', label: this.i18n.instant('cmsPages.form.fields.metaTitle') },
     {
       controlName: 'meta_description',
@@ -156,9 +162,26 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly form = this.fb.group({
+    slug: ['', [Validators.maxLength(255), Validators.pattern(/^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*$/u)]],
     sort_order: this.fb.control<number | null>(null, Validators.min(CMS_SORT_ORDER_MIN)),
     en: this.localeGroup(),
     ar: this.localeGroup(),
+  });
+
+  private readonly liveForm = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+
+  private readonly previewApi = inject(ApiClient);
+  private readonly previewBlocks = signal<{ en: CmsPreviewBlock[]; ar: CmsPreviewBlock[] }>({ en: [], ar: [] });
+
+  readonly liveDraft = computed<CmsPreviewDraft>(() => {
+    const form = this.liveForm();
+    return {
+      en: { title: form.en.title, html: form.en.content, blocks: this.previewBlocks().en },
+      ar: { title: form.ar.title || form.en.title, html: form.ar.content || form.en.content, blocks: this.previewBlocks().ar },
+    };
   });
 
   constructor() {
@@ -195,6 +218,7 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
           }
           this.record.set(page);
           this.patch(page);
+          this.loadPreviewBlocks(page);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -216,6 +240,8 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const payload: CmsPagePayload = {
+      ...(raw.slug.trim() ? { slug: raw.slug.trim() } : {}),
+      ...(this.record() ? { revision: this.record()?.revision ?? 0 } : {}),
       sort_order: raw.sort_order,
       en: this.localePayload(raw.en),
       ar: this.localePayload(raw.ar),
@@ -228,21 +254,38 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
         : this.api.updateRecord(id, payload, formWriteOptions());
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (saved) => {
         this.submitState.finish();
         this.form.markAsPristine();
-        this.toast.success(id === null ? 'cmsPages.created' : 'cmsPages.updated');
-        this.backToList();
+        this.toast.success('cmsLive.draftSaved');
+        const savedId = saved?.id ?? id;
+        if (savedId !== null) {
+          void this.router.navigate(['/cms/pages', savedId]);
+        } else {
+          this.backToList();
+        }
       },
       error: (error: ApiError) =>
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }),
     });
   }
 
+  private loadPreviewBlocks(page: CmsPage): void {
+    this.previewBlocks.set({ en: [], ar: [] });
+    if (!page.block_placements?.length) return;
+    const load = (locale: 'en' | 'ar') => this.previewApi
+      .get<{ blocks?: CmsPreviewBlock[] }>('cms/pages/' + page.id + '/preview', { params: { locale } })
+      .pipe(map((result) => result?.blocks ?? []), catchError(() => of([])));
+    forkJoin({ en: load('en'), ar: load('ar') }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
+      if (this.recordId() === page.id) this.previewBlocks.set(result);
+    });
+  }
+
   private localeGroup() {
     return this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(CMS_PAGE_TITLE_MAX_LENGTH)]],
-      content: [''],
+      slug: ['', [Validators.maxLength(255), Validators.pattern(/^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]*$/u)]],
+      content: ['', Validators.maxLength(150000)],
       meta_title: ['', Validators.maxLength(CMS_PAGE_META_TITLE_MAX_LENGTH)],
       meta_description: ['', Validators.maxLength(CMS_PAGE_META_DESCRIPTION_MAX_LENGTH)],
     });
@@ -250,12 +293,14 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
 
   private localePayload(raw: {
     title: string;
+    slug: string;
     content: string;
     meta_title: string;
     meta_description: string;
   }): CmsPageTranslationPayload {
     return {
       title: raw.title.trim(),
+      ...(raw.slug.trim() ? { slug: raw.slug.trim() } : {}),
       content: raw.content,
       meta_title: raw.meta_title.trim(),
       meta_description: raw.meta_description.trim(),
@@ -264,6 +309,7 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
 
   private patch(page: CmsPage): void {
     this.form.patchValue({
+      slug: page.slug ?? '',
       sort_order: page.sort_order,
     });
 
@@ -271,6 +317,7 @@ export class CmsPageFormComponent implements CanLeaveWithUnsavedChanges {
       const translation: Partial<CmsPageTranslation> = cmsTranslation(page.translations, locale);
       this.form.controls[locale].patchValue({
         title: translation.title ?? '',
+        slug: translation.slug ?? '',
         content: translation.content ?? '',
         meta_title: translation.meta_title ?? '',
         meta_description: translation.meta_description ?? '',

@@ -1,3 +1,4 @@
+<div class="cms-live-workspace">
 <mat-card class="mb-25 tagus-card">
   <mat-card-header>
     <h5 class="mb-0">{{ titleKey() | translate }}</h5>
@@ -76,33 +77,63 @@
           </div>
         </div>
 
-        <!--
-          Both locales are `nullable`: an empty one is a legal placeholder.
-
-          This is the one translatable form on the feature that does **not**
-          use `app-translatable-input`. A block translates exactly one field,
-          `content`, and that field is rich text — the shared control renders
-          inputs and textareas only, so routing the body through it would
-          replace the editor with a plain textarea. There is also no hardcoded
-          `dir` here to remove: `app-rich-text-input` owns its own direction.
-        -->
-        <div class="row" formGroupName="en">
-          <div class="col-lg-12">
-            <app-rich-text-input formControlName="content" [label]="labels().en" />
+        <div class="tagus-form-group">
+          <label for="cms-block-image" class="d-block mb-8">{{ 'cmsEditorial.imageUrl' | translate }}</label>
+          <input id="cms-block-image" class="input-control" formControlName="image_url" dir="ltr" maxlength="2048" />
+        </div>
+        @if (form.controls.type.value === imageCtaType) {
+          <div class="tagus-form-group">
+            <label for="cms-block-link-url" class="d-block mb-8">{{ 'cmsEditorial.ctaDestination' | translate }}</label>
+            <input id="cms-block-link-url" class="input-control" formControlName="link_url" dir="ltr" maxlength="2048" />
           </div>
-        </div>
-
-        <div class="row" formGroupName="ar">
-          <div class="col-lg-12">
-            <app-rich-text-input formControlName="content" [label]="labels().ar" />
+        }
+        @if (form.controls.type.value === productListType) {
+          <div class="tagus-form-group">
+            <app-entity-select
+              [formControl]="selectedProduct"
+              [label]="'cmsEditorial.product' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="productSource"
+            />
+            <app-action-button variant="secondary" [disabled]="productIds().length >= 12" (clicked)="addProduct()">
+              {{ 'cmsEditorial.addProduct' | translate }}
+            </app-action-button>
+            <ol>
+              @for (id of productIds(); track id) {
+                <li>
+                  <bdi>#{{ id }}</bdi>
+                  <app-action-button variant="secondary" (clicked)="removeProduct(id)">
+                    {{ 'navigationMenus.form.items.remove' | translate }}
+                  </app-action-button>
+                </li>
+              }
+            </ol>
           </div>
-        </div>
+        }
+        @for (locale of ['en', 'ar']; track locale) {
+          <div class="tagus-form-group" [formGroupName]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
+            <label [attr.for]="'cms-block-title-' + locale" class="d-block mb-8">
+              {{ 'cmsEditorial.blockTitle' | translate }} · {{ locale.toUpperCase() }}
+            </label>
+            <input [id]="'cms-block-title-' + locale" class="input-control" formControlName="title" maxlength="255" />
+            @if (form.controls.type.value === htmlType) {
+              <app-rich-text-input formControlName="content" [label]="locale.toUpperCase()" />
+            } @else {
+              <label [attr.for]="'cms-block-body-' + locale" class="d-block mt-8 mb-8">
+                {{ 'cmsEditorial.blockBody' | translate }}
+              </label>
+              <textarea [id]="'cms-block-body-' + locale" class="input-control" formControlName="content" rows="7" maxlength="32000"></textarea>
+            }
+            <label [attr.for]="'cms-block-alt-' + locale" class="d-block mt-8 mb-8">{{ 'cmsEditorial.alt' | translate }}</label>
+            <input [id]="'cms-block-alt-' + locale" class="input-control" formControlName="image_alt" maxlength="255" />
+            @if (form.controls.type.value === imageCtaType) {
+              <label [attr.for]="'cms-block-cta-' + locale" class="d-block mt-8 mb-8">{{ 'cmsEditorial.ctaLabel' | translate }}</label>
+              <input [id]="'cms-block-cta-' + locale" class="input-control" formControlName="cta_label" maxlength="255" />
+            }
+          </div>
+        }
 
-        <div class="mb-15">
-          <mat-checkbox formControlName="is_active" data-testid="content-block-is-active">
-            {{ 'contentBlocks.form.fields.isActive' | translate }}
-          </mat-checkbox>
-        </div>
+
 
         <div class="app-form-actions">
           <app-action-button
@@ -112,7 +143,7 @@
             testId="save-content-block"
             [loading]="busy()"
           >
-            {{ 'actions.save' | translate }}
+            {{ 'cmsLive.saveDraft' | translate }}
           </app-action-button>
           <app-action-button
             type="button"
@@ -128,3 +159,7 @@
     }
   </mat-card-content>
 </mat-card>
+  @if (status() === 'ready') {
+    <app-cms-live-preview kind="content-blocks" [recordId]="recordId()" [draft]="liveDraft()" />
+  }
+</div>

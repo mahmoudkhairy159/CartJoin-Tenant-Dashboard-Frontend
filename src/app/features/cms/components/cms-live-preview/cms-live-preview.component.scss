@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.cms-preview {
+  color: var(--blackColor);
+  background: var(--whiteColor);
+  border: 1px solid var(--borderColor);
+  border-radius: var(--borderRadius, 8px);
+}
+
+.cms-preview__header {
+  padding: 1rem 1.125rem;
+  border-block-end: 1px solid var(--borderColor);
+}
+
+.cms-preview__header h2 {
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 650;
+  margin: 0 0 0.25rem;
+}
+
+.cms-preview__header p,
+.cms-preview__message p {
+  color: var(--paragraphColor);
+  margin: 0;
+}
+
+.cms-preview__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1rem;
+  margin-block-start: 1rem;
+}
+
+.cms-preview__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--borderColor);
+  border-radius: 0.5rem;
+}
+
+.cms-preview__group button,
+.cms-preview__retry {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font: inherit;
+  padding: 0.3125rem 0.5rem;
+  min-block-size: 2.25rem;
+}
+
+.cms-preview__group button:hover,
+.cms-preview__retry:hover {
+  border-color: var(--borderColor);
+}
+
+.cms-preview__group button[aria-pressed='true'],
+.cms-preview__retry {
+  color: var(--primaryColor);
+  border-color: currentColor;
+  font-weight: 650;
+}
+
+.cms-preview__group button:focus-visible,
+.cms-preview__retry:focus-visible {
+  outline: 2px solid var(--primaryColor);
+  outline-offset: 2px;
+}
+
+.cms-preview__viewport {
+  min-inline-size: 0;
+  min-block-size: 12rem;
+  padding-block: 0.875rem;
+  overflow: auto;
+  background: var(--bodyBgColor, var(--whiteColor));
+}
+
+.cms-preview__screen {
+  inline-size: max-content;
+  overflow: hidden;
+  position: relative;
+  margin-inline: auto;
+  background: var(--whiteColor);
+}
+
+.cms-preview__screen iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  border: 0;
+}
+
+.cms-preview__message {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 1rem;
+}

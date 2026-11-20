@@ -1,0 +1,56 @@
+<aside class="cms-preview" aria-labelledby="cms-live-preview-heading">
+  <header class="cms-preview__header">
+    <h2 id="cms-live-preview-heading">{{ 'cmsLive.title' | translate }}</h2>
+    <p>{{ 'cmsLive.description' | translate }}</p>
+    <div class="cms-preview__controls">
+      <div class="cms-preview__group" role="group" [attr.aria-label]="'cmsLive.device' | translate">
+        @for (option of deviceOptions; track option) {
+          <button
+            type="button"
+            [attr.aria-pressed]="device() === option"
+            (click)="device.set(option)"
+          >{{ ('cmsLive.' + option) | translate }}</button>
+        }
+      </div>
+      <div class="cms-preview__group" role="group" [attr.aria-label]="'cmsLive.language' | translate">
+        @for (option of localeOptions; track option) {
+          <button type="button" [attr.aria-pressed]="locale() === option" (click)="locale.set(option)">
+            {{ ('cmsLive.' + option) | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+  <div #viewport class="cms-preview__viewport">
+    @if (status() === 'loading' || status() === 'connecting') {
+      <app-loading-block [label]="'cmsLive.connecting' | translate" />
+    }
+    @if (status() === 'unavailable') {
+      <div class="cms-preview__message" role="status">
+        <p>{{ 'cmsLive.unavailable' | translate }}</p>
+        <button type="button" class="cms-preview__retry" (click)="retry()">
+          {{ 'actions.retry' | translate }}
+        </button>
+      </div>
+    }
+    @if (frame(); as current) {
+      <div
+        class="cms-preview__screen"
+        [hidden]="status() !== 'ready'"
+        [style.width.px]="frameWidth() * scale()"
+        [style.height.px]="frameHeight * scale()"
+      >
+        <iframe
+          #iframe
+          [src]="current.url"
+          [title]="'cmsLive.title' | translate"
+          [style.width.px]="frameWidth()"
+          [style.height.px]="frameHeight"
+          [style.transform]="'scale(' + scale() + ')'"
+          sandbox="allow-scripts allow-same-origin"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
+    }
+  </div>
+</aside>

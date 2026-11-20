@@ -30,17 +30,28 @@ export interface CmsPageTranslation {
 }
 
 export interface CmsPageMedia {
+  is_social?: boolean;
   id: number;
   url: string | null;
   file_name: string | null;
   mime_type: string | null;
   size: number | null;
   alt_text: string | null;
+  alt_text_en?: string | null;
+  alt_text_ar?: string | null;
   sort_order: number | null;
 }
 
 /** A page row. `title` and `content` are the **current locale's** values. */
 export interface CmsPage {
+  has_unpublished_changes?: boolean;
+  scheduled_at?: string | null;
+  editor_timezone?: string | null;
+  schedule_error?: string | null;
+  block_placements?: CmsBlockPlacement[];
+  revision?: number;
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   slug: string | null;
   status: CmsPageStatus | null;
@@ -73,6 +84,8 @@ export interface CmsPageTranslationPayload {
  * The tenant form supplies locale titles for server-generated slugs.
  */
 export interface CmsPagePayload {
+  revision?: number;
+  block_placements?: CmsBlockPlacement[];
   slug?: string;
   sort_order?: number | null;
   en: CmsPageTranslationPayload;
@@ -128,10 +141,21 @@ export function isCmsPageLive(status: CmsPageStatus | null | undefined): boolean
 }
 
 export interface ContentBlockTranslation {
+  title?: string | null;
+  body?: string | null;
+  image_alt?: string | null;
+  cta_label?: string | null;
   content?: string | null;
 }
 
 export interface ContentBlock {
+  has_unpublished_changes?: boolean;
+  image_url?: string | null;
+  link_url?: string | null;
+  product_ids?: number[];
+  revision?: number;
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   /** snake_case machine key, unique per tenant (e.g. `footer_text`). */
   key: string | null;
@@ -152,11 +176,15 @@ export interface ContentBlock {
  * be created as a placeholder and filled in later.
  */
 export interface ContentBlockPayload {
+  revision?: number;
+  image_url?: string | null;
+  link_url?: string | null;
+  product_ids?: number[];
   key: string;
   type?: ContentBlockType | null;
   is_active?: 0 | 1;
-  en: { content?: string };
-  ar: { content?: string };
+  en: ContentBlockTranslation;
+  ar: ContentBlockTranslation;
 }
 
 export const CONTENT_BLOCK_KEY_MAX_LENGTH = 255;
@@ -173,6 +201,9 @@ export interface NavigationMenuTranslation {
  * deleted.
  */
 export interface NavigationMenuItem {
+  translations?: Record<string, { label?: string | null }> | null;
+  href?: string | null;
+  target_available?: boolean;
   id: number;
   parent_id: number | null;
   label: string | null;
@@ -188,6 +219,10 @@ export interface NavigationMenuItem {
 }
 
 export interface NavigationMenu {
+  has_unpublished_changes?: boolean;
+  revision?: number;
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   /** snake_case location a storefront renders against (`header`, `footer`). */
   location: string | null;
@@ -206,6 +241,9 @@ export interface NavigationMenu {
  * without one is created, and any existing item the payload omits is deleted.
  */
 export interface NavigationMenuItemPayload {
+  client_id?: string;
+  parent_client_id?: string | null;
+  translations?: Record<string, { label: string }>;
   id?: number | null;
   label: string;
   url?: string | null;
@@ -226,6 +264,7 @@ export interface NavigationMenuItemPayload {
  * structure.
  */
 export interface NavigationMenuPayload {
+  revision?: number;
   location: string;
   is_active?: 0 | 1;
   en: { name: string; slug?: string };
@@ -249,6 +288,7 @@ export type NavigationMenuItemTarget = (typeof NAVIGATION_MENU_ITEM_TARGETS)[num
 export const NAVIGATION_MENU_ITEM_ENTITY_TYPES = [
   NavigationMenuItemLinkType.CMS_PAGE,
   NavigationMenuItemLinkType.CATEGORY,
+  NavigationMenuItemLinkType.PRODUCT,
 ] as const;
 
 /** How an item is edited: the three shapes the form offers, not the enum. */
@@ -272,4 +312,9 @@ export function cmsTranslation<T>(
   locale: string,
 ): Partial<T> {
   return translations?.[locale] ?? {};
+}
+
+export interface CmsBlockPlacement {
+  block_id: number;
+  sort_order: number;
 }
