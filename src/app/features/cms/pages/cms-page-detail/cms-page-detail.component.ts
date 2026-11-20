@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { CmsEditorialControlsComponent } from '../../components/cms-editorial-controls/cms-editorial-controls.component';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
@@ -73,6 +74,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     CmsEditorialControlsComponent,
     LifecycleCardComponent,
     RelativeDateComponent,

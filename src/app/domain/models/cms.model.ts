@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { CmsPageStatus } from '@domain/enums/cms-page-status';
 import { ContentBlockType } from '@domain/enums/content-block-type';
 import { NavigationMenuItemLinkType } from '@domain/enums/navigation-menu-item-link-type';
@@ -34,6 +35,7 @@ export interface CmsPageMedia {
   id: number;
   url: string | null;
   file_name: string | null;
+  variants?: readonly ImageSource[];
   mime_type: string | null;
   size: number | null;
   alt_text: string | null;

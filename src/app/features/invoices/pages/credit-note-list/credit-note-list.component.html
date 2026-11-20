@@ -15,7 +15,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'creditNotes.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'creditNotes.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'creditNotes.list.error.title' | translate"

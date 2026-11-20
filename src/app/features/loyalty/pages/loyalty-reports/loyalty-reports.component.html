@@ -2,7 +2,7 @@
   <!-- Liability and aging share one permission, so they share one panel. -->
   <div *appHasPermission="permissions.liabilityView" class="loyalty-list__grid-item">
     @if (liabilityStatus() === 'loading') {
-      <app-loading-block [label]="'loyalty.reports.liability.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'loyalty.reports.liability.loading' | translate" />
     } @else if (liabilityStatus() === 'error') {
       <app-error-state
         [title]="'loyalty.reports.liability.title' | translate"
@@ -23,7 +23,7 @@
   <div *appHasPermission="permissions.liabilityView" class="loyalty-list__grid-item">
     <app-entity-card [title]="'loyalty.reports.aging.title' | translate">
       @if (agingStatus() === 'loading') {
-        <app-loading-block [label]="'loyalty.reports.aging.loading' | translate" />
+        <app-loading-block layout="cards" [label]="'loyalty.reports.aging.loading' | translate" />
       } @else if (agingStatus() === 'error') {
         <app-error-state
           [title]="'loyalty.reports.aging.title' | translate"
@@ -54,7 +54,7 @@
 
   <div *appHasPermission="permissions.reportsView" class="loyalty-list__grid-item">
     @if (engagementStatus() === 'loading') {
-      <app-loading-block [label]="'loyalty.reports.engagement.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'loyalty.reports.engagement.loading' | translate" />
     } @else if (engagementStatus() === 'error') {
       <app-error-state
         [title]="'loyalty.reports.engagement.title' | translate"

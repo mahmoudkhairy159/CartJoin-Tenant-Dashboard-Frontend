@@ -29,7 +29,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'invoices.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'invoices.list.error.title' | translate"

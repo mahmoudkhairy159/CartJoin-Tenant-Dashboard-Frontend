@@ -23,7 +23,7 @@
     }}</app-alert>
   }
   @if (loading()) {
-    <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="detail" [label]="'operations.loading' | translate" [repeat]="3" />
   } @else if (record(); as item) {
     <dl class="operations-details">
       <div>

@@ -1,3 +1,4 @@
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -42,7 +43,7 @@ interface Purchase {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './gift-card-purchases.component.html',
   styleUrl: './gift-card-operations.scss',
 })

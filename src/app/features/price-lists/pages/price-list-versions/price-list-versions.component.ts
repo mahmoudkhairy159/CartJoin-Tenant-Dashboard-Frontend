@@ -23,6 +23,7 @@ import { DateFieldComponent } from '@shared/components/date-field/date-field.com
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { numericRouteId } from '@shared/utils/route-params';
 import { isValidTimezone } from '@shared/utils/timezone.util';
 import { PriceListVersion, PriceListVersions } from '../../models/price-list-versions.model';
@@ -41,7 +42,7 @@ import { VendorAgreementEditorComponent } from './vendor-agreement-editor.compon
   imports: [
     RouterLink, TranslatePipe, ReactiveFormsModule, MatCheckboxModule, ActionButtonComponent,
     AlertComponent, DateFieldComponent, EntityCardComponent, EntitySelectComponent,
-    LoadingBlockComponent, PriceListDraftTiersComponent, PriceListPreviewComponent,
+    LoadingBlockComponent, PaginatorComponent, PriceListDraftTiersComponent, PriceListPreviewComponent,
     PriceListDraftCsvComponent, VendorAgreementEditorComponent,
   ],
   templateUrl: './price-list-versions.component.html',
@@ -61,12 +62,18 @@ export class PriceListVersionsComponent implements CanLeaveWithUnsavedChanges {
   private readonly tiers = viewChild(PriceListDraftTiersComponent);
   private readonly csv = viewChild(PriceListDraftCsvComponent);
   private loadRequest?: Subscription;
+  private historyRequest?: Subscription;
 
   readonly permission = PRICE_LIST_PERMISSIONS;
   readonly audience = PriceListAudience;
   readonly listId = signal<number | null>(null);
   readonly list = signal<PriceList | null>(null);
   readonly data = signal<PriceListVersions | null>(null);
+  readonly historyPage = computed(() => {
+    const data = this.data();
+    return data ? { data: data.versions, items: data.versions, pagination: data.pagination } : null;
+  });
+  readonly historyLoading = signal(false);
   readonly contracts = signal<ContractCatalog | null>(null);
   readonly draft = computed(() => this.data()?.draft ?? null);
   readonly timezone = computed(() => {
@@ -109,6 +116,7 @@ export class PriceListVersionsComponent implements CanLeaveWithUnsavedChanges {
     });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.loadRequest?.unsubscribe();
+      this.historyRequest?.unsubscribe();
       this.listId.set(numericRouteId(params.get('id')));
       this.list.set(null);
       this.data.set(null);
@@ -151,6 +159,7 @@ export class PriceListVersionsComponent implements CanLeaveWithUnsavedChanges {
     }
     if (discardEdits) this.tiers()?.cancelEdit();
     this.loadRequest?.unsubscribe();
+    this.historyRequest?.unsubscribe();
     this.loading.set(true);
     this.loadFailed.set(false);
     this.error.set(null);
@@ -171,6 +180,28 @@ export class PriceListVersionsComponent implements CanLeaveWithUnsavedChanges {
           this.error.set(error.message || 'errors.generic');
           this.loadFailed.set(true);
         },
+      });
+  }
+
+  changeHistoryPage(event: PaginatorPageEvent): void {
+    const id = this.listId();
+    if (id === null || this.loading()) return;
+
+    this.historyRequest?.unsubscribe();
+    this.historyLoading.set(true);
+    this.error.set(null);
+    this.historyRequest = this.api.versions(id, event.page, event.per_page)
+      .pipe(finalize(() => this.historyLoading.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          if (page) {
+            this.data.update((current) => current && {
+              ...current, versions: page.versions, pagination: page.pagination,
+              active_version_id: page.active_version_id,
+            });
+          }
+        },
+        error: (error: ApiError) => this.error.set(error.message || 'errors.generic'),
       });
   }
 

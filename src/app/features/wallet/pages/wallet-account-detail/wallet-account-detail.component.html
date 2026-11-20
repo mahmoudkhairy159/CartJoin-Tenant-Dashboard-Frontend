@@ -344,7 +344,7 @@
       <ng-template appDetailTabContent="ledger">
         <div class="app-detail-tabs__panel">
           @if (ledgerStatus() === 'loading' && !ledgerPage()) {
-            <app-loading-block [label]="'wallet.ledger.loading' | translate" />
+            <app-loading-block layout="table" [columnCount]="(ledgerColumnDefs()).length" [label]="'wallet.ledger.loading' | translate" />
           } @else if (ledgerStatus() === 'error' && !ledgerPage()) {
             <app-error-state
               [title]="'wallet.ledger.error.title' | translate"

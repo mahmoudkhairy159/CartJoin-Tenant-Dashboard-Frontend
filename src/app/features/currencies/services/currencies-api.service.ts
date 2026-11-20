@@ -54,13 +54,14 @@ export class CurrenciesApiService extends CrudApiService<CurrencyDetail, number,
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,
+        page: query.page,
         per_page: query.per_page ?? CURRENCY_DROPDOWN_PAGE_SIZE,
         isActive: query.isActive,
       }),
     });
   }
 
-  override listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
-    return this.dropdown({ search });
+  override listDropdown(search?: string, perPage?: number, page?: number): Observable<Paginated<DropdownOption> | undefined> {
+    return this.dropdown({ search, per_page: perPage, page });
   }
 }

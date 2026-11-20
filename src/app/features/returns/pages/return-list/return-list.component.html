@@ -25,7 +25,7 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'returns.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'returns.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'returns.list.error.title' | translate"

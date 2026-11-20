@@ -29,7 +29,7 @@ import { ListStatus } from '@shared/utils/list-page';
   imports: [EmptyStateComponent, ErrorStateComponent, LoadingBlockComponent],
   template: `
     @if (status() === 'loading' && !hasData()) {
-      <app-loading-block [label]="loadingLabel()" />
+      <app-loading-block layout="table" [columnCount]="columnCount()" [label]="loadingLabel()" />
     } @else if (status() === 'error' && !hasData()) {
       <app-error-state
         [title]="errorTitle()"
@@ -76,6 +76,7 @@ export class ListPageComponent {
   readonly hasItems = input.required<boolean>();
   readonly isFiltered = input.required<boolean>();
 
+  readonly columnCount = input(4);
   readonly loadingLabel = input.required<string>();
 
   readonly errorTitle = input.required<string>();

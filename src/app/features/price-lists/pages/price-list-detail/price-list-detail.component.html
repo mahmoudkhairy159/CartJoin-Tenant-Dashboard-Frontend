@@ -134,7 +134,7 @@
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
           @if (itemsStatus() === 'loading') {
-            <app-loading-block [label]="'priceLists.items.loading' | translate" />
+            <app-loading-block layout="detail" [label]="'priceLists.items.loading' | translate" />
           } @else if (itemsStatus() === 'error') {
             <app-error-state
               [title]="'priceLists.items.error.title' | translate"

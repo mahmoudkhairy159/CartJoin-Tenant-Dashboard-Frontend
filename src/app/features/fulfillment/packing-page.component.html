@@ -21,7 +21,7 @@
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
 @if (loading()) {
-  <app-loading-block [label]="'packing.loading' | translate" [repeat]="3" />
+  <app-loading-block layout="cards" [label]="'packing.loading' | translate" [repeat]="3" />
 }
 @if (error()) {
   <app-alert tone="danger">{{ error() | translate }}</app-alert>

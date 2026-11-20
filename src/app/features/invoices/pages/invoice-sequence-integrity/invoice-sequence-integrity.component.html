@@ -2,7 +2,7 @@
   <app-entity-card [title]="'invoices.sequences.heading' | translate">
     <p class="muted-color">{{ 'invoices.sequences.description' | translate }}</p>
     @if (rows() === undefined) {
-      <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+      <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.sequences.loading' | translate" />
     } @else if (rows() === null) {
       <app-error-state
         [title]="'invoices.sequences.error.title' | translate"

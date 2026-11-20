@@ -1,6 +1,6 @@
 @if (status() === 'loading') {
   <app-entity-card [title]="'giftCardLiability.title' | translate">
-    <app-loading-block [label]="'giftCardLiability.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'giftCardLiability.loading' | translate" />
   </app-entity-card>
 } @else if (status() === 'error') {
   <app-entity-card [title]="'giftCardLiability.title' | translate">

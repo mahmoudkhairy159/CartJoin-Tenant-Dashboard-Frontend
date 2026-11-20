@@ -91,6 +91,7 @@ export class StorefrontApiService {
 
   homeCategories(query: {
     search?: string;
+    page?: number;
     per_page: number;
   }): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>('storefront/home-config/categories', {

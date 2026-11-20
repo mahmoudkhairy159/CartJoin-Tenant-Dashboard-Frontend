@@ -16,7 +16,7 @@
   </form>
 
   @if (loading()) {
-    <app-loading-block [label]="'bannerPerformance.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="cards" [label]="'bannerPerformance.loading' | translate" [repeat]="3" />
   }
   @if (error(); as message) {
     <app-alert tone="danger">{{ message | translate }}</app-alert>

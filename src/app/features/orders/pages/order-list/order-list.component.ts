@@ -27,7 +27,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiClient } from '@core/api/api-client.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { Order } from '@domain/models/order.model';
+import { OrderListItem } from '@domain/models/order.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -104,7 +104,7 @@ export class OrderListComponent implements OnInit {
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly pageSize = ORDER_PAGE_SIZE;
 
-  private list!: ListPageController<Order, OrderFilters>;
+  private list!: ListPageController<OrderListItem, OrderFilters>;
 
   get status() {
     return this.list.status;
@@ -158,7 +158,7 @@ export class OrderListComponent implements OnInit {
   readonly shippingVariant = shippingStatusVariant;
 
   ngOnInit(): void {
-    this.list = new ListPageController<Order, OrderFilters>(
+    this.list = new ListPageController<OrderListItem, OrderFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,
         filters: ORDER_FILTER_SPEC,
@@ -235,7 +235,7 @@ export class OrderListComponent implements OnInit {
     this.list.retry();
   }
 
-  detailLink(row: Order): (string | number)[] {
+  detailLink(row: OrderListItem): (string | number)[] {
     return ['/orders', row.id];
   }
 }

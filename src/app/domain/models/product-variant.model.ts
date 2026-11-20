@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 /**
  * Product variants and images — the part of the catalog only a store manages.
  *
@@ -86,6 +87,7 @@ export interface UpdateVariantPayload {
 export interface ProductImage {
   id: number;
   url: string;
+  image_variants?: readonly ImageSource[];
   alt_text?: string | null;
   sort_order?: number | null;
 }

@@ -22,7 +22,7 @@
     <app-alert tone="warning" role="status">{{ message | translate }}</app-alert>
   }
   @if (loading()) {
-    <app-loading-block [label]="'priceLists.detail.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'priceLists.detail.loading' | translate" />
   }
 
   @if (data(); as versions) {
@@ -30,7 +30,7 @@
     @if (versions.versions.length === 0) {
       <p>{{ 'priceLists.versions.empty' | translate }}</p>
     } @else {
-      <div class="app-editable-table-scroll">
+      <div class="app-editable-table-scroll" [attr.aria-busy]="historyLoading()">
         <table class="app-editable-table">
           <thead>
             <tr>
@@ -84,6 +84,8 @@
         </table>
       </div>
     }
+    <app-paginator [data]="historyPage()" [disabled]="loading() || historyLoading()"
+      [pageSizeOptions]="[15, 25, 50]" (pageChange)="changeHistoryPage($event)" />
   }
 </app-entity-card>
 
@@ -234,8 +236,8 @@
   }
 }
 
-@if (data(); as versions) {
+@if (data()) {
   @if (list(); as currentList) {
-    <app-price-list-preview [list]="currentList" [versions]="versions" [timezone]="timezone()" [channels]="contracts()?.channels ?? []" />
+    <app-price-list-preview [list]="currentList" [timezone]="timezone()" [channels]="contracts()?.channels ?? []" />
   }
 }

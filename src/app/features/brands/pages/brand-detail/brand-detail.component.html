@@ -76,7 +76,7 @@
                   [class.entity-detail__media--empty]="!current.image_url"
                 >
                   @if (current.image_url; as url) {
-                    <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                    <img appImage appImagePlaceholder appImagePriority [src]="url" [alt]="current.name ?? ''" />
                   } @else {
                     <span class="entity-detail__media-placeholder" aria-hidden="true">
                       <i class="ri-price-tag-3-line" aria-hidden="true"></i>

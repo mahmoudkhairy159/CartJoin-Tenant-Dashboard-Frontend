@@ -1,6 +1,7 @@
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
+import { Observable, defer, finalize, map, of, shareReplay, tap } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
@@ -11,6 +12,7 @@ import { DropdownOption } from '@domain/models/dropdown-option.model';
 export interface EntitySelectQuery {
   search?: string;
   per_page: number;
+  page?: number;
 }
 export type EntitySelectSource = ((
   query: EntitySelectQuery,
@@ -103,14 +105,7 @@ export class EntitySelectOptionsService {
     source: EntitySelectSource,
     id: number,
   ): Observable<DropdownOption | undefined> {
-    return source({ per_page: 100 }).pipe(
-      switchMap((page) => {
-        const items = page?.items ?? [];
-        this.remember(source, items);
-        if (items.some((item) => item.id === id) || !page || page.pagination.last_page <= 1)
-          return of(page);
-        return source({ per_page: Math.min(page.pagination.total, 1000) });
-      }),
+    return source({ per_page: DEFAULT_PAGE_SIZE }).pipe(
       map((page) => {
         this.remember(source, page?.items ?? []);
         return page?.items.find((item) => item.id === id);

@@ -1,6 +1,6 @@
 <app-entity-card [title]="'giftCardApprovals.title' | translate" [count]="page()?.pagination?.total ?? null">
   @if (loading()) {
-    <app-loading-block [label]="'giftCardApprovals.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'giftCardApprovals.loading' | translate" />
   } @else if (error(); as message) {
     <app-error-state [title]="'giftCardApprovals.loadError' | translate" [message]="message | translate"
       [retryLabel]="'actions.retry' | translate" (retry)="reload()" />

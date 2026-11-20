@@ -285,7 +285,7 @@
           </div>
 
           @if (redemptionStatus() === 'loading' && !redemptionPage()) {
-            <app-loading-block [label]="'couponRedemptions.loading' | translate" />
+            <app-loading-block layout="table" [columnCount]="(redemptionColumnDefs()).length" [label]="'couponRedemptions.loading' | translate" />
           } @else if (redemptionStatus() === 'error' && !redemptionPage()) {
             <app-error-state
               [title]="'couponRedemptions.error.title' | translate"

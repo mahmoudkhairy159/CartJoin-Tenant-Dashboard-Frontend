@@ -80,7 +80,7 @@
       <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="loadCases(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
       <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="loadCases(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
     </div>
-  } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
 </section>
 
 @if (selected(); as item) {

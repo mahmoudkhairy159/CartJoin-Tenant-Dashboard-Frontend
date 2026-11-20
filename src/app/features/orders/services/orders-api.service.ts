@@ -12,6 +12,7 @@ import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/expor
 import {
   Order,
   OrderCancelPayload,
+  OrderListItem,
   OrderNote,
   OrderNotePayload,
   OrderStatusPayload,
@@ -74,8 +75,8 @@ export class OrdersApiService {
 
   private readonly resourcePath = 'orders';
 
-  list(query: OrderListQuery = {}): Observable<Paginated<Order> | undefined> {
-    return this.api.get<Paginated<Order>>(this.resourcePath, {
+  list(query: OrderListQuery = {}): Observable<Paginated<OrderListItem> | undefined> {
+    return this.api.get<Paginated<OrderListItem>>(this.resourcePath, {
       params: toQueryParams({
         page: query.page,
         search: query.search,

@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,13 +23,14 @@ import { I18nService } from '@core/i18n/i18n.service';
  * Centering is owned by the auth layout.
  */
 @Component({
+  imports: [AppImageComponent],
   selector: 'app-auth-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tagus-form">
       <div class="auth-card__brand">
-        <img class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
+        <img appImage loading="eager" class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
         <span class="auth-card__wordmark">{{ brand() }}</span>
       </div>
 

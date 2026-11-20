@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
@@ -54,6 +55,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     AlertComponent,
     ImageUploadComponent,
     BidiTranslateComponent,
@@ -109,7 +111,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
           </button>
         }
 
-        <img [src]="preview.url" [alt]="preview.alt_text ?? ''" />
+        <img appImage appImagePlaceholder appImagePriority [src]="preview.url" [appImageSources]="preview.image_variants" appImageSizes="(max-width: 720px) 90vw, 640px" [alt]="preview.alt_text ?? ''" />
 
         @if (previewIndex() === 0) {
           <figcaption class="product-images__hero-badge">
@@ -149,7 +151,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
                 [attr.aria-pressed]="index === previewIndex()"
                 (click)="showPreview(index)"
               >
-                <img [src]="image.url" [alt]="image.alt_text ?? ''" loading="lazy" />
+                <img appImage appImagePlaceholder [src]="image.url" [appImageSources]="image.image_variants" appImageSizes="130px" [alt]="image.alt_text ?? ''" />
               </button>
 
               @if (index !== 0) {
@@ -228,6 +230,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
       display: block;
       width: 100%;
       max-height: 360px;
+      aspect-ratio: 16 / 9;
       object-fit: contain;
       background-color: var(--appElevatedSurfaceColor);
     }

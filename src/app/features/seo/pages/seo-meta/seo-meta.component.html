@@ -68,7 +68,7 @@
 </app-entity-card>
 
 @if (loading()) {
-  <app-loading-block [label]="'seo.meta.loading' | translate" />
+  <app-loading-block layout="cards" [label]="'seo.meta.loading' | translate" />
 } @else if (hasMeta()) {
   <app-entity-card [title]="'seo.meta.editor' | translate">
     <!--

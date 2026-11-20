@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -38,6 +39,9 @@ export type { EntitySelectQuery, EntitySelectSource } from './entity-select-opti
 let nextEntitySelectId = 0;
 
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
+const PREVIOUS_OPTION_PAGE = Symbol('entity-select.previousPage');
+const NEXT_OPTION_PAGE = Symbol('entity-select.nextPage');
+
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
 /**
@@ -128,6 +132,9 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
               }}</a>
             }
           }
+          @if (!loading() && optionPage() > 1) {
+            <mat-option [value]="previousOptionPage">{{ 'paginator.previousPage' | translate }}</mat-option>
+          }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
               @if (optionsHaveMedia()) {
@@ -145,6 +152,9 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
                 </span>
               }
             </mat-option>
+          }
+          @if (!loading() && optionPage() < optionLastPage()) {
+            <mat-option [value]="nextOptionPage">{{ 'paginator.nextPage' | translate }}</mat-option>
           }
         </mat-autocomplete>
       </mat-form-field>
@@ -272,6 +282,11 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
+  readonly optionPage = signal(1);
+  readonly optionLastPage = signal(1);
+  readonly previousOptionPage = PREVIOUS_OPTION_PAGE;
+  readonly nextOptionPage = NEXT_OPTION_PAGE;
+  private optionQuery: EntitySelectQuery = { per_page: DEFAULT_PAGE_SIZE };
   readonly optionsHaveMedia = computed(() => this.options().some((option) => !!option.image_url));
   readonly loading = signal(false);
   readonly selectedId = signal<number | null>(null);
@@ -308,7 +323,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
         this.labelOptions.clear(this.source());
         this.options.set([]);
-        this.loadOptions({ per_page: 100 });
+        this.loadOptions({ per_page: DEFAULT_PAGE_SIZE });
       });
     });
 
@@ -394,7 +409,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.scheduleLoad();
   }
 
-  selectOption(option: DropdownOption): void {
+  selectOption(option: DropdownOption | symbol): void {
+    if (typeof option === 'symbol') {
+      const page = this.optionPage() + (option === NEXT_OPTION_PAGE ? 1 : -1);
+      this.loadOptions({ ...this.optionQuery, page });
+      queueMicrotask(() => this.autocompleteTrigger().openPanel());
+      return;
+    }
+
     this.labelOptions.remember(this.source(), [option]);
     this.selectedId.set(option.id);
     this.pendingResolveId = null;
@@ -410,7 +432,8 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
    * Options are full {@link DropdownOption} objects — without this mapper the
    * trigger shows `[object Object]` (and leaves the floating label overlapping).
    */
-  readonly displayOption = (value: DropdownOption | string | null): string => {
+  readonly displayOption = (value: DropdownOption | string | symbol | null): string => {
+    if (typeof value === 'symbol') return this.searchText();
     if (value == null || value === '') {
       return '';
     }
@@ -511,12 +534,16 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private loadOptions(query = toEntitySelectQuery(this.searchText())): void {
     this.cancelSearchTimer();
     this.requestSubscription?.unsubscribe();
-
+    this.optionQuery = query;
     this.loading.set(true);
     this.requestSubscription = this.source()(query)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (page) => {
+          const actualPage = page?.pagination.current_page ?? 1;
+          this.optionPage.set(actualPage);
+          // Stop at the returned page if an older source omits page support.
+          this.optionLastPage.set(actualPage === (query.page ?? 1) ? page?.pagination.last_page ?? 1 : 1);
           const items = page?.items ?? [];
           this.labelOptions.remember(this.source(), items);
           this.options.set(items);
@@ -525,7 +552,11 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
         // A failed lookup (tunnel hiccup, 502, renewal race) must not surface
         // as the global "Something went wrong." toast — the picker just shows
         // an empty option list until the next keystroke re-queries.
-        error: () => this.options.set([]),
+        error: () => {
+          this.optionPage.set(1);
+          this.optionLastPage.set(1);
+          this.options.set([]);
+        },
       });
   }
 
@@ -573,5 +604,5 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
 function toEntitySelectQuery(searchText: string): EntitySelectQuery {
   const search = searchText.trim();
-  return search ? { search, per_page: 100 } : { per_page: 100 };
+  return search ? { search, per_page: DEFAULT_PAGE_SIZE } : { per_page: DEFAULT_PAGE_SIZE };
 }

@@ -1,3 +1,4 @@
+import { I18nService } from '@core/i18n/i18n.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -14,7 +15,11 @@ describe('TenantPermissionsApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: I18nService, useValue: { language: () => "en" } },
+      ],
     });
     service = TestBed.inject(TenantPermissionsApiService);
     session = TestBed.inject(SessionStore);

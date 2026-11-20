@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -85,6 +86,7 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     MeasurementPolicyComponent,
     ReactiveFormsModule,
     RouterLink,

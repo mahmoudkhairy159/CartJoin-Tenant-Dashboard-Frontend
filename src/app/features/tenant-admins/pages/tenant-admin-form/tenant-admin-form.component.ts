@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { Paginated } from '@core/models/paginated.model';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
@@ -24,7 +26,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription, distinctUntilChanged, of, startWith } from 'rxjs';
+import { Subscription, map, of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -53,7 +55,6 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
-import { emptyPaginated, positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import {
@@ -129,7 +130,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly avatarError = signal<string | null>(null);
   readonly birthDateMax = dateBeforeTodayMax();
   readonly roleAvailability = signal<'loading' | 'available' | 'empty' | 'error'>('loading');
-  readonly roleOptions = signal<readonly DropdownOption[]>([]);
+  private readonly rolePage = signal<Paginated<DropdownOption> | undefined>(undefined);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isCreate = computed(() => this.adminId() === null);
@@ -142,15 +143,14 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'tenantAdmins.form.fields.password' : 'tenantAdmins.form.fields.newPassword',
   );
-  /**
-   * The store's own roles, loaded once rather than per keystroke.
-   *
-   * `role_id` is validated against `tenant_roles` scoped to the acting tenant,
-   * so the set is small and fixed for the session — searching it client-side
-   * beats a request per character.
-   */
-  readonly roleSource: EntitySelectSource = (query) =>
-    of(roleDropdownPage(this.roleOptions(), query));
+  readonly roleSource: EntitySelectSource = (query) => {
+    const initial = this.rolePage();
+    if (initial && !query.search && (query.page ?? 1) === 1 &&
+        query.per_page === initial.pagination.per_page) {
+      return of(initial);
+    }
+    return this.readRolePage(query);
+  };
 
   readonly form = this.fb.group({
     role_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),
@@ -330,19 +330,23 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   private loadRoleOptions(): void {
     this.roleOptionsSubscription?.unsubscribe();
-    this.roleOptions.set([]);
+    this.rolePage.set(undefined);
     this.roleAvailability.set('loading');
-    this.roleOptionsSubscription = this.rolesApi
-      .listAll()
+    this.roleOptionsSubscription = this.readRolePage({ per_page: DEFAULT_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (roles) => {
-          const options = (roles ?? []).map((role) => ({ id: role.id, name: role.name }));
-          this.roleOptions.set(options);
-          this.roleAvailability.set(options.length > 0 ? 'available' : 'empty');
+        next: (page) => {
+          this.rolePage.set(page);
+          this.roleAvailability.set(page?.items.length ? 'available' : 'empty');
         },
         error: () => this.roleAvailability.set('error'),
       });
+  }
+
+  private readRolePage(query: Parameters<EntitySelectSource>[0]) {
+    return this.rolesApi.listAll(query).pipe(
+      map((page) => page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined),
+    );
   }
 
   private configurePasswordValidators(): void {
@@ -365,11 +369,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   private patchAdmin(admin: TenantAdmin): void {
     this.initialActive.set(admin.is_active === 1);
-    this.selected_role_id.set(
-      admin.role?.id != null && admin.role?.name
-        ? { id: admin.role?.id!, name: admin.role?.name! }
-        : null,
-    );
+    this.selected_role_id.set(admin.role ? { id: admin.role.id, name: admin.role.name } : null);
     this.patching = true;
     this.form.reset({
       role_id: admin.role_id,
@@ -399,28 +399,6 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
     this.configurePasswordValidators();
     this.form.markAsPristine();
   }
-}
-
-function roleDropdownPage(
-  options: readonly DropdownOption[],
-  query: { search?: string; per_page: number },
-) {
-  const search = query.search?.trim().toLocaleLowerCase();
-  const matches = search
-    ? options.filter((option) => option.name.toLocaleLowerCase().includes(search))
-    : options;
-  const items = matches.slice(0, query.per_page);
-  return {
-    items,
-    pagination: {
-      total: matches.length,
-      per_page: query.per_page,
-      current_page: 1,
-      last_page: Math.max(1, Math.ceil(matches.length / query.per_page)),
-      from: items.length > 0 ? 1 : null,
-      to: items.length > 0 ? items.length : null,
-    },
-  };
 }
 
 function optionalTenantAdminTextValidator(min: number, max: number): ValidatorFn {

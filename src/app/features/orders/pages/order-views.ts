@@ -2,7 +2,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { OrderPaymentStatus, OrderPaymentStatusValues } from '@domain/enums/order-payment-status';
 import { OrderStatus, OrderStatusValues } from '@domain/enums/order-status';
 import { ShippingStatus, ShippingStatusValues } from '@domain/enums/shipping-status';
-import { Order, OrderItem } from '@domain/models/order.model';
+import { Order, OrderItem, OrderListItem } from '@domain/models/order.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -10,7 +10,7 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { formatMoney } from '@shared/pipes/money.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Order>[] {
+export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<OrderListItem>[] {
   const dash = i18n.instant('orders.emptyValue');
 
   return [

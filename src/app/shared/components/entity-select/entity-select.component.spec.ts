@@ -180,8 +180,8 @@ describe('EntitySelectComponent', () => {
     expect(host.control.value).toBeNull();
   });
 
-  it('loads options from the provided list-dropdown source with per_page=100', () => {
-    expect(host.requests).toEqual([{ per_page: 100 }]);
+  it('loads options from the provided list-dropdown source with per_page=20', () => {
+    expect(host.requests).toEqual([{ per_page: 20 }]);
     expect(entitySelect().options()).toEqual([{ id: 3, name: 'Catalog Manager' }]);
   });
 
@@ -193,7 +193,7 @@ describe('EntitySelectComponent', () => {
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
-    expect(host.requests).toContainEqual({ search: 'ops', per_page: 100 });
+    expect(host.requests).toContainEqual({ search: 'ops', per_page: 20 });
     expect(entitySelect().options()).toEqual([{ id: 3, name: 'Operations' }]);
   });
 
@@ -316,7 +316,7 @@ describe('EntitySelectComponent', () => {
       host.sourceImpl = () =>
         of({
           items: [{ id: 9, name: 'Globex Market' }],
-          pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+          pagination: { total: 1, per_page: 20, current_page: 1, last_page: 1, from: 1, to: 1 },
         });
 
       entitySelect().writeValue(9);
@@ -333,35 +333,18 @@ describe('EntitySelectComponent', () => {
       expect(entitySelect().loading()).toBe(false);
     });
 
-    it('widens the request once when a stored id sits past the first page', () => {
-      // Regression: a country picker holding Egypt (id 65) against a ~250-row
-      // table rendered a bare `#65`, because the id was simply not in the
-      // first hundred rows and the component gave up after one request.
-      const seen: EntitySelectQuery[] = [];
-      host.sourceImpl = (query) => {
-        seen.push(query);
-        const found = query.per_page > 100;
-        return of({
-          items: found ? [{ id: 65, name: 'Egypt' }] : [{ id: 3, name: 'Catalog Manager' }],
-          pagination: {
-            total: 250,
-            per_page: query.per_page,
-            current_page: 1,
-            last_page: found ? 1 : 3,
-            from: 1,
-            to: 1,
-          },
-        });
-      };
-
+    it('uses a dedicated selected-option resolver without scanning pages', () => {
+      const requests = host.requests.length;
+      host.source.resolve = vi.fn(() => of({ id: 65, name: 'Egypt' }));
       entitySelect().writeValue(65);
       fixture.detectChanges();
 
-      expect(seen.map((query) => query.per_page)).toEqual([100, 250]);
+      expect(host.source.resolve).toHaveBeenCalledWith(65);
+      expect(host.requests).toHaveLength(requests);
       expect(inputValue()).toBe('Egypt');
     });
 
-    it('stops at one widened attempt and shows the raw id when it still misses', () => {
+    it('looks at one bounded page when no direct resolver is supplied', () => {
       const seen: EntitySelectQuery[] = [];
       host.sourceImpl = (query) => {
         seen.push(query);
@@ -381,8 +364,7 @@ describe('EntitySelectComponent', () => {
       entitySelect().writeValue(99999);
       fixture.detectChanges();
 
-      // Two calls, never a third — an unresolvable id must not loop.
-      expect(seen).toHaveLength(2);
+      expect(seen).toEqual([{ per_page: 20 }]);
       expect(inputValue()).toBe('#99999');
     });
 

@@ -137,7 +137,7 @@ export interface Order {
   currency_id: number | null;
   placed_at: string | null;
   user?: OrderCustomerSummary;
-  /** Loaded on index and show. */
+  /** Loaded for order detail. */
   items?: OrderItem[];
   /** Show only. */
   addresses?: OrderAddress[];
@@ -148,11 +148,28 @@ export interface Order {
   notes?: OrderNote[] | string | null;
   legacy_note?: string | null;
   invoice_id: number | null;
-  /** Only present when the invoice relation was loaded, which is both. */
+  /** Only present when the invoice relation was loaded. */
   invoice_number?: string | null;
   created_at: string | null;
   updated_at: string | null;
 }
+
+/** Compact projection returned by `GET /orders`. */
+export type OrderListItem = Pick<
+  Order,
+  | 'id'
+  | 'user_id'
+  | 'order_number'
+  | 'status'
+  | 'payment_status'
+  | 'shipping_status'
+  | 'grand_total'
+  | 'placed_at'
+  | 'invoice_id'
+  | 'created_at'
+> & {
+  user?: Pick<OrderCustomerSummary, 'id' | 'name'> | null;
+};
 
 /**
  * Actions available through the generic staff status endpoint.

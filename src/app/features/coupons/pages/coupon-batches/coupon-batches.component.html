@@ -10,7 +10,7 @@
   </div>
   <app-plan-action-status *appHasPermission="permissions.create" action="tenant.coupons.create" descriptionId="batch-plan-status" />
   @if (status() === 'loading') {
-    <app-loading-block [label]="'coupons.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'coupons.list.loading' | translate" />
   } @else if (status() === 'error') {
     <app-error-state [title]="'coupons.list.error.title' | translate"
       [message]="'errors.generic' | translate" [retryLabel]="'actions.retry' | translate" (retry)="load()" />

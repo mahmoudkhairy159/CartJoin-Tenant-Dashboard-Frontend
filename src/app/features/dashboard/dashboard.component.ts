@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -79,6 +80,7 @@ import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.ser
  * - `error` — anything else: an inline error with a retry.
  */
 interface DashboardWidgetState {
+  readonly refreshing?: boolean;
   readonly status: DashboardTileStatus;
   readonly widget: DashboardWidget | null;
   readonly errorMessage: string;
@@ -235,6 +237,7 @@ export class DashboardComponent {
   private readonly state = signal<DashboardWidgetState>(INITIAL_STATE);
 
   protected readonly status = computed<DashboardTileStatus>(() => this.state().status);
+  protected readonly refreshing = computed(() => this.state().refreshing ?? false);
   protected readonly errorMessage = computed(() => this.state().errorMessage);
   protected readonly isLoading = computed(() => this.state().status === 'loading');
 
@@ -708,12 +711,16 @@ export class DashboardComponent {
   // Loading
   // ------------------------------------------------------------------
 
-  private load(options: { background?: boolean } = {}): void {
-    if (!options.background) {
-      this.state.set(INITIAL_STATE);
-    }
+  private widgetRequest?: Subscription;
 
-    this.api
+  private load(options: { background?: boolean } = {}): void {
+    this.widgetRequest?.unsubscribe();
+    const previous = this.state();
+    this.state.set(previous.status === 'ready'
+      ? { ...previous, refreshing: true }
+      : INITIAL_STATE);
+
+    this.widgetRequest = this.api
       .widget('summary', this.period(), options)
       .pipe(
         tap((widget) => {

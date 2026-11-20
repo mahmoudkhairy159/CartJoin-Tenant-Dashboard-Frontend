@@ -9,12 +9,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
   FormControl,
   FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,6 +20,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
+import { JsonValueEditorComponent } from '@cartjoin/dashboard-core/json-value-editor';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 
@@ -35,6 +34,7 @@ import {
   PROMOTION_UPDATABLE_STATUSES,
   Promotion,
   PromotionPayload,
+  PromotionSettings,
 } from '@domain/models/promotion.model';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -45,6 +45,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
+import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -52,10 +53,14 @@ import { PromotionsApiService } from '../../services/promotions-api.service';
 import { PROMOTION_PERMISSIONS } from '../../promotions.permissions';
 import { promotionStatusLabels } from '../promotion-views';
 
-/** One rule or reward row: a free-string kind and a JSON payload. */
-type EntryGroup = FormGroup<{
-  kind: FormControl<string>;
-  payload: FormControl<string>;
+type RuleGroup = FormGroup<{
+  condition_type: FormControl<string>;
+  payload_json: FormControl<PromotionSettings>;
+}>;
+
+type RewardGroup = FormGroup<{
+  reward_type: FormControl<string>;
+  payload_json: FormControl<PromotionSettings>;
 }>;
 
 /**
@@ -78,6 +83,7 @@ type EntryGroup = FormGroup<{
     ActionButtonComponent,
     AlertComponent,
     ErrorStateComponent,
+    JsonValueEditorComponent,
     LoadingBlockComponent,
   ],
   templateUrl: './promotion-form.component.html',
@@ -96,6 +102,7 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly permissionsMap = PROMOTION_PERMISSIONS;
   readonly updatableStatuses = PROMOTION_UPDATABLE_STATUSES;
+  readonly entryFieldError = fieldError;
 
   readonly status = signal<PageStatus>('ready');
   readonly loadError = signal('errors.generic');
@@ -121,8 +128,8 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
       is_stackable: this.fb.control(false),
       starts_at: this.fb.control<string>(''),
       ends_at: this.fb.control<string>(''),
-      rules: this.fb.array<EntryGroup>([]),
-      rewards: this.fb.array<EntryGroup>([]),
+      rules: this.fb.array<RuleGroup>([]),
+      rewards: this.fb.array<RewardGroup>([]),
     },
     // `after_or_equal:starts_at` server-side, so equal timestamps are fine.
     { validators: dateRangeValidator('starts_at', 'ends_at', { allowEqual: true }) },
@@ -153,7 +160,7 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   addRule(): void {
-    this.rules.push(this.entryGroup());
+    this.rules.push(this.ruleGroup());
     this.form.markAsDirty();
   }
 
@@ -163,7 +170,7 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   addReward(): void {
-    this.rewards.push(this.entryGroup());
+    this.rewards.push(this.rewardGroup());
     this.form.markAsDirty();
   }
 
@@ -210,12 +217,12 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
       starts_at: toBackendDateTime(raw.starts_at),
       ends_at: toBackendDateTime(raw.ends_at),
       rules: raw.rules.map((entry) => ({
-        condition_type: entry.kind.trim(),
-        payload_json: parsePayload(entry.payload),
+        condition_type: entry.condition_type.trim(),
+        payload_json: entry.payload_json,
       })),
       rewards: raw.rewards.map((entry) => ({
-        reward_type: entry.kind.trim(),
-        payload_json: parsePayload(entry.payload),
+        reward_type: entry.reward_type.trim(),
+        payload_json: entry.payload_json,
       })),
     };
 
@@ -237,16 +244,32 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
           this.submitState.finish();
           return;
         }
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        const failure = this.submitState.fail(error, {
+          form: this.form,
+          defaultMessage: 'errors.generic',
+        });
+        if (failure.mappedFieldErrors.length) {
+          focusFirstInvalidControl(this.form, this.host.nativeElement);
+        }
       },
     });
   }
 
-  private entryGroup(kind = '', payload = ''): EntryGroup {
+  private ruleGroup(conditionType = '', payload: PromotionSettings = null): RuleGroup {
     return this.fb.group({
-      kind: [kind, [Validators.required, Validators.maxLength(100)]],
-      payload: [payload, jsonObjectValidator],
-    }) as EntryGroup;
+      condition_type: this.fb.control(conditionType, [
+        Validators.required,
+        Validators.maxLength(100),
+      ]),
+      payload_json: new FormControl<PromotionSettings>(payload),
+    });
+  }
+
+  private rewardGroup(rewardType = '', payload: PromotionSettings = null): RewardGroup {
+    return this.fb.group({
+      reward_type: this.fb.control(rewardType, [Validators.required, Validators.maxLength(100)]),
+      payload_json: new FormControl<PromotionSettings>(payload),
+    });
   }
 
   private load(id: number): void {
@@ -294,47 +317,14 @@ export class PromotionFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.rules.clear();
     for (const rule of promotion.rules ?? []) {
-      this.rules.push(this.entryGroup(rule.condition_type, stringifyPayload(rule.payload_json)));
+      this.rules.push(this.ruleGroup(rule.condition_type, rule.payload_json));
     }
 
     this.rewards.clear();
     for (const reward of promotion.rewards ?? []) {
-      this.rewards.push(this.entryGroup(reward.reward_type, stringifyPayload(reward.payload_json)));
+      this.rewards.push(this.rewardGroup(reward.reward_type, reward.payload_json));
     }
 
     this.form.markAsPristine();
   }
-}
-
-/** Accepts an empty box (meaning `null`) or a JSON **object**, nothing else. */
-function jsonObjectValidator(control: AbstractControl): ValidationErrors | null {
-  const value = String(control.value ?? '').trim();
-  if (value === '') {
-    return null;
-  }
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? null
-      : { jsonObject: true };
-  } catch {
-    return { jsonObject: true };
-  }
-}
-
-/** The validator has already run, so this only has to handle the empty case. */
-function parsePayload(value: string): Record<string, unknown> | null {
-  const trimmed = value.trim();
-  if (trimmed === '') {
-    return null;
-  }
-  try {
-    return JSON.parse(trimmed) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-function stringifyPayload(payload: Record<string, unknown> | null): string {
-  return payload ? JSON.stringify(payload, null, 2) : '';
 }

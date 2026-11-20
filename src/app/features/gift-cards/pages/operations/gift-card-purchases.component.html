@@ -18,7 +18,7 @@
         </li>
       } @empty { <li>{{ 'giftCardOps.noOffers' | translate }}</li> }
     </ul>
-  } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
   @if (draft(); as values) {
     <form class="gift-ops-form" #form="ngForm" (ngSubmit)="saveOffer()">
       <label>{{ 'giftCardOps.name' | translate }}
@@ -54,7 +54,7 @@
       <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="loadPurchases(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
       <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="loadPurchases(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
     </div>
-  } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
 </section>
 @if (selectedPurchase(); as purchase) {
   <section class="gift-ops-panel">
