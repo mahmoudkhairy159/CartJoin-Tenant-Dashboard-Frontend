@@ -79,12 +79,38 @@
 
         <div class="tagus-form-group">
           <label for="cms-block-image" class="d-block mb-8">{{ 'cmsEditorial.imageUrl' | translate }}</label>
-          <input id="cms-block-image" class="input-control" formControlName="image_url" dir="ltr" maxlength="2048" />
+          @let imageInvalid = form.controls.image_url.touched && form.controls.image_url.hasError('cmsUrl');
+          <input
+            id="cms-block-image"
+            class="input-control"
+            formControlName="image_url"
+            dir="ltr"
+            maxlength="2048"
+            data-testid="cms-block-image-url"
+            [attr.aria-invalid]="imageInvalid"
+            [attr.aria-describedby]="imageInvalid ? 'cms-block-image-error' : null"
+          />
+          @if (imageInvalid) {
+            <p class="app-field-error" id="cms-block-image-error" role="alert">{{ 'cmsEditorial.invalidImageUrl' | translate }}</p>
+          }
         </div>
         @if (form.controls.type.value === imageCtaType) {
           <div class="tagus-form-group">
             <label for="cms-block-link-url" class="d-block mb-8">{{ 'cmsEditorial.ctaDestination' | translate }}</label>
-            <input id="cms-block-link-url" class="input-control" formControlName="link_url" dir="ltr" maxlength="2048" />
+            @let linkInvalid = form.controls.link_url.touched && form.controls.link_url.hasError('cmsUrl');
+            <input
+              id="cms-block-link-url"
+              class="input-control"
+              formControlName="link_url"
+              dir="ltr"
+              maxlength="2048"
+              data-testid="cms-block-link-url"
+              [attr.aria-invalid]="linkInvalid"
+              [attr.aria-describedby]="linkInvalid ? 'cms-block-link-url-error' : null"
+            />
+            @if (linkInvalid) {
+              <p class="app-field-error" id="cms-block-link-url-error" role="alert">{{ 'cmsEditorial.invalidLinkUrl' | translate }}</p>
+            }
           </div>
         }
         @if (form.controls.type.value === productListType) {

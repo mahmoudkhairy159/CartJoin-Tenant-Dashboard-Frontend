@@ -17,6 +17,8 @@
   },
   "cmsEditorial": {
     "chooseDestination": "Choose a destination or enter a valid URL.",
+    "invalidImageUrl": "Enter a path starting with / or a full https:// address, with no spaces or backslashes.",
+    "invalidLinkUrl": "Enter a path starting with / or a full http:// or https:// address, with no spaces or backslashes.",
     "altEn": "English alternative text",
     "altAr": "Arabic alternative text",
     "ctaLabel": "Button label",

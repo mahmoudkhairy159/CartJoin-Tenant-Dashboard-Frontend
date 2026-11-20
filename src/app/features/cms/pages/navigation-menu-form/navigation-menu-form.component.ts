@@ -61,6 +61,7 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { cmsSafeUrl } from '../../cms-url';
 import { CmsPagesApiService, NavigationMenusApiService } from '../../services/cms-api.service';
 
 const LOCALES = ['en', 'ar'] as const;
@@ -223,8 +224,8 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
       const items = form.items.map((item, index): CmsPreviewMenuItem => {
         const entityUnchanged = item.entity_id === item.preview_entity && item.entity_type === item.preview_type;
         const href = item.link_kind === 'external'
-          ? item.url.trim() || null
-          : item.link_kind === 'entity' && entityUnchanged ? item.preview_href : null;
+          ? cmsSafeUrl(item.url)
+          : item.link_kind === 'entity' && entityUnchanged ? cmsSafeUrl(item.preview_href) : null;
         return {
           id: index + 1,
           parent_id: item.parent_client_id ? ids.get(item.parent_client_id) ?? null : null,
@@ -413,7 +414,7 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
         }
         if (kind === 'external') {
           const url = String(control.get('url')?.value ?? '').trim();
-          return /^(\/(?![\/\\])|https?:\/\/[^\s/])/iu.test(url) && !/[\s\\]/u.test(url)
+          return cmsSafeUrl(url) !== null
             ? null
             : { missingDestination: true };
         }

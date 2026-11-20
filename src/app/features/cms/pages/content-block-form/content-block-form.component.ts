@@ -8,16 +8,18 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  SecurityContext,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
+import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -46,6 +48,7 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { cmsSafeUrl, cmsUrlValidator } from '../../cms-url';
 import { ContentBlocksApiService } from '../../services/cms-api.service';
 import { contentBlockTypeLabels } from '../cms-views';
 
@@ -99,6 +102,7 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly keyMaxLength = CONTENT_BLOCK_KEY_MAX_LENGTH;
@@ -141,8 +145,10 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
     ],
     type: this.fb.control<ContentBlockType>(ContentBlockType.HTML),
     is_active: this.fb.control(false),
-    image_url: ['', Validators.maxLength(2048)],
-    link_url: ['', Validators.maxLength(2048)],
+    image_url: ['', [Validators.maxLength(2048), cmsUrlValidator({ httpsOnly: true })]],
+    // Only submitted (and so only validated) for IMAGE_CTA; see the constructor.
+    link_url: ['', [Validators.maxLength(2048), (control: AbstractControl) =>
+      control.parent?.get('type')?.value === ContentBlockType.IMAGE_CTA ? cmsUrlValidator()(control) : null]],
     en: this.localeGroup(),
     ar: this.localeGroup(),
   });
@@ -172,10 +178,14 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
         title: content.title,
         body: content.content,
         content: content.content,
-        rendered_html: form.type === ContentBlockType.HTML ? content.content : undefined,
-        image_url: form.image_url.trim() || null,
+        // The draft is unsaved, so there is no server-rendered HTML yet: strip
+        // it through Angular's allowlist sanitizer before it leaves this frame.
+        rendered_html: form.type === ContentBlockType.HTML
+          ? this.sanitizer.sanitize(SecurityContext.HTML, content.content) ?? ''
+          : undefined,
+        image_url: cmsSafeUrl(form.image_url, { httpsOnly: true }),
         image_alt: content.image_alt || null,
-        link_url: form.link_url.trim() || null,
+        link_url: cmsSafeUrl(form.link_url),
         cta_label: content.cta_label || null,
         products: this.liveProducts().flatMap((product) => {
           if (!product?.slug) return [];
@@ -194,6 +204,9 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
+    this.form.controls.type.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.link_url.updateValueAndValidity());
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
