@@ -57,7 +57,7 @@ export interface Invoice {
    * Null while the invoice is a **draft** — numbering happens at issuance, so
    * an unsent draft has no number and no PDF. Render the draft state instead.
    */
-  invoice_number: string;
+  invoice_number: string | null;
   series: InvoiceSeries | string | null;
   /** Polymorphic owner; in practice the order group this bills. */
   invoiceable_type: string | null;

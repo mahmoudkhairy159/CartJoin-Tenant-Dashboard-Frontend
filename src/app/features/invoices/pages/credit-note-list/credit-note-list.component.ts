@@ -98,7 +98,6 @@ export class CreditNoteListComponent implements OnInit {
     creditNoteColumns(this.i18n, this.locale, (row) => this.currencyCode(row)),
   );
   readonly pdfStateLabels = translatedComputed(() => pdfLabels(this.i18n));
-  readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
 
   /** No filter controls: the only whitelisted key is a relationship scope. */
   readonly filterDefinitions = translatedComputed(() => []);

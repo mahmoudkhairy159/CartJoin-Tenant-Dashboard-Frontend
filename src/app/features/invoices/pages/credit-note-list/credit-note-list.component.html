@@ -15,7 +15,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'creditNotes.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'creditNotes.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'creditNotes.list.error.title' | translate"
@@ -70,24 +74,31 @@
           </ng-template>
 
           <!--
-            No detail link: `show` adds only the line items, which the PDF
-            already presents better than a table would.
+            A compact icon target, as on the invoice list: the view action
+            opens the note's detail page, the PDF action streams the file.
           -->
           <ng-template appDataTableCell="actions" let-row>
-            @if (row.pdf_ready) {
-              <!-- A compact icon target, as on the admin surface. -->
+            <span class="invoice-list__actions d-inline-flex align-items-center gap-1">
               <app-row-action
-                [testId]="'credit-note-pdf-' + row.id"
-                [disabled]="pdfBusyId() !== null"
+                [testId]="'view-credit-note-' + row.id"
+                [link]="['/invoices/credit-notes', row.id]"
                 [label]="
-                  'creditNotes.list.downloadPdf' | translate: { number: row.credit_note_number }
+                  'creditNotes.list.viewNote' | translate: { number: row.credit_note_number }
                 "
-                (clicked)="downloadPdf(row)"
-                icon="ri-file-pdf-line"
+                icon="ri-eye-line"
               />
-            } @else {
-              <bdi>{{ dash() }}</bdi>
-            }
+              @if (row.pdf_ready) {
+                <app-row-action
+                  [testId]="'credit-note-pdf-' + row.id"
+                  [disabled]="pdfBusyId() !== null"
+                  [label]="
+                    'creditNotes.list.downloadPdf' | translate: { number: row.credit_note_number }
+                  "
+                  (clicked)="downloadPdf(row)"
+                  icon="ri-file-pdf-line"
+                />
+              }
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -249,7 +249,7 @@ export class ReturnDetailComponent {
     () => (this.orderReturn()?.can_restock ?? this.allows(ReturnStatus.RESTOCKED)) && this.can(RETURN_PERMISSIONS.restock),
   );
   readonly canCancel = computed(() => this.orderReturn()?.can_cancel === true && this.can(RETURN_PERMISSIONS.cancel));
-  readonly unreceivedShipments = computed(() => this.shipments().filter((shipment) => !shipment.received_at));
+  readonly unreceivedShipments = computed(() => this.shipments().filter((shipment) => !shipment.received_at && !shipment.missing_at));
   readonly itemName = (id: number): string => this.items().find((item) => item.id === id)?.product_name ?? `#${id}`;
   readonly restockableItems = computed(() => this.items().filter((item) => item.stock_disposition === 'pending'));
   private readonly inventory = inject(InventoryApiService);
@@ -324,6 +324,10 @@ export class ReturnDetailComponent {
   });
 
   readonly cancelReason = this.fb.control('', [Validators.required, Validators.maxLength(255)]);
+  readonly missingParcelForm = this.fb.group({
+    shipment_id: this.fb.control<number | null>(null, Validators.required),
+    reason: this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(255)]),
+  });
   private receiptRequest?: { fingerprint: string; id: string };
   readonly inspectionForm = this.fb.group({
     shipment_id: this.fb.control<number | null>(null),
@@ -335,6 +339,7 @@ export class ReturnDetailComponent {
       const id = numericRouteId(params.get('id'));
       this.exchangeForm.reset();
       this.cancelReason.reset();
+      this.missingParcelForm.reset();
       this.reconcileForm.reset();
       this.restockLocations.set({});
       this.receiptRequest = undefined;
@@ -455,6 +460,14 @@ export class ReturnDetailComponent {
     if (!this.canCancel() || this.cancelReason.invalid || !reason) return;
     this.run((id) => this.api.cancel(id, reason, formWriteOptions()), 'returnOperations.cancelled');
   };
+
+  closeMissingParcel(): void {
+    this.missingParcelForm.markAllAsTouched();
+    const { shipment_id: parcel, reason } = this.missingParcelForm.getRawValue();
+    if (!this.canMarkReceived() || this.missingParcelForm.invalid || !parcel || reason.trim().length < 10
+      || !this.unreceivedShipments().some((shipment) => shipment.id === parcel)) return;
+    this.run((id) => this.api.closeMissingShipment(id, parcel, reason.trim(), formWriteOptions()), 'returnOperations.missingSaved');
+  }
 
   restock(): void {
     const id = this.returnId();
@@ -772,6 +785,10 @@ export class ReturnDetailComponent {
 
   private apply(record: OrderReturn): void {
     this.orderReturn.set(record);
+    const missingCandidate = this.missingParcelForm.controls.shipment_id.value;
+    if (missingCandidate && !this.unreceivedShipments().some((shipment) => shipment.id === missingCandidate)) {
+      this.missingParcelForm.reset();
+    }
     const preferred = record.refund_method ?? record.requested_refund_method;
     this.refundForm.controls.method.setValue(preferred === ReturnRefundMethod.STORE_CREDIT
       ? preferred : ReturnRefundMethod.ORIGINAL_PAYMENT);

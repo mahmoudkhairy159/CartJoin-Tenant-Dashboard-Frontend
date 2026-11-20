@@ -78,8 +78,8 @@ export class InvoicesApiService {
   }
 
   /** Loads `items` and `orders`; the index carries neither. */
-  showInvoice(id: number): Observable<Invoice | undefined> {
-    return this.api.get<Invoice>(`${this.invoicesPath}/${id}`);
+  showInvoice(id: number, options?: InvoiceWriteOptions): Observable<Invoice | undefined> {
+    return this.api.get<Invoice>(`${this.invoicesPath}/${id}`, options);
   }
 
   /**

@@ -88,6 +88,8 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly numberingEffectiveOn = signal<string | null>(null);
   /** The reset value the form was loaded with; the confirm guard compares against it. */
   private loadedReset: InvoiceNumberingReset | null = null;
+  /** True while the numbering-reset confirm dialog is open; blocks re-entry. */
+  readonly confirmOpen = signal(false);
 
   readonly resetLabels = translatedComputed<Readonly<Record<number, string>>>(() =>
     Object.fromEntries(
@@ -120,6 +122,17 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    // Validation comes first: an invalid form must show its own field errors
+    // rather than a numbering confirmation that would silently save nothing.
+    // Re-entry is ignored while the confirm dialog (or a save) is in flight,
+    // so a double click cannot stack two dialogs.
+    if (this.busy() || this.confirmOpen()) {
+      return;
+    }
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
     const raw = this.form.getRawValue();
     // The backend ignores an unchanged numbering_reset and schedules a real
     // legal change only when the value differs, so the confirmation is asked
@@ -133,6 +146,7 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
         bodyParams: { reset: this.resetLabels()[raw.numbering_reset] ?? raw.numbering_reset },
         confirmLabel: 'invoiceSettings.save',
       };
+      this.confirmOpen.set(true);
       this.dialog
         .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
           data,
@@ -141,6 +155,7 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
         .afterClosed()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((confirmed) => {
+          this.confirmOpen.set(false);
           if (confirmed) {
             this.save(raw);
           }

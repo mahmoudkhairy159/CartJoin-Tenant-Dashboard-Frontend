@@ -157,6 +157,10 @@ export class InvoiceListComponent implements OnInit {
   }
 
   downloadPdf(row: Invoice): void {
+    // A draft has no number and no PDF; the action is hidden for one anyway.
+    if (!row.invoice_number) {
+      return;
+    }
     this.pdf.download(row.id, this.api.invoicePdf(row.id), `${row.invoice_number}.pdf`);
   }
 

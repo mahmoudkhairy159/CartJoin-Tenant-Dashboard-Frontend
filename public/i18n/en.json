@@ -3734,7 +3734,8 @@
       "paid": "Paid",
       "failed": "Payment failed",
       "refunded": "Refunded",
-      "partial_refund": "Partly refunded"
+      "partial_refund": "Partly refunded",
+      "expired": "Expired"
     },
     "shippingStatuses": {
       "pending": "Not shipped",
@@ -4123,7 +4124,8 @@
       "errors": {
         "unavailable": "That refund method is not switched on for your store. Pick another one"
       },
-      "confirmBody": "The system will refund {{amount}} to the customer via {{method}}. This moves the money and cannot be undone here."
+      "confirmBody": "The system will refund {{amount}} to the customer via {{method}}. This moves the money and cannot be undone here.",
+      "confirmPlain": "The system will refund the customer via {{method}}. This moves the money and cannot be undone from here."
     },
     "notes": {
       "title": "Internal notes",
@@ -4644,7 +4646,8 @@
         "title": "No credit notes match these filters",
         "description": "Clear the filters to see them all"
       },
-      "downloadPdf": "Download credit note {{number}} as PDF"
+      "downloadPdf": "Download credit note {{number}} as PDF",
+      "viewNote": "View credit note {{number}}"
     },
     "columns": {
       "number": "Credit note",
@@ -4663,6 +4666,25 @@
     "source": {
       "refund": "Refund",
       "orderCancellation": "Order cancellation"
+    },
+    "items": {
+      "quantity": "Quantity",
+      "amount": "Amount",
+      "tax": "Tax"
+    },
+    "detail": {
+      "title": "Credit note",
+      "loading": "Loading credit note",
+      "backToList": "Back to credit notes",
+      "summary": "Credit note summary",
+      "items": "Credit note lines",
+      "notFound": {
+        "title": "Credit note not found",
+        "description": "It may have been removed, or it belongs to another store"
+      },
+      "error": {
+        "title": "Credit note could not be loaded"
+      }
     }
   },
   "invoiceSettings": {
@@ -6845,11 +6867,7 @@
         "title": "Unfreeze this wallet",
         "success": "Wallet unfrozen"
       },
-      "abortClosing": {
-        "action": "Cancel closing",
-        "title": "Cancel wallet closure",
-        "success": "Closure cancelled"
-      },
+      "abortClosing": {"action": "Cancel closing", "title": "Cancel wallet closure", "success": "Closure cancelled"},
       "beginClosing": {
         "action": "Begin closing",
         "title": "Begin closing this wallet",

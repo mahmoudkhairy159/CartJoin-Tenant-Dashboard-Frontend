@@ -3,6 +3,7 @@ import { OrderPaymentStatus, OrderPaymentStatusValues } from '@domain/enums/orde
 import { OrderStatus, OrderStatusValues } from '@domain/enums/order-status';
 import { ShippingStatus, ShippingStatusValues } from '@domain/enums/shipping-status';
 import { Order, OrderItem, OrderListItem } from '@domain/models/order.model';
+import { PAYMENT_STATUS_EXPIRED } from '@domain/models/payment.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -112,7 +113,7 @@ export function orderFilters(i18n: I18nService): readonly FilterDefinition[] {
     {
       key: 'paymentStatus',
       label: i18n.instant('orders.filters.payment'),
-      options: OrderPaymentStatusValues.map((value) => ({
+      options: [...OrderPaymentStatusValues, PAYMENT_STATUS_EXPIRED].map((value) => ({
         label: i18n.instant(`orders.paymentStatuses.${value}`),
         value,
       })),
@@ -152,7 +153,7 @@ export function paymentStatusVariant(status: OrderPaymentStatus | null): StatusC
     positive: [OrderPaymentStatus.PAID],
     negative: [OrderPaymentStatus.FAILED],
     pending: [OrderPaymentStatus.PENDING_APPROVAL],
-    inactive: [OrderPaymentStatus.PARTIAL_REFUND],
+    inactive: [OrderPaymentStatus.PARTIAL_REFUND, PAYMENT_STATUS_EXPIRED],
     neutral: [OrderPaymentStatus.REFUNDED],
   });
 }
@@ -173,7 +174,7 @@ export function orderStatusLabels(i18n: I18nService): Record<string, string> {
 
 export function paymentStatusLabels(i18n: I18nService): Record<string, string> {
   return Object.fromEntries(
-    OrderPaymentStatusValues.map((value) => [
+    [...OrderPaymentStatusValues, PAYMENT_STATUS_EXPIRED].map((value) => [
       value,
       i18n.instant(`orders.paymentStatuses.${value}`),
     ]),

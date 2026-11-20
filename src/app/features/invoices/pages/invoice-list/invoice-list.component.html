@@ -29,7 +29,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'invoices.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'invoices.list.error.title' | translate"
@@ -100,7 +104,8 @@
                 [label]="'invoices.list.viewInvoice' | translate: { number: row.invoice_number }"
                 icon="ri-eye-line"
               />
-              @if (row.pdf_ready) {
+              @if (row.pdf_ready && row.invoice_number) {
+                <!-- A draft has neither number nor PDF: numbering happens at issuance. -->
                 <app-row-action
                   [testId]="'invoice-pdf-' + row.id"
                   [disabled]="pdfBusyId() !== null"

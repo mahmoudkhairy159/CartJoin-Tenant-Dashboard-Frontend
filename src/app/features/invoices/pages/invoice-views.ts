@@ -3,6 +3,7 @@ import { InvoiceSeriesValues } from '@domain/enums/invoice-series';
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
 import {
   CreditNote,
+  CreditNoteItem,
   Invoice,
   InvoiceItem,
   InvoiceOrderSummary,
@@ -26,9 +27,7 @@ const invoiceDocumentTitles: Readonly<Record<InvoiceStatus, string>> = {
 };
 
 export function invoiceDocumentTitleKey(status: InvoiceStatus | null | undefined): string {
-  return status
-    ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice')
-    : 'invoices.document.invoice';
+  return status ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice') : 'invoices.document.invoice';
 }
 
 export function invoiceColumns(
@@ -227,12 +226,13 @@ export function creditNoteColumns(
     },
     { key: 'credit_note_number', header: i18n.instant('creditNotes.columns.number') },
     {
-      // The credit note's own id stays text: no credit-note detail route
-      // exists. The invoice it reverses does, so that one is the link.
+      // The note itself is linked from the row actions; the invoice it
+      // reverses is the inline reference column, since it is the document
+      // the note corrects.
       reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id }),
       key: 'invoice_id',
       header: i18n.instant('creditNotes.columns.invoice'),
-      cell: (row) => (row.invoice_id ? row.invoice_number || `#${row.invoice_id}` : dash),
+      cell: (row) => (row.invoice_id ? (row.invoice_number || `#${row.invoice_id}`) : dash),
     },
     {
       key: 'source',
@@ -267,6 +267,43 @@ export function creditNoteSourceLabel(note: CreditNote, i18n: I18nService): stri
     return i18n.instant('creditNotes.source.orderCancellation');
   }
   return i18n.instant('invoices.emptyValue');
+}
+
+/**
+ * The lines of one credit note, for `app-data-table` on the detail page.
+ *
+ * A line is a snapshot reference into the invoice's own items —
+ * `invoice_item_id` / `refund_item_id` — with no product name of its own, so
+ * the columns are the counts and money only. Every amount stays the decimal
+ * string the API sent and shares the note's (or its invoice's) currency.
+ */
+export function creditNoteItemColumns(
+  i18n: I18nService,
+  locale: string,
+  /** Every line of one note shares the note's currency. */
+  currency: () => string | undefined = () => undefined,
+): readonly DataTableColumn<CreditNoteItem>[] {
+  const dash = i18n.instant('invoices.emptyValue');
+
+  return [
+    {
+      key: 'quantity',
+      header: i18n.instant('creditNotes.items.quantity'),
+      align: 'end',
+    },
+    {
+      key: 'amount',
+      header: i18n.instant('creditNotes.items.amount'),
+      align: 'end',
+      cell: (row) => formatMoney(row.amount, locale, currency(), dash),
+    },
+    {
+      key: 'tax_amount',
+      header: i18n.instant('creditNotes.items.tax'),
+      align: 'end',
+      cell: (row) => formatMoney(row.tax_amount, locale, currency(), dash),
+    },
+  ];
 }
 
 /**

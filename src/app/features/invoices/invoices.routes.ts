@@ -46,6 +46,19 @@ export const invoicesRoutes: Routes = [
     },
   },
   {
+    path: 'credit-notes/:id',
+    loadComponent: () =>
+      import('./pages/credit-note-detail/credit-note-detail.component').then(
+        (module) => module.CreditNoteDetailComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: CREDIT_NOTE_PERMISSIONS.show,
+      title: 'creditNotes.detail.title',
+      breadcrumb: 'creditNotes.title',
+    },
+  },
+  {
     path: 'settings',
     loadComponent: () =>
       import('./pages/invoice-settings/invoice-settings.component').then(

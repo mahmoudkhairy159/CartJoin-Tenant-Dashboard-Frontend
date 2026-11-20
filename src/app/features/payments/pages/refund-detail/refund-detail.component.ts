@@ -262,15 +262,12 @@ export class RefundDetailComponent {
       .verifyRefund(id, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (updated) => {
+        next: () => {
           this.busy.set(false);
           this.toast.success('refunds.verify.success');
-          // The endpoint answers with the refund; a re-read is still the
-          // cheapest way to repaint every field consistently.
+          // One state update: the re-read repaints every field — status
+          // history included — consistently, so it is the only refresh done.
           this.load(id);
-          if (updated) {
-            this.refund.set(updated);
-          }
         },
         error: (error: ApiError) => {
           this.busy.set(false);
