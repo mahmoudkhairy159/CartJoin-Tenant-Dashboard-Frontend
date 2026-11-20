@@ -6,6 +6,7 @@ import {
   Invoice,
   InvoiceItem,
   InvoiceOrderSummary,
+  isRefundCreditNote,
 } from '@domain/models/invoice.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
@@ -25,12 +26,16 @@ const invoiceDocumentTitles: Readonly<Record<InvoiceStatus, string>> = {
 };
 
 export function invoiceDocumentTitleKey(status: InvoiceStatus | null | undefined): string {
-  return status ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice') : 'invoices.document.invoice';
+  return status
+    ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice')
+    : 'invoices.document.invoice';
 }
 
 export function invoiceColumns(
   i18n: I18nService,
   locale: string,
+  /** Row → currency code; the payload carries only `currency_id`. */
+  currency: (row: Invoice) => string | undefined = () => undefined,
 ): readonly DataTableColumn<Invoice>[] {
   const dash = i18n.instant('invoices.emptyValue');
 
@@ -51,7 +56,12 @@ export function invoiceColumns(
       header: i18n.instant('invoices.columns.number'),
     },
     { key: 'status', header: i18n.instant('invoices.columns.status') },
-    { key: 'grand_total', header: i18n.instant('invoices.columns.total'), align: 'end' },
+    {
+      key: 'grand_total',
+      header: i18n.instant('invoices.columns.total'),
+      align: 'end',
+      cell: (row) => formatMoney(row.grand_total, locale, currency(row), dash),
+    },
     {
       key: 'issued_at',
       header: i18n.instant('invoices.columns.issuedAt'),
@@ -84,9 +94,11 @@ export function invoiceColumns(
 export function invoiceItemColumns(
   i18n: I18nService,
   locale: string,
+  /** Every line of one invoice shares that invoice's currency. */
+  currency?: string | null,
 ): readonly DataTableColumn<InvoiceItem>[] {
   const dash = i18n.instant('invoices.emptyValue');
-  const money = (value: string | null | undefined) => formatMoney(value, locale, null, dash);
+  const money = (value: string | null | undefined) => formatMoney(value, locale, currency, dash);
 
   return [
     {
@@ -125,6 +137,8 @@ export function invoiceItemColumns(
 export function invoiceOrderColumns(
   i18n: I18nService,
   locale: string,
+  /** Every order on one invoice shares that invoice's currency. */
+  currency?: string | null,
 ): readonly DataTableColumn<InvoiceOrderSummary>[] {
   const dash = i18n.instant('invoices.emptyValue');
 
@@ -144,7 +158,7 @@ export function invoiceOrderColumns(
       key: 'grand_total',
       header: i18n.instant('invoices.orders.total'),
       align: 'end',
-      cell: (row) => formatMoney(row.grand_total, locale, null, dash),
+      cell: (row) => formatMoney(row.grand_total, locale, currency, dash),
     },
   ];
 }
@@ -200,6 +214,8 @@ export function pdfLabels(i18n: I18nService): Record<string, string> {
 export function creditNoteColumns(
   i18n: I18nService,
   locale: string,
+  /** Row → currency code; the payload carries only `currency_id`. */
+  currency: (row: CreditNote) => string | undefined = () => undefined,
 ): readonly DataTableColumn<CreditNote>[] {
   const dash = i18n.instant('invoices.emptyValue');
 
@@ -216,9 +232,18 @@ export function creditNoteColumns(
       reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id }),
       key: 'invoice_id',
       header: i18n.instant('creditNotes.columns.invoice'),
-      cell: (row) => (row.invoice_id ? (row.invoice_number || `#${row.invoice_id}`) : dash),
+      cell: (row) => (row.invoice_id ? row.invoice_number || `#${row.invoice_id}` : dash),
     },
-    { key: 'grand_total', header: i18n.instant('creditNotes.columns.total'), align: 'end' },
+    {
+      key: 'source',
+      header: i18n.instant('creditNotes.columns.source'),
+    },
+    {
+      key: 'grand_total',
+      header: i18n.instant('creditNotes.columns.total'),
+      align: 'end',
+      cell: (row) => formatMoney(row.grand_total, locale, currency(row), dash),
+    },
     {
       key: 'issued_at',
       header: i18n.instant('creditNotes.columns.issuedAt'),
@@ -230,19 +255,35 @@ export function creditNoteColumns(
 }
 
 /**
+ * Where a credit note came from: a **refund** or an **order cancellation**.
+ * The label is translatable; the template links the source when it has an id —
+ * the refund for a refund-sourced note, the order for a cancellation.
+ */
+export function creditNoteSourceLabel(note: CreditNote, i18n: I18nService): string {
+  if (isRefundCreditNote(note)) {
+    return i18n.instant('creditNotes.source.refund');
+  }
+  if (note.source_type === 'order_cancellation') {
+    return i18n.instant('creditNotes.source.orderCancellation');
+  }
+  return i18n.instant('invoices.emptyValue');
+}
+
+/**
  * The money rows of an invoice, in the order they build to the total.
  *
  * Every value is the string the API sent; zero rows are dropped so an invoice
- * without a discount does not show an empty discount line. Closes with a
- * Due Amount row (soft-tinted by the template's `emphasis` styling): the
- * tenant guard serializes no `amount_paid` and no credit-note totals, so
- * settled (`paid_at` set / status `paid`) zeroes the due to the same DECIMAL
- * scale; anything else echoes `grand_total` verbatim — never arithmetic.
+ * without a discount does not show an empty discount line. `amount_paid`,
+ * `amount_credited` and `amount_due` are **server-computed figures rendered
+ * verbatim** — a partially paid invoice shows its real due, a cancelled one
+ * its credited balance — and are never derived in the browser. When the
+ * backend copy serving the request predates the fields, the money pipe renders
+ * its placeholder rather than a guessed number.
  */
 export function invoiceTotalRows(
   invoice: Invoice,
-): readonly { labelKey: string; value: string; emphasis?: boolean }[] {
-  const rows: { labelKey: string; value: string; emphasis?: boolean }[] = [
+): readonly { labelKey: string; value: string | null | undefined; emphasis?: boolean }[] {
+  const rows: { labelKey: string; value: string | null | undefined; emphasis?: boolean }[] = [
     { labelKey: 'invoices.totals.subtotal', value: invoice.subtotal },
   ];
 
@@ -257,22 +298,12 @@ export function invoiceTotalRows(
   }
 
   rows.push({ labelKey: 'invoices.totals.grandTotal', value: invoice.grand_total, emphasis: true });
-  rows.push({
-    labelKey: 'invoices.totals.dueAmount',
-    value: invoiceTotalDue(invoice),
-    emphasis: true,
-  });
+  if (/[1-9]/.test(invoice.amount_paid ?? '')) {
+    rows.push({ labelKey: 'invoices.totals.paidAmount', value: invoice.amount_paid });
+  }
+  if (/[1-9]/.test(invoice.amount_credited ?? '')) {
+    rows.push({ labelKey: 'invoices.totals.creditedAmount', value: invoice.amount_credited });
+  }
+  rows.push({ labelKey: 'invoices.totals.dueAmount', value: invoice.amount_due, emphasis: true });
   return rows;
-}
-
-/** `DECIMAL(x,2)` string → zeroed string of the same scale (`0.00`). */
-function zeroedLike(value: string): string {
-  const dot = value.indexOf('.');
-  return dot === -1 ? '0' : `0.${'0'.repeat(value.length - dot - 1)}`;
-}
-
-/** Amount still owed: the full total, or zero once the invoice is settled. */
-function invoiceTotalDue(invoice: Invoice): string {
-  const settled = invoice.paid_at !== null || invoice.status === InvoiceStatus.PAID;
-  return settled ? zeroedLike(invoice.grand_total) : invoice.grand_total;
 }

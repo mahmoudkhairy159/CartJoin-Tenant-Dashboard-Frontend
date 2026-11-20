@@ -15,7 +15,7 @@
     <app-detail-header
       class="app-reference-header"
       detailPageHeader
-      [title]="record.amount | money"
+      [title]="record.amount | money: currencyCode()"
       icon="ri-arrow-go-back-line"
     >
       <ng-container detailHeaderChips>
@@ -38,10 +38,7 @@
           </a>
         }
         @if (canReadCreditNotes()) {
-          <a
-            [routerLink]="['/invoices/credit-notes']"
-            [queryParams]="{ refundId: record.id }"
-          >
+          <a [routerLink]="['/invoices/credit-notes']" [queryParams]="{ refundId: record.id }">
             {{ 'creditNotes.title' | translate }}
           </a>
         }
@@ -62,7 +59,9 @@
   -->
   @if (refund(); as record) {
     @if (record.wallet_ledger_public_id) {
-      <p>{{ 'walletOps.receipt' | translate }} <bdi>{{ record.wallet_ledger_public_id }}</bdi></p>
+      <p>
+        {{ 'walletOps.receipt' | translate }} <bdi>{{ record.wallet_ledger_public_id }}</bdi>
+      </p>
     }
     <ng-template #itemsContent>
       <!--
@@ -185,6 +184,33 @@
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
+                    <i class="ri-receipt-line" aria-hidden="true"></i>
+                    {{ 'refunds.detail.fields.settlementReference' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi
+                      dir="auto"
+                      class="app-reference-ellipsis"
+                      [attr.title]="record.settlement_reference ?? dash()"
+                      >{{ record.settlement_reference ?? dash() }}</bdi
+                    >
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-paper-2-line" aria-hidden="true"></i>
+                    {{ 'refunds.detail.fields.settlementProof' | translate }}
+                  </dt>
+                  <dd>
+                    @if (record.has_settlement_proof) {
+                      {{ 'refunds.settle.proofAttached' | translate }}
+                    } @else {
+                      {{ dash() }}
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
                     <i class="ri-question-line" aria-hidden="true"></i>
                     {{ 'refunds.detail.fields.reason' | translate }}
                   </dt>
@@ -201,6 +227,20 @@
                     {{ formatDate(record.settled_at) }}
                   </dd>
                 </div>
+                @if (record.verified_non_execution_at) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-shield-check-line" aria-hidden="true"></i>
+                      {{ 'refunds.detail.fields.verifiedNonExecutionAt' | translate }}
+                    </dt>
+                    <dd
+                      class="app-detail-date"
+                      [attr.title]="formatDate(record.verified_non_execution_at)"
+                    >
+                      {{ formatDate(record.verified_non_execution_at) }}
+                    </dd>
+                  </div>
+                }
                 @if (record.failure_reason) {
                   <div class="entity-detail__fact">
                     <dt>
@@ -261,11 +301,11 @@
           }
 
           <!--
-            Both actions need the leg to be `manual_pending`: money that has to be
-            moved by hand and then confirmed. Anything else is either already
-            settled or the gateway's to finish.
+            Settle and withdraw need the leg to be `manual_pending`; verify with
+            the gateway needs plain `pending`. Anything else is either already
+            finished or the provider's to complete.
           -->
-          @if (!canSettle() && !canWithdraw()) {
+          @if (!canSettle() && !canWithdraw() && !canVerify()) {
             <p class="muted-color mb-0" data-testid="refund-no-actions">
               {{ 'refunds.settlement.none' | translate }}
             </p>
@@ -277,9 +317,20 @@
                   variant="primary"
                   icon="ri-check-line"
                   testId="refund-settle-open"
-                  (clicked)="open('settle')"
+                  (clicked)="openSettleDialog()"
                 >
                   {{ 'refunds.actions.settle' | translate }}
+                </app-action-button>
+              }
+              @if (canVerify()) {
+                <app-action-button
+                  variant="secondary"
+                  icon="ri-shield-check-line"
+                  testId="refund-verify"
+                  [disabled]="busy()"
+                  (clicked)="verify()"
+                >
+                  {{ 'refunds.actions.verify' | translate }}
                 </app-action-button>
               }
               @if (canWithdraw()) {
@@ -293,37 +344,6 @@
                 </app-action-button>
               }
             </div>
-          } @else if (openAction() === 'settle') {
-            <form [formGroup]="settleForm" (ngSubmit)="settle()">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-medium gray-color" for="refund-settle-comment">
-                  {{ 'refunds.settle.comment' | translate }}
-                </label>
-                <textarea
-                  id="refund-settle-comment"
-                  class="input-control"
-                  rows="2"
-                  dir="auto"
-                  maxlength="1000"
-                  formControlName="comment"
-                  data-testid="refund-settle-comment"
-                ></textarea>
-              </div>
-              <div class="app-form-actions">
-                <app-action-button
-                  type="submit"
-                  variant="primary"
-                  icon="ri-check-line"
-                  testId="refund-settle"
-                  [disabled]="busy()"
-                >
-                  {{ 'refunds.actions.settle' | translate }}
-                </app-action-button>
-                <app-action-button variant="secondary" (clicked)="cancel()">
-                  {{ 'actions.cancel' | translate }}
-                </app-action-button>
-              </div>
-            </form>
           } @else {
             <form [formGroup]="withdrawForm" (ngSubmit)="withdraw()">
               <div class="tagus-form-group">

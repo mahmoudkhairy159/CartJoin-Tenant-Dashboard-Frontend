@@ -4,6 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
@@ -19,6 +20,10 @@ import {
 import { InvoiceSettings, InvoiceSettingsPayload } from '@domain/models/invoice.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -68,6 +73,7 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(InvoicesApiService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly submitState = createAsyncFormSubmit();
 
@@ -80,6 +86,8 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly formError = this.submitState.formError;
   readonly activeReset = signal<InvoiceNumberingReset | null>(null);
   readonly numberingEffectiveOn = signal<string | null>(null);
+  /** The reset value the form was loaded with; the confirm guard compares against it. */
+  private loadedReset: InvoiceNumberingReset | null = null;
 
   readonly resetLabels = translatedComputed<Readonly<Record<number, string>>>(() =>
     Object.fromEntries(
@@ -112,11 +120,48 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    const raw = this.form.getRawValue();
+    // The backend ignores an unchanged numbering_reset and schedules a real
+    // legal change only when the value differs, so the confirmation is asked
+    // exactly when the operator alters the loaded value — re-submitting a
+    // change that is already pending (scheduled, not yet effective) is a
+    // no-op server-side and saves the rest of the form without re-asking.
+    if (this.loadedReset !== null && raw.numbering_reset !== this.loadedReset) {
+      const data: ConfirmDialogData = {
+        title: 'invoiceSettings.numberingResetConfirm.title',
+        body: 'invoiceSettings.numberingResetConfirm.body',
+        bodyParams: { reset: this.resetLabels()[raw.numbering_reset] ?? raw.numbering_reset },
+        confirmLabel: 'invoiceSettings.save',
+      };
+      this.dialog
+        .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+          data,
+          panelClass: 'app-dialog-panel',
+        })
+        .afterClosed()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((confirmed) => {
+          if (confirmed) {
+            this.save(raw);
+          }
+        });
+      return;
+    }
+    this.save(raw);
+  }
+
+  private save(raw: {
+    numbering_reset: InvoiceNumberingReset;
+    due_days: number | null;
+    legal_name: string;
+    tax_registration_number: string;
+    footer_terms: string;
+    logo_path: string;
+  }): void {
     if (!this.submitState.begin(this.form)) {
       return;
     }
 
-    const raw = this.form.getRawValue();
     const payload: InvoiceSettingsPayload = {
       numbering_reset: raw.numbering_reset,
       due_days: raw.due_days,
@@ -170,8 +215,10 @@ export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   private patch(settings: InvoiceSettings): void {
     this.activeReset.set(settings.active_numbering_reset ?? settings.numbering_reset);
     this.numberingEffectiveOn.set(settings.numbering_reset_effective_on ?? null);
+    const loadedReset = settings.numbering_reset ?? InvoiceNumberingReset.MONTHLY;
+    this.loadedReset = loadedReset;
     this.form.patchValue({
-      numbering_reset: settings.numbering_reset ?? InvoiceNumberingReset.MONTHLY,
+      numbering_reset: loadedReset,
       due_days: settings.due_days,
       legal_name: settings.legal_name ?? '',
       tax_registration_number: settings.tax_registration_number ?? '',

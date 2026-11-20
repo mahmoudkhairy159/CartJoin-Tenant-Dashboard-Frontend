@@ -41,9 +41,23 @@
             <bdi dir="ltr" class="fw-medium">{{ row.credit_note_number }}</bdi>
           </ng-template>
 
+          <!--
+            What raised the note — a refund or an order cancellation — linked to
+            the refund or order when the payload carries their ids.
+          -->
+          <ng-template appDataTableCell="source" let-row>
+            @if (refundLink(row); as link) {
+              <a [routerLink]="link">{{ sourceLabel(row) }}</a>
+            } @else if (orderLink(row); as link) {
+              <a [routerLink]="link">{{ sourceLabel(row) }}</a>
+            } @else {
+              <bdi dir="auto">{{ sourceLabel(row) }}</bdi>
+            }
+          </ng-template>
+
           <ng-template appDataTableCell="grand_total" let-row>
             <bdi dir="ltr" class="app-money invoice-list__numeric">{{
-              row.grand_total | money
+              row.grand_total | money: currencyCode(row)
             }}</bdi>
           </ng-template>
 

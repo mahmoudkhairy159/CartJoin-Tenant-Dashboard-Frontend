@@ -54,8 +54,7 @@
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
                   <bdi dir="ltr" class="app-money">
-                    {{ context.invoice_total | money }}
-                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                    {{ context.invoice_total | money: row.currency?.code }}
                   </bdi>
                 </div>
               }
@@ -63,8 +62,7 @@
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceAmount' | translate }}</span>
                   <bdi dir="ltr" class="app-money">
-                    {{ context.invoice_amount | money }}
-                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                    {{ context.invoice_amount | money: row.currency?.code }}
                   </bdi>
                 </div>
               }
@@ -78,8 +76,7 @@
                     }}
                   </span>
                   <bdi dir="ltr" class="app-money">
-                    {{ context.order_amount | money }}
-                    <span class="app-money__currency">{{ row.currency?.code }}</span>
+                    {{ context.order_amount | money: row.currency?.code }}
                   </bdi>
                 </div>
               } @else {
@@ -87,8 +84,7 @@
               }
             } @else {
               <bdi dir="ltr" class="app-money payment-list__numeric">
-                {{ row.amount | money }}
-                <span class="app-money__currency">{{ row.currency?.code }}</span>
+                {{ row.amount | money: row.currency?.code }}
               </bdi>
             }
           </ng-template>
@@ -98,8 +94,7 @@
               <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
             }
             <bdi dir="ltr" class="app-money payment-list__numeric"
-              >{{ row.refunded_amount | money }}
-              <span class="app-money__currency">{{ row.currency?.code }}</span></bdi
+              >{{ row.refunded_amount | money: row.currency?.code }}</bdi
             >
           </ng-template>
 

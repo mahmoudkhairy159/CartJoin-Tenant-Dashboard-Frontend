@@ -15,6 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
@@ -23,6 +24,10 @@ import { ApiError } from '@core/models/api-error.model';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { BillingInvoiceStatus } from '@domain/enums/billing-invoice-status';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { BillingApiService } from './billing-api.service';
 import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
 import {
@@ -64,6 +69,7 @@ interface QuoteReview {
 export class BillingComponent {
   private readonly api = inject(BillingApiService);
   private readonly access = inject(TenantFeatureAccessStore);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly sections = signal<Record<BillingSection, SectionState>>({
@@ -225,8 +231,40 @@ export class BillingComponent {
   cancelChange(): void {
     this.write(this.api.cancelChange());
   }
+
+  /**
+   * Scheduling (or revoking) the end-of-period cancellation asks first — it is
+   * a one-way-looking billing change and the toggle label can be stale if
+   * another admin got there first, so the dialog states which of the two will
+   * actually be sent and the write only runs on an explicit confirm.
+   */
   cancel(): void {
-    this.write(this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end));
+    if (this.busy() || this.confirmRetry()) return;
+    const revoking = this.overview()?.subscription?.cancel_at_period_end === true;
+    const data: ConfirmDialogData = revoking
+      ? {
+          title: 'billing.revokeCancelTitle',
+          body: 'billing.revokeCancelPrompt',
+          confirmLabel: 'billing.revokeCancel',
+        }
+      : {
+          title: 'billing.cancelTitle',
+          body: 'billing.cancelPrompt',
+          confirmLabel: 'billing.cancelAtEnd',
+          destructive: true,
+        };
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data,
+        panelClass: 'app-dialog-panel',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.write(this.api.cancel(!revoking));
+        }
+      });
   }
   changePage(delta: number): void {
     if (this.sections().invoices === 'loading') return;

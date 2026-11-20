@@ -10,7 +10,12 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { formatMoney } from '@shared/pipes/money.pipe';
 import { statusTone } from '@shared/utils/status-tone';
 
-export function orderColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Order>[] {
+export function orderColumns(
+  i18n: I18nService,
+  locale: string,
+  /** Row → currency code; the payload carries only `currency_id`. */
+  currency: (row: Order) => string | undefined = () => undefined,
+): readonly DataTableColumn<Order>[] {
   const dash = i18n.instant('orders.emptyValue');
 
   return [
@@ -38,7 +43,12 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
     { key: 'status', header: i18n.instant('orders.columns.status') },
     { key: 'payment_status', header: i18n.instant('orders.columns.payment') },
     { key: 'shipping_status', header: i18n.instant('orders.columns.shipping') },
-    { key: 'grand_total', header: i18n.instant('orders.columns.total'), align: 'end' },
+    {
+      key: 'grand_total',
+      header: i18n.instant('orders.columns.total'),
+      align: 'end',
+      cell: (row) => formatMoney(row.grand_total, locale, currency(row), dash),
+    },
     {
       key: 'placed_at',
       header: i18n.instant('orders.columns.placedAt'),
@@ -61,6 +71,8 @@ export function orderColumns(i18n: I18nService, locale: string): readonly DataTa
 export function orderItemColumns(
   i18n: I18nService,
   locale: string,
+  /** Every line of one order shares that order's currency. */
+  currency?: string | null,
 ): readonly DataTableColumn<OrderItem>[] {
   const dash = i18n.instant('orders.emptyValue');
 
@@ -75,14 +87,14 @@ export function orderItemColumns(
       key: 'unit_price',
       header: i18n.instant('orders.items.unitPrice'),
       align: 'end',
-      cell: (row) => formatMoney(row.unit_price, locale, null, dash),
+      cell: (row) => formatMoney(row.unit_price, locale, currency, dash),
     },
     { key: 'quantity', header: i18n.instant('orders.items.quantity'), align: 'end' },
     {
       key: 'line_total',
       header: i18n.instant('orders.items.lineTotal'),
       align: 'end',
-      cell: (row) => formatMoney(row.line_total, locale, null, dash),
+      cell: (row) => formatMoney(row.line_total, locale, currency, dash),
     },
   ];
 }

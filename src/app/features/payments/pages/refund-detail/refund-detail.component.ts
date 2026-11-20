@@ -12,6 +12,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, finalize, of, tap } from 'rxjs';
@@ -22,9 +23,10 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { Refund, canSettleOrWithdraw } from '@domain/models/payment.model';
+import { Refund, canSettleOrWithdraw, canVerifyRefund } from '@domain/models/payment.model';
 import { CREDIT_NOTE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { RECONCILIATION_PERMISSIONS } from '@features/marketplace-operations/reconciliation.permissions';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
@@ -44,11 +46,11 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { REFUND_PERMISSIONS } from '../../payments.permissions';
 import { PaymentsApiService } from '../../services/payments-api.service';
+import { refundItemColumns, refundStatusLabels, refundStatusVariant } from '../payment-views';
 import {
-  refundItemColumns,
-  refundStatusLabels,
-  refundStatusVariant,
-} from '../payment-views';
+  SettleRefundDialogComponent,
+  SettleRefundDialogData,
+} from './settle-refund-dialog.component';
 
 /**
  * One refund leg.
@@ -97,6 +99,8 @@ export class RefundDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly currencyLookup = inject(CurrencyLookup);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly permissionsMap = REFUND_PERMISSIONS;
@@ -107,19 +111,25 @@ export class RefundDetailComponent {
   readonly refundId = signal<number | null>(null);
   readonly busy = signal(false);
   /**
-   * A refetch of a refund already on screen — after settling or withdrawing.
-   * Kept apart from `status`, which would swap the whole page for a loading
-   * block and throw the operator back to the top.
+   * A refetch of a refund already on screen — after settling, verifying or
+   * withdrawing. Kept apart from `status`, which would swap the whole page for
+   * a loading block and throw the operator back to the top.
    */
   readonly refreshing = signal(false);
   readonly actionError = signal<string | null>(null);
-  /** Which of the two forms is open, if either. */
-  readonly openAction = signal<'settle' | 'withdraw' | null>(null);
+  /** The withdraw form is the only inline one left; settling is a dialog. */
+  readonly openAction = signal<'withdraw' | null>(null);
 
   readonly statusLabels = translatedComputed(() => refundStatusLabels(this.i18n));
-  readonly itemColumns = translatedComputed(() => refundItemColumns(this.i18n, this.locale));
+  readonly itemColumns = translatedComputed(() =>
+    refundItemColumns(this.i18n, this.locale, () =>
+      this.currencyLookup.codeFor(this.refund()?.currency_id),
+    ),
+  );
   readonly dash = translatedComputed(() => this.i18n.instant('payments.emptyValue'));
   readonly statusVariant = refundStatusVariant;
+  /** The invoice/refund payload carries a `currency_id`, not a code. */
+  readonly currencyCode = computed(() => this.currencyLookup.codeFor(this.refund()?.currency_id));
 
   readonly items = computed(() => this.refund()?.items ?? []);
   readonly history = computed(() => [...(this.refund()?.status_history ?? [])].reverse());
@@ -141,10 +151,14 @@ export class RefundDetailComponent {
     { id: 'settlement', labelKey: 'refunds.detail.settlement', icon: 'ri-tools-line' },
   ]);
 
-  /** Both actions require `manual_pending`; each also needs its own key. */
+  /** Both settle and withdraw require `manual_pending`; verify needs an aged `pending`. */
   private readonly isManualPending = computed(() =>
     canSettleOrWithdraw(this.refund()?.status ?? null),
   );
+  private readonly isPending = computed(() => {
+    const current = this.refund();
+    return current !== null && canVerifyRefund(current);
+  });
 
   readonly canSettle = computed(
     () =>
@@ -158,9 +172,11 @@ export class RefundDetailComponent {
       this.permissions.has(this.session.tenantAdmin()?.role, REFUND_PERMISSIONS.withdraw),
   );
 
-  readonly settleForm = this.fb.group({
-    comment: this.fb.control<string>('', Validators.maxLength(1000)),
-  });
+  readonly canVerify = computed(
+    () =>
+      this.isPending() &&
+      this.permissions.has(this.session.tenantAdmin()?.role, REFUND_PERMISSIONS.settle),
+  );
 
   readonly withdrawForm = this.fb.group({
     reason: ['', [Validators.required, Validators.maxLength(1000)]],
@@ -197,7 +213,7 @@ export class RefundDetailComponent {
     return status === null ? this.dash() : (this.statusLabels()[status] ?? this.dash());
   }
 
-  open(action: 'settle' | 'withdraw'): void {
+  open(action: 'withdraw'): void {
     this.openAction.set(action);
     this.actionError.set(null);
   }
@@ -207,21 +223,67 @@ export class RefundDetailComponent {
     this.actionError.set(null);
   }
 
-  settle(): void {
+  /**
+   * Settling opens the dialog: the reference is required and the proof is a
+   * file, so a plain inline toggle would not carry them. A close value of
+   * `true` means the leg was settled **or** moved underneath the dialog —
+   * either way the record on screen is stale and is re-read.
+   */
+  openSettleDialog(): void {
+    const current = this.refund();
+    if (!current || this.busy()) {
+      return;
+    }
+    this.actionError.set(null);
+    this.dialog
+      .open<SettleRefundDialogComponent, SettleRefundDialogData, boolean>(
+        SettleRefundDialogComponent,
+        { data: { refund: current }, panelClass: 'app-dialog-panel' },
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((settled) => {
+        if (settled) {
+          this.reload();
+        }
+      });
+  }
+
+  verify(): void {
     const id = this.refundId();
-    if (id === null || this.busy()) {
+    if (id === null || this.busy() || !this.canVerify()) {
       return;
     }
 
-    this.run(
-      this.api.settleRefund(
-        id,
-        { comment: this.settleForm.getRawValue().comment || null },
-        formWriteOptions(),
-      ),
-      'refunds.settle.success',
-      id,
-    );
+    this.actionError.set(null);
+    this.busy.set(true);
+
+    this.api
+      .verifyRefund(id, formWriteOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.busy.set(false);
+          this.toast.success('refunds.verify.success');
+          // The endpoint answers with the refund; a re-read is still the
+          // cheapest way to repaint every field consistently.
+          this.load(id);
+          if (updated) {
+            this.refund.set(updated);
+          }
+        },
+        error: (error: ApiError) => {
+          this.busy.set(false);
+          // Gone past `pending` while the button was clicked — show the real
+          // state rather than a stale action.
+          if (error.statusCode === 422) {
+            this.toast.error(error.message || 'refunds.errors.noLongerPending');
+            this.load(id);
+            return;
+          }
+          this.actionError.set(error.message || 'errors.generic');
+        },
+      });
   }
 
   withdraw(): void {
@@ -248,7 +310,7 @@ export class RefundDetailComponent {
   }
 
   private run(
-    request: ReturnType<PaymentsApiService['settleRefund']>,
+    request: ReturnType<PaymentsApiService['withdrawRefund']>,
     successKey: string,
     id: number,
   ): void {

@@ -39,7 +39,9 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payment-list__numeric">{{ row.amount | money }}</bdi>
+            <bdi dir="ltr" class="app-money payment-list__numeric">{{
+              row.amount | money: currencyCode(row)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -48,6 +50,33 @@
               [value]="row.status ?? 0"
               [labelMap]="statusLabels()"
             />
+          </ng-template>
+
+          <!--
+            What the settlement looks like from the row: the operator's
+            reference, a proof marker, and — once the gateway has confirmed the
+            transfer never executed — a note that the check landed.
+          -->
+          <ng-template appDataTableCell="settlement" let-row>
+            <span class="d-inline-flex flex-column">
+              <bdi
+                dir="auto"
+                class="app-reference-ellipsis"
+                [attr.title]="row.settlement_reference ?? dash()"
+                >{{ row.settlement_reference ?? dash() }}</bdi
+              >
+              @if (row.has_settlement_proof) {
+                <span class="muted-color">
+                  <i class="ri-attachment-line" aria-hidden="true"></i>
+                  {{ 'refunds.settle.proofAttached' | translate }}
+                </span>
+              }
+              @if (row.verified_non_execution_at) {
+                <span class="muted-color">{{
+                  'refunds.detail.fields.verifiedNonExecutionAt' | translate
+                }}</span>
+              }
+            </span>
           </ng-template>
 
           <!--
@@ -63,6 +92,24 @@
                 [label]="'refunds.list.viewRefund' | translate: { id: row.id }"
                 icon="ri-eye-line"
               />
+              @if (settleable(row)) {
+                <app-row-action
+                  [testId]="'settle-refund-' + row.id"
+                  [disabled]="busyId() !== null"
+                  [label]="'refunds.actions.settle' | translate"
+                  (clicked)="openSettleDialog(row)"
+                  icon="ri-check-double-line"
+                />
+              }
+              @if (verifiable(row)) {
+                <app-row-action
+                  [testId]="'verify-refund-' + row.id"
+                  [disabled]="busyId() !== null"
+                  [label]="'refunds.actions.verify' | translate"
+                  (clicked)="verify(row)"
+                  icon="ri-shield-check-line"
+                />
+              }
             </span>
           </ng-template>
         </app-data-table>

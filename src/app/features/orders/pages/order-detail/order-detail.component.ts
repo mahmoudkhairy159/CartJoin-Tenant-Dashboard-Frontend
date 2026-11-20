@@ -53,6 +53,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { downloadBlob } from '@shared/utils/download-blob';
@@ -128,6 +129,7 @@ export class OrderDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly currencyLookup = inject(CurrencyLookup);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly confirm = createConfirmAction();
@@ -147,12 +149,28 @@ export class OrderDetailComponent {
 
   retrySettlement(reason: string): void {
     const record = this.order();
-    if (!record?.wallet_settlement_blocked_at || record.wallet_settlement_attempts == null || !reason.trim() || this.settlementBusy()) return;
+    if (
+      !record?.wallet_settlement_blocked_at ||
+      record.wallet_settlement_attempts == null ||
+      !reason.trim() ||
+      this.settlementBusy()
+    )
+      return;
     this.settlementBusy.set(true);
-    this.api.retryWalletSettlement(record.id, record.wallet_settlement_attempts, reason.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.settlementBusy.set(false); if (record.id === this.orderId()) this.reload(); },
-      error: error => { this.settlementBusy.set(false); this.toast.error(error.message || 'errors.generic'); if (record.id === this.orderId()) this.reload(); },
-    });
+    this.api
+      .retryWalletSettlement(record.id, record.wallet_settlement_attempts, reason.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.settlementBusy.set(false);
+          if (record.id === this.orderId()) this.reload();
+        },
+        error: (error) => {
+          this.settlementBusy.set(false);
+          this.toast.error(error.message || 'errors.generic');
+          if (record.id === this.orderId()) this.reload();
+        },
+      });
   }
 
   readonly confirmationBusy = signal(false);
@@ -169,25 +187,39 @@ export class OrderDetailComponent {
   downloadConfirmation(): void {
     const order = this.order();
     const admin = this.session.tenantAdmin();
-    if (!order || !admin || this.confirmationBusy() || !this.permissions.has(admin.role, this.permissionsMap.show)) return;
+    if (
+      !order ||
+      !admin ||
+      this.confirmationBusy() ||
+      !this.permissions.has(admin.role, this.permissionsMap.show)
+    )
+      return;
 
     this.confirmationBusy.set(true);
-    this.api.confirmation(order.id).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.confirmationBusy.set(false)),
-    ).subscribe({
-      next: (blob) => {
-        const current = this.session.tenantAdmin();
-        if (this.order()?.id !== order.id || current?.id !== admin.id || current.tenant_id !== admin.tenant_id ||
-          !this.permissions.has(current.role, this.permissionsMap.show)) return;
-        if (!blob.size || !blob.type.startsWith('text/html')) {
-          this.toast.error('orders.actions.confirmationFailed');
-          return;
-        }
-        downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
-      },
-      error: () => this.toast.error('orders.actions.confirmationFailed'),
-    });
+    this.api
+      .confirmation(order.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.confirmationBusy.set(false)),
+      )
+      .subscribe({
+        next: (blob) => {
+          const current = this.session.tenantAdmin();
+          if (
+            this.order()?.id !== order.id ||
+            current?.id !== admin.id ||
+            current.tenant_id !== admin.tenant_id ||
+            !this.permissions.has(current.role, this.permissionsMap.show)
+          )
+            return;
+          if (!blob.size || !blob.type.startsWith('text/html')) {
+            this.toast.error('orders.actions.confirmationFailed');
+            return;
+          }
+          downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
+        },
+        error: () => this.toast.error('orders.actions.confirmationFailed'),
+      });
   }
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
@@ -244,7 +276,12 @@ export class OrderDetailComponent {
     return current ? orderTotalRows(current) : [];
   });
 
-  readonly itemColumns = translatedComputed(() => orderItemColumns(this.i18n, this.locale));
+  /** The order payload carries a `currency_id`, not a code. */
+  readonly currencyCode = computed(() => this.currencyLookup.codeFor(this.order()?.currency_id));
+
+  readonly itemColumns = translatedComputed(() =>
+    orderItemColumns(this.i18n, this.locale, this.currencyCode()),
+  );
 
   /**
    * `type` is a raw backend string (`billing` / `shipping`). It was rendered
@@ -301,8 +338,10 @@ export class OrderDetailComponent {
       return [];
     }
     return (Object.keys(this.statusLabels()) as OrderStatus[]).filter(
-      (target) => target !== OrderStatus.CANCELLED &&
-        (target !== OrderStatus.REFUNDED || current.payment_status === OrderPaymentStatus.REFUNDED) &&
+      (target) =>
+        target !== OrderStatus.CANCELLED &&
+        (target !== OrderStatus.REFUNDED ||
+          current.payment_status === OrderPaymentStatus.REFUNDED) &&
         canTransitionOrder(current.status, target),
     );
   });
@@ -310,7 +349,9 @@ export class OrderDetailComponent {
   readonly canCancel = computed(() => {
     const current = this.order();
     return (
-      !!current && current.can_cancel !== false && !current.settlement_review_at &&
+      !!current &&
+      current.can_cancel !== false &&
+      !current.settlement_review_at &&
       canTransitionOrder(current.status, OrderStatus.CANCELLED) &&
       this.permissions.has(this.session.tenantAdmin()?.role, ORDER_PERMISSIONS.cancel)
     );

@@ -24,9 +24,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { catchError, finalize, forkJoin, of, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
+import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -46,7 +48,10 @@ import {
   isTerminalReturnStatus,
 } from '@domain/models/order-return.model';
 import { InventoryApiService } from '@features/inventory/services/inventory-api.service';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -63,6 +68,8 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatMoney } from '@shared/pipes/money.pipe';
+import { Order } from '@domain/models/order.model';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
@@ -142,7 +149,9 @@ export class ReturnDetailComponent {
 
   readonly permissionsMap = RETURN_PERMISSIONS;
   readonly conditions = ReturnItemConditionValues;
-  readonly refundMethods = ReturnRefundMethodValues.filter((method) => method !== ReturnRefundMethod.EXCHANGE);
+  readonly refundMethods = ReturnRefundMethodValues.filter(
+    (method) => method !== ReturnRefundMethod.EXCHANGE,
+  );
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -161,7 +170,9 @@ export class ReturnDetailComponent {
   readonly pickupBusy = signal(false);
   readonly pickupError = signal<string | null>(null);
   readonly pickupTracking = signal('');
-  readonly pickupTrackingValid = computed(() => /^[A-Za-z0-9_-]{1,90}$/.test(this.pickupTracking().trim()));
+  readonly pickupTrackingValid = computed(() =>
+    /^[A-Za-z0-9_-]{1,90}$/.test(this.pickupTracking().trim()),
+  );
   private pickupRequest = 0;
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
@@ -223,33 +234,67 @@ export class ReturnDetailComponent {
     () => this.allows(ReturnStatus.REJECTED) && this.can(RETURN_PERMISSIONS.reject),
   );
   readonly canMarkReceived = computed(
-    () => this.allows(ReturnStatus.RECEIVED) && this.can(RETURN_PERMISSIONS.markReceived) &&
-      !this.pickupBusy() && !this.pickup()?.has_unresolved_pickup,
+    () =>
+      this.allows(ReturnStatus.RECEIVED) &&
+      this.can(RETURN_PERMISSIONS.markReceived) &&
+      !this.pickupBusy() &&
+      !this.pickup()?.has_unresolved_pickup,
   );
   readonly canRestock = computed(
-    () => (this.orderReturn()?.can_restock ?? this.allows(ReturnStatus.RESTOCKED)) && this.can(RETURN_PERMISSIONS.restock),
+    () =>
+      (this.orderReturn()?.can_restock ?? this.allows(ReturnStatus.RESTOCKED)) &&
+      this.can(RETURN_PERMISSIONS.restock),
   );
-  readonly canCancel = computed(() => this.orderReturn()?.can_cancel === true && this.can(RETURN_PERMISSIONS.cancel));
-  readonly unreceivedShipments = computed(() => this.shipments().filter((shipment) => !shipment.received_at));
-  readonly itemName = (id: number): string => this.items().find((item) => item.id === id)?.product_name ?? `#${id}`;
-  readonly restockableItems = computed(() => this.items().filter((item) => item.stock_disposition === 'pending'));
+  readonly canCancel = computed(
+    () => this.orderReturn()?.can_cancel === true && this.can(RETURN_PERMISSIONS.cancel),
+  );
+  readonly unreceivedShipments = computed(() =>
+    this.shipments().filter((shipment) => !shipment.received_at),
+  );
+  readonly itemName = (id: number): string =>
+    this.items().find((item) => item.id === id)?.product_name ?? `#${id}`;
+  readonly restockableItems = computed(() =>
+    this.items().filter((item) => item.stock_disposition === 'pending'),
+  );
   private readonly inventory = inject(InventoryApiService);
-  readonly locationSource: EntitySelectSource = (query) => this.inventory.locationOptionsSource(query);
+  readonly locationSource: EntitySelectSource = (query) =>
+    this.inventory.locationOptionsSource(query);
   readonly restockLocations = signal<Record<number, number>>({});
 
-  readonly canReconcileRefund = computed(() =>
-    this.can(RETURN_PERMISSIONS.refund) && this.permissions.has(this.session.tenantAdmin()?.role, 'refunds.show') &&
-    this.allows(ReturnStatus.REFUNDED) && !this.orderReturn()?.reconciled_refund_command_id);
+  readonly canReconcileRefund = computed(
+    () =>
+      this.can(RETURN_PERMISSIONS.refund) &&
+      this.permissions.has(this.session.tenantAdmin()?.role, 'refunds.show') &&
+      this.allows(ReturnStatus.REFUNDED) &&
+      !this.orderReturn()?.reconciled_refund_command_id,
+  );
   readonly reconcileForm = this.fb.group({
-    refund_id: this.fb.control<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]),
-    reason: this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(180)]),
+    refund_id: this.fb.control<number | null>(null, [
+      Validators.required,
+      Validators.min(1),
+      Validators.pattern(/^\d+$/),
+    ]),
+    reason: this.fb.control('', [
+      Validators.required,
+      Validators.minLength(10),
+      Validators.maxLength(180),
+    ]),
   });
 
   readonly reconcileRefund = (): void => {
     this.reconcileForm.markAllAsTouched();
     const { refund_id, reason } = this.reconcileForm.getRawValue();
-    if (!this.canReconcileRefund() || this.reconcileForm.invalid || !refund_id || reason.trim().length < 10) return;
-    this.run((id) => this.api.reconcileRefund(id, refund_id, reason.trim(), formWriteOptions()), 'returnOperations.reconcileSuccess');
+    if (
+      !this.canReconcileRefund() ||
+      this.reconcileForm.invalid ||
+      !refund_id ||
+      reason.trim().length < 10
+    )
+      return;
+    this.run(
+      (id) => this.api.reconcileRefund(id, refund_id, reason.trim(), formWriteOptions()),
+      'returnOperations.reconcileSuccess',
+    );
   };
 
   readonly selectRestockLocation = (itemId: number, locationId: number | null): void => {
@@ -262,8 +307,8 @@ export class ReturnDetailComponent {
     () => this.orderReturn()?.can_exchange === true && this.can(RETURN_PERMISSIONS.exchange),
   );
   readonly canQueuePickup = computed(
-    () => this.pickup()?.available === true && this.pickup()?.status === null &&
-      this.canManagePickup(),
+    () =>
+      this.pickup()?.available === true && this.pickup()?.status === null && this.canManagePickup(),
   );
   readonly canRecoverPickup = computed(
     () => this.pickup()?.can_recover === true && this.canManagePickup(),
@@ -411,8 +456,11 @@ export class ReturnDetailComponent {
     const items = raw.items
       .filter((item) => finalize || item.quantity_received > 0)
       .map(({ max_quantity: _maxQuantity, ...item }) => item);
-    if (this.inspectionForm.invalid || (!finalize && !items.length && !raw.shipment_id && !this.unreceivedShipments().length)
-      || (this.unreceivedShipments().length > 1 && (finalize || !raw.shipment_id))) {
+    if (
+      this.inspectionForm.invalid ||
+      (!finalize && !items.length && !raw.shipment_id && !this.unreceivedShipments().length) ||
+      (this.unreceivedShipments().length > 1 && (finalize || !raw.shipment_id))
+    ) {
       this.actionError.set('returnOperations.receiptInvalid');
       return;
     }
@@ -427,7 +475,10 @@ export class ReturnDetailComponent {
       this.receiptRequest = { fingerprint, id: crypto.randomUUID() };
     }
     payload.request_id = this.receiptRequest.id;
-    this.run((id) => this.api.markReceived(id, payload, formWriteOptions()), 'returns.inspection.saved');
+    this.run(
+      (id) => this.api.markReceived(id, payload, formWriteOptions()),
+      'returns.inspection.saved',
+    );
   }
 
   readonly cancelReturn = (): void => {
@@ -449,10 +500,16 @@ export class ReturnDetailComponent {
         body: 'returns.restock.prompt',
         confirmLabel: 'returns.actions.restock',
       },
-      () => this.api.restock(id, formWriteOptions(), this.restockableItems()
-        .flatMap((item) => this.restockLocations()[item.id]
-          ? [{ return_item_id: item.id, location_id: this.restockLocations()[item.id]! }]
-          : [])),
+      () =>
+        this.api.restock(
+          id,
+          formWriteOptions(),
+          this.restockableItems().flatMap((item) =>
+            this.restockLocations()[item.id]
+              ? [{ return_item_id: item.id, location_id: this.restockLocations()[item.id]! }]
+              : [],
+          ),
+        ),
       {
         success: 'returns.restock.success',
         onSuccess: () => this.load(id),
@@ -476,10 +533,7 @@ export class ReturnDetailComponent {
       this.actionError.set('returns.exchange.invalidReason');
       return;
     }
-    this.run(
-      (id) => this.api.exchange(id, reason, formWriteOptions()),
-      'returns.exchange.success',
-    );
+    this.run((id) => this.api.exchange(id, reason, formWriteOptions()), 'returns.exchange.success');
   }
 
   readPickup(): void {
@@ -497,15 +551,23 @@ export class ReturnDetailComponent {
   recoverPickup(): void {
     const id = this.returnId();
     const revision = this.pickup()?.revision;
-    if (id === null || revision === undefined || this.pickupBusy() ||
-        !this.canRecoverPickup() || !this.pickupTrackingValid()) return;
+    if (
+      id === null ||
+      revision === undefined ||
+      this.pickupBusy() ||
+      !this.canRecoverPickup() ||
+      !this.pickupTrackingValid()
+    )
+      return;
     this.requestPickup(
       this.api.recoverBostaPickup(id, this.pickupTracking().trim(), revision, formWriteOptions()),
       true,
     );
   }
 
-  readonly canWithdrawPickup = computed(() => this.pickup()?.can_withdraw === true && this.canManagePickup());
+  readonly canWithdrawPickup = computed(
+    () => this.pickup()?.can_withdraw === true && this.canManagePickup(),
+  );
   readonly withdrawPickup = (): void => {
     const id = this.returnId();
     if (id === null || this.pickupBusy() || !this.canWithdrawPickup()) return;
@@ -513,23 +575,29 @@ export class ReturnDetailComponent {
   };
 
   private canManagePickup(): boolean {
-    return this.can(RETURN_PERMISSIONS.update) &&
-      this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-labels.create');
+    return (
+      this.can(RETURN_PERMISSIONS.update) &&
+      this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-labels.create')
+    );
   }
 
-  private requestPickup(request: ReturnType<ReturnsApiService['bostaPickup']>, recovering = false): void {
+  private requestPickup(
+    request: ReturnType<ReturnsApiService['bostaPickup']>,
+    recovering = false,
+  ): void {
     const version = ++this.pickupRequest;
     const tenantId = this.session.tenantAdmin()?.tenant_id;
-    const current = () => version === this.pickupRequest &&
-      tenantId === this.session.tenantAdmin()?.tenant_id;
+    const current = () =>
+      version === this.pickupRequest && tenantId === this.session.tenantAdmin()?.tenant_id;
     this.pickupError.set(null);
     this.pickupBusy.set(true);
-    request.pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => {
-        if (current()) this.pickupBusy.set(false);
-      }),
-    )
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          if (current()) this.pickupBusy.set(false);
+        }),
+      )
       .subscribe({
         next: (pickup) => {
           if (!current()) return;
@@ -642,9 +710,13 @@ export class ReturnDetailComponent {
   private apply(record: OrderReturn): void {
     this.orderReturn.set(record);
     const preferred = record.refund_method ?? record.requested_refund_method;
-    this.refundForm.controls.method.setValue(preferred === ReturnRefundMethod.STORE_CREDIT
-      ? preferred : ReturnRefundMethod.ORIGINAL_PAYMENT);
-    if (record.status !== ReturnStatus.PENDING && record.status !== ReturnStatus.REJECTED) this.readPickup();
+    this.refundForm.controls.method.setValue(
+      preferred === ReturnRefundMethod.STORE_CREDIT
+        ? preferred
+        : ReturnRefundMethod.ORIGINAL_PAYMENT,
+    );
+    if (record.status !== ReturnStatus.PENDING && record.status !== ReturnStatus.REJECTED)
+      this.readPickup();
     this.notesForm.patchValue({ notes: record.notes ?? '' });
     this.notesForm.markAsPristine();
     this.buildInspectionForm(record);

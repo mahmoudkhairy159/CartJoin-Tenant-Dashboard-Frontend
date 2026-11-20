@@ -21,6 +21,15 @@ describe('MoneyPipe', () => {
     expect(formatMoney('10', 'en', null)).toBe('10.00');
   });
 
+  it('takes fraction digits from the currency, not a hard-coded 2', () => {
+    // EGP defaults to 2 decimals; KWD to 3; JPY to 0.
+    expect(formatMoney('1234.5', 'en', 'EGP')).toBe('1,234.50 EGP');
+    expect(formatMoney('1234.5', 'en', 'KWD')).toBe('1,234.500 KWD');
+    expect(formatMoney('1234', 'en', 'JPY')).toBe('1,234 JPY');
+    // An unrecognised code falls back to the DECIMAL(10,2) behaviour.
+    expect(formatMoney('1234.5', 'en', 'XYZ')).toBe('1,234.50 XYZ');
+  });
+
   it('returns the placeholder for blank or non-decimal input', () => {
     expect(formatMoney(null, 'en')).toBe('—');
     expect(formatMoney(undefined, 'en')).toBe('—');

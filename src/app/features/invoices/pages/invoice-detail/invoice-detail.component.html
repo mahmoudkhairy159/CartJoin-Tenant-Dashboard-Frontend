@@ -15,7 +15,7 @@
     <app-detail-header
       detailPageHeader
       class="app-reference-header"
-      [title]="record.invoice_number"
+      [title]="record.invoice_number || ('invoices.detail.draftNumber' | translate)"
       [subtitle]="documentTitleKey(record.document_status ?? record.status) | translate"
       icon="ri-bill-line"
     >
@@ -29,7 +29,8 @@
 
       <ng-container detailHeaderActions></ng-container>
       <ng-template detailHeaderMenu>
-        @if (record.pdf_ready) {
+        <!-- A draft has no number and no PDF: numbering happens at issuance. -->
+        @if (record.pdf_ready && record.invoice_number) {
           <app-action-button
             variant="secondary"
             icon="ri-file-pdf-line"
@@ -65,7 +66,11 @@
     <section class="invoice-print-header">
       <h1>
         {{ documentTitleKey(record.document_status ?? record.status) | translate }}
-        <bdi class="app-order-reference" dir="ltr">{{ record.invoice_number }}</bdi>
+        @if (record.invoice_number) {
+          <bdi class="app-order-reference" dir="ltr">{{ record.invoice_number }}</bdi>
+        } @else {
+          <span class="muted-color">{{ 'invoices.detail.draftNumber' | translate }}</span>
+        }
       </h1>
       <p>
         {{ 'invoices.detail.fields.issuedAt' | translate }}:
@@ -127,7 +132,9 @@
           <div [class.invoice-detail__total--emphasis]="row.emphasis">
             <dt>{{ row.labelKey | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money invoice-detail__numeric">{{ row.value | money }}</bdi>
+              <bdi dir="ltr" class="app-money invoice-detail__numeric">{{
+                row.value | money: currencyCode()
+              }}</bdi>
             </dd>
           </div>
         }
@@ -224,12 +231,18 @@
                     {{ 'invoices.columns.number' | translate }}
                   </dt>
                   <dd>
-                    <bdi
-                      dir="ltr"
-                      class="app-reference-ellipsis"
-                      [attr.title]="record.invoice_number"
-                      >{{ record.invoice_number }}</bdi
-                    >
+                    @if (record.invoice_number) {
+                      <bdi
+                        dir="ltr"
+                        class="app-reference-ellipsis"
+                        [attr.title]="record.invoice_number"
+                        >{{ record.invoice_number }}</bdi
+                      >
+                    } @else {
+                      <span class="muted-color">{{
+                        'invoices.detail.draftNumber' | translate
+                      }}</span>
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -265,7 +278,9 @@
                     {{ 'invoices.totals.subtotal' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr" class="app-money">{{ record.subtotal | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{
+                      record.subtotal | money: currencyCode()
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -274,7 +289,9 @@
                     {{ 'invoices.totals.discount' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr" class="app-money">{{ record.discount_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{
+                      record.discount_total | money: currencyCode()
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -283,7 +300,9 @@
                     {{ 'invoices.totals.tax' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr" class="app-money">{{ record.tax_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{
+                      record.tax_total | money: currencyCode()
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -292,7 +311,9 @@
                     {{ 'invoices.totals.shipping' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr" class="app-money">{{ record.shipping_total | money }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{
+                      record.shipping_total | money: currencyCode()
+                    }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -302,7 +323,7 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr" class="app-money invoice-detail__amount">{{
-                      record.grand_total | money
+                      record.grand_total | money: currencyCode()
                     }}</bdi>
                   </dd>
                 </div>
@@ -358,6 +379,33 @@
                     >
                   </dd>
                 </div>
+                @if (record.cancelled_at) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-close-circle-line" aria-hidden="true"></i>
+                      {{ 'invoices.detail.fields.cancelledAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi
+                        dir="ltr"
+                        class="app-detail-date"
+                        [attr.title]="formatDate(record.cancelled_at)"
+                        >{{ formatDate(record.cancelled_at) }}</bdi
+                      >
+                    </dd>
+                  </div>
+                }
+                @if (record.cancel_reason) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-chat-delete-line" aria-hidden="true"></i>
+                      {{ 'invoices.detail.fields.cancelReason' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="auto">{{ record.cancel_reason }}</bdi>
+                    </dd>
+                  </div>
+                }
 
                 <div class="entity-detail__fact">
                   <dt>

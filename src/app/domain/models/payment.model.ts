@@ -2,6 +2,7 @@ import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 import { RefundStatus } from '@domain/enums/refund-status';
+import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 
 /**
  * Money in and money back: payments taken against orders, the gateways that
@@ -58,8 +59,20 @@ export interface Payment {
   updated_at: string | null;
 }
 
-/** `POST /payments/{id}/approve` takes no body at all. */
+/**
+ * `POST /payments/{id}/approve` takes no body at all.
+ */
 export type PaymentApprovePayload = Record<string, never>;
+
+/**
+ * ⚠️ `PaymentStatus` gains an `expired` case (code 8) in a backend change this
+ * checkout is written against but the generated enum has not absorbed yet —
+ * the generator runs against the backend repo, and regenerating from the
+ * current copy would emit the same seven values. The wire value is therefore
+ * named here, once, until `bun run gen:types` picks the new case up; every
+ * consumer imports this constant rather than repeating the literal.
+ */
+export const PAYMENT_STATUS_EXPIRED = 'expired' satisfies string;
 
 /** `POST /payments/{id}/reject`. The reason is required. */
 export interface PaymentRejectPayload {
@@ -189,6 +202,12 @@ export interface Refund {
   destination_label: string | null;
   reason: string | null;
   provider_refund_id: string | null;
+  /** What the operator typed when confirming a manual settlement. */
+  settlement_reference?: string | null;
+  /** Whether a settlement proof file (pdf/jpg/png) is on record. */
+  has_settlement_proof?: boolean;
+  /** When a gateway check confirmed the transfer never executed. */
+  verified_non_execution_at?: string | null;
   initiated_by: RefundActor | null;
   settled_at: string | null;
   settled_by: RefundActor | null;
@@ -281,8 +300,16 @@ export type RefundMethod = (typeof RefundMethods)[keyof typeof RefundMethods];
 
 export const RefundMethodValues: readonly RefundMethod[] = Object.values(RefundMethods);
 
-/** `POST /refunds/{id}/settle`. */
+/**
+ * `POST /refunds/{id}/settle`.
+ *
+ * ⚠️ **The settlement reference is required** (max 255) — it is what ties the
+ * manual payout to a bank/gateway receipt. The optional `proof` file
+ * (pdf/jpg/png, ≤5 MB) turns the request into `multipart/form-data`.
+ */
 export interface RefundSettlePayload {
+  settlement_reference: string;
+  proof?: File | null;
   comment?: string | null;
 }
 
@@ -300,4 +327,40 @@ export interface RefundWithdrawPayload {
  */
 export function canSettleOrWithdraw(status: RefundStatus | null): boolean {
   return status === RefundStatus.MANUAL_PENDING;
+}
+
+/**
+ * A `pending` online leg younger than this is still inside the gateway's own
+ * processing window, so a verify click would answer "still pending" and teach
+ * the operator nothing. The contract only makes the check worth offering once
+ * the leg has been sitting for two minutes.
+ */
+export const REFUND_VERIFY_MIN_AGE_MS = 2 * 60 * 1000;
+
+/**
+ * `POST /refunds/{id}/verify` — ask the gateway to re-check a **pending**
+ * online refund that has been sitting for at least
+ * {@link REFUND_VERIFY_MIN_AGE_MS}. Answers with the refund, possibly in a new
+ * status.
+ *
+ * The age is measured from the leg's `created_at`, parsed as a backend UTC
+ * instant (the same normalization the date pipe applies). A missing or
+ * unparseable timestamp keeps the action hidden: without a verifiable age the
+ * conservative answer is "not yet".
+ */
+export function canVerifyRefund(refund: Pick<Refund, 'status' | 'created_at'>): boolean {
+  if (refund.status !== RefundStatus.PENDING) {
+    return false;
+  }
+  const createdAt = parseBackendInstant(refund.created_at);
+  return createdAt !== null && Date.now() - createdAt >= REFUND_VERIFY_MIN_AGE_MS;
+}
+
+/** Backend UTC timestamp → epoch ms; `null` when absent or unparseable. */
+function parseBackendInstant(value: string | null): number | null {
+  if (value === null || value.trim() === '') {
+    return null;
+  }
+  const time = new Date(normalizeBackendUtc(value)).getTime();
+  return Number.isFinite(time) ? time : null;
 }

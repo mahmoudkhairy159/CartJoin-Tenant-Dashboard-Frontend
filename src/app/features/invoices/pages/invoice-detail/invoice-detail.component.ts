@@ -39,6 +39,7 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -102,6 +103,7 @@ export class InvoiceDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly currencyLookup = inject(CurrencyLookup);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdf = createPdfDownloader();
 
@@ -131,8 +133,15 @@ export class InvoiceDetailComponent {
   readonly items = computed(() => this.invoice()?.items ?? []);
   readonly orders = computed(() => this.invoice()?.orders ?? []);
 
-  readonly itemColumns = translatedComputed(() => invoiceItemColumns(this.i18n, this.locale));
-  readonly orderColumns = translatedComputed(() => invoiceOrderColumns(this.i18n, this.locale));
+  /** The invoice payload carries a `currency_id`, not a code. */
+  readonly currencyCode = computed(() => this.currencyLookup.codeFor(this.invoice()?.currency_id));
+
+  readonly itemColumns = translatedComputed(() =>
+    invoiceItemColumns(this.i18n, this.locale, this.currencyCode()),
+  );
+  readonly orderColumns = translatedComputed(() =>
+    invoiceOrderColumns(this.i18n, this.locale, this.currencyCode()),
+  );
 
   readonly totals = computed(() => {
     const current = this.invoice();
@@ -252,7 +261,8 @@ export class InvoiceDetailComponent {
 
   downloadPdf(): void {
     const current = this.invoice();
-    if (!current) {
+    // A draft has no number and no PDF — numbering happens at issuance.
+    if (!current || !current.invoice_number) {
       return;
     }
     this.pdf.download(current.id, this.api.invoicePdf(current.id), `${current.invoice_number}.pdf`);

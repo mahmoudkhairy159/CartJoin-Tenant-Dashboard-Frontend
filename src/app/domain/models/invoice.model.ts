@@ -53,6 +53,10 @@ export interface InvoiceOrderSummary {
 export interface Invoice {
   id: number;
   tenant_id: number;
+  /**
+   * Null while the invoice is a **draft** — numbering happens at issuance, so
+   * an unsent draft has no number and no PDF. Render the draft state instead.
+   */
   invoice_number: string;
   series: InvoiceSeries | string | null;
   /** Polymorphic owner; in practice the order group this bills. */
@@ -66,13 +70,23 @@ export interface Invoice {
   tax_total: string;
   shipping_total: string;
   grand_total: string;
+  /** What has actually been settled against the invoice. Server-computed. */
+  amount_paid?: string | null;
+  /** What has been reversed by credit notes. Server-computed. */
+  amount_credited?: string | null;
+  /** The outstanding balance. Server-computed — never derived in the browser. */
+  amount_due?: string | null;
   tax_rate: string;
   status: InvoiceStatus | null;
   document_status?: InvoiceStatus | null;
   status_label: string | null;
+  /** Null while the invoice is a draft: it has not been issued yet. */
   issued_at: string | null;
   due_at: string | null;
   paid_at: string | null;
+  /** Set together with {@link cancelled_at} when the invoice was cancelled. */
+  cancel_reason?: string | null;
+  cancelled_at?: string | null;
   /**
    * Whether the PDF has been generated. **The path is never serialized**, so
    * the only way to get the file is the download route — and asking for it too
@@ -134,6 +148,21 @@ export interface CreditNote {
   invoice_id: number | null;
   invoice_number?: string | null;
   refund_id: number | null;
+  /**
+   * What raised the credit note: a `"refund"` or an `"order_cancellation"`.
+   * `refund_id` is only populated for refunds, so a cancellation credit note
+   * has no refund to link to.
+   */
+  source_type?: 'refund' | 'order_cancellation' | (string & {}) | null;
+  /** The refund id for a `"refund"` source, the order id for a cancellation. */
+  source_id?: number | null;
+  /**
+   * ⚠️ The current `BaseCreditNoteResource` serializes no `currency_id` — the
+   * note shares its invoice's currency but the backend does not say which.
+   * Optional here so the money pipe can append a code the moment the field
+   * arrives, and stays silent rather than guessing before that.
+   */
+  currency_id?: number | null;
   subtotal: string;
   tax_total: string;
   grand_total: string;
@@ -143,6 +172,11 @@ export interface CreditNote {
   /** Show only. */
   items?: CreditNoteItem[];
   updated_at?: string | null;
+}
+
+/** True when the credit note came from a customer refund rather than a cancelled order. */
+export function isRefundCreditNote(note: CreditNote): boolean {
+  return note.source_type === 'refund' || (note.source_type == null && note.refund_id != null);
 }
 
 /**
