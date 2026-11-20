@@ -141,10 +141,10 @@ describe('ShipmentDetailComponent', () => {
 
   it('appends an event on the events route', () => {
     setUp();
-    render({ manual_status_options: [ShipmentStatus.DELIVERED] });
+    render({ manual_status_options: [ShipmentStatus.PICKED] });
 
     fixture.componentInstance.eventForm.patchValue({
-      status: ShipmentStatus.DELIVERED,
+      status: ShipmentStatus.PICKED,
       location: 'Doha',
     });
     fixture.componentInstance.addEvent();
@@ -153,7 +153,7 @@ describe('ShipmentDetailComponent', () => {
       (r) => r.url === apiUrl('/shipments/3/events') && r.method === 'POST',
     );
     const body = request.request.body as Record<string, unknown>;
-    expect(body['status']).toBe(ShipmentStatus.DELIVERED);
+    expect(body['status']).toBe(ShipmentStatus.PICKED);
     expect(body['location']).toBe('Doha');
     expect(body['occurred_at']).toBeNull();
 
@@ -163,10 +163,10 @@ describe('ShipmentDetailComponent', () => {
 
   it('offers only the manual transitions authorized by the backend', () => {
     setUp();
-    render({ status: ShipmentStatus.DISPATCHED, manual_status_options: [ShipmentStatus.DELIVERED] });
+    render({ status: ShipmentStatus.PENDING, manual_status_options: [ShipmentStatus.PICKED] });
 
-    expect(fixture.componentInstance.availableStatuses()).toEqual([ShipmentStatus.DELIVERED]);
-    expect(fixture.componentInstance.eventStatuses()).toEqual([ShipmentStatus.DISPATCHED, ShipmentStatus.DELIVERED]);
+    expect(fixture.componentInstance.availableStatuses()).toEqual([ShipmentStatus.PICKED]);
+    expect(fixture.componentInstance.eventStatuses()).toEqual([ShipmentStatus.PENDING, ShipmentStatus.PICKED]);
   });
 
   /** Only an absolute http(s) URL becomes a link; anything else is shown as text. */
