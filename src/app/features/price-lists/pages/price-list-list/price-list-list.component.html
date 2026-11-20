@@ -3,7 +3,7 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-start negotiated-list__toolbar">
-    <a class="btn" [routerLink]="['/price-lists', 'contracts']">{{ 'pricingContracts.title' | translate }}</a>
+    <a mat-flat-button class="action-button action-button--secondary gray small app-pressable" [routerLink]="['/price-lists', 'contracts']">{{ 'pricingContracts.title' | translate }}</a>
     <app-filter-bar
       class="negotiated-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"

@@ -53,7 +53,7 @@
         >
           {{ 'orders.actions.downloadConfirmation' | translate }}
         </app-action-button>
-        <a *appHasPermission="packingPermissions.show" class="action-button action-button--secondary" [routerLink]="['/fulfillment/orders', record.id]">{{ 'packing.title' | translate }}</a>
+        <a *appHasPermission="packingPermissions.show" mat-flat-button class="action-button action-button--secondary gray small app-pressable" [routerLink]="['/fulfillment/orders', record.id]">{{ 'packing.title' | translate }}</a>
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"

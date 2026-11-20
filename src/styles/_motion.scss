@@ -78,9 +78,13 @@
    clear keyboard outline so the affordance
    reads as "this row is a link", in light and dark alike. */
 
-.tagus-mat-table table tbody tr:hover,
-.tagus-table-card:hover {
-  background-color: var(--appHoverSurfaceColor);
+// Hover tint only on hover-capable pointers: on touch, :hover latches after a
+// tap and reads as a stuck selection.
+@media (hover: hover) {
+  .tagus-mat-table table tbody tr:hover,
+  .tagus-table-card:hover {
+    background-color: var(--appHoverSurfaceColor);
+  }
 }
 
 .tagus-mat-table table tbody tr.app-datatable__row--link,
@@ -95,8 +99,7 @@
 }
 
 .dot-btn,
-.action-button,
-.default-btn {
+.action-button {
   transition: background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);

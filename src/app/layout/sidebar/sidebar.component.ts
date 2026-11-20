@@ -17,7 +17,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { NavItem } from '@core/models/nav-item.model';
-import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
@@ -77,9 +76,6 @@ interface NavSection {
     <aside
       class="sidebar-area bg-white box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.dark-sidebar]="theme.state().sidebarDark"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
       role="navigation"
       [attr.aria-label]="'nav.primary' | translate"
     >
@@ -294,7 +290,6 @@ interface NavSection {
 })
 export class SidebarComponent {
   readonly items = input<readonly NavItem[]>(NAV_ITEMS);
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
 
   private readonly permissions = inject(PermissionService);

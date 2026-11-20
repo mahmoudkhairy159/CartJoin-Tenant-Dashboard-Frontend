@@ -85,19 +85,10 @@ html {
 
 // Mat Progressbar
 .mat-mdc-progress-bar {
-
   .mdc-linear-progress__buffer-bar {
     background: var(--appTintSurfaceColor) !important;
   }
 
-  &.mat-accent {
-  }
-
-  &.mat-warn {
-  }
-}
-
-.mat-mdc-progress-spinner {
 }
 
 // Mat Button
@@ -117,8 +108,6 @@ html {
   &.tagus {
     --mat-mdc-button-persistent-ripple-color: var(--heraBlueColor);
 
-    &.mat-unthemed {
-    }
   }
 
   &.fw-medium {
@@ -139,39 +128,6 @@ html {
     }
   }
 
-
-  &.mat-primary {
-  }
-}
-
-.mat-mdc-outlined-button {
-  &.tagus {
-    &.mat-unthemed {
-    }
-  }
-}
-
-.mat-mdc-raised-button {
-  &.tagus {
-
-    &.mat-unthemed {
-    }
-  }
-
-  &.gray {
-
-    &.mat-unthemed {
-    }
-  }
-
-  &.mat-primary {
-  }
-
-  &.mat-accent {
-  }
-
-  &.mat-warn {
-  }
 }
 
 .mat-mdc-unelevated-button {
@@ -191,9 +147,6 @@ html {
 }
 
 .mat-mdc-icon-button {
-  &.tagus {
-  }
-
   &.mat-primary {
     --mat-icon-color: var(--appLinkColor);
   }
@@ -503,62 +456,53 @@ a {
 // Mat Checkbox
 .mat-mdc-checkbox {
   &.mat-accent {
-
     .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
       background: var(--appAccentFillColor);
     }
 
     &.primary {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appAccentFillColor);
       }
     }
 
     &.secondary {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
       }
     }
 
     &.success {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appPositiveColor);
       }
     }
 
     &.info {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appInfoColor);
       }
     }
 
     &.warning {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appWarningColor);
       }
     }
 
     &.danger {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appNegativeColor);
       }
     }
 
     &.light {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
       }
     }
 
     &.dark {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appTextColor);
       }
@@ -606,15 +550,6 @@ a {
 }
 
 // Mat Chips
-.mat-mdc-standard-chip {
-  &.mat-primary {
-    &.mat-mdc-chip-selected,
-    &.mat-mdc-chip-highlighted {
-      &.tagus {
-      }
-    }
-  }
-}
 
 // Pagination
 .pagination {
@@ -939,7 +874,6 @@ blockquote {
   --dial-editable-active-color: var(--heraBlueColor) !important;
   --clock-hand-color: var(--heraBlueColor) !important;
 }
-
 
 // RTL CSS
 .rtl-enabled {

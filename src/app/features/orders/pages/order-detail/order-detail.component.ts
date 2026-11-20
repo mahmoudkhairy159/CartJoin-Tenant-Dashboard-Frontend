@@ -16,6 +16,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -112,6 +113,7 @@ import {
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
+    MatButtonModule,
     RouterLink,
     StatusChipComponent,
   ],

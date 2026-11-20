@@ -20,7 +20,7 @@
         [labels]="savedViewLabels()"
         (restore)="restoreView($event)"
       />
-      <a *appHasPermission="permissionsMap.manageDrafts" routerLink="/orders/drafts" class="btn btn-outline-primary">
+      <a *appHasPermission="permissionsMap.manageDrafts" routerLink="/orders/drafts" mat-flat-button class="action-button action-button--secondary gray small app-pressable">
         {{ 'orders.drafts.title' | translate }}
       </a>
     }

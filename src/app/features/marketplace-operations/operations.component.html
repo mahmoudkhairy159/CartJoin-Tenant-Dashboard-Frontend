@@ -41,19 +41,29 @@
     </app-alert>
   }
 }
-<nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
+<!-- Shared tab strip (same mat-tab-nav-bar as app-detail-tabs): role=tablist,
+     arrow-key roving focus and aria-selected come from Material. -->
+<nav
+  mat-tab-nav-bar
+  class="operations-tabs"
+  [tabPanel]="operationsPanel"
+  mat-stretch-tabs="false"
+  [attr.aria-label]="'operations.sections' | translate"
+>
   @for (section of sections; track section) {
     <button
       type="button"
-      class="operations-tab"
-      [attr.aria-current]="tab() === section ? 'page' : null"
+      mat-tab-link
+      [active]="tab() === section"
       [disabled]="busy()"
+      [attr.data-testid]="'operations-tab-' + section"
       (click)="selectTab(section)"
     >
       {{ 'operations.' + section | translate }}
     </button>
   }
 </nav>
+<mat-tab-nav-panel #operationsPanel>
 @if (composing()) {
   <mat-card class="tagus-card mb-25 operations-card">
     <mat-card-header>
@@ -178,8 +188,10 @@
       <div class="operations-case-list" [attr.aria-busy]="loading() || null">
         @for (item of cases()?.items ?? []; track item.id) {
           <button
+            type="button"
             class="operations-case"
             [class.is-selected]="selected()?.id === item.id"
+            [attr.aria-current]="selected()?.id === item.id ? 'true' : null"
             [disabled]="busy() || !!message.trim()"
             (click)="selectCase(item.id)"
           >
@@ -629,3 +641,4 @@
     }
   </mat-card>
 }
+</mat-tab-nav-panel>

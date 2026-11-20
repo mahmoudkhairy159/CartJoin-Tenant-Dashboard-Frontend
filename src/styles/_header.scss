@@ -13,25 +13,12 @@
   &.rtl-enabled {
     direction: rtl;
   }
-  &.active,
-  &.hide-sidebar {
+  &.active {
     --header-sidebar-offset: 84px;
   }
-  &.right-sidebar {
-    inset-inline-start: var(--header-edge);
-    inset-inline-end: var(--header-sidebar-offset);
-  }
-  &.hide-sidebar .burger-menu {
-    display: none;
-  }
-  &.dark-header,
   &.component-dark-theme {
     background: var(--appSurfaceColor) !important;
   }
-  &.card-border-radius {
-    border-radius: 0 !important;
-  }
-
   .header-toolbar,
   .header-left-side,
   .header-right-side {
@@ -61,8 +48,7 @@
     }
   }
   app-language-switcher,
-  app-notification-bell,
-  app-customizer-trigger {
+  app-notification-bell {
     display: flex;
     flex: none;
   }
@@ -264,12 +250,12 @@
   }
 }
 @media (min-width: 1200px) and (max-width: 1399px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 264px;
   }
 }
 @media (min-width: 1600px) {
-  .header-area:not(.active):not(.hide-sidebar) {
+  .header-area:not(.active) {
     --header-sidebar-offset: 324px;
   }
 }
@@ -311,12 +297,8 @@
 @media (max-width: 1199px) {
   .header-area {
     &,
-    &.active,
-    &.hide-sidebar {
+    &.active {
       --header-sidebar-offset: var(--header-edge);
-    }
-    &.hide-sidebar .burger-menu {
-      display: inline-flex;
     }
   }
 }

@@ -11,9 +11,7 @@
   @include cj-light-roles;
 }
 
-body.dark-theme,
-.dark-header,
-.dark-sidebar {
+body.dark-theme {
   @include cj-dark-roles;
 }
 
@@ -25,9 +23,7 @@ html:has(body.rtl-enabled) {
 // Aliases are re-declared on every theme root: a custom property's `var()` resolves
 // where it is declared, so an alias declared only on :root would freeze the light value.
 :root,
-body.dark-theme,
-.dark-header,
-.dark-sidebar {
+body.dark-theme {
   /* Status hues collapse onto the five semantic roles (no rotating colours). */
   --appEnumGreen: var(--cj-success);
   --appEnumRose: var(--cj-danger);

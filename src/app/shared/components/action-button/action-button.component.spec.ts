@@ -34,7 +34,7 @@ describe('ActionButtonComponent', () => {
 
     const button = query('button[data-testid="action-btn"]');
     expect(button?.className).toContain('action-button--primary');
-    expect(button?.className).toContain('default-btn');
+    expect(button?.className).not.toContain('default-btn');
     expect(button?.className).toContain('tagus');
   });
 

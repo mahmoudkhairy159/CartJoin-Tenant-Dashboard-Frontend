@@ -85,8 +85,9 @@ mat-form-field {
 blockquote {
   margin-inline: 0;
   padding: var(--cj-space-2) var(--cj-space-4);
-  border-inline-start: 3px solid var(--cj-accent);
-  border-radius: var(--cj-radius-xs);
+  // --cj-border, not --cj-hairline: in light mode hairline equals sunken.
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-sm);
   background: var(--cj-sunken);
   color: var(--cj-text);
 }

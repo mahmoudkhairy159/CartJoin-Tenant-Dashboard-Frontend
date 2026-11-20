@@ -1,13 +1,8 @@
 <div class="discovery-heading">
   <div>
-    <h2>{{ t('Global discovery', 'الاكتشاف العام') }}</h2>
+    <h2>{{ 'discovery.title' | translate }}</h2>
     <p>
-      {{
-        t(
-          'Choose whether CartJoin may show your store and selected offers. Your shop, checkout and private customer records remain separate.',
-          'اختر السماح لكارت جوين بعرض متجرك وعروض تختارها. يبقى متجرك والدفع وسجلات العملاء الخاصة مستقلة.'
-        )
-      }}
+      {{ 'discovery.intro' | translate }}
     </p>
   </div>
   <app-action-button
@@ -16,33 +11,26 @@
     [disabled]="loading() || busy()"
     (clicked)="load()"
   >
-    {{ t('Refresh', 'تحديث') }}
+    {{ 'discovery.refresh' | translate }}
   </app-action-button>
 </div>
 @if (error()) {
-  <app-alert tone="danger" class="discovery-alert">{{ error() }}</app-alert>
+  <app-alert tone="danger" class="discovery-alert">{{ error() | translate }}</app-alert>
 }
 @if (saved()) {
   <app-alert tone="success" class="discovery-alert">
-    {{
-      t(
-        'Saved. Publication still requires independent approval and current eligibility.',
-        'تم الحفظ. ما زال النشر يتطلب اعتمادًا مستقلًا وأهلية حالية.'
-      )
-    }}
+    {{ 'discovery.saved' | translate }}
   </app-alert>
 }
 <mat-card class="tagus-card mb-25" [attr.aria-busy]="loading() || null">
   <mat-card-header>
-    <h5 class="mb-0">{{ t('1. Store permission', '١. موافقة المتجر') }}</h5>
+    <h5 class="mb-0">{{ 'discovery.store.title' | translate }}</h5>
   </mat-card-header>
   <mat-card-content>
     <form class="discovery-form" (ngSubmit)="saveStore()" #storeForm="ngForm">
-      <mat-checkbox [(ngModel)]="optedIn" name="optedIn" [disabled]="busy() || loading()">{{
-        t('Allow my store to appear in global discovery', 'السماح بظهور متجري في الاكتشاف العام')
-      }}</mat-checkbox>
+      <mat-checkbox [(ngModel)]="optedIn" name="optedIn" [disabled]="busy() || loading()">{{ 'discovery.store.optIn' | translate }}</mat-checkbox>
       <mat-form-field appearance="outline">
-        <mat-label>{{ t('Store website', 'موقع المتجر') }}</mat-label>
+        <mat-label>{{ 'discovery.store.website' | translate }}</mat-label>
         <input
           matInput
           type="url"
@@ -55,15 +43,10 @@
         />
       </mat-form-field>
       <p class="discovery-copy">
-        {{
-          t(
-            'Use your approved shop domain only. A domain change or renewed opt-in requires a fresh platform review. Withdrawing hides offers immediately.',
-            'استخدم نطاق متجرك المعتمد فقط. يتطلب تغيير النطاق أو إعادة الاشتراك مراجعة جديدة من المنصة. يخفي سحب الموافقة العروض فورًا.'
-          )
-        }}
+        {{ 'discovery.store.websiteHint' | translate }}
       </p>
       @if (workspace()?.store; as store) {
-        <p class="discovery-status">{{ status(store.status) }}</p>
+        <p class="discovery-status">{{ status(store.status) | translate }}</p>
         @if (store.review_notes) {
           <blockquote dir="auto">{{ store.review_notes }}</blockquote>
         }
@@ -74,27 +57,22 @@
         icon="ri-save-line"
         [disabled]="busy() || !!storeForm.invalid"
       >
-        {{ t('Save store choice', 'حفظ اختيار المتجر') }}
+        {{ 'discovery.store.save' | translate }}
       </app-action-button>
     </form>
   </mat-card-content>
 </mat-card>
 <mat-card class="tagus-card mb-25">
   <mat-card-header>
-    <h5 class="mb-0">{{ t('2. Choose an offer', '٢. اختيار عرض') }}</h5>
+    <h5 class="mb-0">{{ 'discovery.choose.title' | translate }}</h5>
   </mat-card-header>
   <mat-card-content>
     <p class="discovery-copy">
-      {{
-        t(
-          'Only explicitly selected and reviewed offers can appear. Vendor offers also need that vendor’s consent in this workspace. Changed content or variant prices require a fresh review; the directory never quotes a checkout price.',
-          'لا يظهر إلا العرض المختار والمراجع صراحة. تحتاج عروض البائع موافقته في هذه المساحة أيضًا. يتطلب تغيير المحتوى أو سعر المتغير مراجعة جديدة؛ ولا يقدم الدليل سعر دفع.'
-        )
-      }}
+      {{ 'discovery.choose.hint' | translate }}
     </p>
     <form (ngSubmit)="find()" class="actions">
       <mat-form-field appearance="outline">
-        <mat-label>{{ t('Find a product', 'البحث عن منتج') }}</mat-label>
+        <mat-label>{{ 'discovery.choose.findProduct' | translate }}</mat-label>
         <input matInput [(ngModel)]="search" name="search" maxlength="100" />
       </mat-form-field>
       <app-action-button
@@ -104,15 +82,15 @@
         [disabled]="catalogLoading()"
         [loading]="catalogLoading()"
       >
-        {{ t('Search', 'بحث') }}
+        {{ 'discovery.choose.search' | translate }}
       </app-action-button>
     </form>
     <div class="actions" [attr.aria-busy]="catalogLoading() || null">
       <mat-form-field appearance="outline">
-        <mat-label>{{ t('Product', 'المنتج') }}</mat-label>
+        <mat-label>{{ 'discovery.choose.product' | translate }}</mat-label>
         <mat-select [(ngModel)]="product" [disabled]="busy() || catalogLoading()">
           @for (item of catalog()?.data ?? []; track item.id) {
-            <mat-option [value]="item.id">{{ name(item.name) }}</mat-option>
+            <mat-option [value]="item.id">{{ name(item.name) || ('discovery.productFallback' | translate) }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -122,18 +100,18 @@
         [disabled]="busy() || !product"
         (clicked)="selectOffer(product!, true)"
       >
-        {{ t('Submit selected offer', 'إرسال العرض المختار') }}
+        {{ 'discovery.choose.submit' | translate }}
       </app-action-button>
     </div>
     @if (catalog(); as items) {
       @if (items.pagination.last_page > 1) {
-        <nav class="actions discovery-pager" [attr.aria-label]="t('Product pages', 'صفحات المنتجات')">
+        <nav class="actions discovery-pager" [attr.aria-label]="'discovery.choose.pages' | translate">
           <app-action-button
             variant="text"
             [disabled]="catalogLoading() || items.pagination.current_page <= 1"
             (clicked)="find(items.pagination.current_page - 1)"
           >
-            {{ t('Previous', 'السابق') }}
+            {{ 'discovery.previous' | translate }}
           </app-action-button>
           <bdi>{{ items.pagination.current_page }} / {{ items.pagination.last_page }}</bdi>
           <app-action-button
@@ -143,7 +121,7 @@
             "
             (clicked)="find(items.pagination.current_page + 1)"
           >
-            {{ t('Next', 'التالي') }}
+            {{ 'discovery.next' | translate }}
           </app-action-button>
         </nav>
       }
@@ -152,27 +130,22 @@
 </mat-card>
 <mat-card class="tagus-card mb-25">
   <mat-card-header>
-    <h5 class="mb-0">{{ t('Your selected offers', 'عروضك المختارة') }}</h5>
+    <h5 class="mb-0">{{ 'discovery.offers.title' | translate }}</h5>
   </mat-card-header>
   <mat-card-content>
     @for (offer of workspace()?.offers ?? []; track offer.product_id) {
       <article class="discovery-offer">
         <div>
-          <h6 class="discovery-offer__name" dir="auto">{{ name(offer.name) }}</h6>
+          <h6 class="discovery-offer__name" dir="auto">{{ name(offer.name) || ('discovery.productFallback' | translate) }}</h6>
           <p class="discovery-status">
-            {{ offer.opted_in ? status(offer.status) : t('Withdrawn', 'مسحوب') }}
+            {{ (offer.opted_in ? status(offer.status) : 'discovery.offers.withdrawn') | translate }}
           </p>
           @if (offer.review_notes) {
             <p dir="auto">{{ offer.review_notes }}</p>
           }
           @if (offer.sync_error) {
             <p class="discovery-warning">
-              {{
-                t(
-                  'Not currently eligible. Check store approval, source changes, vendor consent, publication, stock and billing.',
-                  'غير مؤهل حاليًا. راجع اعتماد المتجر وتغيير المصدر وموافقة البائع والنشر والمخزون والفوترة.'
-                )
-              }}
+              {{ 'discovery.offers.ineligible' | translate }}
             </p>
           }
         </div>
@@ -181,21 +154,21 @@
           [disabled]="busy()"
           (clicked)="selectOffer(offer.product_id, !offer.opted_in)"
         >
-          {{ offer.opted_in ? t('Withdraw offer', 'سحب العرض') : t('Resubmit', 'إعادة الإرسال') }}
+          {{ (offer.opted_in ? 'discovery.offers.withdraw' : 'discovery.offers.resubmit') | translate }}
         </app-action-button>
       </article>
     } @empty {
-      <p class="discovery-empty">{{ t('No offers selected yet.', 'لم تُحدد عروض بعد.') }}</p>
+      <p class="discovery-empty">{{ 'discovery.offers.empty' | translate }}</p>
     }
     @if (workspace(); as state) {
       @if (state.pagination.last_page > 1) {
-        <nav class="actions discovery-pager" [attr.aria-label]="t('Offer pages', 'صفحات العروض')">
+        <nav class="actions discovery-pager" [attr.aria-label]="'discovery.offers.pages' | translate">
           <app-action-button
             variant="text"
             [disabled]="loading() || state.pagination.current_page <= 1"
             (clicked)="load(state.pagination.current_page - 1)"
           >
-            {{ t('Previous', 'السابق') }}
+            {{ 'discovery.previous' | translate }}
           </app-action-button>
           <bdi>{{ state.pagination.current_page }} / {{ state.pagination.last_page }}</bdi>
           <app-action-button
@@ -203,7 +176,7 @@
             [disabled]="loading() || state.pagination.current_page >= state.pagination.last_page"
             (clicked)="load(state.pagination.current_page + 1)"
           >
-            {{ t('Next', 'التالي') }}
+            {{ 'discovery.next' | translate }}
           </app-action-button>
         </nav>
       }

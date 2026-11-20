@@ -4,7 +4,6 @@
 
 .operations-heading,
 .operations-actions,
-.operations-tabs,
 .operations-header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -29,44 +28,10 @@
   margin-block: var(--cj-space-4);
 }
 
+/* Look comes from the shared Material tab theme (_ui-kit.scss "Mat Tabs");
+   only the strip's spacing is local, matching .app-detail-tabs__subnav. */
 .operations-tabs {
-  gap: var(--cj-space-1);
-  margin-block: var(--cj-space-6);
-  border-block-end: 1px solid var(--cj-hairline);
-}
-
-.operations-tab {
-  min-block-size: 44px;
-  padding-inline: var(--cj-space-4);
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: transparent;
-  color: var(--cj-muted);
-  font: inherit;
-  font-weight: var(--cj-weight-medium);
-  cursor: pointer;
-  transition:
-    color var(--cj-duration-fast) var(--cj-ease-out),
-    border-color var(--cj-duration-fast) var(--cj-ease-out);
-}
-
-.operations-tab:hover:not(:disabled) {
-  color: var(--cj-ink);
-}
-
-.operations-tab[aria-current] {
-  color: var(--cj-accent-text);
-  border-block-end-color: var(--cj-accent);
-}
-
-.operations-tab:focus-visible {
-  outline: 2px solid var(--cj-focus);
-  outline-offset: -2px;
-}
-
-.operations-tab:disabled {
-  cursor: wait;
-  opacity: 0.55;
+  margin-block: var(--cj-space-6) var(--cj-space-4);
 }
 
 .operations-metrics {
@@ -149,7 +114,6 @@
   padding: var(--cj-space-4) var(--cj-space-3);
   border: 0;
   border-block-end: 1px solid var(--cj-hairline);
-  border-inline-start: 3px solid transparent;
   background: transparent;
   color: var(--cj-ink);
   font: inherit;
@@ -176,12 +140,12 @@
   gap: var(--cj-space-2);
 }
 
+/* Shared selected-row treatment: accent-soft fill, hairline kept, no stripe. */
 .operations-case.is-selected {
   background: var(--cj-accent-soft);
-  border-inline-start-color: var(--cj-accent);
 }
 
-.operations-case:hover {
+.operations-case:hover:not(.is-selected) {
   background: var(--cj-sunken);
 }
 
@@ -338,7 +302,6 @@ legend {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .operations-tab,
   .operations-case {
     transition: none;
   }
