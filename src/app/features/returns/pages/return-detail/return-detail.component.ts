@@ -304,7 +304,7 @@ export class ReturnDetailComponent {
     reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
   });
 
-  readonly cancelReason = this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]);
+  readonly cancelReason = this.fb.control('', [Validators.required, Validators.maxLength(255)]);
   private receiptRequest?: { fingerprint: string; id: string };
   readonly inspectionForm = this.fb.group({
     shipment_id: this.fb.control<number | null>(null),
@@ -433,7 +433,7 @@ export class ReturnDetailComponent {
   readonly cancelReturn = (): void => {
     this.cancelReason.markAsTouched();
     const reason = this.cancelReason.value.trim();
-    if (!this.canCancel() || this.cancelReason.invalid || reason.length < 10) return;
+    if (!this.canCancel() || this.cancelReason.invalid || !reason) return;
     this.run((id) => this.api.cancel(id, reason, formWriteOptions()), 'returnOperations.cancelled');
   };
 

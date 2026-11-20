@@ -122,6 +122,7 @@ export interface ShipmentLabelProvider {
 
 export interface ShipmentLabel {
   is_test?: boolean;
+  dhl_lookup_available?: boolean;
   id: number;
   tenant_id: number;
   shipment_id: number;

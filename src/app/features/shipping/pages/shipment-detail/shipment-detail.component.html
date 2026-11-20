@@ -504,6 +504,9 @@
                         >{{ label.tracking_number ?? dash() }}</bdi
                       >
                     </p>
+                    @if (label.dhl_lookup_available) {
+                      <app-dhl-tracking [shipmentId]="label.shipment_id" [labelId]="label.id" />
+                    }
                   </div>
                   <span class="d-inline-flex align-items-center gap-2">
                     @if (label.label_url) {

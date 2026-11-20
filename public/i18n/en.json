@@ -134,6 +134,18 @@
       "2": "Wallet"
     }
   },
+  "dhlTracking": {
+    "lookup": "Check DHL tracking",
+    "informational": "DHL lookup only. Use the parcel workflow to record physical confirmation.",
+    "unavailable": "DHL tracking is unavailable. Check the label and carrier connection, then try again.",
+    "status": {
+      "pre_transit": "DHL is awaiting the parcel",
+      "in_transit": "In transit with DHL",
+      "delivered": "DHL reports delivery",
+      "exception": "DHL reports a delivery exception",
+      "unknown": "DHL has no current status"
+    }
+  },
   "bostaBooking": {
     "title": "Bosta booking",
     "disabled": "Bosta is paused. Saved booking information is available for review.",

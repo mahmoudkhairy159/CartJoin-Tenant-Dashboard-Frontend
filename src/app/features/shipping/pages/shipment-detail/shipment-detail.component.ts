@@ -57,6 +57,7 @@ import { ShippingProvidersApiService } from '../../../shipping-providers/service
 import { ShippingApiService, ShipmentCosts } from '../../services/shipping-api.service';
 import { SHIPMENT_PERMISSIONS } from '../../shipping.permissions';
 import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
+import { DhlTrackingComponent } from './dhl-tracking.component';
 
 /**
  * One parcel: where it is, what carrier has it, and what happened to it.
@@ -74,6 +75,7 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BostaBookingComponent,
+    DhlTrackingComponent,
     RowActionComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,

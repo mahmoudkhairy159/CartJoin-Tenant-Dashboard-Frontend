@@ -246,18 +246,21 @@ describe('PackingPageComponent command safety', () => {
     page.rows.set([]);
     page.createParcel();
     expect(dialog.open).toHaveBeenCalled();
-    expect(api.createParcel).toHaveBeenCalledWith(7);
+    expect(api.createParcel).toHaveBeenCalledWith(7, expect.any(String));
     expect(api.show).toHaveBeenCalledTimes(2);
   });
-  it('blocks another parcel creation after an uncertain response until explicit refresh', () => {
+  it('replays an uncertain parcel creation with the same key after refresh', () => {
     const created = new Subject<{ id: number }>();
-    api.createParcel.mockReturnValue(created);
+    api.createParcel.mockReturnValueOnce(created).mockReturnValueOnce(of({ id: 9 }));
     page.createParcel();
     created.error({ statusCode: 503 });
+    const key = api.createParcel.mock.calls[0]?.[1];
+    expect(page.creationUncertain()).toBe(true);
+    page.refresh();
     expect(page.creationUncertain()).toBe(true);
     page.createParcel();
-    expect(api.createParcel).toHaveBeenCalledTimes(1);
-    page.refresh();
+    expect(api.createParcel).toHaveBeenCalledTimes(2);
+    expect(api.createParcel).toHaveBeenLastCalledWith(7, key);
     expect(page.creationUncertain()).toBe(false);
   });
   it('handles a reused route by prompting before discarding and loading the new order', () => {

@@ -388,7 +388,7 @@
                   <form class="return-detail__step" (submit)="$event.preventDefault(); cancelReturn()">
                     <h6>{{ 'returnOperations.cancel' | translate }}</h6>
                     <label for="return-cancel-reason">{{ 'returnOperations.reason' | translate }}</label>
-                    <input id="return-cancel-reason" class="input-control" maxlength="1000" [formControl]="cancelReason" />
+                    <input id="return-cancel-reason" class="input-control" maxlength="255" [formControl]="cancelReason" />
                     <app-action-button type="submit" variant="secondary" [disabled]="busy() || cancelReason.invalid">
                       {{ 'returnOperations.cancel' | translate }}
                     </app-action-button>
