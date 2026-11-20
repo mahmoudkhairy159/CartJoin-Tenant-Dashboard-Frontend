@@ -31,7 +31,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'loyalty.accounts.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'loyalty.accounts.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'loyalty.accounts.error.title' | translate"

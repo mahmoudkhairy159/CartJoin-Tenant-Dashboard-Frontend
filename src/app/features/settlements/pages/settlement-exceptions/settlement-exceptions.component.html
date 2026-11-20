@@ -20,7 +20,7 @@
   }
 
   @if (state() === 'loading') {
-    <app-loading-block [label]="'settlements.exceptions.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'settlements.exceptions.loading' | translate" [repeat]="3" />
   } @else if (state() === 'error') {
     <app-alert tone="danger">{{ 'errors.generic' | translate }}</app-alert>
     <app-action-button variant="secondary" (clicked)="load()">

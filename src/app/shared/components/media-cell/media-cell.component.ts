@@ -1,3 +1,5 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { personInitials } from '@shared/utils/person-initials';
@@ -18,6 +20,7 @@ export type MediaCellFallback = 'initials' | 'icon';
  * `direction` pin there wins over any `dir="auto"` wrapper a cell may gain.
  */
 @Component({
+  imports: [AppImageComponent],
   selector: 'app-media-cell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,12 +34,13 @@ export type MediaCellFallback = 'initials' | 'icon';
     <span class="app-media-cell__media" aria-hidden="true">
       @if (visibleImage(); as url) {
         <img
+          appImage
           class="app-media-cell__image"
           [src]="url"
+          [appImageSources]="imageSources()"
+          [appImageSizes]="size() === 'sm' ? '36px' : '42px'"
           alt=""
-          loading="lazy"
-          decoding="async"
-          (error)="markFailed(url)"
+          (appImageFailed)="markFailed(url)"
         />
       } @else if (usesInitials()) {
         <!-- Drawn from the attribute so the letters never leak into the
@@ -60,6 +64,7 @@ export type MediaCellFallback = 'initials' | 'icon';
 export class MediaCellComponent {
   readonly name = input.required<string | null | undefined>();
   readonly subtitle = input<string | null | undefined>('');
+  readonly imageSources = input<readonly ImageSource[]>();
   readonly imageUrl = input<string | null | undefined>(null);
   /** `circle` for people, `rounded` (square) for products, brands, vendors… */
   readonly shape = input<MediaCellShape>('rounded');

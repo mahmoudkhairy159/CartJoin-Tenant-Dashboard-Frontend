@@ -1,5 +1,5 @@
 @if (loading() && !features().length) {
-  <app-loading-block [label]="'featurePolicies.loading' | translate" />
+  <app-loading-block layout="cards" [label]="'featurePolicies.loading' | translate" />
 } @else if (loadError(); as error) {
   <app-error-state
     [title]="'featurePolicies.loadFailed' | translate"
@@ -128,7 +128,7 @@
             </app-action-button>
           </form>
           @if (loadingSubjects()) {
-            <app-loading-block
+            <app-loading-block layout="cards"
               [label]="'featurePolicies.loadingSubjects' | translate"
               [repeat]="2"
             />

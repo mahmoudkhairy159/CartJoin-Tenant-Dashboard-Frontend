@@ -59,7 +59,7 @@ import { MyStoreApiService } from '../../services/my-store-api.service';
     @if (status() === 'loading') {
       <mat-card class="mb-25 tagus-card">
         <mat-card-content>
-          <app-loading-block [label]="'myStore.detail.loading' | translate" />
+          <app-loading-block layout="cards" [label]="'myStore.detail.loading' | translate" />
         </mat-card-content>
       </mat-card>
     } @else if (status() === 'error') {

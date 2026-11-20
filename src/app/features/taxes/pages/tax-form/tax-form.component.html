@@ -1,5 +1,5 @@
 @if (status() === 'loading') {
-  <app-loading-block [label]="'taxes.form.loading' | translate" />
+  <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'taxes.form.loading' | translate" />
 } @else if (status() === 'error') {
   <app-error-state
     [title]="'taxes.form.error.title' | translate"

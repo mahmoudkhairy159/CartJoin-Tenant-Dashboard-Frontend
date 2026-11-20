@@ -28,7 +28,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'storeSettings.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'storeSettings.loading' | translate" />
     } @else if (status() === 'not-found') {
       <!-- No create route: a missing row cannot be fixed from here. -->
       <app-not-found-state

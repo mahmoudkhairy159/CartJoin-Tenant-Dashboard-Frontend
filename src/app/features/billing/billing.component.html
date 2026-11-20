@@ -12,8 +12,14 @@
 }
 <div class="billing-grid">
   <div>
-    @if (sections().overview === 'loading') {
-      <app-loading-block [label]="'billing.loading' | translate" [repeat]="3" />
+    @if (sections().overview === 'loading' && !overview()) {
+      <mat-card class="tagus-card billing-card mb-25" aria-busy="true">
+        <mat-card-header><h5>{{ 'billing.title' | translate }}</h5></mat-card-header>
+        <mat-card-content>
+          <cj-skeleton kind="text" [repeat]="4" [label]="'billing.loading' | translate" />
+          <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" />
+        </mat-card-content>
+      </mat-card>
     } @else if (sections().overview === 'error') {
       <app-alert class="billing-notice" tone="danger" [autofocus]="false">
         {{ 'billing.sectionError.overview' | translate }}
@@ -27,7 +33,7 @@
         <mat-card-header>
           <h5>{{ 'billing.title' | translate }}</h5>
         </mat-card-header>
-        <mat-card-content>
+        <mat-card-content [attr.aria-busy]="sections().overview === 'loading'">
         @if (data.subscription; as subscription) {
           <app-status-chip
             class="billing-status"
@@ -154,40 +160,28 @@
         </mat-card-header>
         <mat-card-content [attr.aria-busy]="sections().plans === 'loading'">
         <p class="billing-caption">{{ 'billing.quoteHelp' | translate }}</p>
-        @if (sections().plans === 'loading') {
-          <app-loading-block [label]="'billing.loadingPlans' | translate" [repeat]="3" />
-        } @else if (sections().plans === 'error') {
+        @if (sections().plans === 'error') {
           <app-alert class="billing-notice" tone="danger" [autofocus]="false">
             {{ 'billing.sectionError.plans' | translate }}
             <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadPlans()">
               {{ 'actions.retry' | translate }}
             </app-action-button>
           </app-alert>
-        } @else if (!plans().length) {
+        } @else if (sections().plans === 'ready' && !plans().length) {
           <p>{{ 'billing.noPlans' | translate }}</p>
         }
-        <mat-form-field class="billing-plan-select"
-          ><mat-label>{{ 'billing.plan' | translate }}</mat-label
-          ><mat-select
-            [ngModel]="selectedPlan()"
-            (ngModelChange)="selectPlan($event)"
-            [disabled]="busy() || confirmRetry() || sections().plans !== 'ready' || !plans().length"
-          >
-            @for (plan of plans(); track plan.id) {
-              <mat-option [value]="plan.id"
-                >{{ planName(plan) }} · <bdi>v{{ plan.version }}</bdi> ·
-                <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi> ·
-                {{
-                  (plan.billing_cycle === cycles.ANNUAL ? 'billing.annual' : 'billing.monthly')
-                    | translate
-                }}
-                @if (plan.is_test) {
-                  · {{ 'billing.test' | translate }}
-                }
-              </mat-option>
-            }
-          </mat-select></mat-form-field
-        >
+        @if (sections().plans === 'loading' && !planResults()) {
+          <cj-skeleton kind="form" [columns]="1" [label]="'billing.loadingPlans' | translate" />
+        } @else {
+        <app-entity-select
+          class="billing-plan-select"
+          [source]="planSource"
+          [label]="'billing.plan' | translate"
+          [ngModel]="selectedPlan()"
+          [disabled]="busy() || confirmRetry() || sections().plans !== 'ready'"
+          (selectedOptionChange)="selectPlanOption($event)"
+        />
+        }
         @if (offer(); as target) {
           <dl class="billing-details">
             <div>
@@ -364,8 +358,8 @@
       </mat-card-header>
       <mat-card-content [attr.aria-busy]="sections().readiness === 'loading'">
       <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
-      @if (sections().readiness === 'loading') {
-        <app-loading-block [label]="'billing.loading' | translate" [repeat]="3" />
+      @if (sections().readiness === 'loading' && !readiness()) {
+        <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" [label]="'billing.loading' | translate" />
       } @else if (sections().readiness === 'error') {
         <app-alert class="billing-notice" tone="danger" [autofocus]="false">
           {{ 'billing.sectionError.readiness' | translate }}
@@ -403,9 +397,7 @@
   </mat-card-header>
   <mat-card-content [attr.aria-busy]="sections().invoices === 'loading'">
   <p class="billing-caption">{{ 'billing.invoiceSeparation' | translate }}</p>
-  @if (sections().invoices === 'loading') {
-    <app-loading-block [label]="'billing.loadingInvoices' | translate" [repeat]="3" />
-  } @else if (sections().invoices === 'error') {
+  @if (sections().invoices === 'error') {
     <app-alert class="billing-notice" tone="danger" [autofocus]="false">
       {{ 'billing.sectionError.invoices' | translate }}
       <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadInvoices()">
@@ -425,6 +417,11 @@
         </tr>
       </thead>
       <tbody>
+        @if (sections().invoices === 'loading' && !invoiceResults()) {
+          <tr><td colspan="5">
+            <cj-skeleton kind="table-row" [repeat]="3" [columns]="5" [label]="'billing.loadingInvoices' | translate" />
+          </td></tr>
+        }
         @for (invoice of invoices(); track invoice.id) {
           <tr>
             <td>
@@ -482,22 +479,7 @@
       </tbody>
     </table>
   </div>
-  <div class="billing-page-nav">
-    <app-action-button
-      variant="text"
-      [disabled]="invoicePage() === 1 || sections().invoices === 'loading'"
-      (clicked)="changePage(-1)"
-    >
-      {{ 'billing.previous' | translate }}
-    </app-action-button>
-    <span class="billing-page-nav__count"><bdi>{{ invoicePage() }} / {{ lastPage() }}</bdi></span>
-    <app-action-button
-      variant="text"
-      [disabled]="invoicePage() === lastPage() || sections().invoices === 'loading'"
-      (clicked)="changePage(1)"
-    >
-      {{ 'billing.next' | translate }}
-    </app-action-button>
-  </div>
+  <app-paginator [data]="invoiceResults()" [disabled]="sections().invoices === 'loading'"
+    (pageChange)="loadInvoices($event.page, $event.per_page)" />
   </mat-card-content>
 </mat-card>

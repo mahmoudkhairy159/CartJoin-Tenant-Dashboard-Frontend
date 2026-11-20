@@ -1,18 +1,10 @@
 <app-entity-card
   [title]="'categories.tree.title' | translate"
-  [count]="tree()?.length ? nodeCount() : null"
+  [count]="nodeCount()"
 >
   <div entityCardActions class="d-flex align-items-center category-tree__toolbar">
     @if (tree(); as currentTree) {
       @if (currentTree.length > 0) {
-        <app-action-button
-          variant="secondary"
-          icon="ri-expand-vertical-line"
-          [ariaLabel]="'categories.tree.expandAll' | translate"
-          (clicked)="expandAll()"
-        >
-          {{ 'categories.tree.expandAll' | translate }}
-        </app-action-button>
         <app-action-button
           variant="secondary"
           icon="ri-collapse-vertical-line"
@@ -34,9 +26,9 @@
     }
   </div>
 
-  @if (status() === 'loading') {
-    <app-loading-block [label]="'categories.tree.loading' | translate" />
-  } @else if (status() === 'error') {
+  @if (status() === 'loading' && !treePage()) {
+    <app-loading-block layout="table" [columnCount]="4" [label]="'categories.tree.loading' | translate" />
+  } @else if (status() === 'error' && !treePage()) {
     <app-error-state
       [title]="'categories.tree.error.title' | translate"
       [message]="errorMessage() | translate"
@@ -48,17 +40,20 @@
       <div
         class="category-tree__body"
         role="tree"
+        [attr.aria-busy]="status() === 'loading' || null"
         [attr.aria-label]="'categories.tree.title' | translate"
       >
         @for (root of currentTree; track root.id) {
           <app-category-tree-node
             [node]="root"
+            [branchSource]="branchSource"
             [statusLabels]="statusLabels()"
             [expandedIds]="expandedIds()"
             (expandedIdsChange)="onExpandedIds($event)"
           />
         }
       </div>
+      <app-paginator [data]="treePage()" [disabled]="status() === 'loading'" (pageChange)="onRootPage($event)" />
     } @else {
       <app-empty-state
         icon="ri-node-tree"

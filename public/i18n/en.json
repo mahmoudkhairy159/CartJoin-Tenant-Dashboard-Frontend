@@ -5542,8 +5542,7 @@
       "save": "Save promotion",
       "created": "Promotion created as a draft",
       "updated": "Promotion updated",
-      "payload": "Advanced settings (JSON)",
-      "payloadInvalid": "Enter the settings in JSON format, starting with { and ending with }, or leave this empty",
+      "payload": "Advanced settings",
       "fields": {
         "name": "Name",
         "type": "Type",

@@ -24,6 +24,7 @@
   </div>
 
   <app-list-page
+    [columnCount]="(columns()).length"
     [status]="status()"
     [hasData]="!!page()"
     [hasItems]="(page()?.items?.length ?? 0) > 0"

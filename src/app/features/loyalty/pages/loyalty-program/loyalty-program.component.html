@@ -1,5 +1,5 @@
 @if (status() === 'loading') {
-  <app-loading-block [label]="'loyalty.program.loading' | translate" />
+  <app-loading-block layout="table" [columnCount]="(versionColumnDefs()).length" [label]="'loyalty.program.loading' | translate" />
 } @else if (status() === 'error') {
   <!--
     `showProgram` throws a 422-declaring exception that has no renderer, so it
@@ -343,7 +343,7 @@
         <p class="muted-color mb-15">{{ 'loyalty.versions.description' | translate }}</p>
 
         @if (versionStatus() === 'loading' && !versionPage()) {
-          <app-loading-block [label]="'loyalty.versions.loading' | translate" />
+          <app-loading-block layout="table" [columnCount]="(versionColumnDefs()).length" [label]="'loyalty.versions.loading' | translate" />
         } @else if (versionStatus() === 'error' && !versionPage()) {
           <app-error-state
             [title]="'loyalty.versions.error.title' | translate"

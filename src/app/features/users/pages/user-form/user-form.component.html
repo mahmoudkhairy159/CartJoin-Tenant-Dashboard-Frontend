@@ -4,7 +4,7 @@
   >
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'users.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'users.form.loading' | translate" />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'users.detail.notFound.title' | translate"

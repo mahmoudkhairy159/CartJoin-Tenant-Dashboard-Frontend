@@ -28,7 +28,7 @@
   <app-plan-action-status *appHasPermission="permissions.create" action="tenant.webhooks.create" descriptionId="create-webhook-plan" />
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'webhooks.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'webhooks.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'webhooks.list.error.title' | translate"

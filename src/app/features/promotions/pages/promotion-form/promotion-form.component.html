@@ -1,7 +1,7 @@
 @if (status() === 'loading') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
-      <app-loading-block [label]="'promotions.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'promotions.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {
@@ -173,7 +173,9 @@
           <p class="muted-color mb-15">{{ 'promotions.form.rules.description' | translate }}</p>
 
           @for (entry of rules.controls; track entry; let index = $index) {
-            <div class="promotion-form__entry" [formGroupName]="index">
+            @let kindError = entryFieldError(entry.controls.condition_type);
+            @let payloadError = entryFieldError(entry.controls.payload_json);
+            <div class="promotion-form__entry" [formGroupName]="index" [attr.formgroupname]="index">
               <div class="promotion-form__entry-header">
                 <div class="flex-grow-1">
                   <label
@@ -189,7 +191,9 @@
                     type="text"
                     dir="ltr"
                     maxlength="100"
-                    formControlName="kind"
+                    formControlName="condition_type"
+                    [attr.aria-invalid]="kindError ? 'true' : null"
+                    [attr.aria-describedby]="kindError ? 'rule-kind-error-' + index : null"
                     [attr.data-testid]="'rule-kind-' + index"
                   />
                 </div>
@@ -204,25 +208,26 @@
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>
                 </button>
               </div>
+              @if (kindError) {
+                <p class="app-field-error" [id]="'rule-kind-error-' + index" role="alert">
+                  {{ kindError | translate }}
+                </p>
+              }
 
-              <label
-                class="d-block mb-12 fw-medium gray-color"
-                [attr.for]="'rule-payload-' + index"
-              >
+              <div class="d-block mb-12 fw-medium gray-color">
                 {{ 'promotions.form.payload' | translate }}
-              </label>
-              <textarea
-                [id]="'rule-payload-' + index"
-                [placeholder]="'{&quot;product_ids&quot;:[12,24]}'"
-                class="input-control promotion-form__payload"
-                rows="4"
-                dir="ltr"
-                formControlName="payload"
+              </div>
+              <cj-json-value-editor
+                [label]="'promotions.form.payload' | translate"
+                [allowArray]="true"
+                formControlName="payload_json"
+                [attr.aria-invalid]="payloadError ? 'true' : null"
+                [attr.aria-describedby]="payloadError ? 'rule-payload-error-' + index : null"
                 [attr.data-testid]="'rule-payload-' + index"
-              ></textarea>
-              @if (entry.controls.payload.hasError('jsonObject')) {
-                <p class="text-danger mt-8 mb-0">
-                  {{ 'promotions.form.payloadInvalid' | translate }}
+              />
+              @if (payloadError) {
+                <p class="app-field-error" [id]="'rule-payload-error-' + index" role="alert">
+                  {{ payloadError | translate }}
                 </p>
               }
             </div>
@@ -251,7 +256,9 @@
           <p class="muted-color mb-15">{{ 'promotions.form.rewards.description' | translate }}</p>
 
           @for (entry of rewards.controls; track entry; let index = $index) {
-            <div class="promotion-form__entry" [formGroupName]="index">
+            @let kindError = entryFieldError(entry.controls.reward_type);
+            @let payloadError = entryFieldError(entry.controls.payload_json);
+            <div class="promotion-form__entry" [formGroupName]="index" [attr.formgroupname]="index">
               <div class="promotion-form__entry-header">
                 <div class="flex-grow-1">
                   <label
@@ -267,7 +274,9 @@
                     type="text"
                     dir="ltr"
                     maxlength="100"
-                    formControlName="kind"
+                    formControlName="reward_type"
+                    [attr.aria-invalid]="kindError ? 'true' : null"
+                    [attr.aria-describedby]="kindError ? 'reward-kind-error-' + index : null"
                     [attr.data-testid]="'reward-kind-' + index"
                   />
                 </div>
@@ -282,25 +291,26 @@
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>
                 </button>
               </div>
+              @if (kindError) {
+                <p class="app-field-error" [id]="'reward-kind-error-' + index" role="alert">
+                  {{ kindError | translate }}
+                </p>
+              }
 
-              <label
-                class="d-block mb-12 fw-medium gray-color"
-                [attr.for]="'reward-payload-' + index"
-              >
+              <div class="d-block mb-12 fw-medium gray-color">
                 {{ 'promotions.form.payload' | translate }}
-              </label>
-              <textarea
-                [id]="'reward-payload-' + index"
-                [placeholder]="'{&quot;value&quot;:&quot;10.00&quot;}'"
-                class="input-control promotion-form__payload"
-                rows="4"
-                dir="ltr"
-                formControlName="payload"
+              </div>
+              <cj-json-value-editor
+                [label]="'promotions.form.payload' | translate"
+                [allowArray]="true"
+                formControlName="payload_json"
+                [attr.aria-invalid]="payloadError ? 'true' : null"
+                [attr.aria-describedby]="payloadError ? 'reward-payload-error-' + index : null"
                 [attr.data-testid]="'reward-payload-' + index"
-              ></textarea>
-              @if (entry.controls.payload.hasError('jsonObject')) {
-                <p class="text-danger mt-8 mb-0">
-                  {{ 'promotions.form.payloadInvalid' | translate }}
+              />
+              @if (payloadError) {
+                <p class="app-field-error" [id]="'reward-payload-error-' + index" role="alert">
+                  {{ payloadError | translate }}
                 </p>
               }
             </div>

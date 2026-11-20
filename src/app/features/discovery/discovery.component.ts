@@ -1,4 +1,6 @@
-import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
+import { Component, computed, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
@@ -20,7 +22,9 @@ import {
   selector: 'app-discovery',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     FormsModule,
+    PaginatorComponent,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -38,6 +42,10 @@ export class DiscoveryComponent {
   private readonly destroy = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly workspace = signal<PublicationWorkspace | null>(null);
+  readonly workspacePage = computed(() => {
+    const page = this.workspace();
+    return page ? { items: page.offers, pagination: page.pagination } : null;
+  });
   readonly catalog = signal<PublicationCatalog | null>(null);
   readonly busy = signal(false);
   readonly loading = signal(false);
@@ -65,11 +73,11 @@ export class DiscoveryComponent {
         ? 'discovery.status.approved'
         : 'discovery.status.rejected';
   }
-  load(page = 1) {
+  load(page = 1, perPage = this.workspace()?.pagination.per_page) {
     this.loading.set(true);
     this.error.set('');
     this.api
-      .workspace(page)
+      .workspace(page, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (r) => {
@@ -86,13 +94,12 @@ export class DiscoveryComponent {
         },
       });
   }
-  find(page = 1) {
+  find(page = 1, perPage = this.catalog()?.pagination.per_page) {
     const version = ++this.catalogVersion;
     this.product = null;
-    this.catalog.set(null);
     this.catalogLoading.set(true);
     this.api
-      .catalog(this.search.trim(), page)
+      .catalog(this.search.trim(), page, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (r) => {

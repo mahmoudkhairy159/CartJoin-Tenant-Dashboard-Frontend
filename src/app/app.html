@@ -1,2 +1,4 @@
-@if (navigation()) { <cj-page-loader></cj-page-loader> }
+<div class="cdk-visually-hidden" role="status">
+  {{ navigation() ? ('loading.skeleton' | translate) : '' }}
+</div>
 <router-outlet />

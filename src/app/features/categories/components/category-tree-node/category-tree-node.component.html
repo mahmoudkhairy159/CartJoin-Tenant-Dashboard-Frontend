@@ -45,11 +45,23 @@
   </div>
 
   @if (hasChildren() && expanded()) {
-    <ul class="category-tree-node__children" role="group" [attr.id]="uid">
+    <ul class="category-tree-node__children" role="group" [attr.id]="uid" [attr.aria-busy]="loading() || null">
+      @if (loading() && !page()) {
+        <li role="none">
+          <app-loading-block [label]="'categories.tree.loading' | translate" [repeat]="2" />
+        </li>
+      } @else if (failed()) {
+        <li role="none">
+          <button type="button" class="btn btn-link" (click)="loadPage()">
+            {{ 'actions.retry' | translate }}
+          </button>
+        </li>
+      }
       @for (child of children(); track child.id) {
         <li role="none">
           <app-category-tree-node
             [node]="child"
+            [branchSource]="branchSource()"
             [depth]="depth() + 1"
             [statusLabels]="statusLabels()"
             [expandedIds]="expandedIds()"
@@ -58,5 +70,8 @@
         </li>
       }
     </ul>
+    @if (page()) {
+      <app-paginator [data]="page()" [disabled]="loading()" (pageChange)="loadPage($event)" />
+    }
   }
 </div>

@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, finalize } from 'rxjs';
+import { Paginated } from '@core/models/paginated.model';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -23,7 +29,7 @@ import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
   selector: 'app-category-tree-node',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, StatusChipComponent],
+  imports: [LoadingBlockComponent, RouterLink, TranslatePipe, HasPermissionDirective, StatusChipComponent, PaginatorComponent],
   templateUrl: './category-tree-node.component.html',
   styleUrl: './category-tree-node.component.scss',
 })
@@ -37,11 +43,18 @@ export class CategoryTreeNodeComponent {
   readonly expandedIds = input.required<ReadonlySet<number>>();
   readonly expandedIdsChange = output<ReadonlySet<number>>();
 
+  readonly branchSource = input.required<(
+    parentId: number, query: PaginatorPageEvent,
+  ) => Observable<Paginated<CategoryTreeNode> | undefined>>();
+  private readonly destroyRef = inject(DestroyRef);
+  readonly page = signal<Paginated<CategoryTreeNode> | null>(null);
+  readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly permissions = CATEGORY_PERMISSIONS;
   readonly uid = `category-tree-${CategoryTreeNodeComponent.nextUid++}`;
 
-  readonly children = computed(() => this.node().children ?? []);
-  readonly hasChildren = computed(() => this.children().length > 0);
+  readonly children = computed(() => this.page()?.items ?? []);
+  readonly hasChildren = computed(() => this.node().children_count > 0);
   readonly expanded = computed(() => this.expandedIds().has(this.node().id));
 
   toggle(): void {
@@ -50,21 +63,27 @@ export class CategoryTreeNodeComponent {
       // Collapsing a parent closes its whole subtree, so reopening does not
       // resurrect a stale deep-open state.
       next.delete(this.node().id);
-      removeDescendants(this.node(), next);
+      for (const child of this.children()) next.delete(child.id);
     } else {
       next.add(this.node().id);
+      if (!this.page() && !this.loading()) this.loadPage();
     }
     this.expandedIdsChange.emit(next);
   }
 
+  loadPage(query: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE }): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.failed.set(false);
+    this.branchSource()(this.node().id, query)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (page) => this.page.set(page ?? null),
+        error: () => this.failed.set(true),
+      });
+  }
+
   onChildExpanded(ids: ReadonlySet<number>): void {
     this.expandedIdsChange.emit(ids);
-  }
-}
-
-function removeDescendants(node: CategoryTreeNode, ids: Set<number>): void {
-  for (const child of node.children ?? []) {
-    ids.delete(child.id);
-    removeDescendants(child, ids);
   }
 }

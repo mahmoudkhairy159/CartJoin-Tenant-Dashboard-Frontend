@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { PriceListMutationResult } from '@domain/models/price-list.model';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import {
@@ -23,8 +25,16 @@ export class PriceListVersionsApiService {
     return this.api.post<PriceListVersion>('price-lists/drafts', payload, formWriteOptions());
   }
 
-  versions(listId: number) {
-    return this.api.get<PriceListVersions>(`price-lists/${listId}/versions`);
+  versions(listId: number, page = 1, perPage = 15) {
+    return this.api.get<PriceListVersions>(`price-lists/${listId}/versions`, {
+      params: toQueryParams({ page, per_page: perPage }),
+    });
+  }
+
+  versionOptions(listId: number, query: { search?: string; page?: number; per_page: number }) {
+    return this.api.get<Paginated<DropdownOption>>(`price-lists/${listId}/versions/options`, {
+      params: toQueryParams(query),
+    });
   }
 
   openDraft(listId: number, expectedRevision: number) {

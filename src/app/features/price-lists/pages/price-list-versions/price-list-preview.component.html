@@ -42,16 +42,13 @@
         <input id="preview-quantity" class="input-control" type="number" min="1" max="1000" step="1" formControlName="quantity" />
       </div>
       <div class="col-md-3 mb-3">
-        <label class="d-block mb-8" for="preview-version">{{ 'priceLists.versions.version' | translate }}</label>
-        <select id="preview-version" class="input-control" formControlName="version_id">
-          <option [ngValue]="null">{{ 'priceLists.versions.preview.current' | translate }}</option>
-          @if (versions().draft; as draft) {
-            <option [ngValue]="draft.id">{{ 'priceLists.versions.draft' | translate }} #{{ draft.id }}</option>
-          }
-          @for (version of versions().versions; track version.id) {
-            <option [ngValue]="version.id">#{{ version.id }}</option>
-          }
-        </select>
+        <app-entity-select
+          formControlName="version_id"
+          [label]="'priceLists.versions.version' | translate"
+          [placeholder]="'priceLists.versions.preview.current' | translate"
+          [source]="versionSource"
+          [reloadToken]="list().id"
+        />
       </div>
       <div class="col-md-3 mb-3">
         <label class="d-block mb-8" for="preview-time">

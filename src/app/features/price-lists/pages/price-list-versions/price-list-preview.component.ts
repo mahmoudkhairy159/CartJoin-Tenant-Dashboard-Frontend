@@ -13,9 +13,9 @@ import { UsersApiService } from '@features/users/services/users-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
-import { PriceListPreview, PriceListVersions } from '../../models/price-list-versions.model';
+import { PriceListPreview } from '../../models/price-list-versions.model';
 import { PriceListVersionsApiService } from '../../services/price-list-versions-api.service';
 
 const REASONS = new Set([
@@ -43,7 +43,7 @@ export class PriceListPreviewComponent {
 
   readonly customerSource = inject(UsersApiService).pickerSource;
   readonly list = input.required<PriceList>();
-  readonly versions = input.required<PriceListVersions>();
+  readonly versionSource: EntitySelectSource = (query) => this.api.versionOptions(this.list().id, query);
   readonly timezone = input.required<string>();
   readonly channels = input<readonly { id: number; name: string }[]>([]);
   readonly busy = signal(false);

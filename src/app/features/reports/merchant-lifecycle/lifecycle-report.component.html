@@ -96,7 +96,7 @@
     <p role="alert">{{ 'merchantLifecycle.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <app-loading-block [label]="'merchantLifecycle.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="cards" [label]="'merchantLifecycle.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'merchantLifecycle.error' | translate }}</p>
   } @else if (snapshot(); as report) {

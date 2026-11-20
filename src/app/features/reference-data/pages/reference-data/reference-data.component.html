@@ -10,7 +10,7 @@
       <ng-template appDetailTabContent="currencies">
         <div class="app-detail-tabs__panel">
           @if (statusOf('currencies') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('currencies') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"
@@ -65,7 +65,7 @@
       <ng-template appDetailTabContent="colors">
         <div class="app-detail-tabs__panel">
           @if (statusOf('colors') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('colors') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"
@@ -109,7 +109,7 @@
       <ng-template appDetailTabContent="tags">
         <div class="app-detail-tabs__panel">
           @if (statusOf('tags') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('tags') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"
@@ -143,7 +143,7 @@
       <ng-template appDetailTabContent="templates">
         <div class="app-detail-tabs__panel">
           @if (statusOf('templates') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('templates') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"
@@ -195,7 +195,7 @@
       <ng-template appDetailTabContent="configs">
         <div class="app-detail-tabs__panel">
           @if (statusOf('configs') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('configs') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"
@@ -251,7 +251,7 @@
       <ng-template appDetailTabContent="geography">
         <div class="app-detail-tabs__panel">
           @if (statusOf('geography') === 'loading') {
-            <app-loading-block [label]="'referenceData.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'referenceData.loading' | translate" />
           } @else if (statusOf('geography') === 'error') {
             <app-error-state
               [title]="'referenceData.error.title' | translate"

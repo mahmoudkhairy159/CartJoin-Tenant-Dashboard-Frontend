@@ -1,6 +1,7 @@
 .flash-sale-form__preview {
-  max-width: 240px;
-  height: auto;
+  inline-size: min(240px, 100%);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   margin-block-start: var(--cj-space-3);
   border-radius: var(--cj-radius-md);
 }

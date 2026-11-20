@@ -1,7 +1,7 @@
 import { CmsLivePreviewComponent } from '../../components/cms-live-preview/cms-live-preview.component';
 import { CmsPreviewBlock, CmsPreviewDraft, CmsPreviewLocale } from '../../components/cms-live-preview/cms-live-preview.model';
-import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { ProductsApiService } from '@features/products/services/products-api.service';
+import { catchError, map, of, switchMap } from 'rxjs';
+import { ProductPreview, ProductsApiService } from '@features/products/services/products-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import {
   ChangeDetectionStrategy,
@@ -132,6 +132,7 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   readonly productSource = this.productsApi.pickerSource;
   readonly selectedProduct = this.fb.control<number | null>(null);
   readonly productIds = signal<readonly number[]>([]);
+  private readonly productPreviews = signal<readonly ProductPreview[]>([]);
   private revision = 0;
 
   readonly form = this.fb.group({
@@ -158,11 +159,10 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
     { initialValue: this.form.getRawValue() },
   );
 
-  private readonly liveProducts = toSignal(toObservable(this.productIds).pipe(
-    switchMap((ids) => ids.length
-      ? forkJoin(ids.map((id) => this.productsApi.show(id).pipe(catchError(() => of(undefined)))))
-      : of([])),
-  ), { initialValue: [] });
+  private readonly liveProducts = computed(() => {
+    const previews = new Map(this.productPreviews().map((product) => [product.id, product]));
+    return this.productIds().map((id) => previews.get(id));
+  });
 
   readonly liveDraft = computed<CmsPreviewDraft>(() => {
     const form = this.liveForm();
@@ -204,6 +204,20 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
+    toObservable(this.productIds).pipe(
+      switchMap((ids) => {
+        const retained = this.productPreviews().filter((product) => ids.includes(product.id));
+        const missingIds = ids.filter((id) => !retained.some((product) => product.id === id));
+        return missingIds.length
+          ? this.productsApi.previewProducts(missingIds).pipe(
+              map((products) => [...retained, ...(products ?? [])]),
+              catchError(() => of(retained)),
+            )
+          : of(retained);
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((products) => this.productPreviews.set(products));
+
     this.form.controls.type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.form.controls.link_url.updateValueAndValidity());

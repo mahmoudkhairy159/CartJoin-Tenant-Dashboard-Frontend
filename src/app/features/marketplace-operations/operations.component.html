@@ -183,7 +183,7 @@
         </app-action-button>
       </form>
       @if (loading()) {
-        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
+        <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
       }
       <div class="operations-case-list" [attr.aria-busy]="loading() || null">
         @for (item of cases()?.items ?? []; track item.id) {
@@ -232,7 +232,7 @@
     </mat-card>
     <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="detailLoading() || null">
       @if (detailLoading()) {
-        <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
+        <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {
         <mat-card-header>
@@ -388,7 +388,7 @@
       </mat-select></mat-form-field
     >
     @if (loading()) {
-      <app-loading-block [label]="'operations.loading' | translate" [repeat]="3" />
+      <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
     }
     <div class="operations-table-wrap">
       <table class="operations-table" [attr.aria-label]="'operations.queues' | translate">

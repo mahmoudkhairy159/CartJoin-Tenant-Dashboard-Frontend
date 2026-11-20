@@ -1,3 +1,4 @@
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,7 +28,7 @@ interface Delivery {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
   styleUrl: './gift-card-operations.scss',
   template: `
     <header class="gift-ops-heading">
@@ -52,7 +53,7 @@ interface Delivery {
             </li>
           } @empty { <li>{{ 'giftCardOps.noDeliveries' | translate }}</li> }
         </ul>
-      } @else { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+      } @else { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
       @if (mayReissue()) {
         <form class="gift-ops-form" (ngSubmit)="reissue()">
           <label>{{ 'giftCardOps.reason' | translate }}

@@ -129,7 +129,7 @@
                       @for (item of current.media; track item.id) {
                         <li class="cms-detail__media-item">
                           @if (item.url) {
-                            <img [src]="item.url" [alt]="item.alt_text || ''" loading="lazy" />
+                            <img appImage appImagePlaceholder [src]="item.url" [appImageSources]="item.variants" appImageSizes="140px" [alt]="item.alt_text || ''" />
                           }
                           <span class="cms-detail__media-name">
                             <bdi dir="auto">{{ item.file_name || '#' + item.id }}</bdi>

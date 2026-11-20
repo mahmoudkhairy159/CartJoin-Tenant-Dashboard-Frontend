@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -45,6 +46,7 @@ import { categoryStatusLabels } from '../category-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     LifecycleCardComponent,
     MatMenuModule,
     EntityLinkComponent,

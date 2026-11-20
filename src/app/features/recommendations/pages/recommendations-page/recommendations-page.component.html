@@ -5,7 +5,7 @@
       <p class="muted-color mb-15">{{ 'recommendations.exclusions.description' | translate }}</p>
 
       @if (exclusionStatus() === 'loading') {
-        <app-loading-block [label]="'recommendations.exclusions.loading' | translate" />
+        <app-loading-block layout="cards" [label]="'recommendations.exclusions.loading' | translate" />
       } @else if (exclusionStatus() === 'error') {
         <app-error-state
           [title]="'recommendations.exclusions.error.title' | translate"
@@ -270,7 +270,7 @@
       </div>
 
       @if (performanceStatus() === 'loading') {
-        <app-loading-block [label]="'recommendations.performance.loading' | translate" />
+        <app-loading-block layout="cards" [label]="'recommendations.performance.loading' | translate" />
       } @else if (performanceStatus() === 'error') {
         <app-error-state
           [title]="'recommendations.performance.error.title' | translate"

@@ -137,6 +137,6 @@
       }}</app-action-button>
     }
   } @else if (busy()) {
-    <app-loading-block [label]="'productReview.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="cards" [label]="'productReview.loading' | translate" [repeat]="3" />
   }
 </app-entity-card>

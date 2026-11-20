@@ -60,7 +60,7 @@
   }
 
   @if (loading()) {
-    <app-loading-block [label]="'priceLists.items.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'priceLists.items.loading' | translate" />
   } @else if (page(); as page) {
     @if (page.items.length === 0) {
       <p>{{ 'priceLists.items.empty' | translate }}</p>

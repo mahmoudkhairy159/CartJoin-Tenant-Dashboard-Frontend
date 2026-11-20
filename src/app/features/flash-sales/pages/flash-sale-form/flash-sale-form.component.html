@@ -1,7 +1,7 @@
 @if (status() === 'loading') {
   <mat-card class="mb-4 tagus-card">
     <mat-card-content>
-      <app-loading-block [label]="'flashSales.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'flashSales.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {
@@ -148,7 +148,7 @@
           <h6 class="mb-3">{{ 'flashSales.form.image.title' | translate }}</h6>
 
           @if (currentImageUrl(); as imageUrl) {
-            <img [src]="imageUrl" alt="" class="flash-sale-form__preview" loading="lazy" />
+            <img appImage appImagePlaceholder [src]="imageUrl" alt="" class="flash-sale-form__preview" />
           }
           <div class="tagus-form-group without-icon">
               <label class="d-block mb-12 fw-medium gray-color" for="flash-sale-image">

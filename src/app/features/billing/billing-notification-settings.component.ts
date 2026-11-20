@@ -8,7 +8,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 
 interface BillingNotificationSettings {
   mode: 1 | 2;
@@ -28,7 +28,7 @@ interface BillingNotificationSettings {
     TranslatePipe,
     ActionButtonComponent,
     AlertComponent,
-    LoadingBlockComponent,
+    SkeletonComponent,
   ],
   template: `
     <mat-card class="tagus-card mb-25">
@@ -37,7 +37,7 @@ interface BillingNotificationSettings {
       </mat-card-header>
       <mat-card-content [attr.aria-busy]="busy()">
         @if (busy() && !settings()) {
-          <app-loading-block [label]="'billing.loading' | translate" [repeat]="3" />
+          <cj-skeleton kind="form" [label]="'billing.loading' | translate" [columns]="1" [repeat]="3" />
         }
         @if (error(); as message) {
           <app-alert class="notice" tone="danger">{{ message | translate }}</app-alert>

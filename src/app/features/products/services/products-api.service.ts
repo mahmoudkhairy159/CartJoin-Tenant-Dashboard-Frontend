@@ -1,6 +1,6 @@
 import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 export interface ProductImportProgress {
   id: number;
@@ -42,6 +42,8 @@ import {
 export interface ProductWriteOptions {
   context?: HttpContext;
 }
+
+export type ProductPreview = Pick<Product, 'id' | 'name' | 'slug' | 'image_url'>;
 
 /**
  * `Modules/Product/routes/tenant-api.php` — the store's own catalog, on the
@@ -92,8 +94,8 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'product/products');
+  constructor() {
+    super(inject(ApiClient), 'product/products');
   }
 
   listRecords(query: ProductListQuery = {}): Observable<Paginated<Product> | undefined> {
@@ -104,6 +106,12 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   dropdown(query: ProductDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams(productDropdownParams(query)),
+    });
+  }
+
+  previewProducts(productIds: readonly number[]): Observable<readonly ProductPreview[] | undefined> {
+    return this.api.get<readonly ProductPreview[]>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({ 'productIds[]': productIds }),
     });
   }
 

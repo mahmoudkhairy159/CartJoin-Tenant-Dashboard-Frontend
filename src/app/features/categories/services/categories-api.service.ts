@@ -1,3 +1,4 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -51,6 +52,8 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
       params: toQueryParams({
         search: query.search,
         per_page: query.per_page,
+        page: query.page,
+        excludeSubtreeId: query.excludeSubtreeId,
         parentId: query.parentId,
         isActive: query.isActive,
       }),
@@ -64,16 +67,12 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
     return this.dropdown(query);
   }
 
-  /**
-   * The whole category tree for the acting store — a flat, unpaginated array of
-   * roots with recursive `children`.
-   *
-   * `Tenant\CategoryController::tree()` takes no argument at all — it calls
-   * `getTree($this->resolvedTenantId())` — so unlike the platform-admin
-   * equivalent there is no tenant to pass and no gate to pass it through.
-   */
-  tree(): Observable<CategoryTreeNode[] | undefined> {
-    return this.api.get<CategoryTreeNode[]>(`${this.resourcePath}/tree`);
+  tree(
+    query: { parentId?: number; page?: number; per_page?: number } = {},
+  ): Observable<Paginated<CategoryTreeNode> | undefined> {
+    return this.api.get<Paginated<CategoryTreeNode>>(`${this.resourcePath}/tree`, {
+      params: toQueryParams({ parent_id: query.parentId, ...offsetPageParams(query.page, query.per_page) }),
+    });
   }
 
   createRecord(

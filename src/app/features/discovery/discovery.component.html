@@ -89,7 +89,7 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'discovery.choose.product' | translate }}</mat-label>
         <mat-select [(ngModel)]="product" [disabled]="busy() || catalogLoading()">
-          @for (item of catalog()?.data ?? []; track item.id) {
+          @for (item of catalog()?.items ?? []; track item.id) {
             <mat-option [value]="item.id">{{ name(item.name) || ('discovery.productFallback' | translate) }}</mat-option>
           }
         </mat-select>
@@ -103,29 +103,11 @@
         {{ 'discovery.choose.submit' | translate }}
       </app-action-button>
     </div>
-    @if (catalog(); as items) {
-      @if (items.pagination.last_page > 1) {
-        <nav class="actions discovery-pager" [attr.aria-label]="'discovery.choose.pages' | translate">
-          <app-action-button
-            variant="text"
-            [disabled]="catalogLoading() || items.pagination.current_page <= 1"
-            (clicked)="find(items.pagination.current_page - 1)"
-          >
-            {{ 'discovery.previous' | translate }}
-          </app-action-button>
-          <bdi>{{ items.pagination.current_page }} / {{ items.pagination.last_page }}</bdi>
-          <app-action-button
-            variant="text"
-            [disabled]="
-              catalogLoading() || items.pagination.current_page >= items.pagination.last_page
-            "
-            (clicked)="find(items.pagination.current_page + 1)"
-          >
-            {{ 'discovery.next' | translate }}
-          </app-action-button>
-        </nav>
-      }
-    }
+    <app-paginator
+      [data]="catalog()"
+      [disabled]="catalogLoading()"
+      (pageChange)="find($event.page, $event.per_page)"
+    />
   </mat-card-content>
 </mat-card>
 <mat-card class="tagus-card mb-25">
@@ -158,28 +140,16 @@
         </app-action-button>
       </article>
     } @empty {
-      <p class="discovery-empty">{{ 'discovery.offers.empty' | translate }}</p>
-    }
-    @if (workspace(); as state) {
-      @if (state.pagination.last_page > 1) {
-        <nav class="actions discovery-pager" [attr.aria-label]="'discovery.offers.pages' | translate">
-          <app-action-button
-            variant="text"
-            [disabled]="loading() || state.pagination.current_page <= 1"
-            (clicked)="load(state.pagination.current_page - 1)"
-          >
-            {{ 'discovery.previous' | translate }}
-          </app-action-button>
-          <bdi>{{ state.pagination.current_page }} / {{ state.pagination.last_page }}</bdi>
-          <app-action-button
-            variant="text"
-            [disabled]="loading() || state.pagination.current_page >= state.pagination.last_page"
-            (clicked)="load(state.pagination.current_page + 1)"
-          >
-            {{ 'discovery.next' | translate }}
-          </app-action-button>
-        </nav>
+      @if (loading() && !workspace()) {
+        <app-loading-block layout="table" [label]="'loading.skeleton' | translate" />
+      } @else {
+        <p class="discovery-empty">{{ 'discovery.offers.empty' | translate }}</p>
       }
     }
+    <app-paginator
+      [data]="workspacePage()"
+      [disabled]="loading()"
+      (pageChange)="load($event.page, $event.per_page)"
+    />
   </mat-card-content>
 </mat-card>

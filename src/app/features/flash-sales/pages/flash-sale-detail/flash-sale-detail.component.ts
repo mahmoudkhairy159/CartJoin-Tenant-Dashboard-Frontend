@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
@@ -92,6 +93,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     PlanActionStatusComponent,
     LifecycleCardComponent,
     RelativeDateComponent,
