@@ -256,10 +256,6 @@ export class ReturnDetailComponent {
   readonly restockableItems = computed(() =>
     this.items().filter((item) => item.stock_disposition === 'pending'),
   );
-  readonly canCancel = computed(() => this.orderReturn()?.can_cancel === true && this.can(RETURN_PERMISSIONS.cancel));
-  readonly unreceivedShipments = computed(() => this.shipments().filter((shipment) => !shipment.received_at && !shipment.missing_at));
-  readonly itemName = (id: number): string => this.items().find((item) => item.id === id)?.product_name ?? `#${id}`;
-  readonly restockableItems = computed(() => this.items().filter((item) => item.stock_disposition === 'pending'));
   private readonly inventory = inject(InventoryApiService);
   readonly locationSource: EntitySelectSource = (query) =>
     this.inventory.locationOptionsSource(query);
