@@ -59,7 +59,7 @@
     <app-action-button
       *appHasPermission="exportPermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || exporting() || !snapshot()?.available"
+      [disabled]="dirty() || loading() || error() || commandBusy() || exporting() || !snapshot()?.available"
       (clicked)="requestExport()"
       >{{ 'shoppingFunnel.export' | translate }}</app-action-button
     >

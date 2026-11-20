@@ -148,6 +148,8 @@ describe('Retained shopping funnel workflows', () => {
     expect(fixture.nativeElement.querySelector('app-entity-card').getAttribute('aria-busy')).toBe('true');
     expect(fixture.nativeElement.textContent).toContain('shoppingFunnel.rawTitle');
     expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    component.requestExport();
+    expect(api.export).not.toHaveBeenCalled();
 
     pending.next(snapshot());
     fixture.detectChanges();

@@ -186,6 +186,8 @@ export class FunnelReportComponent {
     if (
       !query ||
       this.dirty() ||
+      this.loading() ||
+      this.error() ||
       !this.snapshot()?.available ||
       this.commandBusy() ||
       this.exporting()
