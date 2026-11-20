@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 56f1fa24. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e86fe04d. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 288 permission keys from 45 module tenant_acl.php files,
+// 292 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -237,14 +237,23 @@ export type PermissionKey =
   | 'payouts.retry'
   | 'payouts.show'
   | 'payouts.update'
+  | 'payouts.verify-evidence'
+  | 'payout-reconciliation.import'
+  | 'payout-reconciliation.post-return'
+  | 'payout-reconciliation.review'
+  | 'payout-reconciliation.show'
+  | 'settlement-exceptions.approve-subsidy'
+  | 'settlement-exceptions.review'
+  | 'settlement-exceptions.show'
+  | 'settlement-payment-evidence.review'
+  | 'settlement-payment-evidence.show'
+  | 'settlement-payment-evidence.submit'
   | 'settlement-settings.show'
   | 'settlement-settings.update'
   | 'settlements.adjust'
   | 'settlements.approve'
   | 'settlements.create'
   | 'settlements.dispute'
-  | 'settlement-exceptions.show'
-  | 'settlement-exceptions.review'
   | 'settlements.export'
   | 'settlements.resolve-dispute'
   | 'settlements.show'
@@ -492,6 +501,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payouts.retry',
   'payouts.show',
   'payouts.update',
+  'payouts.verify-evidence',
   'price_lists.create',
   'price_lists.destroy',
   'price_lists.manage_contracts',
@@ -545,14 +555,22 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settings.export',
   'settings.manage',
   'settings.show',
+  'payout-reconciliation.import',
+  'payout-reconciliation.post-return',
+  'payout-reconciliation.review',
+  'payout-reconciliation.show',
+  'settlement-exceptions.approve-subsidy',
+  'settlement-exceptions.review',
+  'settlement-exceptions.show',
+  'settlement-payment-evidence.review',
+  'settlement-payment-evidence.show',
+  'settlement-payment-evidence.submit',
   'settlement-settings.show',
   'settlement-settings.update',
   'settlements.adjust',
   'settlements.approve',
   'settlements.create',
   'settlements.dispute',
-  'settlement-exceptions.show',
-  'settlement-exceptions.review',
   'settlements.export',
   'settlements.resolve-dispute',
   'settlements.show',

@@ -61,6 +61,8 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
+import { WalletAccountStatus } from '@domain/enums/wallet-account-status';
 import { PageStatus } from '@shared/utils/page-status';
 import { WalletApiService } from '../../services/wallet-api.service';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
@@ -75,7 +77,7 @@ import {
 } from '../wallet-views';
 
 /** Which lifecycle move the reason form is currently collecting a code for. */
-type LifecycleAction = 'freeze' | 'unfreeze' | 'begin-closing' | 'close';
+type LifecycleAction = 'freeze' | 'unfreeze' | 'begin-closing' | 'abort-closing' | 'close';
 
 /**
  * One customer's wallet: its balances, its lifecycle, and its ledger.
@@ -179,6 +181,8 @@ export class WalletAccountDetailComponent {
   readonly canFreeze = computed(() => canFreezeAccount(this.statusValue()));
   readonly canUnfreeze = computed(() => canUnfreezeAccount(this.statusValue()));
   readonly canBeginClosing = computed(() => canBeginClosingAccount(this.statusValue()));
+  readonly canAbortClosing = computed(() => this.statusValue() === WalletAccountStatus.CLOSING);
+  private adjustmentIntent?: { signature: string; key: string };
   readonly canClose = computed(() =>
     canCloseAccount(this.statusValue(), this.record()?.posted_balance, this.record()?.held_balance),
   );
@@ -255,6 +259,8 @@ export class WalletAccountDetailComponent {
         return 'wallet.lifecycle.unfreeze.title';
       case 'begin-closing':
         return 'wallet.lifecycle.beginClosing.title';
+      case 'abort-closing':
+        return 'wallet.lifecycle.abortClosing.title';
       case 'close':
         return 'wallet.lifecycle.close.title';
       default:
@@ -376,7 +382,9 @@ export class WalletAccountDetailComponent {
           ? this.api.unfreezeAccount(id, payload, options)
           : action === 'begin-closing'
             ? this.api.beginClosingAccount(id, payload, options)
-            : this.api.closeAccount(id, payload, options);
+            : action === 'abort-closing'
+              ? this.api.abortClosingAccount(id, payload, options)
+              : this.api.closeAccount(id, payload, options);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -429,20 +437,21 @@ export class WalletAccountDetailComponent {
 
     const raw = this.adjustmentForm.getRawValue();
 
-    this.api
-      .submitAdjustment(
-        id,
-        {
-          direction: raw.direction,
-          amount: raw.amount.trim(),
-          reason_code: raw.reason_code.trim(),
-          note: raw.note.trim(),
-        },
-        { context: formWriteOptions().context },
-      )
+    const payload = {
+      direction: raw.direction,
+      amount: raw.amount.trim(),
+      reason_code: raw.reason_code.trim(),
+      note: raw.note.trim(),
+    };
+    const signature = JSON.stringify([id, payload]);
+    if (this.adjustmentIntent?.signature !== signature) {
+      this.adjustmentIntent = { signature, key: newIdempotencyKey() };
+    }
+    this.api.submitAdjustment(id, payload, { ...formWriteOptions(), idempotencyKey: this.adjustmentIntent.key })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          this.adjustmentIntent = undefined;
           this.adjustmentSubmit.finish();
           this.toast.success('wallet.adjustments.submitted');
           this.closeAdjust();
@@ -482,5 +491,6 @@ export class WalletAccountDetailComponent {
 
 /** `begin-closing` is a route segment; the i18n keys are camelCase. */
 function camelAction(action: LifecycleAction): string {
+  if (action === 'abort-closing') return 'abortClosing';
   return action === 'begin-closing' ? 'beginClosing' : action;
 }

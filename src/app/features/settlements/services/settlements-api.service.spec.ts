@@ -22,10 +22,14 @@ import {
 } from '@domain/models/settlement.model';
 import { SettlementsApiService } from './settlements-api.service';
 import { apiUrl } from '../../../../testing/api-url';
+import { stubFinanceWriteBrowser } from '../../../../testing/finance-write-browser.stub';
+import { signInAsOwner } from '../../../../testing/session.stub';
 
 describe('SettlementsApiService', () => {
   let service: SettlementsApiService;
   let http: HttpTestingController;
+
+  stubFinanceWriteBrowser();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -33,6 +37,7 @@ describe('SettlementsApiService', () => {
     });
     service = TestBed.inject(SettlementsApiService);
     http = TestBed.inject(HttpTestingController);
+    signInAsOwner();
   });
 
   afterEach(() => http.verify());
@@ -80,20 +85,21 @@ describe('SettlementsApiService', () => {
    * The reason this spec exists. Approving is the act that creates a payout,
    * so the response is a payout and the caller must not expect a settlement.
    */
-  it('reads a payout back from approving a settlement', () => {
+  it('reads a payout back from approving a settlement', async () => {
     let payout: Payout | undefined;
     service
       .approveSettlement(5, { vendor_payout_account_id: 12, note: 'Checked' })
       .subscribe((value) => (payout = value));
 
-    const request = expectOne('/settlements/5/approve', 'POST');
+    const request = await vi.waitFor(() => expectOne('/settlements/5/approve', 'POST'));
+    expect(request.request.headers.get('Idempotency-Key')).toEqual(expect.any(String));
     expect(request.request.body).toEqual({ vendor_payout_account_id: 12, note: 'Checked' });
     request.flush(envelope({ id: 31, status: PayoutStatus.PENDING }));
 
     expect(payout?.id).toBe(31);
   });
 
-  it('disputes, resolves and adjusts on their own routes', () => {
+  it('disputes, resolves and adjusts on their own routes', async () => {
     service.disputeSettlement(5, { reason: 'Vendor contests the fees' }).subscribe();
     expect(expectOne('/settlements/5/dispute', 'POST').request.body).toEqual({
       reason: 'Vendor contests the fees',
@@ -105,48 +111,61 @@ describe('SettlementsApiService', () => {
 
     service
       .adjustSettlement(5, {
-        idempotency_key: 'settlement-correction',
         amount: '-20.00',
         reason: 'Late correction',
       })
       .subscribe();
-    const adjust = expectOne('/settlements/5/adjust', 'POST');
+    const adjust = await vi.waitFor(() => expectOne('/settlements/5/adjust', 'POST'));
     expect(adjust.request.body).toEqual({
-      idempotency_key: 'settlement-correction',
+      idempotency_key: expect.any(String),
       amount: '-20.00',
       reason: 'Late correction',
     });
   });
 
-  it('drives the seven payout transitions on their own routes', () => {
-    service.processPayout(7).subscribe();
-    expectOne('/payouts/7/process', 'POST');
+  it('sends an idempotency key on each payout action and separates evidence from payment', async () => {
+    service.processPayout(7, { bank_account_reference: 'BANK1:OPERATING' }).subscribe();
+    const process = await expectPayoutAction('process');
+    expect(process.request.body).toEqual({ bank_account_reference: 'BANK1:OPERATING' });
+
+    service.recordPayoutOutcomeUnknown(7, { reason: 'Bank timed out' }).subscribe();
+    await expectPayoutAction('outcome-unknown');
 
     service
-      .recordPayoutPaid(7, {
-        provider: 'bank',
-        transfer_reference: 'TRX-1',
-        transferred_at: '2026-02-01T10:00',
+      .verifyPayoutEvidence(7, {
+        outcome: 'not_executed',
+        evidence_reference: 'FIN-7',
+        bank_account_reference: 'BANK1:OPERATING',
       })
       .subscribe();
-    const paid = expectOne('/payouts/7/paid', 'POST');
-    expect((paid.request.body as Record<string, unknown>)['transfer_reference']).toBe('TRX-1');
+    const review = await expectPayoutAction('verify-evidence');
+    expect(review.request.body.outcome).toBe('not_executed');
+
+    service.recordPayoutPaid(7, { note: 'Reviewed' }).subscribe();
+    const paid = await expectPayoutAction('paid');
+    expect(paid.request.body).toEqual({ note: 'Reviewed' });
 
     service.failPayout(7, { failure_code: 'NSF' }).subscribe();
-    expectOne('/payouts/7/fail', 'POST');
+    await expectPayoutAction('fail');
 
     service.retryPayout(7).subscribe();
-    expectOne('/payouts/7/retry', 'POST');
+    await expectPayoutAction('retry');
 
     service.holdPayout(7, { reason: 'Awaiting proof' }).subscribe();
-    expectOne('/payouts/7/hold', 'POST');
+    await expectPayoutAction('hold');
 
     service.releasePayout(7).subscribe();
-    expectOne('/payouts/7/release', 'POST');
+    await expectPayoutAction('release');
 
     service.cancelPayout(7, { reason: 'Duplicate' }).subscribe();
-    expectOne('/payouts/7/cancel', 'POST');
+    await expectPayoutAction('cancel');
   });
+
+  async function expectPayoutAction(action: string) {
+    const request = await vi.waitFor(() => expectOne(`/payouts/7/${action}`, 'POST'));
+    expect(request.request.headers.get('Idempotency-Key')).toEqual(expect.any(String));
+    return request;
+  }
 
   /** The triage filters the payout list exposes. */
   it('sends the two operational payout filters', () => {

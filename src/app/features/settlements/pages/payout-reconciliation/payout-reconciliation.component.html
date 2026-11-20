@@ -1,0 +1,109 @@
+<app-entity-card [title]="'settlements.reconciliation.title' | translate">
+  <button entityCardActions mat-stroked-button type="button" (click)="refresh()">
+    {{ 'settlements.reconciliation.refresh' | translate }}
+  </button>
+  <div *appHasPermission="permissions.import">
+    <label for="bank-statement-import">{{ 'settlements.reconciliation.importLabel' | translate }}</label>
+    <input id="bank-statement-import" type="file" accept=".json,application/json" #file
+      [disabled]="writePending()" (change)="importFile(file)" />
+  </div>
+  @if (actionError(); as error) {
+    <p role="alert">{{ error | translate }}</p>
+  }
+</app-entity-card>
+
+<app-entity-card [title]="'settlements.reconciliation.imports' | translate">
+  @if (importError()) {
+    <p role="alert">{{ 'errors.generic' | translate }}</p>
+  }
+  @if (imports(); as page) {
+    @for (record of page.items; track record.id) {
+      <div class="d-flex align-items-center gap-2">
+        <button mat-button type="button" (click)="showImport(record)">
+          <bdi>{{ record.statement_reference }}</bdi>
+        </button>
+        <span>{{ ('settlements.reconciliation.importStatus.' + record.status) | translate }}</span>
+        @if (record.status !== 'completed') {
+          <button *appHasPermission="permissions.import" mat-button type="button" [disabled]="writePending()"
+            (click)="retryImport(record)">{{ 'actions.retry' | translate }}</button>
+        }
+      </div>
+    } @empty {
+      <p>{{ 'settlements.reconciliation.emptyImports' | translate }}</p>
+    }
+    <app-paginator [data]="page" [pageSizeOptions]="[15]" (pageChange)="applyImportPage($event)" />
+  }
+</app-entity-card>
+
+<app-entity-card [title]="(activeImport() ? 'settlements.reconciliation.entries' : 'settlements.reconciliation.exceptions') | translate">
+  @if (activeImport(); as record) {
+    <p><bdi>{{ record.statement_reference }}</bdi></p>
+    <button mat-button type="button" (click)="showImport(null)">{{ 'settlements.reconciliation.exceptions' | translate }}</button>
+  } @else {
+    <label>
+      {{ 'settlements.reconciliation.classification' | translate }}
+      <select #classification [value]="status()" (change)="filter(classification.value)">
+        <option value="">{{ 'settlements.reconciliation.all' | translate }}</option>
+        <option value="3">{{ 'settlements.reconciliation.unmatched' | translate }}</option>
+        <option value="4">{{ 'settlements.reconciliation.duplicate' | translate }}</option>
+        <option value="5">{{ 'settlements.reconciliation.returned' | translate }}</option>
+        <option value="6">{{ 'settlements.reconciliation.mismatch' | translate }}</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" #reviewed [checked]="showReviewed()" (change)="filter(status(), reviewed.checked)" />
+      {{ 'settlements.reconciliation.showReviewed' | translate }}
+    </label>
+  }
+  @if (loadError()) {
+    <p role="alert">{{ 'errors.generic' | translate }}</p>
+  }
+  @if (entries(); as page) {
+    @for (entry of page.items; track entry.id) {
+      <div class="d-flex align-items-center gap-2">
+        <button mat-button type="button" [disabled]="writePending()" (click)="showCase(entry.id)">
+          <bdi>{{ entry.transfer_reference }}</bdi>
+        </button>
+        <span>{{ entry.status_label }}</span>
+        <bdi dir="ltr">{{ entry.amount | money: entry.currency_code }}</bdi>
+      </div>
+    } @empty {
+      <p>{{ 'settlements.reconciliation.noEntries' | translate }}</p>
+    }
+    <app-paginator [data]="page" (pageChange)="applyPage($event)" />
+  }
+</app-entity-card>
+
+@if (activeCase(); as selected) {
+  <app-entity-card [title]="selected.entry.transfer_reference">
+    <p>{{ selected.entry.status_label }} · <bdi>{{ selected.entry.amount | money: selected.entry.currency_code }}</bdi></p>
+    @if (selected.entry.candidate_payout_id; as payout) {
+      <p>{{ 'settlements.reconciliation.payout' | translate }} <bdi>#{{ payout }}</bdi></p>
+    }
+    @for (finding of selected.entry.findings; track finding) {
+      <p>{{ ('settlements.reconciliation.findings.' + finding) | translate }}</p>
+    }
+    @if (selected.return_posting; as posting) {
+      <p>{{ 'settlements.reconciliation.posted' | translate }} <bdi>#{{ posting.id }}</bdi></p>
+    }
+    @for (review of selected.reviews; track review.id) {
+      <p><bdi>#{{ review.actor_id }}</bdi> {{ review.reason }}</p>
+    }
+    @if (selected.entry.status_key !== 'queued') {
+      <button *appHasPermission="permissions.review" mat-button type="button" [disabled]="writePending()"
+        (click)="review('recheck')">{{ 'settlements.reconciliation.recheck' | translate }}</button>
+    }
+    @if (selected.entry.status_key !== 'queued' && selected.entry.status_key !== 'matched') {
+      <label for="reconciliation-reason">{{ 'settlements.reconciliation.reason' | translate }}</label>
+      <input id="reconciliation-reason" #note maxlength="2000" [value]="reason()" (input)="reason.set(note.value)" />
+      <button *appHasPermission="permissions.review" mat-button type="button"
+        [disabled]="writePending() || reason().trim().length < 3 || !!selected.entry.acknowledged_at"
+        (click)="review('acknowledge')">{{ 'settlements.reconciliation.acknowledge' | translate }}</button>
+      @if (canPostReturn()) {
+        <button *appHasPermission="permissions.postReturn" mat-stroked-button type="button"
+          [disabled]="writePending() || reason().trim().length < 3"
+          (click)="review('post-return')">{{ 'settlements.reconciliation.postReturn' | translate }}</button>
+      }
+    }
+  </app-entity-card>
+}

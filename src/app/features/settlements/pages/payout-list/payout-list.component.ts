@@ -1,3 +1,4 @@
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HasPermissionDirective,
     RowActionComponent,
     MoneyPipe,
     RouterLink,

@@ -70,6 +70,7 @@ import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
   SETTLEMENT_EXCEPTION_PERMISSIONS,
+  SETTLEMENT_PAYMENT_EVIDENCE_PERMISSIONS,
   SETTLEMENT_SETTING_PERMISSIONS,
 } from '@features/settlements/settlements.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
@@ -629,6 +630,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             icon: 'ri-error-warning-line',
             route: '/settlement-exceptions',
             permission: SETTLEMENT_EXCEPTION_PERMISSIONS.show,
+          },
+          {
+            label: 'settlements.paymentEvidence.title',
+            icon: 'ri-file-list-3-line',
+            route: '/settlement-payment-evidence',
+            permission: SETTLEMENT_PAYMENT_EVIDENCE_PERMISSIONS.show,
           },
           {
             label: 'nav.payouts',

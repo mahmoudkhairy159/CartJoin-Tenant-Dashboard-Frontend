@@ -65,6 +65,12 @@
             {{ 'wallet.lifecycle.beginClosing.action' | translate }}
           </app-action-button>
         }
+        @if (canAbortClosing()) {
+          <app-action-button *appHasPermission="permissions.accountsClose" variant="secondary"
+            icon="ri-arrow-go-back-line" (clicked)="startLifecycle('abort-closing')">
+            {{ 'wallet.lifecycle.abortClosing.action' | translate }}
+          </app-action-button>
+        }
         @if (canClose()) {
           <app-action-button
             *appHasPermission="permissions.accountsClose"

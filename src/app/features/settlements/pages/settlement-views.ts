@@ -54,7 +54,7 @@ export function settlementStatusVariant(status: number | null): StatusChipVarian
 export function payoutStatusVariant(status: number | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PayoutStatus.PAID],
-    pending: [PayoutStatus.PENDING, PayoutStatus.HELD],
+    pending: [PayoutStatus.PENDING, PayoutStatus.HELD, PayoutStatus.OUTCOME_UNKNOWN],
     negative: [PayoutStatus.FAILED, PayoutStatus.CANCELLED],
     neutral: [PayoutStatus.PROCESSING],
   });

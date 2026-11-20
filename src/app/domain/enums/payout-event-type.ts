@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit e86fe04d. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/SettlementPayout/App/Enums/PayoutEventType.php  (backed by int)
@@ -14,6 +14,9 @@ export const PayoutEventType = {
   FAILED: 6,
   RETRIED: 7,
   CANCELLED: 8,
+  RECOVERED: 9,
+  OUTCOME_UNKNOWN: 10,
+  EVIDENCE_VERIFIED: 11,
 } as const;
 
 export type PayoutEventType = (typeof PayoutEventType)[keyof typeof PayoutEventType];
@@ -33,6 +36,9 @@ export const PayoutEventTypeLabels: Record<PayoutEventType, string> = {
   [PayoutEventType.FAILED]: 'Failed',
   [PayoutEventType.RETRIED]: 'Retried',
   [PayoutEventType.CANCELLED]: 'Cancelled',
+  [PayoutEventType.RECOVERED]: 'Recovered',
+  [PayoutEventType.OUTCOME_UNKNOWN]: 'Outcome Unknown',
+  [PayoutEventType.EVIDENCE_VERIFIED]: 'Evidence Verified',
 };
 
 export function isPayoutEventType(value: unknown): value is PayoutEventType {

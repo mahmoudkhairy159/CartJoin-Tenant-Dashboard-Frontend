@@ -143,6 +143,10 @@ export class WalletApiService {
    * check is server-side, so a 409 here is expected and is shown as the
    * server's own message.
    */
+  abortClosingAccount(publicId: string, payload: WalletAccountStatusPayload, options: WalletWriteOptions = {}) {
+    return this.lifecycle(publicId, 'abort-closing', payload, options);
+  }
+
   closeAccount(
     publicId: string,
     payload: WalletAccountStatusPayload,
@@ -288,7 +292,7 @@ export class WalletApiService {
 
   private lifecycle(
     publicId: string,
-    action: 'freeze' | 'unfreeze' | 'begin-closing' | 'close',
+    action: 'freeze' | 'unfreeze' | 'begin-closing' | 'abort-closing' | 'close',
     payload: WalletAccountStatusPayload,
     options: WalletWriteOptions,
   ): Observable<WalletLifecycleResult | undefined> {

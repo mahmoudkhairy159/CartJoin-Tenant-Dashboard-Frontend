@@ -19,7 +19,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY } from 'rxjs';
+import { EMPTY, Subject, catchError, exhaustMap, of, switchMap, take, takeWhile, timer } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -58,7 +59,7 @@ import {
   SETTLEMENT_PAGE_SIZE_OPTIONS,
   SettlementFilters,
 } from '../../models/settlement-filters.model';
-import { SettlementsApiService } from '../../services/settlements-api.service';
+import { SettlementGenerationRun, SettlementsApiService } from '../../services/settlements-api.service';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import {
   settlementColumns,
@@ -179,8 +180,9 @@ export class SettlementListComponent implements OnInit {
 
   readonly generateOpen = signal(false);
   readonly exportOpen = signal(false);
-  /** What the last generate produced: a statement, or nothing at all. */
-  readonly generateOutcome = signal<'created' | 'no-activity' | null>(null);
+  readonly generationRun = signal<SettlementGenerationRun | null>(null);
+  readonly generationStatusError = signal(false);
+  private readonly generationRefresh = new Subject<number>();
 
   readonly generateLatestEnd = signal(utcDay());
   private readonly defaultWindow = previousClosedMonth();
@@ -215,6 +217,17 @@ export class SettlementListComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.generationRefresh.pipe(
+      switchMap((id) => timer(0, 2000).pipe(
+        exhaustMap(() => this.api.generationRun(id).pipe(catchError(() => of(undefined)))),
+        takeWhile((run) => run?.status === 'queued', true),
+        take(60),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((run) => {
+      this.generationStatusError.set(!run);
+      if (run) this.applyGenerationRun(run);
+    });
     this.list = new ListPageController<Settlement, SettlementFilters>(
       {
         filters: SETTLEMENT_FILTER_SPEC,
@@ -252,7 +265,7 @@ export class SettlementListComponent implements OnInit {
     this.generateLatestEnd.set(utcDay());
     this.generateForm.updateValueAndValidity();
     this.generateOpen.update((open) => !open);
-    this.generateOutcome.set(null);
+
   }
 
   toggleExport(): void {
@@ -295,7 +308,7 @@ export class SettlementListComponent implements OnInit {
           this.generateForm.setErrors({ ...this.generateForm.errors, elapsedWindow: true });
           return EMPTY;
         }
-        return this.api.generateSettlement(
+        return this.api.queueGeneration(
           {
             vendor_id: raw.vendor_id as number,
             currency_id: raw.currency_id as number,
@@ -306,15 +319,27 @@ export class SettlementListComponent implements OnInit {
         );
       },
       {
-        success: 'settlements.generate.success',
-        onSuccess: (settlement) => {
-          // No statement means the window held no activity — a real answer,
-          // not a failure, and the only way to tell is the absent payload.
-          this.generateOutcome.set(settlement ? 'created' : 'no-activity');
-          this.list.retry();
+        success: 'settlements.generate.queued',
+        onSuccess: (run) => {
+          if (!run) return;
+          this.applyGenerationRun(run);
+          if (run.status === 'queued') this.refreshGenerationRun();
         },
       },
     );
+  }
+
+  refreshGenerationRun(): void {
+    const run = this.generationRun();
+    if (run) {
+      this.generationStatusError.set(false);
+      this.generationRefresh.next(run.id);
+    }
+  }
+
+  private applyGenerationRun(run: SettlementGenerationRun): void {
+    this.generationRun.set(run);
+    if (run.status === 'completed') this.list.retry();
   }
 }
 

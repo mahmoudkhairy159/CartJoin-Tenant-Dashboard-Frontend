@@ -9,12 +9,15 @@ import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { SettlementStatus } from '@domain/enums/settlement-status';
 import { SettlementDetailComponent } from './settlement-detail.component';
 import { apiUrl } from '../../../../../testing/api-url';
+import { stubFinanceWriteBrowser } from '../../../../../testing/finance-write-browser.stub';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 
 describe('SettlementDetailComponent', () => {
   let fixture: ComponentFixture<SettlementDetailComponent>;
   let http: HttpTestingController;
+
+  stubFinanceWriteBrowser();
 
   function setUp(): void {
     TestBed.configureTestingModule({
@@ -84,35 +87,39 @@ describe('SettlementDetailComponent', () => {
     expect(fixture.componentInstance.record()?.id).toBe(5);
   });
 
-  it('reuses a correction key after a failed attempt for the same normalized amount', () => {
+  it('reuses a correction key after reopening the statement and resubmitting the same amount', async () => {
     setUp();
     render();
-    const component = fixture.componentInstance;
+    let component = fixture.componentInstance;
     const reason = 'Approved seller credit';
     const expectCorrection = () =>
-      http.expectOne((r) => r.url === apiUrl('/settlements/5/adjust') && r.method === 'POST');
+      vi.waitFor(() =>
+        http.expectOne((r) => r.url === apiUrl('/settlements/5/adjust') && r.method === 'POST'),
+      );
 
     component.startAction('adjust');
     component.adjustForm.setValue({ amount: '01.2', reason });
     component.submitAdjust();
-    const first = expectCorrection();
+    const first = await expectCorrection();
     const key = first.request.body.idempotency_key;
     expect(key).toEqual(expect.any(String));
     expect(first.request.body).toEqual({ amount: '1.20', reason, idempotency_key: key });
     first.flush({ message: 'Temporary error' }, { status: 503, statusText: 'Service Unavailable' });
 
-    component.cancelAction();
+    fixture.destroy();
+    render();
+    component = fixture.componentInstance;
     component.startAction('adjust');
     component.adjustForm.setValue({ amount: '1.20', reason });
     component.submitAdjust();
-    const retry = expectCorrection();
+    const retry = await expectCorrection();
     expect(retry.request.body).toEqual({ amount: '1.20', reason, idempotency_key: key });
     retry.flush({ success: true, statusCode: 200, data: { adjustment_id: 56 } });
 
     component.startAction('adjust');
     component.adjustForm.setValue({ amount: '1.20', reason });
     component.submitAdjust();
-    const next = expectCorrection();
+    const next = await expectCorrection();
     expect(next.request.body.idempotency_key).not.toBe(key);
     next.flush({ success: true, statusCode: 201, data: { adjustment_id: 57 } });
   });

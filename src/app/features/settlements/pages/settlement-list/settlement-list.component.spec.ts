@@ -21,7 +21,7 @@ describe('Settlement generation elapsed UTC window', () => {
     pagination: { total: 0, per_page: 15, current_page: 1, last_page: 1, from: null, to: null },
   };
   function setup(confirmation = of(true)) {
-    const api = { listSettlements: vi.fn(() => of(empty)), generateSettlement: vi.fn(() => EMPTY) },
+    const api = { listSettlements: vi.fn(() => of(empty)), queueGeneration: vi.fn(() => EMPTY) },
       dialog = { open: vi.fn(() => ({ afterClosed: () => confirmation })) };
     TestBed.configureTestingModule({
       imports: [SettlementListComponent],
@@ -80,7 +80,7 @@ describe('Settlement generation elapsed UTC window', () => {
     component.confirmGenerate();
     expect(component.generateForm.invalid).toBe(true);
     expect(dialog.open).not.toHaveBeenCalled();
-    expect(api.generateSettlement).not.toHaveBeenCalled();
+    expect(api.queueGeneration).not.toHaveBeenCalled();
   });
   it('sends exact half-open dates without inclusive end-of-day conversion', () => {
     const { component, api } = setup();
@@ -91,7 +91,7 @@ describe('Settlement generation elapsed UTC window', () => {
       to: '2026-11-19',
     });
     component.confirmGenerate();
-    expect(api.generateSettlement).toHaveBeenCalledWith(
+    expect(api.queueGeneration).toHaveBeenCalledWith(
       { vendor_id: 1, currency_id: 1, from: '2026-11-18', to: '2026-11-19' },
       expect.anything(),
     );
@@ -108,7 +108,7 @@ describe('Settlement generation elapsed UTC window', () => {
     component.confirmGenerate();
     vi.setSystemTime(new Date('2026-11-18T23:59:00Z'));
     result.next(true);
-    expect(api.generateSettlement).not.toHaveBeenCalled();
+    expect(api.queueGeneration).not.toHaveBeenCalled();
     expect(component.generateForm.hasError('elapsedWindow')).toBe(true);
     expect(component.generateLatestEnd()).toBe('2026-11-18');
   });

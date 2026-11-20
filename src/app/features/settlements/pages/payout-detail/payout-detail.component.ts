@@ -4,8 +4,11 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { PayoutStatus } from '@domain/enums/payout-status';
 import { TenantVendorsApiService } from '@features/tenant-vendors/services/tenant-vendors-api.service';
 import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
-import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
-import { newIdempotencyKey } from '@shared/utils/idempotency';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { verifiedPayoutAccountsPicker } from '../../services/verified-payout-accounts-picker';
 import {
   ChangeDetectionStrategy,
@@ -31,9 +34,9 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
-  PAYOUT_PROVIDER_MAX_LENGTH,
-  PAYOUT_REFERENCE_MAX_LENGTH,
   Payout,
+  PayoutEvidenceOutcome,
+  PayoutEvidencePayload,
   SETTLEMENT_REASON_MAX_LENGTH,
   SETTLEMENT_REASON_MIN_LENGTH,
   canCancelPayout,
@@ -44,7 +47,6 @@ import {
   canReleasePayout,
   canRetryPayout,
 } from '@domain/models/settlement.model';
-import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -62,45 +64,31 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { toBackendDateTime } from '@shared/forms/date-time-input';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { SettlementsApiService } from '../../services/settlements-api.service';
+import {
+  SettlementWriteOptions,
+  SettlementsApiService,
+} from '../../services/settlements-api.service';
 import { PAYOUT_PERMISSIONS } from '../../settlements.permissions';
 import { payoutStatusLabels, payoutStatusVariant } from '../settlement-views';
 
-/** The two transitions that collect input before they run. */
-type PayoutFormAction = 'paid' | 'fail' | 'hold' | 'cancel' | 'recover';
+type PayoutFormAction =
+  'process' | 'paid' | 'fail' | 'hold' | 'cancel' | 'recover' | 'unknown' | 'evidence';
 
-/**
- * One bank transfer, and the seven moves that drive it.
- *
- * **Only the legal move is offered.** Every refusal is a 409, and the state
- * machine is mirrored in `settlement.model.ts`: pending → processing → paid or
- * failed, failed → pending by retry, pending/processing → held → pending, and
- * cancel from anything that has not finished.
- *
- * **Retry has its own permission key** (`payouts.retry`); the other six share
- * `payouts.update`, so a role can be allowed to re-attempt a failed transfer
- * without being allowed to start or complete one.
- *
- * **Recording a payment needs evidence** — provider, reference and timestamp —
- * and the reference is unique per tenant and provider, so reusing one is
- * refused rather than silently overwriting the earlier transfer.
- *
- * `destination_snapshot` is a masked, immutable copy of the payout account as
- * it was when the payout was created; it is never raw credentials and never
- * re-read from the account, which is why it is shown as stored.
- */
+const BANK_IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
+const BANK_IDENTIFIER_MAX_LENGTH = 128;
+const BANK_EVIDENCE_MAX_LENGTH = 255;
+const TRANSFER_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 @Component({
   selector: 'app-payout-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EntitySelectComponent,
-    DateTimeFieldComponent,
     LocalDateTimePipe,
     MoneyPipe,
     ReactiveFormsModule,
@@ -137,7 +125,9 @@ export class PayoutDetailComponent {
 
   private readonly session = inject(SessionStore);
   private readonly permissionService = inject(PermissionService);
-  private readonly recoveryKeys = new Map<string, string>();
+  private readonly currencies = inject(CurrencyLookupService);
+  readonly currencySource: EntitySelectSource = (query) =>
+    this.currencies.currencies({ search: query.search, per_page: query.per_page });
 
   readonly payoutAccountSource = verifiedPayoutAccountsPicker(
     inject(TenantVendorsApiService),
@@ -152,6 +142,8 @@ export class PayoutDetailComponent {
       !record.transfer_reference &&
       !record.transferred_at &&
       !record.paid_at &&
+      !this.reviewedLegacyAttempt() &&
+      (!this.needsOutcomeEvidence() || record.evidence_outcome === 'not_executed') &&
       this.permissionService.has(
         this.session.tenantAdmin()?.role ?? null,
         VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
@@ -161,8 +153,8 @@ export class PayoutDetailComponent {
 
   readonly fieldError = fieldError;
   readonly permissions = PAYOUT_PERMISSIONS;
-  readonly providerMaxLength = PAYOUT_PROVIDER_MAX_LENGTH;
-  readonly referenceMaxLength = PAYOUT_REFERENCE_MAX_LENGTH;
+  readonly bankIdentifierMaxLength = BANK_IDENTIFIER_MAX_LENGTH;
+  readonly bankEvidenceMaxLength = BANK_EVIDENCE_MAX_LENGTH;
   readonly reasonMaxLength = SETTLEMENT_REASON_MAX_LENGTH;
 
   readonly status = signal<PageStatus>('loading');
@@ -189,13 +181,97 @@ export class PayoutDetailComponent {
 
   private readonly statusValue = computed(() => this.record()?.status ?? null);
 
-  readonly canProcess = computed(() => canProcessPayout(this.statusValue()));
-  readonly canRecordPaid = computed(() => canRecordPayoutPaid(this.statusValue()));
-  readonly canFail = computed(() => canFailPayout(this.statusValue()));
-  readonly canRetry = computed(() => canRetryPayout(this.statusValue()));
+  readonly needsOutcomeEvidence = computed(() => {
+    const record = this.record();
+    return record?.requires_outcome_evidence ?? !!record?.processing_at;
+  });
+  private readonly reviewedLegacyAttempt = computed(() => {
+    const record = this.record();
+    return (
+      !!record?.evidence_verified_by_id &&
+      record.processing_actor_id == null &&
+      record.evidence_verified_by_id === this.session.tenantAdmin()?.id
+    );
+  });
+  readonly platformHold = computed(() => this.record()?.hold_origin === 'platform');
+  readonly inFlight = computed(
+    () =>
+      this.statusValue() === PayoutStatus.PROCESSING ||
+      this.statusValue() === PayoutStatus.OUTCOME_UNKNOWN,
+  );
+  readonly canProcess = computed(() => {
+    const record = this.record();
+    if (record?.can_process !== undefined) return record.can_process;
+    return (
+      canProcessPayout(this.statusValue()) &&
+      !record?.destination_review_required &&
+      !this.needsOutcomeEvidence() &&
+      (!record?.available_at || Date.parse(record.available_at) <= Date.now())
+    );
+  });
+  readonly canRecordPaid = computed(
+    () =>
+      canRecordPayoutPaid(this.statusValue()) &&
+      this.record()?.evidence_outcome === 'paid' &&
+      this.record()?.evidence_verified_by_id !== this.session.tenantAdmin()?.id,
+  );
+  readonly canFail = computed(
+    () =>
+      canFailPayout(this.statusValue()) &&
+      this.record()?.evidence_outcome === 'not_executed' &&
+      !this.reviewedLegacyAttempt(),
+  );
+  readonly canRetry = computed(
+    () =>
+      canRetryPayout(this.statusValue()) &&
+      !this.record()?.destination_review_required &&
+      !this.reviewedLegacyAttempt() &&
+      (!this.needsOutcomeEvidence() || this.record()?.evidence_outcome === 'not_executed'),
+  );
   readonly canHold = computed(() => canHoldPayout(this.statusValue()));
-  readonly canRelease = computed(() => canReleasePayout(this.statusValue()));
-  readonly canCancel = computed(() => canCancelPayout(this.statusValue()));
+  readonly canRelease = computed(
+    () => canReleasePayout(this.statusValue()) && !this.platformHold(),
+  );
+  readonly canCancel = computed(
+    () =>
+      canCancelPayout(this.statusValue()) &&
+      !this.platformHold() &&
+      !this.reviewedLegacyAttempt() &&
+      this.record()?.evidence_outcome !== 'paid' &&
+      (!(this.inFlight() || this.needsOutcomeEvidence()) ||
+        this.record()?.evidence_outcome === 'not_executed'),
+  );
+  readonly canMarkUnknown = computed(
+    () =>
+      (this.statusValue() === PayoutStatus.PROCESSING ||
+        this.statusValue() === PayoutStatus.PENDING) &&
+      this.needsOutcomeEvidence(),
+  );
+  readonly canVerifyEvidence = computed(() => {
+    const record = this.record();
+    if (
+      !record ||
+      record.evidence_outcome ||
+      record.processing_actor_id === this.session.tenantAdmin()?.id
+    ) {
+      return false;
+    }
+    return (
+      this.inFlight() ||
+      (this.needsOutcomeEvidence() &&
+        (record.status === PayoutStatus.PENDING ||
+          record.status === PayoutStatus.HELD ||
+          record.status === PayoutStatus.FAILED ||
+          record.status === PayoutStatus.CANCELLED))
+    );
+  });
+  readonly evidenceCanBePaid = computed(
+    () =>
+      this.statusValue() !== PayoutStatus.CANCELLED && this.record()?.can_match_destination_evidence !== false,
+  );
+  readonly selectedEvidenceOutcome = signal<PayoutEvidenceOutcome | null>(null);
+  readonly processReplay = signal(false);
+  readonly processUnconfirmed = signal(false);
 
   readonly summaryRows = computed(() => {
     const record = this.record();
@@ -222,15 +298,42 @@ export class PayoutDetailComponent {
     ];
   });
 
+  readonly processForm = this.fb.group({
+    bank_account_reference: ['', [Validators.required, Validators.pattern(BANK_IDENTIFIER)]],
+  });
+
   readonly paidForm = this.fb.group({
-    provider: ['', [Validators.required, Validators.maxLength(PAYOUT_PROVIDER_MAX_LENGTH)]],
-    transfer_reference: [
-      '',
-      [Validators.required, Validators.maxLength(PAYOUT_REFERENCE_MAX_LENGTH)],
-    ],
-    transferred_at: ['', Validators.required],
-    proof_reference: ['', Validators.maxLength(PAYOUT_REFERENCE_MAX_LENGTH)],
     note: ['', Validators.maxLength(SETTLEMENT_REASON_MAX_LENGTH)],
+  });
+
+  readonly evidenceForm = this.fb.group({
+    evidence_reference: ['', [Validators.required, Validators.maxLength(BANK_EVIDENCE_MAX_LENGTH)]],
+    bank_account_reference: [
+      '',
+      [
+        Validators.required,
+        Validators.maxLength(BANK_IDENTIFIER_MAX_LENGTH),
+        Validators.pattern(BANK_IDENTIFIER),
+      ],
+    ],
+    paid: this.fb.group({
+      bank_transaction_id: [
+        '',
+        [
+          Validators.required,
+          Validators.maxLength(BANK_IDENTIFIER_MAX_LENGTH),
+          Validators.pattern(BANK_IDENTIFIER),
+        ],
+      ],
+      amount: ['', [Validators.required, Validators.pattern(/^\d{1,10}(?:\.\d{1,2})?$/)]],
+      currency_id: this.fb.control<number | null>(null, Validators.required),
+      destination_reference: ['', [Validators.required, Validators.maxLength(255)]],
+      transferred_at: ['', [Validators.required, Validators.pattern(TRANSFER_TIMESTAMP)]],
+    }),
+  });
+
+  readonly unknownForm = this.fb.group({
+    reason: ['', [Validators.required, Validators.maxLength(SETTLEMENT_REASON_MAX_LENGTH)]],
   });
 
   readonly failForm = this.fb.group({
@@ -252,7 +355,6 @@ export class PayoutDetailComponent {
   readonly recoverForm = this.fb.group({
     vendor_payout_account_id: this.fb.control<number | null>(null, Validators.required),
     reason: ['', [Validators.required, Validators.maxLength(SETTLEMENT_REASON_MAX_LENGTH)]],
-    transfer_confirmed_absent: [false, Validators.requiredTrue],
   });
 
   readonly cancelForm = this.fb.group({
@@ -262,7 +364,11 @@ export class PayoutDetailComponent {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
-      if (this.recordId() !== id) this.cancelAction();
+      if (this.recordId() !== id) {
+        this.cancelAction();
+        this.processReplay.set(false);
+        this.processUnconfirmed.set(false);
+      }
       this.recordId.set(id);
       this.reload();
     });
@@ -320,74 +426,160 @@ export class PayoutDetailComponent {
   }
 
   startAction(action: PayoutFormAction): void {
+    if (this.actionBusy()) return;
+    this.cancelAction();
+    if (action === 'process') this.processForm.reset();
     if (action === 'recover') this.recoverForm.reset();
+    if (action === 'evidence') this.resetEvidenceForm();
     this.pendingAction.set(action);
     this.actionSubmit.setFormError(null);
   }
 
   cancelAction(): void {
+    if (this.pendingAction() === 'process') this.processForm.reset();
     if (this.pendingAction() === 'recover') this.recoverForm.reset();
+    if (this.pendingAction() === 'evidence') this.resetEvidenceForm();
     this.pendingAction.set(null);
     this.actionSubmit.setFormError(null);
   }
 
-  // ------------------------------------------------------------------
-  // The three bodyless transitions — confirmed, not formed
-  // ------------------------------------------------------------------
+  selectEvidenceOutcome(outcome: PayoutEvidenceOutcome | null): void {
+    this.selectedEvidenceOutcome.set(outcome);
+    if (outcome === 'paid') {
+      this.evidenceForm.controls.paid.enable();
+    } else {
+      this.evidenceForm.controls.paid.reset();
+      this.evidenceForm.controls.paid.disable();
+    }
+  }
 
-  confirmProcess(): void {
-    this.runBodyless('process', (id) => this.api.processPayout(id));
+  private resetEvidenceForm(): void {
+    this.evidenceForm.reset();
+    this.selectEvidenceOutcome(null);
+  }
+
+  submitProcess(): void {
+    const id = this.recordId();
+    if (id === null || !this.canProcess() || !this.actionSubmit.begin(this.processForm)) return;
+
+    this.api
+      .processPayout(
+        id,
+        {
+          bank_account_reference: this.processForm.controls.bank_account_reference.value
+            .trim()
+            .toUpperCase(),
+        },
+        this.writeOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.processUnconfirmed.set(false);
+          this.processReplay.set(updated?.action_replayed === true);
+          this.applyResult(updated, 'settlements.payouts.process.success');
+        },
+        error: (error: ApiError) => {
+          this.actionSubmit.fail(error, { form: this.processForm });
+          if (error.statusCode === 0 || error.statusCode >= 500) {
+            this.processUnconfirmed.set(true);
+            this.reload();
+          }
+        },
+      });
   }
 
   confirmRetry(): void {
-    this.runBodyless('retry', (id) => this.api.retryPayout(id));
+    this.runBodyless('retry', (id, options) => this.api.retryPayout(id, options));
   }
 
   confirmRelease(): void {
-    this.runBodyless('release', (id) => this.api.releasePayout(id));
+    this.runBodyless('release', (id, options) => this.api.releasePayout(id, options));
   }
-
-  // ------------------------------------------------------------------
-  // The four transitions that collect input
-  // ------------------------------------------------------------------
 
   submitPaid(): void {
     const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.paidForm)) {
-      return;
-    }
-
-    const raw = this.paidForm.getRawValue();
+    if (id === null || !this.canRecordPaid() || !this.actionSubmit.begin(this.paidForm)) return;
 
     this.api
       .recordPayoutPaid(
         id,
-        {
-          provider: raw.provider.trim(),
-          transfer_reference: raw.transfer_reference.trim(),
-          transferred_at: toBackendDateTime(raw.transferred_at) ?? raw.transferred_at,
-          proof_reference: raw.proof_reference.trim() || null,
-          note: raw.note.trim() || null,
-        },
-        formWriteOptions(),
+        { note: this.paidForm.controls.note.value.trim() || null },
+        this.writeOptions(),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => this.applyResult(updated, 'settlements.payouts.paid.success'),
+        error: (error: ApiError) => this.actionSubmit.fail(error, { form: this.paidForm }),
+      });
+  }
+
+  submitUnknown(): void {
+    const id = this.recordId();
+    if (id === null || !this.canMarkUnknown() || !this.actionSubmit.begin(this.unknownForm)) return;
+
+    this.api
+      .recordPayoutOutcomeUnknown(
+        id,
+        { reason: this.unknownForm.controls.reason.value.trim() },
+        this.writeOptions(),
+      )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => this.applyResult(updated, 'settlements.payouts.unknown.success'),
+        error: (error: ApiError) => this.actionSubmit.fail(error, { form: this.unknownForm }),
+      });
+  }
+
+  submitEvidence(): void {
+    const id = this.recordId();
+    if (
+      id === null ||
+      !this.canVerifyEvidence() ||
+      this.selectedEvidenceOutcome() === null ||
+      !this.actionSubmit.begin(this.evidenceForm)
+    )
+      return;
+
+    const { evidence_reference, bank_account_reference, paid } = this.evidenceForm.getRawValue();
+    const base = {
+      evidence_reference: evidence_reference.trim(),
+      bank_account_reference: bank_account_reference.trim().toUpperCase(),
+    };
+    let payload: PayoutEvidencePayload = { outcome: 'not_executed', ...base };
+    if (this.selectedEvidenceOutcome() === 'paid') {
+      if (!this.evidenceCanBePaid() || paid.currency_id === null) {
+        this.actionSubmit.finish();
+        this.actionSubmit.setFormError('validation.summary');
+        return;
+      }
+      payload = {
+        outcome: 'paid',
+        ...base,
+        bank_transaction_id: paid.bank_transaction_id.trim().toUpperCase(),
+        amount: paid.amount.trim(),
+        currency_id: paid.currency_id,
+        destination_reference: paid.destination_reference.trim(),
+        transferred_at: paid.transferred_at.trim(),
+      };
+    }
+
+    this.api
+      .verifyPayoutEvidence(id, payload, this.writeOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => this.applyResult(updated, 'settlements.payouts.evidence.success'),
         error: (error: ApiError) => {
-          // A reused reference is refused here rather than overwriting the
-          // earlier transfer, and arrives as the server's own message.
-          this.actionSubmit.fail(error, {
-            form: this.paidForm,
-            defaultMessage: 'errors.generic',
-          });
+          // The API fields are flat while the conditional controls live in a
+          // subgroup. Surface the server error without storing proof details.
+          this.actionSubmit.fail(error);
         },
       });
   }
 
   submitFail(): void {
     const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.failForm)) {
+    if (id === null || !this.canFail() || !this.actionSubmit.begin(this.failForm)) {
       return;
     }
 
@@ -400,7 +592,7 @@ export class PayoutDetailComponent {
           failure_code: raw.failure_code.trim() || null,
           failure_reason: raw.failure_reason.trim() || null,
         },
-        formWriteOptions(),
+        this.writeOptions(),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -412,12 +604,12 @@ export class PayoutDetailComponent {
 
   submitHold(): void {
     const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.holdForm)) {
+    if (id === null || !this.canHold() || !this.actionSubmit.begin(this.holdForm)) {
       return;
     }
 
     this.api
-      .holdPayout(id, { reason: this.holdForm.getRawValue().reason.trim() }, formWriteOptions())
+      .holdPayout(id, { reason: this.holdForm.getRawValue().reason.trim() }, this.writeOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => this.applyResult(updated, 'settlements.payouts.hold.success'),
@@ -428,19 +620,15 @@ export class PayoutDetailComponent {
 
   submitRecovery(): void {
     const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.recoverForm)) return;
+    if (id === null || !this.canRecover() || !this.actionSubmit.begin(this.recoverForm)) return;
     const raw = this.recoverForm.getRawValue();
     const account = raw.vendor_payout_account_id;
     const reason = raw.reason.trim();
-    if (!account || !reason || !raw.transfer_confirmed_absent) {
+    if (!account || !reason) {
       this.actionSubmit.finish();
       this.actionSubmit.setFormError('settlements.payouts.recover.required');
       return;
     }
-
-    const fingerprint = JSON.stringify([id, account, reason]);
-    const key = this.recoveryKeys.get(fingerprint) ?? newIdempotencyKey();
-    this.recoveryKeys.set(fingerprint, key);
 
     this.api
       .recoverPayout(
@@ -448,10 +636,8 @@ export class PayoutDetailComponent {
         {
           vendor_payout_account_id: account,
           reason,
-          transfer_confirmed_absent: true,
-          idempotency_key: key,
         },
-        formWriteOptions(),
+        this.writeOptions(),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -462,7 +648,6 @@ export class PayoutDetailComponent {
             this.actionSubmit.setFormError('errors.generic');
             return;
           }
-          this.recoveryKeys.delete(fingerprint);
           this.cancelAction();
           void this.router.navigate(['/payouts', replacement.id]);
         },
@@ -481,11 +666,13 @@ export class PayoutDetailComponent {
 
   submitCancel(): void {
     const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.cancelForm)) {
+    if (id === null || !this.canCancel() || !this.actionSubmit.begin(this.cancelForm)) {
       return;
     }
 
     const reason = this.cancelForm.getRawValue().reason.trim();
+    const options = this.writeOptions();
+    this.actionSubmit.finish();
 
     this.confirm.run(
       {
@@ -494,7 +681,12 @@ export class PayoutDetailComponent {
         confirmLabel: 'settlements.payouts.cancel.confirm',
         destructive: true,
       },
-      () => this.api.cancelPayout(id, { reason: reason || null }, formWriteOptions()),
+      () => {
+        this.actionSubmit.beginRequest();
+        return this.api
+          .cancelPayout(id, { reason: reason || null }, options)
+          .pipe(finalize(() => this.actionSubmit.finish()));
+      },
       {
         success: 'settlements.payouts.cancel.success',
         onSuccess: (updated) => {
@@ -507,14 +699,22 @@ export class PayoutDetailComponent {
   }
 
   private runBodyless(
-    action: 'process' | 'retry' | 'release',
-    call: (id: number) => ReturnType<SettlementsApiService['processPayout']>,
+    action: 'retry' | 'release',
+    call: (
+      id: number,
+      options: SettlementWriteOptions,
+    ) => ReturnType<SettlementsApiService['processPayout']>,
   ): void {
     const id = this.recordId();
-    if (id === null) {
+    if (
+      id === null ||
+      this.actionBusy() ||
+      (action === 'retry' && !this.canRetry()) ||
+      (action === 'release' && !this.canRelease())
+    )
       return;
-    }
 
+    const options = this.writeOptions();
     this.confirm.run(
       {
         title: `settlements.payouts.${action}.title`,
@@ -522,12 +722,18 @@ export class PayoutDetailComponent {
         confirmLabel: `settlements.payouts.${action}.confirm`,
         destructive: false,
       },
-      () => call(id),
+      () => call(id, options),
       {
         success: `settlements.payouts.${action}.success`,
-        onSuccess: (updated) => this.applyRecord(updated),
+        onSuccess: (updated) => {
+          if (this.recordId() === id) this.applyRecord(updated);
+        },
       },
     );
+  }
+
+  private writeOptions(): SettlementWriteOptions {
+    return { ...formWriteOptions(), revision: this.record()?.updated_at ?? null };
   }
 
   private applyResult(updated: Payout | undefined, successKey: string): void {

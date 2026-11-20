@@ -43,10 +43,26 @@
         {{ 'settlements.generate.utcWindow' | translate }}
       </p>
 
-      @if (generateOutcome() === 'no-activity') {
-        <p class="muted-color mb-15" data-testid="settlement-generate-no-activity">
-          {{ 'settlements.generate.noActivity' | translate }}
-        </p>
+      @if (generationRun(); as run) {
+        <div role="status" class="settlement-list__generate-outcome">
+          {{ ('settlements.generate.runStatus.' + run.status) | translate }}
+          <bdi>#{{ run.id }}</bdi>
+          @if (run.settlement_id; as settlementId) {
+            <a [routerLink]="['/settlements', settlementId]">{{ 'common.view' | translate }}</a>
+          }
+          @if (run.blocking_source; as source) {
+            <div>
+              <bdi>{{ source.reason }} #{{ source.source_id }}</bdi>
+              <app-date-range [start]="source.from" [end]="source.to" />
+              <a routerLink="/settlement-exceptions">{{ 'settlements.generate.reviewEvidence' | translate }}</a>
+            </div>
+          }
+        </div>
+        @if (generationStatusError() || run.status === 'queued') {
+          <button type="button" mat-button (click)="refreshGenerationRun()">
+            {{ 'settlements.generate.refreshStatus' | translate }}
+          </button>
+        }
       }
 
       <form [formGroup]="generateForm" (ngSubmit)="confirmGenerate()">

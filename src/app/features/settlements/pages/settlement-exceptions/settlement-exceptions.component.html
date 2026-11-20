@@ -102,6 +102,16 @@
               {{ 'settlements.exceptions.action.acknowledge' | translate }}
             </app-action-button>
           }
+          @if (item.reason === 'zero_buyer_paid_subsidy') {
+            <app-action-button
+              *appHasPermission="permissions.approveSubsidy"
+              variant="secondary"
+              [disabled]="form.invalid || busy()"
+              (clicked)="review('approve_subsidy')"
+            >
+              {{ 'settlements.exceptions.action.approve_subsidy' | translate }}
+            </app-action-button>
+          }
           <app-action-button variant="primary" type="submit" [disabled]="form.invalid || busy()">
             {{ 'settlements.exceptions.action.recheck' | translate }}
           </app-action-button>

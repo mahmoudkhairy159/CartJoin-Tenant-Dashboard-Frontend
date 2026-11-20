@@ -29,19 +29,37 @@
 
       <ng-container detailHeaderActions></ng-container>
       <ng-template detailHeaderMenu>
-        <!--
-          Only the legal move out of the current status: every refusal is a
-          409 the operator could not have foreseen.
-        -->
         @if (canProcess()) {
           <app-action-button
             *appHasPermission="permissions.update"
             variant="primary"
             icon="ri-play-circle-line"
             testId="payout-process"
-            (clicked)="confirmProcess()"
+            (clicked)="startAction('process')"
           >
             {{ 'settlements.payouts.process.action' | translate }}
+          </app-action-button>
+        }
+        @if (canMarkUnknown()) {
+          <app-action-button
+            *appHasPermission="permissions.update"
+            variant="secondary"
+            icon="ri-question-line"
+            testId="payout-outcome-unknown"
+            (clicked)="startAction('unknown')"
+          >
+            {{ 'settlements.payouts.unknown.action' | translate }}
+          </app-action-button>
+        }
+        @if (canVerifyEvidence()) {
+          <app-action-button
+            *appHasPermission="permissions.verifyEvidence"
+            variant="secondary"
+            icon="ri-file-search-line"
+            testId="payout-verify-evidence"
+            (clicked)="startAction('evidence')"
+          >
+            {{ 'settlements.payouts.evidence.action' | translate }}
           </app-action-button>
         }
         @if (canRecordPaid()) {
@@ -66,7 +84,6 @@
             {{ 'settlements.payouts.fail.action' | translate }}
           </app-action-button>
         }
-        <!-- The one move with its own permission key. -->
         @if (canRetry()) {
           <app-action-button
             *appHasPermission="permissions.retry"
@@ -296,6 +313,35 @@
             }
           </section>
 
+          @if (processUnconfirmed() || processReplay()) {
+            <app-alert class="mt-25" tone="warning">
+              {{ 'settlements.payouts.unknown.processResponse' | translate }}
+            </app-alert>
+          }
+          @if (platformHold()) {
+            <app-alert class="mt-25" tone="warning">
+              {{ 'settlements.payouts.hold.platform' | translate }}
+            </app-alert>
+          }
+          @if (record.destination_review_required) {
+            <app-alert class="mt-25" tone="warning">
+              {{ 'settlements.payouts.evidence.destinationReview' | translate }}
+            </app-alert>
+          }
+          @if (needsOutcomeEvidence() && !record.evidence_outcome) {
+            <app-alert class="mt-25" tone="warning">
+              {{ 'settlements.payouts.unknown.warning' | translate }}
+            </app-alert>
+          }
+          @if (record.evidence_outcome; as outcome) {
+            <app-alert class="mt-25" tone="info">
+              {{ 'settlements.payouts.evidence.outcomes.' + outcome | translate }}
+              @if (record.evidence_verified_at) {
+                <bdi dir="ltr">{{ record.evidence_verified_at | localDateTime }}</bdi>
+              }
+            </app-alert>
+          }
+
           @if (pendingAction(); as action) {
             <section class="mt-25" data-testid="payout-action-form">
               @if (actionError(); as summary) {
@@ -304,72 +350,48 @@
                 </app-alert>
               }
 
+              @if (action === 'process') {
+                <h6 class="mb-8">{{ 'settlements.payouts.process.action' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.process.prompt' | translate }}
+                </p>
+                <form [formGroup]="processForm" (ngSubmit)="submitProcess()" autocomplete="off">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-medium gray-color" for="process-bank-account">
+                      {{ 'settlements.payouts.evidence.bankAccount' | translate }}<span>*</span>
+                    </label>
+                    <input
+                      id="process-bank-account"
+                      class="input-control"
+                      type="text"
+                      dir="ltr"
+                      formControlName="bank_account_reference"
+                      [maxlength]="bankIdentifierMaxLength"
+                      aria-describedby="process-bank-account-hint"
+                    />
+                    <p class="muted-color" id="process-bank-account-hint">
+                      {{ 'settlements.payouts.evidence.bankAccountHint' | translate }}
+                    </p>
+                  </div>
+                  <div class="app-form-actions">
+                    <app-action-button type="submit" variant="primary" [disabled]="actionBusy()">
+                      {{ 'settlements.payouts.process.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button type="button" variant="secondary" (clicked)="cancelAction()">
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
               @if (action === 'paid') {
                 <h6 class="mb-8">{{ 'settlements.payouts.paid.title' | translate }}</h6>
-                <!-- The reference is unique per tenant and provider. -->
                 <p class="muted-color mb-15">
                   {{ 'settlements.payouts.paid.description' | translate }}
                 </p>
 
                 <form [formGroup]="paidForm" (ngSubmit)="submitPaid()">
                   <div class="row">
-                    <div class="col-lg-3 col-md-6">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-medium gray-color" for="paid-provider">
-                          {{ 'settlements.payouts.fields.provider' | translate }}<span>*</span>
-                        </label>
-                        <input
-                          id="paid-provider"
-                          class="input-control"
-                          type="text"
-                          dir="ltr"
-                          [maxlength]="providerMaxLength"
-                          formControlName="provider"
-                          data-testid="paid-provider"
-                        />
-                      </div>
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-medium gray-color" for="paid-reference">
-                          {{ 'settlements.payouts.columns.reference' | translate }}<span>*</span>
-                        </label>
-                        <input
-                          id="paid-reference"
-                          class="input-control"
-                          type="text"
-                          dir="ltr"
-                          [maxlength]="referenceMaxLength"
-                          formControlName="transfer_reference"
-                          data-testid="paid-reference"
-                        />
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <app-date-time-field
-                        inputId="paid-transferred"
-                        testId="paid-transferred"
-                        [label]="'settlements.payouts.fields.transferredAt' | translate"
-                        [required]="true"
-                        formControlName="transferred_at"
-                      />
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                      <div class="tagus-form-group">
-                        <label class="d-block mb-12 fw-medium gray-color" for="paid-proof">
-                          {{ 'settlements.payouts.fields.proofReference' | translate }}
-                        </label>
-                        <input
-                          id="paid-proof"
-                          class="input-control"
-                          type="text"
-                          dir="ltr"
-                          [maxlength]="referenceMaxLength"
-                          formControlName="proof_reference"
-                          data-testid="paid-proof"
-                        />
-                      </div>
-                    </div>
                     <div class="col-lg-12">
                       <div class="tagus-form-group">
                         <label class="d-block mb-12 fw-medium gray-color" for="paid-note">
@@ -404,6 +426,180 @@
                       testId="cancel-payout-action"
                       (clicked)="cancelAction()"
                     >
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'unknown') {
+                <h6 class="mb-8">{{ 'settlements.payouts.unknown.action' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.unknown.warning' | translate }}
+                </p>
+                <form [formGroup]="unknownForm" (ngSubmit)="submitUnknown()">
+                  <div class="tagus-form-group">
+                    <label class="d-block mb-12 fw-medium gray-color" for="unknown-reason">
+                      {{ 'settlements.fields.reason' | translate }}<span>*</span>
+                    </label>
+                    <textarea
+                      id="unknown-reason"
+                      class="input-control"
+                      rows="3"
+                      [maxlength]="reasonMaxLength"
+                      formControlName="reason"
+                    ></textarea>
+                  </div>
+                  <div class="app-form-actions">
+                    <app-action-button type="submit" variant="primary" [disabled]="actionBusy()">
+                      {{ 'settlements.payouts.unknown.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button type="button" variant="secondary" (clicked)="cancelAction()">
+                      {{ 'actions.cancel' | translate }}
+                    </app-action-button>
+                  </div>
+                </form>
+              }
+
+              @if (action === 'evidence') {
+                <h6 class="mb-8">{{ 'settlements.payouts.evidence.action' | translate }}</h6>
+                <p class="muted-color mb-15">
+                  {{ 'settlements.payouts.evidence.description' | translate }}
+                </p>
+                <form [formGroup]="evidenceForm" (ngSubmit)="submitEvidence()" autocomplete="off">
+                  <div class="row">
+                    <div class="col-md-6 tagus-form-group">
+                      <label class="d-block mb-8 fw-medium" for="evidence-outcome">
+                        {{ 'settlements.payouts.evidence.outcome' | translate }}<span>*</span>
+                      </label>
+                      <select
+                        id="evidence-outcome"
+                        class="input-control"
+                        #outcome
+                        (change)="
+                          selectEvidenceOutcome(
+                            outcome.value === 'paid'
+                              ? 'paid'
+                              : outcome.value === 'not_executed'
+                                ? 'not_executed'
+                                : null
+                          )
+                        "
+                      >
+                        <option value="">{{ 'filters.selectPlaceholder' | translate }}</option>
+                        <option value="not_executed">
+                          {{ 'settlements.payouts.evidence.notExecuted' | translate }}
+                        </option>
+                        @if (evidenceCanBePaid()) {
+                          <option value="paid">
+                            {{ 'settlements.payouts.evidence.paid' | translate }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                    <div class="col-md-6 tagus-form-group">
+                      <label class="d-block mb-8 fw-medium" for="evidence-evidence_reference">
+                        {{ 'settlements.payouts.evidence.reference' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="evidence-evidence_reference"
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="evidence_reference"
+                        [maxlength]="bankEvidenceMaxLength"
+                      />
+                    </div>
+                    <div class="col-md-6 tagus-form-group">
+                      <label class="d-block mb-8 fw-medium" for="evidence-bank_account_reference">
+                        {{ 'settlements.payouts.evidence.bankAccount' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        id="evidence-bank_account_reference"
+                        class="input-control"
+                        type="text"
+                        dir="ltr"
+                        formControlName="bank_account_reference"
+                        [maxlength]="bankIdentifierMaxLength"
+                      />
+                    </div>
+                  </div>
+                  @if (selectedEvidenceOutcome() === 'paid') {
+                    <div class="row" formGroupName="paid">
+                      <div class="col-md-6 tagus-form-group">
+                        <label class="d-block mb-8 fw-medium" for="evidence-bank_transaction_id">
+                          {{ 'settlements.payouts.evidence.bankTransaction' | translate
+                          }}<span>*</span>
+                        </label>
+                        <input
+                          id="evidence-bank_transaction_id"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          formControlName="bank_transaction_id"
+                          [maxlength]="bankIdentifierMaxLength"
+                        />
+                      </div>
+                      <div class="col-md-6 tagus-form-group">
+                        <label class="d-block mb-8 fw-medium" for="evidence-amount">
+                          {{ 'settlements.payouts.columns.amount' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="evidence-amount"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          formControlName="amount"
+                          inputmode="decimal"
+                        />
+                      </div>
+                      <div class="col-md-6 tagus-form-group">
+                        <app-entity-select
+                          formControlName="currency_id"
+                          [label]="'settlements.columns.currency' | translate"
+                          [placeholder]="'filters.selectPlaceholder' | translate"
+                          [source]="currencySource"
+                          [required]="true"
+                        />
+                      </div>
+                      <div class="col-md-6 tagus-form-group">
+                        <label class="d-block mb-8 fw-medium" for="evidence-destination_reference">
+                          {{ 'settlements.payouts.evidence.destination' | translate }}<span>*</span>
+                        </label>
+                        <input
+                          id="evidence-destination_reference"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          formControlName="destination_reference"
+                          maxlength="255"
+                        />
+                      </div>
+                      <div class="col-md-6 tagus-form-group">
+                        <label class="d-block mb-8 fw-medium" for="evidence-transferred_at">
+                          {{ 'settlements.payouts.evidence.transferredAt' | translate
+                          }}<span>*</span>
+                        </label>
+                        <input
+                          id="evidence-transferred_at"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          formControlName="transferred_at"
+                          placeholder="2026-11-20T15:30:00+02:00"
+                        />
+                      </div>
+                    </div>
+                  }
+                  <div class="app-form-actions">
+                    <app-action-button
+                      type="submit"
+                      variant="primary"
+                      [disabled]="!selectedEvidenceOutcome() || actionBusy()"
+                    >
+                      {{ 'settlements.payouts.evidence.confirm' | translate }}
+                    </app-action-button>
+                    <app-action-button type="button" variant="secondary" (clicked)="cancelAction()">
                       {{ 'actions.cancel' | translate }}
                     </app-action-button>
                   </div>
@@ -544,10 +740,6 @@
                   @if (fieldError(recoverForm.controls.reason); as error) {
                     <p class="app-field-error" role="alert">{{ error | translate }}</p>
                   }
-                  <label class="d-block mb-12">
-                    <input type="checkbox" formControlName="transfer_confirmed_absent" />
-                    {{ 'settlements.payouts.recover.verify' | translate }}
-                  </label>
                   <div class="d-flex gap-2">
                     <app-action-button
                       type="submit"

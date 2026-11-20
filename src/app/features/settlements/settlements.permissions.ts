@@ -29,10 +29,10 @@ export const SETTLEMENT_PERMISSIONS = {
 
 export const PAYOUT_PERMISSIONS = {
   show: 'payouts.show',
-  /** Process, record paid, fail, hold, release and cancel. */
+  /** Process, record paid, mark an unknown outcome, fail, hold, release and cancel. */
   update: 'payouts.update',
-  /** Retry alone — the only move out of FAILED. */
   retry: 'payouts.retry',
+  verifyEvidence: 'payouts.verify-evidence',
 } as const satisfies Record<string, PermissionKey>;
 
 export const SETTLEMENT_SETTING_PERMISSIONS = {
@@ -43,4 +43,18 @@ export const SETTLEMENT_SETTING_PERMISSIONS = {
 export const SETTLEMENT_EXCEPTION_PERMISSIONS = {
   show: 'settlement-exceptions.show',
   review: 'settlement-exceptions.review',
+  approveSubsidy: 'settlement-exceptions.approve-subsidy',
 } as const satisfies Record<string, PermissionKey>;
+
+export const PAYOUT_RECONCILIATION_PERMISSIONS = {
+  show: 'payout-reconciliation.show',
+  import: 'payout-reconciliation.import',
+  review: 'payout-reconciliation.review',
+  postReturn: 'payout-reconciliation.post-return',
+} as const satisfies Record<string, PermissionKey>;
+
+export const SETTLEMENT_PAYMENT_EVIDENCE_PERMISSIONS = {
+  show: 'settlement-payment-evidence.show',
+  submit: 'settlement-payment-evidence.submit',
+  review: 'settlement-payment-evidence.review',
+} as const;

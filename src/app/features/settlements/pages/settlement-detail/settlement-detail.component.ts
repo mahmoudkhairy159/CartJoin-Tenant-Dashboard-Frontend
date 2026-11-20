@@ -55,7 +55,6 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
-import { newIdempotencyKey } from '@shared/utils/idempotency';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantVendorsApiService } from '../../../tenant-vendors/services/tenant-vendors-api.service';
@@ -117,7 +116,6 @@ export class SettlementDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
-  private readonly adjustmentAttempts = new Map<string, string>();
 
   readonly permissions = SETTLEMENT_PERMISSIONS;
   readonly reasonMaxLength = SETTLEMENT_REASON_MAX_LENGTH;
@@ -148,7 +146,7 @@ export class SettlementDetailComponent {
   ];
 
   readonly canApprove = computed(() =>
-    canApproveSettlement(this.record()?.status ?? null, this.record()?.net_amount),
+    this.record()?.can_approve ?? canApproveSettlement(this.record()?.status ?? null, this.record()?.net_amount),
   );
   readonly canDispute = computed(() => canDisputeSettlement(this.record()?.status ?? null));
   readonly canResolve = computed(() => canResolveSettlementDispute(this.record()?.status ?? null));
@@ -423,16 +421,11 @@ export class SettlementDetailComponent {
       amount: `${whole.replace(/^(-?)0+(?=\d)/, '$1')}.${fraction.padEnd(2, '0')}`,
       reason: raw.reason.trim(),
     };
-    const signature = JSON.stringify([id, payload]);
-    const key = this.adjustmentAttempts.get(signature) ?? newIdempotencyKey();
-    this.adjustmentAttempts.set(signature, key);
-
     this.api
-      .adjustSettlement(id, { ...payload, idempotency_key: key }, formWriteOptions())
+      .adjustSettlement(id, payload, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.adjustmentAttempts.delete(signature);
           this.actionSubmit.finish();
           this.toast.success('settlements.adjust.success');
           this.cancelAction();

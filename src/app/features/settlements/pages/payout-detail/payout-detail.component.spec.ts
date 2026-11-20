@@ -9,12 +9,15 @@ import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { PayoutStatus } from '@domain/enums/payout-status';
 import { PayoutDetailComponent } from './payout-detail.component';
 import { apiUrl } from '../../../../../testing/api-url';
+import { stubFinanceWriteBrowser } from '../../../../../testing/finance-write-browser.stub';
 import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 
 describe('PayoutDetailComponent', () => {
   let fixture: ComponentFixture<PayoutDetailComponent>;
   let http: HttpTestingController;
+
+  stubFinanceWriteBrowser();
 
   function setUp(): void {
     TestBed.configureTestingModule({
@@ -41,13 +44,13 @@ describe('PayoutDetailComponent', () => {
     signInAsOwner();
   }
 
-  function render(status: number): void {
+  function render(status: number, overrides: Record<string, unknown> = {}): void {
     fixture = TestBed.createComponent(PayoutDetailComponent);
     fixture.detectChanges();
 
     http
       .expectOne((r) => r.url === apiUrl('/payouts/7') && r.method === 'GET')
-      .flush({ success: true, statusCode: 200, data: payout(status) });
+      .flush({ success: true, statusCode: 200, data: { ...payout(status), ...overrides } });
     fixture.detectChanges();
   }
 
@@ -68,54 +71,68 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.componentInstance.canRelease()).toBe(false);
   });
 
-  it('offers paid and fail only while processing', () => {
+  it('blocks completion, failure and cancellation while the transfer outcome is unknown', () => {
     setUp();
-    render(PayoutStatus.PROCESSING);
-
-    expect(fixture.componentInstance.canRecordPaid()).toBe(true);
-    expect(fixture.componentInstance.canFail()).toBe(true);
-    expect(fixture.componentInstance.canProcess()).toBe(false);
-  });
-
-  /** Retry is the only move out of FAILED, and the only one with its own key. */
-  it('offers retry only from failed', () => {
-    setUp();
-    render(PayoutStatus.FAILED);
-
-    expect(fixture.componentInstance.canRetry()).toBe(true);
-    expect(fixture.componentInstance.canProcess()).toBe(false);
-  });
-
-  it('requires transfer absence and retains the replacement key on an identical retry', () => {
-    setUp();
-    render(PayoutStatus.CANCELLED);
+    render(PayoutStatus.OUTCOME_UNKNOWN, {
+      requires_outcome_evidence: true,
+      processing_actor_id: 2,
+    });
     const page = fixture.componentInstance;
+
+    expect(page.canVerifyEvidence()).toBe(true);
+    expect(page.canRecordPaid()).toBe(false);
+    expect(page.canFail()).toBe(false);
+    expect(page.canCancel()).toBe(false);
+    expect(page.canProcess()).toBe(false);
+  });
+
+  it('gates retries and replacements on the evidence recorded for the attempt', async () => {
+    setUp();
+    render(PayoutStatus.CANCELLED, { requires_outcome_evidence: true, processing_actor_id: 2 });
+    let page = fixture.componentInstance;
+    expect(page.canRecover()).toBe(false);
+    expect(page.canVerifyEvidence()).toBe(true);
+
+    const recoverPayload = {
+      vendor_payout_account_id: 18,
+      reason: 'Destination changed',
+    };
+    const evidence = {
+      requires_outcome_evidence: false,
+      evidence_outcome: 'not_executed',
+    };
+    const expectReplacement = () => vi.waitFor(() => http.expectOne(apiUrl('/payouts/7/recover')));
+
+    fixture.destroy();
+    render(PayoutStatus.CANCELLED, evidence);
+    page = fixture.componentInstance;
     expect(page.canRecover()).toBe(true);
-
     page.startAction('recover');
-    page.recoverForm.setValue({
-      vendor_payout_account_id: 18,
-      reason: 'Bank confirmed no transfer',
-      transfer_confirmed_absent: false,
-    });
+    page.recoverForm.setValue(recoverPayload);
     page.submitRecovery();
-    http.expectNone(apiUrl('/payouts/7/recover'));
 
-    page.recoverForm.controls.transfer_confirmed_absent.setValue(true);
-    page.submitRecovery();
-    const request = http.expectOne(apiUrl('/payouts/7/recover'));
-    expect(request.request.body).toEqual({
-      vendor_payout_account_id: 18,
-      reason: 'Bank confirmed no transfer',
-      transfer_confirmed_absent: true,
-      idempotency_key: expect.any(String),
-    });
+    const request = await expectReplacement();
+    expect(request.request.body).toEqual(recoverPayload);
+    const key = request.request.headers.get('Idempotency-Key');
+    expect(key).toEqual(expect.any(String));
     request.flush({}, { status: 503, statusText: 'Service Unavailable' });
 
+    fixture.destroy();
+    render(PayoutStatus.CANCELLED, evidence);
+    page = fixture.componentInstance;
+    page.startAction('recover');
+    page.recoverForm.setValue(recoverPayload);
     page.submitRecovery();
-    const retry = http.expectOne(apiUrl('/payouts/7/recover'));
-    expect(retry.request.body).toEqual(request.request.body);
+    const retry = await expectReplacement();
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
     retry.flush({}, { status: 503, statusText: 'Service Unavailable' });
+  });
+
+  it('keeps platform holds outside tenant release and cancellation', () => {
+    setUp();
+    render(PayoutStatus.HELD, { hold_origin: 'platform' });
+    expect(fixture.componentInstance.canRelease()).toBe(false);
+    expect(fixture.componentInstance.canCancel()).toBe(false);
   });
 
   it('offers nothing but viewing once the transfer is paid', () => {
@@ -159,36 +176,23 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.nativeElement.querySelector('a[href^="/settlements/"]')).toBeNull();
   });
 
-  /** Recording a payment carries the evidence that the transfer happened. */
-  it('sends the transfer evidence and keeps the fresh payout', () => {
+  it('records payment using retained evidence and keeps the fresh payout', async () => {
     setUp();
-    render(PayoutStatus.PROCESSING);
+    render(PayoutStatus.PROCESSING, { evidence_outcome: 'paid', evidence_verified_by_id: 2 });
 
     fixture.componentInstance.startAction('paid');
-    fixture.componentInstance.paidForm.setValue({
-      provider: 'bank',
-      transfer_reference: 'TRX-1',
-      transferred_at: '2026-02-01T10:00',
-      proof_reference: '',
-      note: '',
-    });
+    fixture.componentInstance.paidForm.setValue({ note: '' });
     fixture.componentInstance.submitPaid();
 
-    const request = http.expectOne(
-      (r) => r.url === apiUrl('/payouts/7/paid') && r.method === 'POST',
+    const request = await vi.waitFor(() =>
+      http.expectOne((r) => r.url === apiUrl('/payouts/7/paid') && r.method === 'POST'),
     );
-    const body = request.request.body as Record<string, unknown>;
-    expect(body['provider']).toBe('bank');
-    expect(body['transfer_reference']).toBe('TRX-1');
-    // The `datetime-local` value is converted to a real timestamp.
-    expect(String(body['transferred_at'])).toContain('2026-02-01');
-    // Blank optionals go out as null, not as empty strings.
-    expect(body['proof_reference']).toBeNull();
+    expect(request.request.headers.get('Idempotency-Key')).toEqual(expect.any(String));
+    expect(request.request.body).toEqual({ note: null });
 
     request.flush({ success: true, statusCode: 200, data: payout(PayoutStatus.PAID) });
     fixture.detectChanges();
 
-    // Every transition answers the fresh payout, so no re-read is issued.
     expect(fixture.componentInstance.record()?.status).toBe(PayoutStatus.PAID);
     expect(fixture.componentInstance.pendingAction()).toBeNull();
   });
@@ -230,36 +234,34 @@ describe('PayoutDetailComponent', () => {
     expect(fixture.componentInstance.record()?.status).toBe(PayoutStatus.PROCESSING);
   });
 
-  /** A reused reference is refused rather than overwriting the earlier one. */
-  it('surfaces a duplicate reference without closing the form', () => {
+  it('surfaces duplicate bank evidence without closing the form', async () => {
     setUp();
-    render(PayoutStatus.PROCESSING);
-
-    fixture.componentInstance.startAction('paid');
-    fixture.componentInstance.paidForm.setValue({
-      provider: 'bank',
-      transfer_reference: 'TRX-1',
-      transferred_at: '2026-02-01T10:00',
-      proof_reference: '',
-      note: '',
+    render(PayoutStatus.OUTCOME_UNKNOWN, {
+      requires_outcome_evidence: true,
+      processing_actor_id: 2,
     });
-    fixture.componentInstance.submitPaid();
 
-    http
-      .expectOne((r) => r.url === apiUrl('/payouts/7/paid'))
-      .flush(
-        {
-          message: 'That transfer reference is already used.',
-          errors: { 'payout.duplicate-reference': ['That transfer reference is already used.'] },
-        },
-        { status: 409, statusText: 'Conflict' },
-      );
+    const page = fixture.componentInstance;
+    page.startAction('evidence');
+    page.selectEvidenceOutcome('not_executed');
+    page.evidenceForm.patchValue({
+      bank_account_reference: 'BANK1:OPERATING',
+      evidence_reference: 'FIN-7',
+    });
+    page.submitEvidence();
+
+    const review = await vi.waitFor(() => http.expectOne(apiUrl('/payouts/7/verify-evidence')));
+    review.flush(
+      {
+        message: 'That bank evidence is already used.',
+        errors: { 'payout.recovery-conflict': ['That bank evidence is already used.'] },
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.actionError()).toBe(
-      'That transfer reference is already used.',
-    );
-    expect(fixture.componentInstance.pendingAction()).toBe('paid');
+    expect(page.actionError()).toBe('That bank evidence is already used.');
+    expect(page.pendingAction()).toBe('evidence');
   });
 });
 

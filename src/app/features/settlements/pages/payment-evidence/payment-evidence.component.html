@@ -1,0 +1,112 @@
+<app-entity-card [title]="'settlements.paymentEvidence.title' | translate">
+  <div *appHasPermission="permissions.submit">
+    <p>{{ 'settlements.paymentEvidence.sourceHint' | translate }}</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="row g-3 align-items-end">
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.kind' | translate }}
+        <select class="form-select" formControlName="kind">
+          @for (kind of [1, 2, 3, 4, 5, 6]; track kind) {
+            <option [ngValue]="kind">{{ ('settlements.paymentEvidence.kinds.' + kind) | translate }}</option>
+          }
+        </select>
+      </label>
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.order' | translate }}
+        <input class="form-control" formControlName="order_id" type="number" min="1" required />
+      </label>
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.payment' | translate }}
+        <input class="form-control" formControlName="payment_id" type="number" min="1" required />
+      </label>
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.reference' | translate }}
+        <input class="form-control" formControlName="reference" maxlength="128" required />
+      </label>
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.amount' | translate }}
+        <input class="form-control" formControlName="amount" inputmode="decimal" required />
+      </label>
+      <label class="col-md-4">{{ 'settlements.paymentEvidence.effectiveAt' | translate }}
+        <input class="form-control" formControlName="effective_at" type="datetime-local" required />
+      </label>
+      @if (form.controls.kind.value <= 2) {
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.caseReference' | translate }}
+          <input class="form-control" formControlName="case_reference" maxlength="128" required />
+        </label>
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.transactionReference' | translate }}
+          <input class="form-control" formControlName="provider_transaction_reference" maxlength="128" required />
+        </label>
+      }
+      @if (form.controls.kind.value === 2) {
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.reverses' | translate }}
+          <input class="form-control" formControlName="reverses_id" type="number" min="1" required />
+        </label>
+      }
+      @if (form.controls.kind.value >= 5) {
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.refund' | translate }}
+          <input class="form-control" formControlName="refund_id" type="number" min="1" required />
+        </label>
+      }
+      <label class="col-md-8">{{ 'settlements.paymentEvidence.hash' | translate }}
+        <input class="form-control" formControlName="evidence_sha256" maxlength="64" required />
+      </label>
+      <div class="col-auto">
+        <button mat-flat-button type="submit" [disabled]="busy() || form.invalid">{{ 'settlements.paymentEvidence.submit' | translate }}</button>
+      </div>
+    </form>
+  </div>
+  @if (operationError()) { <p role="alert">{{ 'errors.generic' | translate }}</p> }
+</app-entity-card>
+
+<app-entity-card [title]="'settlements.paymentEvidence.queue' | translate">
+  <label>
+    <input type="checkbox" [checked]="pendingOnly()" (change)="pendingOnly.set(!pendingOnly()); reload()" />
+    {{ 'settlements.paymentEvidence.pendingOnly' | translate }}
+  </label>
+  @if (loadError()) {
+    <p role="alert">{{ 'errors.generic' | translate }}</p>
+  }
+  @if (page(); as result) {
+    <div class="list-group mt-2">
+      @for (entry of result.items; track entry.id) {
+        <button type="button" class="list-group-item list-group-item-action" (click)="select(entry)" [attr.aria-pressed]="selected()?.id === entry.id">
+          {{ entry.kind_label }} · <bdi>{{ entry.reference }}</bdi> · {{ entry.amount }}
+        </button>
+      } @empty {
+        <p>{{ 'settlements.paymentEvidence.empty' | translate }}</p>
+      }
+    </div>
+    <app-paginator [data]="result" (pageChange)="reload($event.page)" />
+  }
+</app-entity-card>
+
+@if (selected(); as entry) {
+  <app-entity-card [title]="entry.kind_label">
+    <dl class="row">
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.reference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.reference }}</bdi> · #{{ entry.id }}</dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.order' | translate }}</dt><dd class="col-sm-7">{{ entry.order_id }}</dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.payment' | translate }}</dt><dd class="col-sm-7">{{ entry.payment_id }}</dd>
+      @if (entry.case_reference) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.caseReference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.case_reference }}</bdi></dd>
+      }
+      @if (entry.reverses_id) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.reverses' | translate }}</dt><dd class="col-sm-7">{{ entry.reverses_id }}</dd>
+      }
+      @if (entry.refund_id) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.refund' | translate }}</dt><dd class="col-sm-7">{{ entry.refund_id }}</dd>
+      }
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.effectiveAt' | translate }}</dt><dd class="col-sm-7">{{ entry.effective_at | date:'medium':'UTC' }}</dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.hash' | translate }}</dt><dd class="col-sm-7 text-break"><bdi>{{ entry.evidence_sha256 }}</bdi></dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.sellerEffect' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.seller_effect }}</bdi></dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.status' | translate }}</dt>
+      <dd class="col-sm-7">{{ ('settlements.paymentEvidence.statuses.' + (entry.approved === null ? 'pending' : entry.approved ? (entry.posted_at ? 'posted' : 'approved') : 'rejected')) | translate }}</dd>
+    </dl>
+    @if (entry.review_note) { <p>{{ entry.review_note }}</p> }
+    @if (entry.can_review) {
+      <div *appHasPermission="permissions.review">
+        <label class="d-block">{{ 'settlements.paymentEvidence.note' | translate }}
+          <textarea class="form-control" [formControl]="note" rows="3" maxlength="1000"></textarea>
+        </label>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button mat-flat-button type="button" [disabled]="busy() || note.value.trim().length < 10" (click)="review(true)">{{ 'settlements.paymentEvidence.approve' | translate }}</button>
+          <button mat-stroked-button type="button" [disabled]="busy() || note.value.trim().length < 10" (click)="review(false)">{{ 'settlements.paymentEvidence.reject' | translate }}</button>
+        </div>
+      </div>
+    }
+  </app-entity-card>
+}

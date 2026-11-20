@@ -9,9 +9,11 @@ import { Paginated } from '@core/models/paginated.model';
 import {
   Payout,
   PayoutCancelPayload,
+  PayoutEvidencePayload,
   PayoutFailPayload,
   PayoutHoldPayload,
   PayoutPaidPayload,
+  PayoutProcessPayload,
   PayoutRecoveryPayload,
   Settlement,
   SettlementAdjustPayload,
@@ -26,14 +28,25 @@ import {
   SettlementPageQuery,
   SettlementSettingPageQuery,
 } from '../models/settlement-filters.model';
+import { FinanceWriteService } from './finance-write.service';
 import {
   payoutListParams,
   settlementListParams,
   settlementSettingListParams,
 } from './settlement-query.util';
 
+export interface SettlementGenerationRun {
+  id: number;
+  status: 'queued' | 'completed' | 'no_activity' | 'blocked' | 'failed';
+  settlement_id: number | null;
+  reason: string | null;
+  blocking_source: { reason: string; source_id: number; from: string; to: string } | null;
+}
+
 export interface SettlementWriteOptions {
   context?: HttpContext;
+  /** Identifies this incarnation of a payout action that can happen again after retry. */
+  revision?: string | null;
 }
 
 /** `POST /settlements/{id}/adjust` answers this and nothing else. */
@@ -62,6 +75,7 @@ export interface SettlementAdjustResult {
 @Injectable({ providedIn: 'root' })
 export class SettlementsApiService {
   private readonly api = inject(ApiClient);
+  private readonly financeWrite = inject(FinanceWriteService);
 
   private readonly settlementsPath = 'settlements';
   private readonly payoutsPath = 'payouts';
@@ -95,13 +109,21 @@ export class SettlementsApiService {
     return this.api.post<Settlement>(`${this.settlementsPath}/generate`, payload, options);
   }
 
+  queueGeneration(payload: SettlementGeneratePayload, options: SettlementWriteOptions = {}): Observable<SettlementGenerationRun | undefined> {
+    return this.api.post<SettlementGenerationRun>('settlement-generation-runs', payload, options);
+  }
+
+  generationRun(id: number): Observable<SettlementGenerationRun | undefined> {
+    return this.api.get<SettlementGenerationRun>('settlement-generation-runs/' + id);
+  }
+
   /** Answers the **payout** it created, or the one that already existed. */
   approveSettlement(
     id: number,
     payload: SettlementApprovePayload,
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.settlementsPath}/${id}/approve`, payload, options);
+    return this.postFinance<Payout>(`${this.settlementsPath}/${id}/approve`, payload, options);
   }
 
   disputeSettlement(
@@ -125,18 +147,17 @@ export class SettlementsApiService {
    */
   adjustSettlement(
     id: number,
-    payload: SettlementAdjustPayload,
+    payload: Omit<SettlementAdjustPayload, 'idempotency_key'>,
     options: SettlementWriteOptions = {},
   ): Observable<SettlementAdjustResult | undefined> {
-    return this.api.post<SettlementAdjustResult>(
-      `${this.settlementsPath}/${id}/adjust`,
-      payload,
-      options,
+    const path = `${this.settlementsPath}/${id}/adjust`;
+    return this.financeWrite.run(path, payload, null, (key) =>
+      this.api.post<SettlementAdjustResult>(path, { ...payload, idempotency_key: key }, options),
     );
   }
 
   // ------------------------------------------------------------------
-  // Payouts — seven transitions over two permission keys
+  // Payouts
   // ------------------------------------------------------------------
 
   listPayouts(query: PayoutPageQuery = {}): Observable<Paginated<Payout> | undefined> {
@@ -149,23 +170,36 @@ export class SettlementsApiService {
     return this.api.get<Payout>(`${this.payoutsPath}/${id}`);
   }
 
-  /** PENDING → PROCESSING. No body: the idempotency key is minted server-side. */
-  processPayout(id: number): Observable<Payout | undefined> {
-    return this.transition(id, 'process');
+  processPayout(
+    id: number,
+    payload: PayoutProcessPayload,
+    options: SettlementWriteOptions = {},
+  ): Observable<Payout | undefined> {
+    return this.transition(id, 'process', payload, options);
   }
 
-  /**
-   * PROCESSING → PAID, with the evidence that the transfer happened.
-   *
-   * The reference is unique per tenant and provider, so reusing one is a
-   * refusal rather than a silent overwrite.
-   */
+  recordPayoutOutcomeUnknown(
+    id: number,
+    payload: PayoutHoldPayload,
+    options: SettlementWriteOptions = {},
+  ): Observable<Payout | undefined> {
+    return this.transition(id, 'outcome-unknown', payload, options);
+  }
+
+  verifyPayoutEvidence(
+    id: number,
+    payload: PayoutEvidencePayload,
+    options: SettlementWriteOptions = {},
+  ): Observable<Payout | undefined> {
+    return this.transition(id, 'verify-evidence', payload, options);
+  }
+
   recordPayoutPaid(
     id: number,
     payload: PayoutPaidPayload,
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.payoutsPath}/${id}/paid`, payload, options);
+    return this.transition(id, 'paid', payload, options);
   }
 
   failPayout(
@@ -173,12 +207,11 @@ export class SettlementsApiService {
     payload: PayoutFailPayload,
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.payoutsPath}/${id}/fail`, payload, options);
+    return this.transition(id, 'fail', payload, options);
   }
 
-  /** FAILED → PENDING. The one transition with its own permission key. */
-  retryPayout(id: number): Observable<Payout | undefined> {
-    return this.transition(id, 'retry');
+  retryPayout(id: number, options: SettlementWriteOptions = {}): Observable<Payout | undefined> {
+    return this.transition(id, 'retry', undefined, options);
   }
 
   recoverPayout(
@@ -186,7 +219,7 @@ export class SettlementsApiService {
     payload: PayoutRecoveryPayload,
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(this.payoutsPath + '/' + id + '/recover', payload, options);
+    return this.transition(id, 'recover', payload, options);
   }
 
   holdPayout(
@@ -194,12 +227,11 @@ export class SettlementsApiService {
     payload: PayoutHoldPayload,
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.payoutsPath}/${id}/hold`, payload, options);
+    return this.transition(id, 'hold', payload, options);
   }
 
-  /** HELD → PENDING. No body. */
-  releasePayout(id: number): Observable<Payout | undefined> {
-    return this.transition(id, 'release');
+  releasePayout(id: number, options: SettlementWriteOptions = {}): Observable<Payout | undefined> {
+    return this.transition(id, 'release', undefined, options);
   }
 
   cancelPayout(
@@ -207,7 +239,7 @@ export class SettlementsApiService {
     payload: PayoutCancelPayload = {},
     options: SettlementWriteOptions = {},
   ): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.payoutsPath}/${id}/cancel`, payload, options);
+    return this.transition(id, 'cancel', payload, options);
   }
 
   // ------------------------------------------------------------------
@@ -235,7 +267,21 @@ export class SettlementsApiService {
     return this.api.put<SettlementSetting>(this.settingsPath, payload, options);
   }
 
-  private transition(id: number, action: string): Observable<Payout | undefined> {
-    return this.api.post<Payout>(`${this.payoutsPath}/${id}/${action}`, undefined);
+  private transition(
+    id: number,
+    action: string,
+    payload: unknown,
+    options: SettlementWriteOptions,
+  ): Observable<Payout | undefined> {
+    return this.postFinance<Payout>(`${this.payoutsPath}/${id}/${action}`, payload, options);
+  }
+
+  private postFinance<T>(path: string, payload: unknown, options: SettlementWriteOptions) {
+    return this.financeWrite.run(path, payload, options.revision ?? null, (key) =>
+      this.api.post<T>(path, payload, {
+        context: options.context,
+        headers: { 'Idempotency-Key': key },
+      }),
+    );
   }
 }

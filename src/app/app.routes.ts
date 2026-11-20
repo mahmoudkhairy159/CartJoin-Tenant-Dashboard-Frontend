@@ -63,6 +63,7 @@ import {
   PAYOUT_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
   SETTLEMENT_EXCEPTION_PERMISSIONS,
+  SETTLEMENT_PAYMENT_EVIDENCE_PERMISSIONS,
 } from '@features/settlements/settlements.permissions';
 import {
   GIFT_CARD_POLICY_PERMISSIONS,
@@ -622,6 +623,12 @@ export const routes: Routes = [
           title: 'settlements.title',
           breadcrumb: 'settlements.title',
         },
+      },
+      {
+        path: 'settlement-payment-evidence',
+        canMatch: [permissionGuard],
+        loadComponent: () => import('@features/settlements/pages/payment-evidence/payment-evidence.component').then((module) => module.PaymentEvidenceComponent),
+        data: { permission: SETTLEMENT_PAYMENT_EVIDENCE_PERMISSIONS.show, title: 'settlements.paymentEvidence.title', breadcrumb: 'settlements.paymentEvidence.title' },
       },
       {
         path: 'settlement-exceptions',

@@ -6395,6 +6395,7 @@
         "title": "Unfreeze this wallet",
         "success": "Wallet unfrozen"
       },
+      "abortClosing": {"action": "Cancel closing", "title": "Cancel wallet closure", "success": "Closure cancelled"},
       "beginClosing": {
         "action": "Begin closing",
         "title": "Begin closing this wallet",
@@ -6864,6 +6865,86 @@
     }
   },
   "settlements": {
+    "paymentEvidence": {
+      "title": "Settlement payment evidence",
+      "sourceHint": "Use a verified processor statement, carrier remittance, or bank record. The reviewer must compare the source reference, amount, recipient, and document hash.",
+      "kind": "Evidence type",
+      "order": "Order ID",
+      "payment": "Payment ID",
+      "reference": "Unique source line reference",
+      "amount": "Source amount",
+      "effectiveAt": "Movement time (UTC)",
+      "caseReference": "Processor case reference",
+      "transactionReference": "Original processor transaction reference",
+      "reverses": "Original debit evidence ID",
+      "refund": "Refund ID",
+      "hash": "Source document SHA-256",
+      "submit": "Submit evidence",
+      "queue": "Evidence queue",
+      "pendingOnly": "Show pending review only",
+      "empty": "No evidence matches.",
+      "sellerEffect": "Signed seller balance effect",
+      "status": "Status",
+      "note": "Review note (at least 10 characters)",
+      "approve": "Approve evidence",
+      "reject": "Reject evidence",
+      "statuses": {
+        "pending": "Pending review",
+        "approved": "Approved for posting",
+        "posted": "Applied",
+        "rejected": "Rejected"
+      },
+      "kinds": {
+        "1": "Chargeback debit",
+        "2": "Chargeback reversal",
+        "3": "Marketplace collected COD",
+        "4": "Seller collected COD",
+        "5": "Marketplace paid COD refund",
+        "6": "Seller paid COD refund"
+      }
+    },
+    "reconciliation": {
+      "title": "Bank reconciliation",
+      "refresh": "Refresh",
+      "importLabel": "Import a normalized bank statement (JSON)",
+      "invalidFile": "Choose a valid JSON file smaller than 1 MB.",
+      "imports": "Bank statement imports",
+      "importStatus": {
+        "queued": "Queued",
+        "completed": "Completed",
+        "failed": "Failed"
+      },
+      "emptyImports": "No bank statements have been imported.",
+      "entries": "Statement entries",
+      "exceptions": "Transfer exceptions",
+      "classification": "Classification",
+      "all": "All exceptions",
+      "unmatched": "Unmatched",
+      "duplicate": "Possible duplicate",
+      "returned": "Returned",
+      "mismatch": "Evidence mismatch",
+      "showReviewed": "Include acknowledged entries",
+      "noEntries": "No entries match these filters.",
+      "payout": "Candidate payout",
+      "posted": "Return posting",
+      "recheck": "Recheck evidence",
+      "reason": "Review reason",
+      "acknowledge": "Acknowledge",
+      "postReturn": "Post verified return",
+      "findings": {
+        "repeated_bank_entry_or_payout": "Another bank entry may describe the same payout or movement.",
+        "verified_payout_evidence_missing": "No independently verified payout evidence was found.",
+        "original_transfer_reference_missing": "The bank entry does not identify the original transfer.",
+        "payout_not_recorded_paid": "The payout has not been recorded as paid.",
+        "payout_record_mismatch": "The current payout record differs from the reviewed transfer.",
+        "funding_account_mismatch": "The funding accounts differ.",
+        "currency_mismatch": "The currencies differ.",
+        "amount_mismatch": "The amounts differ.",
+        "destination_mismatch": "The destination differs or is unavailable.",
+        "transfer_time_mismatch": "The transfer timestamps differ.",
+        "payout_number_mismatch": "The payout numbers differ."
+      }
+    },
     "title": "Settlements",
     "emptyValue": "—",
     "actions": {
@@ -6886,7 +6967,8 @@
       "3": "Held",
       "4": "Paid",
       "5": "Failed",
-      "6": "Cancelled"
+      "6": "Cancelled",
+      "7": "Outcome unknown"
     },
     "cadences": {
       "1": "Weekly",
@@ -6962,6 +7044,16 @@
       "noLines": "This API returns the totals only — the line-by-line breakdown is not available here"
     },
     "generate": {
+      "queued": "Settlement close queued.",
+      "refreshStatus": "Refresh status",
+      "reviewEvidence": "Review source evidence",
+      "runStatus": {
+        "queued": "Waiting for the settlement worker",
+        "completed": "Statement closed",
+        "no_activity": "No activity in this period",
+        "blocked": "Close blocked by source evidence",
+        "failed": "The close failed. Submit the same period to retry."
+      },
       "action": "Generate",
       "title": "Generate a statement",
       "description": "Choose a vendor, currency and an elapsed UTC window to prepare its settlement statement.",
@@ -7082,42 +7174,43 @@
       "process": {
         "action": "Start processing",
         "title": "Start processing?",
-        "prompt": "The payout stays in progress while the transfer is being made",
+        "prompt": "Start processing only for a new transfer. If the bank may have received an earlier instruction, review the bank outcome before sending funds.",
         "confirm": "Start processing",
-        "success": "Payout is processing"
+        "success": "Processing request recorded"
       },
       "paid": {
         "action": "Record transfer",
         "title": "Record the transfer",
-        "description": "Use a transfer reference that this provider has not used before",
+        "description": "Record the payout using the independently verified bank transfer on this record.",
         "confirm": "Record transfer",
         "success": "Transfer recorded as paid"
       },
       "fail": {
         "action": "Mark as failed",
         "title": "Mark this payout failed",
-        "description": "You can retry the payout after marking it as failed",
+        "description": "Use this action after an independent review confirms that the bank did not execute the transfer.",
         "confirm": "Mark as failed",
         "success": "Payout marked failed"
       },
       "retry": {
         "action": "Retry",
         "title": "Retry this payout?",
-        "prompt": "It returns to pending and can be processed again",
+        "prompt": "The verified non-execution evidence allows this payout to return to Pending.",
         "confirm": "Retry",
         "success": "Payout added to the queue again"
       },
       "hold": {
         "action": "Hold",
         "title": "Hold this payout",
-        "description": "Nothing is transferred while it is held. The reason is recorded",
+        "description": "A hold pauses CartJoin actions. It cannot stop a transfer already submitted to the bank.",
         "confirm": "Hold",
-        "success": "Payout held"
+        "success": "Payout held",
+        "platform": "Platform Finance placed this hold. Only Platform Finance can release it."
       },
       "release": {
         "action": "Release",
         "title": "Release this payout?",
-        "prompt": "It returns to pending and can be processed again",
+        "prompt": "An unstarted payout returns to Pending. For a payout already in progress, verify the bank outcome before sending again.",
         "confirm": "Release",
         "success": "Payout released"
       },
@@ -7138,9 +7231,35 @@
         "replacement": "Replacement payout",
         "account": "Verified payout account",
         "reason": "Reason for replacement",
-        "verify": "I verified that no funds were transferred on the canceled attempt.",
         "confirm": "Create replacement payout",
-        "required": "Select a verified account, enter a reason, and confirm that no funds were transferred."
+        "required": "Select a verified account and enter a reason."
+      },
+      "unknown": {
+        "action": "Mark outcome unknown",
+        "confirm": "Mark outcome unknown",
+        "success": "Unknown transfer outcome recorded",
+        "warning": "This payout needs an independent bank review. If the bank may have received a transfer instruction, check its outcome before making another transfer.",
+        "processResponse": "This processing request may already have been recorded. Check the current payout and bank outcome before making a transfer."
+      },
+      "evidence": {
+        "action": "Verify bank evidence",
+        "description": "Review the original bank record independently. Enter the bank’s exact result and a reference other reviewers can use to retrieve the evidence.",
+        "outcome": "Bank outcome",
+        "notExecuted": "Bank confirms no transfer",
+        "paid": "Bank confirms the transfer",
+        "reference": "Evidence reference",
+        "bankAccount": "Bank funding account identifier",
+        "bankTransaction": "Bank transaction identifier",
+        "destination": "Beneficiary reference on bank record",
+        "transferredAt": "Bank transfer time with UTC offset",
+        "confirm": "Verify evidence",
+        "success": "Bank evidence verified",
+        "destinationReview": "This payout needs a newly approved destination. If processing has started, verify the bank outcome before replacing it.",
+        "outcomes": {
+          "paid": "Bank evidence confirms the transfer.",
+          "not_executed": "Bank evidence confirms the transfer did not occur."
+        },
+        "bankAccountHint": "Use the canonical account identifier from the bank record, including the bank or payment rail prefix. Use the same identifier when reviewing the outcome."
       }
     },
     "settings": {
@@ -7234,14 +7353,16 @@
       },
       "action": {
         "acknowledge": "Acknowledge",
-        "recheck": "Recheck evidence"
+        "recheck": "Recheck evidence",
+        "approve_subsidy": "Approve proven subsidy"
       },
       "status": {
         "open": "Open",
         "acknowledged": "Acknowledged",
         "resolved": "Resolved"
       }
-    }
+    },
+    "financeWriteUnavailable": "The finance action could not be submitted safely. Refresh the page and use a browser with secure site storage enabled."
   },
   "faqs": {
     "title": "FAQs",

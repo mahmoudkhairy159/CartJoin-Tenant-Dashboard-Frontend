@@ -4,6 +4,7 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import {
   PAYOUT_PERMISSIONS,
+  PAYOUT_RECONCILIATION_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
   SETTLEMENT_SETTING_PERMISSIONS,
 } from './settlements.permissions';
@@ -52,6 +53,19 @@ export const payoutsRoutes: Routes = [
     data: {
       title: 'settlements.payouts.title',
       breadcrumb: 'settlements.payouts.title',
+    },
+  },
+  {
+    path: 'reconciliation',
+    loadComponent: () =>
+      import('./pages/payout-reconciliation/payout-reconciliation.component').then(
+        (module) => module.PayoutReconciliationComponent,
+      ),
+    canMatch: [permissionGuard],
+    data: {
+      permission: PAYOUT_RECONCILIATION_PERMISSIONS.show,
+      title: 'settlements.reconciliation.title',
+      breadcrumb: 'settlements.reconciliation.title',
     },
   },
   {

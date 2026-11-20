@@ -29,7 +29,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { SETTLEMENT_EXCEPTION_PERMISSIONS } from '../../settlements.permissions';
 
 type ExceptionStatus = 'open' | 'acknowledged' | 'resolved';
-type ReviewAction = 'acknowledge' | 'recheck';
+type ReviewAction = 'acknowledge' | 'recheck' | 'approve_subsidy';
 
 interface ExceptionReview {
   id: number;

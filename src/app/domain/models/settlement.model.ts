@@ -36,6 +36,7 @@ import { SettlementStatus } from '@domain/enums/settlement-status';
  * `tenant-dashboard-frontend-documentation/backend-patches/`.
  */
 export interface Settlement {
+  can_approve?: boolean;
   id: number;
   vendor_id: number;
   /**
@@ -169,6 +170,7 @@ export function isPositiveAmount(amount: string | undefined): boolean {
  * re-read from the account afterwards.
  */
 export interface Payout {
+  can_process?: boolean;
   id: number;
   vendor_id: number;
   /**
@@ -201,6 +203,15 @@ export interface Payout {
   failure_code: string | null;
   failure_reason: string | null;
   hold_reason: string | null;
+  hold_origin?: 'platform' | 'tenant' | null;
+  requires_outcome_evidence?: boolean;
+  evidence_outcome?: PayoutEvidenceOutcome | null;
+  evidence_verified_at?: string | null;
+  evidence_verified_by_id?: number | null;
+  processing_actor_id?: number | null;
+  destination_review_required?: boolean;
+  can_match_destination_evidence?: boolean;
+  action_replayed?: boolean;
   available_at?: string | null;
   replaces_payout_id?: number | null;
   replacement_payout_id?: number | null;
@@ -214,19 +225,33 @@ export interface Payout {
   updated_at: string | null;
 }
 
-/**
- * `RecordPaidPayoutRequest` — the evidence that a transfer actually happened.
- *
- * The reference is unique per tenant and provider: reusing one is a
- * `DuplicatePayoutReferenceException`, not a silent overwrite.
- */
+export interface PayoutProcessPayload {
+  bank_account_reference: string;
+}
+
 export interface PayoutPaidPayload {
-  provider: string;
-  transfer_reference: string;
-  transferred_at: string;
-  proof_reference?: string | null;
   note?: string | null;
 }
+
+export type PayoutEvidenceOutcome = 'paid' | 'not_executed';
+
+interface PayoutEvidenceBase {
+  evidence_reference: string;
+  bank_account_reference: string;
+}
+
+export type PayoutEvidencePayload = PayoutEvidenceBase &
+  (
+    | { outcome: 'not_executed' }
+    | {
+        outcome: 'paid';
+        bank_transaction_id: string;
+        amount: string;
+        currency_id: number;
+        destination_reference: string;
+        transferred_at: string;
+      }
+  );
 
 export interface PayoutFailPayload {
   failure_code?: string | null;
@@ -240,16 +265,11 @@ export interface PayoutHoldPayload {
 export interface PayoutRecoveryPayload {
   vendor_payout_account_id: number;
   reason: string;
-  transfer_confirmed_absent: true;
-  idempotency_key: string;
 }
 
 export interface PayoutCancelPayload {
   reason?: string | null;
 }
-
-export const PAYOUT_PROVIDER_MAX_LENGTH = 64;
-export const PAYOUT_REFERENCE_MAX_LENGTH = 191;
 
 /**
  * The payout state machine, mirrored from `SettlementPayoutService`. Every
@@ -260,11 +280,15 @@ export function canProcessPayout(status: number | null): boolean {
 }
 
 export function canRecordPayoutPaid(status: number | null): boolean {
-  return status === PayoutStatus.PROCESSING;
+  return (
+    status === PayoutStatus.PROCESSING ||
+    status === PayoutStatus.OUTCOME_UNKNOWN ||
+    status === PayoutStatus.FAILED
+  );
 }
 
 export function canFailPayout(status: number | null): boolean {
-  return status === PayoutStatus.PROCESSING;
+  return status === PayoutStatus.PROCESSING || status === PayoutStatus.OUTCOME_UNKNOWN;
 }
 
 /** Retry is the only move out of FAILED — and the only one with its own key. */
@@ -273,7 +297,11 @@ export function canRetryPayout(status: number | null): boolean {
 }
 
 export function canHoldPayout(status: number | null): boolean {
-  return status === PayoutStatus.PENDING || status === PayoutStatus.PROCESSING;
+  return (
+    status === PayoutStatus.PENDING ||
+    status === PayoutStatus.PROCESSING ||
+    status === PayoutStatus.OUTCOME_UNKNOWN
+  );
 }
 
 export function canReleasePayout(status: number | null): boolean {

@@ -14,6 +14,9 @@ export const SettlementLineType = {
   FEE: 6,
   MANUAL_ADJUSTMENT: 7,
   CARRY_FORWARD: 8,
+  PAYOUT_RETURN: 9,
+  CHARGEBACK_REVERSAL: 10,
+  COD_CUSTODY: 11,
 } as const;
 
 export type SettlementLineType = (typeof SettlementLineType)[keyof typeof SettlementLineType];
@@ -33,6 +36,9 @@ export const SettlementLineTypeLabels: Record<SettlementLineType, string> = {
   [SettlementLineType.FEE]: 'Fee',
   [SettlementLineType.MANUAL_ADJUSTMENT]: 'Manual Adjustment',
   [SettlementLineType.CARRY_FORWARD]: 'Carry Forward',
+  [SettlementLineType.PAYOUT_RETURN]: 'Payout Return',
+  [SettlementLineType.CHARGEBACK_REVERSAL]: 'Chargeback Reversal',
+  [SettlementLineType.COD_CUSTODY]: 'Cod Custody',
 };
 
 export function isSettlementLineType(value: unknown): value is SettlementLineType {
