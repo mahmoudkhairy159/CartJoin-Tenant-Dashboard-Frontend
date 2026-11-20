@@ -160,7 +160,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tab-flag {
       color: var(--dangerColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
     }
 
@@ -199,14 +199,14 @@ export interface TranslatableInputField {
       ::ng-deep
       .mdc-tab--active
       .mdc-tab__text-label {
-      color: var(--whiteColor);
+      color: var(--appHeadingColor);
     }
 
     :host-context(body.dark-theme)
       .translatable-input__tabs
       ::ng-deep
       .mdc-tab-indicator__content--underline {
-      border-color: var(--whiteColor);
+      border-color: var(--appHeadingColor);
     }
   `,
 })

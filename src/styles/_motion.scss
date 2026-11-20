@@ -3,8 +3,11 @@
  * subtle, and fully respects reduced-motion preferences.
  */
 :root {
-  --app-motion-duration: 180ms;
-  --app-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-motion-duration: var(--cj-duration-fast);
+  --app-motion-duration-base: var(--cj-duration-base);
+  --app-motion-duration-slow: var(--cj-duration-slow);
+  --app-motion-ease: var(--cj-ease-out);
+  --app-motion-ease-in: var(--cj-ease-in);
   --app-motion-stagger-step: 35ms;
   --app-motion-press-scale: 0.98;
 }
@@ -24,7 +27,7 @@
 // Enter once per route; nested cards and refreshed rows stay still.
 .main-content main > router-outlet + * {
   display: block;
-  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
+  animation: app-fade-rise var(--app-motion-duration-slow) var(--app-motion-ease);
 } /* Single visible-focus treatment for the whole app. Never overridden or
    removed per-component — an element that hides its outline (e.g. a custom
    `.input-control`) still picks this up on keyboard focus.
@@ -41,7 +44,6 @@
 :focus-visible {
   outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .mat-mdc-form-field,

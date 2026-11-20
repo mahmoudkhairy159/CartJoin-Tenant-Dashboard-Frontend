@@ -58,7 +58,7 @@
 
 .settings-form__tab-flag {
   color: var(--dangerColor);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
 }
 
@@ -116,7 +116,7 @@
 .settings-form__hint {
   margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.5;
 }
 
@@ -162,7 +162,7 @@
 .settings-form__error {
   margin: 6px 0 0;
   color: var(--dangerColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 :host,

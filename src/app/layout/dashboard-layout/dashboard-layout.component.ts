@@ -69,7 +69,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       z-index: 9999;
       padding: 10px 20px;
       color: var(--blackColor);
-      background: var(--whiteColor);
+      background: var(--appSurfaceColor);
       border-radius: 8px;
       text-decoration: none;
     }

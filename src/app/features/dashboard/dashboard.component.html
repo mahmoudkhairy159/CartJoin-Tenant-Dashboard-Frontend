@@ -6,7 +6,7 @@
   section answers one operator question, in the order they ask it — see the
   class doc.
 -->
-<header class="dashboard-header mb-25">
+<header class="dashboard-header mb-4">
   <div class="dashboard-header__copy">
     <h2 class="mb-0" id="dashboard-title">
       {{ 'page.dashboard.title' | translate }}
@@ -39,16 +39,15 @@
       }
     </mat-button-toggle-group>
 
-    <button
+    <app-action-button
       class="dashboard-header__refresh"
-      data-testid="dashboard-widgets-refresh"
-      type="button"
-      [disabled]="isLoading()"
-      (click)="refresh()"
+      testId="dashboard-widgets-refresh"
+      icon="ri-refresh-line"
+      [loading]="isLoading()"
+      (clicked)="refresh()"
     >
-      <i class="ri-refresh-line" aria-hidden="true"></i>
       {{ 'page.dashboard.widgets.refresh' | translate }}
-    </button>
+    </app-action-button>
   </div>
 </header>
 
@@ -57,7 +56,7 @@
   of the space a card grid would take.
 -->
 @if (jumpLinks().length > 0) {
-  <nav class="dashboard-jump mb-25" [attr.aria-label]="'page.dashboard.jump.title' | translate">
+  <nav class="dashboard-jump mb-4" [attr.aria-label]="'page.dashboard.jump.title' | translate">
     <span class="dashboard-jump__label">
       <i class="ri-flashlight-line" aria-hidden="true"></i>
       {{ 'page.dashboard.jump.title' | translate }}
@@ -98,7 +97,6 @@
           [value]="card.value"
           [valueDir]="card.valueDir"
           [tone]="card.tone"
-          [hint]="'page.dashboard.widgets.period.' + period() | translate"
         >
           @let destination = metricDestination(card.id);
           @if (can(destination.permission)) {
@@ -201,9 +199,6 @@
             [class.is-warning]="item.tone === 'warning'"
             [attr.data-testid]="'dashboard-attention-' + item.id"
           >
-            <span class="dashboard-attention__icon">
-              <i [class]="item.icon" aria-hidden="true"></i>
-            </span>
             <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
             <bdi dir="ltr" class="dashboard-attention__count">{{ item.count }}</bdi>
             @if (can(item.permission)) {

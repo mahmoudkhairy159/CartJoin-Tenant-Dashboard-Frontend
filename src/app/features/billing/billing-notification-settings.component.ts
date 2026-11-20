@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 interface BillingNotificationSettings {
   mode: 1 | 2;
@@ -20,69 +22,105 @@ interface BillingNotificationSettings {
 @Component({
   selector: 'app-billing-notification-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatButtonModule, MatCardModule, TranslatePipe],
+  imports: [
+    FormsModule,
+    MatCardModule,
+    TranslatePipe,
+    ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+  ],
   template: `
-    <mat-card class="billing-card">
-      <h2>{{ 'planNotices.title' | translate }}</h2>
-      @if (busy()) { <p role="status">{{ 'billing.loading' | translate }}</p> }
-      @if (error(); as message) { <p role="alert">{{ message | translate }}</p> }
-      @if (feedback(); as message) { <p role="status">{{ message | translate }}</p> }
-      @if (settings(); as data) {
-        @if (data.can_manage) {
-          <fieldset [disabled]="busy()">
-            <legend>{{ 'planNotices.delivery' | translate }}</legend>
-            <label for="billing-notification-mode">{{ 'planNotices.channel' | translate }}</label>
-            <select id="billing-notification-mode" [ngModel]="mode()" (ngModelChange)="mode.set($event)">
-              <option [ngValue]="1">{{ 'planNotices.inApp' | translate }}</option>
-              <option [ngValue]="2">{{ 'planNotices.inAppAndEmail' | translate }}</option>
-            </select>
-            @if (data.delegates.length) {
-              <p>{{ 'planNotices.delegates' | translate }}</p>
-              @for (delegate of data.delegates; track delegate.id) {
-                <p><label>
-                  <input type="checkbox" [checked]="delegates().includes(delegate.id)"
-                    (change)="select(delegate.id, $any($event.target).checked)" />
-                  {{ delegate.name }}
-                </label></p>
+    <mat-card class="tagus-card mb-25">
+      <mat-card-header>
+        <h5>{{ 'planNotices.title' | translate }}</h5>
+      </mat-card-header>
+      <mat-card-content [attr.aria-busy]="busy()">
+        @if (busy() && !settings()) {
+          <app-loading-block [label]="'billing.loading' | translate" [repeat]="3" />
+        }
+        @if (error(); as message) {
+          <app-alert class="notice" tone="danger">{{ message | translate }}</app-alert>
+        }
+        @if (feedback(); as message) {
+          <app-alert class="notice" tone="success">{{ message | translate }}</app-alert>
+        }
+        @if (settings(); as data) {
+          @if (data.can_manage) {
+            <fieldset [disabled]="busy()">
+              <legend>{{ 'planNotices.delivery' | translate }}</legend>
+              <label class="field-label" for="billing-notification-mode">{{ 'planNotices.channel' | translate }}</label>
+              <select id="billing-notification-mode" class="input-control" [ngModel]="mode()" (ngModelChange)="mode.set($event)">
+                <option [ngValue]="1">{{ 'planNotices.inApp' | translate }}</option>
+                <option [ngValue]="2">{{ 'planNotices.inAppAndEmail' | translate }}</option>
+              </select>
+              @if (data.delegates.length) {
+                <p class="field-label">{{ 'planNotices.delegates' | translate }}</p>
+                @for (delegate of data.delegates; track delegate.id) {
+                  <label class="check">
+                    <input type="checkbox" [checked]="delegates().includes(delegate.id)"
+                      (change)="select(delegate.id, $any($event.target).checked)" />
+                    {{ delegate.name }}
+                  </label>
+                }
               }
-            }
-            <button mat-stroked-button type="button" (click)="save()">
-              {{ 'planNotices.save' | translate }}
-            </button>
-          </fieldset>
-        } @else {
-          <p>{{ (data.mode === 1 ? 'planNotices.inApp' : 'planNotices.inAppAndEmail') | translate }}</p>
-        }
-        @if (mode() === 2 && !data.email_enabled) {
-          <p>{{ 'planNotices.mailUnavailable' | translate }}</p>
-        }
-        <p>{{ ('planNotices.email.' + data.email_status) | translate }}</p>
-        @if (data.can_verify && data.email_status === 'unverified' && data.email_enabled) {
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="sendCode()">
-            {{ 'planNotices.sendCode' | translate }}
-          </button>
-          @if (challenged()) {
-            <form (ngSubmit)="verify()">
-              <label for="billing-email-code">{{ 'planNotices.code' | translate }}</label>
-              <input id="billing-email-code" name="billingCode" [ngModel]="code()"
-                (ngModelChange)="code.set($event)" dir="ltr" inputmode="numeric"
-                autocomplete="one-time-code" maxlength="6" required />
-              <button mat-stroked-button type="submit" [disabled]="busy() || code().length !== 6">
-                {{ 'planNotices.verify' | translate }}
-              </button>
-            </form>
+              <app-action-button variant="primary" [disabled]="busy()" (clicked)="save()">
+                {{ 'planNotices.save' | translate }}
+              </app-action-button>
+            </fieldset>
+          } @else {
+            <p>{{ (data.mode === 1 ? 'planNotices.inApp' : 'planNotices.inAppAndEmail') | translate }}</p>
           }
+          @if (mode() === 2 && !data.email_enabled) {
+            <p class="caption">{{ 'planNotices.mailUnavailable' | translate }}</p>
+          }
+          <p class="caption">{{ ('planNotices.email.' + data.email_status) | translate }}</p>
+          @if (data.can_verify && data.email_status === 'unverified' && data.email_enabled) {
+            <app-action-button variant="secondary" icon="ri-mail-send-line" [disabled]="busy()" (clicked)="sendCode()">
+              {{ 'planNotices.sendCode' | translate }}
+            </app-action-button>
+            @if (challenged()) {
+              <form (ngSubmit)="verify()">
+                <label class="field-label" for="billing-email-code">{{ 'planNotices.code' | translate }}</label>
+                <input id="billing-email-code" class="input-control" name="billingCode" [ngModel]="code()"
+                  (ngModelChange)="code.set($event)" dir="ltr" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" required />
+                <app-action-button variant="secondary" type="submit" [disabled]="busy() || code().length !== 6">
+                  {{ 'planNotices.verify' | translate }}
+                </app-action-button>
+              </form>
+            }
+          }
+        } @else if (!busy()) {
+          <app-action-button variant="text" icon="ri-refresh-line" (clicked)="load()">
+            {{ 'actions.retry' | translate }}
+          </app-action-button>
         }
-      } @else if (!busy()) {
-        <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
-      }
+      </mat-card-content>
     </mat-card>
   `,
   styles: `
-    :host { display: block; margin-block-start: 24px; }
-    mat-card { padding: 20px; }
-    fieldset { display: grid; justify-items: start; gap: 8px; }
-    form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+    :host { display: block; }
+    .notice { display: block; margin-block-end: var(--cj-space-4); }
+    fieldset {
+      display: grid;
+      justify-items: start;
+      gap: var(--cj-space-2);
+      margin: 0 0 var(--cj-space-4);
+      padding: 0;
+      border: 0;
+    }
+    legend {
+      margin-block-end: var(--cj-space-2);
+      color: var(--cj-ink);
+      font-size: var(--cj-text-md);
+      font-weight: var(--cj-weight-medium);
+    }
+    .field-label { margin: 0; color: var(--cj-text); font-size: var(--cj-text-sm); font-weight: var(--cj-weight-medium); }
+    .check { display: inline-flex; align-items: center; gap: var(--cj-space-2); font-size: var(--cj-text-md); }
+    .caption { color: var(--cj-muted); font-size: var(--cj-text-sm); }
+    select.input-control, input.input-control { max-width: 20rem; }
+    form { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cj-space-2); margin-block-start: var(--cj-space-3); }
   `,
 })
 export class BillingNotificationSettingsComponent {

@@ -3,7 +3,7 @@
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 var(--cj-radius-md) var(--cj-radius-md) 0;
   overflow: hidden;
   position: fixed;
   height: 100vh;
@@ -20,8 +20,8 @@
     top: 0;
     padding: {
       top: 20px;
-      inline-start: 15px;
-      inline-end: 15px;
+      inline-start: var(--cj-space-4);
+      inline-end: var(--cj-space-4);
       bottom: 20px;
     }
 
@@ -36,7 +36,7 @@
   }
 
   .burger-menu {
-    top: 30px;
+    top: var(--cj-space-8);
     z-index: 3;
     opacity: 0;
     inset-inline-end: 15px;
@@ -77,7 +77,7 @@
         &.bottom-bar {
           transform: rotate(-45deg);
           transform-origin: 10% 90%;
-          margin-top: 5px;
+          margin-top: var(--cj-space-1);
         }
       }
     }
@@ -86,10 +86,10 @@
   .sidebar-menu {
     .sub-title {
       display: block;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       position: relative;
       padding-inline-start: 20px;
-      margin-bottom: 10px;
+      margin-bottom: var(--cj-space-3);
       text-transform: none;
 
       &::before {
@@ -112,8 +112,8 @@
   .sidebar-inner {
     padding: {
       top: 100px;
-      inline-start: 15px;
-      inline-end: 15px;
+      inline-start: var(--cj-space-4);
+      inline-end: var(--cj-space-4);
       bottom: 20px;
     }
   }
@@ -131,7 +131,7 @@
           border-color var(--app-motion-duration) var(--app-motion-ease);
         background-color: transparent;
         color: var(--blackColor);
-        border-radius: 8px;
+        border-radius: var(--cj-radius-sm);
         position: relative;
         display: block;
         height: auto;
@@ -151,7 +151,7 @@
           transform: translateY(-50%);
           position: absolute;
           margin-top: 1px;
-          font-size: 15px;
+          font-size: var(--cj-text-md);
           line-height: 1;
           inset-inline-start: 15px;
           top: 50%;
@@ -273,7 +273,7 @@
                 background-color var(--app-motion-duration) var(--app-motion-ease),
                 border-color var(--app-motion-duration) var(--app-motion-ease);
               position: relative;
-              border-radius: 8px;
+              border-radius: var(--cj-radius-sm);
               color: var(--blackColor);
               font: {
                 size: 14px;
@@ -281,9 +281,9 @@
               }
 
               padding: {
-                bottom: 10px;
+                bottom: var(--cj-space-3);
                 inline-start: 37px;
-                top: 10px;
+                top: var(--cj-space-3);
               }
 
               &::after {
@@ -308,19 +308,19 @@
                 color: var(--whiteColor);
 
                 .badge {
-                  background: var(--whiteColor);
+                  background: var(--appSurfaceColor);
                 }
 
                 &::after {
-                  background-color: var(--whiteColor);
+                  background-color: var(--appSurfaceColor);
                 }
               }
 
               .badge {
-                font-size: 11px;
+                font-size: var(--cj-text-xs);
                 padding: 4px 8px;
                 margin-inline-start: 2px;
-                border-radius: 4px;
+                border-radius: var(--cj-radius-xs);
                 color: var(--heraBlueColor);
                 transition:
                   color var(--app-motion-duration) var(--app-motion-ease),
@@ -339,9 +339,9 @@
           }
 
           padding: {
-            bottom: 10px;
+            bottom: var(--cj-space-3);
             inline-start: 37px;
-            top: 10px;
+            top: var(--cj-space-3);
             inline-end: 0;
           }
 
@@ -384,7 +384,7 @@
             }
 
             &::after {
-              background-color: var(--whiteColor);
+              background-color: var(--appSurfaceColor);
             }
 
             .mat-expansion-indicator {
@@ -477,7 +477,7 @@
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
       color: var(--blackColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       position: relative;
       display: block;
       padding: {
@@ -496,7 +496,7 @@
         transform: translateY(-50%);
         position: absolute;
         margin-top: 1px;
-        font-size: 15px;
+        font-size: var(--cj-text-md);
         line-height: 1;
         inset-inline-start: 15px;
         top: 50%;
@@ -602,8 +602,8 @@
 
       .logo {
         padding: {
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
 
         a {
@@ -621,8 +621,8 @@
       .sidebar-inner {
         padding: {
           top: 100px;
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
       }
 
@@ -790,8 +790,8 @@
 
       .logo {
         padding: {
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
 
         a {
@@ -804,8 +804,8 @@
       .sidebar-inner {
         padding: {
           top: 100px;
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
       }
 
@@ -881,11 +881,11 @@
   }
 
   &.dark-sidebar {
-    color: var(--whiteColor);
+    color: var(--appHeadingColor);
 
     .logo {
       a {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
       }
 
       &.bg-white {
@@ -895,7 +895,7 @@
 
     .burger-menu {
       span {
-        background: var(--whiteColor);
+        background: var(--appSurfaceColor);
       }
     }
 
@@ -909,15 +909,15 @@
 
     .mat-accordion {
       .mat-expansion-panel {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
 
         .mat-expansion-panel-header {
-          color: var(--whiteColor);
+          color: var(--appHeadingColor);
 
           .mat-content {
             .mat-expansion-panel-header-title,
             .mat-expansion-panel-header-description {
-              color: var(--whiteColor);
+              color: var(--appHeadingColor);
             }
           }
 
@@ -940,7 +940,7 @@
           .sidebar-sub-menu {
             .sidemenu-item {
               .sidemenu-link {
-                color: var(--whiteColor);
+                color: var(--appHeadingColor);
 
                 &::after {
                   background-color: var(--appMutedTextColor);
@@ -949,10 +949,10 @@
                 &:hover,
                 &.active {
                   background-color: var(--appAccentFillColor);
-                  color: var(--whiteColor);
+                  color: var(--appHeadingColor);
 
                   &::after {
-                    background-color: var(--whiteColor);
+                    background-color: var(--appSurfaceColor);
                   }
                 }
               }
@@ -967,28 +967,28 @@
             .mat-content {
               .mat-expansion-panel-header-title,
               .mat-expansion-panel-header-description {
-                color: var(--whiteColor);
+                color: var(--appHeadingColor);
               }
             }
 
             &:hover {
               background-color: var(--appAccentFillColor) !important;
-              color: var(--whiteColor);
+              color: var(--appHeadingColor);
 
               .mat-content {
                 .mat-expansion-panel-header-title,
                 .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
+                  color: var(--appHeadingColor);
                 }
               }
 
               &::after {
-                background-color: var(--whiteColor);
+                background-color: var(--appSurfaceColor);
               }
 
               .mat-expansion-indicator {
                 svg {
-                  fill: var(--whiteColor);
+                  fill: var(--appHeadingColor);
                 }
               }
             }
@@ -1000,23 +1000,23 @@
           // the active destination nested inside it.
           .mat-expansion-panel-header {
             &:hover {
-              background-color: color-mix(in srgb, var(--whiteColor) 7%, transparent) !important;
-              color: var(--whiteColor);
+              background-color: color-mix(in srgb, var(--appHeadingColor) 7%, transparent) !important;
+              color: var(--appHeadingColor);
 
               .mat-content {
                 .mat-expansion-panel-header-title,
                 .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
+                  color: var(--appHeadingColor);
                 }
               }
 
               &::after {
-                background-color: var(--whiteColor);
+                background-color: var(--appSurfaceColor);
               }
 
               .mat-expansion-indicator {
                 svg {
-                  fill: var(--whiteColor);
+                  fill: var(--appHeadingColor);
                 }
               }
             }
@@ -1045,7 +1045,7 @@
       }
 
       .sidebar-menu-link {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
 
         &:hover,
         &.active {
@@ -1070,7 +1070,7 @@
   }
 
   &.right-sidebar {
-    border-radius: 12px 0 0 12px;
+    border-radius: var(--cj-radius-md) 0 0 var(--cj-radius-md);
     inset-inline-start: auto;
     inset-inline-end: 0;
   }
@@ -1081,183 +1081,6 @@
   }
 }
 
-// Dark Mode
-.dark-theme {
-  .sidebar-area {
-    .logo {
-      a {
-        color: var(--whiteColor);
-      }
-    }
-
-    .burger-menu {
-      span {
-        background: var(--whiteColor);
-      }
-    }
-
-    .sidebar-menu {
-      .sub-title {
-        &::before {
-          background: var(--appMutedTextColor);
-        }
-      }
-    }
-
-    .mat-accordion {
-      .mat-expansion-panel {
-        color: var(--whiteColor);
-
-        .mat-expansion-panel-header {
-          color: var(--whiteColor);
-
-          .mat-content {
-            .mat-expansion-panel-header-title,
-            .mat-expansion-panel-header-description {
-              color: var(--whiteColor);
-            }
-          }
-
-          &.mat-expanded {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-
-          .mat-expansion-indicator {
-            svg {
-              fill: var(--appMutedTextColor);
-            }
-          }
-
-          &:hover {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-        }
-
-        .mat-expansion-panel-body {
-          .sidebar-sub-menu {
-            .sidemenu-item {
-              .sidemenu-link {
-                color: var(--whiteColor);
-
-                &::after {
-                  background-color: var(--appMutedTextColor);
-                }
-
-                &:hover,
-                &.active {
-                  background-color: var(--appAccentFillColor);
-                  color: var(--whiteColor);
-
-                  &::after {
-                    background-color: var(--whiteColor);
-                  }
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-header {
-            &::after {
-              background-color: var(--appMutedTextColor);
-            }
-
-            .mat-content {
-              .mat-expansion-panel-header-title,
-              .mat-expansion-panel-header-description {
-                color: var(--whiteColor);
-              }
-            }
-
-            &:hover {
-              background-color: var(--appAccentFillColor) !important;
-              color: var(--whiteColor);
-
-              .mat-content {
-                .mat-expansion-panel-header-title,
-                .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
-                }
-              }
-
-              &::after {
-                background-color: var(--whiteColor);
-              }
-
-              .mat-expansion-indicator {
-                svg {
-                  fill: var(--whiteColor);
-                }
-              }
-            }
-          }
-
-          // Dark copy of the nested-header tone-down (light mode, the
-          // block above `.mat-expansion-panel-body`): a white wash
-          // instead of solid heraBlue, so a container never outshouts
-          // the active destination nested inside it.
-          .mat-expansion-panel-header {
-            &:hover {
-              background-color: color-mix(in srgb, var(--whiteColor) 7%, transparent) !important;
-              color: var(--whiteColor);
-
-              .mat-content {
-                .mat-expansion-panel-header-title,
-                .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
-                }
-              }
-
-              &::after {
-                background-color: var(--whiteColor);
-              }
-
-              .mat-expansion-indicator {
-                svg {
-                  fill: var(--whiteColor);
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-body {
-            .mat-expansion-panel-header {
-              .mat-expansion-indicator {
-                svg {
-                  width: 18px;
-                  height: 18px;
-                }
-              }
-            }
-          }
-        }
-
-        // Active trail at any depth — see the light-mode note. Descendant
-        // `:has()` reaches a grandparent; the child combinator keeps each
-        // panel tinting only its own header.
-        &:has(.sidemenu-link.active) {
-          > .mat-expansion-panel-header {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-        }
-      }
-
-      .sidebar-menu-link {
-        color: var(--whiteColor);
-
-        &:hover,
-        &.active {
-          background-color: var(--appElevatedSurfaceColor);
-        }
-      }
-    }
-  }
-
-  &.card-borderd-theme {
-    .sidebar-area {
-      box-shadow: var(--borderWhiteBoxShadow) !important;
-    }
-  }
-}
 
 // Borderd Card Theme
 .card-borderd-theme {
@@ -1569,19 +1392,19 @@
 
     .logo {
       padding: {
-        top: 15px;
-        bottom: 15px;
+        top: var(--cj-space-4);
+        bottom: var(--cj-space-4);
       }
     }
 
     .sidebar-menu {
       .sub-title {
-        font-size: 13px;
+        font-size: var(--cj-text-sm);
       }
     }
 
     .burger-menu {
-      top: 25px;
+      top: var(--cj-space-6);
       inset-inline-end: 12px;
     }
 
@@ -1592,7 +1415,7 @@
     .mat-accordion {
       .mat-expansion-panel {
         .mat-expansion-panel-header {
-          font-size: 13.5px;
+          font-size: var(--cj-text-md);
           padding: {
             bottom: 13px;
             inline-end: 50px;
@@ -1601,7 +1424,7 @@
           }
 
           i {
-            font-size: 14px;
+            font-size: var(--cj-text-md);
             inset-inline-start: 12px;
           }
 
@@ -1615,7 +1438,7 @@
 
           .badge {
             inset-inline-end: 25px;
-            font-size: 11px;
+            font-size: var(--cj-text-xs);
             padding: 0 7px 1px;
           }
         }
@@ -1624,10 +1447,10 @@
           .sidebar-sub-menu {
             .sidemenu-item {
               .sidemenu-link {
-                font-size: 13.5px;
+                font-size: var(--cj-text-md);
                 padding: {
                   bottom: 9px;
-                  inline-start: 30px;
+                  inline-start: var(--cj-space-8);
                   top: 9px;
                 }
 
@@ -1641,10 +1464,10 @@
           }
 
           .mat-expansion-panel-header {
-            font-size: 13.5px;
+            font-size: var(--cj-text-md);
             padding: {
               bottom: 9px;
-              inline-start: 30px;
+              inline-start: var(--cj-space-8);
               top: 9px;
             }
 
@@ -1658,7 +1481,7 @@
       }
 
       .sidebar-menu-link {
-        font-size: 13.5px;
+        font-size: var(--cj-text-md);
         padding: {
           bottom: 13px;
           inline-end: 50px;
@@ -1667,7 +1490,7 @@
         }
 
         i {
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           inset-inline-start: 12px;
         }
       }
@@ -1924,7 +1747,7 @@
                 .sidemenu-link {
                   padding: {
                     inline-end: 0;
-                    inline-start: 30px;
+                    inline-start: var(--cj-space-8);
                   }
 
                   &::after {
@@ -1938,7 +1761,7 @@
             .mat-expansion-panel-header {
               padding: {
                 inline-end: 0;
-                inline-start: 30px;
+                inline-start: var(--cj-space-8);
               }
 
               &::after {
@@ -2070,8 +1893,8 @@
 
       .logo {
         padding: {
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
 
         a {
@@ -2089,8 +1912,8 @@
       .sidebar-inner {
         padding: {
           top: 80px;
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
       }
 
@@ -2254,8 +2077,8 @@
 
       .logo {
         padding: {
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
 
         a {
@@ -2273,8 +2096,8 @@
       .sidebar-inner {
         padding: {
           top: 80px;
-          inline-start: 15px;
-          inline-end: 15px;
+          inline-start: var(--cj-space-4);
+          inline-end: var(--cj-space-4);
         }
       }
 
@@ -2458,8 +2281,8 @@
 
     .logo {
       padding: {
-        inline-start: 25px;
-        inline-end: 25px;
+        inline-start: var(--cj-space-6);
+        inline-end: var(--cj-space-6);
       }
     }
 
@@ -2469,8 +2292,8 @@
 
     .sidebar-inner {
       padding: {
-        inline-start: 25px;
-        inline-end: 25px;
+        inline-start: var(--cj-space-6);
+        inline-end: var(--cj-space-6);
       }
     }
 
@@ -2488,7 +2311,7 @@
 
           i {
             inset-inline-start: 20px;
-            font-size: 16px;
+            font-size: var(--cj-text-base);
           }
 
           .mat-expansion-indicator {
@@ -2548,7 +2371,7 @@
 
         i {
           inset-inline-start: 20px;
-          font-size: 16px;
+          font-size: var(--cj-text-base);
         }
       }
     }
@@ -2561,15 +2384,15 @@
 
         .logo {
           padding: {
-            inline-start: 25px;
-            inline-end: 25px;
+            inline-start: var(--cj-space-6);
+            inline-end: var(--cj-space-6);
           }
         }
 
         .sidebar-inner {
           padding: {
-            inline-start: 25px;
-            inline-end: 25px;
+            inline-start: var(--cj-space-6);
+            inline-end: var(--cj-space-6);
           }
         }
 
@@ -2611,15 +2434,15 @@
 
         .logo {
           padding: {
-            inline-start: 25px;
-            inline-end: 25px;
+            inline-start: var(--cj-space-6);
+            inline-end: var(--cj-space-6);
           }
         }
 
         .sidebar-inner {
           padding: {
-            inline-start: 25px;
-            inline-end: 25px;
+            inline-start: var(--cj-space-6);
+            inline-end: var(--cj-space-6);
           }
         }
 
@@ -2801,7 +2624,7 @@
 .sidebar-area {
   .logo a {
     font-weight: 500;
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
   }
   .logo-mark {
     font-size: var(--appIconSize);
@@ -2862,13 +2685,16 @@
     min-inline-size: 0;
     min-block-size: var(--appNavRowHeight);
     block-size: var(--appNavRowHeight) !important;
-    margin-block: var(--appSpace1);
+    margin-block: 0;
     padding-block: 0 !important;
     padding-inline: calc(var(--appSpace4) * 2) var(--appSpace2) !important;
     border: var(--appHairlineWidth) solid transparent;
-    border-radius: var(--appRadiusControl);
-    font-size: var(--appTextBody);
-    font-weight: 400;
+    border-radius: var(--cj-radius-sm);
+    font-size: var(--cj-text-md);
+    font-weight: var(--cj-weight-medium);
+    transition:
+      background-color var(--cj-duration-fast) var(--cj-ease-out),
+      color var(--cj-duration-fast) var(--cj-ease-out);
     line-height: var(--appSpace5);
     color: var(--appTextColor) !important;
     background: transparent !important;
@@ -2885,16 +2711,20 @@
       outline-offset: calc(var(--appSpace1) / -2);
     }
     &.active {
-      background: var(--appRaisedSurfaceColor) !important;
-      border-color: var(--appHairlineColor);
-      color: var(--appTextColor) !important;
-      font-weight: 500;
+      background: var(--cj-accent-soft) !important;
+      border-color: transparent;
+      color: var(--cj-accent-text) !important;
+      font-weight: var(--cj-weight-medium);
+
+      i {
+        color: var(--cj-accent-text);
+      }
     }
     i {
       inset-inline-start: var(--appSpace2) !important;
       inset-inline-end: auto !important;
-      inline-size: var(--appSpace4);
-      font-size: var(--appSpace4);
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
       margin: 0;
       text-align: center;
       color: var(--appMutedTextColor);

@@ -6,16 +6,18 @@ import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { FlashSaleProductPayload } from '@domain/models/flash-sale.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import { CampaignReport, FlashSaleOperationsApi, VendorProposal } from '../../services/flash-sale-operations.api';
 import { Paginated } from '@core/models/paginated.model';
 
 @Component({
   selector: 'app-flash-sale-operations',
-  imports: [FormsModule, HasPermissionDirective, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, FormsModule, HasPermissionDirective, TranslatePipe],
   template: `
     @if (enrollmentsEditable()) {
-    <section *appHasPermission="'flash-sales.update'" class="mt-25">
+    <section *appHasPermission="'flash-sales.update'" class="mt-4">
       <h6>{{ 'flashOperations.bulkTitle' | translate }}</h6>
       <label class="d-block" for="flash-enrollments">{{ 'flashOperations.bulkHint' | translate }}</label>
       <textarea id="flash-enrollments" rows="4" class="input-control" [ngModel]="bulkText()" (ngModelChange)="bulkText.set($event)"></textarea>
@@ -28,9 +30,9 @@ import { Paginated } from '@core/models/paginated.model';
             }
           </ul>
           @if (previewCurrent()) {
-            <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="enroll(rows)">{{ 'flashOperations.bulkApply' | translate }}</button>
+            <app-action-button variant="primary" [loading]="busy()" (clicked)="enroll(rows)">{{ 'flashOperations.bulkApply' | translate }}</app-action-button>
           } @else {
-            <button class="btn" type="button" [disabled]="busy()" (click)="preview(rows)">{{ 'flashOperations.bulkValidate' | translate }}</button>
+            <app-action-button icon="ri-check-double-line" [loading]="busy()" (clicked)="preview(rows)">{{ 'flashOperations.bulkValidate' | translate }}</app-action-button>
           }
         } @else {
           <p role="alert">{{ 'flashOperations.bulkInvalid' | translate }}</p>
@@ -39,11 +41,11 @@ import { Paginated } from '@core/models/paginated.model';
     </section>
     }
 
-    <section *appHasPermission="approvalPermission" class="mt-25">
-      <button class="btn" type="button" [disabled]="busy()" (click)="loadProposals()">{{ 'flashOperations.proposals' | translate }}</button>
+    <section *appHasPermission="approvalPermission" class="mt-4">
+      <app-action-button icon="ri-inbox-line" [disabled]="busy()" (clicked)="loadProposals()">{{ 'flashOperations.proposals' | translate }}</app-action-button>
       @if (proposals(); as current) {
         @for (row of current.items; track row.id) {
-          <div class="mt-15">
+          <div class="mt-3">
             <strong>#{{ row.variant_id }} · {{ row.status_label }}</strong>
             <p>{{ 'flashOperations.vendorTerms' | translate: { vendor: row.vendor_id, price: row.sale_price, stock: row.stock_limit, markdown: row.max_markdown_per_unit } }}</p>
             <p>{{ 'flashOperations.perBuyerLimit' | translate }} {{ row.per_buyer_limit ?? '—' }} · {{ 'flashOperations.allowStacking' | translate }} {{ (row.allow_stacking ? 'flashOperations.yes' : 'flashOperations.no') | translate }}</p>
@@ -51,22 +53,24 @@ import { Paginated } from '@core/models/paginated.model';
             @if (row.status === 1) {
               <label [for]="'proposal-reason-' + row.id">{{ 'flashOperations.reason' | translate }}</label>
               <input class="input-control" [id]="'proposal-reason-' + row.id" #reason maxlength="500" />
-              <button class="btn" type="button" [disabled]="busy()" (click)="decide(row, 'approve', reason.value)">{{ 'flashOperations.approve' | translate }}</button>
-              <button class="btn" type="button" [disabled]="busy()" (click)="decide(row, 'reject', reason.value)">{{ 'flashOperations.reject' | translate }}</button>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <app-action-button [disabled]="busy()" (clicked)="decide(row, 'approve', reason.value)">{{ 'flashOperations.approve' | translate }}</app-action-button>
+              <app-action-button variant="danger" [disabled]="busy()" (clicked)="decide(row, 'reject', reason.value)">{{ 'flashOperations.reject' | translate }}</app-action-button>
+              </div>
             }
           </div>
         } @empty { <p>{{ 'flashOperations.noProposals' | translate }}</p> }
         @if (current.pagination.current_page > 1) {
-          <button type="button" class="btn" [disabled]="busy()" (click)="loadProposals(current.pagination.current_page - 1)">{{ 'flashOperations.previous' | translate }}</button>
+          <app-action-button [disabled]="busy()" (clicked)="loadProposals(current.pagination.current_page - 1)">{{ 'flashOperations.previous' | translate }}</app-action-button>
         }
         @if (current.pagination.current_page < current.pagination.last_page) {
-          <button type="button" class="btn" [disabled]="busy()" (click)="loadProposals(current.pagination.current_page + 1)">{{ 'flashOperations.next' | translate }}</button>
+          <app-action-button [disabled]="busy()" (clicked)="loadProposals(current.pagination.current_page + 1)">{{ 'flashOperations.next' | translate }}</app-action-button>
         }
       }
     </section>
 
-    <section *appHasPermission="'reports.show'" class="mt-25">
-      <button class="btn" type="button" [disabled]="busy()" (click)="loadReport()">{{ 'flashOperations.report' | translate }}</button>
+    <section *appHasPermission="'reports.show'" class="mt-4">
+      <app-action-button icon="ri-bar-chart-line" [disabled]="busy()" (clicked)="loadReport()">{{ 'flashOperations.report' | translate }}</app-action-button>
       @if (report(); as data) {
         @for (item of data.items; track item.variant_id) {
           <p>{{ 'flashOperations.reportRow' | translate: { variant: item.variant_id, held: item.held_units, cod: item.cod_accepted_units, paid: item.paid_units, legacy: item.legacy_counted_units, released: item.released_units, refunded: item.refunded_units, available: item.available_units ?? '—' } }}</p>
@@ -76,7 +80,7 @@ import { Paginated } from '@core/models/paginated.model';
         }
       }
     </section>
-    @if (message(); as messageKey) { <p role="status">{{ messageKey | translate }}</p> }
+    @if (message(); as messageKey) { <app-alert tone="info">{{ messageKey | translate }}</app-alert> }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

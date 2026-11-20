@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, Observable, Subscription } from 'rxjs';
@@ -8,7 +9,9 @@ import { finalize, Observable, Subscription } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { OrderDraft, OrderDraftPage } from '../../models/order-servicing.models';
@@ -25,7 +28,17 @@ function draftLine() {
 @Component({
   selector: 'app-order-drafts',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, EntitySelectComponent, VariantPickerComponent, LocalDateTimePipe],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    TranslatePipe,
+    ActionButtonComponent,
+    EntitySelectComponent,
+    LoadingBlockComponent,
+    VariantPickerComponent,
+    LocalDateTimePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-drafts.component.html',
 })

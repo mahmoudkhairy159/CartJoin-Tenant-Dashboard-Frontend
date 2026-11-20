@@ -103,7 +103,7 @@ export interface CancelInvoiceDialogData {
     .app-field-error {
       margin: 8px 0 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
   `,
 })

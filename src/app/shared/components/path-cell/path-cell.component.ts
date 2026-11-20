@@ -65,7 +65,7 @@ import { ToastService } from '@core/notifications/toast.service';
       unicode-bidi: isolate;
       direction: ltr;
       font-family: var(--appFontMono);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

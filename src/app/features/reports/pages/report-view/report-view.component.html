@@ -97,7 +97,7 @@
     />
   } @else {
     <!-- The period must match a generated snapshot exactly. -->
-    <p class="muted-color mb-15">{{ 'reports.periodHint' | translate }}</p>
+    <p class="muted-color mb-3">{{ 'reports.periodHint' | translate }}</p>
 
     @if (rangeError(); as error) {
       <app-alert tone="danger" data-testid="report-range-error">
@@ -161,7 +161,7 @@
       />
     } @else {
       @if (record(); as report) {
-        <p class="muted-color mb-15">
+        <p class="muted-color mb-3">
           {{ 'reports.coverage' | translate }}
           <app-date-range
             [start]="report.period_start ?? from()"
@@ -176,11 +176,11 @@
         parseFloat, no locale grouping.
       -->
       @if (type() === 'profit') {
-        <p class="muted-color mb-15" data-testid="profit-basis">
+        <p class="muted-color mb-3" data-testid="profit-basis">
           {{ 'reports.profitBasis' | translate }}
         </p>
         @if (record()?.generated_at; as timestamp) {
-          <p class="muted-color mb-15">
+          <p class="muted-color mb-3">
             {{ 'reports.snapshotGeneratedAt' | translate }}
             <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
           </p>
@@ -211,7 +211,7 @@
         phone rather than scrolling a generator-wide table sideways.
       -->
       @for (table of tables(); track table.key) {
-        <section class="mt-25">
+        <section class="mt-4">
           <h6 class="mb-8">{{ table.label }}</h6>
 
           @if (table.rows.length > 0) {
@@ -230,7 +230,7 @@
 
       @if (rest(); as extra) {
         <!-- Anything neither scalar nor a list of records. -->
-        <section class="mt-25">
+        <section class="mt-4">
           <app-json-viewer [title]="'reports.otherData' | translate" [data]="extra" />
         </section>
       }

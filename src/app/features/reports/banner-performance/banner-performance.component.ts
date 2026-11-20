@@ -2,12 +2,15 @@ import { DecimalPipe, NgTemplateOutlet, PercentPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 interface Metrics {
   impressions: number;
@@ -40,9 +43,11 @@ interface BannerPerformance {
     PercentPipe,
     NgTemplateOutlet,
     FormsModule,
-    MatButtonModule,
     TranslatePipe,
+    ActionButtonComponent,
+    AlertComponent,
     EntityCardComponent,
+    LoadingBlockComponent,
   ],
   templateUrl: './banner-performance.component.html',
   styleUrl: './banner-performance.component.scss',

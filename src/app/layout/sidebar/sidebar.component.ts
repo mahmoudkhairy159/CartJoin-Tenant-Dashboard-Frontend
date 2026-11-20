@@ -251,7 +251,7 @@ interface NavSection {
 
     :host-context([dir='rtl']) .logo-text,
     :host-context(.rtl-enabled) .logo-text {
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       letter-spacing: 0;
     }
 

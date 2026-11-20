@@ -2,12 +2,13 @@ import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { I18nService } from '@core/i18n/i18n.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ApiError } from '@core/models/api-error.model';
 import {
   DiscoveryApiService,
@@ -20,11 +21,12 @@ import {
   imports: [
     FormsModule,
     MatCardModule,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
+    ActionButtonComponent,
+    AlertComponent,
   ],
   templateUrl: './discovery.component.html',
   styleUrl: './discovery.component.scss',

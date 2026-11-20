@@ -1,145 +1,175 @@
+// CartJoin "Noir & Ivory" — the app's token layer.
+//
+// `_cartjoin-tokens.scss` (generated, shared by every CartJoin frontend) defines the
+// `--cj-*` foundation and the light/dark semantic roles. Everything below keeps the
+// historical `--app*` / Tagus names as ALIASES of those roles so existing consumers
+// pick up the system without template edits. No hex literals live here any more.
+@use 'cartjoin-tokens' as *;
+
 :root {
-  --appEnumGreen: #3e6b4a;
-  --appEnumRose: #9d3556;
-  --appEnumAmber: #885b22;
-  --appEnumGrey: #625e58;
-  --appEnumBlue: #3e648d;
-  --appEnumTeal: #326d6b;
-  --appEnumViolet: #72538e;
-  --appEnumClay: #925542;
-  --appControlMinSize: 44px;
+  @include cj-foundation;
+  @include cj-light-roles;
+}
+
+body.dark-theme,
+.dark-header,
+.dark-sidebar {
+  @include cj-dark-roles;
+}
+
+html[lang='ar'],
+html:has(body.rtl-enabled) {
+  @include cj-arabic;
+}
+
+// Aliases are re-declared on every theme root: a custom property's `var()` resolves
+// where it is declared, so an alias declared only on :root would freeze the light value.
+:root,
+body.dark-theme,
+.dark-header,
+.dark-sidebar {
+  /* Status hues collapse onto the five semantic roles (no rotating colours). */
+  --appEnumGreen: var(--cj-success);
+  --appEnumRose: var(--cj-danger);
+  --appEnumAmber: var(--cj-warning);
+  --appEnumGrey: var(--cj-muted);
+  --appEnumBlue: var(--cj-info);
+  --appEnumTeal: var(--cj-info);
+  --appEnumViolet: var(--cj-muted);
+  --appEnumClay: var(--cj-danger);
+
+  --appControlMinSize: var(--cj-size-touch);
   --appControlPaddingBlock: 10px;
-  --appControlPaddingInline: 12px;
-  --appContentGap: 16px;
-  /* CartJoin colors from the storefront Noir and Ivory themes. */
-  --appBrand50: #faf8f6;
-  --appBrand100: #f3f0ed;
-  --appBrand200: #d8b978;
-  --appBrand300: #c9a665;
-  --appBrand400: #bb9657;
-  --appBrand500: #aa894a;
-  --appBrand600: #9a7b3c;
-  --appBrand700: #86672f;
-  --appBrand800: #735724;
-  --appBrand900: #5a431c;
-  --appBrand950: #302414;
-  --appNeutral50: #faf8f6;
-  --appNeutral100: #f3f0ed;
-  --appNeutral200: #e9e5e0;
-  --appNeutral300: #ded8d1;
-  --appNeutral400: #b9b4aa;
-  --appNeutral500: #7c7870;
-  --appNeutral600: #5a5652;
-  --appNeutral700: #403a34;
-  --appNeutral800: #27231f;
-  --appNeutral900: #181615;
-  --appNeutral950: #0b0b0c;
-  --heraBlueColor: var(--appBrand800);
-  --aareRiverColor: #3e6b4a;
-  --blackColor: #181615;
-  --paragraphColor: #5a5652;
-  --whiteColor: #ffffff;
-  --appCanvasColor: #f3f0ed;
-  --appLinkColor: var(--appBrand800);
-  --appLinkHoverColor: var(--appBrand900);
-  --appOnPrimaryColor: #ffffff;
-  --appMaterialOnPrimaryColor: #faf8f6;
-  --appMaterialOnErrorColor: #ffffff;
-  --appDangerFillColor: #9d174d;
-  --appShadowBaseColor: #000000;
-  --appPrintSurfaceColor: #ffffff;
-  --appPrintTextColor: #111111;
-  --appPrintMutedColor: #555555;
-  --appPrintBorderColor: #e2e2e2;
-  --appPrintInsetColor: #f2f2f2;
+  --appControlPaddingInline: var(--cj-space-3);
+  --appContentGap: var(--cj-space-4);
 
-  --successColor: #3e6b4a;
-  --warningColor: #b45309;
-  --dangerColor: #be123c;
-  --infoColor: var(--appMutedTextColor);
-  --secondaryColor: var(--appMutedTextColor);
+  /* Legacy brand / neutral ramps → reference ramps. */
+  --appBrand50: var(--cj-stone-50);
+  --appBrand100: var(--cj-stone-100);
+  --appBrand200: var(--cj-gold-300);
+  --appBrand300: var(--cj-gold-400);
+  --appBrand400: var(--cj-gold-400);
+  --appBrand500: var(--cj-gold-500);
+  --appBrand600: var(--cj-gold-600);
+  --appBrand700: var(--cj-gold-600);
+  --appBrand800: var(--cj-gold-700);
+  --appBrand900: var(--cj-gold-800);
+  --appBrand950: var(--cj-gold-950);
+  --appNeutral50: var(--cj-stone-50);
+  --appNeutral100: var(--cj-stone-100);
+  --appNeutral200: var(--cj-stone-150);
+  --appNeutral300: var(--cj-stone-200);
+  --appNeutral400: var(--cj-stone-300);
+  --appNeutral500: var(--cj-stone-500);
+  --appNeutral600: var(--cj-stone-600);
+  --appNeutral700: var(--cj-stone-700);
+  --appNeutral800: var(--cj-stone-800);
+  --appNeutral900: var(--cj-stone-900);
+  --appNeutral950: var(--cj-stone-1000);
 
-  --appPositiveColor: #3e6b4a;
-  --appNegativeColor: #9d174d;
-  --appNeutralColor: var(--appMutedTextColor);
-  --appWarningColor: #92400e;
-  --appMutedColor: var(--paragraphColor);
+  /* Tagus names. `--whiteColor` is "text/fill on an accent", never literal white. */
+  --heraBlueColor: var(--cj-accent);
+  --aareRiverColor: var(--cj-success);
+  --blackColor: var(--cj-ink);
+  --paragraphColor: var(--cj-text);
+  --whiteColor: var(--cj-on-accent);
 
-  --appInfoColor: var(--appMutedTextColor);
-  --appProgressColor: var(--appWarningColor);
-  --appCautionColor: var(--appWarningColor);
+  --appCanvasColor: var(--cj-canvas);
+  --appLinkColor: var(--cj-accent-text);
+  --appLinkHoverColor: var(--cj-accent-hover);
+  --appOnPrimaryColor: var(--cj-on-accent);
+  --appMaterialOnPrimaryColor: var(--cj-on-accent);
+  --appMaterialOnErrorColor: var(--cj-on-accent);
+  --appDangerFillColor: var(--cj-danger);
+  --appShadowBaseColor: var(--cj-stone-1000);
 
-  --appPositiveSoftColor: rgba(62, 107, 74, 0.1);
-  --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
-  --appNeutralSoftColor: var(--appMutedSoftColor);
+  /* Print never follows the screen theme. */
+  --appPrintSurfaceColor: var(--cj-stone-0);
+  --appPrintTextColor: var(--cj-stone-900);
+  --appPrintMutedColor: var(--cj-stone-600);
+  --appPrintBorderColor: var(--cj-stone-200);
+  --appPrintInsetColor: var(--cj-stone-100);
 
-  --appHoverSurfaceColor: rgba(24, 22, 21, 0.04);
+  --successColor: var(--cj-success);
+  --warningColor: var(--cj-warning);
+  --dangerColor: var(--cj-danger);
+  --infoColor: var(--cj-info);
+  --secondaryColor: var(--cj-muted);
 
-  --appWarningSoftColor: rgba(180, 83, 9, 0.06);
-  --appMutedSoftColor: rgba(24, 22, 21, 0.06);
-  --appInfoSoftColor: var(--appMutedSoftColor);
-  --appProgressSoftColor: var(--appWarningSoftColor);
-  --appCautionSoftColor: var(--appWarningSoftColor);
+  --appPositiveColor: var(--cj-success);
+  --appNegativeColor: var(--cj-danger);
+  --appNeutralColor: var(--cj-muted);
+  --appWarningColor: var(--cj-warning);
+  --appMutedColor: var(--cj-text);
+  --appInfoColor: var(--cj-info);
+  --appProgressColor: var(--cj-warning);
+  --appCautionColor: var(--cj-warning);
 
-  --appNeutralTintColor: rgba(24, 22, 21, 0.03);
-  --appNegativeTintColor: rgba(190, 18, 60, 0.04);
-  --appWarningTintColor: rgba(180, 83, 9, 0.1);
+  --appPositiveSoftColor: var(--cj-success-soft);
+  --appNegativeSoftColor: var(--cj-danger-soft);
+  --appNeutralSoftColor: var(--cj-sunken);
+  --appWarningSoftColor: var(--cj-warning-soft);
+  --appMutedSoftColor: var(--cj-sunken);
+  --appInfoSoftColor: var(--cj-info-soft);
+  --appProgressSoftColor: var(--cj-warning-soft);
+  --appCautionSoftColor: var(--cj-warning-soft);
+  --appSuccessSoftColor: var(--cj-success-soft);
+  --appPrimarySoftColor: var(--cj-accent-soft);
 
-  --appPrimarySoftColor: var(--appNeutralSoftColor);
-  --appSuccessSoftColor: rgba(62, 107, 74, 0.12);
+  --appHoverSurfaceColor: color-mix(in oklab, var(--cj-sunken) 60%, transparent);
+  --appNeutralTintColor: color-mix(in oklab, var(--cj-sunken) 50%, transparent);
+  --appNegativeTintColor: var(--cj-danger-soft);
+  --appWarningTintColor: var(--cj-warning-soft);
 
-  --appHeadingColor: var(--blackColor);
-  --appTextColor: var(--paragraphColor);
+  --appHeadingColor: var(--cj-ink);
+  --appTextColor: var(--cj-text);
+  --appMutedTextColor: var(--cj-muted);
+  --appOnAccentColor: var(--cj-on-accent);
+  --appInactiveIconColor: var(--cj-control);
 
-  --appMutedTextColor: #716b65;
-  --appOnAccentColor: var(--whiteColor);
+  --appAccentFillColor: var(--cj-accent);
+  --appAccentHoverFillColor: var(--cj-accent-hover);
+  --appAccentSoftColor: var(--cj-accent-soft);
+  --appAccentTextColor: var(--cj-accent-text);
+  --appRequiredMarkerColor: var(--cj-danger);
 
-  --appInactiveIconColor: var(--appControlBorderColor);
+  --appSurfaceColor: var(--cj-surface);
+  --appElevatedSurfaceColor: var(--cj-elevated);
+  --appControlSurfaceColor: var(--cj-surface);
+  --appMutedSurfaceColor: var(--cj-sunken);
+  --appMutedFillColor: var(--cj-sunken);
+  --appTintSurfaceColor: var(--cj-sunken);
+  --appTintFillColor: var(--cj-surface);
+  --appRaisedSurfaceColor: var(--cj-elevated);
 
-  --appAccentFillColor: var(--appBrand800);
-  --appAccentHoverFillColor: var(--appBrand900);
+  --appBorderColor: var(--cj-border);
+  --appHairlineColor: var(--cj-hairline);
+  --appControlBorderColor: var(--cj-control);
+  --appSubtleBorderColor: var(--cj-border);
+  --appActionBarBorderColor: var(--cj-border);
 
-  --appRequiredMarkerColor: #9d174d;
+  --appFontMono: var(--cj-font-mono);
 
-  --appSurfaceColor: #faf8f6;
-  --appElevatedSurfaceColor: #faf8f6;
-  --appControlSurfaceColor: #faf8f6;
-  --appMutedSurfaceColor: #f3f0ed;
-  --appMutedFillColor: #e9e5e0;
-  --appTintSurfaceColor: #f3f0ed;
-  --appTintFillColor: #faf8f6;
-
-  --appRaisedSurfaceColor: var(--appTintSurfaceColor);
-
-  --appBorderColor: #ded8d1;
-  --appHairlineColor: #e9e5e0;
-  --appControlBorderColor: #84796b;
-  --appSubtleBorderColor: rgba(24, 22, 21, 0.1);
-
-  --appActionBarBorderColor: var(--appBorderColor);
-
-  --appFontMono: var(--fontFamilyMono);
-
-  --appSpace1: 4px;
-  --appSpace2: 8px;
-  --appSpace3: 12px;
-  --appSpace4: 16px;
-  --appSpace5: 20px;
-  --appSpace6: 24px;
-  --appSpace8: 32px;
+  --appSpace1: var(--cj-space-1);
+  --appSpace2: var(--cj-space-2);
+  --appSpace3: var(--cj-space-3);
+  --appSpace4: var(--cj-space-4);
+  --appSpace5: var(--cj-space-5);
+  --appSpace6: var(--cj-space-6);
+  --appSpace8: var(--cj-space-8);
   --appHairlineWidth: 1px;
   --appIconSize: 18px;
   --appUnreadDotSize: 6px;
-  --appTouchTarget: 44px;
-  --appNavRowHeight: 36px;
+  --appTouchTarget: var(--cj-size-touch);
+  --appNavRowHeight: var(--cj-size-touch);
   --appTableRowHeight: 56px;
-  --appTextSmall: 13px;
-  --appTextMinimum: 11px;
-  --appTextMeta: 12px;
-  --appTextBody: 14px;
-  --appTextTitle: 28px;
-  --appStatSize: 32px;
-  --appSalesSize: 36px;
+  --appTextMinimum: var(--cj-text-xs);
+  --appTextMeta: var(--cj-text-xs);
+  --appTextSmall: var(--cj-text-sm);
+  --appTextBody: var(--cj-text-md);
+  --appTextTitle: var(--cj-text-2xl);
+  --appStatSize: var(--cj-text-3xl);
+  --appSalesSize: var(--cj-text-3xl);
   --appStatMinHeight: 160px;
   --appDrawerWidth: 300px;
   --appSwitchWidth: 56px;
@@ -150,123 +180,34 @@
   --appSummaryColumn: 180px;
   --appSummaryCompactColumn: 140px;
 
-  --appRadiusCard: 12px;
-  --appRadiusControl: 8px;
-  --appRadiusButton: 8px;
-  --appRadiusBadge: 4px;
-  --appRadiusPill: var(--appRadiusControl);
+  --appRadiusCard: var(--cj-radius-md);
+  --appRadiusControl: var(--cj-radius-sm);
+  --appRadiusButton: var(--cj-radius-sm);
+  --appRadiusBadge: var(--cj-radius-xs);
+  --appRadiusPill: var(--cj-radius-full);
+  --appRadiusDialog: var(--cj-radius-lg);
 
-  --appCardShadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --appHoverShadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --appCardShadow: var(--cj-elevation-1), var(--cj-inset-highlight);
+  --appHoverShadow: var(--cj-elevation-2), var(--cj-inset-highlight);
   --appAccentShadow: none;
-  --appOverlayShadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --appOverlayShadow: var(--cj-elevation-3);
 
-  --appScrimColor: rgba(20, 23, 28, 0.45);
+  --appScrimColor: color-mix(in oklab, var(--cj-stone-1000) 45%, transparent);
 
-  --appFocusRingColor: var(--heraBlueColor);
+  --appFocusRingColor: var(--cj-focus);
   --appFocusRingWidth: 2px;
-  --appHeroGradient: var(--appCanvasColor);
+  --appHeroGradient: var(--cj-canvas);
 
+  /* Breakpoints (read-only mirror; @media uses the cj-up / cj-down mixins). */
   --app-bp-xs: 480px;
   --app-bp-sm: 575px;
   --app-bp-md: 767px;
-  --app-bp-lg: 991px;
-  --app-bp-xl: 1199px;
-  --app-bp-xxl: 1399px;
+  --app-bp-lg: 1023px;
+  --app-bp-xl: 1279px;
+  --app-bp-xxl: 1535px;
   --app-bp-wide: 1600px;
 }
 
-// SCSS-side mirror of the breakpoints above, for @media (which cannot read
-// custom properties). Values only — nothing here changes existing behavior.
-$app-bp-xs: 480px;
-$app-bp-sm: 575px;
-$app-bp-md: 767px;
-$app-bp-lg: 991px;
-$app-bp-xl: 1199px;
-$app-bp-xxl: 1399px;
-$app-bp-wide: 1600px;
-
-body.dark-theme,
-.dark-header,
-.dark-sidebar {
-  --appEnumGreen: #8fb89a;
-  --appEnumRose: #d997aa;
-  --appEnumAmber: #d7b477;
-  --appEnumGrey: #b9b4aa;
-  --appEnumBlue: #96b5d4;
-  --appEnumTeal: #87bdb8;
-  --appEnumViolet: #b9a3cc;
-  --appEnumClay: #cda18c;
-  --appCanvasColor: #0b0b0c;
-  --appMaterialOnPrimaryColor: #0b0b0c;
-  --appMaterialOnErrorColor: var(--appNeutral950);
-  --blackColor: #f2efe9;
-  --appLinkColor: var(--appBrand200);
-  --appLinkHoverColor: #f2efe9;
-  --successColor: var(--appPositiveColor);
-  --warningColor: var(--appCautionColor);
-  --dangerColor: var(--appNegativeColor);
-  --secondaryColor: var(--appMutedTextColor);
-  --appPositiveColor: #8fb89a;
-
-  --appNegativeColor: #fb7185;
-
-  --appNeutralColor: var(--appMutedTextColor);
-  --appRequiredMarkerColor: #fda4af;
-
-  --heraBlueColor: var(--appBrand200);
-
-  --appWarningColor: #fbbf24;
-
-  --appInfoColor: var(--appMutedTextColor);
-  --appProgressColor: var(--appWarningColor);
-  --appCautionColor: var(--appWarningColor);
-
-  --infoColor: var(--appMutedTextColor);
-
-  --appMutedColor: #b9b4aa;
-
-  --paragraphColor: #b9b4aa;
-
-  --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
-  --appNeutralSoftColor: var(--appMutedSoftColor);
-  --appHoverSurfaceColor: rgba(255, 255, 255, 0.04);
-  --appPositiveSoftColor: rgba(143, 184, 154, 0.14);
-  --appWarningSoftColor: rgba(251, 191, 36, 0.06);
-  --appMutedSoftColor: rgba(255, 255, 255, 0.08);
-  --appInfoSoftColor: var(--appMutedSoftColor);
-  --appProgressSoftColor: var(--appWarningSoftColor);
-  --appCautionSoftColor: var(--appWarningSoftColor);
-  --appSuccessSoftColor: rgba(143, 184, 154, 0.14);
-  --appNeutralTintColor: rgba(255, 255, 255, 0.03);
-  --appNegativeTintColor: rgba(251, 113, 133, 0.16);
-  --appWarningTintColor: rgba(251, 191, 36, 0.18);
-
-  --appHeadingColor: #f2efe9;
-  --appTextColor: #b9b4aa;
-  --appMutedTextColor: #96928b;
-  --appInactiveIconColor: rgba(255, 255, 255, 0.25);
-
-  --appSurfaceColor: #151517;
-  --appElevatedSurfaceColor: #1b1b1e;
-  --appControlSurfaceColor: #1b1b1e;
-  --appMutedSurfaceColor: #1b1b1e;
-  --appMutedFillColor: #1b1b1e;
-  --appTintSurfaceColor: #151517;
-  --appTintFillColor: #1b1b1e;
-  --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
-
-  --appBorderColor: rgba(242, 239, 233, 0.12);
-  --appHairlineColor: rgba(255, 255, 255, 0.06);
-  --appControlBorderColor: #7c7870;
-  --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
-  --appActionBarBorderColor: var(--appControlBorderColor);
-
-  --appCardShadow: none;
-  --appHoverShadow: none;
-  --appAccentShadow: none;
-  --appOverlayShadow: none;
-  --appScrimColor: rgba(0, 0, 0, 0.6);
-  --appFocusRingColor: var(--heraBlueColor);
-  --appHeroGradient: var(--appCanvasColor);
+body.dark-theme {
+  --appScrimColor: color-mix(in oklab, var(--cj-stone-1000) 64%, transparent);
 }

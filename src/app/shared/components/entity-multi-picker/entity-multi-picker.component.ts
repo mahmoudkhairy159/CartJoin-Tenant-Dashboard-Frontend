@@ -100,12 +100,12 @@ let nextEntityMultiPickerId = 0;
     .entity-multi-picker__hint {
       margin: 0;
       color: var(--paragraphColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .entity-multi-picker__error {
       margin: 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--dangerColor);
     }
 
@@ -130,7 +130,7 @@ let nextEntityMultiPickerId = 0;
          (a validation error on the host form) used to bleed its colour in —
          dark-red text on the dark chip (axe-unreadable, <3:1). */
       color: var(--appTextColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
 
       bdi {
         min-width: 0;

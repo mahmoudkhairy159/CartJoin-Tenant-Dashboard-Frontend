@@ -5,7 +5,7 @@
     'reviewReminders.refresh' | translate
   }}</app-action-button>
   @if (loading()) {
-    <p role="status">{{ 'reviewReminders.loading' | translate }}</p>
+    <app-loading-block [label]="'reviewReminders.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <p role="alert">{{ 'reviewReminders.error' | translate }}</p>
   } @else if (data(); as result) {
@@ -107,7 +107,7 @@
             }}</app-action-button>
           </div>
           @if (detailLoading()) {
-            <p role="status">{{ 'reviewReminders.loadingDetails' | translate }}</p>
+            <app-loading-block [label]="'reviewReminders.loadingDetails' | translate" [repeat]="3" />
           } @else if (detailError()) {
             <p role="alert">{{ 'reviewReminders.detailError' | translate }}</p>
             <app-action-button variant="secondary" (clicked)="inspect(selectedId)">{{

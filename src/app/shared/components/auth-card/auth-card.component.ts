@@ -53,7 +53,7 @@ import { I18nService } from '@core/i18n/i18n.service';
        (radius/shadow/dark surface) are the template's own. */
     .tagus-form {
       padding: 35px;
-      background-color: var(--whiteColor);
+      background-color: var(--appSurfaceColor);
       border-radius: 12px;
       box-shadow: var(--appCardShadow);
     }
@@ -72,7 +72,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     .auth-card__wordmark {
       color: var(--blackColor);
       font-family: var(--appFontDisplay);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       font-weight: 500;
       letter-spacing: 0;
     }
@@ -82,12 +82,12 @@ import { I18nService } from '@core/i18n/i18n.service';
       margin-bottom: 28px;
 
       h2 {
-        font-size: 26px;
+        font-size: var(--cj-text-2xl);
       }
 
       p {
         margin-block: 8px 0;
-        font-size: 15px;
+        font-size: var(--cj-text-md);
         line-height: 1.6;
       }
     }
@@ -98,7 +98,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       }
 
       .auth-card__wordmark {
-        color: var(--whiteColor);
+        color: var(--appHeadingColor);
       }
     }
 
@@ -115,11 +115,11 @@ import { I18nService } from '@core/i18n/i18n.service';
         margin-bottom: 20px;
 
         h2 {
-          font-size: 21px;
+          font-size: var(--cj-text-xl);
         }
 
         p {
-          font-size: 14px;
+          font-size: var(--cj-text-md);
         }
       }
     }

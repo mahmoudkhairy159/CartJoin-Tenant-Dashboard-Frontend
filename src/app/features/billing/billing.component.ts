@@ -11,7 +11,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -22,6 +21,11 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { BillingInvoiceStatus } from '@domain/enums/billing-invoice-status';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { StatusChipVariant } from '@shared/components/status-chip/enum-colors';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BillingApiService } from './billing-api.service';
 import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
@@ -50,13 +54,16 @@ interface QuoteReview {
   imports: [
     FormsModule,
     MatCardModule,
-    MatButtonModule,
     MatFormFieldModule,
     MatSelectModule,
     TranslatePipe,
     HasPermissionDirective,
     LocalDateTimePipe,
     BillingNotificationSettingsComponent,
+    ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
   ],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
@@ -87,6 +94,13 @@ export class BillingComponent {
   readonly resources = ['products', 'vendors', 'staff'] as const;
   readonly cycles = BillingCycle;
   readonly invoiceStatuses = BillingInvoiceStatus;
+  /** Invoice state → chip tone: pending waits, paid is done, void is inert, failed needs action. */
+  readonly invoiceStatusVariant: Readonly<Record<number, StatusChipVariant>> = {
+    [BillingInvoiceStatus.PENDING]: 'warning',
+    [BillingInvoiceStatus.PAID]: 'success',
+    [BillingInvoiceStatus.VOID]: 'muted',
+    [BillingInvoiceStatus.FAILED]: 'danger',
+  };
   readonly selectedPlan = signal<number | null>(null);
   readonly offer = computed(() => this.plans().find((plan) => plan.id === this.selectedPlan()));
   private readonly reads: Partial<Record<BillingSection, Subscription>> = {};

@@ -6,6 +6,8 @@ import { finalize, Observable, Subscription } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { downloadBlob } from '@shared/utils/download-blob';
 
 interface BostaBooking {
@@ -26,7 +28,7 @@ interface BostaBooking {
 @Component({
   selector: 'app-bosta-booking',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, HasPermissionDirective],
+  imports: [ActionButtonComponent, AlertComponent, FormsModule, TranslatePipe, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (booking(); as value) {
@@ -35,9 +37,9 @@ interface BostaBooking {
           <div class="card-body">
             <div class="d-flex justify-content-between gap-2">
               <h3 class="h5">{{ 'bostaBooking.title' | translate }}</h3>
-              <button type="button" class="btn btn-outline-secondary" (click)="reload()">
+              <app-action-button icon="ri-refresh-line" (clicked)="reload()">
                 {{ 'bostaBooking.refresh' | translate }}
-              </button>
+              </app-action-button>
             </div>
             @if (!value.available) {
               <p>{{ 'bostaBooking.disabled' | translate }}</p>
@@ -62,22 +64,25 @@ interface BostaBooking {
                 <dt>{{ 'bostaBooking.cod-collected' | translate }}</dt><dd><bdi>{{ value.cod_collected ?? '—' }}</bdi></dd>
               </dl>
               @if (value.cod_reported !== null && value.cod_reported !== undefined && value.cod_due !== value.cod_collected) {
-                <p class="text-danger" role="status">{{ 'bostaBooking.cod-mismatch' | translate }}</p>
+                <app-alert tone="warning">{{ 'bostaBooking.cod-mismatch' | translate }}</app-alert>
               }
             }
             @if (value.waybill_available) {
-              <button type="button" class="btn btn-outline-primary" [disabled]="busy()" (click)="download()">
+              <app-action-button icon="ri-download-2-line" [disabled]="busy()" (clicked)="download()">
                 {{ 'bostaBooking.waybill' | translate }}
-              </button>
+              </app-action-button>
             } @else if (value.waybill_needs_review) {
               <p>{{ 'bostaBooking.waybill-review' | translate }}</p>
             }
             <ng-container *appHasPermission="'shipping-labels.create'">
               @if (value.available && value.can_book !== false && (!value.status || value.status === 'failed')) {
                 <form class="row g-2 align-items-end" (ngSubmit)="request()">
-                  <label class="col-sm">{{ 'bostaBooking.district' | translate }}
-                    <input class="form-control" name="district" [(ngModel)]="district" dir="ltr" required />
-                  </label>
+                  <div class="col-sm">
+                    <label class="d-block" for="bosta-district">{{ 'bostaBooking.district' | translate }}</label>
+                    <input id="bosta-district" class="form-control" name="district" [(ngModel)]="district" dir="ltr" required
+                      aria-describedby="bosta-district-hint" />
+                    <p class="app-field-hint" id="bosta-district-hint">{{ 'bostaBooking.districtHint' | translate }}</p>
+                  </div>
                   <label class="col-sm">{{ 'bostaBooking.size' | translate }}
                     <select class="form-select" name="size" [(ngModel)]="size">
                       @for (sizeOption of sizes; track sizeOption) {
@@ -86,15 +91,15 @@ interface BostaBooking {
                     </select>
                   </label>
                   <div class="col-sm-auto">
-                    <button type="submit" class="btn btn-primary" [disabled]="busy() || !district.trim()">
+                    <app-action-button variant="primary" type="submit" [disabled]="!district.trim()" [loading]="busy()">
                       {{ 'bostaBooking.book' | translate }}
-                    </button>
+                    </app-action-button>
                   </div>
                 </form>
               } @else if (value.status === 'queued') {
-                <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="withdraw()">
+                <app-action-button variant="danger" [disabled]="busy()" (clicked)="withdraw()">
                   {{ 'bostaBooking.withdraw' | translate }}
-                </button>
+                </app-action-button>
               } @else if (value.available && value.status === 'review') {
                 <form class="row g-2 align-items-end" (ngSubmit)="recover()">
                   <label class="col-sm">{{ 'bostaBooking.tracking' | translate }}
@@ -102,9 +107,9 @@ interface BostaBooking {
                       dir="ltr" maxlength="90" pattern="[A-Za-z0-9_\\-]{1,90}" required />
                   </label>
                   <div class="col-sm-auto">
-                    <button type="submit" class="btn btn-primary" [disabled]="busy() || trackingInput.invalid">
+                    <app-action-button variant="primary" type="submit" [disabled]="!!trackingInput.invalid" [loading]="busy()">
                       {{ 'bostaBooking.recover' | translate }}
-                    </button>
+                    </app-action-button>
                   </div>
                 </form>
               }

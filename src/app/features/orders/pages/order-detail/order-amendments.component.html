@@ -2,9 +2,9 @@
   <div class="card-body">
     <div class="d-flex justify-content-between gap-2">
       <h3 class="h5">{{ 'orderAmendments.title' | translate }}</h3>
-      <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="refresh()">
+      <app-action-button icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
         {{ 'orderAmendments.refresh' | translate }}
-      </button>
+      </app-action-button>
     </div>
     @if (error()) {
       <p class="text-danger" role="alert">{{ 'orderAmendments.failed' | translate }}</p>
@@ -53,14 +53,14 @@
                   [(ngModel)]="buyerReviewReasons[request.id]" [disabled]="buyerBusy()"></textarea>
               </label>
               <div class="d-flex flex-wrap gap-2 mt-2">
-                <button type="button" class="btn btn-primary" [disabled]="buyerBusy()" (click)="reviewBuyerRequest(request.id, 'approve')"
-                  data-testid="buyer-review-approve">
+                <app-action-button variant="primary" [disabled]="buyerBusy()" (clicked)="reviewBuyerRequest(request.id, 'approve')"
+                  testId="buyer-review-approve">
                   {{ 'orderAmendments.buyer.approve' | translate }}
-                </button>
-                <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || !buyerReviewReasons[request.id]?.trim()"
-                  (click)="reviewBuyerRequest(request.id, 'decline')" data-testid="buyer-review-decline">
+                </app-action-button>
+                <app-action-button [disabled]="buyerBusy() || !buyerReviewReasons[request.id]?.trim()"
+                  (clicked)="reviewBuyerRequest(request.id, 'decline')" testId="buyer-review-decline">
                   {{ 'orderAmendments.buyer.decline' | translate }}
-                </button>
+                </app-action-button>
               </div>
             }
           </article>
@@ -69,14 +69,14 @@
         }
         @if (page.pagination.last_page > 1) {
           <nav class="d-flex gap-2 mt-3" [attr.aria-label]="'orderAmendments.buyer.title' | translate">
-            <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || page.pagination.current_page <= 1"
-              (click)="loadBuyerRequests(page.pagination.current_page - 1)">{{ 'orderAmendments.buyer.previous' | translate }}</button>
-            <button type="button" class="btn btn-outline-secondary" [disabled]="buyerBusy() || page.pagination.current_page >= page.pagination.last_page"
-              (click)="loadBuyerRequests(page.pagination.current_page + 1)">{{ 'orderAmendments.buyer.next' | translate }}</button>
+            <app-action-button [disabled]="buyerBusy() || page.pagination.current_page <= 1"
+              (clicked)="loadBuyerRequests(page.pagination.current_page - 1)">{{ 'orderAmendments.buyer.previous' | translate }}</app-action-button>
+            <app-action-button [disabled]="buyerBusy() || page.pagination.current_page >= page.pagination.last_page"
+              (clicked)="loadBuyerRequests(page.pagination.current_page + 1)">{{ 'orderAmendments.buyer.next' | translate }}</app-action-button>
           </nav>
         }
       } @else if (!buyerError() && buyerBusy()) {
-        <p role="status">{{ 'orderAmendments.buyer.loading' | translate }}</p>
+        <app-loading-block [label]="'orderAmendments.buyer.loading' | translate" [repeat]="3" />
       }
     </section>
     @if (addressState(); as state) {
@@ -95,9 +95,11 @@
               <textarea class="form-control" name="addressReason" [(ngModel)]="addressReason" maxlength="500" required></textarea>
             </label>
           </div>
-          <button type="submit" class="btn btn-primary mt-2" [disabled]="busy() || addressForm.invalid">
-            {{ 'orderAmendments.save-address' | translate }}
-          </button>
+          <div class="mt-2">
+            <app-action-button variant="primary" type="submit" [disabled]="busy() || !!addressForm.invalid">
+              {{ 'orderAmendments.save-address' | translate }}
+            </app-action-button>
+          </div>
         </form>
       } @else {
         <p>{{ 'orderAmendments.address-unavailable' | translate }}</p>
@@ -123,9 +125,11 @@
             {{ 'orderAmendments.reason' | translate }}
             <textarea class="form-control" name="reductionReason" [(ngModel)]="reductionReason" maxlength="500" required></textarea>
           </label>
-          <button type="submit" class="btn btn-primary mt-2" [disabled]="busy() || quantityForm.invalid">
-            {{ 'orderAmendments.request-reduction' | translate }}
-          </button>
+          <div class="mt-2">
+            <app-action-button variant="primary" type="submit" [disabled]="busy() || !!quantityForm.invalid">
+              {{ 'orderAmendments.request-reduction' | translate }}
+            </app-action-button>
+          </div>
         </form>
       } @else {
         <p>{{ 'orderAmendments.reduction-unavailable' | translate }}</p>
@@ -138,9 +142,9 @@
               {{ 'orderAmendments.abandon-reason' | translate }}
               <input class="form-control" name="abandonReason" [(ngModel)]="abandonReasons[receipt.id]" maxlength="500" required />
             </label>
-            <button class="btn btn-outline-secondary" type="submit" [disabled]="busy() || !abandonReasons[receipt.id]?.trim()">
+            <app-action-button variant="danger" type="submit" [disabled]="busy() || !abandonReasons[receipt.id]?.trim()">
               {{ 'orderAmendments.abandon' | translate }}
-            </button>
+            </app-action-button>
           </form>
         }
       }

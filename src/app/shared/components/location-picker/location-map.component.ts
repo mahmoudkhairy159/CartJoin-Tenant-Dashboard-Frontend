@@ -40,7 +40,7 @@ import { GoogleMapsLoader } from '@core/maps/google-maps-loader.service';
     .location-map__state {
       margin: 0;
       color: var(--paragraphColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
   `,
 })

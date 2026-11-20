@@ -36,7 +36,7 @@
   background: transparent;
   color: var(--appTextColor);
   font-size: var(--appTextSmall);
-  font-weight: 500;
+  font-weight: var(--cj-weight-medium);
   cursor: pointer;
   &:focus-visible {
     outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
@@ -46,7 +46,7 @@
   background: var(--appSurfaceColor);
   color: var(--appHeadingColor);
 }
-@media (max-width: 991px) {
+@media (max-width: 1023.98px) {
   .report-view__toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -54,7 +54,7 @@
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 575px) {
+@media (max-width: 479.98px) {
   .report-view__toolbar {
     grid-template-columns: minmax(0, 1fr);
   }

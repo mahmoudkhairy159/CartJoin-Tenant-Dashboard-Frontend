@@ -30,11 +30,13 @@ import {
   latestMonth,
   monthQuery,
 } from './lifecycle.model';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-merchant-lifecycle',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,
