@@ -1,3 +1,5 @@
+import type { JsonEditorValue } from '@cartjoin/dashboard-core/json-value-editor';
+
 import { PromotionStatus } from '@domain/enums/promotion-status';
 
 /**
@@ -11,25 +13,26 @@ import { PromotionStatus } from '@domain/enums/promotion-status';
  *   (`string|max:100`), not enums. The backend ships no catalogue of accepted
  *   values on this guard, so this client cannot offer a picker for any of
  *   them without inventing one.
- * - **`payload_json` is `nullable|array` with no declared shape.** Whatever
- *   the pricing stage reads out of it is not described anywhere the client can
- *   see, so the editor treats it as JSON and validates only that it parses.
+ * - **`payload_json` accepts an object, a list, or null.** Known kinds have
+ *   server-side requirements, while custom kinds can carry arbitrary settings.
  * - **A promotion is always born a draft.** `status` on create accepts only
  *   `DRAFT`; on update it accepts `DRAFT`, `ENDED` and `CANCELLED` but
  *   deliberately **not `ACTIVE`** — going live has to run the overlap check,
  *   which only `POST /promotions/{id}/activate` performs.
  */
 
+export type PromotionSettings = JsonEditorValue;
+
 export interface PromotionRule {
   id: number;
   condition_type: string;
-  payload_json: Record<string, unknown> | null;
+  payload_json: PromotionSettings;
 }
 
 export interface PromotionReward {
   id: number;
   reward_type: string;
-  payload_json: Record<string, unknown> | null;
+  payload_json: PromotionSettings;
 }
 
 export interface Promotion {
@@ -55,12 +58,12 @@ export interface Promotion {
 /** One rule or reward as the write requests accept it — no `id`. */
 export interface PromotionRulePayload {
   condition_type: string;
-  payload_json: Record<string, unknown> | null;
+  payload_json: PromotionSettings;
 }
 
 export interface PromotionRewardPayload {
   reward_type: string;
-  payload_json: Record<string, unknown> | null;
+  payload_json: PromotionSettings;
 }
 
 /**

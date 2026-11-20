@@ -72,7 +72,7 @@ import {
   ],
   template: `
     @if (status() === 'loading') {
-      <app-loading-block [label]="'products.variants.loading' | translate" />
+      <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'products.variants.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         data-testid="product-variants-error"

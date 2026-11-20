@@ -42,7 +42,7 @@
   <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.coupons.create" descriptionId="create-coupon-plan" />
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'coupons.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'coupons.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'coupons.list.error.title' | translate"

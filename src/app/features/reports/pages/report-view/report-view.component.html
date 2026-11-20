@@ -139,7 +139,7 @@
     }
 
     @if (status() === 'loading') {
-      <app-loading-block [label]="'reports.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'reports.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         [title]="'reports.error.title' | translate"

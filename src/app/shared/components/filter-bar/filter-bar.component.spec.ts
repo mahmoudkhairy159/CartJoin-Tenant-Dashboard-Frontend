@@ -396,7 +396,7 @@ describe('FilterBarComponent entity filters', () => {
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
-    expect(sourceRequests).toContainEqual({ search: 'acme', per_page: 100 });
+    expect(sourceRequests).toContainEqual({ search: 'acme', per_page: 20 });
   });
 
   it('emits the selected entity id as a scalar query value', () => {

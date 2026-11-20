@@ -3,7 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
+import { SkeletonComponent, SkeletonKind } from '@cartjoin/dashboard-core/skeleton';
 
 /** Per-widget lifecycle — see `DashboardComponent`. */
 export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden' | 'error';
@@ -41,12 +41,16 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
           </mat-card-header>
         }
 
-        <mat-card-content>
+        <mat-card-content [attr.aria-busy]="refreshing() || null">
           @switch (status()) {
             @case ('loading') {
-              <app-skeleton
+              <cj-skeleton
                 [attr.data-testid]="'dashboard-widget-skeleton-' + widgetKey()"
-                [repeat]="skeletonRows()"
+                [kind]="skeletonKind()"
+                [columns]="skeletonColumns()"
+                [label]="'loading.skeleton' | translate"
+                [repeat]="skeletonKind() === 'chart' ? 1 : skeletonRows()"
+                style="--cj-skeleton-chart-size: 270px"
               />
             }
             @case ('error') {
@@ -120,6 +124,9 @@ export class DashboardTileComponent {
   readonly subtitle = input<string | null>(null);
   readonly errorMessage = input('errors.generic');
   readonly skeletonRows = input(3);
+  readonly skeletonColumns = input(4);
+  readonly skeletonKind = input<SkeletonKind>('text');
+  readonly refreshing = input(false);
   /** Draw the Tagus header rule under the title. */
   readonly divider = input(true);
   readonly showHeading = input(true);

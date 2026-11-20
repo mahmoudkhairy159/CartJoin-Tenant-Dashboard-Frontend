@@ -164,10 +164,10 @@
             <section class="mt-4">
               <h6 class="mb-3">{{ 'flashSales.detail.image' | translate }}</h6>
               <img
+                appImage appImagePlaceholder
                 [src]="imageUrl"
                 alt=""
                 class="flash-sale-detail__hero"
-                loading="lazy"
                 data-testid="flash-sale-image"
               />
             </section>
@@ -178,7 +178,7 @@
       <ng-template appDetailTabContent="products">
         <div class="app-detail-tabs__panel">
           @if (productStatus() === 'loading' && !productPage()) {
-            <app-loading-block [label]="'flashSaleProducts.loading' | translate" />
+            <app-loading-block layout="table" [columnCount]="(productColumns()).length" [label]="'flashSaleProducts.loading' | translate" />
           } @else if (productStatus() === 'error' && !productPage()) {
             <app-error-state
               [title]="'flashSaleProducts.error.title' | translate"

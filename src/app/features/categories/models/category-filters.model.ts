@@ -29,6 +29,8 @@ export const CATEGORY_FILTER_SPEC: FilterSpec<CategoryFilters> = {
 export type CategoryListQuery = ListQuery<CategoryFilters>;
 
 export interface CategoryDropdownQuery {
+  page?: number;
+  excludeSubtreeId?: number;
   search?: string;
   per_page?: number;
   parentId?: number;

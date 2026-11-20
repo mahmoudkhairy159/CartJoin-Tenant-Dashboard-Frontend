@@ -64,6 +64,7 @@ export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListIt
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,
+        page: query.page,
         per_page: query.per_page ?? TAX_DROPDOWN_PAGE_SIZE,
         isActive: query.isActive,
         countryId: query.countryId,
@@ -72,7 +73,7 @@ export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListIt
   }
 
   /** `CrudApiService.listDropdown` narrowed onto {@link dropdown}. */
-  override listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
-    return this.dropdown({ search });
+  override listDropdown(search?: string, perPage?: number, page?: number): Observable<Paginated<DropdownOption> | undefined> {
+    return this.dropdown({ search, per_page: perPage, page });
   }
 }

@@ -566,12 +566,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
             route: '/gift-cards/exports',
             permission: 'gift-cards.export',
           },
-          {
-            label: 'nav.giftCardPolicies',
-            icon: 'ri-settings-3-line',
-            route: '/gift-card-policies',
-            permission: GIFT_CARD_POLICY_PERMISSIONS.show,
-          },
         ],
       },
       {
@@ -793,38 +787,44 @@ export const NAV_ITEMS: readonly NavItem[] = [
       {
         label: 'nav.reports',
         icon: 'ri-bar-chart-box-line',
-        route: '/reports',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'cohortReports.title',
-        icon: 'ri-group-line',
-        route: '/reports/customer-cohorts',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'merchantLifecycle.title',
-        icon: 'ri-store-3-line',
-        route: '/reports/merchant-lifecycle',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'orderOperations.title',
-        icon: 'ri-truck-line',
-        route: '/reports/order-operations',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'shoppingFunnel.title',
-        icon: 'ri-filter-line',
-        route: '/reports/shopping-funnel',
-        permission: REPORT_PERMISSIONS.show,
-      },
-      {
-        label: 'bannerPerformance.title',
-        icon: 'ri-bar-chart-box-line',
-        route: '/reports/banner-performance',
-        permission: REPORT_PERMISSIONS.show,
+        children: [
+          {
+            label: 'reports.title',
+            icon: 'ri-bar-chart-box-line',
+            route: '/reports',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'cohortReports.title',
+            icon: 'ri-group-line',
+            route: '/reports/customer-cohorts',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'merchantLifecycle.title',
+            icon: 'ri-store-3-line',
+            route: '/reports/merchant-lifecycle',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'orderOperations.title',
+            icon: 'ri-truck-line',
+            route: '/reports/order-operations',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'shoppingFunnel.title',
+            icon: 'ri-filter-line',
+            route: '/reports/shopping-funnel',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'bannerPerformance.title',
+            icon: 'ri-bar-chart-box-line',
+            route: '/reports/banner-performance',
+            permission: REPORT_PERMISSIONS.show,
+          },
+        ],
       },
       {
         label: 'nav.searchQueryLog',
@@ -858,6 +858,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-map-pin-line',
         route: '/tenant-branches',
         permission: TENANT_BRANCH_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.giftCardPolicies',
+        icon: 'ri-settings-3-line',
+        route: '/gift-card-policies',
+        permission: GIFT_CARD_POLICY_PERMISSIONS.show,
       },
       {
         label: 'nav.workingHours',
@@ -904,34 +910,53 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: 'subscriptions.show',
       },
       {
-        label: 'nav.discovery',
-        icon: 'ri-store-3-line',
-        route: '/discovery',
-        permission: 'discovery.manage',
-      },
-      {
-        label: 'cartRecovery.title',
-        icon: 'ri-mail-send-line',
-        route: '/cart-recovery',
-        permission: 'cart-recovery.show',
-      },
-      {
-        label: 'operations.title',
+        label: 'nav.operations',
         icon: 'ri-briefcase-line',
-        route: '/marketplace-operations',
-        permission: 'marketplace-operations.show',
-      },
-      {
-        label: 'featurePolicies.title',
-        icon: 'ri-list-settings-line',
-        route: '/feature-policies',
-        permission: FEATURE_POLICY_PERMISSIONS.manage,
+        children: [
+          {
+            label: 'nav.discovery',
+            icon: 'ri-store-3-line',
+            route: '/discovery',
+            permission: 'discovery.manage',
+          },
+          {
+            label: 'cartRecovery.title',
+            icon: 'ri-mail-send-line',
+            route: '/cart-recovery',
+            permission: 'cart-recovery.show',
+          },
+          {
+            label: 'operations.title',
+            icon: 'ri-briefcase-line',
+            route: '/marketplace-operations',
+            permission: 'marketplace-operations.show',
+          },
+        ],
       },
       {
         label: 'nav.storeSettings',
         icon: 'ri-settings-3-line',
-        route: '/settings',
-        permission: STORE_SETTINGS_PERMISSIONS.show,
+        children: [
+          {
+            label: 'featurePolicies.title',
+            icon: 'ri-list-settings-line',
+            route: '/feature-policies',
+            permission: FEATURE_POLICY_PERMISSIONS.manage,
+          },
+          {
+            label: 'nav.storeSettings',
+            icon: 'ri-settings-3-line',
+            route: '/settings',
+            permission: STORE_SETTINGS_PERMISSIONS.show,
+          },
+          {
+            // Any of the four Core keys is enough to have something to read.
+            label: 'nav.referenceData',
+            icon: 'ri-book-2-line',
+            route: '/reference-data',
+            permission: REFERENCE_DATA_ROUTE_PERMISSIONS,
+          },
+        ],
       },
       {
         label: 'nav.notifications',
@@ -955,13 +980,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-webhook-line',
         route: '/webhooks',
         permission: WEBHOOK_PERMISSIONS.show,
-      },
-      {
-        // Any of the four Core keys is enough to have something to read.
-        label: 'nav.referenceData',
-        icon: 'ri-book-2-line',
-        route: '/reference-data',
-        permission: REFERENCE_DATA_ROUTE_PERMISSIONS,
       },
     ],
   },

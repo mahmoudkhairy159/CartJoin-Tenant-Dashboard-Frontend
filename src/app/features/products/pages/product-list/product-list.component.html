@@ -54,6 +54,7 @@
   <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.catalog.create" resource="products" />
 
   <app-list-page
+    [columnCount]="(columns()).length"
     [status]="status()"
     [hasData]="!!page()"
     [hasItems]="(page()?.items?.length ?? 0) > 0"
@@ -129,6 +130,7 @@
           <app-media-cell
             [name]="row.name ?? ('products.emptyValue' | translate)"
             [imageUrl]="row.image_url"
+            [imageSources]="row.image_variants"
             icon="ri-shopping-bag-3-line"
           />
         </ng-template>

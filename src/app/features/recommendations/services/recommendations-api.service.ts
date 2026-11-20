@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
 import { RecommendationRail } from '@domain/enums/recommendation-rail';
 import {
   RecommendationExclusion,
@@ -45,9 +46,6 @@ export interface RecommendationPerformanceQuery {
  *   (`product_id` + `scope`, or `product_id` + `related_product_id` +
  *   `placement`), so there is no id to put in the path. `ApiClient.delete`
  *   takes no body, which is why these two go through `request()` directly.
- * - **The exclusion list is not paginated** and arrives as
- *   `{ exclusions: [...] }`, so it is unwrapped here rather than at every
- *   call site.
  *
  * ⚠️ **There is no route that lists pins.** A pin can be created and removed,
  * but never read back, so no screen can show what is currently pinned.
@@ -64,11 +62,19 @@ export class RecommendationsApiService {
   // Exclusions
   // ------------------------------------------------------------------
 
-  /** Unwraps `{ exclusions: [...] }`; the route does not paginate. */
-  listExclusions(): Observable<readonly RecommendationExclusion[]> {
-    return this.api
-      .get<RecommendationExclusionList>(this.exclusionsPath)
-      .pipe(map((result) => result?.exclusions ?? []));
+  listExclusions(page = 1, perPage = 15): Observable<Paginated<RecommendationExclusion>> {
+    return this.api.get<RecommendationExclusionList>(this.exclusionsPath, {
+      params: toQueryParams({ page, per_page: perPage }),
+    }).pipe(map((result) => {
+      const items = [...(result?.exclusions ?? [])];
+      return {
+        items,
+        pagination: result?.pagination ?? {
+          current_page: 1, last_page: 1, per_page: perPage, total: items.length,
+          from: items.length ? 1 : null, to: items.length || null,
+        },
+      };
+    }));
   }
 
   createExclusion(

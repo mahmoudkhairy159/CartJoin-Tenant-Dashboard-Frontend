@@ -1,8 +1,9 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -36,15 +37,19 @@ export interface StoreSettingsWriteOptions {
 @Injectable({ providedIn: 'root' })
 export class StoreSettingsApiService {
   private readonly api = inject(ApiClient);
+  private readonly cache = inject(ReferenceDataCache);
 
   show(): Observable<TenantSettings | undefined> {
-    return this.api.get<TenantSettings>('settings');
+    return this.cache.read('configuration', { path: 'settings' }, () =>
+      this.api.get<TenantSettings>('settings'),
+    );
   }
 
   currencyOptions(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
-    return this.api.get<Paginated<DropdownOption>>('settings/currencies', {
+    const fetch = () => this.api.get<Paginated<DropdownOption>>('settings/currencies', {
       params: toQueryParams({ search: query.search, per_page: query.per_page }),
     });
+    return query.search ? fetch() : this.cache.read('currencies', { ...query, path: 'settings/currencies' }, fetch);
   }
 
   /** Resolves to `undefined` on success: the route answers a message only. */
@@ -52,7 +57,10 @@ export class StoreSettingsApiService {
     payload: TenantSettingsPayload,
     options: StoreSettingsWriteOptions = {},
   ): Observable<void> {
-    return this.api.put<never>('settings', payload, options).pipe(map(() => undefined));
+    return this.api.put<never>('settings', payload, options).pipe(
+      tap(() => this.cache.invalidate('configuration', { path: 'settings' })),
+      map(() => undefined),
+    );
   }
 
   /**

@@ -45,11 +45,11 @@ describe('CategoriesApiService', () => {
    * Here the controller reads the acting store from the token, so the call is
    * bare — sending a tenant would be both wrong and unnecessary.
    */
-  it('asks for the tree with no parameters at all', () => {
-    service.tree().subscribe();
+  it('pages one branch within the authenticated tenant', () => {
+    service.tree({ parentId: 8, page: 2, per_page: 10 }).subscribe();
 
     const request = expectOne('/category/categories/tree', 'GET');
-    expect(request.request.params.keys()).toEqual([]);
+    expect(request.request.params.keys()).toEqual(['parent_id', 'page', 'per_page']);
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     request.flush(envelope([]));
   });

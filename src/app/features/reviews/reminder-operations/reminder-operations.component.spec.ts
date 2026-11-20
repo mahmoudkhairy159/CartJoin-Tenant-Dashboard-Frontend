@@ -137,6 +137,25 @@ describe('Review reminder operator decisions', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.empty')).not.toBeNull();
   });
+  it('keeps previous rows and same-record detail visible during refresh', () => {
+    const { fixture, component, api } = setup();
+    const list = new Subject<ReminderListing>();
+    api.list.mockReturnValueOnce(list);
+    component.load();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    expect(component.data()?.items[0]?.id).toBe(17);
+    list.next(listing());
+
+    component.inspect(17);
+    const record = new Subject<ReminderDetail>();
+    api.show.mockReturnValueOnce(record);
+    component.inspect(17, 2);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-loading-block')).toBeNull();
+    expect(component.detail()?.work.id).toBe(17);
+    record.next(detail());
+  });
   it('uses server pages and clears a selected detail before another page is read', () => {
     const { fixture, component, api } = setup();
     component.inspect(17);

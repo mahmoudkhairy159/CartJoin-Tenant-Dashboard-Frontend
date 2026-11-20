@@ -94,7 +94,7 @@
       </div>
     }
   } @else if (loading()) {
-    <app-loading-block [label]="'codRemittances.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="cards" [label]="'codRemittances.loading' | translate" [repeat]="3" />
   } @else {
     <app-action-button variant="secondary" (clicked)="load()">{{ 'actions.retry' | translate }}</app-action-button>
   }

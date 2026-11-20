@@ -185,7 +185,7 @@
       <ng-template appDetailTabContent="deliveries">
         <div class="app-detail-tabs__panel">
           @if (deliveryStatus() === 'loading' && !deliveries()) {
-            <app-loading-block [label]="'webhooks.deliveries.loading' | translate" />
+            <app-loading-block layout="table" [columnCount]="(deliveryColumns()).length" [label]="'webhooks.deliveries.loading' | translate" />
           } @else if (deliveryStatus() === 'error' && !deliveries()) {
             <!-- Deliveries have their own permission key, so this may be a 403. -->
             <app-empty-state

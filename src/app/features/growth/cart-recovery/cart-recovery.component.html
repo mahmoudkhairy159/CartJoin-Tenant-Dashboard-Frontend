@@ -5,7 +5,7 @@
     'cartRecovery.refresh' | translate
   }}</app-action-button>
   @if (loading()) {
-    <app-loading-block [label]="'cartRecovery.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="cards" [label]="'cartRecovery.loading' | translate" [repeat]="3" />
   } @else if (error()) {
     <app-alert tone="danger">{{ 'cartRecovery.error' | translate }}</app-alert>
   } @else if (data(); as result) {

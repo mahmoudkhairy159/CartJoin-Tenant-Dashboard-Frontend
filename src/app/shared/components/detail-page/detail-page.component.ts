@@ -21,7 +21,7 @@ import { PageStatus } from '@shared/utils/page-status';
     <section
       class="app-detail-page"
       [class.is-refreshing]="isRefreshing()"
-      [attr.aria-busy]="isRefreshing()"
+      [attr.aria-busy]="status() === 'loading' || isRefreshing()"
     >
       <ng-content select="[detailPageHeader]" />
 
@@ -29,7 +29,7 @@ import { PageStatus } from '@shared/utils/page-status';
         @case ('loading') {
           <mat-card class="mb-25 tagus-card app-detail-page__state">
             <mat-card-content>
-              <app-loading-block [label]="loadingLabel()" />
+              <app-loading-block layout="detail" [label]="loadingLabel()" />
             </mat-card-content>
           </mat-card>
         }
@@ -64,6 +64,12 @@ import { PageStatus } from '@shared/utils/page-status';
         }
       }
     </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-block-size: 100svh;
+    }
   `,
 })
 export class DetailPageComponent {

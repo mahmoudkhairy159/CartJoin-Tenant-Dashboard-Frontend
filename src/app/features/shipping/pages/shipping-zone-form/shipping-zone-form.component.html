@@ -1,7 +1,7 @@
 @if (status() === 'loading') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
-      <app-loading-block [label]="'shippingZones.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'shippingZones.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {

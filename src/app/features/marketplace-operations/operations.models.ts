@@ -1,3 +1,4 @@
+import type { Paginated } from '@core/models/paginated.model';
 import type {
   ProductReviewAction,
   ServiceCaseKind,
@@ -7,10 +8,7 @@ import type {
 } from '@domain/enums';
 import { ReconciliationQueue } from './reconciliation.models';
 
-export interface OperationsPage<T> {
-  items: T[];
-  pagination: { current_page: number; last_page: number; per_page: number; total: number };
-}
+export type OperationsPage<T> = Paginated<T>;
 
 export interface PolicyCopy {
   title: string;

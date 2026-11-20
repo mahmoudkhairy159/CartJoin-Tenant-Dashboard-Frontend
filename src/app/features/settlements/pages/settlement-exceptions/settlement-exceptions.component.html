@@ -20,7 +20,7 @@
   }
 
   @if (state() === 'loading') {
-    <app-loading-block [label]="'settlements.exceptions.loading' | translate" [repeat]="3" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'settlements.exceptions.loading' | translate" [repeat]="3" />
   } @else if (state() === 'error') {
     <app-alert tone="danger">{{ 'errors.generic' | translate }}</app-alert>
     <app-action-button variant="secondary" (clicked)="load()">
@@ -142,12 +142,12 @@
         [tableLabel]="'settlements.exceptions.title' | translate"
         (pageChange)="load($event)"
       >
-        <ng-template appDataTableCell="id" let-item>
+        <ng-template appDataTableCell="reason_label" let-item>
           <a
             [routerLink]="[path, item.id]"
             [attr.aria-label]="('settlements.exceptions.view' | translate) + ' #' + item.id"
           >
-            <bdi dir="ltr">#{{ item.id }}</bdi>
+            {{ item.reason_label }}
           </a>
         </ng-template>
         <ng-template appDataTableCell="last_detected_at" let-item>

@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { TranslationMap } from '@shared/utils/translations';
 import { BannerPlacement } from '@domain/enums/banner-placement';
 
@@ -27,8 +28,10 @@ export interface Banner {
   /** Raw S3 storage keys — never render as URLs. */
   image?: string | null;
   image_url: string | null;
+  image_variants?: readonly ImageSource[];
   mobile_image?: string | null;
   mobile_image_url: string | null;
+  mobile_image_variants?: readonly ImageSource[];
   link_url: string | null;
   destination_type?: BannerDestinationType | null;
   destination_id?: number | null;

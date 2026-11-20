@@ -1,3 +1,5 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
+import { Paginated, Pagination } from '@core/models/paginated.model';
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -20,22 +22,20 @@ export interface PublicationWorkspace {
     review_notes: string | null;
   } | null;
   offers: PublicationOffer[];
-  pagination: { current_page: number; last_page: number };
+  pagination: Pagination;
 }
-export interface PublicationCatalog {
-  data: { id: number; name: Record<string, string> }[];
-  pagination: { current_page: number; last_page: number };
-}
+export type PublicationCatalog = Paginated<{ id: number; name: Record<string, string> }>;
+
 @Injectable({ providedIn: 'root' })
 export class DiscoveryApiService extends CrudApiService<PublicationOffer> {
   constructor() {
     super(inject(ApiClient), 'discovery');
   }
-  workspace(page = 1) {
-    return this.api.get<PublicationWorkspace>('discovery', { params: { page } });
+  workspace(page = 1, perPage?: number) {
+    return this.api.get<PublicationWorkspace>('discovery', { params: offsetPageParams(page, perPage) });
   }
-  catalog(search = '', page = 1) {
-    return this.api.get<PublicationCatalog>('discovery/catalog', { params: { search, page } });
+  catalog(search = '', page = 1, perPage?: number) {
+    return this.api.get<PublicationCatalog>('discovery/catalog', { params: { search, ...offsetPageParams(page, perPage) } });
   }
   store(opted_in: boolean, storefront_url: string) {
     return this.api.put<PublicationWorkspace>('discovery/store', {

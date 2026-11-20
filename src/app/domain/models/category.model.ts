@@ -57,9 +57,9 @@ export interface Category {
   translations?: CategoryTranslations;
 }
 
-/** `/tree` node: same resource with the recursive children relation loaded. */
+/** A single tree level row, with the direct-child count. */
 export interface CategoryTreeNode extends Category {
-  children: CategoryTreeNode[];
+  children_count: number;
 }
 
 export interface CategoryLocalePayload {

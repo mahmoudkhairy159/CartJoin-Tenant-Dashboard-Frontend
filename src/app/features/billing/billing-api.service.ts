@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import {
   BillingOverview,
   BillingPlan,
@@ -15,15 +16,17 @@ export class BillingApiService {
   overview() {
     return this.api.get<BillingOverview>(this.base);
   }
-  plans() {
-    return this.api.get<BillingPlan[]>('subscription/plans');
+  plans(query: { page?: number; per_page?: number; search?: string } = {}) {
+    return this.api.get<BillingPage<BillingPlan>>('subscription/plans', {
+      params: { ...query, ...offsetPageParams(query.page, query.per_page) },
+    });
   }
   readiness() {
     return this.api.get<SetupReadiness>('onboarding');
   }
-  invoices(page = 1) {
+  invoices(page = 1, perPage?: number) {
     return this.api.get<BillingPage<BillingInvoice>>(this.base + '/invoices', {
-      params: { page },
+      params: offsetPageParams(page, perPage),
     });
   }
   enroll(planId: number) {

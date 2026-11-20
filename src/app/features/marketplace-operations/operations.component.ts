@@ -18,7 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -30,6 +30,7 @@ import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
 import {
@@ -79,6 +80,7 @@ import {
     ActionButtonComponent,
     AlertComponent,
     LoadingBlockComponent,
+    PaginatorComponent,
     StatusChipComponent,
   ],
   templateUrl: './operations.component.html',
@@ -91,6 +93,7 @@ export class OperationsComponent {
   private readonly permissions = inject(PermissionService);
   readonly i18n = inject(I18nService);
   readonly summary = signal<OperationsSummary | null>(null);
+  readonly summarySettled = signal(false);
   readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
   readonly selected = signal<ServiceCase | null>(null);
   readonly policies = signal<ServicePolicy[]>([]);
@@ -166,6 +169,7 @@ export class OperationsComponent {
   policyDraft = this.newPolicy();
   private listVersion = 0;
   private detailVersion = 0;
+  private queueScope?: { key: QueueKey; workspace: string | null };
   private queueVersion = 0;
   private participantVersion = 0;
   private policyVersion = 0;
@@ -189,7 +193,7 @@ export class OperationsComponent {
   loadSummary(): void {
     this.api
       .summary()
-      .pipe(takeUntilDestroyed(this.destroy))
+      .pipe(finalize(() => this.summarySettled.set(true)), takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => this.summary.set(data ?? null),
         error: (error: ApiError) => this.fail(error),
@@ -442,10 +446,13 @@ export class OperationsComponent {
     const key = this.queueKey;
     if (!this.queueKeys().includes(key)) return;
     const workspace = this.workspace();
+    if (this.queueScope?.key !== key || this.queueScope.workspace !== workspace) {
+      this.queue.set(null);
+    }
+    this.queueScope = { key, workspace };
     this.queuePage = page;
     const version = ++this.queueVersion;
     this.loading.set(true);
-    this.queue.set(null);
     this.api
       .queue(key, page)
       .pipe(takeUntilDestroyed(this.destroy))

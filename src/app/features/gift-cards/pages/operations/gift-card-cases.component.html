@@ -4,14 +4,16 @@
 </header>
 @if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
 
-@if (finance && runs(); as history) {
-  <section class="gift-ops-panel">
+@if (finance) {
+  @let history = runs();
+  <section class="gift-ops-panel gift-ops-run-history" [attr.aria-busy]="!history && !error()">
     <header class="gift-ops-heading">
       <h2>{{ 'giftCardOps.runs' | translate }}</h2>
-      @if (history.can_manage) {
+      @if (history?.can_manage) {
         <button type="button" (click)="startRun()" [disabled]="busy()">{{ 'giftCardOps.runNow' | translate }}</button>
       }
     </header>
+    @if (history) {
     <p>{{ 'giftCardOps.lastSuccessful' | translate }} · {{ history.last_successful_run_at ? (history.last_successful_run_at | date:'medium') : ('giftCardOps.none' | translate) }}</p>
     <ul>
       @for (run of history.runs.items; track run.public_id) {
@@ -54,6 +56,9 @@
         </div>
       }
     }
+    } @else if (!error()) {
+      <app-loading-block layout="table" [columnCount]="3" [repeat]="1" [label]="'giftCardOps.loading' | translate" />
+    }
   </section>
 }
 
@@ -80,7 +85,7 @@
       <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="loadCases(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
       <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="loadCases(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
     </div>
-  } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
 </section>
 
 @if (selected(); as item) {

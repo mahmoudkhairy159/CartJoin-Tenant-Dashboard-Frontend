@@ -10,7 +10,7 @@ describe('Discovery offer selection intent', () => {
     const results: Subject<PublicationCatalog>[] = [];
     const api = {
       workspace: vi.fn(() =>
-        of({ store: null, offers: [], pagination: { current_page: 1, last_page: 1 } }),
+        of({ store: null, offers: [], pagination: { current_page: 1, last_page: 1, total: 1, per_page: 20, from: 1, to: 1 } }),
       ),
       catalog: vi.fn(() => {
         const response = new Subject<PublicationCatalog>();
@@ -33,14 +33,14 @@ describe('Discovery offer selection intent', () => {
     expect(component.product).toBeNull();
     expect(component.catalog()).toBeNull();
     results[1]!.next({
-      data: [{ id: 29, name: { en: 'Current match' } }],
-      pagination: { current_page: 1, last_page: 1 },
+      items: [{ id: 29, name: { en: 'Current match' } }],
+      pagination: { current_page: 1, last_page: 1, total: 1, per_page: 20, from: 1, to: 1 },
     });
     results[0]!.next({
-      data: [{ id: 17, name: { en: 'Former match' } }],
-      pagination: { current_page: 1, last_page: 1 },
+      items: [{ id: 17, name: { en: 'Former match' } }],
+      pagination: { current_page: 1, last_page: 1, total: 1, per_page: 20, from: 1, to: 1 },
     });
-    expect(component.catalog()?.data.map((row) => row.id)).toEqual([29]);
+    expect(component.catalog()?.items.map((row) => row.id)).toEqual([29]);
     expect(component.product).toBeNull();
   });
 });

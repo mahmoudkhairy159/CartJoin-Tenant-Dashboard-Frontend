@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -59,6 +60,7 @@ interface NavSection {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    AppImageComponent,
     NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
@@ -81,7 +83,7 @@ interface NavSection {
     >
       <div class="logo bg-white">
         <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
-          <img class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
+          <img appImage loading="eager" class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
           <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
       </div>

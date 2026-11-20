@@ -1,3 +1,4 @@
+import type { Pagination } from '@core/models/paginated.model';
 import { RecommendationExclusionScope } from '@domain/enums/recommendation-exclusion-scope';
 import { RecommendationPlacement } from '@domain/enums/recommendation-placement';
 import { RecommendationRail } from '@domain/enums/recommendation-rail';
@@ -34,7 +35,8 @@ export interface RecommendationExclusion {
 
 /** What `GET recommendations/exclusions` answers: a named array, unpaginated. */
 export interface RecommendationExclusionList {
-  exclusions: readonly RecommendationExclusion[];
+  exclusions?: readonly RecommendationExclusion[];
+  pagination?: Pagination;
 }
 
 /**

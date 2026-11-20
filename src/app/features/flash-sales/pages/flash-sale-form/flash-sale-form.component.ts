@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
@@ -56,6 +57,7 @@ import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     PlanActionStatusComponent,
     DateTimeFieldComponent,
     ReactiveFormsModule,

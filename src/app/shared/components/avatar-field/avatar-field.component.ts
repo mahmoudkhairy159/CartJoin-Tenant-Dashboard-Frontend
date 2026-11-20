@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,12 +34,12 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
   selector: 'app-avatar-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [AppImageComponent, TranslatePipe],
   template: `
     <div class="avatar-field">
       <div class="avatar-field__preview" aria-hidden="true">
         @if (previewUrl(); as url) {
-          <img [src]="url" alt="" />
+          <img appImage appImagePlaceholder [src]="url" alt="" />
         } @else {
           <span class="avatar-field__initials">{{ initials() }}</span>
         }

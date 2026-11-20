@@ -9,13 +9,13 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, Subscription } from 'rxjs';
+import { map, Observable, of, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -24,7 +24,6 @@ import { BillingCycle } from '@domain/enums/billing-cycle';
 import { BillingInvoiceStatus } from '@domain/enums/billing-invoice-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { StatusChipVariant } from '@shared/components/status-chip/enum-colors';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -32,11 +31,15 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import type { DropdownOption } from '@domain/models/dropdown-option.model';
 import { BillingApiService } from './billing-api.service';
 import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
 import {
   BillingOverview,
+  BillingPage,
   BillingPlan,
+  billingPlanOptions,
   BillingQuote,
   BillingInvoice,
   SetupReadiness,
@@ -59,16 +62,16 @@ interface QuoteReview {
   imports: [
     FormsModule,
     MatCardModule,
-    MatFormFieldModule,
-    MatSelectModule,
     TranslatePipe,
     HasPermissionDirective,
     LocalDateTimePipe,
     BillingNotificationSettingsComponent,
     ActionButtonComponent,
     AlertComponent,
-    LoadingBlockComponent,
+    SkeletonComponent,
     StatusChipComponent,
+    EntitySelectComponent,
+    PaginatorComponent,
   ],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
@@ -91,12 +94,12 @@ export class BillingComponent {
   readonly expired = signal(false);
   readonly saved = signal(false);
   readonly overview = signal<BillingOverview | null>(null);
-  readonly plans = signal<BillingPlan[]>([]);
-  readonly invoices = signal<BillingInvoice[]>([]);
+  readonly planResults = signal<BillingPage<BillingPlan> | null>(null);
+  readonly plans = computed(() => this.planResults()?.items ?? []);
+  readonly invoiceResults = signal<BillingPage<BillingInvoice> | null>(null);
+  readonly invoices = computed(() => this.invoiceResults()?.items ?? []);
   readonly readiness = signal<SetupReadiness | null>(null);
   readonly review = signal<QuoteReview | null>(null);
-  readonly invoicePage = signal(1);
-  readonly lastPage = signal(1);
   readonly resources = ['products', 'vendors', 'staff'] as const;
   readonly cycles = BillingCycle;
   readonly invoiceStatuses = BillingInvoiceStatus;
@@ -108,7 +111,16 @@ export class BillingComponent {
     [BillingInvoiceStatus.FAILED]: 'danger',
   };
   readonly selectedPlan = signal<number | null>(null);
-  readonly offer = computed(() => this.plans().find((plan) => plan.id === this.selectedPlan()));
+  private readonly selectedOffer = signal<BillingPlan | undefined>(undefined);
+  readonly offer = computed(() => this.plans().find((plan) => plan.id === this.selectedPlan())
+    ?? (this.selectedOffer()?.id === this.selectedPlan() ? this.selectedOffer() : undefined));
+  readonly planSource: EntitySelectSource = (query) => {
+    const firstPage = this.planResults();
+    const cached = firstPage && !query.search && (query.page ?? 1) === 1 &&
+      firstPage.pagination?.per_page === query.per_page;
+    const source = cached ? of(firstPage) : this.api.plans(query);
+    return source.pipe(map((page) => billingPlanOptions(page ?? undefined, (plan) => this.planLabel(plan))));
+  };
   private readonly reads: Partial<Record<BillingSection, Subscription>> = {};
   private reviewTimer?: ReturnType<typeof setTimeout>;
   constructor() {
@@ -141,16 +153,10 @@ export class BillingComponent {
     this.loadSection('overview', this.api.overview(), (data) => this.overview.set(data ?? null));
   }
   loadPlans(): void {
-    this.loadSection('plans', this.api.plans(), (data) => {
-      this.plans.set((data ?? []).filter((plan) => plan.is_active && plan.is_published));
-    });
+    this.loadSection('plans', this.api.plans(), (data) => this.planResults.set(data ?? null));
   }
-  loadInvoices(page = this.invoicePage()): void {
-    this.loadSection('invoices', this.api.invoices(page), (data) => {
-      this.invoices.set(data?.items ?? []);
-      this.invoicePage.set(data?.pagination.current_page ?? page);
-      this.lastPage.set(data?.pagination.last_page ?? 1);
-    });
+  loadInvoices(page = this.invoiceResults()?.pagination.current_page ?? 1, perPage = this.invoiceResults()?.pagination.per_page): void {
+    this.loadSection('invoices', this.api.invoices(page, perPage), (data) => this.invoiceResults.set(data ?? null));
   }
   loadReadiness(): void {
     this.loadSection('readiness', this.api.readiness(), (data) => this.readiness.set(data ?? null));
@@ -196,7 +202,19 @@ export class BillingComponent {
       key
     );
   }
-  selectPlan(id: number): void {
+  selectPlanOption(option: DropdownOption | null): void {
+    if (option && 'plan' in option) this.selectedOffer.set(option.plan as BillingPlan);
+    this.selectPlan(option?.id ?? null);
+  }
+
+  private planLabel(plan: BillingPlan): string {
+    const arabic = this.i18n.language() === 'ar';
+    const annual = plan.billing_cycle === BillingCycle.ANNUAL;
+    const period = annual ? (arabic ? 'سنوي' : 'Annual') : (arabic ? 'شهري' : 'Monthly');
+    const mode = plan.is_test ? (arabic ? ' · تجريبي' : ' · Test') : '';
+    return `${this.planName(plan)} · v${plan.version} · ${plan.price} ${plan.currency_code} · ${period}${mode}`;
+  }
+  selectPlan(id: number | null): void {
     if (this.busy() || this.confirmRetry()) return;
     this.selectedPlan.set(id);
     this.clearReview();
@@ -279,11 +297,6 @@ export class BillingComponent {
           this.write(this.api.cancel(!revoking));
         }
       });
-  }
-  changePage(delta: number): void {
-    if (this.sections().invoices === 'loading') return;
-    const page = Math.max(1, Math.min(this.lastPage(), this.invoicePage() + delta));
-    if (page !== this.invoicePage()) this.loadInvoices(page);
   }
   private write(operation: Observable<unknown>, confirming = false): void {
     if (this.busy() || (this.confirmRetry() && !confirming)) return;

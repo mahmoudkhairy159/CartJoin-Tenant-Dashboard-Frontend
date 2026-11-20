@@ -1,3 +1,4 @@
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +19,7 @@ interface GiftCardExport {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, TranslatePipe],
+  imports: [LoadingBlockComponent, DatePipe, TranslatePipe],
   styleUrl: './gift-card-operations.scss',
   template: `
     <header class="gift-ops-heading">
@@ -46,7 +47,7 @@ interface GiftCardExport {
           <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="load(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
           <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="load(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
         </div>
-      } @else if (!error()) { <p role="status">{{ 'giftCardOps.loading' | translate }}</p> }
+      } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
     </section>`,
 })
 export class GiftCardExportsComponent {

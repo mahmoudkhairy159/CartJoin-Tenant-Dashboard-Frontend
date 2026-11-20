@@ -1,5 +1,5 @@
 @if (!workspace() && busy()) {
-  <app-loading-block [label]="'storefront.design.loading' | translate" />
+  <app-loading-block layout="cards" [label]="'storefront.design.loading' | translate" />
 } @else if (loadError(); as message) {
   <app-error-state
     [title]="'storefront.design.loadFailed' | translate"

@@ -33,6 +33,7 @@ export interface PriceListVersions {
   list_revision: number;
   draft: PriceListVersion | null;
   versions: PriceListVersion[];
+  pagination: Pagination;
   active_version_id: number | null;
   tenant_timezone: string;
 }

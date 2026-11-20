@@ -158,7 +158,7 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'seo.redirects.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'seo.redirects.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'seo.redirects.error.title' | translate"

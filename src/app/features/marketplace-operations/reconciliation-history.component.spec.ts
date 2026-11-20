@@ -43,7 +43,7 @@ describe('Tenant reconciliation history', () => {
 
   const history = (...items: ReconciliationCase[]): OperationsPage<ReconciliationCase> => ({
     items,
-    pagination: { total: items.length, last_page: 1, current_page: 1, per_page: 15 },
+    pagination: { total: items.length, last_page: 1, current_page: 1, per_page: 15, from: items.length ? 1 : null, to: items.length || null },
   });
 
   function signIn(tenantId: number, permission = true): void {

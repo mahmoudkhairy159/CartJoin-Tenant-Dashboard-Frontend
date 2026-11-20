@@ -149,9 +149,11 @@ export class ReminderOperationsComponent {
   }
   inspect(id: number, page = 1): void {
     const generation = ++this.detailGeneration;
-    if (this.selected() !== id) this.form.reset();
+    if (this.selected() !== id) {
+      this.form.reset();
+      this.detail.set(null);
+    }
     this.selected.set(id);
-    this.detail.set(null);
     this.detailLoading.set(true);
     this.detailError.set(false);
     this.api
@@ -166,6 +168,7 @@ export class ReminderOperationsComponent {
         },
         error: () => {
           if (generation !== this.detailGeneration) return;
+          this.detail.set(null);
           this.detailLoading.set(false);
           this.detailError.set(true);
         },

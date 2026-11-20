@@ -2,7 +2,7 @@
   <section id="invoice-sequence-findings">
     <app-entity-card [title]="'invoices.sequences.findings.title' | translate">
       @if (result() === undefined) {
-        <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+        <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.sequences.loading' | translate" />
       } @else if (result() === null) {
         <app-error-state
           [title]="'invoices.sequences.error.title' | translate"
@@ -89,7 +89,7 @@
         </button>
       </div>
       @if (document() === undefined) {
-        <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+        <app-loading-block layout="detail" [label]="'invoices.sequences.loading' | translate" />
       } @else if (document(); as source) {
         <dl class="entity-detail__facts" data-testid="sequence-source-details">
           <div class="entity-detail__fact">

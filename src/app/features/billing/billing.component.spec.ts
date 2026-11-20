@@ -32,7 +32,7 @@ function setup() {
   const language = signal<'en' | 'ar'>('en');
   const api = {
     overview: vi.fn(() => of(null)),
-    plans: vi.fn(() => of([offer])),
+    plans: vi.fn(() => of({ items: [offer] })),
     invoices: vi.fn(() =>
       of({ items: [{ id: 9 }], pagination: { current_page: 1, last_page: 1 } }),
     ),
@@ -117,7 +117,7 @@ describe('BillingComponent', () => {
     };
     const englishOffer = { ...offer, feature_details: [feature] };
     const arabicOffer = { ...offer, feature_details: [{ ...feature, label: 'استيراد الكتالوج' }] };
-    api.plans.mockReturnValueOnce(of([englishOffer])).mockReturnValueOnce(of([arabicOffer]));
+    api.plans.mockReturnValueOnce(of({ items: [englishOffer] })).mockReturnValueOnce(of({ items: [arabicOffer] }));
     const billing = create();
     billing.selectPlan(offer.id);
     billing.getQuote();

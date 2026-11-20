@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +8,7 @@ import { EntityReference } from '@shared/utils/entity-destinations';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   Directive,
   ElementRef,
   viewChild,
@@ -14,6 +16,7 @@ import {
   contentChild,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 
@@ -31,6 +34,7 @@ export class DetailHeaderMenuDirective {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     MatCardModule,
     EntityLinkComponent,
     MatMenuModule,
@@ -48,8 +52,8 @@ export class DetailHeaderMenuDirective {
                 class="app-detail-header__avatar"
                 [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
               >
-                @if (imageUrl(); as url) {
-                  <img [src]="url" alt="" />
+                @if (visibleImageUrl(); as url) {
+                  <img appImage [src]="url" alt="" (error)="failedImageUrl.set(url)" />
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {
@@ -173,6 +177,11 @@ export class DetailHeaderComponent {
   readonly title = input.required<string>();
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
+  readonly failedImageUrl = signal<string | null>(null);
+  readonly visibleImageUrl = computed(() => {
+    const url = this.imageUrl();
+    return url && url !== this.failedImageUrl() ? url : null;
+  });
   readonly imageUrl = input<string | null>(null);
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);

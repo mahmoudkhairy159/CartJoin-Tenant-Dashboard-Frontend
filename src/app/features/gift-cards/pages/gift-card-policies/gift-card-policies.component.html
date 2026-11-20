@@ -23,7 +23,7 @@
     </div>
 
     @if (status() === 'loading') {
-      <app-loading-block [label]="'giftCardPolicies.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'giftCardPolicies.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         [title]="'giftCardPolicies.error.title' | translate"

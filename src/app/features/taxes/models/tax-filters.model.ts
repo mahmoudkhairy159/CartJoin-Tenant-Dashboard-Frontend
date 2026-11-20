@@ -25,6 +25,7 @@ export type TaxListQuery = ListQuery<TaxFilters>;
 
 export interface TaxDropdownQuery {
   search?: string;
+  page?: number;
   per_page?: number;
   isActive?: 0 | 1;
   countryId?: number;

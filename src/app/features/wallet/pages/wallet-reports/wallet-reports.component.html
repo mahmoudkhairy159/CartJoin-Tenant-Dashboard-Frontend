@@ -15,7 +15,7 @@
     <p>{{ 'walletExtra.cutoff' | translate }} {{ report.cutoff_at | localDateTime }} · {{ 'walletOps.runs' | translate }} <bdi>{{ report.reconciliation_run_public_id || '—' }}</bdi></p>
   }
   @if (liabilityStatus() === 'loading') {
-    <app-loading-block [label]="'wallet.reports.liability.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(liabilityColumns()).length" [label]="'wallet.reports.liability.loading' | translate" />
   } @else if (liabilityStatus() === 'error') {
     <app-error-state
       [title]="'wallet.reports.liability.title' | translate"

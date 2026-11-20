@@ -43,7 +43,7 @@ export interface UserWriteOptions {
 @Injectable({ providedIn: 'root' })
 export class UsersApiService extends CrudApiService<User, number> {
   readonly pickerSource = withEntityDetails(
-    (query) => this.listDropdown(query.search),
+    (query) => this.listDropdown(query.search, query.per_page, query.page),
     (id, context) => this.show(id, { context }),
   );
 

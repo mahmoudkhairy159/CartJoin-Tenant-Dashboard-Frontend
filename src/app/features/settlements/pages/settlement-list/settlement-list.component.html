@@ -48,7 +48,7 @@
           {{ ('settlements.generate.runStatus.' + run.status) | translate }}
           <bdi>#{{ run.id }}</bdi>
           @if (run.settlement_id; as settlementId) {
-            <a [routerLink]="['/settlements', settlementId]">{{ 'common.view' | translate }}</a>
+            <a [routerLink]="['/settlements', settlementId]">{{ 'settlements.exceptions.view' | translate }}</a>
           }
           @if (run.blocking_source; as source) {
             <div>
@@ -207,7 +207,7 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'settlements.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'settlements.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'settlements.list.error.title' | translate"

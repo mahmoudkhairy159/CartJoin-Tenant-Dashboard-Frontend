@@ -26,7 +26,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'notifications.inbox.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'notifications.inbox.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'notifications.inbox.error.title' | translate"

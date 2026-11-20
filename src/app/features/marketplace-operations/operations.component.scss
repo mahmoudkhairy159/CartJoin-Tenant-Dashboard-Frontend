@@ -43,6 +43,7 @@
 
 .mat-mdc-card.operations-metric {
   display: grid !important;
+  min-block-size: 7rem;
   gap: var(--cj-space-2);
 }
 
@@ -106,6 +107,8 @@
 
 .operations-case-list {
   display: grid;
+  min-block-size: 17rem;
+  align-content: start;
 }
 
 .operations-case {
@@ -224,6 +227,7 @@
 
 /* Plain table in the shared `tagus-mat-table` look: sunken header, 12x16 cells, hairline rows. */
 .operations-table-wrap {
+  min-block-size: 13rem;
   overflow: auto;
   border: 1px solid var(--cj-hairline);
   border-radius: var(--cj-radius-sm);

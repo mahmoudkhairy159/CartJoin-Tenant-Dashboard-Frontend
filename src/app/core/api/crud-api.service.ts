@@ -66,9 +66,9 @@ export abstract class CrudApiService<
    * The `GET /list-dropdown` companion every selectable resource exposes
    * (17 routes across 12 modules), used to populate `entity-select` options.
    */
-  listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
+  listDropdown(search?: string, perPage = 100, page?: number): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
-      params: toQueryParams({ search, per_page: 100 }),
+      params: toQueryParams({ search, per_page: perPage, page }),
     });
   }
 

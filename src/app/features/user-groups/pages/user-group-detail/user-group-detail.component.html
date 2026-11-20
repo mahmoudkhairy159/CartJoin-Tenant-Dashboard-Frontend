@@ -84,7 +84,7 @@
           </div>
 
           @if (membersStatus() === 'loading') {
-            <app-loading-block [label]="'userGroups.members.loading' | translate" />
+            <app-loading-block layout="table" [columnCount]="(memberColumns()).length" [label]="'userGroups.members.loading' | translate" />
           } @else if (membersStatus() === 'error') {
             <app-error-state
               [title]="'userGroups.members.error.title' | translate"

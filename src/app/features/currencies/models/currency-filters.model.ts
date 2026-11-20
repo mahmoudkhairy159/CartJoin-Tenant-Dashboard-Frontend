@@ -23,6 +23,7 @@ export const CURRENCY_FILTER_SPEC: FilterSpec<CurrencyFilters> = {
 export type CurrencyListQuery = ListQuery<CurrencyFilters>;
 
 export interface CurrencyDropdownQuery {
+  page?: number;
   search?: string;
   per_page?: number;
   isActive?: 0 | 1;

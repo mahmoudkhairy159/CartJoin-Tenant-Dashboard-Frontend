@@ -25,7 +25,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'commissions.adjustments.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'commissions.adjustments.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'commissions.adjustments.error.title' | translate"

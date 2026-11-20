@@ -15,7 +15,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'loyalty.adjustments.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'loyalty.adjustments.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'loyalty.adjustments.error.title' | translate"
