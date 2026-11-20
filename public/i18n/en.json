@@ -81,7 +81,7 @@
     "findings": "Findings",
     "storeFreeze": "Store freeze",
     "complianceFreeze": "Compliance freeze",
-    "cutoff": "Cutoff (GMT)",
+    "cutoff": "Cutoff (UTC)",
     "truncated": "Export is partial. Narrow the filters for a smaller file."
   },
   "walletOps": {
@@ -4314,8 +4314,8 @@
       "error": {
         "title": "Could not load the numbering audit"
       },
-      "snapshotAt": "Audit time (GMT)",
-      "latestSnapshotAt": "Latest audit (GMT)",
+      "snapshotAt": "Audit time (UTC)",
+      "latestSnapshotAt": "Latest audit (UTC)",
       "policy": "Numbering policy",
       "policyVersion": "v{{version}}",
       "reset": {
@@ -4537,7 +4537,7 @@
     "fields": {
       "numberingReset": "Restart numbering",
       "numberingResetHint": "Changes apply to a future numbering period. Issued numbers keep their original policy.",
-      "numberingEffectiveOn": "Scheduled change from (GMT)",
+      "numberingEffectiveOn": "Scheduled change from (UTC)",
       "activeNumbering": "Current policy",
       "dueDays": "Payment terms (days)",
       "dueDaysHint": "Days from issue until payment is due. Leave empty for no due date",
@@ -6861,7 +6861,7 @@
     },
     "export": {
       "title": "Vendor statement export",
-      "description": "Choose one currency. Dates are in GMT; the start date is included and the end date is not. Download the CSV when it is ready.",
+      "description": "Choose one currency. Dates are in UTC; the start date is included and the end date is not. Download the CSV when it is ready.",
       "action": "Start export",
       "prompt": "The statement will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
@@ -6903,7 +6903,7 @@
         "priority": "Priority",
         "status": "Status",
         "id": "Rule ID",
-        "window": "Active period (GMT)"
+        "window": "Active period (UTC)"
       },
       "filters": {
         "status": "Status",
@@ -6940,8 +6940,8 @@
           "scope": "Applies to",
           "flat": "Additional flat fee",
           "minimum": "Minimum fee",
-          "starts": "Starts (GMT)",
-          "ends": "Ends (GMT, not included)",
+          "starts": "Starts (UTC)",
+          "ends": "Ends (UTC, not included)",
           "replaces": "Rule number to replace"
         },
         "hints": {
@@ -6956,8 +6956,8 @@
         "errors": {
           "scopeRequired": "Choose what this rule applies to",
           "currencyRequired": "Choose a currency for this fixed amount or minimum.",
-          "windowInvalid": "Enter a valid date and time (GMT). The end must be after the start.",
-          "replacementStart": "Enter a start time in the future (GMT) for the replacement rule."
+          "windowInvalid": "Enter a valid date and time (UTC). The end must be after the start.",
+          "replacementStart": "Enter a start time in the future (UTC) for the replacement rule."
         }
       },
       "actionsFor": "Actions for rule #{{id}}",
@@ -7022,7 +7022,7 @@
     "rateTerms": {
       "title": "Applicable rate terms",
       "value": "Configured rate",
-      "asOf": "Rate checked at (GMT)"
+      "asOf": "Rate checked at (UTC)"
     }
   },
   "settlements": {
@@ -7034,7 +7034,7 @@
       "payment": "Payment ID",
       "reference": "Unique source line reference",
       "amount": "Source amount",
-      "effectiveAt": "Movement time (GMT)",
+      "effectiveAt": "Movement time (UTC)",
       "caseReference": "Processor case reference",
       "transactionReference": "Original processor transaction reference",
       "movementReference": "Provider movement reference for a shared payment",
@@ -7226,15 +7226,15 @@
       "confirm": "Generate",
       "success": "Generation finished",
       "noActivity": "That period held no activity, so no statement was created",
-      "utcWindow": "The start is included; the end is excluded. Dates are in GMT, and the end can be no later than today. Preparing a statement does not record a payment.",
+      "utcWindow": "The start is included; the end is excluded. Dates are in UTC, and the end can be no later than today. Preparing a statement does not record a payment.",
       "elapsedWindowError": "Choose valid dates, with the end after the start and no later than today."
     },
     "export": {
-      "requestedScope": "Last request · Vendor #{{vendor}} · Currency #{{currency}} · {{from}} to {{to}} (GMT)",
+      "requestedScope": "Last request · Vendor #{{vendor}} · Currency #{{currency}} · {{from}} to {{to}} (UTC)",
       "incompleteLedger": "The statement has incomplete financial evidence. Review the source records and request a new export.",
       "action": "Export",
       "title": "Export statements",
-      "description": "Choose one currency. Dates are in GMT; the start date is included and the end date is not. Download the CSV when it is ready.",
+      "description": "Choose one currency. Dates are in UTC; the start date is included and the end date is not. Download the CSV when it is ready.",
       "prompt": "The statements will be prepared in the background and will not appear on this screen",
       "confirm": "Start export",
       "queued": "Export queued"
@@ -9888,7 +9888,7 @@
     "missing": "No snapshot is available for this exact monthly window yet. Missing does not mean zero customers or purchases.",
     "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
     "cutoff": "Observations strictly before",
-    "utcExclusive": "GMT (not included)",
+    "utcExclusive": "UTC (not included)",
     "generated": "Report prepared",
     "expectedCutoff": "Server's expected cutoff",
     "acquisition": "Registration origin and store relationships",
@@ -9930,15 +9930,15 @@
   "bannerPerformance": {
     "title": "Banner performance",
     "description": "CTR is the share of measured banner impressions that received a click. Only shoppers who allow optional shopping measurement contribute to this report.",
-    "from": "From (GMT)",
-    "to": "Through (GMT)",
+    "from": "From (UTC)",
+    "to": "Through (UTC)",
     "apply": "Apply dates",
     "loading": "Loading banner performance…",
     "error": "Could not load banner performance. Try again.",
     "invalidRange": "Choose up to 180 days, ending today or earlier.",
-    "period": "Showing {{from}} through {{to}} (GMT)",
+    "period": "Showing {{from}} through {{to}} (UTC)",
     "collectionOff": "Optional shopping measurement is off. Previously recorded activity can still appear.",
-    "retainedFrom": "Data is kept from {{from}} (GMT).",
+    "retainedFrom": "Data is kept from {{from}} (UTC).",
     "byPlacement": "Performance by placement",
     "byBanner": "Performance by banner and placement",
     "banner": "Banner",
@@ -9979,7 +9979,7 @@
     "missing": "There’s no report for these days yet. Request one to see the figures.",
     "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
     "cutoff": "Includes activity before",
-    "utcExclusive": "GMT (not included)",
+    "utcExclusive": "UTC (not included)",
     "generated": "Report prepared",
     "expectedCutoff": "Latest available cutoff",
     "notAvailable": "Not available",
@@ -9990,7 +9990,7 @@
     "vendorScope": "Only your own products are included. Store-wide figures and other sellers’ activity aren’t shown.",
     "from": "First day",
     "to": "Last day",
-    "windowHint": "Days are in GMT. By default this shows the last 30 complete days. Yesterday’s figures may still change. Choose up to 93 days; each visit is followed for 24 hours.",
+    "windowHint": "Days are in UTC. By default this shows the last 30 complete days. Yesterday’s figures may still change. Choose up to 93 days; each visit is followed for 24 hours.",
     "rangeError": "Choose 1 to 93 days in a row, ending no later than yesterday.",
     "unitHint": "A visit isn’t necessarily one person, and a product view doesn’t mean the shopper looked closely. Unpaid cash on delivery doesn’t count as paid; later refunds don’t change past payments.",
     "provisionalHint": "Some of these visits are still being followed, so final rates aren’t shown yet. A missing step doesn’t mean the shopper gave up.",
@@ -10007,8 +10007,8 @@
     "missingPrior": "Visits that skipped an earlier step",
     "coverageTitle": "What’s included",
     "coverageHint": "Recording starts from the day measurement is turned on, and activity is kept for 180 days. Earlier browsing isn’t recovered.",
-    "collectionStart": "Recording started (GMT)",
-    "retainedFrom": "Data kept from (GMT)",
+    "collectionStart": "Recording started (UTC)",
+    "retainedFrom": "Data kept from (UTC)",
     "population": {
       "admitted": "Visits counted",
       "observed": "Visits with recorded steps",
@@ -10097,7 +10097,7 @@
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
     "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
-    "utcExclusive": "GMT (not included)",
+    "utcExclusive": "UTC (not included)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
     "title": "Recorded order operations",
@@ -10106,13 +10106,13 @@
     "vendorScope": "Only your own orders in this store are included. Who owns an order or who cancelled it doesn’t show who was at fault.",
     "from": "First day",
     "to": "Last day",
-    "windowHint": "Days are in GMT. By default this shows the last 30 full days, up to yesterday. You can choose up to 93 days. Orders placed, cancellations and vendor deadlines are counted separately.",
+    "windowHint": "Days are in UTC. By default this shows the last 30 full days, up to yesterday. You can choose up to 93 days. Orders placed, cancellations and vendor deadlines are counted separately.",
     "supported": "Supported recorded population; review its evidence limits below.",
     "incomplete": "Evidence is incomplete. Supported counts remain visible; unknown is not zero, inactivity or a breach.",
     "unavailable": "No supported population is available for this section. Recorded diagnostics remain visible.",
     "noEligibleCommitment": "No eligible original accepted vendor commitment is available. This does not remove order dispatch or cancellation observations.",
     "legacyScopeUnknown": "Some historical commitment scope cannot be established. This uncertainty is not a count of due orders or seller breaches.",
-    "rollout": "Data available from (GMT)",
+    "rollout": "Data available from (UTC)",
     "cancellationRate": "Observed cancellation share at cutoff",
     "timelinessRate": "Recorded on-time share of assessed commitments",
     "noSupportedRows": "No supported entries in this sparse breakdown; missing categories are not reconstructed.",
@@ -10237,7 +10237,7 @@
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
     "stale": "This report is out of date. The figures below run up to the cutoff shown. Update the report to include newer data.",
-    "utcExclusive": "GMT (not included)",
+    "utcExclusive": "UTC (not included)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
     "title": "Recorded merchant progress",
@@ -10246,7 +10246,7 @@
     "vendorScope": "Only your own currently approved workspace is included. Tenant applications, business-owner access, subscription recovery and store-wide totals are not applicable here, not zero.",
     "from": "First month",
     "to": "Last month",
-    "windowHint": "Months are in GMT. Choose up to 12 months, including this month so far. By default this shows the last 12 months.",
+    "windowHint": "Months are in UTC. Choose up to 12 months, including this month so far. By default this shows the last 12 months.",
     "rangeError": "Choose 1 to 12 months in a row, ending no later than this month.",
     "loading": "Loading the saved merchant-progress snapshot…",
     "error": "Unable to read a supported merchant-progress snapshot. Check the selected months and your access.",
@@ -10283,7 +10283,7 @@
     "billingEventsHint": "These are event-date observations, not unique episodes, merchants or recovered cash. Keep them separate from episodes opened during the period; no notice-caused recovery is claimed.",
     "noSources": "No source participation was read here. Missing sources do not mean zero or complete history.",
     "legacyScopeUnknown": "Some historical scope cannot be established. Do not infer missing merchant counts or inactivity.",
-    "rollout": "Data available from (GMT)",
+    "rollout": "Data available from (UTC)",
     "sourceUnknownBaseline": "Unknown inception baseline",
     "sourceUnknownTime": "Unsupported or unknown clocks",
     "sourceUnknownProvenance": "Unknown provenance",
@@ -10376,9 +10376,9 @@
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available."
   },
   "flashOperations": {
-    "editUtc": "Edit schedule in GMT",
+    "editUtc": "Edit schedule in UTC",
     "editTenantTime": "Edit schedule in store time",
-    "scheduleTimeInvalid": "This time happens twice or is skipped on that day because of a clock change. Switch to GMT and enter the exact time.",
+    "scheduleTimeInvalid": "This time happens twice or is skipped on that day because of a clock change. Switch to UTC and enter the exact time.",
     "held": "Held units",
     "bulkValidate": "Validate these offers",
     "allowStacking": "Allow other eligible discounts to stack",
