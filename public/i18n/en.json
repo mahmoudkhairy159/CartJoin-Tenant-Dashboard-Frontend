@@ -10,9 +10,11 @@
     "attentionOnly": "Needs attention",
     "buyer": "Buyer shipping charges",
     "quotes": "Carrier quotes",
-    "fees": "Carrier statement charges",
+    "fees": "Carrier statement totals",
     "fee": "Fee",
     "adjustment": "Adjustment",
+    "collection": "COD collected",
+    "transfer": "COD remitted",
     "returnToSender": "Received from carrier after failed delivery"
   },
   "returnOperations": {

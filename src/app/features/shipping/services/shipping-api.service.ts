@@ -41,7 +41,11 @@ export interface ShipmentCosts {
     shipping_discount_total: string;
   } | null;
   carrier_quotes: { id: number; provider_id: number; provider_name: string | null; currency: string | null; amount: string; is_expired: boolean }[];
-  bosta_statement_totals: { currency: string; type: 'fee' | 'adjustment'; amount: string }[] | null;
+  bosta_statement_totals: {
+    currency: string;
+    type: 'fee' | 'adjustment' | 'collection' | 'transfer';
+    amount: string;
+  }[] | null;
 }
 
 export interface ShippingWriteOptions {
