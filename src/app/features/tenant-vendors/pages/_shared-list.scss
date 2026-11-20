@@ -21,21 +21,4 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-
-  .vendor-list__name {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-weight: 500;
-  }
-
-  .vendor-list__logo {
-    width: 28px;
-    height: 28px;
-    flex: 0 0 auto;
-    object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid var(--appBorderColor);
-  }
 }

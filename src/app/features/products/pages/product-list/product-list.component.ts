@@ -71,12 +71,14 @@ import {
   productStatusLabels,
   productTypeLabels,
 } from '../product-list-view';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     SavedViewsComponent,
     RowActionComponent,
     RouterLink,

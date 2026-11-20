@@ -126,12 +126,11 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <span class="product-list__name">
-            @if (row.image_url; as imageUrl) {
-              <img [src]="imageUrl" alt="" class="product-list__thumb" loading="lazy" />
-            }
-            <bdi dir="auto">{{ row.name ?? ('products.emptyValue' | translate) }}</bdi>
-          </span>
+          <app-media-cell
+            [name]="row.name ?? ('products.emptyValue' | translate)"
+            [imageUrl]="row.image_url"
+            icon="ri-shopping-bag-3-line"
+          />
         </ng-template>
 
         <ng-template appDataTableCell="sku" let-row>

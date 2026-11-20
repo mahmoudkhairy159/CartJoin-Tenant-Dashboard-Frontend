@@ -87,52 +87,158 @@ body.dark-theme {
     }
   }
 } /*
- * products-customers identity cell, lifted out of Tagus's nested table
- * selectors so list/detail screens can share the same chrome.
+ * Media cell — image/avatar + name (+ muted subtitle) for table cells,
+ * stacked mobile cards and pickers (`app-media-cell`, `app-user-info`).
+ *
+ * The media slot comes first in the DOM and is always rendered at a fixed
+ * size (image, initials or icon), so it sits at the inline-start (left in
+ * English, right in Arabic) and every row's name starts on the same edge.
+ * Logical properties only.
  */
+.app-media-cell {
+  --app-media-cell-size: var(--appSpace8);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace3);
+  min-inline-size: 0;
+  max-inline-size: var(--app-media-cell-max-inline, 40ch);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
 
-.user-info {
-  gap: 12px;
-  padding-inline-end: 15px;
-  min-width: 0;
-  color: var(--blackColor);
-  font: {
-    size: 16px;
-    weight: 500;
-    family: var(--headingFontFamily);
+  &.app-media-cell--md {
+    --app-media-cell-size: var(--appTouchTarget);
   }
+}
 
-  img,
-  .user-info__initials {
-    width: 47px;
-    height: 47px;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
+/*
+ * A `dir="auto"` / `<bdi>` ancestor resolves to LTR for a Latin name and
+ * would otherwise mirror the whole row inside the Arabic UI (and vice versa).
+ * Pin the row to the document direction; the name keeps its own isolation.
+ */
+html[dir='rtl'] .app-media-cell,
+html[dir='rtl'] .user-info {
+  direction: rtl;
+}
+html:not([dir='rtl']) .app-media-cell,
+html:not([dir='rtl']) .user-info {
+  direction: ltr;
+}
+
+.app-media-cell__media {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--app-media-cell-size);
+  block-size: var(--app-media-cell-size);
+  overflow: hidden;
+  border: var(--appHairlineWidth) solid var(--appSubtleBorderColor);
+  border-radius: var(--appRadiusControl);
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  line-height: 1;
+}
+
+.app-media-cell--circle .app-media-cell__media {
+  border-radius: 50%;
+}
+
+.app-media-cell--initials .app-media-cell__media {
+  border-color: transparent;
+  background-color: var(--appAccentFillColor);
+  color: var(--appOnAccentColor);
+}
+
+.app-media-cell__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.app-media-cell__initials {
+  font-family: var(--headingFontFamily);
+  font-size: var(--appTextMeta);
+  font-weight: 500;
+
+  &::before {
+    content: attr(data-initials);
   }
+}
 
-  .user-info__initials {
-    display: grid;
-    place-items: center;
-    color: var(--whiteColor);
-    background: var(--appAccentFillColor);
-    font-weight: 500;
-  }
+.app-media-cell--md .app-media-cell__initials {
+  font-size: var(--appTextBody);
+}
 
-  .title {
-    min-width: 0;
+.app-media-cell__icon {
+  font-size: var(--appIconSize);
+  line-height: 1;
+}
+
+.app-media-cell__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /* flex-start = inline-start of the row: each line hugs the same edge
+     whatever the script of its own text. */
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.app-media-cell__title {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--appHeadingColor);
+  font-family: var(--headingFontFamily);
+  font-size: var(--appTextBody);
+  font-weight: 500;
+}
+
+.app-media-cell__name,
+.app-media-cell__subtitle {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-media-cell__name {
+  flex: 0 1 auto;
+}
+
+.app-media-cell__subtitle {
+  color: var(--appMutedTextColor);
+  font-family: var(--fontFamily);
+  font-size: var(--appTextSmall);
+  font-weight: 400;
+}
+
+/* Stacked mobile cards have the full card width: wrap instead of truncate. */
+.tagus-table-card-value .app-media-cell {
+  max-inline-size: 100%;
+  white-space: normal;
+
+  .app-media-cell__name,
+  .app-media-cell__subtitle {
     overflow-wrap: anywhere;
+    /* Wrapped lines of a Latin name follow the row's start edge in Arabic. */
+    text-align: match-parent;
     white-space: normal;
   }
+}
 
-  .title h5 {
-    font-size: 16px;
-  }
-
-  .title span {
-    font-size: 14px;
-    font-family: var(--fontFamily);
-  }
+app-user-info {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 } /*
  * products-customers in-cell overflow trigger. Tagus also styles this nested
  * under `.tagus-mat-table`; these rules cover the same look when the button
@@ -864,13 +970,6 @@ app-detail-tabs {
 }
 .app-money {
   font-size: max(1em, var(--appTextMeta));
-}
-
-.user-info .title :is(h5, span[title]) {
-  max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 body .tagus-mat-table .dot-btn,

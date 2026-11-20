@@ -14,19 +14,3 @@
   gap: 10px;
   white-space: nowrap;
 }
-
-.banner-list__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.banner-list__thumb {
-  width: 40px;
-  height: 24px;
-  flex: 0 0 auto;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--appBorderColor);
-}

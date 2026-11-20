@@ -56,12 +56,14 @@ import {
   categorySortDefinition,
   categoryStatusLabels,
 } from '../category-list-view';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 
 @Component({
   selector: 'app-category-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,
