@@ -275,7 +275,11 @@
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().parcel }}</mat-label><mat-select [ngModel]="physicalParcel()" (ngModelChange)="physicalParcel.set($event)" [disabled]="busy() || loading()">
             @for (parcel of activeParcels(); track parcel.id) { <mat-option [value]="parcel.id">#{{ parcel.id }}</mat-option> }
           </mat-select></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().outcome }}</mat-label><mat-select [ngModel]="physicalStatus()" (ngModelChange)="physicalStatus.set($event)" [disabled]="busy() || loading()"><mat-option [value]="4">{{ physicalCopy().dispatch }}</mat-option><mat-option [value]="6">{{ physicalCopy().delivery }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().outcome }}</mat-label><mat-select [ngModel]="physicalStatus()" (ngModelChange)="physicalStatus.set($event)" [disabled]="busy() || loading()"><mat-option [value]="ShipmentStatus.DISPATCHED">{{ physicalCopy().dispatch }}</mat-option><mat-option [value]="ShipmentStatus.DELIVERED">{{ physicalCopy().delivery }}</mat-option>
+              @if (canConfirmCarrierReturn()) {
+                <mat-option [value]="ShipmentStatus.RETURNED" [disabled]="physicalMode() !== 'live'">{{ 'shippingCharges.returnToSender' | translate }}</mat-option>
+              }
+            </mat-select></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().time }}</mat-label><input matInput type="datetime-local" [ngModel]="physicalTime()" (ngModelChange)="physicalTime.set($event)" [disabled]="busy() || loading()" /></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>{{ physicalCopy().mode }}</mat-label><mat-select [ngModel]="physicalMode()" (ngModelChange)="physicalMode.set($event)" [disabled]="busy() || loading()"><mat-option value="live">{{ physicalCopy().live }}</mat-option><mat-option value="test">{{ physicalCopy().preview }}</mat-option></mat-select></mat-form-field>
         </div>

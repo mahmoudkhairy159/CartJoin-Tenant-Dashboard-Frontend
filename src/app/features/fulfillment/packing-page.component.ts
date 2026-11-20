@@ -1,3 +1,4 @@
+import { ShipmentStatus } from '@domain/enums/shipment-status';
 import { FULFILLMENT_COPY } from './fulfillment-copy';
 import { packingReadinessMessages, packingBlockedMessage } from './packing.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
@@ -84,7 +85,10 @@ export class PackingPageComponent {
   readonly reason = signal('');
   readonly physicalCopy = computed(() => FULFILLMENT_COPY[this.i18n.language()]);
   readonly physicalParcel = signal(0);
-  readonly physicalStatus = signal(4);
+  readonly ShipmentStatus = ShipmentStatus;
+  readonly physicalStatus = signal<ShipmentStatus>(ShipmentStatus.DISPATCHED);
+  readonly canConfirmCarrierReturn = computed(() => this.activeParcels()
+    .some((parcel) => parcel.id === this.physicalParcel() && parcel.has_handoff_evidence));
   readonly physicalTime = signal('');
   readonly physicalMode = signal('');
   readonly readinessMessages = packingReadinessMessages;
@@ -279,7 +283,8 @@ export class PackingPageComponent {
     let physical: { shipment_id: number; physical_status: number; occurred_at: string; is_test: boolean } | undefined;
     if (action === 'confirm-physical') {
       const time = new Date(this.physicalTime());
-      if (!this.physicalParcel() || !Number.isFinite(time.getTime()) || !['live', 'test'].includes(this.physicalMode())) {
+      if (!this.physicalParcel() || !Number.isFinite(time.getTime()) || !['live', 'test'].includes(this.physicalMode())
+        || (this.physicalStatus() === ShipmentStatus.RETURNED && (this.physicalMode() !== 'live' || !this.canConfirmCarrierReturn()))) {
         this.error.set(this.physicalCopy().inputError);
         return;
       }
