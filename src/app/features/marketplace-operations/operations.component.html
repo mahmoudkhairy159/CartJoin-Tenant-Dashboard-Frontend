@@ -20,26 +20,37 @@
     'operations.saved' | translate
   }}</app-alert>
 }
-@if (summary(); as data) {
-  <div class="operations-metrics">
-    <mat-card class="tagus-card operations-metric"
-      ><span>{{ 'operations.open' | translate }}</span
-      ><strong>{{ data.cases.open + data.cases.response_received }}</strong></mat-card
-    >
-    <mat-card class="tagus-card operations-metric"
-      ><span>{{ 'operations.warnings' | translate }}</span
-      ><strong>{{ data.cases.warning }}</strong></mat-card
-    >
-    <mat-card class="tagus-card operations-metric"
-      ><span>{{ 'operations.overdueCases' | translate }}</span
-      ><strong>{{ data.cases.overdue }}</strong></mat-card
-    >
-  </div>
-  @if (data.pending_order_projections) {
-    <app-alert class="operations-feedback" tone="warning">
-      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
-    </app-alert>
+<div class="operations-metrics" [attr.aria-busy]="summarySettled() ? null : 'true'">
+  @if (summary(); as data) {
+    <mat-card class="tagus-card operations-metric">
+      <span>{{ 'operations.open' | translate }}</span>
+      <strong>{{ data.cases.open + data.cases.response_received }}</strong>
+    </mat-card>
+    <mat-card class="tagus-card operations-metric">
+      <span>{{ 'operations.warnings' | translate }}</span>
+      <strong>{{ data.cases.warning }}</strong>
+    </mat-card>
+    <mat-card class="tagus-card operations-metric">
+      <span>{{ 'operations.overdueCases' | translate }}</span>
+      <strong>{{ data.cases.overdue }}</strong>
+    </mat-card>
+  } @else {
+    @for (label of ['operations.open', 'operations.warnings', 'operations.overdueCases']; track label) {
+      <mat-card class="tagus-card operations-metric">
+        <span>{{ label | translate }}</span>
+        @if (summarySettled()) {
+          <strong>—</strong>
+        } @else {
+          <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
+        }
+      </mat-card>
+    }
   }
+</div>
+@if (summary()?.pending_order_projections; as count) {
+  <app-alert class="operations-feedback" tone="warning">
+    {{ 'operations.projectionPending' | translate: { count } }}
+  </app-alert>
 }
 <!-- Shared tab strip (same mat-tab-nav-bar as app-detail-tabs): role=tablist,
      arrow-key roving focus and aria-selected come from Material. -->

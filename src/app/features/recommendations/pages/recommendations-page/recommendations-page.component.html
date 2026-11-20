@@ -4,8 +4,9 @@
     <div class="app-detail-tabs__panel">
       <p class="muted-color mb-15">{{ 'recommendations.exclusions.description' | translate }}</p>
 
-      @if (exclusionStatus() === 'loading') {
-        <app-loading-block layout="cards" [label]="'recommendations.exclusions.loading' | translate" />
+      <div class="recommendations__exclusions" [attr.aria-busy]="exclusionStatus() === 'loading' || null">
+      @if (exclusionStatus() === 'loading' && !exclusionPage()) {
+        <app-loading-block layout="table" [columnCount]="exclusionColumnDefs().length" [label]="'recommendations.exclusions.loading' | translate" />
       } @else if (exclusionStatus() === 'error') {
         <app-error-state
           [title]="'recommendations.exclusions.error.title' | translate"
@@ -13,12 +14,12 @@
           [retryLabel]="'actions.retry' | translate"
           (retry)="retryExclusions()"
         />
-      } @else if (exclusions().length > 0) {
-        <!-- `rows`, not `data`: the route answers a complete array with no pager. -->
+      } @else if (exclusionPage()?.items?.length) {
         <app-data-table
           [columns]="exclusionColumnDefs()"
-          [rows]="exclusions()"
+          [data]="exclusionPage()"
           [compact]="true"
+          (pageChange)="loadExclusions($event.page, $event.per_page)"
           [tableLabel]="'recommendations.exclusions.title' | translate"
         >
           <ng-template appDataTableCell="scope" let-row>
@@ -42,6 +43,7 @@
           [description]="'recommendations.exclusions.empty.description' | translate"
         />
       }
+      </div>
 
       <section *appHasPermission="permissions.manage" class="mt-25">
         <h6 class="mb-15">{{ 'recommendations.exclusions.add.title' | translate }}</h6>

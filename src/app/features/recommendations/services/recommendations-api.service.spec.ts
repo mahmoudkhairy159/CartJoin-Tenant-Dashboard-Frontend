@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Paginated } from '@core/models/paginated.model';
 
 import { RecommendationExclusionScope } from '@domain/enums/recommendation-exclusion-scope';
 import { RecommendationPlacement } from '@domain/enums/recommendation-placement';
@@ -27,36 +28,37 @@ describe('RecommendationsApiService', () => {
 
   afterEach(() => http.verify());
 
-  /** A named array, not the `data`/`pagination` envelope. */
-  it('unwraps the exclusions array from its named key', () => {
-    let exclusions: readonly RecommendationExclusion[] | undefined;
-    service.listExclusions().subscribe((result) => (exclusions = result));
+  it('passes the requested page and maps the exclusions to the shared page contract', () => {
+    let exclusions: Paginated<RecommendationExclusion> | undefined;
+    service.listExclusions(2, 25).subscribe((result) => (exclusions = result));
 
-    expectOne('/recommendations/exclusions', 'GET').flush({
+    expectOne('/recommendations/exclusions?page=2&per_page=25', 'GET').flush({
       success: true,
       statusCode: 200,
       data: {
         exclusions: [
           { id: 1, product_id: 5, scope: RecommendationExclusionScope.ALL, scope_label: 'All' },
         ],
+        pagination: { current_page: 2, last_page: 2, per_page: 25, total: 26, from: 26, to: 26 },
       },
     });
 
-    expect(exclusions?.length).toBe(1);
-    expect(exclusions?.[0]?.product_id).toBe(5);
+    expect(exclusions?.items[0]?.product_id).toBe(5);
+    expect(exclusions?.pagination.total).toBe(26);
+    expect(exclusions?.pagination.current_page).toBe(2);
   });
 
   it('treats a missing exclusions key as an empty list', () => {
-    let exclusions: readonly RecommendationExclusion[] | undefined;
+    let exclusions: Paginated<RecommendationExclusion> | undefined;
     service.listExclusions().subscribe((result) => (exclusions = result));
 
-    expectOne('/recommendations/exclusions', 'GET').flush({
+    expectOne('/recommendations/exclusions?page=1&per_page=15', 'GET').flush({
       success: true,
       statusCode: 200,
       data: {},
     });
 
-    expect(exclusions).toEqual([]);
+    expect(exclusions?.items).toEqual([]);
   });
 
   /**
@@ -111,7 +113,7 @@ describe('RecommendationsApiService', () => {
   });
 
   function expectOne(path: string, method: string) {
-    return http.expectOne((r) => r.url === apiUrl(path) && r.method === method);
+    return http.expectOne((r) => (path.includes('?') ? r.urlWithParams : r.url) === apiUrl(path) && r.method === method);
   }
 });
 

@@ -43,6 +43,7 @@
 
 .mat-mdc-card.operations-metric {
   display: grid !important;
+  min-block-size: 7rem;
   gap: var(--cj-space-2);
 }
 

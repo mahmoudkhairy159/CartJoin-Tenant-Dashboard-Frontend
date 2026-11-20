@@ -18,7 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -93,6 +93,7 @@ export class OperationsComponent {
   private readonly permissions = inject(PermissionService);
   readonly i18n = inject(I18nService);
   readonly summary = signal<OperationsSummary | null>(null);
+  readonly summarySettled = signal(false);
   readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
   readonly selected = signal<ServiceCase | null>(null);
   readonly policies = signal<ServicePolicy[]>([]);
@@ -192,7 +193,7 @@ export class OperationsComponent {
   loadSummary(): void {
     this.api
       .summary()
-      .pipe(takeUntilDestroyed(this.destroy))
+      .pipe(finalize(() => this.summarySettled.set(true)), takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => this.summary.set(data ?? null),
         error: (error: ApiError) => this.fail(error),

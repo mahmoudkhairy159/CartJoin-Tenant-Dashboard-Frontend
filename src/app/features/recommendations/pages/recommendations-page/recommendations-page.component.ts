@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
+import { Observable, Subscription, of, switchMap } from 'rxjs';
 import {
   FormControl,
   NonNullableFormBuilder,
@@ -25,6 +25,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
   RecommendationExclusionScope,
@@ -130,7 +131,8 @@ export class RecommendationsPageComponent {
 
   readonly exclusionStatus = signal<PageStatus>('loading');
   readonly exclusionError = signal('errors.generic');
-  readonly exclusions = signal<readonly RecommendationExclusion[]>([]);
+  readonly exclusionPage = signal<Paginated<RecommendationExclusion> | null>(null);
+  private exclusionRequest?: Subscription;
   readonly excluding = signal(false);
   readonly excludeError = signal<string | null>(null);
 
@@ -155,7 +157,7 @@ export class RecommendationsPageComponent {
       id: 'exclusions',
       labelKey: 'recommendations.exclusions.title',
       icon: 'ri-eye-off-line',
-      count: this.exclusions().length,
+      count: this.exclusionPage()?.pagination.total ?? 0,
     },
     { id: 'pins', labelKey: 'recommendations.pins.title', icon: 'ri-pushpin-line' },
     {
@@ -269,14 +271,21 @@ export class RecommendationsPageComponent {
     );
   }
 
-  private loadExclusions(): void {
+  loadExclusions(page = this.exclusionPage()?.pagination.current_page ?? 1,
+    perPage = this.exclusionPage()?.pagination.per_page ?? 15): void {
+    this.exclusionRequest?.unsubscribe();
     this.exclusionStatus.set('loading');
-    this.api
-      .listExclusions()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.exclusionRequest = this.api
+      .listExclusions(page, perPage)
+      .pipe(
+        switchMap((result) => page > result.pagination.last_page
+          ? this.api.listExclusions(result.pagination.last_page, perPage)
+          : of(result)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (exclusions) => {
-          this.exclusions.set(exclusions);
+        next: (result) => {
+          this.exclusionPage.set(result);
           this.exclusionStatus.set('ready');
         },
         error: (error: ApiError) => {
