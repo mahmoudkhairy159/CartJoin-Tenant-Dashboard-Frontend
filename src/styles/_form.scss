@@ -1383,3 +1383,99 @@ form,
     padding-block-start: 0;
   }
 }
+
+/* Native <select> — one shared rule for every plain select in the app
+   (`.input-control`, `.form-select`, bare filter selects, the detail-tabs
+   mobile switcher). Matches the dashboard field system: 40px control, 1px
+   control edge, radius-sm, surface fill, ink value, 14px body type.
+   The chevron is two gradient triangles in `--cj-muted`, so it follows the
+   theme (no baked-in SVG colour) and sits on the inline-end edge; the
+   `[dir='rtl']` override flips it because `background-position` is physical.
+   Focus: the global exclusion in styles.scss suppresses the outline on
+   `select:focus-visible` with !important (it was written for selects inside
+   Material fields), so the ring is restored here at higher specificity. */
+select:not(.mat-mdc-select) {
+  --app-select-chevron: 5px;
+  --app-select-chevron-inset: var(--cj-space-3);
+
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--cj-control);
+  border-radius: var(--cj-radius-sm);
+  background-color: var(--cj-surface);
+  color: var(--cj-ink);
+  font-family: inherit;
+  font-size: var(--cj-text-md);
+  font-weight: var(--cj-weight-regular);
+  line-height: var(--cj-leading-normal);
+  cursor: pointer;
+  transition: border-color var(--cj-duration-fast) var(--cj-ease-out);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cj-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cj-focus) !important;
+    outline-offset: 2px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--cj-danger);
+  }
+
+  &:disabled {
+    border-color: var(--cj-border);
+    background-color: var(--cj-sunken);
+    color: var(--cj-muted);
+    cursor: not-allowed;
+  }
+
+  option,
+  optgroup {
+    background-color: var(--cj-surface);
+    color: var(--cj-ink);
+  }
+}
+
+select:not(.mat-mdc-select):not([multiple]):not([size]:not([size='1'])) {
+  appearance: none;
+  block-size: var(--cj-size-control);
+  min-block-size: var(--cj-size-control);
+  padding-block: 0;
+  padding-inline: var(--cj-space-3) calc(var(--cj-space-3) * 2 + var(--app-select-chevron) * 2);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--cj-muted) 50%),
+    linear-gradient(135deg, var(--cj-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--app-select-chevron-inset) - var(--app-select-chevron)) 50%,
+    calc(100% - var(--app-select-chevron-inset)) 50%;
+  background-size: var(--app-select-chevron) var(--app-select-chevron);
+  background-repeat: no-repeat;
+
+  [dir='rtl'] & {
+    background-position:
+      var(--app-select-chevron-inset) 50%,
+      calc(var(--app-select-chevron-inset) + var(--app-select-chevron)) 50%;
+  }
+}
+
+// List-box selects keep the native list (no chevron) but share the edge.
+select:not(.mat-mdc-select):is([multiple], [size]:not([size='1'])) {
+  padding: var(--cj-space-1);
+  block-size: auto;
+
+  option {
+    padding: var(--cj-space-1) var(--cj-space-2);
+    border-radius: var(--cj-radius-xs);
+  }
+}
+
+// Form-field selects fill their column like the other boxed controls.
+select.input-control,
+select.form-select,
+.tagus-form-group > select {
+  inline-size: 100%;
+}

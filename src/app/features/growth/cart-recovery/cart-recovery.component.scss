@@ -10,8 +10,7 @@
 .recovery-notice {
   margin-block: var(--cj-space-4);
   padding: var(--cj-space-3) var(--cj-space-4);
-  border: 1px solid var(--cj-hairline);
-  border-inline-start: 3px solid var(--cj-info);
+  border: 1px solid color-mix(in oklab, var(--cj-info) 30%, var(--cj-surface));
   border-radius: var(--cj-radius-sm);
   background: var(--cj-info-soft);
   color: var(--cj-text);

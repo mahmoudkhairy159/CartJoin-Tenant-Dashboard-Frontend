@@ -39,7 +39,13 @@ html {
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
-  --borderBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
+}
+
+// Card edge: declared on both theme roots so var() resolves to each theme's
+// elevation and hairline (a :root-only declaration would freeze the light values).
+:root,
+body.dark-theme {
+  --borderBoxShadow: var(--cj-inset-highlight), var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
   --borderWhiteBoxShadow: var(--borderBoxShadow);
 }
 
@@ -230,34 +236,6 @@ button {
 
 .cdk-visually-hidden {
   margin: 0;
-}
-
-// Default BTN
-.default-btn {
-  border: 0;
-  font-size: var(--cj-text-md);
-  border-radius: var(--cj-radius-sm);
-  color: var(--whiteColor);
-  padding: 11px 31px 11px var(--cj-space-4);
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease);
-  background-color: var(--appAccentFillColor);
-
-  i {
-    transform: translateY(-50%);
-    position: absolute;
-    margin-top: 2px;
-    line-height: 1;
-    inset-inline-end: 15px;
-    top: 50%;
-  }
-
-  &:hover {
-    background-color: var(--appAccentHoverFillColor);
-    color: var(--whiteColor);
-  }
 }
 
 // Remix Icon (only icon font shipped alongside ported Tagus markup)
@@ -742,6 +720,18 @@ button {
       align-items: center;
       justify-content: space-between;
 
+      // Card title: 20/600 (DESIGN.md §3), at every width.
+      > h5,
+      > .h5,
+      > :first-child > h5 {
+        font-size: var(--cj-text-xl);
+        font-weight: var(--cj-weight-semibold);
+        line-height: var(--cj-leading-snug);
+        text-wrap: balance;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
       .btn {
         width: auto;
         cursor: pointer;
@@ -806,39 +796,6 @@ button {
 
       .sub-title {
         color: var(--paragraphColor);
-      }
-
-      .default-btn {
-        padding: 14px var(--cj-space-6) 14px 46px !important;
-        font: {
-          weight: 500 !important;
-          size: 14px !important;
-        }
-
-        .mdc-button__label {
-          display: block;
-          position: unset;
-        }
-
-        i {
-          top: 50%;
-          inset-inline-start: 22px;
-          inset-inline-end: auto;
-          margin-top: 0;
-          line-height: 1;
-          font-size: var(--cj-text-lg);
-          position: absolute;
-          transform: translateY(-50%);
-        }
-
-        &.small {
-          padding: 11px 20px 11px 39px !important;
-
-          i {
-            inset-inline-start: 18px;
-            font-size: var(--cj-text-base);
-          }
-        }
       }
 
       .search-box {
@@ -1506,43 +1463,10 @@ quill-editor {
   }
 }
 
-// Borderd Card Theme
-.card-borderd-theme {
-  .mat-mdc-card {
-    &.tagus-card {
-      box-shadow: var(--borderBoxShadow);
-    }
-  }
-}
-
-// Border Radius Card Theme
-.card-border-radius {
-  .mat-mdc-card {
-    border-radius: 0 !important;
-
-    &.tagus-card {
-      border-radius: 0 !important;
-    }
-  }
-}
-
 // RTL CSS
 .rtl-enabled {
   direction: rtl;
   text-align: start;
-
-  // Default BTN
-  .default-btn {
-    padding: {
-      inline-end: 31px;
-      inline-start: var(--cj-space-4);
-    }
-
-    i {
-      inset-inline-start: auto;
-      inset-inline-end: 15px;
-    }
-  }
 
   // Mat Card CSS
   .mat-mdc-card {
@@ -1557,30 +1481,6 @@ quill-editor {
           &::before {
             inset-inline-end: auto;
             inset-inline-start: 0;
-          }
-        }
-
-        .default-btn {
-          padding: {
-            inline-end: 25px !important;
-            inline-start: 46px !important;
-          }
-
-          i {
-            inset-inline-end: auto;
-            inset-inline-start: 22px;
-          }
-
-          &.small {
-            padding: {
-              inline-end: 20px !important;
-              inline-start: 39px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 18px;
-            }
           }
         }
 
@@ -1995,17 +1895,6 @@ quill-editor {
     font-size: var(--cj-text-md) !important;
   }
 
-  // Default BTN
-  .default-btn {
-    font-size: var(--cj-text-sm);
-    padding: 11px 31px 11px var(--cj-space-4);
-
-    i {
-      margin-top: 2px;
-      inset-inline-end: 15px;
-    }
-  }
-
   // Menu Dropdown CSS
   .menu-dropdown {
     &.mat-mdc-menu-panel {
@@ -2192,18 +2081,6 @@ quill-editor {
           padding-bottom: var(--cj-space-4);
           border-bottom: 1px solid var(--appBorderColor);
         }
-
-        .default-btn {
-          padding: 12px 18px 12px var(--cj-space-8) !important;
-          font: {
-            size: 13px !important;
-          }
-
-          i {
-            inset-inline-start: 15px;
-            font-size: var(--cj-text-md);
-          }
-        }
       }
 
       .mat-mdc-card-content {
@@ -2359,19 +2236,6 @@ quill-editor {
 
   // RTL CSS
   .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 11px;
-        inline-start: var(--cj-space-4);
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 15px;
-      }
-    }
-
     // Mat Card CSS
     .mat-mdc-card {
       &.tagus-card {
@@ -2382,32 +2246,8 @@ quill-editor {
               inline-start: 18px !important;
             }
           }
-
-          .default-btn {
-            padding: {
-              inline-end: 18px !important;
-              inline-start: 35px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 15px;
-            }
-          }
         }
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
       }
     }
 
@@ -2569,9 +2409,7 @@ quill-editor {
     }
   }
 } /* Min width 576px to Max width 767px */
-
-@media only screen and (min-width: 576px) and (max-width: 767px) {
-} /* Min width 768px to Max width 991px */
+ /* Min width 768px to Max width 991px */
 
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   body {
@@ -2725,18 +2563,6 @@ quill-editor {
           }
         }
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
       }
     }
 
@@ -2840,18 +2666,6 @@ quill-editor {
           }
         }
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
       }
     }
 
@@ -2926,87 +2740,15 @@ quill-editor {
   // RTL CSS
   .rtl-enabled {
     // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
   }
 } /* Min width 1600px */
 
 @media only screen and (min-width: 1600px) {
-  // Default BTN
-  .default-btn {
-    font-size: var(--cj-text-md);
-    padding: 11px 42px 11px var(--cj-space-6);
-
-    i {
-      inset-inline-end: 22px;
-      margin-top: 1px;
-    }
-  }
-
   // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          .mat-mdc-table {
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
 
   // RTL CSS
   .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 42px;
-        inline-start: var(--cj-space-6);
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 22px;
-      }
-    }
-
     // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
   }
 }
 
@@ -3081,7 +2823,6 @@ strong {
     font-size: var(--cj-text-2xl);
     font-weight: var(--cj-weight-semibold);
     line-height: var(--cj-leading-snug);
-    letter-spacing: -0.01em;
   }
 
   .breadcrumb {
@@ -3117,17 +2858,6 @@ strong {
   .mat-button-toggle-label-content {
     padding-inline: 16px;
     font-weight: 500;
-  }
-}
-
-body.dark-theme,
-.dark-header,
-.dark-sidebar {
-  --borderWhiteBoxShadow: none;
-  --borderBoxShadow: none;
-  .mat-mdc-card.tagus-card,
-  .box-shadow {
-    box-shadow: none !important;
   }
 }
 
@@ -3215,7 +2945,6 @@ body.dark-theme,
     app-header,
     app-footer,
     app-page-header,
-    app-customizer,
     .skip-link,
     .toast-container,
     .cdk-overlay-container {
@@ -3641,4 +3370,46 @@ button.rounded-circle,
   clip-path: inset(50%) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+// Wrapping: headings balance their lines, paragraphs avoid one-word orphans
+// (matters most for long Arabic product and store names).
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+// Controls draw their own pressed state; drop the grey tap flash on touch.
+button,
+a,
+[role='button'],
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Scrolling past the end of a menu, select list, dialog or the sidebar never
+// scrolls the page behind it.
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-dialog-content,
+.mat-mdc-dialog-surface,
+.sidebar-area .sidebar-inner {
+  overscroll-behavior: contain;
+}
+
+// Chrome reports script-moved focus (route focus, alerts, tabindex="-1" targets) as
+// :focus-visible; those targets are not controls, so they draw no ring. (!important
+// only to beat the global `:focus-visible` ring above, which is itself !important.)
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none !important;
 }

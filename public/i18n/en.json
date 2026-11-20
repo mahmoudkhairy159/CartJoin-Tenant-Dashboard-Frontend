@@ -1,4 +1,46 @@
 {
+  "discovery": {
+    "title": "Global discovery",
+    "intro": "Choose whether CartJoin may show your store and selected offers. Your shop, checkout and private customer records remain separate.",
+    "refresh": "Refresh",
+    "saved": "Saved. Publication still requires independent approval and current eligibility.",
+    "productFallback": "Product",
+    "previous": "Previous",
+    "next": "Next",
+    "store": {
+      "title": "1. Store permission",
+      "optIn": "Allow my store to appear in global discovery",
+      "website": "Store website",
+      "websiteHint": "Use your approved shop domain only. A domain change or renewed opt-in requires a fresh platform review. Withdrawing hides offers immediately.",
+      "save": "Save store choice"
+    },
+    "choose": {
+      "title": "2. Choose an offer",
+      "hint": "Only explicitly selected and reviewed offers can appear. Vendor offers also need that vendor’s consent in this workspace. Changed content or variant prices require a fresh review; the directory never quotes a checkout price.",
+      "findProduct": "Find a product",
+      "search": "Search",
+      "product": "Product",
+      "submit": "Submit selected offer",
+      "pages": "Product pages"
+    },
+    "offers": {
+      "title": "Your selected offers",
+      "withdrawn": "Withdrawn",
+      "ineligible": "Not currently eligible. Check store approval, source changes, vendor consent, publication, stock and billing.",
+      "withdraw": "Withdraw offer",
+      "resubmit": "Resubmit",
+      "empty": "No offers selected yet.",
+      "pages": "Offer pages"
+    },
+    "status": {
+      "pending": "Awaiting review",
+      "approved": "Approved; eligibility checked separately",
+      "rejected": "Rejected"
+    },
+    "errors": {
+      "actionFailed": "The action could not finish. Check your permissions and retry."
+    }
+  },
   "shippingCharges": {
     "priority": "Rate priority",
     "priorityHint": "If several rate bands match, the highest priority applies. Overlapping bands require different priorities.",
@@ -296,14 +338,8 @@
     "title": "CartJoin store"
   },
   "appearance": {
-    "cardBorder": "Card borders",
-    "cardRounded": "Rounded cards",
-    "headerDark": "Dark header",
     "languageArabic": "العربية",
     "languageEnglish": "English",
-    "sidebarDark": "Dark sidebar",
-    "sidebarHidden": "Hide sidebar",
-    "sidebarRight": "Sidebar on the opposite side",
     "useDark": "Switch to dark mode",
     "useLight": "Switch to light mode"
   },
@@ -541,7 +577,6 @@
   },
   "nav": {
     "account": "Account",
-    "appearance": "Appearance settings",
     "brand": "CartJoin store",
     "dashboard": "Dashboard",
     "branches": "Branches",

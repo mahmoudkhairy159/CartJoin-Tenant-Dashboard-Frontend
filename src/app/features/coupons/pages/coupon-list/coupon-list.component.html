@@ -16,7 +16,7 @@
       (sortChange)="applySort($event)"
     />
 
-    <a mat-stroked-button routerLink="/coupons/batches">{{ 'coupons.batches.title' | translate }}</a>
+    <a mat-flat-button class="action-button action-button--secondary gray small app-pressable" routerLink="/coupons/batches">{{ 'coupons.batches.title' | translate }}</a>
 
     <!-- Streams the file directly; throttled to 10 a minute server-side. -->
     <app-export-button

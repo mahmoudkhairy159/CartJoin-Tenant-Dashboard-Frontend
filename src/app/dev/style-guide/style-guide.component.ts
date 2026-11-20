@@ -76,7 +76,6 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               >
                 Secondary
               </button>
-              <button class="default-btn">Default button</button>
               <button
                 mat-flat-button
                 class="action-button app-pressable action-button--primary small tagus"
@@ -110,19 +109,19 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
             <div class="row">
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group">
-                  <label class="d-block mb-12 fw-medium gray-color">Name</label>
+                  <label class="d-block mb-12 fw-medium gray-color" for="sg-name">Name</label>
                   <mat-form-field appearance="fill">
                     <i class="ri-user-3-line"></i>
 
-                    <input matInput />
+                    <input matInput id="sg-name" />
                   </mat-form-field>
                 </div>
               </div>
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-medium gray-color">Role</label>
+                  <label class="d-block mb-12 fw-medium gray-color" for="sg-role">Role</label>
                   <mat-form-field appearance="fill">
-                    <mat-select>
+                    <mat-select id="sg-role">
                       <mat-option value="admin">Admin</mat-option>
                       <mat-option value="super">Super Admin</mat-option>
                     </mat-select>
@@ -131,9 +130,9 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               </div>
               <div class="col-lg-12">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-medium gray-color">Notes</label>
+                  <label class="d-block mb-12 fw-medium gray-color" for="sg-notes">Notes</label>
                   <mat-form-field appearance="fill">
-                    <textarea matInput rows="3"></textarea>
+                    <textarea matInput id="sg-notes" rows="3"></textarea>
                   </mat-form-field>
                 </div>
               </div>

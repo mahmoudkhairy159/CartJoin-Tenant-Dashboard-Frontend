@@ -272,7 +272,7 @@ app-user-info {
   gap: var(--cj-space-3);
 } /*
  * Shared toolbar action buttons (`app-action-button`). Primary = Create
- * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
+ * (`.action-button--primary`); secondary = Export / Import gray pills.
  * Angular Material M3 paints from `--mat-button-filled-*` (not only the
  * legacy `--mdc-filled-button-*` tokens Tagus mapped), so both are set.
  */
@@ -311,8 +311,7 @@ app-user-info {
   }
 
   /* Primary: the one gold fill per view. */
-  &.action-button--primary,
-  &.default-btn.tagus.small {
+  &.action-button--primary {
     --mat-button-filled-container-color: var(--cj-accent);
     --mat-button-filled-label-text-color: var(--cj-on-accent);
 
@@ -773,6 +772,7 @@ body.dark-theme {
 .app-order-reference,
 .order-list__number {
   color: var(--appHeadingColor);
+  white-space: nowrap; // never split a reference at its hyphen
 }
 a:hover .app-order-reference,
 a:hover .order-list__number {

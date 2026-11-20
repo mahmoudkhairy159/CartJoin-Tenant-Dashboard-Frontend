@@ -18,6 +18,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, map, of, Subscription } from 'rxjs';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -67,6 +68,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SavedViewsComponent,
+    MatButtonModule,
     RouterLink,
     HasPermissionDirective,
     ExportButtonComponent,

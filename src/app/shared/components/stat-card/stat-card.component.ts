@@ -62,7 +62,9 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         </bdi>
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint" [attr.data-tone]="tone()">{{ hint() }}</span>
+        <span class="app-stat-card__hint" [attr.data-tone]="tone()"
+          ><bdi dir="auto">{{ hint() }}</bdi></span
+        >
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </ng-template>
@@ -80,6 +82,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       block-size: 100%;
       min-block-size: var(--appStatMinHeight);
       padding: var(--appSpace5) !important;
+      container-type: inline-size;
     }
     .app-stat-card__label {
       display: inline-flex;
@@ -112,7 +115,9 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
     .app-stat-card__value {
       color: var(--cj-ink);
       font-family: var(--appFontSans);
-      font-size: var(--cj-text-3xl);
+      /* 30px by default; long figures (billions, money with decimals) in a
+         narrow two-up phone card step down to 20px before they ever wrap. */
+      font-size: clamp(var(--cj-text-xl), 13cqi, var(--cj-text-3xl));
       font-weight: var(--cj-weight-semibold);
       font-variant-numeric: tabular-nums;
       line-height: var(--cj-leading-snug);

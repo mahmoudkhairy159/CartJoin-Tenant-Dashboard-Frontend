@@ -10,15 +10,32 @@ describe('ThemeService', () => {
     TestBed.configureTestingModule({});
   });
 
-  it('persists and applies presentation options without reload', () => {
+  it('persists and applies the appearance without reload', () => {
     const theme = TestBed.inject(ThemeService);
 
     theme.update('appearance', 'dark');
-    theme.update('sidebarHidden', true);
 
     expect(theme.state().appearance).toBe('dark');
     // Tagus theme contract: dark mode is the body class, not an html class.
     expect(document.body.classList.contains('dark-theme')).toBe(true);
-    expect(localStorage.getItem('ui.theme')).toContain('sidebarHidden');
+    expect(JSON.parse(localStorage.getItem('ui.theme') ?? '{}')).toEqual({ appearance: 'dark' });
+
+    theme.toggleAppearance();
+
+    expect(theme.state().appearance).toBe('light');
+    expect(document.body.classList.contains('dark-theme')).toBe(false);
+  });
+
+  it('restores only the appearance from storage and drops retired customizer keys', () => {
+    localStorage.setItem(
+      'ui.theme',
+      JSON.stringify({ appearance: 'dark', sidebarHidden: true, cardBorder: true }),
+    );
+
+    const theme = TestBed.inject(ThemeService);
+
+    expect(theme.state()).toEqual({ appearance: 'dark' });
+    expect(document.body.classList.contains('dark-theme')).toBe(true);
+    expect(JSON.parse(localStorage.getItem('ui.theme') ?? '{}')).toEqual({ appearance: 'dark' });
   });
 });
