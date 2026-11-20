@@ -19,8 +19,11 @@ export class PackingApiService extends CrudApiService<PackingState> {
       formWriteOptions(),
     );
   }
-  createParcel(order: number) {
-    return this.api.post<{ id: number }>('shipments', { order_id: order }, formWriteOptions());
+  createParcel(order: number, idempotencyKey: string) {
+    return this.api.post<{ id: number }>('shipments', { order_id: order }, {
+      ...formWriteOptions(),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
   }
   events(order: number, before: number) {
     return this.api.get<{ items: PackingEvent[]; next_before_id: number | null }>(

@@ -128,10 +128,10 @@
       <button
         mat-stroked-button
         type="button"
-        [disabled]="busy() || loading() || dirty() || conflict() || creationUncertain()"
+        [disabled]="busy() || loading() || dirty() || conflict()"
         (click)="createParcel()"
       >
-        {{ 'packing.createParcel' | translate }}
+        {{ (creationUncertain() ? 'packing.retryCreateParcel' : 'packing.createParcel') | translate }}
       </button>
     }
     @for (parcel of record.parcels; track parcel.id) {

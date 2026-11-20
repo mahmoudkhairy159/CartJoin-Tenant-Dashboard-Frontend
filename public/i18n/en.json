@@ -1,4 +1,26 @@
 {
+  "deliveryOperations": {
+    "verified": "Verified physical status",
+    "exception": "Delivery exception",
+    "attempts": "Attempts recorded",
+    "report": "Record failed attempt",
+    "acknowledge": "Acknowledge exception",
+    "reason": "Operational reason",
+    "verifiedEvent": "Verified",
+    "testEvent": "Test",
+    "states": {
+      "attempt_failed": "Failed delivery attempt",
+      "returned_to_sender": "Returned to sender",
+      "cancelled": "Carrier cancelled",
+      "terminated": "Delivery ended",
+      "lost": "Parcel lost",
+      "damaged": "Parcel damaged",
+      "investigating": "Under investigation",
+      "action_required": "Action required",
+      "on_hold": "On hold",
+      "tracking_conflict": "Conflicting tracking evidence"
+    }
+  },
   "walletExtra": {
     "unowned": "Unowned sources",
     "findings": "Findings",
@@ -9509,7 +9531,8 @@
     "createParcel": "Add empty parcel",
     "createParcelTitle": "Add a parcel to this order?",
     "createParcelBody": "This creates an empty parcel only. It does not book a carrier, assign items, dispatch the order or collect payment. Save or discard your draft first.",
-    "createUncertain": "Check the parcel list before trying again so you don’t create a duplicate.",
+    "retryCreateParcel": "Retry parcel creation",
+    "createUncertain": "The parcel creation could not be confirmed. Retry to recover the same request.",
     "store": "Store",
     "seller": "Seller",
     "storeOwned": "Store-owned order",

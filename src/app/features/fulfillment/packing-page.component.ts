@@ -80,6 +80,7 @@ export class PackingPageComponent {
   readonly historyBefore = signal<number | null>(null);
   readonly historyBusy = signal(false);
   readonly creationUncertain = signal(false);
+  private readonly pendingParcelKeys = new Map<number, string>();
   readonly reason = signal('');
   readonly physicalCopy = computed(() => FULFILLMENT_COPY[this.i18n.language()]);
   readonly physicalParcel = signal(0);
@@ -217,7 +218,7 @@ export class PackingPageComponent {
     this.error.set('');
     this.validation.set([]);
     this.pending = null;
-    this.creationUncertain.set(false);
+    this.creationUncertain.set(this.pendingParcelKeys.has(this.orderId));
   }
 
   addRow() {
@@ -361,10 +362,13 @@ export class PackingPageComponent {
       this.dirty() ||
       this.busy() ||
       this.loading() ||
-      this.conflict() ||
-      this.creationUncertain()
+      this.conflict()
     )
       return;
+    if (this.pendingParcelKeys.has(this.orderId)) {
+      this.submitParcel();
+      return;
+    }
     this.dialog
       .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
         data: {
@@ -377,29 +381,37 @@ export class PackingPageComponent {
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe((ok) => {
         if (!ok || this.busy() || this.loading() || this.dirty()) return;
-        this.busy.set(true);
-        this.saved.set(false);
-        this.api
-          .createParcel(this.orderId)
-          .pipe(takeUntilDestroyed(this.destroy))
-          .subscribe({
-            next: (result) => {
-              this.busy.set(false);
-              if (!result) {
-                this.creationUncertain.set(true);
-                this.error.set('packing.createUncertain');
-                return;
-              }
-              this.load();
-            },
-            error: (error: ApiError) => {
-              this.busy.set(false);
-              this.creationUncertain.set(true);
-              this.error.set('packing.createUncertain');
-              this.validation.set(Object.values(error.errors ?? {}).flat());
-            },
-          });
+        this.submitParcel();
       });
+  }
+
+  private submitParcel() {
+    const orderId = this.orderId;
+    const key = this.pendingParcelKeys.get(orderId) ?? crypto.randomUUID();
+    this.pendingParcelKeys.set(orderId, key);
+    this.busy.set(true);
+    this.saved.set(false);
+    this.api.createParcel(orderId, key).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: (result) => {
+        this.busy.set(false);
+        if (!result) {
+          this.creationUncertain.set(true);
+          this.error.set('packing.createUncertain');
+          return;
+        }
+        this.pendingParcelKeys.delete(orderId);
+        this.creationUncertain.set(false);
+        this.load();
+      },
+      error: (error: ApiError) => {
+        this.busy.set(false);
+        const uncertain = !error.statusCode || error.statusCode >= 500 || error.statusCode === 408;
+        if (!uncertain) this.pendingParcelKeys.delete(orderId);
+        this.creationUncertain.set(uncertain);
+        this.error.set(uncertain ? 'packing.createUncertain' : error.message || 'errors.generic');
+        this.validation.set(Object.values(error.errors ?? {}).flat());
+      },
+    });
   }
 
   moreHistory() {

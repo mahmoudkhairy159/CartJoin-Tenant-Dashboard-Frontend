@@ -29,16 +29,13 @@
 
       <ng-container detailHeaderActions>
         <app-action-button variant="secondary" icon="ri-archive-line" [routerLink]="['/fulfillment/orders', current.order_id]">{{ 'packing.title' | translate }}</app-action-button>
-        <!--
-          The API enforces no ordering, so every other status is offered and the
-          confirmation — not a hidden button — is what guards against a slip.
-        -->
         <span *appHasPermission="shipmentPermissions.update" class="d-inline-flex">
           <button
             type="button"
             mat-button
             class="gray"
             data-testid="shipment-status-menu"
+            [disabled]="!availableStatuses().length"
             [matMenuTriggerFor]="statusMenu"
           >
             <i class="ri-exchange-line" aria-hidden="true"></i>
@@ -191,6 +188,40 @@
             </div>
           </div>
 
+          <app-info-card [title]="'deliveryOperations.verified' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'deliveryOperations.verified' | translate }}</dt>
+                <dd>{{ current.verified_status != null ? statusText(current.verified_status) : dash() }}</dd>
+              </div>
+              @if (current.delivery_exception; as issue) {
+                <div>
+                  <dt>{{ 'deliveryOperations.exception' | translate }}</dt>
+                  <dd>{{ 'deliveryOperations.states.' + issue.state | translate }} · {{ formatDate(issue.occurred_at) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'deliveryOperations.attempts' | translate }}</dt>
+                  <dd>{{ issue.attempt_count }}</dd>
+                </div>
+              }
+            </ng-container>
+          </app-info-card>
+          @if (current.delivery_exception_actions?.length) {
+            <section *appHasPermission="shipmentPermissions.update" class="mt-25">
+              <label for="delivery-exception-reason">{{ 'deliveryOperations.reason' | translate }}</label>
+              <input id="delivery-exception-reason" class="input-control" [formControl]="exceptionReason" maxlength="1000" />
+              @if (exceptionError(); as message) {
+                <p class="shipment-detail__error" role="alert">{{ message | translate }}</p>
+              }
+              @if (current.delivery_exception_actions?.includes('report_attempt')) {
+                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid" (click)="recordException('report_attempt')">{{ 'deliveryOperations.report' | translate }}</button>
+              }
+              @if (current.delivery_exception_actions?.includes('acknowledge')) {
+                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid" (click)="recordException('acknowledge')">{{ 'deliveryOperations.acknowledge' | translate }}</button>
+              }
+            </section>
+          }
+
           <!-- Its own route and its own permission, so its own form. -->
           <section *appHasPermission="shipmentPermissions.tracking" class="mt-25">
             <h6 class="mb-8">{{ 'shipments.tracking.title' | translate }}</h6>
@@ -309,12 +340,8 @@
             <p class="muted-color">{{ 'shipments.detail.noEvents' | translate }}</p>
           }
 
-          <section *appHasPermission="shipmentPermissions.events" class="mt-25">
+          <section *appHasPermission="shipmentPermissions.events" class="mt-25" [hidden]="!eventStatuses().length">
             <h6 class="mb-8">{{ 'shipments.events.title' | translate }}</h6>
-            <!--
-              The backend applies no transition rule to an event: a carrier feed
-              is a log, so any status may be recorded in any order.
-            -->
             <p class="muted-color mb-15">{{ 'shipments.events.description' | translate }}</p>
 
             <form
@@ -340,7 +367,7 @@
                       formControlName="status"
                       data-testid="shipment-event-status"
                     >
-                      @for (value of statuses; track value) {
+                      @for (value of eventStatuses(); track value) {
                         <mat-option [value]="value">{{ statusText(value) }}</mat-option>
                       } @empty {
                         <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>

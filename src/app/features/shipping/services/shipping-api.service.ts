@@ -212,6 +212,15 @@ export class ShippingApiService {
     );
   }
 
+  recordDeliveryException(id: number, payload: {
+    action: 'report_attempt' | 'acknowledge';
+    reason: string;
+    exception_id?: number;
+    idempotency_key: string;
+  }, options: ShipmentWriteOptions = {}) {
+    return this.api.post<Shipment>(`${this.shipmentsPath}/${id}/delivery-exceptions`, payload, options);
+  }
+
   showShipment(id: number): Observable<Shipment | undefined> {
     return this.api.get<Shipment>(`${this.shipmentsPath}/${id}`);
   }

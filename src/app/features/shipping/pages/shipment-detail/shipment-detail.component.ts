@@ -25,7 +25,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { ShipmentStatus, ShipmentStatusValues } from '@domain/enums/shipment-status';
+import { ShipmentStatus } from '@domain/enums/shipment-status';
 import { Shipment, isTerminalShipmentStatus } from '@domain/models/shipping.model';
 import {
   SHIPMENT_LABEL_EXTENSIONS,
@@ -67,10 +67,6 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
  * the others, so each is offered independently rather than folded into one
  * "edit shipment" form.
  *
- * **No transition rule is applied.** The backend validates only that the status
- * is a member of the enum, and an event may report any status in any order — a
- * carrier feed is a log, not a state machine. So every status is offered, and
- * the confirmation is what guards against a slip.
  */
 @Component({
   selector: 'app-shipment-detail',
@@ -116,7 +112,6 @@ export class ShipmentDetailComponent {
 
   readonly shipmentPermissions = SHIPMENT_PERMISSIONS;
   readonly labelPermissions = SHIPMENT_LABEL_PERMISSIONS;
-  readonly statuses = ShipmentStatusValues;
   readonly labelAccept = SHIPMENT_LABEL_EXTENSIONS.map((extension) => `.${extension}`).join(',');
 
   readonly status = signal<PageStatus>('loading');
@@ -149,14 +144,17 @@ export class ShipmentDetailComponent {
 
   readonly isTerminal = computed(() => isTerminalShipmentStatus(this.shipment()?.status ?? null));
 
-  /** Every status but the one it is already in; the API applies no ordering. */
-  readonly availableStatuses = computed<readonly ShipmentStatus[]>(() => {
+  readonly availableStatuses = computed(() => this.shipment()?.manual_status_options ?? []);
+  readonly eventStatuses = computed(() => {
     const current = this.shipment();
-    if (!current) {
-      return [];
-    }
-    return this.statuses.filter((value) => value !== current.status);
+    return current && !current.is_voided
+      ? [...new Set([current.status, ...this.availableStatuses()])]
+      : [];
   });
+  readonly exceptionReason = this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]);
+  readonly exceptionBusy = signal(false);
+  readonly exceptionError = signal<string | null>(null);
+  private exceptionRequest?: { fingerprint: string; key: string };
 
   readonly tabs = computed(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
@@ -269,7 +267,7 @@ export class ShipmentDetailComponent {
 
   changeStatus(target: ShipmentStatus): void {
     const id = this.shipmentId();
-    if (id === null) {
+    if (id === null || !this.availableStatuses().includes(target)) {
       return;
     }
 
@@ -348,7 +346,7 @@ export class ShipmentDetailComponent {
     }
 
     this.eventForm.markAllAsTouched();
-    if (this.eventForm.invalid) {
+    if (this.eventForm.invalid || !this.eventStatuses().includes(this.eventForm.controls.status.value)) {
       this.eventError.set(
         this.eventForm.controls.status.invalid ? 'shipments.events.errors.statusRequired' : null,
       );
@@ -375,7 +373,7 @@ export class ShipmentDetailComponent {
         next: () => {
           this.savingEvent.set(false);
           this.eventForm.reset({
-            status: ShipmentStatus.IN_TRANSIT,
+            status: this.shipment()?.status ?? ShipmentStatus.PENDING,
             description: '',
             location: '',
             occurred_at: '',
@@ -513,6 +511,34 @@ export class ShipmentDetailComponent {
       });
   }
 
+  readonly recordException = (action: 'report_attempt' | 'acknowledge'): void => {
+    const shipment = this.shipment();
+    if (!shipment?.delivery_exception_actions?.includes(action) || this.exceptionBusy()) return;
+    this.exceptionReason.markAsTouched();
+    const reason = this.exceptionReason.value.trim();
+    if (this.exceptionReason.invalid || reason.length < 10) return;
+    const exceptionId = action === 'acknowledge' ? shipment.delivery_exception?.id : undefined;
+    const fingerprint = JSON.stringify([shipment.id, action, reason, exceptionId]);
+    if (this.exceptionRequest?.fingerprint !== fingerprint) {
+      this.exceptionRequest = { fingerprint, key: crypto.randomUUID() };
+    }
+    this.exceptionBusy.set(true);
+    this.exceptionError.set(null);
+    this.api.recordDeliveryException(shipment.id, {
+      action, reason, exception_id: exceptionId, idempotency_key: this.exceptionRequest.key,
+    }, formWriteOptions()).pipe(
+      finalize(() => this.exceptionBusy.set(false)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: () => {
+        this.exceptionRequest = undefined;
+        this.exceptionReason.reset();
+        this.load(shipment.id);
+      },
+      error: (error: ApiError) => this.exceptionError.set(error.message || 'errors.generic'),
+    });
+  };
+
   private load(id: number): void {
     // First paint blanks to the loading block; a refetch of a record already
     // on screen only dims it, so the page does not jump.
@@ -536,6 +562,7 @@ export class ShipmentDetailComponent {
             return;
           }
           this.shipment.set(shipment);
+          this.eventForm.controls.status.setValue(shipment.status);
           this.trackingForm.reset({
             carrier: shipment.carrier ?? '',
             tracking_number: shipment.tracking_number ?? '',
