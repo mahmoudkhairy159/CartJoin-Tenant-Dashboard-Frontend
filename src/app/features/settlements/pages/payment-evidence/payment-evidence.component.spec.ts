@@ -19,7 +19,7 @@ describe('PaymentEvidenceComponent', () => {
     component.form.setValue({
       kind: 1, order_id: '9', payment_id: '13', reference: 'case:debit', case_reference: 'case-123',
       provider_transaction_reference: 'processor-1', reverses_id: '', refund_id: '', evidence_sha256: 'a'.repeat(64),
-      effective_at: '2026-11-20T10:25', amount: '20.45',
+      effective_at: '2026-11-20T10:25', amount: '20.45', movement_reference: '', movement_amount: '', seller_principal: '',
     });
     component.submit();
     expect(api.post).toHaveBeenCalledWith('settlement-payment-evidence', {

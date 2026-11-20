@@ -32,6 +32,19 @@
           <input class="form-control" formControlName="provider_transaction_reference" maxlength="128" required />
         </label>
       }
+      @if (form.controls.kind.value <= 2 || form.controls.kind.value === 7) {
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.movementReference' | translate }}
+          <input class="form-control" formControlName="movement_reference" maxlength="128" />
+        </label>
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.movementAmount' | translate }}
+          <input class="form-control" formControlName="movement_amount" inputmode="decimal" />
+        </label>
+      }
+      @if (form.controls.kind.value === 4) {
+        <label class="col-md-4">{{ 'settlements.paymentEvidence.sellerPrincipal' | translate }}
+          <input class="form-control" formControlName="seller_principal" inputmode="decimal" />
+        </label>
+      }
       @if (form.controls.kind.value === 2 || form.controls.kind.value === 7) {
         <label class="col-md-4">{{ 'settlements.paymentEvidence.reverses' | translate }}
           <input class="form-control" formControlName="reverses_id" type="number" min="1" required />
@@ -86,6 +99,13 @@
       }
       @if (entry.provider_transaction_reference) {
         <dt class="col-sm-5">{{ 'settlements.paymentEvidence.transactionReference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.provider_transaction_reference }}</bdi></dd>
+      }
+      @if (entry.movement_reference) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.movementReference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.movement_reference }}</bdi></dd>
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.movementAmount' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.movement_amount }} {{ entry.currency_code }}</bdi></dd>
+      }
+      @if (entry.seller_principal !== null && entry.seller_principal !== undefined) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.sellerPrincipal' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.seller_principal }} {{ entry.currency_code }}</bdi></dd>
       }
       @if (entry.reverses_id) {
         <dt class="col-sm-5">{{ 'settlements.paymentEvidence.reverses' | translate }}</dt><dd class="col-sm-7">{{ entry.reverses_id }}</dd>

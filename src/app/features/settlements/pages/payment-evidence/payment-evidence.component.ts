@@ -20,6 +20,9 @@ interface PaymentEvidence {
   payment_id: number;
   currency_code: string;
   provider_transaction_reference: string | null;
+  movement_reference: string | null;
+  movement_amount: string | null;
+  seller_principal: string | null;
   reference: string;
   case_reference: string | null;
   reverses_id: number | null;
@@ -58,6 +61,7 @@ export class PaymentEvidenceComponent {
   readonly form = this.forms.group({
     kind: 1, order_id: '', payment_id: '', reference: '', case_reference: '', provider_transaction_reference: '',
     reverses_id: '', refund_id: '', evidence_sha256: '', effective_at: '', amount: '',
+    movement_reference: '', movement_amount: '', seller_principal: '',
   });
 
   constructor() {
@@ -93,6 +97,10 @@ export class PaymentEvidenceComponent {
       kind, order_id: Number(form.order_id), payment_id: Number(form.payment_id), reference: form.reference.trim(),
       evidence_sha256: form.evidence_sha256.trim(), amount: form.amount.trim(), effective_at: form.effective_at.length === 16 ? `${form.effective_at}:00Z` : `${form.effective_at}Z`,
       ...(processor ? { case_reference: form.case_reference.trim(), provider_transaction_reference: form.provider_transaction_reference.trim() } : {}),
+      ...(processor && (form.movement_reference.trim() || form.movement_amount.trim()) ? {
+        movement_reference: form.movement_reference.trim(), movement_amount: form.movement_amount.trim(),
+      } : {}),
+      ...(kind === 4 && form.seller_principal.trim() ? { seller_principal: form.seller_principal.trim() } : {}),
       ...(kind === 2 || kind === 7 ? { reverses_id: Number(form.reverses_id) } : {}),
       ...(kind === 5 || kind === 6 ? { refund_id: Number(form.refund_id) } : {}),
     };
