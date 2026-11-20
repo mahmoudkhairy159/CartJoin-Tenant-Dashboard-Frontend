@@ -27,7 +27,11 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions></ng-container>
+      <ng-container detailHeaderActions>
+        <a *appHasPermission="permissions.delivery" [routerLink]="['/gift-cards', current.public_id, 'delivery']">
+          {{ 'giftCardApprovals.delivery' | translate }}
+        </a>
+      </ng-container>
       <ng-template detailHeaderMenu>
         <!-- Two verbs, two keys, each offered only from a state that accepts it. -->
         @if (canSuspend(current.status_id)) {
@@ -36,9 +40,15 @@
             variant="secondary"
             icon="ri-pause-circle-line"
             [testId]="'gift-card-suspend-' + current.public_id"
-            (clicked)="confirmSuspend(current)"
+            (clicked)="confirmLifecycle(current, 'suspend')"
           >
             {{ 'giftCards.actions.suspend' | translate }}
+          </app-action-button>
+        }
+        @if (canResume(current.status_id)) {
+          <app-action-button *appHasPermission="permissions.resume" variant="secondary" icon="ri-play-circle-line"
+            (clicked)="confirmLifecycle(current, 'resume')">
+            {{ 'giftCardApprovals.resume' | translate }}
           </app-action-button>
         }
         @if (canCancel(current.status_id)) {
@@ -47,7 +57,7 @@
             variant="danger"
             icon="ri-close-circle-line"
             [testId]="'gift-card-cancel-' + current.public_id"
-            (clicked)="confirmCancel(current)"
+            (clicked)="confirmLifecycle(current, 'cancel')"
           >
             {{ 'giftCards.actions.cancel' | translate }}
           </app-action-button>

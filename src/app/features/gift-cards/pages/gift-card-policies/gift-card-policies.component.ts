@@ -123,6 +123,7 @@ export class GiftCardPoliciesComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     minimum_amount: ['', Validators.pattern(GIFT_CARD_AMOUNT_PATTERN)],
     maximum_amount: ['', Validators.pattern(GIFT_CARD_AMOUNT_PATTERN)],
+    approval_threshold: ['', Validators.pattern(GIFT_CARD_AMOUNT_PATTERN)],
     expiry_days: this.fb.control<number | null>(null, Validators.min(1)),
     maximum_cards_per_order: this.fb.control<number>(1, [
       Validators.min(GIFT_CARD_POLICY_LIMITS.minCardsPerOrder),
@@ -215,6 +216,7 @@ export class GiftCardPoliciesComponent implements CanLeaveWithUnsavedChanges {
           denominations: this.denominations(),
           minimum_amount: raw.minimum_amount.trim() || undefined,
           maximum_amount: raw.maximum_amount.trim() || undefined,
+          approval_threshold: raw.approval_threshold.trim() || null,
           expiry_days: raw.expiry_days,
           maximum_cards_per_order: raw.maximum_cards_per_order,
           reservation_ttl_minutes: raw.reservation_ttl_minutes,
@@ -280,6 +282,7 @@ export class GiftCardPoliciesComponent implements CanLeaveWithUnsavedChanges {
     this.form.reset({
       minimum_amount: '',
       maximum_amount: '',
+      approval_threshold: '',
       expiry_days: null,
       maximum_cards_per_order: 1,
       reservation_ttl_minutes: 15,
@@ -298,6 +301,7 @@ export class GiftCardPoliciesComponent implements CanLeaveWithUnsavedChanges {
     this.form.patchValue({
       minimum_amount: policy.minimum_amount ?? '',
       maximum_amount: policy.maximum_amount ?? '',
+      approval_threshold: policy.approval_threshold ?? '',
       expiry_days: policy.expiry_days,
       maximum_cards_per_order: policy.maximum_cards_per_order,
       reservation_ttl_minutes: policy.reservation_ttl_minutes,

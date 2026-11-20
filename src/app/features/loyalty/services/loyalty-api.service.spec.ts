@@ -173,7 +173,7 @@ describe('LoyaltyApiService', () => {
     expectOne('/loyalty/reports/engagement', 'GET').flush(envelope({ active_accounts: 0 }));
 
     service.runReconciliation().subscribe();
-    expectOne('/loyalty/reconciliation', 'GET').flush(envelope({ tenant_id: 1, mismatches: 0 }));
+    expectOne('/loyalty/reconciliation', 'POST').flush(envelope({ tenant_id: 1, mismatches: null, status: 1 }));
   });
 
   it('queues an export and polls it by uuid', () => {

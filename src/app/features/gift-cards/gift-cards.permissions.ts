@@ -21,6 +21,9 @@ export const GIFT_CARD_PERMISSIONS = {
   /** Issuing a compensatory card — the only kind this surface can create. */
   create: 'gift-cards.create',
   suspend: 'gift-cards.suspend',
+  resume: 'gift-cards.resume',
+  review: 'gift-cards.approve',
+  delivery: 'gift-cards.delivery-manage',
   cancel: 'gift-cards.cancel',
   /** Moving the balance up or down, with a reason. */
   adjust: 'gift-cards.adjust',

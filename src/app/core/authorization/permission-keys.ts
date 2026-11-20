@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 8fc172a1. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 54fbcbd0. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 303 permission keys from 45 module tenant_acl.php files,
+// 313 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -96,10 +96,20 @@ export type PermissionKey =
   | 'gift-card-policies.show'
   | 'gift-card-policies.update'
   | 'gift-cards.adjust'
+  | 'gift-cards.approve'
   | 'gift-cards.cancel'
   | 'gift-cards.create'
+  | 'gift-cards.delivery-manage'
   | 'gift-cards.export'
   | 'gift-cards.liability-report'
+  | 'gift-cards.purchase-offers.manage'
+  | 'gift-cards.purchase-offers.show'
+  | 'gift-cards.purchase-reversals.manage'
+  | 'gift-cards.reconciliation.manage'
+  | 'gift-cards.reconciliation.show'
+  | 'gift-cards.resume'
+  | 'gift-cards.security.manage'
+  | 'gift-cards.security.show'
   | 'gift-cards.show'
   | 'gift-cards.suspend'
   // Inventory
@@ -438,10 +448,20 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'gift-card-policies.show',
   'gift-card-policies.update',
   'gift-cards.adjust',
+  'gift-cards.approve',
   'gift-cards.cancel',
   'gift-cards.create',
+  'gift-cards.delivery-manage',
   'gift-cards.export',
   'gift-cards.liability-report',
+  'gift-cards.purchase-offers.manage',
+  'gift-cards.purchase-offers.show',
+  'gift-cards.purchase-reversals.manage',
+  'gift-cards.reconciliation.manage',
+  'gift-cards.reconciliation.show',
+  'gift-cards.resume',
+  'gift-cards.security.manage',
+  'gift-cards.security.show',
   'gift-cards.show',
   'gift-cards.suspend',
   'import-templates.show',

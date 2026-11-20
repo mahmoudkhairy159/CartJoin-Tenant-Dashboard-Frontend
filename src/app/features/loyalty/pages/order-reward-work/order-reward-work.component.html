@@ -36,7 +36,7 @@
               class="input-control d-block w-100"
               formControlName="reason"
               rows="3"
-              maxlength="1000"
+              maxlength="255"
             ></textarea>
             @if (form.controls.reason.touched && form.controls.reason.invalid) {
               <p role="alert">{{ 'loyalty.rewardWork.reasonHint' | translate }}</p>

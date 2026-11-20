@@ -175,6 +175,19 @@
             </div>
           </section>
         }
+        @if (record.gift_card_settlement_blocked_at) {
+          <section class="card p-3">
+            <h3>{{ 'giftCardApprovals.retrySettlement' | translate }}</h3>
+            <p>{{ record.gift_card_settlement_error }} · {{ record.gift_card_settlement_blocked_at }} · #{{ record.gift_card_settlement_attempts }}</p>
+            <div *appHasPermission="permissionsMap.updateStatus">
+              <label for="order-gift-card-retry-reason">{{ 'giftCardApprovals.reason' | translate }}</label>
+              <input id="order-gift-card-retry-reason" #giftCardRetryReason maxlength="500" required />
+              <button [disabled]="settlementBusy()" (click)="retryGiftCardSettlement(giftCardRetryReason.value)">
+                {{ 'actions.retry' | translate }}
+              </button>
+            </div>
+          </section>
+        }
         @for (target of [record]; track target.id) {
           <app-order-refund *appHasPermission="'refunds.show'" [order]="target" (issued)="reload()" />
         }

@@ -56,6 +56,47 @@ export const giftCardsRoutes: Routes = [
     },
   },
   {
+    path: 'approvals',
+    loadComponent: () => import('./pages/gift-card-approvals/gift-card-approvals.component')
+      .then((module) => module.GiftCardApprovalsComponent),
+    canMatch: [permissionGuard],
+    data: {
+      permission: GIFT_CARD_PERMISSIONS.show,
+      title: 'giftCardApprovals.title',
+      breadcrumb: 'giftCardApprovals.title',
+    },
+  },
+  {
+    path: 'reconciliation',
+    loadComponent: () => import('./pages/operations/gift-card-cases.component').then((m) => m.GiftCardCasesComponent),
+    canMatch: [permissionGuard],
+    data: { kind: 'reconciliation', permission: 'gift-cards.reconciliation.show', title: 'giftCardOps.reconciliation', breadcrumb: 'giftCardOps.reconciliation' },
+  },
+  {
+    path: 'security',
+    loadComponent: () => import('./pages/operations/gift-card-cases.component').then((m) => m.GiftCardCasesComponent),
+    canMatch: [permissionGuard],
+    data: { kind: 'security', permission: 'gift-cards.security.show', title: 'giftCardOps.security', breadcrumb: 'giftCardOps.security' },
+  },
+  {
+    path: 'purchases',
+    loadComponent: () => import('./pages/operations/gift-card-purchases.component').then((m) => m.GiftCardPurchasesComponent),
+    canMatch: [permissionGuard],
+    data: { permission: 'gift-cards.purchase-offers.show', title: 'giftCardOps.purchases', breadcrumb: 'giftCardOps.purchases' },
+  },
+  {
+    path: 'exports',
+    loadComponent: () => import('./pages/operations/gift-card-exports.component').then((m) => m.GiftCardExportsComponent),
+    canMatch: [permissionGuard],
+    data: { permission: GIFT_CARD_PERMISSIONS.export, title: 'giftCardOps.exports', breadcrumb: 'giftCardOps.exports' },
+  },
+  {
+    path: ':publicId/delivery',
+    loadComponent: () => import('./pages/operations/gift-card-deliveries.component').then((m) => m.GiftCardDeliveriesComponent),
+    canMatch: [permissionGuard],
+    data: { permission: GIFT_CARD_PERMISSIONS.show, title: 'giftCardOps.deliveries', breadcrumb: 'giftCardOps.deliveries' },
+  },
+  {
     path: ':publicId',
     loadComponent: () =>
       import('./pages/gift-card-detail/gift-card-detail.component').then(

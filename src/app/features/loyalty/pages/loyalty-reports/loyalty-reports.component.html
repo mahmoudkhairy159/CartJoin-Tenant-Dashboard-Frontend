@@ -80,11 +80,17 @@
         {{ 'loyalty.reports.reconciliation.description' | translate }}
       </p>
 
-      @if (reconciliation(); as mismatches) {
+      @if (reconciliationStatus(); as status) {
+        <p role="status">{{ ('loyalty.runStatus.' + status) | translate }}</p>
+      }
+      <button type="button" mat-button (click)="refreshReconciliation()">
+        {{ 'loyalty.rewardWork.refresh' | translate }}
+      </button>
+      @if (reconciliation() !== null) {
         <p class="mb-15" data-testid="loyalty-reconciliation-result">
           <app-bidi-translate
             [key]="'loyalty.reports.reconciliation.result'"
-            [params]="{ count: mismatches }"
+            [params]="{ count: reconciliation() }"
           />
         </p>
       }

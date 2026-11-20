@@ -175,6 +175,12 @@ export interface RefundStatusHistoryEntry {
 export interface Refund {
   wallet_ledger_public_id?: string | null;
   funding_rail?: number | null;
+  gift_card_destinations?: readonly {
+    card_public_id: string;
+    masked_code: string;
+    amount: string;
+    kind: 'original_gift_card' | 'replacement_gift_card';
+  }[];
   id: number;
   tenant_id: number;
   order_id: number;

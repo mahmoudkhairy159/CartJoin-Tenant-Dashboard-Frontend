@@ -13,6 +13,7 @@ import {
   GIFT_CARD_AMOUNT_PATTERN,
   GIFT_CARD_REASON_MAX_LENGTH,
   GiftCard,
+  isGiftCardApprovalOutcome,
 } from '@domain/models/gift-card.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -81,6 +82,7 @@ export class GiftCardIssueComponent implements CanLeaveWithUnsavedChanges {
     amount: ['', [Validators.required, Validators.pattern(GIFT_CARD_AMOUNT_PATTERN)]],
     currency_id: this.fb.control<number | null>(null, Validators.required),
     reason: ['', [Validators.required, Validators.maxLength(GIFT_CARD_REASON_MAX_LENGTH)]],
+    owner_user_id: this.fb.control<number | null>(null, Validators.min(1)),
     recipient_email: this.fb.control<string>('', Validators.email),
     recipient_name: this.fb.control<string>('', Validators.maxLength(255)),
     gift_message: this.fb.control<string>('', Validators.maxLength(1000)),
@@ -100,6 +102,11 @@ export class GiftCardIssueComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const raw = this.form.getRawValue();
+    if (!raw.owner_user_id && !raw.recipient_email.trim()) {
+      this.submitState.finish();
+      this.submitState.setFormError('giftCardApprovals.recipientRequired');
+      return;
+    }
 
     this.api
       .issue(
@@ -109,6 +116,7 @@ export class GiftCardIssueComponent implements CanLeaveWithUnsavedChanges {
           reason: raw.reason.trim(),
           // Deliberately the same token across retries of this submission.
           idempotency_key: this.idempotencyKey,
+          owner_user_id: raw.owner_user_id,
           recipient_email: blankToNull(raw.recipient_email),
           recipient_name: blankToNull(raw.recipient_name),
           gift_message: blankToNull(raw.gift_message),
@@ -123,6 +131,11 @@ export class GiftCardIssueComponent implements CanLeaveWithUnsavedChanges {
           // A new card from here on; the old token belongs to the card just
           // issued and must never be reused.
           this.idempotencyKey = newIdempotencyKey();
+          if (isGiftCardApprovalOutcome(card)) {
+            this.toast.success('giftCardApprovals.requested');
+            void this.router.navigate(['/gift-cards', 'approvals']);
+            return;
+          }
           this.toast.success('giftCards.issue.success');
           this.openIssued(card);
         },

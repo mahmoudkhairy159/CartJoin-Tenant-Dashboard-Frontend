@@ -74,7 +74,7 @@
       <section class="mt-25">
         <h6 class="mb-8">{{ 'giftCards.issue.recipient.title' | translate }}</h6>
         <p class="muted-color mb-15">
-          {{ 'giftCards.issue.recipient.description' | translate }}
+          {{ 'giftCardApprovals.recipientHelp' | translate }}
         </p>
 
         <div class="row">
@@ -108,6 +108,17 @@
                 formControlName="recipient_email"
                 data-testid="gift-card-recipient-email"
               />
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-medium gray-color" for="gift-card-owner-id">
+                {{ 'giftCardApprovals.ownerId' | translate }}
+              </label>
+              <input id="gift-card-owner-id" class="input-control" type="number" min="1" step="1" formControlName="owner_user_id" />
+              @if (form.controls.owner_user_id.touched && form.controls.owner_user_id.invalid) {
+                <p class="app-field-error" role="alert">{{ 'giftCardApprovals.recipientRequired' | translate }}</p>
+              }
             </div>
           </div>
           <div class="col-lg-4">

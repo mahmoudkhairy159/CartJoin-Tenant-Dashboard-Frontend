@@ -341,6 +341,10 @@ export class LoyaltyApiService {
    * action.
    */
   runReconciliation(): Observable<LoyaltyReconciliation | undefined> {
+    return this.api.post<LoyaltyReconciliation>('loyalty/reconciliation', {});
+  }
+
+  latestReconciliation(): Observable<LoyaltyReconciliation | undefined> {
     return this.api.get<LoyaltyReconciliation>('loyalty/reconciliation');
   }
 

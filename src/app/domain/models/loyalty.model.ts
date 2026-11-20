@@ -163,6 +163,7 @@ export interface LoyaltyProgramVersionPayload {
   minimum_grace_days?: number;
   qualification_metric?: LoyaltyQualificationMetric;
   negative_floor?: number;
+  first_order_bonus_points?: number;
   adjustment_threshold_points?: number;
   tenant_timezone?: string;
   fund_discount?: 0 | 1;
@@ -463,7 +464,8 @@ export interface LoyaltyEngagement {
  */
 export interface LoyaltyReconciliation {
   tenant_id: number;
-  mismatches: number;
+  status?: number;
+  mismatches: number | null;
 }
 
 // ---------------------------------------------------------------------------

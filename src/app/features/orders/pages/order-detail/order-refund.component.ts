@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,7 +27,9 @@ import { newIdempotencyKey } from '@shared/utils/idempotency';
         <label>{{ 'walletOps.method' | translate }}
           <select [ngModel]="method()" (ngModelChange)="method.set($event); invalidate()">
             <option value="gateway">{{ 'walletOps.original' | translate }}</option>
-            <option value="wallet">{{ 'walletOps.wallet' | translate }}</option>
+            @if (walletDestinationAvailable()) {
+              <option value="wallet">{{ 'walletOps.wallet' | translate }}</option>
+            }
           </select>
         </label>
         <button type="button" [disabled]="!valid()" (click)="preview()">{{ 'walletOps.refundPreview' | translate }}</button>
@@ -50,6 +52,7 @@ export class OrderRefundComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly order = input.required<Order>();
   readonly issued = output<void>();
+  readonly walletDestinationAvailable = computed(() => !this.order().is_gift_card_purchase && !/[1-9]/.test(this.order().gift_card_total ?? '0'));
   readonly quantities = signal<Record<number, number>>({});
   readonly amount = signal('');
   readonly method = signal<RefundMethod>('gateway');
@@ -77,7 +80,7 @@ export class OrderRefundComponent {
   }
 
   private payload(): RefundCreatePayload {
-    return {amount: this.amount().trim(), method: this.method(), lines: (this.order().items ?? [])
+    return {amount: this.amount().trim(), method: this.walletDestinationAvailable() ? this.method() : 'gateway', lines: (this.order().items ?? [])
       .filter(item => (this.quantities()[item.id] ?? 0) > 0)
       .map(item => ({order_item_id: item.id, quantity: this.quantities()[item.id]}))};
   }

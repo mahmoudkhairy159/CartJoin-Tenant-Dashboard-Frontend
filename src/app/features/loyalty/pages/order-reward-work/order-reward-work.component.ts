@@ -31,7 +31,7 @@ export class OrderRewardWorkComponent {
   readonly error = signal(false);
   readonly selected = signal<number | null>(null);
   readonly form = inject(NonNullableFormBuilder).group({
-    reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
+    reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(255)]],
   });
 
   constructor() {

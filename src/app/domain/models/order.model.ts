@@ -98,6 +98,10 @@ export interface OrderVendorSummary {
 export interface Order {
   wallet_settlement_attempts?: number;
   wallet_settlement_error?: string | null;
+  gift_card_settlement_attempts?: number | null;
+  gift_card_settlement_blocked_at?: string | null;
+  gift_card_settlement_retry_at?: string | null;
+  gift_card_settlement_error?: string | null;
   wallet_settlement_blocked_at?: string | null;
   wallet_settlement_retry_at?: string | null;
   can_cancel?: boolean;
@@ -126,6 +130,7 @@ export interface Order {
   /** What is actually owed after gift card and wallet credit. */
   payable_total: string;
   gift_card_total: string;
+  is_gift_card_purchase?: boolean;
   wallet_total: string;
   external_payment_due: string;
 

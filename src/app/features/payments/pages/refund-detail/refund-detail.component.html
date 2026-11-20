@@ -146,6 +146,15 @@
                   </dt>
                   <dd>
                     <bdi dir="auto">{{ record.destination_label ?? dash() }}</bdi>
+                    @for (destination of record.gift_card_destinations ?? []; track destination.card_public_id) {
+                      <div>
+                        {{ ('giftCardApprovals.refundDestination.' + destination.kind) | translate }}
+                        <a [routerLink]="['/gift-cards', destination.card_public_id]">
+                          <bdi dir="ltr">{{ destination.masked_code }}</bdi>
+                        </a>
+                        <bdi dir="ltr">{{ destination.amount | money }}</bdi>
+                      </div>
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

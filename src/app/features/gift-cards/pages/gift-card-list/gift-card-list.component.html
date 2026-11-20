@@ -13,6 +13,10 @@
       (queryChange)="applyFilters($event)"
     />
 
+    <a *appHasPermission="permissionsMap.review" [routerLink]="['/gift-cards', 'approvals']" class="action-button action-button--secondary">
+      {{ 'giftCardApprovals.title' | translate }}
+    </a>
+
     <app-action-button
       *appHasPermission="permissionsMap.export"
       variant="secondary"

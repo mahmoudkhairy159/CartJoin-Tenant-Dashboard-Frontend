@@ -155,6 +155,26 @@ export class OrderDetailComponent {
     });
   }
 
+  retryGiftCardSettlement(reason: string): void {
+    const record = this.order();
+    if (!record?.gift_card_settlement_blocked_at || record.gift_card_settlement_attempts == null || !reason.trim() || this.settlementBusy()) {
+      return;
+    }
+    this.settlementBusy.set(true);
+    this.api.retryGiftCardSettlement(record.id, record.gift_card_settlement_attempts, reason.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.settlementBusy.set(false);
+          if (record.id === this.orderId()) this.reload();
+        },
+        error: (error: ApiError) => {
+          this.settlementBusy.set(false);
+          this.toast.error(error.message || 'errors.generic');
+          if (record.id === this.orderId()) this.reload();
+        },
+      });
+  }
+
   readonly confirmationBusy = signal(false);
   readonly addingNote = signal(false);
   /**
