@@ -111,8 +111,7 @@ test('a product view restores its filters after navigation and a language switch
   });
   await dialog.getByRole('button', { name: 'Close' }).click();
   const documentId = await page.evaluate(() => performance.timeOrigin);
-  await page.getByTestId('language-trigger').click();
-  await page.locator('bdi[lang="ar"]').click();
+  await page.getByTestId('language-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(views).toContainText('طرق العرض المحفوظة');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentId);
@@ -134,8 +133,7 @@ test('a product view restores its filters after navigation and a language switch
   await expect(badge).toBeVisible();
   await expect(page.locator('[data-testid^="order-transition-"]')).toHaveCount(0);
   if (imageDir) await page.screenshot({ path: join(imageDir, 'tenant-order-settlement-ar.jpg') });
-  await page.getByTestId('language-trigger').click();
-  await page.locator('bdi[lang="en"]').click();
+  await page.getByTestId('language-toggle').click();
   await expect(page.getByText('Payment settlement needs review')).toBeVisible();
   if (imageDir) await page.screenshot({ path: join(imageDir, 'tenant-order-settlement-en.jpg') });
 });

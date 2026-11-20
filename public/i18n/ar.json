@@ -649,6 +649,9 @@
     "chooseTypeFirst": "اختر النوع أولًا"
   },
   "nav": {
+    "switchToArabic": "التبديل إلى العربية",
+    "switchToEnglish": "التبديل إلى الإنجليزية",
+    "languageSwitchFailed": "تعذّر تغيير اللغة. تحقّق من اتصالك وحاول مرة أخرى.",
     "account": "الحساب",
     "brand": "متجر كارت جوين",
     "dashboard": "لوحة التحكم",

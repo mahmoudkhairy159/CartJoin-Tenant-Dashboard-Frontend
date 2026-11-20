@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { I18nService } from '@core/i18n/i18n.service';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 
 /**
@@ -17,7 +18,13 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
   template: `
     <main class="auth-layout">
       <div class="auth-layout__content">
-        <router-outlet />
+        <div
+          class="auth-layout__page"
+          [class.is-lang-switching]="i18n.switching()"
+          [attr.aria-busy]="i18n.switching() ? 'true' : null"
+        >
+          <router-outlet />
+        </div>
 
         <footer class="auth-layout__footer">
           <app-language-switcher />
@@ -26,6 +33,22 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
     </main>
   `,
   styles: `
+    /* Language switch in flight: the form dims, the switcher below stays live. */
+    .auth-layout__page {
+      transition: opacity var(--cj-duration-fast) ease;
+    }
+
+    .auth-layout__page.is-lang-switching {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-layout__page {
+        transition: none;
+      }
+    }
+
     /* Flex centring rather than Tagus's d-table cell: the card must stay
        centred yet scroll normally once a tall form (validation messages, the
        password policy list) exceeds the viewport. */
@@ -50,4 +73,6 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
     }
   `,
 })
-export class AuthLayoutComponent {}
+export class AuthLayoutComponent {
+  readonly i18n = inject(I18nService);
+}

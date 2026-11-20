@@ -26,6 +26,7 @@ import { ThemeService } from '@core/preferences/theme.service';
 import { tenantIdentityInterceptor } from '@core/interceptors/tenant-identity.interceptor';
 import { authTokenInterceptor } from '@core/interceptors/auth-token.interceptor';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { httpActivityInterceptor } from '@core/interceptors/http-activity.interceptor';
 import { loadingInterceptor } from '@core/interceptors/loading.interceptor';
 import { localeInterceptor } from '@core/interceptors/locale.interceptor';
 import { routes } from './app.routes';
@@ -41,6 +42,8 @@ export const appConfig: ApplicationConfig = {
         authTokenInterceptor,
         localeInterceptor,
         loadingInterceptor,
+        // Lets a language switch wait for its refetch before un-dimming.
+        httpActivityInterceptor,
         errorInterceptor,
       ]),
     ),

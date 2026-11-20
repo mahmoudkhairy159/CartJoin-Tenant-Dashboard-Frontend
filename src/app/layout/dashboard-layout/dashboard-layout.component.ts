@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { RouteFocusService } from '@core/a11y/route-focus.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -29,7 +30,13 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       <app-sidebar />
       <div class="main-content d-flex flex-column" [class.active]="collapse.collapsed()">
         <app-header />
-        <main id="app-main-content" tabindex="-1" class="flex-grow-1">
+        <main
+          id="app-main-content"
+          tabindex="-1"
+          class="flex-grow-1"
+          [class.is-lang-switching]="i18n.switching()"
+          [attr.aria-busy]="i18n.switching() ? 'true' : null"
+        >
           <app-suspension-banner />
           <app-page-header />
           <router-outlet />
@@ -42,6 +49,24 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
     </div>
   `,
   styles: `
+    /* Language switch in flight (I18nService.switching): the content dims and
+       stops taking input until the new catalogue and refetched data land.
+       The header stays live so the busy language control remains visible. */
+    #app-main-content {
+      transition: opacity var(--cj-duration-fast) ease;
+    }
+
+    #app-main-content.is-lang-switching {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #app-main-content {
+        transition: none;
+      }
+    }
+
     /*
      * Ported from Tagus's root app.scss: the shell is a padded content column
      * beside a fixed sidebar; the burger collapse (".active") changes its inline
@@ -143,6 +168,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
   `,
 })
 export class DashboardLayoutComponent {
+  readonly i18n = inject(I18nService);
   readonly collapse = inject(SidebarCollapseService);
   readonly routeFocus = inject(RouteFocusService);
 

@@ -138,7 +138,7 @@ import { personInitials } from '@shared/utils/person-initials';
             </mat-menu>
           </li>
           <li>
-            <app-language-switcher variant="menu" />
+            <app-language-switcher variant="toggle" />
           </li>
 
           <li>
