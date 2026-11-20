@@ -100,10 +100,10 @@ export class FunnelReportComponent {
     this.exportPoll?.unsubscribe();
     this.downloadRequest?.unsubscribe();
   }
-  private reset() {
+  private reset(keepSnapshot = false) {
     ++this.version;
     this.cancel();
-    this.snapshot.set(null);
+    if (!keepSnapshot) this.snapshot.set(null);
     this.generation.set(null);
     this.exportJob.set(null);
     this.generationWaiting.set(false);
@@ -126,7 +126,7 @@ export class FunnelReportComponent {
   }
   load() {
     if (this.dirty()) return;
-    this.reset();
+    this.reset(true);
     this.rangeError.set(false);
     if (this.applied()) this.read(this.version);
   }

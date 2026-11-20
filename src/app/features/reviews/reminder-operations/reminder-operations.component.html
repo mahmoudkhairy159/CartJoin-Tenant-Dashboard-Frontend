@@ -1,13 +1,17 @@
-<app-entity-card [title]="'reviewReminders.title' | translate">
+<app-entity-card
+  [title]="'reviewReminders.title' | translate"
+  [attr.aria-busy]="loading()"
+>
   <p class="intro">{{ 'reviewReminders.description' | translate }}</p>
   <p class="notice">{{ 'reviewReminders.testOnly' | translate }}</p>
   <app-action-button variant="secondary" [disabled]="loading() || retrying()" (clicked)="load()">{{
     'reviewReminders.refresh' | translate
   }}</app-action-button>
-  @if (loading()) {
-    <app-loading-block layout="cards" [label]="'reviewReminders.loading' | translate" [repeat]="3" />
-  } @else if (error()) {
+  @if (error()) {
     <p role="alert">{{ 'reviewReminders.error' | translate }}</p>
+  }
+  @if (loading() && !data()) {
+    <app-loading-block layout="cards" [label]="'reviewReminders.loading' | translate" [repeat]="3" />
   } @else if (data(); as result) {
     @if (!result.enabled) {
       <p class="notice">{{ 'reviewReminders.disabled' | translate }}</p>
@@ -106,13 +110,14 @@
               'reviewReminders.close' | translate
             }}</app-action-button>
           </div>
-          @if (detailLoading()) {
-            <app-loading-block layout="cards" [label]="'reviewReminders.loadingDetails' | translate" [repeat]="3" />
-          } @else if (detailError()) {
+          @if (detailError()) {
             <p role="alert">{{ 'reviewReminders.detailError' | translate }}</p>
             <app-action-button variant="secondary" (clicked)="inspect(selectedId)">{{
               'reviewReminders.refresh' | translate
             }}</app-action-button>
+          }
+          @if (detailLoading() && !detail()) {
+            <app-loading-block layout="cards" [label]="'reviewReminders.loadingDetails' | translate" [repeat]="3" />
           } @else if (detail(); as record) {
             <p>
               {{ 'reviewReminders.order' | translate }} <bdi>{{ record.work.order_reference }}</bdi>
