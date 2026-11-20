@@ -30,6 +30,7 @@ import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
 import {
@@ -79,6 +80,7 @@ import {
     ActionButtonComponent,
     AlertComponent,
     LoadingBlockComponent,
+    PaginatorComponent,
     StatusChipComponent,
   ],
   templateUrl: './operations.component.html',
@@ -166,6 +168,7 @@ export class OperationsComponent {
   policyDraft = this.newPolicy();
   private listVersion = 0;
   private detailVersion = 0;
+  private queueScope?: { key: QueueKey; workspace: string | null };
   private queueVersion = 0;
   private participantVersion = 0;
   private policyVersion = 0;
@@ -442,10 +445,13 @@ export class OperationsComponent {
     const key = this.queueKey;
     if (!this.queueKeys().includes(key)) return;
     const workspace = this.workspace();
+    if (this.queueScope?.key !== key || this.queueScope.workspace !== workspace) {
+      this.queue.set(null);
+    }
+    this.queueScope = { key, workspace };
     this.queuePage = page;
     const version = ++this.queueVersion;
     this.loading.set(true);
-    this.queue.set(null);
     this.api
       .queue(key, page)
       .pipe(takeUntilDestroyed(this.destroy))

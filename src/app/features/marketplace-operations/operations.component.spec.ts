@@ -30,7 +30,7 @@ function serviceCase(id = 1): ServiceCase {
 }
 
 describe('Marketplace operations interaction safeguards', () => {
-  const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15 } };
+  const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15, from: null, to: null } };
   let api: {
     summary: ReturnType<typeof vi.fn>;
     cases: ReturnType<typeof vi.fn>;

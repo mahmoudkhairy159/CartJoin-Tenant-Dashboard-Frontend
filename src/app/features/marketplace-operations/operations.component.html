@@ -182,10 +182,10 @@
           {{ 'operations.search' | translate }}
         </app-action-button>
       </form>
-      @if (loading()) {
-        <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
-      }
       <div class="operations-case-list" [attr.aria-busy]="loading() || null">
+        @if (loading() && !cases()) {
+          <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
+        }
         @for (item of cases()?.items ?? []; track item.id) {
           <button
             type="button"
@@ -211,27 +211,16 @@
         }
       </div>
       @if (cases(); as result) {
-        <div class="operations-actions">
-          <app-action-button
-            variant="text"
-            [disabled]="page <= 1 || loading()"
-            (clicked)="loadCases(page - 1)"
-          >
-            {{ 'operations.previous' | translate }}</app-action-button
-          ><span class="operations-page"
-            >{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-          ><app-action-button
-            variant="text"
-            [disabled]="page >= result.pagination.last_page || loading()"
-            (clicked)="loadCases(page + 1)"
-          >
-            {{ 'operations.next' | translate }}
-          </app-action-button>
-        </div>
+        <app-paginator
+          [data]="result"
+          [pageSizeOptions]="[result.pagination.per_page]"
+          [disabled]="loading()"
+          (pageChange)="loadCases($event.page)"
+        />
       }
     </mat-card>
     <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="detailLoading() || null">
-      @if (detailLoading()) {
+      @if (detailLoading() && !selected()) {
         <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
       }
       @if (selected(); as item) {
@@ -387,10 +376,10 @@
         }
       </mat-select></mat-form-field
     >
-    @if (loading()) {
-      <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
-    }
     <div class="operations-table-wrap">
+      @if (loading() && !queue()) {
+        <app-loading-block layout="table" [label]="'operations.loading' | translate" [repeat]="3" />
+      } @else {
       <table class="operations-table" [attr.aria-label]="'operations.queues' | translate">
         <thead>
           <tr>
@@ -490,25 +479,15 @@
           }
         </tbody>
       </table>
+      }
     </div>
     @if (queue(); as result) {
-      <div class="operations-actions">
-        <app-action-button
-          variant="text"
-          [disabled]="queuePage <= 1 || loading()"
-          (clicked)="loadQueue(queuePage - 1)"
-        >
-          {{ 'operations.previous' | translate }}</app-action-button
-        ><span class="operations-page"
-          >{{ result.pagination.current_page }} / {{ result.pagination.last_page }}</span
-        ><app-action-button
-          variant="text"
-          [disabled]="queuePage >= result.pagination.last_page || loading()"
-          (clicked)="loadQueue(queuePage + 1)"
-        >
-          {{ 'operations.next' | translate }}
-        </app-action-button>
-      </div>
+        <app-paginator
+          [data]="result"
+          [pageSizeOptions]="[result.pagination.per_page]"
+          [disabled]="loading()"
+          (pageChange)="loadQueue($event.page)"
+        />
     }
   </mat-card>
   @if (reconciliation(); as selection) {

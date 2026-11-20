@@ -578,10 +578,18 @@ app-permission-matrix {
   }
 }
 
+#app-main-content:has(app-detail-page) app-page-header .page-header__title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 #app-main-content:has(app-detail-header) app-page-header .page-header__title {
   display: none;
 }
-#app-main-content:has(app-detail-header) app-page-header .page-header {
+#app-main-content:has(:is(app-detail-page, app-detail-header)) app-page-header .page-header {
   border: 0;
   padding-block-end: 0;
   margin-block-end: var(--appSpace4);

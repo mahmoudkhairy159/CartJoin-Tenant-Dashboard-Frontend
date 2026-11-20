@@ -48,7 +48,7 @@
           {{ ('settlements.generate.runStatus.' + run.status) | translate }}
           <bdi>#{{ run.id }}</bdi>
           @if (run.settlement_id; as settlementId) {
-            <a [routerLink]="['/settlements', settlementId]">{{ 'common.view' | translate }}</a>
+            <a [routerLink]="['/settlements', settlementId]">{{ 'settlements.exceptions.view' | translate }}</a>
           }
           @if (run.blocking_source; as source) {
             <div>

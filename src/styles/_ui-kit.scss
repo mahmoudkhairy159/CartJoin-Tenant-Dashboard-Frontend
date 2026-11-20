@@ -1304,15 +1304,14 @@ blockquote {
   }
 }
 
-// Material's outlined border is included in the common 44px control box.
-/* Buttons are 40px controls; Material's invisible touch-target overlay keeps the
-   hit area at 44px (WCAG 2.5.5 / CODING-STANDARDS). Icon buttons stay 44px. */
+/* Compact controls use Material's touch target. List toolbars opt into a
+   44px visible control so the link and its touch target agree. */
 body .mat-mdc-button-base:not(.mat-mdc-menu-item):not(.mat-mdc-icon-button),
 body .action-button.mat-mdc-button-base {
   box-sizing: border-box;
-  block-size: var(--cj-size-control) !important;
-  min-block-size: var(--cj-size-control) !important;
-  max-block-size: var(--cj-size-control);
+  block-size: var(--appActionButtonMinSize, var(--cj-size-control)) !important;
+  min-block-size: var(--appActionButtonMinSize, var(--cj-size-control)) !important;
+  max-block-size: var(--appActionButtonMinSize, var(--cj-size-control));
   padding-block: 0 !important;
   border-radius: var(--cj-radius-sm);
   font-weight: var(--cj-weight-medium);

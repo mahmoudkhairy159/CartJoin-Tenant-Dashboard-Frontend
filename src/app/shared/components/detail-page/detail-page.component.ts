@@ -21,7 +21,7 @@ import { PageStatus } from '@shared/utils/page-status';
     <section
       class="app-detail-page"
       [class.is-refreshing]="isRefreshing()"
-      [attr.aria-busy]="isRefreshing()"
+      [attr.aria-busy]="status() === 'loading' || isRefreshing()"
     >
       <ng-content select="[detailPageHeader]" />
 
@@ -64,6 +64,12 @@ import { PageStatus } from '@shared/utils/page-status';
         }
       }
     </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-block-size: 100svh;
+    }
   `,
 })
 export class DetailPageComponent {
