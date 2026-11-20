@@ -86,6 +86,9 @@
                 >
               }
               <span class="muted-color">{{ formatDate(shipment.shipped_at) }}</span>
+              @if (shipment.missing_at) {
+                <span class="muted-color">{{ 'returnOperations.missing' | translate }} · {{ formatDate(shipment.missing_at) }}</span>
+              }
             </li>
           }
         </ul>
@@ -380,6 +383,24 @@
                     <app-action-button type="submit" variant="primary" icon="ri-check-line"
                       testId="return-mark-received" [disabled]="busy() || unreceivedShipments().length > 1">
                       {{ 'returnOperations.finalizeReceipt' | translate }}
+                    </app-action-button>
+                  </form>
+                }
+
+                @if (canMarkReceived() && unreceivedShipments().length) {
+                  <form class="return-detail__step" [formGroup]="missingParcelForm" (ngSubmit)="closeMissingParcel()">
+                    <h6>{{ 'returnOperations.missingTitle' | translate }}</h6>
+                    <p class="muted-color">{{ 'returnOperations.missingHint' | translate }}</p>
+                    <label for="return-missing-parcel">{{ 'returnOperations.missingParcel' | translate }}</label>
+                    <mat-select id="return-missing-parcel" class="input-control" formControlName="shipment_id">
+                      @for (shipment of unreceivedShipments(); track shipment.id) {
+                        <mat-option [value]="shipment.id">{{ shipment.tracking_number ?? '#' + shipment.id }}</mat-option>
+                      }
+                    </mat-select>
+                    <label for="return-missing-reason">{{ 'returnOperations.reason' | translate }}</label>
+                    <input id="return-missing-reason" class="input-control" maxlength="255" formControlName="reason" />
+                    <app-action-button type="submit" variant="secondary" [disabled]="busy() || missingParcelForm.invalid">
+                      {{ 'returnOperations.missingTitle' | translate }}
                     </app-action-button>
                   </form>
                 }

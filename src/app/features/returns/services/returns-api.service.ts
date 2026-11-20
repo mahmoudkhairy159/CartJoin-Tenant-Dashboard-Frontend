@@ -137,6 +137,17 @@ export class ReturnsApiService {
     return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/cancel`, { reason }, options);
   }
 
+  closeMissingShipment(
+    id: number,
+    shipmentId: number,
+    reason: string,
+    options: ReturnWriteOptions = {},
+  ): Observable<OrderReturn | undefined> {
+    return this.api.post<OrderReturn>(
+      `${this.resourcePath}/${id}/shipments/${shipmentId}/close-missing`, { reason }, options,
+    );
+  }
+
   withdrawBostaPickup(id: number, options: ReturnWriteOptions = {}): Observable<BostaReturnPickup | undefined> {
     return this.api.post<BostaReturnPickup>(`${this.resourcePath}/${id}/bosta-pickup/withdraw`, {}, options);
   }

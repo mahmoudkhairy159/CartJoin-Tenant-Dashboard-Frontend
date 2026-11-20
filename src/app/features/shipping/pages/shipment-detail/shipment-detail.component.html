@@ -216,7 +216,7 @@
               @if (exceptionError(); as message) {
                 <p class="shipment-detail__error" role="alert">{{ message | translate }}</p>
               }
-              @if (current.delivery_exception_actions?.includes('record_retry') || current.delivery_exception_actions?.includes('assign_review')) {
+              @if (current.delivery_exception_actions.includes('record_retry') || current.delivery_exception_actions.includes('assign_review')) {
                 <label class="d-block" for="delivery-exception-follow-up">{{ 'deliveryOperations.followUp' | translate }}</label>
                 <input id="delivery-exception-follow-up" class="input-control" type="datetime-local" [formControl]="exceptionFollowUp" />
               }
