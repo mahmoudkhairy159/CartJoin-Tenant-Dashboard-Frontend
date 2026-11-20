@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e86fe04d. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 8fc172a1. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 292 permission keys from 45 module tenant_acl.php files,
+// 303 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -149,6 +149,7 @@ export type PermissionKey =
   // OrderReturn
   | 'return_policy.manage'
   | 'returns.approve'
+  | 'returns.cancel'
   | 'returns.exchange'
   | 'returns.mark_received'
   | 'returns.refund'
@@ -234,14 +235,14 @@ export type PermissionKey =
   | 'settings.manage'
   | 'settings.show'
   // SettlementPayout
-  | 'payouts.retry'
-  | 'payouts.show'
-  | 'payouts.update'
-  | 'payouts.verify-evidence'
   | 'payout-reconciliation.import'
   | 'payout-reconciliation.post-return'
   | 'payout-reconciliation.review'
   | 'payout-reconciliation.show'
+  | 'payouts.retry'
+  | 'payouts.show'
+  | 'payouts.update'
+  | 'payouts.verify-evidence'
   | 'settlement-exceptions.approve-subsidy'
   | 'settlement-exceptions.review'
   | 'settlement-exceptions.show'
@@ -256,6 +257,7 @@ export type PermissionKey =
   | 'settlements.dispute'
   | 'settlements.export'
   | 'settlements.resolve-dispute'
+  | 'settlements.roll-forward'
   | 'settlements.show'
   // Shipping
   | 'shipments.confirm-physical'
@@ -348,10 +350,10 @@ export type PermissionKey =
   | 'wallet.adjustments.approve'
   | 'wallet.adjustments.reject'
   | 'wallet.adjustments.request'
+  | 'wallet.cashback.manage'
   | 'wallet.exports.create'
   | 'wallet.ledger.show'
   | 'wallet.liability.show'
-  | 'wallet.cashback.manage'
   | 'wallet.reconciliation.resolve'
   | 'wallet.reconciliation.show'
   // Webhook
@@ -499,6 +501,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payment-reconciliation.show',
   'payments.capture.confirm',
   'payments.show',
+  'payout-reconciliation.import',
+  'payout-reconciliation.post-return',
+  'payout-reconciliation.review',
+  'payout-reconciliation.show',
   'payouts.retry',
   'payouts.show',
   'payouts.update',
@@ -532,6 +538,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'reports.show',
   'return_policy.manage',
   'returns.approve',
+  'returns.cancel',
   'returns.exchange',
   'returns.mark_received',
   'returns.refund',
@@ -556,10 +563,6 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settings.export',
   'settings.manage',
   'settings.show',
-  'payout-reconciliation.import',
-  'payout-reconciliation.post-return',
-  'payout-reconciliation.review',
-  'payout-reconciliation.show',
   'settlement-exceptions.approve-subsidy',
   'settlement-exceptions.review',
   'settlement-exceptions.show',
@@ -574,6 +577,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'settlements.dispute',
   'settlements.export',
   'settlements.resolve-dispute',
+  'settlements.roll-forward',
   'settlements.show',
   'shipments.confirm-physical',
   'shipments.create',
@@ -655,10 +659,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.adjustments.approve',
   'wallet.adjustments.reject',
   'wallet.adjustments.request',
+  'wallet.cashback.manage',
   'wallet.exports.create',
   'wallet.ledger.show',
   'wallet.liability.show',
-  'wallet.cashback.manage',
   'wallet.reconciliation.resolve',
   'wallet.reconciliation.show',
   'webhook-deliveries.retry',

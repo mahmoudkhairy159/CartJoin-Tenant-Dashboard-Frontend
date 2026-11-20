@@ -1,5 +1,53 @@
 {
+  "shippingCharges": {
+    "priority": "Rate priority",
+    "priorityHint": "If several rate bands match, the highest priority applies. Overlapping bands require different priorities.",
+    "orderCharge": "Shipping charged on this order",
+    "orderBeforeDiscount": "Order shipping before discounts",
+    "discount": "Order shipping discount",
+    "checkoutQuote": "Original checkout shipping quote",
+    "attention": "Delivery exceptions",
+    "attentionOnly": "Needs attention",
+    "buyer": "Buyer shipping charges",
+    "quotes": "Carrier quotes",
+    "fees": "Carrier statement charges",
+    "fee": "Fee",
+    "adjustment": "Adjustment",
+    "returnToSender": "Received from carrier after failed delivery"
+  },
+  "returnOperations": {
+    "cancelled": "Return cancelled",
+    "expired": "Return expired",
+    "cancel": "Cancel return",
+    "reason": "Reason",
+    "parcel": "Received parcel",
+    "receiptHint": "Enter only units in this receipt. Finish when every parcel is accounted for. Zero marks a missing quantity when you finish.",
+    "remaining": "Outstanding quantity",
+    "receiptInvalid": "Select the received parcel and enter valid quantities.",
+    "savePartial": "Record parcel receipt",
+    "finalizeReceipt": "Finish receiving",
+    "restockLocation": "Restock location (optional)",
+    "withdrawPickup": "Withdraw queued pickup",
+    "pickupAttention": "The carrier reported a pickup issue. Review the tracking evidence.",
+    "stockDisposition": "Stock disposition",
+    "pending": "Pending restock",
+    "restocked": "Restocked",
+    "not_restocked": "Not restocked",
+    "refundId": "Existing refund ID",
+    "reconcileTitle": "Link an existing refund",
+    "reconcileSuccess": "Existing refund linked",
+    "reconciledRefund": "Linked refund command"
+  },
   "deliveryOperations": {
+    "followUp": "Follow-up date and time",
+    "followUpRequired": "Enter a follow-up time in the future.",
+    "actions": {
+      "report_attempt": "Record failed attempt",
+      "acknowledge": "Acknowledge exception",
+      "record_retry": "Record scheduled retry",
+      "assign_review": "Assign review to me",
+      "resolve_review": "Resolve review"
+    },
     "verified": "Verified physical status",
     "exception": "Delivery exception",
     "attempts": "Attempts recorded",
@@ -3811,6 +3859,8 @@
       }
     },
     "statuses": {
+      "8": "Return cancelled",
+      "9": "Return expired",
       "1": "Pending",
       "2": "Approved",
       "3": "Rejected",

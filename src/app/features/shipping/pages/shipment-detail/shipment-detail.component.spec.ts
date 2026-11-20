@@ -141,7 +141,7 @@ describe('ShipmentDetailComponent', () => {
 
   it('appends an event on the events route', () => {
     setUp();
-    render();
+    render({ manual_status_options: [ShipmentStatus.DELIVERED] });
 
     fixture.componentInstance.eventForm.patchValue({
       status: ShipmentStatus.DELIVERED,
@@ -161,19 +161,12 @@ describe('ShipmentDetailComponent', () => {
     http.expectOne((r) => r.url === apiUrl('/shipments/3') && r.method === 'GET');
   });
 
-  /**
-   * The backend applies no transition rule, so every status but the current one
-   * is offered. Hiding the "backwards" moves would be inventing a rule.
-   */
-  it('offers every status except the one the shipment is already in', () => {
+  it('offers only the manual transitions authorized by the backend', () => {
     setUp();
-    render({ status: ShipmentStatus.DISPATCHED });
+    render({ status: ShipmentStatus.DISPATCHED, manual_status_options: [ShipmentStatus.DELIVERED] });
 
-    const offered = fixture.componentInstance.availableStatuses();
-    expect(offered).not.toContain(ShipmentStatus.DISPATCHED);
-    expect(offered).toContain(ShipmentStatus.PENDING);
-    expect(offered).toContain(ShipmentStatus.DELIVERED);
-    expect(offered.length).toBe(6);
+    expect(fixture.componentInstance.availableStatuses()).toEqual([ShipmentStatus.DELIVERED]);
+    expect(fixture.componentInstance.eventStatuses()).toEqual([ShipmentStatus.DISPATCHED, ShipmentStatus.DELIVERED]);
   });
 
   /** Only an absolute http(s) URL becomes a link; anything else is shown as text. */

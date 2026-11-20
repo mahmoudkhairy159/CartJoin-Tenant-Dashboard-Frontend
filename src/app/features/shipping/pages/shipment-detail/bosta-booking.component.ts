@@ -10,6 +10,8 @@ import { downloadBlob } from '@shared/utils/download-blob';
 
 interface BostaBooking {
   available: boolean;
+  can_book?: boolean;
+  booking_blocker?: { code: string; message: string } | null;
   status: 'queued' | 'submitting' | 'review' | 'booked' | 'failed' | 'closed' | null;
   tracking_number?: string;
   cod_due?: string;
@@ -40,6 +42,9 @@ interface BostaBooking {
             @if (!value.available) {
               <p>{{ 'bostaBooking.disabled' | translate }}</p>
             }
+            @if (value.available && value.can_book === false && value.booking_blocker) {
+              <p role="status">{{ value.booking_blocker.message }}</p>
+            }
             @if (value.status) {
               <p>{{ 'bostaBooking.status.' + value.status | translate }}</p>
             }
@@ -68,7 +73,7 @@ interface BostaBooking {
               <p>{{ 'bostaBooking.waybill-review' | translate }}</p>
             }
             <ng-container *appHasPermission="'shipping-labels.create'">
-              @if (value.available && (!value.status || value.status === 'failed')) {
+              @if (value.available && value.can_book !== false && (!value.status || value.status === 'failed')) {
                 <form class="row g-2 align-items-end" (ngSubmit)="request()">
                   <label class="col-sm">{{ 'bostaBooking.district' | translate }}
                     <input class="form-control" name="district" [(ngModel)]="district" dir="ltr" required />
@@ -144,7 +149,7 @@ export class BostaBookingComponent {
   request(): void {
     const booking = this.booking();
     const district = this.district.trim();
-    if (!this.busy() && booking?.available && (booking.status === null || booking.status === 'failed') && district) {
+    if (!this.busy() && booking?.available && booking.can_book !== false && (booking.status === null || booking.status === 'failed') && district) {
       this.observe(this.api.post<BostaBooking>(this.path(), { district_id: district, size: this.size }));
     }
   }

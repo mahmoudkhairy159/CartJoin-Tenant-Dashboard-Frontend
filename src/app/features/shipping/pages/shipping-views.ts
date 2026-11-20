@@ -191,6 +191,7 @@ export function rateColumns(i18n: I18nService): readonly DataTableColumn<Shippin
       cell: (row) => row.shipping_method?.name ?? `#${row.shipping_method_id}`,
     },
     { key: 'rate', header: i18n.instant('shippingRates.columns.rate'), align: 'end' },
+    { key: 'priority', header: i18n.instant('shippingCharges.priority'), align: 'end' },
     { key: 'is_free', header: i18n.instant('shippingRates.columns.free') },
     {
       key: 'order_bounds',
@@ -302,6 +303,12 @@ export function shipmentColumns(
 
 export function shipmentFilters(i18n: I18nService): readonly FilterDefinition[] {
   return [
+    {
+      kind: 'select',
+      key: 'attentionOnly',
+      label: i18n.instant('shippingCharges.attention'),
+      options: [{ value: 1, label: i18n.instant('shippingCharges.attentionOnly') }],
+    },
     {
       key: 'status',
       label: i18n.instant('shipments.filters.status'),

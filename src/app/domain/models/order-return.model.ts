@@ -15,6 +15,9 @@ import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommen
 
 /** One line of a return. */
 export interface ReturnItem {
+  stock_disposition?: 'pending' | 'restocked' | 'not_restocked';
+  quantity_to_restock?: number;
+  restock_location_id?: number | null;
   id: number;
   order_item_id: number;
   product_id?: number | null;
@@ -63,6 +66,12 @@ export interface ReturnStatusHistoryEntry {
 }
 
 export interface OrderReturn {
+  can_cancel?: boolean;
+  can_restock?: boolean;
+  receipt_complete?: boolean;
+  reconciled_refund_command_id?: number | null;
+  cancelled_at?: string | null;
+  expires_at?: string | null;
   id: number;
   tenant_id: number;
   order_id: number;
@@ -121,13 +130,15 @@ export interface OrderReturn {
  * pass through, and without that edge the return could never be refunded.
  */
 export const RETURN_TRANSITIONS: Readonly<Record<ReturnStatus, readonly ReturnStatus[]>> = {
-  [ReturnStatus.PENDING]: [ReturnStatus.APPROVED, ReturnStatus.REJECTED],
-  [ReturnStatus.APPROVED]: [ReturnStatus.RECEIVED],
+  [ReturnStatus.PENDING]: [ReturnStatus.APPROVED, ReturnStatus.REJECTED, ReturnStatus.CANCELLED, ReturnStatus.EXPIRED],
+  [ReturnStatus.APPROVED]: [ReturnStatus.RECEIVED, ReturnStatus.CANCELLED, ReturnStatus.EXPIRED],
   [ReturnStatus.RECEIVED]: [ReturnStatus.RESTOCKED, ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
   [ReturnStatus.RESTOCKED]: [ReturnStatus.REFUNDED, ReturnStatus.EXCHANGED],
   [ReturnStatus.REJECTED]: [],
   [ReturnStatus.REFUNDED]: [],
   [ReturnStatus.EXCHANGED]: [],
+  [ReturnStatus.CANCELLED]: [],
+  [ReturnStatus.EXPIRED]: [],
 };
 
 export function canTransitionReturn(from: ReturnStatus, to: ReturnStatus): boolean {
@@ -167,6 +178,9 @@ export interface ReturnRejectPayload {
  * must be distinct across the array.
  */
 export interface ReturnMarkReceivedPayload {
+  request_id?: string;
+  shipment_id?: number;
+  finalize?: boolean;
   items: readonly {
     return_item_id: number;
     quantity_received: number;

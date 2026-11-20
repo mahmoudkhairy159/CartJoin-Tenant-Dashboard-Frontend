@@ -203,6 +203,9 @@
                   <dt>{{ 'deliveryOperations.attempts' | translate }}</dt>
                   <dd>{{ issue.attempt_count }}</dd>
                 </div>
+                @if (issue.follow_up_at) {
+                  <div><dt>{{ 'deliveryOperations.followUp' | translate }}</dt><dd>{{ formatDate(issue.follow_up_at) }}</dd></div>
+                }
               }
             </ng-container>
           </app-info-card>
@@ -213,13 +216,51 @@
               @if (exceptionError(); as message) {
                 <p class="shipment-detail__error" role="alert">{{ message | translate }}</p>
               }
-              @if (current.delivery_exception_actions?.includes('report_attempt')) {
-                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid" (click)="recordException('report_attempt')">{{ 'deliveryOperations.report' | translate }}</button>
+              @if (current.delivery_exception_actions?.includes('record_retry') || current.delivery_exception_actions?.includes('assign_review')) {
+                <label class="d-block" for="delivery-exception-follow-up">{{ 'deliveryOperations.followUp' | translate }}</label>
+                <input id="delivery-exception-follow-up" class="input-control" type="datetime-local" [formControl]="exceptionFollowUp" />
               }
-              @if (current.delivery_exception_actions?.includes('acknowledge')) {
-                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid" (click)="recordException('acknowledge')">{{ 'deliveryOperations.acknowledge' | translate }}</button>
+              @for (action of current.delivery_exception_actions; track action) {
+                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid || (needsFollowUp(action) && !exceptionFollowUp.value)" (click)="recordException(action)">
+                  {{ 'deliveryOperations.actions.' + action | translate }}
+                </button>
               }
             </section>
+          }
+
+          @if (shippingCosts(); as costs) {
+            @if (costs.buyer_shipping_charges; as buyer) {
+              <app-info-card [title]="'shippingCharges.buyer' | translate">
+                <ng-container infoCardRow>
+                  <div><dt>{{ 'shippingCharges.orderCharge' | translate }}</dt><dd><bdi>{{ buyer.order_shipping_total }}</bdi></dd></div>
+                  <div><dt>{{ 'shippingCharges.orderBeforeDiscount' | translate }}</dt><dd><bdi>{{ buyer.order_shipping_before_discount }}</bdi></dd></div>
+                  <div><dt>{{ 'shippingCharges.discount' | translate }}</dt><dd><bdi>{{ buyer.shipping_discount_total }}</bdi></dd></div>
+                  @if (buyer.buyer_shipping_quote_total != null) {
+                    <div><dt>{{ 'shippingCharges.checkoutQuote' | translate }}</dt><dd><bdi>{{ buyer.buyer_shipping_quote_total }}</bdi></dd></div>
+                  }
+                </ng-container>
+              </app-info-card>
+            }
+            @if (costs.carrier_quotes.length) {
+              <app-info-card [title]="'shippingCharges.quotes' | translate">
+                <ng-container infoCardRow>
+                  @for (quote of costs.carrier_quotes; track quote.id) {
+                    <div><dt>{{ quote.provider_name ?? '#' + quote.provider_id }}</dt>
+                      <dd><bdi>{{ quote.amount }} {{ quote.currency }}</bdi></dd></div>
+                  }
+                </ng-container>
+              </app-info-card>
+            }
+            @if (costs.bosta_statement_totals?.length) {
+              <app-info-card [title]="'shippingCharges.fees' | translate">
+                <ng-container infoCardRow>
+                  @for (fee of costs.bosta_statement_totals; track fee.type + fee.currency) {
+                    <div><dt>{{ 'shippingCharges.' + fee.type | translate }}</dt>
+                      <dd><bdi>{{ fee.amount }} {{ fee.currency }}</bdi></dd></div>
+                  }
+                </ng-container>
+              </app-info-card>
+            }
           }
 
           <!-- Its own route and its own permission, so its own form. -->

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  FormsModule,
   FormControl,
   FormGroup,
   NonNullableFormBuilder,
@@ -40,9 +41,12 @@ import { ReturnRefundMethod, ReturnRefundMethodValues } from '@domain/enums/retu
 import { ReturnStatus } from '@domain/enums/return-status';
 import {
   OrderReturn,
+  ReturnMarkReceivedPayload,
   canTransitionReturn,
   isTerminalReturnStatus,
 } from '@domain/models/order-return.model';
+import { InventoryApiService } from '@features/inventory/services/inventory-api.service';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -68,6 +72,7 @@ import { returnItemColumns, returnStatusLabels, returnStatusVariant } from '../r
 /** One line of the inspection form. */
 type InspectionGroup = FormGroup<{
   return_item_id: FormControl<number>;
+  max_quantity: FormControl<number>;
   quantity_received: FormControl<number>;
   condition: FormControl<ReturnItemCondition>;
   restock: FormControl<boolean>;
@@ -105,6 +110,8 @@ type InspectionGroup = FormGroup<{
     TranslatePipe,
     MatCheckboxModule,
     MatSelectModule,
+    EntitySelectComponent,
+    FormsModule,
     ActionButtonComponent,
     AlertComponent,
     DataTableComponent,
@@ -220,8 +227,34 @@ export class ReturnDetailComponent {
       !this.pickupBusy() && !this.pickup()?.has_unresolved_pickup,
   );
   readonly canRestock = computed(
-    () => this.allows(ReturnStatus.RESTOCKED) && this.can(RETURN_PERMISSIONS.restock),
+    () => (this.orderReturn()?.can_restock ?? this.allows(ReturnStatus.RESTOCKED)) && this.can(RETURN_PERMISSIONS.restock),
   );
+  readonly canCancel = computed(() => this.orderReturn()?.can_cancel === true && this.can(RETURN_PERMISSIONS.cancel));
+  readonly unreceivedShipments = computed(() => this.shipments().filter((shipment) => !shipment.received_at));
+  readonly itemName = (id: number): string => this.items().find((item) => item.id === id)?.product_name ?? `#${id}`;
+  readonly restockableItems = computed(() => this.items().filter((item) => item.stock_disposition === 'pending'));
+  private readonly inventory = inject(InventoryApiService);
+  readonly locationSource: EntitySelectSource = (query) => this.inventory.locationOptionsSource(query);
+  readonly restockLocations = signal<Record<number, number>>({});
+
+  readonly canReconcileRefund = computed(() =>
+    this.can(RETURN_PERMISSIONS.refund) && this.permissions.has(this.session.tenantAdmin()?.role, 'refunds.show') &&
+    this.allows(ReturnStatus.REFUNDED) && !this.orderReturn()?.reconciled_refund_command_id);
+  readonly reconcileForm = this.fb.group({
+    refund_id: this.fb.control<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]),
+    reason: this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(180)]),
+  });
+
+  readonly reconcileRefund = (): void => {
+    this.reconcileForm.markAllAsTouched();
+    const { refund_id, reason } = this.reconcileForm.getRawValue();
+    if (!this.canReconcileRefund() || this.reconcileForm.invalid || !refund_id || reason.trim().length < 10) return;
+    this.run((id) => this.api.reconcileRefund(id, refund_id, reason.trim(), formWriteOptions()), 'returnOperations.reconcileSuccess');
+  };
+
+  readonly selectRestockLocation = (itemId: number, locationId: number | null): void => {
+    this.restockLocations.update((locations) => ({ ...locations, [itemId]: locationId ?? 0 }));
+  };
   readonly canRefund = computed(
     () => this.allows(ReturnStatus.REFUNDED) && this.can(RETURN_PERMISSIONS.refund),
   );
@@ -240,8 +273,10 @@ export class ReturnDetailComponent {
     () =>
       this.canApprove() ||
       this.canReject() ||
+      this.canCancel() ||
       this.canMarkReceived() ||
       this.canRestock() ||
+      this.canReconcileRefund() ||
       this.canRefund() ||
       this.canExchange(),
   );
@@ -269,7 +304,10 @@ export class ReturnDetailComponent {
     reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]],
   });
 
+  readonly cancelReason = this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]);
+  private receiptRequest?: { fingerprint: string; id: string };
   readonly inspectionForm = this.fb.group({
+    shipment_id: this.fb.control<number | null>(null),
     items: this.fb.array<InspectionGroup>([]),
   });
 
@@ -277,6 +315,10 @@ export class ReturnDetailComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.exchangeForm.reset();
+      this.cancelReason.reset();
+      this.reconcileForm.reset();
+      this.restockLocations.set({});
+      this.receiptRequest = undefined;
       this.pickupRequest++;
       this.pickup.set(null);
       this.pickupBusy.set(false);
@@ -362,38 +404,38 @@ export class ReturnDetailComponent {
     );
   }
 
-  /** Records what came back, in what condition, and what goes back on the shelf. */
-  markReceived(): void {
-    if (!this.canMarkReceived()) return;
-    const raw = this.inspectionForm.getRawValue();
-    if (raw.items.length === 0) {
-      this.actionError.set('returns.inspection.errors.noItems');
-      return;
-    }
-
+  markReceived(finalize = true): void {
+    if (!this.canMarkReceived() || this.busy()) return;
     this.inspectionForm.markAllAsTouched();
-    if (this.inspectionForm.invalid) {
-      this.actionError.set('returns.inspection.errors.invalid');
+    const raw = this.inspectionForm.getRawValue();
+    const items = raw.items
+      .filter((item) => finalize || item.quantity_received > 0)
+      .map(({ max_quantity: _maxQuantity, ...item }) => item);
+    if (this.inspectionForm.invalid || (!finalize && !items.length && !raw.shipment_id && !this.unreceivedShipments().length)
+      || (this.unreceivedShipments().length > 1 && (finalize || !raw.shipment_id))) {
+      this.actionError.set('returnOperations.receiptInvalid');
       return;
     }
 
-    this.run(
-      (id) =>
-        this.api.markReceived(
-          id,
-          {
-            items: raw.items.map((item) => ({
-              return_item_id: item.return_item_id,
-              quantity_received: item.quantity_received,
-              condition: item.condition,
-              restock: item.restock,
-            })),
-          },
-          formWriteOptions(),
-        ),
-      'returns.inspection.saved',
-    );
+    const payload: ReturnMarkReceivedPayload = {
+      items,
+      finalize,
+      shipment_id: raw.shipment_id ?? this.unreceivedShipments()[0]?.id,
+    };
+    const fingerprint = JSON.stringify([this.returnId(), payload]);
+    if (this.receiptRequest?.fingerprint !== fingerprint) {
+      this.receiptRequest = { fingerprint, id: crypto.randomUUID() };
+    }
+    payload.request_id = this.receiptRequest.id;
+    this.run((id) => this.api.markReceived(id, payload, formWriteOptions()), 'returns.inspection.saved');
   }
+
+  readonly cancelReturn = (): void => {
+    this.cancelReason.markAsTouched();
+    const reason = this.cancelReason.value.trim();
+    if (!this.canCancel() || this.cancelReason.invalid || reason.length < 10) return;
+    this.run((id) => this.api.cancel(id, reason, formWriteOptions()), 'returnOperations.cancelled');
+  };
 
   restock(): void {
     const id = this.returnId();
@@ -407,7 +449,10 @@ export class ReturnDetailComponent {
         body: 'returns.restock.prompt',
         confirmLabel: 'returns.actions.restock',
       },
-      () => this.api.restock(id, formWriteOptions()),
+      () => this.api.restock(id, formWriteOptions(), this.restockableItems()
+        .flatMap((item) => this.restockLocations()[item.id]
+          ? [{ return_item_id: item.id, location_id: this.restockLocations()[item.id]! }]
+          : [])),
       {
         success: 'returns.restock.success',
         onSuccess: () => this.load(id),
@@ -459,6 +504,13 @@ export class ReturnDetailComponent {
       true,
     );
   }
+
+  readonly canWithdrawPickup = computed(() => this.pickup()?.can_withdraw === true && this.canManagePickup());
+  readonly withdrawPickup = (): void => {
+    const id = this.returnId();
+    if (id === null || this.pickupBusy() || !this.canWithdrawPickup()) return;
+    this.requestPickup(this.api.withdrawBostaPickup(id, formWriteOptions()));
+  };
 
   private canManagePickup(): boolean {
     return this.can(RETURN_PERMISSIONS.update) &&
@@ -515,6 +567,7 @@ export class ReturnDetailComponent {
           if (id !== this.returnId()) return;
           this.toast.success(successKey);
           if (updated) {
+            this.receiptRequest = undefined;
             this.apply(updated);
           } else {
             this.load(id);
@@ -606,13 +659,19 @@ export class ReturnDetailComponent {
   private buildInspectionForm(record: OrderReturn): void {
     this.inspectionItems.clear();
 
+    this.inspectionForm.controls.shipment_id.reset(null);
     for (const item of record.items ?? []) {
+      const remaining = item.quantity_requested - (item.quantity_received ?? 0);
+      if (remaining <= 0) continue;
       this.inspectionItems.push(
         this.fb.group({
           return_item_id: this.fb.control(item.id),
-          quantity_received: this.fb.control(item.quantity_received ?? item.quantity_requested, [
+          max_quantity: this.fb.control(remaining),
+          quantity_received: this.fb.control(0, [
             Validators.required,
             Validators.min(0),
+            Validators.max(remaining),
+            Validators.pattern(/^\d+$/),
           ]),
           condition: this.fb.control<ReturnItemCondition>(
             item.condition ?? ReturnItemConditionValues[0]!,

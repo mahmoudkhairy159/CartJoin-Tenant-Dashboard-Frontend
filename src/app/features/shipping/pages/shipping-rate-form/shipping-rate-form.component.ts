@@ -109,6 +109,7 @@ export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
     shipping_method_id: this.fb.control<number | null>(null, Validators.required),
     rate: ['', [Validators.required, Validators.pattern(DECIMAL_PATTERN)]],
     is_free: this.fb.control(false),
+    priority: this.fb.control<number | null>(0, [Validators.required, Validators.min(0), Validators.max(65535), Validators.pattern(/^\d+$/)]),
     min_order_amount: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
     max_order_amount: this.fb.control<string>('', Validators.pattern(DECIMAL_PATTERN)),
     min_weight: this.fb.control<string>('', Validators.pattern(WEIGHT_PATTERN)),
@@ -155,6 +156,7 @@ export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
     const payload: ShippingRatePayload = {
       rate: raw.rate,
       is_free: raw.is_free,
+      priority: raw.priority ?? 0,
       min_order_amount: blankToNull(raw.min_order_amount),
       max_order_amount: blankToNull(raw.max_order_amount),
       min_weight: blankToNull(raw.min_weight),
@@ -228,6 +230,7 @@ export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
       shipping_method_id: rate.shipping_method_id,
       rate: rate.rate,
       is_free: rate.is_free,
+      priority: rate.priority ?? 0,
       min_order_amount: rate.min_order_amount ?? '',
       max_order_amount: rate.max_order_amount ?? '',
       min_weight: rate.min_weight ?? '',

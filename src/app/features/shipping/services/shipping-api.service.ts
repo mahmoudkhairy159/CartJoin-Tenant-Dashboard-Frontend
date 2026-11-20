@@ -8,6 +8,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   Shipment,
+  ShipmentDeliveryExceptionAction,
   ShipmentEvent,
   ShipmentEventPayload,
   ShipmentTrackingPayload,
@@ -31,6 +32,17 @@ import {
   shippingRateListParams,
   shippingZoneListParams,
 } from './shipping-query.util';
+
+export interface ShipmentCosts {
+  buyer_shipping_charges: {
+    buyer_shipping_quote_total: string | null;
+    order_shipping_total: string;
+    order_shipping_before_discount: string;
+    shipping_discount_total: string;
+  } | null;
+  carrier_quotes: { id: number; provider_id: number; provider_name: string | null; currency: string | null; amount: string; is_expired: boolean }[];
+  bosta_statement_totals: { currency: string; type: 'fee' | 'adjustment'; amount: string }[] | null;
+}
 
 export interface ShippingWriteOptions {
   context?: HttpContext;
@@ -212,12 +224,17 @@ export class ShippingApiService {
     );
   }
 
+  shipmentCosts(id: number, options: ShippingWriteOptions = {}) {
+    return this.api.get<ShipmentCosts>(`${this.shipmentsPath}/${id}/shipping-costs`, options);
+  }
+
   recordDeliveryException(id: number, payload: {
-    action: 'report_attempt' | 'acknowledge';
+    action: ShipmentDeliveryExceptionAction;
     reason: string;
     exception_id?: number;
+    follow_up_at?: string;
     idempotency_key: string;
-  }, options: ShipmentWriteOptions = {}) {
+  }, options: ShippingWriteOptions = {}) {
     return this.api.post<Shipment>(`${this.shipmentsPath}/${id}/delivery-exceptions`, payload, options);
   }
 

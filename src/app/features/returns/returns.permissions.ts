@@ -21,6 +21,7 @@ export const RETURN_PERMISSIONS = {
   update: 'returns.update',
   approve: 'returns.approve',
   reject: 'returns.reject',
+  cancel: 'returns.cancel',
   markReceived: 'returns.mark_received',
   restock: 'returns.restock',
   refund: 'returns.refund',

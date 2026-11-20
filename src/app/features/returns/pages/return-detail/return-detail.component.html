@@ -159,6 +159,10 @@
                     <bdi dir="auto">{{ record.refund_method_label ?? dash() }}</bdi>
                   </dd>
                 </div>
+                @if (record.reconciled_refund_command_id) {
+                  <div><dt>{{ 'returnOperations.reconciledRefund' | translate }}</dt>
+                    <dd><bdi>{{ record.reconciled_refund_command_id }}</bdi></dd></div>
+                }
                 @if (record.refund_progress; as progress) {
                   <div class="entity-detail__fact">
                     <dt>{{ 'returns.refundProgress.title' | translate }}</dt>
@@ -229,7 +233,7 @@
             holds — an empty section means there is nothing this operator can do
             from this status, not that something failed.
           -->
-            @if (isTerminal()) {
+            @if (isTerminal() && !hasAnyAction()) {
               <p class="app-field-hint" data-testid="return-terminal-notice">
                 <app-bidi-translate
                   [key]="'returns.transitions.terminal'"
@@ -292,17 +296,30 @@
                   <form
                     class="return-detail__step"
                     [formGroup]="inspectionForm"
-                    (ngSubmit)="markReceived()"
+                    (ngSubmit)="markReceived(true)"
                   >
                     <h6>{{ 'returns.inspection.title' | translate }}</h6>
                     <p class="muted-color">{{ 'returns.inspection.hint' | translate }}</p>
 
+                    @if (unreceivedShipments().length > 1) {
+                      <label for="return-receipt-parcel">{{ 'returnOperations.parcel' | translate }}</label>
+                      <mat-select id="return-receipt-parcel" class="input-control" formControlName="shipment_id">
+                        @for (parcel of unreceivedShipments(); track parcel.id) {
+                          <mat-option [value]="parcel.id">{{ parcel.tracking_number ?? '#' + parcel.id }}</mat-option>
+                        }
+                      </mat-select>
+                    }
+                    <p>{{ 'returnOperations.receiptHint' | translate }}</p>
                     <ul class="return-detail__inspection" formArrayName="items">
                       @for (row of inspectionItems.controls; track row; let index = $index) {
                         <li
                           [formGroupName]="index"
                           [attr.data-testid]="'return-inspection-' + index"
                         >
+                          <p>
+                            <bdi dir="auto">{{ itemName(row.controls.return_item_id.value) }}</bdi>
+                            · {{ 'returnOperations.remaining' | translate }} {{ row.controls.max_quantity.value }}
+                          </p>
                           <div class="row align-items-end">
                             <div class="col-lg-3">
                               <div class="tagus-form-group">
@@ -313,6 +330,7 @@
                                   class="input-control"
                                   type="number"
                                   min="0"
+                                  [max]="row.controls.max_quantity.value"
                                   step="1"
                                   dir="ltr"
                                   formControlName="quantity_received"
@@ -355,14 +373,24 @@
                       }
                     </ul>
 
-                    <app-action-button
-                      type="submit"
-                      variant="primary"
-                      icon="ri-inbox-archive-line"
-                      testId="return-mark-received"
-                      [disabled]="busy()"
-                    >
-                      {{ 'returns.actions.markReceived' | translate }}
+                    <app-action-button type="button" variant="secondary" icon="ri-inbox-archive-line"
+                      [disabled]="busy() || (!inspectionItems.length && !unreceivedShipments().length)" (clicked)="markReceived(false)">
+                      {{ 'returnOperations.savePartial' | translate }}
+                    </app-action-button>
+                    <app-action-button type="submit" variant="primary" icon="ri-check-line"
+                      testId="return-mark-received" [disabled]="busy() || unreceivedShipments().length > 1">
+                      {{ 'returnOperations.finalizeReceipt' | translate }}
+                    </app-action-button>
+                  </form>
+                }
+
+                @if (canCancel()) {
+                  <form class="return-detail__step" (submit)="$event.preventDefault(); cancelReturn()">
+                    <h6>{{ 'returnOperations.cancel' | translate }}</h6>
+                    <label for="return-cancel-reason">{{ 'returnOperations.reason' | translate }}</label>
+                    <input id="return-cancel-reason" class="input-control" maxlength="1000" [formControl]="cancelReason" />
+                    <app-action-button type="submit" variant="secondary" [disabled]="busy() || cancelReason.invalid">
+                      {{ 'returnOperations.cancel' | translate }}
                     </app-action-button>
                   </form>
                 }
@@ -371,6 +399,17 @@
                   <div class="return-detail__step">
                     <h6>{{ 'returns.restock.title' | translate }}</h6>
                     <p class="muted-color">{{ 'returns.restock.hint' | translate }}</p>
+                    @for (item of restockableItems(); track item.id) {
+                      <div class="tagus-form-group">
+                        <app-entity-select
+                          [label]="(item.product_name ?? '#' + item.id) + ' · ' + ('returnOperations.restockLocation' | translate)"
+                          [source]="locationSource"
+                          [ngModel]="restockLocations()[item.id] || null"
+                          (ngModelChange)="selectRestockLocation(item.id, $event)"
+                        />
+                      </div>
+                    }
+
                     <app-action-button
                       variant="primary"
                       icon="ri-stack-line"
@@ -383,6 +422,18 @@
                   </div>
                 }
 
+                @if (canReconcileRefund()) {
+                  <form class="return-detail__step" [formGroup]="reconcileForm" (ngSubmit)="reconcileRefund()">
+                    <h6>{{ 'returnOperations.reconcileTitle' | translate }}</h6>
+                    <label for="return-existing-refund">{{ 'returnOperations.refundId' | translate }}</label>
+                    <input id="return-existing-refund" class="input-control" type="number" min="1" formControlName="refund_id" />
+                    <label for="refund-reconcile-reason">{{ 'returnOperations.reason' | translate }}</label>
+                    <input id="refund-reconcile-reason" class="input-control" maxlength="180" formControlName="reason" />
+                    <app-action-button type="submit" variant="secondary" [disabled]="busy() || reconcileForm.invalid">
+                      {{ 'returnOperations.reconcileTitle' | translate }}
+                    </app-action-button>
+                  </form>
+                }
                 @if (canRefund()) {
                   <form class="return-detail__step" [formGroup]="refundForm" (ngSubmit)="refund()">
                     <h6>{{ 'returns.refund.title' | translate }}</h6>
@@ -476,6 +527,14 @@
                     <app-action-button variant="secondary" [disabled]="pickupBusy()" (clicked)="readPickup()">
                       {{ 'returns.bostaPickup.refresh' | translate }}
                     </app-action-button>
+                    @if (work.needs_attention) {
+                      <p role="status">{{ 'returnOperations.pickupAttention' | translate }}</p>
+                    }
+                    @if (canWithdrawPickup()) {
+                      <app-action-button variant="secondary" [disabled]="pickupBusy()" (clicked)="withdrawPickup()">
+                        {{ 'returnOperations.withdrawPickup' | translate }}
+                      </app-action-button>
+                    }
                     @if (canRecoverPickup()) {
                       <form class="return-detail__step" (submit)="$event.preventDefault(); recoverPickup()">
                         <p>{{ 'returns.bostaPickup.recoveryHint' | translate }}</p>

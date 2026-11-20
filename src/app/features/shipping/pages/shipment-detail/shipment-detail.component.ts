@@ -26,7 +26,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ShipmentStatus } from '@domain/enums/shipment-status';
-import { Shipment, isTerminalShipmentStatus } from '@domain/models/shipping.model';
+import { Shipment, ShipmentDeliveryExceptionAction, isTerminalShipmentStatus } from '@domain/models/shipping.model';
 import {
   SHIPMENT_LABEL_EXTENSIONS,
   ShipmentLabel,
@@ -54,7 +54,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { SHIPMENT_LABEL_PERMISSIONS } from '../../../shipping-providers/shipping-providers.permissions';
 import { ShippingProvidersApiService } from '../../../shipping-providers/services/shipping-providers-api.service';
-import { ShippingApiService } from '../../services/shipping-api.service';
+import { ShippingApiService, ShipmentCosts } from '../../services/shipping-api.service';
 import { SHIPMENT_PERMISSIONS } from '../../shipping.permissions';
 import { shipmentStatusLabels, shipmentStatusVariant } from '../shipping-views';
 
@@ -123,6 +123,7 @@ export class ShipmentDetailComponent {
    * for a loading block and throw the operator back to the top.
    */
   readonly refreshing = signal(false);
+  readonly shippingCosts = signal<ShipmentCosts | null>(null);
   readonly shipmentId = signal<number | null>(null);
 
   readonly savingTracking = signal(false);
@@ -148,10 +149,12 @@ export class ShipmentDetailComponent {
   readonly eventStatuses = computed(() => {
     const current = this.shipment();
     return current && !current.is_voided
-      ? [...new Set([current.status, ...this.availableStatuses()])]
+      ? [...new Set([current.status, ...this.availableStatuses()])].filter((status) => status !== null)
       : [];
   });
   readonly exceptionReason = this.fb.control('', [Validators.required, Validators.minLength(10), Validators.maxLength(1000)]);
+  readonly exceptionFollowUp = this.fb.control('');
+  readonly needsFollowUp = (action: ShipmentDeliveryExceptionAction) => action === 'record_retry' || action === 'assign_review';
   readonly exceptionBusy = signal(false);
   readonly exceptionError = signal<string | null>(null);
   private exceptionRequest?: { fingerprint: string; key: string };
@@ -229,6 +232,7 @@ export class ShipmentDetailComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.shipmentId.set(id);
+      this.shippingCosts.set(null);
       if (id === null) {
         this.status.set('not-found');
         return;
@@ -511,21 +515,30 @@ export class ShipmentDetailComponent {
       });
   }
 
-  readonly recordException = (action: 'report_attempt' | 'acknowledge'): void => {
+  readonly recordException = (action: ShipmentDeliveryExceptionAction): void => {
     const shipment = this.shipment();
     if (!shipment?.delivery_exception_actions?.includes(action) || this.exceptionBusy()) return;
     this.exceptionReason.markAsTouched();
     const reason = this.exceptionReason.value.trim();
     if (this.exceptionReason.invalid || reason.length < 10) return;
-    const exceptionId = action === 'acknowledge' ? shipment.delivery_exception?.id : undefined;
-    const fingerprint = JSON.stringify([shipment.id, action, reason, exceptionId]);
+    const exceptionId = action === 'report_attempt' ? undefined : shipment.delivery_exception?.id;
+    let followUpAt: string | undefined;
+    if (this.needsFollowUp(action)) {
+      const followUp = new Date(this.exceptionFollowUp.value);
+      if (!Number.isFinite(followUp.getTime()) || followUp.getTime() <= Date.now()) {
+        this.exceptionError.set('deliveryOperations.followUpRequired');
+        return;
+      }
+      followUpAt = followUp.toISOString();
+    }
+    const fingerprint = JSON.stringify([shipment.id, action, reason, exceptionId, followUpAt]);
     if (this.exceptionRequest?.fingerprint !== fingerprint) {
       this.exceptionRequest = { fingerprint, key: crypto.randomUUID() };
     }
     this.exceptionBusy.set(true);
     this.exceptionError.set(null);
     this.api.recordDeliveryException(shipment.id, {
-      action, reason, exception_id: exceptionId, idempotency_key: this.exceptionRequest.key,
+      action, reason, exception_id: exceptionId, follow_up_at: followUpAt, idempotency_key: this.exceptionRequest.key,
     }, formWriteOptions()).pipe(
       finalize(() => this.exceptionBusy.set(false)),
       takeUntilDestroyed(this.destroyRef),
@@ -533,6 +546,7 @@ export class ShipmentDetailComponent {
       next: () => {
         this.exceptionRequest = undefined;
         this.exceptionReason.reset();
+        this.exceptionFollowUp.reset();
         this.load(shipment.id);
       },
       error: (error: ApiError) => this.exceptionError.set(error.message || 'errors.generic'),
@@ -562,13 +576,23 @@ export class ShipmentDetailComponent {
             return;
           }
           this.shipment.set(shipment);
-          this.eventForm.controls.status.setValue(shipment.status);
+          this.eventForm.controls.status.setValue(shipment.status ?? ShipmentStatus.PENDING);
           this.trackingForm.reset({
             carrier: shipment.carrier ?? '',
             tracking_number: shipment.tracking_number ?? '',
             tracking_url: shipment.tracking_url ?? '',
           });
           this.status.set('ready');
+          if (this.permissions.has(this.session.tenantAdmin()?.role, 'shipping-rate-quotes.show')) {
+            this.api.shipmentCosts(id, formWriteOptions()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+              next: (costs) => {
+                if (id === this.shipmentId()) this.shippingCosts.set(costs ?? null);
+              },
+              error: () => {
+                if (id === this.shipmentId()) this.shippingCosts.set(null);
+              },
+            });
+          }
           // A second request, but only for a role that may read labels — the
           // tab's content is lazy while its data is not, and `matTabContent`
           // gives no hook to fetch on first open.

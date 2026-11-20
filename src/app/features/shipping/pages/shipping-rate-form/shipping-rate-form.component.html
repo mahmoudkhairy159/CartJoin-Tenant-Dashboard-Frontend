@@ -91,6 +91,12 @@
             </div>
           </div>
 
+          <div class="col-lg-6 tagus-form-group">
+            <label class="d-block mb-12 fw-medium gray-color" for="shipping-rate-priority">{{ 'shippingCharges.priority' | translate }}</label>
+            <input id="shipping-rate-priority" class="input-control" type="number" min="0" max="65535" step="1" formControlName="priority" />
+            <p class="muted-color mt-8 mb-0">{{ 'shippingCharges.priorityHint' | translate }}</p>
+          </div>
+
           <div class="col-lg-12">
             <mat-checkbox formControlName="is_free" data-testid="shipping-rate-is-free">
               {{ 'shippingRates.form.fields.isFree' | translate }}

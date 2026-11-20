@@ -133,6 +133,7 @@ export interface ShippingMethodPayload {
 // ---------------------------------------------------------------------------
 
 export interface ShippingRate {
+  priority?: number;
   id: number;
   tenant_id: number;
   shipping_method_id: number;
@@ -155,6 +156,7 @@ export interface ShippingRate {
  * No `shipping_method_id`: the method is the create route's path segment.
  */
 export interface ShippingRatePayload {
+  priority?: number;
   min_order_amount?: string | null;
   max_order_amount?: string | null;
   min_weight?: string | null;
@@ -181,6 +183,9 @@ export interface ShipmentEvent {
   created_at: string | null;
 }
 
+export type ShipmentDeliveryExceptionAction = 'report_attempt' | 'acknowledge' | 'record_retry'
+  | 'assign_review' | 'resolve_review';
+
 export interface ShipmentDeliveryException {
   id: number;
   state: string;
@@ -189,6 +194,8 @@ export interface ShipmentDeliveryException {
   acknowledged_at?: string | null;
   reason_code?: string | null;
   carrier_state?: number | null;
+  follow_up_at?: string | null;
+  assigned_to_id?: number | null;
 }
 
 export interface Shipment {
@@ -196,7 +203,7 @@ export interface Shipment {
   verified_status_at?: string | null;
   manual_status_options?: ShipmentStatus[];
   delivery_exception?: ShipmentDeliveryException | null;
-  delivery_exception_actions?: ('report_attempt' | 'acknowledge')[];
+  delivery_exception_actions?: ShipmentDeliveryExceptionAction[];
   is_voided?: number | boolean;
   id: number;
   tenant_id: number;

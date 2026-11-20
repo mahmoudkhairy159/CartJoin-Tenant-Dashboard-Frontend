@@ -37,6 +37,8 @@ export interface BostaReturnPickup {
   status: 'queued' | 'submitting' | 'booked' | 'review' | 'closed' | null;
   revision?: number;
   can_recover?: boolean;
+  can_withdraw?: boolean;
+  needs_attention?: boolean;
   manual_allowed?: boolean;
   has_unresolved_pickup?: boolean;
   tracking_number?: string | null;
@@ -123,9 +125,20 @@ export class ReturnsApiService {
     return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/mark-received`, payload, options);
   }
 
-  /** Takes no body: which lines to restock was decided at inspection. */
-  restock(id: number, options: ReturnWriteOptions = {}): Observable<OrderReturn | undefined> {
-    return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/restock`, {}, options);
+  restock(
+    id: number,
+    options: ReturnWriteOptions = {},
+    locations: { return_item_id: number; location_id: number }[] = [],
+  ): Observable<OrderReturn | undefined> {
+    return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/restock`, locations.length ? { locations } : {}, options);
+  }
+
+  cancel(id: number, reason: string, options: ReturnWriteOptions = {}): Observable<OrderReturn | undefined> {
+    return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/cancel`, { reason }, options);
+  }
+
+  withdrawBostaPickup(id: number, options: ReturnWriteOptions = {}): Observable<BostaReturnPickup | undefined> {
+    return this.api.post<BostaReturnPickup>(`${this.resourcePath}/${id}/bosta-pickup/withdraw`, {}, options);
   }
 
   /**
@@ -142,6 +155,12 @@ export class ReturnsApiService {
     options: ReturnWriteOptions = {},
   ): Observable<OrderReturn | undefined> {
     return this.api.post<OrderReturn>(`${this.resourcePath}/${id}/refund`, payload, options);
+  }
+
+  reconcileRefund(id: number, refundId: number, reason: string, options: ReturnWriteOptions = {}) {
+    return this.api.post<OrderReturn>(
+      `${this.resourcePath}/${id}/reconcile-refund`, { refund_id: refundId, reason }, options,
+    );
   }
 
   exchange(id: number, reason: string, options: ReturnWriteOptions = {}): Observable<OrderReturn | undefined> {

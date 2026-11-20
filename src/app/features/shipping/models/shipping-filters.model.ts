@@ -85,12 +85,14 @@ export type ShippingRatePageQuery = ListQuery<ShippingRateFilters>;
 // ---------------------------------------------------------------------------
 
 export interface ShipmentFilters {
+  attentionOnly: 0 | 1;
   status: ShipmentStatus;
   /** Relationship-scope key; no toolbar control. */
   orderId: number;
 }
 
 export const SHIPMENT_FILTER_SPEC: FilterSpec<ShipmentFilters> = {
+  attentionOnly: zeroOrOneQueryValue,
   status: intEnumQueryValue(ShipmentStatusValues),
   orderId: positiveIntegerQueryValue,
 };

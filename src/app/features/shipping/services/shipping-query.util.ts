@@ -55,6 +55,7 @@ export function shipmentListParams(query: ShipmentPageQuery): Record<string, Que
     page: query.page,
     search: query.search,
     status: query.status,
+    attentionOnly: query.attentionOnly,
     orderId: query.orderId,
   };
 }
