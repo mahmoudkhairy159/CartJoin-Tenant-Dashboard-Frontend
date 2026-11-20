@@ -479,6 +479,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: WALLET_PERMISSIONS.reconciliationShow,
           },
           {
+            label: 'walletOps.cashbackPolicy',
+            icon: 'ri-percent-line',
+            route: '/wallet/cashback-policy',
+            permission: WALLET_PERMISSIONS.cashbackManage,
+          },
+          {
             label: 'nav.walletReports',
             icon: 'ri-funds-line',
             route: '/wallet/reports',

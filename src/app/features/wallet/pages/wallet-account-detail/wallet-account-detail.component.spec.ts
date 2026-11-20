@@ -190,13 +190,19 @@ describe('WalletAccountDetailComponent', () => {
     const request = http.expectOne(
       (r) => r.url === apiUrl(`/wallet/accounts/${UUID}/adjustments`) && r.method === 'POST',
     );
-    expect(request.request.headers.get('Idempotency-Key')).toBeTruthy();
+    const key = request.request.headers.get('Idempotency-Key');
+    expect(key).toBeTruthy();
     expect(request.request.body).toEqual({
       direction: WalletAdjustmentDirection.DEBIT,
       amount: '15.50',
       reason_code: 'CORRECTION',
       note: 'Duplicate credit',
     });
+    request.flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.componentInstance.submitAdjustment();
+    const retry = http.expectOne(r => r.url === apiUrl(`/wallet/accounts/${UUID}/adjustments`) && r.method === 'POST');
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+    retry.flush({}, { status: 503, statusText: 'Unavailable' });
   });
 
   it('rejects an amount that is not a positive decimal', () => {

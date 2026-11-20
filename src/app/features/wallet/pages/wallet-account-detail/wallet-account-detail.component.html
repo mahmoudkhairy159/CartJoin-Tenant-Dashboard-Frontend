@@ -24,6 +24,8 @@
           [value]="chip(account.status)"
           [labelMap]="statusLabels()"
         />
+        @if (account.compliance_frozen_at) { <span>{{ 'walletExtra.complianceFreeze' | translate }}</span> }
+        @if (account.tenant_frozen_at) { <span>{{ 'walletExtra.storeFreeze' | translate }}</span> }
       </ng-container>
 
       <ng-container detailHeaderActions></ng-container>

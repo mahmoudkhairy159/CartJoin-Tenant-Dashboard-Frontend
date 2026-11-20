@@ -19,6 +19,8 @@ export const WalletLedgerEntryType = {
   MIGRATION_CREDIT: 11,
   MIGRATION_DEBIT: 12,
   RECOVERY_OFFSET_DEBIT: 13,
+  CASHBACK_CREDIT: 14,
+  CASHBACK_REVERSAL_DEBIT: 15,
 } as const;
 
 export type WalletLedgerEntryType = (typeof WalletLedgerEntryType)[keyof typeof WalletLedgerEntryType];
@@ -43,6 +45,8 @@ export const WalletLedgerEntryTypeLabels: Record<WalletLedgerEntryType, string> 
   [WalletLedgerEntryType.MIGRATION_CREDIT]: 'Migration Credit',
   [WalletLedgerEntryType.MIGRATION_DEBIT]: 'Migration Debit',
   [WalletLedgerEntryType.RECOVERY_OFFSET_DEBIT]: 'Recovery Offset Debit',
+  [WalletLedgerEntryType.CASHBACK_CREDIT]: 'Cashback Credit',
+  [WalletLedgerEntryType.CASHBACK_REVERSAL_DEBIT]: 'Cashback Reversal Debit',
 };
 
 export function isWalletLedgerEntryType(value: unknown): value is WalletLedgerEntryType {

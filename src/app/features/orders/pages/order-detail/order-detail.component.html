@@ -165,6 +165,19 @@
 
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
+        @if (record.wallet_settlement_blocked_at) {
+          <section class="card p-3">
+            <h3>{{ 'walletOps.retrySettlement' | translate }}</h3>
+            <p>{{ record.wallet_settlement_error }} · {{ record.wallet_settlement_blocked_at }} · #{{ record.wallet_settlement_attempts }}</p>
+            <div *appHasPermission="permissionsMap.updateStatus">
+              <label>{{ 'walletOps.reason' | translate }} <input #retryReason maxlength="500" required /></label>
+              <button [disabled]="settlementBusy()" (click)="retrySettlement(retryReason.value)">{{ 'actions.retry' | translate }}</button>
+            </div>
+          </section>
+        }
+        @for (target of [record]; track target.id) {
+          <app-order-refund *appHasPermission="'refunds.show'" [order]="target" (issued)="reload()" />
+        }
         <app-order-amendments
           *appHasPermission="permissionsMap.amend"
           [orderId]="record.id"

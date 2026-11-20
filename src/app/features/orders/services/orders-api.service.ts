@@ -62,6 +62,10 @@ export const ORDER_PAGE_SIZE = 15;
  */
 @Injectable({ providedIn: 'root' })
 export class OrdersApiService {
+  retryWalletSettlement(id: number, attempts: number, reason: string) {
+    return this.api.post<Order>(`orders/${id}/wallet-settlement/retry`, {expected_attempts: attempts, reason});
+  }
+
   private readonly api = inject(ApiClient);
 
   private readonly resourcePath = 'orders';

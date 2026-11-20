@@ -588,6 +588,9 @@ export class ReturnDetailComponent {
 
   private apply(record: OrderReturn): void {
     this.orderReturn.set(record);
+    const preferred = record.refund_method ?? record.requested_refund_method;
+    this.refundForm.controls.method.setValue(preferred === ReturnRefundMethod.STORE_CREDIT
+      ? preferred : ReturnRefundMethod.ORIGINAL_PAYMENT);
     if (record.status !== ReturnStatus.PENDING && record.status !== ReturnStatus.REJECTED) this.readPickup();
     this.notesForm.patchValue({ notes: record.notes ?? '' });
     this.notesForm.markAsPristine();

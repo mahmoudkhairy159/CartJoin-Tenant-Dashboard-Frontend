@@ -34,6 +34,7 @@ export const WALLET_PERMISSIONS = {
   /** Covers `begin-closing` and `close`. */
   accountsClose: 'wallet.accounts.close',
 
+  cashbackManage: 'wallet.cashback.manage',
   liabilityShow: 'wallet.liability.show',
   reconciliationShow: 'wallet.reconciliation.show',
   reconciliationResolve: 'wallet.reconciliation.resolve',

@@ -18,6 +18,8 @@ interface PaymentEvidence {
   kind_label: string;
   order_id: number;
   payment_id: number;
+  currency_code: string;
+  provider_transaction_reference: string | null;
   reference: string;
   case_reference: string | null;
   reverses_id: number | null;
@@ -49,7 +51,6 @@ export class PaymentEvidenceComponent {
   readonly page = signal<Paginated<PaymentEvidence> | null>(null);
   readonly selected = signal<PaymentEvidence | null>(null);
   readonly pendingOnly = signal(true);
-  readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly busy = signal(false);
   readonly operationError = signal(false);
@@ -62,7 +63,6 @@ export class PaymentEvidenceComponent {
   constructor() {
     this.requests.pipe(
       switchMap((page) => {
-        this.loading.set(true);
         return this.api.get<Paginated<PaymentEvidence>>(this.endpoint, {
           params: { page, ...(this.pendingOnly() ? { pending: '1' } : {}) },
         }).pipe(catchError(() => of(undefined)));
@@ -71,7 +71,6 @@ export class PaymentEvidenceComponent {
     ).subscribe((page) => {
       this.page.set(page ?? null);
       this.loadError.set(!page);
-      this.loading.set(false);
     });
     this.reload();
   }
@@ -89,13 +88,13 @@ export class PaymentEvidenceComponent {
   submit(): void {
     const form = this.form.getRawValue();
     const kind = Number(form.kind);
-    const processor = kind <= 2;
+    const processor = kind <= 2 || kind === 7;
     const body = {
       kind, order_id: Number(form.order_id), payment_id: Number(form.payment_id), reference: form.reference.trim(),
       evidence_sha256: form.evidence_sha256.trim(), amount: form.amount.trim(), effective_at: form.effective_at.length === 16 ? `${form.effective_at}:00Z` : `${form.effective_at}Z`,
       ...(processor ? { case_reference: form.case_reference.trim(), provider_transaction_reference: form.provider_transaction_reference.trim() } : {}),
-      ...(kind === 2 ? { reverses_id: Number(form.reverses_id) } : {}),
-      ...(kind >= 5 ? { refund_id: Number(form.refund_id) } : {}),
+      ...(kind === 2 || kind === 7 ? { reverses_id: Number(form.reverses_id) } : {}),
+      ...(kind === 5 || kind === 6 ? { refund_id: Number(form.refund_id) } : {}),
     };
     this.write(this.api.post<PaymentEvidence>(this.endpoint, body), () => this.form.reset());
   }

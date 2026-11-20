@@ -1,3 +1,4 @@
+import { OrderRefundComponent } from './order-refund.component';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { OrderAmendmentsComponent } from './order-amendments.component';
 import { StatusTimelineComponent } from '@shared/components/status-timeline/status-timeline.component';
@@ -90,6 +91,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OrderRefundComponent,
     OrderAmendmentsComponent,
     LifecycleCardComponent,
     StatusTimelineComponent,
@@ -141,6 +143,18 @@ export class OrderDetailComponent {
   readonly loadError = signal('errors.generic');
   readonly order = signal<Order | null>(null);
   readonly orderId = signal<number | null>(null);
+  readonly settlementBusy = signal(false);
+
+  retrySettlement(reason: string): void {
+    const record = this.order();
+    if (!record?.wallet_settlement_blocked_at || record.wallet_settlement_attempts == null || !reason.trim() || this.settlementBusy()) return;
+    this.settlementBusy.set(true);
+    this.api.retryWalletSettlement(record.id, record.wallet_settlement_attempts, reason.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.settlementBusy.set(false); if (record.id === this.orderId()) this.reload(); },
+      error: error => { this.settlementBusy.set(false); this.toast.error(error.message || 'errors.generic'); if (record.id === this.orderId()) this.reload(); },
+    });
+  }
+
   readonly confirmationBusy = signal(false);
   readonly addingNote = signal(false);
   /**

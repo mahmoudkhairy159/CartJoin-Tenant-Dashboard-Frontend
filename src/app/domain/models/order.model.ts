@@ -96,6 +96,10 @@ export interface OrderVendorSummary {
 }
 
 export interface Order {
+  wallet_settlement_attempts?: number;
+  wallet_settlement_error?: string | null;
+  wallet_settlement_blocked_at?: string | null;
+  wallet_settlement_retry_at?: string | null;
   can_cancel?: boolean;
   settlement_review_at?: string | null;
   is_guest_checkout?: boolean;

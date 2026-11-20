@@ -76,6 +76,7 @@ export interface OrderReturn {
   reason: string | null;
   /** The store's own notes. The only field `update` accepts. */
   notes: string | null;
+  requested_refund_method?: ReturnRefundMethod | null;
   refund_method: ReturnRefundMethod | null;
   refund_method_label: string | null;
   refund_progress?: 'pending' | 'partial' | 'attention' | 'settled' | null;

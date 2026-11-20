@@ -72,6 +72,8 @@ export interface WalletEnum {
  * `{account: …}`.
  */
 export interface WalletAccount {
+  tenant_frozen_at?: string | null;
+  compliance_frozen_at?: string | null;
   public_id: string;
   currency: { id: number; code: string } | null;
   /** Decimal strings. `available_balance` is computed server-side. */
@@ -123,7 +125,7 @@ export function canUnfreezeAccount(status: number | null): boolean {
 }
 
 export function canBeginClosingAccount(status: number | null): boolean {
-  return status === WalletAccountStatus.ACTIVE || status === WalletAccountStatus.FROZEN;
+  return status === WalletAccountStatus.ACTIVE;
 }
 
 /**
@@ -250,6 +252,10 @@ export function isOwnAdjustment(
 
 /** A case row — a **raw model**, so enums are integers. */
 export interface WalletReconciliationCase {
+  compensation?: { amount: string; direction: number } | null;
+  account_public_id?: string | null;
+  revision?: number;
+  events?: Record<string, unknown>[];
   id: number;
   public_id: string;
   wallet_account_id: number | null;
@@ -288,17 +294,26 @@ export function canResolveCase(status: number | null): boolean {
 
 /** One row per currency the store actually holds wallet balances in. */
 export interface WalletLiabilityRow {
+  opening_balance?: string;
+  credits?: string;
+  debits?: string;
+  closing_balance?: string;
+  cutoff_at?: string;
   currency_id: number;
   currency_code: string;
   posted_liability: string;
   held_amount: string;
   available_liability: string;
-  active_accounts: number;
-  open_cases: number;
+  active_accounts: number | null;
+  open_cases: number | null;
+  unknown_account_status_count?: number;
+  unknown_case_status_count?: number;
   as_of: string;
 }
 
 export interface WalletLiability {
+  cutoff_at?: string;
+  reconciliation_run_public_id?: string | null;
   tenant_id: number;
   rows: readonly WalletLiabilityRow[];
 }
@@ -325,6 +340,9 @@ export interface WalletExportDispatch {
 
 /** `GET /wallet/exports/{uuid}` answers the raw model under `export`. */
 export interface WalletExport {
+  cutoff_at?: string;
+  truncated?: boolean;
+  reconciliation_run_public_id?: string | null;
   public_id: string;
   export_type: string;
   status: WalletExportStatus | number | null;
@@ -367,4 +385,19 @@ export function exportStatusFromName(name: string | undefined): WalletExportStat
     default:
       return null;
   }
+}
+
+export interface WalletReconciliationRun {
+  finding_count?: number;
+  unowned_sources?: number;
+  findings?: { public_id: string; case_type: number; evidence_hash: string; detected_at: string }[];
+  request_key?: string;
+  public_id: string;
+  status: number;
+  scanned_accounts: number;
+  mismatched_accounts: number;
+  cursor?: number;
+  last_account_id?: number;
+  created_at: string;
+  completed_at: string | null;
 }

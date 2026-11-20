@@ -351,6 +351,7 @@ export type PermissionKey =
   | 'wallet.exports.create'
   | 'wallet.ledger.show'
   | 'wallet.liability.show'
+  | 'wallet.cashback.manage'
   | 'wallet.reconciliation.resolve'
   | 'wallet.reconciliation.show'
   // Webhook
@@ -657,6 +658,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.exports.create',
   'wallet.ledger.show',
   'wallet.liability.show',
+  'wallet.cashback.manage',
   'wallet.reconciliation.resolve',
   'wallet.reconciliation.show',
   'webhook-deliveries.retry',

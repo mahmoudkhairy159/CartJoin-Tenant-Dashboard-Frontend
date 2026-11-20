@@ -173,6 +173,8 @@ export interface RefundStatusHistoryEntry {
  * why `POST /orders/{id}/refunds` answers with an array.
  */
 export interface Refund {
+  wallet_ledger_public_id?: string | null;
+  funding_rail?: number | null;
   id: number;
   tenant_id: number;
   order_id: number;
@@ -215,6 +217,8 @@ export interface RefundPreviewLine {
  * `manual_pending` and waits for someone to confirm the money actually moved.
  */
 export interface RefundPreviewLeg {
+  funding_rail: number;
+  destination: number;
   payment_id: number | null;
   amount: string;
   kind: string;
@@ -243,6 +247,7 @@ export interface RefundRequestLine {
 
 /** `POST /orders/{id}/refunds/preview`. */
 export interface RefundPreviewPayload {
+  method?: RefundMethod;
   lines: readonly RefundRequestLine[];
   /** A decimal string. Zero is rejected by the regex, not just by `min`. */
   amount: string;

@@ -48,6 +48,12 @@ export const walletRoutes: Routes = [
     },
   },
   {
+    path: 'cashback-policy',
+    loadComponent: () => import('./pages/wallet-cashback-policy.component').then(module => module.WalletCashbackPolicyComponent),
+    canMatch: [permissionGuard],
+    data: { permission: WALLET_PERMISSIONS.cashbackManage, title: 'walletOps.cashbackPolicy', breadcrumb: 'walletOps.cashbackPolicy' },
+  },
+  {
     path: 'adjustments',
     loadComponent: () =>
       import('./pages/wallet-adjustment-list/wallet-adjustment-list.component').then(

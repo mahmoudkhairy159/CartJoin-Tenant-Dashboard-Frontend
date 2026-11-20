@@ -41,7 +41,7 @@
             testId="wallet-case-resolve"
             (clicked)="openResolve()"
           >
-            {{ 'wallet.cases.resolve.action' | translate }}
+            {{ 'walletOps.caseActions' | translate }}
           </app-action-button>
         }
       </ng-container>
@@ -121,13 +121,15 @@
             }
           </section>
 
-          @if (resolveOpen()) {
+          @if (record.account_public_id) {
+            <a *appHasPermission="permissions.accountsShow" [routerLink]="['/wallet/accounts', record.account_public_id]">{{ record.account_public_id }}</a>
+          }
+          @if (record.events; as events) {
+            <app-json-viewer [title]="'walletOps.history' | translate" [data]="events" />
+          }
+          @if (resolveOpen() && canResolve()) {
             <section class="mt-25" data-testid="wallet-case-resolve-form">
-              <h6 class="mb-8">{{ 'wallet.cases.resolve.title' | translate }}</h6>
-              <p class="muted-color mb-15">
-                {{ 'wallet.cases.resolve.description' | translate }}
-              </p>
-
+              <h6 class="mb-8">{{ 'walletOps.caseActions' | translate }}</h6>
               @if (resolveError(); as summary) {
                 <app-alert tone="danger" data-testid="wallet-case-resolve-error">
                   {{ summary | translate }}
@@ -135,16 +137,33 @@
               }
 
               <form [formGroup]="resolveForm" (ngSubmit)="submitResolve()">
+                <label class="tagus-form-group">{{ 'walletOps.caseActions' | translate }}
+                  <select class="input-control" [value]="action()" (change)="action.set($any($event.target).value)">
+                    @for (option of ['assign','recheck','verify','dismiss']; track option) {
+                      <option [value]="option">{{ 'walletOps.' + option | translate }}</option>
+                    }
+                    @if (record.compensation) {
+                      <option *appHasPermission="permissions.adjustmentsRequest" value="compensation-request">{{ 'walletOps.compensate' | translate }}</option>
+                    }
+                  </select>
+                </label>
+                @if (action() === 'assign') {
+                  <label>{{ 'walletOps.assignee' | translate }} <input class="input-control" type="number" min="1" formControlName="assigned_to" /></label>
+                }
+                @if (action() === 'compensation-request' && record.compensation) {
+                  <p>{{ (record.compensation.direction === 1 ? 'walletOps.credits' : 'walletOps.debits') | translate }} · {{ record.compensation.amount }}</p>
+                  <label>{{ 'walletOps.reason' | translate }} <input class="input-control" formControlName="reason_code" maxlength="64" required /></label>
+                }
                 <div class="tagus-form-group">
                   <label class="d-block mb-12 fw-medium gray-color" for="resolution-note">
-                    {{ 'wallet.cases.fields.resolutionNote' | translate }}<span>*</span>
+                    {{ 'wallet.cases.fields.resolutionNote' | translate }}
                   </label>
                   <textarea
                     id="resolution-note"
                     class="input-control"
                     rows="3"
                     [maxlength]="noteMaxLength"
-                    formControlName="resolution_note"
+                    [required]="['verify', 'dismiss', 'compensation-request'].includes(action())" formControlName="resolution_note"
                     data-testid="resolution-note"
                   ></textarea>
                 </div>
@@ -157,7 +176,7 @@
                     testId="submit-resolve"
                     [disabled]="resolveBusy()"
                   >
-                    {{ 'wallet.cases.resolve.confirm' | translate }}
+                    {{ 'walletOps.apply' | translate }}
                   </app-action-button>
                   <app-action-button
                     type="button"

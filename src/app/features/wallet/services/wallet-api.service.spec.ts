@@ -185,16 +185,15 @@ describe('WalletApiService', () => {
     expectOne('/wallet/liability', 'GET').flush(envelope({ tenant_id: 1, rows: [] }));
   });
 
-  /** The download route answers JSON, so it is a GET like any other. */
-  it('queues an export and confirms the file without downloading it', () => {
+  it('queues an export and requests the CSV bytes', () => {
     service.startExport({ export_type: 'ledger' }).subscribe();
     expect(
       (expectOne('/wallet/exports', 'POST').request.body as Record<string, unknown>)['export_type'],
     ).toBe('ledger');
 
-    service.confirmExportFile(UUID).subscribe();
+    service.downloadExport(UUID).subscribe();
     const download = expectOne(`/wallet/exports/${UUID}/download`, 'GET');
-    expect(download.request.responseType).toBe('json');
+    expect(download.request.responseType).toBe('blob');
   });
 
   function expectOne(path: string, method: string) {
@@ -221,7 +220,7 @@ describe('wallet domain rules', () => {
     expect(canUnfreezeAccount(WalletAccountStatus.ACTIVE)).toBe(false);
 
     expect(canBeginClosingAccount(WalletAccountStatus.ACTIVE)).toBe(true);
-    expect(canBeginClosingAccount(WalletAccountStatus.FROZEN)).toBe(true);
+    expect(canBeginClosingAccount(WalletAccountStatus.FROZEN)).toBe(false);
     expect(canBeginClosingAccount(WalletAccountStatus.CLOSING)).toBe(false);
     expect(canBeginClosingAccount(null)).toBe(false);
   });

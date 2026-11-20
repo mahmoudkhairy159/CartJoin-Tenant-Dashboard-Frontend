@@ -61,6 +61,9 @@
     slot when it is the sole root node of its control-flow block (NG8011).
   -->
   @if (refund(); as record) {
+    @if (record.wallet_ledger_public_id) {
+      <p>{{ 'walletOps.receipt' | translate }} <bdi>{{ record.wallet_ledger_public_id }}</bdi></p>
+    }
     <ng-template #itemsContent>
       <!--
         The same table component every other list uses, so the lines stack

@@ -1,3 +1,9 @@
+<form class="app-report-filters" [formGroup]="period" (ngSubmit)="loadLiability()">
+  <label>{{ 'walletOps.from' | translate }} <input type="date" formControlName="date_from" /></label>
+  <label>{{ 'walletOps.to' | translate }} <input type="date" formControlName="date_to" /></label>
+  <label>{{ 'walletOps.currencyId' | translate }} <input type="number" min="1" formControlName="currency_id" /></label>
+  <button mat-button type="submit">{{ 'walletOps.apply' | translate }}</button>
+</form>
 <app-entity-card
   *appHasPermission="permissions.liabilityShow"
   class="d-block mb-25"
@@ -5,6 +11,9 @@
 >
   <p class="muted-color mb-15">{{ 'wallet.reports.liability.description' | translate }}</p>
 
+  @if (liability(); as report) {
+    <p>{{ 'walletExtra.cutoff' | translate }} {{ report.cutoff_at | localDateTime }} · {{ 'walletOps.runs' | translate }} <bdi>{{ report.reconciliation_run_public_id || '—' }}</bdi></p>
+  }
   @if (liabilityStatus() === 'loading') {
     <app-loading-block [label]="'wallet.reports.liability.loading' | translate" />
   } @else if (liabilityStatus() === 'error') {
@@ -34,11 +43,6 @@
   *appHasPermission="permissions.exportsCreate"
   [title]="'wallet.reports.export.title' | translate"
 >
-  <!--
-    ⚠️ The file cannot be fetched from here: the `download` route answers the
-    same JSON row, and `file_path` is a server-side storage path. The page
-    reports the row count and checksum instead of offering a dead button.
-  -->
   <p class="muted-color mb-15">{{ 'wallet.reports.export.description' | translate }}</p>
 
   @if (exportError(); as message) {
@@ -98,6 +102,13 @@
       }
 
       @if (exportState(); as job) {
+        @if (exportStatusValue() === completed) {
+          <button mat-button type="button" (click)="download(job.public_id)">{{ 'walletOps.download' | translate }}</button>
+        }
+        @if (exportError()) {
+          <button mat-button type="button" (click)="retryExport(job.public_id)">{{ 'actions.retry' | translate }}</button>
+        }
+        @if (job.failure_code) { <span>{{ job.failure_code }}</span> }
         @if (job.row_count !== null && job.row_count !== undefined) {
           <span class="muted-color"
             ><app-bidi-translate
@@ -105,6 +116,9 @@
               [params]="{ count: job.row_count }"
           /></span>
         }
+        @if (job.truncated) { <p>{{ 'walletExtra.truncated' | translate }}</p> }
+        @if (job.cutoff_at) { <span>{{ 'walletExtra.cutoff' | translate }} {{ job.cutoff_at | localDateTime }}</span> }
+        @if (job.reconciliation_run_public_id) { <span>{{ 'walletOps.runs' | translate }} <bdi>{{ job.reconciliation_run_public_id }}</bdi></span> }
         @if (job.checksum) {
           <span class="muted-color wallet-list__numeric">
             {{ 'wallet.reports.export.checksum' | translate }}

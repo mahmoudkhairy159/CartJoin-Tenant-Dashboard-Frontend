@@ -1,4 +1,5 @@
 import { HttpContext } from '@angular/common/http';
+import { WalletReconciliationRun } from '@domain/models/wallet.model';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -69,6 +70,30 @@ export interface WalletLifecycleResult {
  */
 @Injectable({ providedIn: 'root' })
 export class WalletApiService {
+  cashbackPolicy(currencyId: number) {
+    return this.api.get<{currency_id: number; basis_points: number}>('wallet/cashback-policy', {
+      params: toQueryParams({currency_id: currencyId}),
+    });
+  }
+
+  saveCashbackPolicy(currencyId: number, basisPoints: number) {
+    return this.api.put<{currency_id: number; basis_points: number}>('wallet/cashback-policy', {
+      currency_id: currencyId, basis_points: basisPoints,
+    });
+  }
+
+  listRuns(page = 1) {
+    return this.api.get<Paginated<WalletReconciliationRun>>('wallet/reconciliation-runs', { params: toQueryParams({ page }) });
+  }
+
+  showRun(id: string, findingsPage = 1) {
+    return this.api.get<{ run: WalletReconciliationRun }>(`wallet/reconciliation-runs/${id}`, {params: toQueryParams({findings_page: findingsPage})});
+  }
+
+  startRun(key: string) {
+    return this.api.post<{ run: WalletReconciliationRun }>('wallet/reconciliation-runs', {request_key: key});
+  }
+
   private readonly api = inject(ApiClient);
 
   private readonly accountsPath = 'wallet/accounts';
@@ -255,8 +280,8 @@ export class WalletApiService {
   // ------------------------------------------------------------------
 
   /** One row per currency the store actually holds balances in. */
-  liability(): Observable<WalletLiability | undefined> {
-    return this.api.get<WalletLiability>('wallet/liability');
+  liability(filters: Record<string, QueryParamValue> = {}): Observable<WalletLiability | undefined> {
+    return this.api.get<WalletLiability>('wallet/liability', { params: toQueryParams(filters) });
   }
 
   /** Answers `202 {public_id, status}` where `status` is the enum case **name**. */
@@ -273,21 +298,12 @@ export class WalletApiService {
       .pipe(map((response) => response?.export));
   }
 
-  /**
-   * ⚠️ **Not a download.** `downloadExport` answers the same JSON row as
-   * `showExport` — `storage_disk`, `file_path` and `checksum` are server-side
-   * storage details, and there is no stream and no signed URL anywhere on this
-   * guard. It 404s unless the export is `COMPLETED`, which is the only extra
-   * information it carries.
-   *
-   * The screen therefore does not offer a download button it cannot honour; it
-   * calls this to confirm the file exists and reports the checksum and row
-   * count. Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
-   */
-  confirmExportFile(publicId: string): Observable<WalletExport | undefined> {
-    return this.api
-      .get<{ export?: WalletExport }>(`${this.exportsPath}/${publicId}/download`)
-      .pipe(map((response) => response?.export));
+  downloadExport(publicId: string): Observable<Blob> {
+    return this.api.getBlob(`${this.exportsPath}/${publicId}/download`);
+  }
+
+  caseAction(publicId: string, action: string, payload: Record<string, unknown>) {
+    return this.api.post<{ case: WalletReconciliationCase }>(`${this.casesPath}/${publicId}/${action}`, payload);
   }
 
   private lifecycle(

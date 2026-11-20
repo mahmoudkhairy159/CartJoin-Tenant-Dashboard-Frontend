@@ -178,8 +178,8 @@ export class WalletAccountDetailComponent {
   /** The current status, whichever wire shape it arrived in. */
   readonly statusValue = computed(() => enumValue(this.record()?.status));
 
-  readonly canFreeze = computed(() => canFreezeAccount(this.statusValue()));
-  readonly canUnfreeze = computed(() => canUnfreezeAccount(this.statusValue()));
+  readonly canFreeze = computed(() => canFreezeAccount(this.statusValue()) || (canUnfreezeAccount(this.statusValue()) && !this.record()?.tenant_frozen_at));
+  readonly canUnfreeze = computed(() => canUnfreezeAccount(this.statusValue()) && Boolean(this.record()?.tenant_frozen_at));
   readonly canBeginClosing = computed(() => canBeginClosingAccount(this.statusValue()));
   readonly canAbortClosing = computed(() => this.statusValue() === WalletAccountStatus.CLOSING);
   private adjustmentIntent?: { signature: string; key: string };
@@ -270,6 +270,11 @@ export class WalletAccountDetailComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.cancelLifecycle();
+      this.closeAdjust();
+      this.adjustmentIntent = undefined;
+      this.ledgerPageNumber.set(1);
+      this.ledgerPage.set(null);
       this.publicId.set(params.get('id'));
       this.reload();
     });
@@ -309,6 +314,7 @@ export class WalletAccountDetailComponent {
       )
       .subscribe({
         next: (account) => {
+          if (id !== this.publicId()) return;
           if (!account) {
             this.status.set('not-found');
             this.record.set(null);
@@ -321,6 +327,7 @@ export class WalletAccountDetailComponent {
           }
         },
         error: (error: ApiError) => {
+          if (id !== this.publicId()) return;
           // 404 is "no such account" — including another tenant's, which is
           // indistinguishable from a missing one by design.
           if (error.statusCode === 404) {
@@ -472,16 +479,19 @@ export class WalletAccountDetailComponent {
       return;
     }
 
+    const requestedPage = this.ledgerPageNumber();
     this.ledgerStatus.set('loading');
     this.api
       .listLedger(id, { page: this.ledgerPageNumber() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
+          if (id !== this.publicId() || requestedPage !== this.ledgerPageNumber()) return;
           this.ledgerPage.set(page ?? null);
           this.ledgerStatus.set('ready');
         },
         error: (error: ApiError) => {
+          if (id !== this.publicId() || requestedPage !== this.ledgerPageNumber()) return;
           this.ledgerError.set(error.message || 'errors.generic');
           this.ledgerStatus.set('error');
         },

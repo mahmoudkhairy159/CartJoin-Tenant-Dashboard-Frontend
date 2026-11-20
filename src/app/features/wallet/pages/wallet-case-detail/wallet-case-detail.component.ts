@@ -11,7 +11,7 @@ import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
@@ -33,7 +33,7 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { formWriteOptions } from '@shared/forms/form-write-options';
+import { newIdempotencyKey } from '@shared/utils/idempotency';
 import { PageStatus } from '@shared/utils/page-status';
 import { WalletApiService } from '../../services/wallet-api.service';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
@@ -49,26 +49,13 @@ import {
 /** `resolution_note` is validated inline by the controller: `required|string`. */
 const RESOLUTION_NOTE_MAX_LENGTH = 2000;
 
-/**
- * One reconciliation case, and the note that closes it.
- *
- * **Only an open or investigating case can be resolved.** Re-resolving a
- * terminal one would overwrite the original evidence, so the service answers a
- * **409** — the form is therefore absent once the case is closed rather than
- * offered and refused.
- *
- * **`evidence` has no declared shape.** It is a free JSON column written by
- * whichever detector raised the case, so it is rendered as JSON rather than
- * given a schema this client would be inventing.
- *
- * There is no route from a case to its account: the payload carries only the
- * numeric `wallet_account_id`, and every account route is keyed by UUID.
- */
+/** Review the evidence and issue a command against the displayed case revision. */
 @Component({
   selector: 'app-wallet-case-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
@@ -149,12 +136,18 @@ export class WalletCaseDetailComponent {
     ];
   });
 
+  readonly action = signal('verify');
+  private intent?: { signature: string; key: string };
   readonly resolveForm = this.fb.group({
-    resolution_note: ['', [Validators.required, Validators.maxLength(RESOLUTION_NOTE_MAX_LENGTH)]],
+    assigned_to: this.fb.control<number | null>(null),
+    reason_code: '',
+    resolution_note: ['', Validators.maxLength(RESOLUTION_NOTE_MAX_LENGTH)],
   });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.closeResolve();
+      this.intent = undefined;
       this.publicId.set(params.get('id'));
       this.reload();
     });
@@ -188,6 +181,7 @@ export class WalletCaseDetailComponent {
       )
       .subscribe({
         next: (record) => {
+          if (id !== this.publicId()) return;
           if (!record) {
             this.status.set('not-found');
             return;
@@ -196,6 +190,7 @@ export class WalletCaseDetailComponent {
           this.status.set('ready');
         },
         error: (error: ApiError) => {
+          if (id !== this.publicId()) return;
           if (error.statusCode === 404) {
             this.status.set('not-found');
             return;
@@ -212,37 +207,41 @@ export class WalletCaseDetailComponent {
 
   closeResolve(): void {
     this.resolveOpen.set(false);
-    this.resolveForm.reset({ resolution_note: '' });
+    this.resolveForm.reset();
   }
 
   submitResolve(): void {
     const id = this.publicId();
-    if (!id || !this.resolveSubmit.begin(this.resolveForm)) {
+    if (!id || id !== this.record()?.public_id || !this.resolveSubmit.begin(this.resolveForm)) {
       return;
     }
 
-    this.api
-      .resolveCase(
-        id,
-        { resolution_note: this.resolveForm.getRawValue().resolution_note.trim() },
-        formWriteOptions(),
-      )
+    const raw = this.resolveForm.getRawValue();
+    const action = this.action();
+    const payload: Record<string, unknown> = { revision: this.record()?.revision, note: raw.resolution_note.trim() };
+    if (action === 'assign' && raw.assigned_to) payload['assigned_to'] = raw.assigned_to;
+    if (action === 'compensation-request') {
+      const compensation = this.record()?.compensation;
+      if (!compensation) { this.resolveSubmit.finish(); this.reload(); return; }
+      Object.assign(payload, compensation, { reason_code: raw.reason_code.trim() });
+    }
+    const signature = JSON.stringify([id, action, payload]);
+    if (this.intent?.signature !== signature) this.intent = { signature, key: newIdempotencyKey() };
+    this.api.caseAction(id, action, { ...payload, request_key: this.intent.key })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
           this.resolveSubmit.finish();
-          this.toast.success('wallet.cases.resolve.success');
+          if (id !== this.publicId()) return;
+          this.intent = undefined;
+          this.toast.success('walletOps.saved');
           this.closeResolve();
-          // The resolve route answers the fresh case, so it is used directly
-          // rather than re-reading a record the server just handed over.
-          if (updated) {
-            this.record.set(updated);
-          } else {
-            this.reload();
-          }
+          if (updated?.case) this.record.set(updated.case);
+          this.reload();
         },
         error: (error: ApiError) => {
-          // 409 means the case became terminal while the form was open.
+          if (id !== this.publicId()) { this.resolveSubmit.finish(); return; }
+          if (error.statusCode === 409) this.reload();
           this.resolveSubmit.fail(error, {
             form: this.resolveForm,
             defaultMessage: 'errors.generic',

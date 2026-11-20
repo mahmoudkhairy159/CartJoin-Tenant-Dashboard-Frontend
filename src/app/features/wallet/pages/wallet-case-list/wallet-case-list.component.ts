@@ -1,3 +1,4 @@
+import { WalletRunsComponent } from './wallet-runs.component';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -62,6 +63,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WalletRunsComponent,
     RowActionComponent,
     RouterLink,
     TranslatePipe,

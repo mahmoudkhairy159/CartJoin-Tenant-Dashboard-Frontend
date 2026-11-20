@@ -1,4 +1,69 @@
 {
+  "walletExtra": {
+    "unowned": "Unowned sources",
+    "findings": "Findings",
+    "storeFreeze": "Store freeze",
+    "complianceFreeze": "Compliance freeze",
+    "cutoff": "Cutoff (UTC)",
+    "truncated": "Export is partial. Narrow the filters for a smaller file."
+  },
+  "walletOps": {
+    "runs": "Reconciliation runs",
+    "refresh": "Refresh",
+    "started": "Started",
+    "status": "Status",
+    "scanned": "Accounts scanned",
+    "mismatches": "Mismatched accounts",
+    "history": "Case history",
+    "statuses": {
+      "1": "Queued",
+      "2": "Running",
+      "3": "Completed",
+      "4": "Failed"
+    },
+    "start": "Start reconciliation",
+    "opening_balance": "Opening balance",
+    "credits": "Credits",
+    "debits": "Debits",
+    "closing_balance": "Closing balance",
+    "from": "From",
+    "to": "To",
+    "currencyId": "Currency ID",
+    "apply": "Apply",
+    "download": "Download CSV",
+    "caseActions": "Case actions",
+    "verify": "Verify and close",
+    "recheck": "Recheck",
+    "assign": "Assign",
+    "dismiss": "Dismiss with evidence",
+    "compensate": "Request compensating adjustment",
+    "assignee": "Assignee ID (optional)",
+    "amount": "Amount",
+    "direction": "Direction",
+    "reason": "Reason code",
+    "saved": "Action recorded.",
+    "cashbackPolicy": "Cashback policy",
+    "rate": "Rate in basis points (100 = 1%, 0 disables cashback)",
+    "receipt": "Wallet ledger receipt",
+    "retrySettlement": "Retry wallet settlement",
+    "refundPreview": "Preview order refund",
+    "confirmRefund": "Confirm refund",
+    "quantity": "Quantity to refund",
+    "fundingRail": "Funding rail",
+    "method": "Refund destination",
+    "original": "Original payment",
+    "wallet": "Wallet credit",
+    "manual": "Manual settlement",
+    "rail": {
+      "1": "External payment",
+      "2": "Wallet",
+      "3": "Gift card"
+    },
+    "destination": {
+      "1": "Original payment",
+      "2": "Wallet"
+    }
+  },
   "bostaBooking": {
     "title": "Bosta booking",
     "disabled": "Bosta is paused. Saved booking information is available for review.",
@@ -3848,7 +3913,7 @@
       "title": "Refund the customer",
       "hint": "The amount is worked out by the system. Choose how the customer gets it back",
       "method": "Refund method",
-      "success": "Refund issued",
+      "success": "Refund submitted. Check its settlement status.",
       "errors": {
         "unavailable": "That refund method is not switched on for your store. Pick another one"
       }
@@ -6273,7 +6338,9 @@
       "10": "Correction debit",
       "11": "Migration credit",
       "12": "Migration debit",
-      "13": "Recovery offset"
+      "13": "Recovery offset",
+      "14": "Cashback credit",
+      "15": "Cashback reversal"
     },
     "caseStatuses": {
       "1": "Open",
@@ -6291,7 +6358,9 @@
       "7": "Currency mismatch",
       "8": "Idempotency conflict",
       "9": "Negative recovery",
-      "10": "Integration failure"
+      "10": "Integration failure",
+      "11": "Source mismatch",
+      "12": "Retained hold"
     },
     "severities": {
       "1": "Low",
@@ -6545,7 +6614,7 @@
       },
       "export": {
         "title": "Export",
-        "description": "Exports are prepared in the background. This API reports progress but has no download route, so the finished file is collected from the server rather than from here",
+        "description": "Exports are prepared in the background. Download the completed CSV here before it expires.",
         "exportType": "Export",
         "types": {
           "ledger": "Ledger entries",
@@ -6900,7 +6969,8 @@
         "3": "Marketplace collected COD",
         "4": "Seller collected COD",
         "5": "Marketplace paid COD refund",
-        "6": "Seller paid COD refund"
+        "6": "Seller paid COD refund",
+        "7": "Second chargeback debit"
       }
     },
     "reconciliation": {

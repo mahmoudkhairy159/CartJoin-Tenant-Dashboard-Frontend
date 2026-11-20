@@ -4,7 +4,7 @@
     <form [formGroup]="form" (ngSubmit)="submit()" class="row g-3 align-items-end">
       <label class="col-md-4">{{ 'settlements.paymentEvidence.kind' | translate }}
         <select class="form-select" formControlName="kind">
-          @for (kind of [1, 2, 3, 4, 5, 6]; track kind) {
+          @for (kind of [1, 2, 7, 3, 4, 5, 6]; track kind) {
             <option [ngValue]="kind">{{ ('settlements.paymentEvidence.kinds.' + kind) | translate }}</option>
           }
         </select>
@@ -24,7 +24,7 @@
       <label class="col-md-4">{{ 'settlements.paymentEvidence.effectiveAt' | translate }}
         <input class="form-control" formControlName="effective_at" type="datetime-local" required />
       </label>
-      @if (form.controls.kind.value <= 2) {
+      @if (form.controls.kind.value <= 2 || form.controls.kind.value === 7) {
         <label class="col-md-4">{{ 'settlements.paymentEvidence.caseReference' | translate }}
           <input class="form-control" formControlName="case_reference" maxlength="128" required />
         </label>
@@ -32,12 +32,12 @@
           <input class="form-control" formControlName="provider_transaction_reference" maxlength="128" required />
         </label>
       }
-      @if (form.controls.kind.value === 2) {
+      @if (form.controls.kind.value === 2 || form.controls.kind.value === 7) {
         <label class="col-md-4">{{ 'settlements.paymentEvidence.reverses' | translate }}
           <input class="form-control" formControlName="reverses_id" type="number" min="1" required />
         </label>
       }
-      @if (form.controls.kind.value >= 5) {
+      @if (form.controls.kind.value === 5 || form.controls.kind.value === 6) {
         <label class="col-md-4">{{ 'settlements.paymentEvidence.refund' | translate }}
           <input class="form-control" formControlName="refund_id" type="number" min="1" required />
         </label>
@@ -65,13 +65,13 @@
     <div class="list-group mt-2">
       @for (entry of result.items; track entry.id) {
         <button type="button" class="list-group-item list-group-item-action" (click)="select(entry)" [attr.aria-pressed]="selected()?.id === entry.id">
-          {{ entry.kind_label }} · <bdi>{{ entry.reference }}</bdi> · {{ entry.amount }}
+          {{ entry.kind_label }} · <bdi>{{ entry.reference }}</bdi> · {{ entry.amount }} {{ entry.currency_code }}
         </button>
       } @empty {
         <p>{{ 'settlements.paymentEvidence.empty' | translate }}</p>
       }
     </div>
-    <app-paginator [data]="result" (pageChange)="reload($event.page)" />
+    <app-paginator [data]="result" [pageSizeOptions]="[20]" (pageChange)="reload($event.page)" />
   }
 </app-entity-card>
 
@@ -84,6 +84,9 @@
       @if (entry.case_reference) {
         <dt class="col-sm-5">{{ 'settlements.paymentEvidence.caseReference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.case_reference }}</bdi></dd>
       }
+      @if (entry.provider_transaction_reference) {
+        <dt class="col-sm-5">{{ 'settlements.paymentEvidence.transactionReference' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.provider_transaction_reference }}</bdi></dd>
+      }
       @if (entry.reverses_id) {
         <dt class="col-sm-5">{{ 'settlements.paymentEvidence.reverses' | translate }}</dt><dd class="col-sm-7">{{ entry.reverses_id }}</dd>
       }
@@ -92,7 +95,7 @@
       }
       <dt class="col-sm-5">{{ 'settlements.paymentEvidence.effectiveAt' | translate }}</dt><dd class="col-sm-7">{{ entry.effective_at | date:'medium':'UTC' }}</dd>
       <dt class="col-sm-5">{{ 'settlements.paymentEvidence.hash' | translate }}</dt><dd class="col-sm-7 text-break"><bdi>{{ entry.evidence_sha256 }}</bdi></dd>
-      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.sellerEffect' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.seller_effect }}</bdi></dd>
+      <dt class="col-sm-5">{{ 'settlements.paymentEvidence.sellerEffect' | translate }}</dt><dd class="col-sm-7"><bdi>{{ entry.seller_effect }} {{ entry.currency_code }}</bdi></dd>
       <dt class="col-sm-5">{{ 'settlements.paymentEvidence.status' | translate }}</dt>
       <dd class="col-sm-7">{{ ('settlements.paymentEvidence.statuses.' + (entry.approved === null ? 'pending' : entry.approved ? (entry.posted_at ? 'posted' : 'approved') : 'rejected')) | translate }}</dd>
     </dl>

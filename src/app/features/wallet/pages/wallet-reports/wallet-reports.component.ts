@@ -38,6 +38,8 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { downloadBlob } from '@shared/utils/download-blob';
+import { WalletExportStatus } from '@domain/enums/wallet-export-status';
 import { PageStatus } from '@shared/utils/page-status';
 import { WalletApiService } from '../../services/wallet-api.service';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
@@ -46,21 +48,7 @@ import { exportStatusLabels, exportStatusVariant } from '../wallet-views';
 /** How often the export status is re-read while the job is still running. */
 const EXPORT_POLL_INTERVAL_MS = 3000;
 
-/**
- * The liability report, and the wallet's async export.
- *
- * **Liability is one row per currency the store actually holds balances in** —
- * the query derives the currency list from the accounts themselves, so a store
- * with no wallets sees no rows rather than a row of zeroes.
- *
- * ⚠️ **The export cannot be downloaded from here.** `POST /wallet/exports`
- * queues a real job and `GET /wallet/exports/{uuid}` reports its progress, but
- * the `download` route answers the same JSON row — `storage_disk`, `file_path`
- * and `checksum` are server-side storage details, and there is no stream and no
- * signed URL anywhere on this guard. The page therefore polls to completion and
- * reports the row count and checksum instead of offering a button it cannot
- * honour. Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
- */
+/** Period liability and authenticated downloads for queued CSV exports. */
 @Component({
   selector: 'app-wallet-reports',
   standalone: true,
@@ -104,12 +92,20 @@ export class WalletReportsComponent {
   readonly exportError = signal<string | null>(null);
   /** Set from the 202 before the first poll answers, so the chip is never blank. */
   readonly queuedStatus = signal<number | null>(null);
+  readonly completed = WalletExportStatus.COMPLETED;
+  readonly period = this.fb.group({ date_from: '', date_to: '', currency_id: this.fb.control<number | null>(null) });
+  private exportGeneration = 0;
+  private reportRequest = 0;
+  private pollFailures = 0;
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly exportStatusLabelMap = translatedComputed(() => exportStatusLabels(this.i18n));
   readonly exportVariant = exportStatusVariant;
 
   readonly liabilityColumns = translatedComputed(() => [
+    ...(['opening_balance', 'credits', 'debits', 'closing_balance'] as const).map(key => ({
+      key, header: this.i18n.instant('walletOps.' + key), cell: (row: WalletLiabilityRow) => row[key] ?? '—',
+    })),
     { key: 'currency_code', header: this.i18n.instant('wallet.accounts.columns.currency') },
     {
       key: 'posted_liability',
@@ -134,11 +130,13 @@ export class WalletReportsComponent {
     },
     {
       key: 'active_accounts',
+      cell: (row: WalletLiabilityRow) => row.active_accounts == null ? '—' : String(row.active_accounts),
       header: this.i18n.instant('wallet.reports.liability.accounts'),
       align: 'end' as const,
     },
     {
       key: 'open_cases',
+      cell: (row: WalletLiabilityRow) => row.open_cases == null ? '—' : String(row.open_cases),
       header: this.i18n.instant('wallet.reports.liability.openCases'),
       align: 'end' as const,
     },
@@ -161,16 +159,19 @@ export class WalletReportsComponent {
   }
 
   loadLiability(): void {
+    const current = ++this.reportRequest;
     this.liabilityStatus.set('loading');
     this.api
-      .liability()
+      .liability(this.filterValues())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (report) => {
+          if (current !== this.reportRequest) return;
           this.liability.set(report ?? null);
           this.liabilityStatus.set('ready');
         },
         error: (error: ApiError) => {
+          if (current !== this.reportRequest) return;
           this.liabilityError.set(error.message || 'errors.generic');
           this.liabilityStatus.set('error');
         },
@@ -182,13 +183,16 @@ export class WalletReportsComponent {
       return;
     }
 
+    this.exportGeneration++;
     this.stopPolling();
     this.exportError.set(null);
     this.exportState.set(null);
     this.exportBusy.set(true);
+    this.pollFailures = 0;
+    this.queuedStatus.set(null);
 
     this.api
-      .startExport({ export_type: this.exportForm.getRawValue().export_type })
+      .startExport({ export_type: this.exportForm.getRawValue().export_type, filters: this.filterValues() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (dispatch) => {
@@ -216,16 +220,20 @@ export class WalletReportsComponent {
   }
 
   private pollExport(publicId: string): void {
+    const generation = this.exportGeneration;
     this.api
       .showExport(publicId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (state) => {
+          if (generation !== this.exportGeneration) return;
           if (!state) {
             this.stopPolling();
             return;
           }
 
+          this.pollFailures = 0;
+          this.exportError.set(null);
           this.exportState.set(state);
           if (isTerminalExportStatus(enumValue(state.status))) {
             this.stopPolling();
@@ -233,13 +241,39 @@ export class WalletReportsComponent {
           }
           this.schedulePoll(publicId);
         },
-        // A transient failure ends the poll rather than retrying forever; the
-        // operator can queue the export again.
         error: (error: ApiError) => {
+          if (generation !== this.exportGeneration) return;
+          if (++this.pollFailures < 4 && (!error.statusCode || error.statusCode >= 500)) {
+            this.schedulePoll(publicId);
+            return;
+          }
           this.exportError.set(error.message || 'errors.generic');
           this.stopPolling();
         },
       });
+  }
+
+  retryExport(publicId: string): void {
+    this.pollFailures = 0;
+    this.exportError.set(null);
+    this.stopPolling();
+    this.pollExport(publicId);
+  }
+
+  download(publicId: string): void {
+    this.api.downloadExport(publicId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: blob => downloadBlob(blob, `wallet-${publicId}.csv`),
+      error: (error: ApiError) => this.exportError.set(error.message || 'errors.generic'),
+    });
+  }
+
+  private filterValues(): Record<string, string | number> {
+    const result: Record<string, string | number> = {};
+    const {date_from, date_to, currency_id} = this.period.getRawValue();
+    if (date_from) result['date_from'] = date_from;
+    if (date_to) result['date_to'] = date_to;
+    if (currency_id) result['currency_id'] = currency_id;
+    return result;
   }
 
   private stopPolling(): void {
