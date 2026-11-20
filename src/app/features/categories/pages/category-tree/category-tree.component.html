@@ -3,26 +3,25 @@
   [count]="nodeCount()"
 >
   <div entityCardActions class="d-flex align-items-center category-tree__toolbar">
-    @if (tree(); as currentTree) {
-      @if (currentTree.length > 0) {
-        <app-action-button
-          variant="secondary"
-          icon="ri-collapse-vertical-line"
-          [ariaLabel]="'categories.tree.collapseAll' | translate"
-          (clicked)="collapseAll()"
-        >
-          {{ 'categories.tree.collapseAll' | translate }}
-        </app-action-button>
-      } @else {
-        <app-action-button
-          *appHasPermission="permissions.create"
-          variant="primary"
-          icon="ri-add-fill"
-          (clicked)="create()"
-        >
-          {{ 'categories.actions.create' | translate }}
-        </app-action-button>
-      }
+    @if (tree()?.length || status() === 'loading') {
+      <app-action-button
+        variant="secondary"
+        icon="ri-collapse-vertical-line"
+        [ariaLabel]="'categories.tree.collapseAll' | translate"
+        [disabled]="status() === 'loading'"
+        (clicked)="collapseAll()"
+      >
+        {{ 'categories.tree.collapseAll' | translate }}
+      </app-action-button>
+    } @else if (status() === 'ready') {
+      <app-action-button
+        *appHasPermission="permissions.create"
+        variant="primary"
+        icon="ri-add-fill"
+        (clicked)="create()"
+      >
+        {{ 'categories.actions.create' | translate }}
+      </app-action-button>
     }
   </div>
 

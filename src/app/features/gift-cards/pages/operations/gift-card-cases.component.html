@@ -4,14 +4,16 @@
 </header>
 @if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
 
-@if (finance && runs(); as history) {
-  <section class="gift-ops-panel">
+@if (finance) {
+  @let history = runs();
+  <section class="gift-ops-panel gift-ops-run-history" [attr.aria-busy]="!history && !error()">
     <header class="gift-ops-heading">
       <h2>{{ 'giftCardOps.runs' | translate }}</h2>
-      @if (history.can_manage) {
+      @if (history?.can_manage) {
         <button type="button" (click)="startRun()" [disabled]="busy()">{{ 'giftCardOps.runNow' | translate }}</button>
       }
     </header>
+    @if (history) {
     <p>{{ 'giftCardOps.lastSuccessful' | translate }} · {{ history.last_successful_run_at ? (history.last_successful_run_at | date:'medium') : ('giftCardOps.none' | translate) }}</p>
     <ul>
       @for (run of history.runs.items; track run.public_id) {
@@ -53,6 +55,9 @@
           <button type="button" [disabled]="pagination.current_page >= pagination.last_page" (click)="openRun(run.public_id, pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
         </div>
       }
+    }
+    } @else if (!error()) {
+      <app-loading-block layout="table" [columnCount]="3" [repeat]="1" [label]="'giftCardOps.loading' | translate" />
     }
   </section>
 }

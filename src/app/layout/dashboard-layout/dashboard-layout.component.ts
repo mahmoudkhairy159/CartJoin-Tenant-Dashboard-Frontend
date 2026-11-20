@@ -53,6 +53,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
        stops taking input until the new catalogue and refetched data land.
        The header stays live so the busy language control remains visible. */
     #app-main-content {
+      min-block-size: 100svh;
       transition: opacity var(--cj-duration-fast) ease;
     }
 
