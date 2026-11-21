@@ -1,4 +1,5 @@
 <app-auth-card
+  [reserveSignInSpace]="true"
   [title]="(done() ? 'auth.signedOut' : 'auth.signingOut') | translate"
   [subtitle]="(done() ? 'auth.signedOutCopy' : 'auth.signingOutCopy') | translate"
 >
