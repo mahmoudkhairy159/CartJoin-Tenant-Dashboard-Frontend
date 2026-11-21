@@ -1261,6 +1261,85 @@ body.dark-theme {
   margin-block-start: var(--appSpace6);
 }
 
+.app-image-preview-hover-panel .preview-hover {
+  box-sizing: border-box;
+  inline-size: min(17rem, calc(100vw - 2 * var(--appSpace3)));
+  padding: var(--appSpace2);
+  border: var(--appHairlineWidth) solid var(--appHairlineColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appSurfaceColor);
+  box-shadow: var(--appCardShadow);
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: min(16rem, 40dvh);
+    border-radius: calc(var(--appRadiusControl) / 2);
+    background: var(--appMutedSurfaceColor);
+    object-fit: contain;
+  }
+}
+
+.app-image-preview-dialog-panel {
+  .preview-header {
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace3);
+    padding: var(--appSpace2) var(--appSpace4);
+
+    .mat-mdc-dialog-title {
+      flex: 1;
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      font-size: var(--cj-text-lg);
+      letter-spacing: normal;
+      overflow-wrap: anywhere;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    bdi {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    button {
+      flex: none;
+    }
+  }
+
+  .preview-content.mat-mdc-dialog-content {
+    max-block-size: none;
+    padding: 0 var(--appSpace4) var(--appSpace4);
+  }
+
+  img {
+    display: block;
+    inline-size: 100%;
+    max-block-size: max(4rem, calc(100dvh - 8rem));
+    object-fit: contain;
+    border-radius: var(--appRadiusControl);
+    background: var(--appMutedSurfaceColor);
+  }
+
+  .preview-unavailable {
+    display: grid;
+    justify-items: center;
+    gap: var(--appSpace2);
+    margin: 0;
+    padding: var(--appSpace6);
+    border-radius: var(--appRadiusControl);
+    background: var(--appMutedSurfaceColor);
+    color: var(--appTextColor);
+    text-align: center;
+  }
+}
+
 // Projected header actions retain handlers and permissions inside one neutral menu.
 .app-detail-actions-menu .app-detail-header__overflow-body {
   display: grid;

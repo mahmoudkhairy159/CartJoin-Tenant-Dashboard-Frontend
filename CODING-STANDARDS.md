@@ -52,6 +52,8 @@ this file covers UI/UX and component authorship.
   `aria-label` (bound `[attr.aria-label]` counts).
 - Tables: `<th scope="col">`, table `aria-label`, real thead/tbody (data-table
   does this; cell templates only fill cells).
+- Tables with thumbnails place the Image column immediately after ID. Use
+  `app-media-cell` with `layout="image"` for previews and missing-image states.
 
 ## i18n & permissions
 - Every user-facing string through ngx-translate; en/ar leaf parity mandatory

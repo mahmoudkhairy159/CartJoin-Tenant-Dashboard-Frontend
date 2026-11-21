@@ -20,6 +20,7 @@ export function flashSaleColumns(
       align: 'end',
       reference: (row) => ({ type: 'flash-sale' as const, id: row.id }),
     },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       key: 'name',
       header: i18n.instant('flashSales.columns.name'),

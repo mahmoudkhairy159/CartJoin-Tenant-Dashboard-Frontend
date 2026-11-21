@@ -1,3 +1,4 @@
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -72,6 +73,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -138,6 +140,7 @@ export class SupportTicketListComponent implements OnInit {
         // Tickets carry no public number; the id is the reference the operator quotes.
         cell: (row) => `#${row.id}`,
       },
+      { key: 'image', header: this.i18n.instant('imagePreview.column') },
       { key: 'subject', header: this.i18n.instant('supportTickets.columns.subject') },
       { key: 'status', header: this.i18n.instant('supportTickets.columns.status') },
       { key: 'priority', header: this.i18n.instant('supportTickets.columns.priority') },

@@ -56,11 +56,22 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
+          <ng-template appDataTableCell="image" let-admin>
+            <app-media-cell
+              layout="image"
+              [preview]="true"
+              [name]="admin.name"
+              [imageUrl]="admin.image_url"
+              fallback="initials"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="identity" let-admin>
-            <app-user-info [preview]="true" [reference]="{ type: 'tenant-admin', id: admin.id }"
+            <app-media-cell
+              layout="text"
+              [reference]="{ type: 'tenant-admin', id: admin.id }"
               [name]="admin.name"
               [subtitle]="admin.email"
-              [imageUrl]="admin.image_url"
             />
           </ng-template>
           <ng-template appDataTableCell="is_active" let-admin>

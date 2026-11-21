@@ -33,6 +33,7 @@ export function tenantAdminColumns(
 ): readonly DataTableColumn<TenantAdminListItem>[] {
   return [
     { key: 'id', header: i18n.instant('tenantAdmins.list.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'tenant-admin' as const, id: row.id }),
       cellOwnsReference: true,

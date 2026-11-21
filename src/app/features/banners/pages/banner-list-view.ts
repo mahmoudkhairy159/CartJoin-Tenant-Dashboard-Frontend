@@ -62,6 +62,7 @@ export function bannerColumns(
 ): readonly DataTableColumn<Banner>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       key: 'title',
       header: i18n.instant('banners.columns.title'),

@@ -51,7 +51,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 import { exportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import {
@@ -93,7 +93,7 @@ import {
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
-    UserInfoComponent,
+    MediaCellComponent,
   ],
   templateUrl: './tenant-admin-list.component.html',
   styleUrl: './tenant-admin-list.component.scss',

@@ -1,3 +1,4 @@
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
@@ -71,6 +72,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MediaCellComponent,
     PlanActionStatusComponent,
     RowActionComponent,
     RouterLink,

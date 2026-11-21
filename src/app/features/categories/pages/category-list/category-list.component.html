@@ -72,8 +72,22 @@
         (pageChange)="applyPage($event)"
         (sortChange)="applySort($event)"
       >
+        <ng-template appDataTableCell="image" let-row>
+          <app-media-cell
+            layout="image"
+            [preview]="true"
+            [name]="row.name"
+            [imageUrl]="row.icon_url || row.image_url"
+            icon="ri-folder-line"
+          />
+        </ng-template>
+
         <ng-template appDataTableCell="name" let-row>
-          <app-media-cell [preview]="true" [reference]="{ type: 'category', id: row.id }" [name]="row.name" [imageUrl]="row.icon_url" icon="ri-folder-line" />
+          <app-media-cell
+            layout="text"
+            [reference]="{ type: 'category', id: row.id }"
+            [name]="row.name"
+          />
         </ng-template>
 
         <ng-template appDataTableCell="slug" let-row>

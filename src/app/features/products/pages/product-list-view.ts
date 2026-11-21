@@ -49,6 +49,7 @@ export function productColumns(
 ): readonly DataTableColumn<Product>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'product' as const, id: row.id }),
       cellOwnsReference: true,

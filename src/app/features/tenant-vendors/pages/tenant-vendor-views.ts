@@ -29,6 +29,7 @@ export function tenantVendorColumns(
       header: i18n.instant('table.columns.id'),
       align: 'end',
     },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       // `row.id` is the `tenant_vendors` association id — exactly what
       // `/tenant-vendors/:id` takes — not `row.vendor_id`, which addresses the

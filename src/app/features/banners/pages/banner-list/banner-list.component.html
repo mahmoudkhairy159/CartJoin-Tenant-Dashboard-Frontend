@@ -65,12 +65,21 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="title" let-row>
+          <ng-template appDataTableCell="image" let-row>
             <app-media-cell
+              layout="image"
               [preview]="true"
               [name]="titleFor(row) ?? ('banners.emptyValue' | translate)"
-              [imageUrl]="row.image_url"
+              [imageUrl]="row.image_url || row.mobile_image_url"
+              [imageSources]="row.image_url ? row.image_variants : row.mobile_image_variants"
               icon="ri-image-line"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="title" let-row>
+            <app-media-cell
+              layout="text"
+              [name]="titleFor(row) ?? ('banners.emptyValue' | translate)"
             />
           </ng-template>
 

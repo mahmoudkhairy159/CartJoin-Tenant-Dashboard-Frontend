@@ -51,6 +51,16 @@
             >
           </ng-template>
 
+          <ng-template appDataTableCell="image" let-row>
+            <app-media-cell
+              layout="image"
+              [preview]="true"
+              [name]="row.subject || '#' + row.id"
+              [imageUrl]="row.image_url"
+              icon="ri-image-line"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="subject" let-row>
             <a
               [routerLink]="detailLink(row)"

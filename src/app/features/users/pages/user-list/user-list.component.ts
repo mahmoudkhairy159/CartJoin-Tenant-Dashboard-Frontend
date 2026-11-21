@@ -39,7 +39,7 @@ import {
 } from '@shared/components/import-dialog/import-dialog.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 import { validateUserImportFile } from '@shared/validators/user.validators';
 import { ListPageController } from '@shared/utils/list-page';
@@ -72,7 +72,7 @@ import { USER_SORTABLE_COLUMNS, userColumns } from './user-list-view';
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
-    UserInfoComponent,
+    MediaCellComponent,
   ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.scss',

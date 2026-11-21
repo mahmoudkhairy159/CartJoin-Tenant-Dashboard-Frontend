@@ -53,6 +53,16 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
+          <ng-template appDataTableCell="image" let-row>
+            <app-media-cell
+              layout="image"
+              [preview]="true"
+              [name]="row.name ?? '#' + row.id"
+              [imageUrl]="row.image_url"
+              icon="ri-flashlight-line"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="name" let-row>
             <a [routerLink]="detailLink(row)" class="fw-medium">
               <bdi dir="auto">{{ row.name ?? '#' + row.id }}</bdi>

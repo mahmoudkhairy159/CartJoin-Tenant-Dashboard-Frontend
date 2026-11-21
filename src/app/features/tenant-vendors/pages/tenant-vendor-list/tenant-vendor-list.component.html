@@ -38,11 +38,21 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
-          <ng-template appDataTableCell="vendor" let-row>
-            <app-media-cell [preview]="true" [reference]="{ type: 'tenant-vendor', id: row.id }"
+          <ng-template appDataTableCell="image" let-row>
+            <app-media-cell
+              layout="image"
+              [preview]="true"
               [name]="row.vendor?.name || '#' + row.vendor_id"
               [imageUrl]="row.vendor?.logo_url"
               icon="ri-store-2-line"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="vendor" let-row>
+            <app-media-cell
+              layout="text"
+              [reference]="{ type: 'tenant-vendor', id: row.id }"
+              [name]="row.vendor?.name || '#' + row.vendor_id"
             />
           </ng-template>
 

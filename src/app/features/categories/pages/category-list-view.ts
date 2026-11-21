@@ -29,6 +29,7 @@ export function categoryListColumns(
 ): readonly DataTableColumn<Category>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'category' as const, id: row.id }),
       cellOwnsReference: true,
