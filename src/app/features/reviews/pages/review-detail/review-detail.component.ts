@@ -1,3 +1,7 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
@@ -27,6 +31,7 @@ import {
   Review,
   canModerateReview,
   canRespondToReview,
+  reviewImageUrl,
 } from '@domain/models/review.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -71,6 +76,8 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
+    ImagePreviewComponent,
     PlanActionStatusComponent,
     RelativeDateComponent,
     BidiTranslateComponent,
@@ -93,6 +100,7 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
   styleUrl: './review-detail.component.scss',
 })
 export class ReviewDetailComponent {
+  protected readonly imageUrl = reviewImageUrl;
   readonly access = inject(TenantFeatureAccessStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ReviewsApiService);
@@ -101,6 +109,7 @@ export class ReviewDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
 
@@ -171,6 +180,10 @@ export class ReviewDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -182,6 +195,7 @@ export class ReviewDetailComponent {
   }
 
   reload(): void {
+    this.recordRead?.unsubscribe();
     const id = this.recordId();
     if (id === null) {
       this.status.set('not-found');
@@ -196,7 +210,7 @@ export class ReviewDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showReview(id)
       .pipe(
         finalize(() => this.refreshing.set(false)),

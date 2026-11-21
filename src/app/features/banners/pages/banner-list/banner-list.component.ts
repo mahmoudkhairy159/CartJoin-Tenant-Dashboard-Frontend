@@ -52,6 +52,7 @@ import {
 import { BannersApiService } from '../../services/banners-api.service';
 import {
   bannerColumns,
+  bannerTitle,
   bannerFilters,
   bannerPlacementLabels,
   bannerSortDefinition,
@@ -131,6 +132,7 @@ export class BannerListComponent implements OnInit {
   readonly canPublish = computed(() =>
     this.permissions.has(this.session.tenantAdmin()?.role, 'storefront.settings.manage'),
   );
+  readonly titleFor = (row: Banner) => bannerTitle(row, this.i18n.language());
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => bannerSortDefinition(this.i18n));

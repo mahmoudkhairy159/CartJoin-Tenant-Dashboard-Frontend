@@ -118,6 +118,15 @@
                       [params]="{ count: review.images!.length }"
                     />
                   </p>
+                  <div class="review-detail__images">
+                    @for (image of review.images; track image.id) {
+                      @if (imageUrl(image); as url) {
+                        <button [appImagePreview]="url">
+                          <img appImage appImagePlaceholder class="review-detail__image" [src]="url" alt="" />
+                        </button>
+                      }
+                    }
+                  </div>
                 }
               </app-info-card>
             </div>

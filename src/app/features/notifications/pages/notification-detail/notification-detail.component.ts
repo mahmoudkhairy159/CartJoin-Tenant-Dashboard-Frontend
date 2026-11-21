@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { RouterLink } from '@angular/router';
 import {
@@ -83,6 +85,7 @@ export class NotificationDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly locale = inject(LOCALE_ID);
 
   readonly status = signal<PageStatus>('loading');
@@ -143,6 +146,10 @@ export class NotificationDetailComponent {
   }
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -154,6 +161,8 @@ export class NotificationDetailComponent {
   }
 
   reload(): void {
+    this.recordRead?.unsubscribe();
+
     const id = this.recordId();
     if (id === null) {
       this.status.set('not-found');
@@ -172,7 +181,7 @@ export class NotificationDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showMine(id)
       .pipe(
         finalize(() => this.refreshing.set(false)),

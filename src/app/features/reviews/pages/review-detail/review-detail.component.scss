@@ -1,3 +1,23 @@
 @use '../shared-list' as list;
 
 @include list.reviews-list;
+
+.review-detail__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace3);
+  margin-block-start: var(--appSpace3);
+}
+
+.review-detail__image {
+  display: block;
+  inline-size: calc(3 * var(--appSpace8));
+  block-size: calc(3 * var(--appSpace8));
+  object-fit: cover;
+  border-radius: var(--appRadiusControl);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.review-detail__images > button.app-image-preview {
+  inline-size: auto;
+}

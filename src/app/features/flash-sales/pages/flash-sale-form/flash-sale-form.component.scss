@@ -1,5 +1,9 @@
+.flash-sale-form__preview-action {
+  inline-size: min(15rem, 100%);
+}
+
 .flash-sale-form__preview {
-  inline-size: min(240px, 100%);
+  inline-size: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
   margin-block-start: var(--cj-space-3);

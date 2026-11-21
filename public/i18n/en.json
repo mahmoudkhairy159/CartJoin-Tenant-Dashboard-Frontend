@@ -10780,5 +10780,11 @@
       "assortment_unavailable": "This buyer cannot see this product in the selected storefront.",
       "vendor_approval_required": "The proposed price needs vendor approval before publication."
     }
+  },
+  "imagePreview": {
+    "open": "Preview image",
+    "openNamed": "Preview image of {{name}}",
+    "title": "Image preview",
+    "unavailable": "This image couldn’t be loaded."
   }
 }

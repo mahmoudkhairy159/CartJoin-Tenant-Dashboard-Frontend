@@ -76,7 +76,9 @@
                   [class.entity-detail__media--empty]="!current.image_url"
                 >
                   @if (current.image_url; as url) {
-                    <img appImage appImagePlaceholder appImagePriority [src]="url" [alt]="current.name ?? ''" />
+                    <button [appImagePreview]="url" [imagePreviewLabel]="current.name">
+                      <img appImage appImagePlaceholder appImagePriority [src]="url" [alt]="current.name ?? ''" />
+                    </button>
                   } @else {
                     <span class="entity-detail__media-placeholder" aria-hidden="true">
                       <i class="ri-price-tag-3-line" aria-hidden="true"></i>

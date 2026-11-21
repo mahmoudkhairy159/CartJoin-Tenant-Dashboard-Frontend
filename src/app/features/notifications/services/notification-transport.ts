@@ -1,3 +1,4 @@
+import { onDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
@@ -90,7 +91,9 @@ export class PollingNotificationTransport implements NotificationTransport {
   private readonly onVisibilityChange = (): void => this.syncWithVisibility();
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stop());
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.stop());
+    destroyRef.onDestroy(onDashboardLanguageChange(() => this.refresh()));
   }
 
   start(): void {

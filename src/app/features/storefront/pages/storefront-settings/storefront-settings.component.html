@@ -160,7 +160,9 @@
           <div class="storefront-settings__asset">
             <div class="storefront-settings__image">
               @if (preview) {
-                <img appImage appImagePlaceholder [src]="preview" alt="" referrerpolicy="no-referrer" />
+                <button [appImagePreview]="preview">
+                  <img appImage appImagePlaceholder [src]="preview" alt="" referrerpolicy="no-referrer" />
+                </button>
               } @else {
                 <i class="ri-image-add-line" aria-hidden="true"></i>
               }

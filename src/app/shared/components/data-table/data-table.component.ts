@@ -44,6 +44,8 @@ const INTERACTIVE_SELECTOR =
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
+  /** The cell template links only its label so adjacent actions remain independent. */
+  cellOwnsReference?: boolean;
   referenceName?: (row: T) => string | null | undefined;
   key: string;
   header: string;
@@ -170,7 +172,7 @@ export class DataTableActionsDirective {}
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end' || isNumericColumn(column)"
               >
-                @if (column.reference?.(row); as reference) {
+                @if (column.cellOwnsReference ? null : column.reference?.(row); as reference) {
                   <app-entity-link
                     [type]="reference.type"
                     [id]="reference.id"
@@ -237,7 +239,7 @@ export class DataTableActionsDirective {}
                     [class.app-order-reference]="isReferenceColumn(column, row)"
                     [class.app-reference--muted]="isIdFallback(column, row)"
                   >
-                    @if (column.reference?.(row); as reference) {
+                    @if (column.cellOwnsReference ? null : column.reference?.(row); as reference) {
                       <app-entity-link
                         [type]="reference.type"
                         [id]="reference.id"

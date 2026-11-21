@@ -57,7 +57,7 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="identity" let-admin>
-            <app-user-info
+            <app-user-info [preview]="true" [reference]="{ type: 'tenant-admin', id: admin.id }"
               [name]="admin.name"
               [subtitle]="admin.email"
               [imageUrl]="admin.image_url"

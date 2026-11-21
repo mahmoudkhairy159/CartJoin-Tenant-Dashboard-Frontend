@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import { MatMenuModule } from '@angular/material/menu';
@@ -115,6 +117,7 @@ export class CouponDetailComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly confirm = createConfirmAction();
 
   readonly permissions = COUPON_PERMISSIONS;
@@ -160,6 +163,10 @@ export class CouponDetailComponent {
   readonly isRedemptionFiltered = computed(() => this.redemptionQuery().status !== undefined);
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.couponId.set(id);
@@ -285,6 +292,8 @@ export class CouponDetailComponent {
   }
 
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     // First paint blanks to the loading block; a refetch of a record already
     // on screen only dims it, so the page does not jump.
     if (this.record() !== null) {
@@ -293,7 +302,7 @@ export class CouponDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showRecord(id)
       .pipe(
         finalize(() => this.refreshing.set(false)),

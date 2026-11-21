@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
@@ -153,6 +155,7 @@ export class TenantVendorDetailComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly confirm = createConfirmAction();
 
   readonly access = inject(TenantFeatureAccessStore);
@@ -223,6 +226,10 @@ export class TenantVendorDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.vendorId.set(id);
@@ -370,6 +377,8 @@ export class TenantVendorDetailComponent {
    * is reading is a worse answer than a moment of dimming.
    */
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     const isRefresh = this.vendor()?.id === id;
     if (isRefresh) {
       this.refreshing.set(true);
@@ -378,7 +387,7 @@ export class TenantVendorDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showVendor(id)
       .pipe(
         tap((vendor) => {

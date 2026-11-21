@@ -211,6 +211,7 @@
   align-self: start;
 
   > img,
+  > button.app-image-preview > img,
   > .entity-detail__media-placeholder {
     display: grid;
     place-items: center;

@@ -1,7 +1,8 @@
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, finalize } from 'rxjs';
+import { Observable, finalize, type Subscription } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
@@ -47,6 +48,8 @@ export class CategoryTreeNodeComponent {
     parentId: number, query: PaginatorPageEvent,
   ) => Observable<Paginated<CategoryTreeNode> | undefined>>();
   private readonly destroyRef = inject(DestroyRef);
+  private branchRead?: Subscription;
+  private branchQuery: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE };
   readonly page = signal<Paginated<CategoryTreeNode> | null>(null);
   readonly loading = signal(false);
   readonly failed = signal(false);
@@ -56,6 +59,17 @@ export class CategoryTreeNodeComponent {
   readonly children = computed(() => this.page()?.items ?? []);
   readonly hasChildren = computed(() => this.node().children_count > 0);
   readonly expanded = computed(() => this.expandedIds().has(this.node().id));
+
+  constructor() {
+    dashboardLanguageChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.branchRead?.unsubscribe();
+      if (this.expanded()) {
+        this.loadPage(this.branchQuery);
+      } else {
+        this.page.set(null);
+      }
+    });
+  }
 
   toggle(): void {
     const next = new Set(this.expandedIds());
@@ -73,9 +87,10 @@ export class CategoryTreeNodeComponent {
 
   loadPage(query: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE }): void {
     if (this.loading()) return;
+    this.branchQuery = query;
     this.loading.set(true);
     this.failed.set(false);
-    this.branchSource()(this.node().id, query)
+    this.branchRead = this.branchSource()(this.node().id, query)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
       .subscribe({
         next: (page) => this.page.set(page ?? null),

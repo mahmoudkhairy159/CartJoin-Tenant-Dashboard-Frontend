@@ -1,3 +1,4 @@
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { catchError, of, tap, type Subscription } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -155,6 +156,7 @@ import {
 export class ProductVariantsTabComponent {
   private readonly api = inject(ProductsApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private variantsRead?: Subscription;
   private readonly dialog = inject(MatDialog);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -204,6 +206,10 @@ export class ProductVariantsTabComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     // The tab is lazy, but the parent id can still change underneath it when the
     // operator navigates between products without leaving the detail route.
     effect(() => {
@@ -262,9 +268,10 @@ export class ProductVariantsTabComponent {
   }
 
   private load(productId: number): void {
+    this.variantsRead?.unsubscribe();
     this.status.set('loading');
 
-    this.api
+    this.variantsRead = this.api
       .variants(productId)
       .pipe(
         tap((variants) => {

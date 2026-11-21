@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
@@ -55,6 +56,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     AlertComponent,
     ImageUploadComponent,
@@ -111,7 +113,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
           </button>
         }
 
-        <img appImage appImagePlaceholder appImagePriority [src]="preview.url" [appImageSources]="preview.image_variants" appImageSizes="(max-width: 720px) 90vw, 640px" [alt]="preview.alt_text ?? ''" />
+        <button [appImagePreview]="preview.url" [imagePreviewLabel]="preview.alt_text">
+          <img appImage appImagePlaceholder appImagePriority [src]="preview.url" [appImageSources]="preview.image_variants" appImageSizes="(max-width: 720px) 90vw, 640px" [alt]="preview.alt_text ?? ''" />
+        </button>
 
         @if (previewIndex() === 0) {
           <figcaption class="product-images__hero-badge">

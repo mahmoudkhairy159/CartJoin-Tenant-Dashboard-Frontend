@@ -1,3 +1,5 @@
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import {
@@ -92,6 +94,7 @@ export class QuestionDetailComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
   private readonly confirm = createConfirmAction();
   private readonly answerSubmit = createAsyncFormSubmit();
 
@@ -129,6 +132,10 @@ export class QuestionDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -140,6 +147,7 @@ export class QuestionDetailComponent {
   }
 
   reload(): void {
+    this.recordRead?.unsubscribe();
     const id = this.recordId();
     if (id === null) {
       this.status.set('not-found');
@@ -154,7 +162,7 @@ export class QuestionDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showQuestion(id)
       .pipe(
         finalize(() => this.refreshing.set(false)),

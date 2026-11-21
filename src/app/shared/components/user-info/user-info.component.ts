@@ -1,3 +1,4 @@
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
@@ -24,12 +25,16 @@ import { MediaCellComponent } from '@shared/components/media-cell/media-cell.com
       [name]="name()"
       [subtitle]="subtitle()"
       [imageUrl]="imageUrl()"
+      [preview]="preview()"
+      [reference]="reference()"
       ><ng-content
     /></app-media-cell>
   `,
 })
 export class UserInfoComponent {
   readonly name = input.required<string>();
+  readonly preview = input(false);
+  readonly reference = input<EntityReference>();
   readonly subtitle = input<string | null | undefined>('');
   readonly imageUrl = input<string | null | undefined>(null);
 }

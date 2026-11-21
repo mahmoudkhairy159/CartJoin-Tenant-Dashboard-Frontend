@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { MatMenuModule } from '@angular/material/menu';
@@ -16,7 +17,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { merge, EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -40,13 +43,14 @@ import { translationField } from '@shared/utils/translations';
 import { createBannerActions } from '../../banner-actions';
 import { BANNER_PERMISSIONS } from '../../banners.permissions';
 import { BannersApiService } from '../../services/banners-api.service';
-import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
+import { bannerPlacementLabels, bannerStatusLabels, bannerTitle } from '../banner-list-view';
 
 @Component({
   selector: 'app-banner-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     LifecycleCardComponent,
     MatMenuModule,
@@ -92,6 +96,7 @@ export class BannerDetailComponent {
   readonly canPublish = computed(() =>
     this.permissionService.has(this.session.tenantAdmin()?.role, 'storefront.settings.manage'),
   );
+  readonly titleFor = (row: Banner) => bannerTitle(row, this.i18n.language()) ?? '—';
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
 
@@ -109,7 +114,7 @@ export class BannerDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(
+          return merge(this.reloadRequest, dashboardLanguageChanges).pipe(
             startWith(undefined),
             switchMap(() => this.load(id)),
           );
@@ -148,7 +153,7 @@ export class BannerDetailComponent {
   private actionTarget(record: Banner) {
     return {
       id: record.id,
-      title: record.translations?.['en']?.title ?? record.translations?.['ar']?.title ?? null,
+      title: bannerTitle(record, this.i18n.language()) ?? null,
       is_active: record.is_active,
     };
   }

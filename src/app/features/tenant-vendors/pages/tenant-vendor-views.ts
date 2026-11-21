@@ -39,6 +39,7 @@ export function tenantVendorColumns(
       header: i18n.instant('tenantVendors.columns.vendor'),
       cell: (row) => row.vendor?.name || `#${row.vendor_id}`,
       reference: (row) => ({ type: 'tenant-vendor' as const, id: row.id }),
+      cellOwnsReference: true,
     },
     {
       key: 'contact',

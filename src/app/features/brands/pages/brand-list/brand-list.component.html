@@ -62,7 +62,7 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <app-media-cell [name]="row.name" [imageUrl]="row.image_url" icon="ri-price-tag-3-line" />
+          <app-media-cell [preview]="true" [reference]="{ type: 'brand', id: row.id }" [name]="row.name" [imageUrl]="row.image_url" icon="ri-price-tag-3-line" />
         </ng-template>
 
         <ng-template appDataTableCell="slug" let-row>

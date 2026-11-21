@@ -35,6 +35,7 @@ export function tenantAdminColumns(
     { key: 'id', header: i18n.instant('tenantAdmins.list.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'tenant-admin' as const, id: row.id }),
+      cellOwnsReference: true,
       key: 'identity',
       header: i18n.instant('tenantAdmins.list.columns.identity'),
     },

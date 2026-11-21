@@ -31,6 +31,7 @@ export function brandListColumns(
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'brand' as const, id: row.id }),
+      cellOwnsReference: true,
       key: 'name',
       header: i18n.instant('brands.columns.name'),
       cell: (row) => row.name,

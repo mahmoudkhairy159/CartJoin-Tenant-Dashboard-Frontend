@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   afterNextRender,
@@ -86,6 +87,7 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     MeasurementPolicyComponent,
     ReactiveFormsModule,

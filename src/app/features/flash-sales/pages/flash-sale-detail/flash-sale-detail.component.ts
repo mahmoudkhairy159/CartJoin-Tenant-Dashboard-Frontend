@@ -1,3 +1,6 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
+import type { Subscription } from 'rxjs';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
@@ -93,6 +96,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d{1,2})?$/;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     PlanActionStatusComponent,
     LifecycleCardComponent,
@@ -139,6 +143,8 @@ export class FlashSaleDetailComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private recordRead?: Subscription;
+  private productsRead?: Subscription;
   private readonly confirm = createConfirmAction();
 
   readonly permissions = FLASH_SALE_PERMISSIONS;
@@ -191,6 +197,10 @@ export class FlashSaleDetailComponent {
   });
 
   constructor() {
+    dashboardLanguageChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reload());
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.saleId.set(id);
@@ -364,8 +374,9 @@ export class FlashSaleDetailComponent {
       return;
     }
 
+    this.productsRead?.unsubscribe();
     this.productStatus.set('loading');
-    this.api
+    this.productsRead = this.api
       .listProducts(id, { page: this.productPageNumber() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -432,6 +443,8 @@ export class FlashSaleDetailComponent {
   }
 
   private load(id: number): void {
+    this.recordRead?.unsubscribe();
+
     // First paint blanks to the loading block; a refetch of a record already
     // on screen only dims it, so the page does not jump.
     if (this.record() !== null) {
@@ -440,7 +453,7 @@ export class FlashSaleDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.recordRead = this.api
       .showRecord(id)
       .pipe(
         finalize(() => this.refreshing.set(false)),

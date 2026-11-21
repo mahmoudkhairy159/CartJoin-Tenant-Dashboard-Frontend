@@ -1,9 +1,10 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 /** Selection only: validation and the existing upload transport stay with the form. */
 @Component({
-  imports: [AppImageComponent],
+  imports: [ImagePreviewComponent, AppImageComponent],
   selector: 'app-image-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -18,9 +19,12 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
         <div class="image-upload__previews" [class.is-single]="!multiple()">
           @for (preview of previews(); track preview.url; let index = $index) {
             <figure>
-              <img appImage appImagePlaceholder [src]="preview.url" alt="" />
+              <button [appImagePreview]="preview.url">
+                <img appImage appImagePlaceholder [src]="preview.url" alt="" />
+              </button>
               <button
                 type="button"
+                class="image-upload__remove"
                 [disabled]="disabled()"
                 [attr.aria-label]="removeLabel()"
                 (click)="removed.emit(index)"
@@ -122,7 +126,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       object-fit: contain;
       border-radius: var(--appRadiusControl);
     }
-    button {
+    .image-upload__remove {
       position: absolute;
       inset-block-start: 0;
       inset-inline-end: 0;
@@ -136,7 +140,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       color: var(--appTextColor);
       cursor: pointer;
     }
-    button:focus-visible {
+    .image-upload__remove:focus-visible {
       outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
     }
   `,

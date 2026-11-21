@@ -27,7 +27,13 @@ import { ReviewStatus } from '@domain/enums/review-status';
 export interface ReviewImage {
   id: number;
   url?: string | null;
+  path?: string | null;
   [key: string]: unknown;
+}
+
+/** Prefer the API's media URL, with compatibility for old records storing a full URL. */
+export function reviewImageUrl(image: ReviewImage): string | null {
+  return image.url || (image.path && /^https?:\/\//i.test(image.path) ? image.path : null);
 }
 
 export interface ReviewResponse {

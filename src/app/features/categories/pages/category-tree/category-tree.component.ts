@@ -1,3 +1,4 @@
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
@@ -12,7 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { Subject, catchError, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -84,7 +85,7 @@ export class CategoryTreeComponent {
     // The tree is the acting store's, so it loads straight away. The
     // platform-admin screen gates on a tenant picker first because a bare
     // request there has no store to scope to; here the token supplies one.
-    this.reloadRequest
+    merge(this.reloadRequest, dashboardLanguageChanges)
       .pipe(
         startWith(undefined),
         switchMap(() => this.load()),

@@ -2,6 +2,10 @@ import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
+import { NgTemplateOutlet } from '@angular/common';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { personInitials } from '@shared/utils/person-initials';
 
 export type MediaCellShape = 'circle' | 'rounded';
@@ -20,7 +24,7 @@ export type MediaCellFallback = 'initials' | 'icon';
  * `direction` pin there wins over any `dir="auto"` wrapper a cell may gain.
  */
 @Component({
-  imports: [AppImageComponent],
+  imports: [AppImageComponent, EntityLinkComponent, ImagePreviewComponent, NgTemplateOutlet],
   selector: 'app-media-cell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,8 +35,9 @@ export type MediaCellFallback = 'initials' | 'icon';
     '[class.app-media-cell--initials]': '!visibleImage() && usesInitials()',
   },
   template: `
-    <span class="app-media-cell__media" aria-hidden="true">
+    <span class="app-media-cell__media" [attr.aria-hidden]="preview() && visibleImage() ? null : 'true'">
       @if (visibleImage(); as url) {
+        <ng-template #thumbnail>
         <img
           appImage
           class="app-media-cell__image"
@@ -42,6 +47,14 @@ export type MediaCellFallback = 'initials' | 'icon';
           alt=""
           (appImageFailed)="markFailed(url)"
         />
+        </ng-template>
+        @if (preview()) {
+          <button [appImagePreview]="url" [imagePreviewLabel]="name()">
+            <ng-container [ngTemplateOutlet]="thumbnail" />
+          </button>
+        } @else {
+          <ng-container [ngTemplateOutlet]="thumbnail" />
+        }
       } @else if (usesInitials()) {
         <!-- Drawn from the attribute so the letters never leak into the
              cell's text (entity-link tooltips, screen readers, copy). -->
@@ -52,7 +65,11 @@ export type MediaCellFallback = 'initials' | 'icon';
     </span>
     <span class="app-media-cell__text">
       <span class="app-media-cell__title">
-        <bdi class="app-media-cell__name" [title]="name() ?? ''">{{ name() }}</bdi>
+        @if (reference(); as target) {
+          <app-entity-link class="app-media-cell__name" [type]="target.type" [id]="target.id" [name]="name() ?? ''" />
+        } @else {
+          <bdi class="app-media-cell__name" [title]="name() ?? ''">{{ name() }}</bdi>
+        }
         <ng-content />
       </span>
       @if (subtitle(); as supportingText) {
@@ -63,6 +80,8 @@ export type MediaCellFallback = 'initials' | 'icon';
 })
 export class MediaCellComponent {
   readonly name = input.required<string | null | undefined>();
+  readonly preview = input(false);
+  readonly reference = input<EntityReference>();
   readonly subtitle = input<string | null | undefined>('');
   readonly imageSources = input<readonly ImageSource[]>();
   readonly imageUrl = input<string | null | undefined>(null);

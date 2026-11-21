@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
@@ -34,6 +35,7 @@ export class DetailHeaderMenuDirective {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImagePreviewComponent,
     AppImageComponent,
     MatCardModule,
     EntityLinkComponent,
@@ -53,7 +55,9 @@ export class DetailHeaderMenuDirective {
                 [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
               >
                 @if (visibleImageUrl(); as url) {
-                  <img appImage [src]="url" alt="" (error)="failedImageUrl.set(url)" />
+                  <button [appImagePreview]="url" [imagePreviewLabel]="title()">
+                    <img appImage [src]="url" alt="" (error)="failedImageUrl.set(url)" />
+                  </button>
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {

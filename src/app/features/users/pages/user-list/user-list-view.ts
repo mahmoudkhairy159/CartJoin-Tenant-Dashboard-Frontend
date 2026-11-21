@@ -39,6 +39,7 @@ export function userColumns(
     { key: 'id', header: i18n.instant('users.list.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'user' as const, id: row.id }),
+      cellOwnsReference: true,
       key: 'identity',
       header: i18n.instant('users.list.columns.identity'),
     },

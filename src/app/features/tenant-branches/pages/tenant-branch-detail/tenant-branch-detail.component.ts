@@ -15,7 +15,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeyValuePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
+import { merge, EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
+
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
@@ -158,7 +160,7 @@ export class TenantBranchDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(
+          return merge(this.reloadRequest, dashboardLanguageChanges).pipe(
             startWith(undefined),
             switchMap(() => this.loadBranch(id)),
           );

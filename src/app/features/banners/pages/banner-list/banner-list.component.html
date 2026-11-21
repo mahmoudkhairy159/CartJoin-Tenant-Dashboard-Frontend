@@ -67,11 +67,8 @@
         >
           <ng-template appDataTableCell="title" let-row>
             <app-media-cell
-              [name]="
-                row.translations?.['en']?.title ??
-                row.translations?.['ar']?.title ??
-                ('banners.emptyValue' | translate)
-              "
+              [preview]="true"
+              [name]="titleFor(row) ?? ('banners.emptyValue' | translate)"
               [imageUrl]="row.image_url"
               icon="ri-image-line"
             />
@@ -113,7 +110,7 @@
                 [testId]="'banner-row-menu-' + row.id"
                 [label]="
                   'banners.list.actionsFor'
-                    | translate: { name: row.translations?.['en']?.title ?? '#' + row.id }
+                    | translate: { name: titleFor(row) ?? '#' + row.id }
                 "
                 [menu]="rowActionsMenu"
                 icon="ri-more-2-fill"

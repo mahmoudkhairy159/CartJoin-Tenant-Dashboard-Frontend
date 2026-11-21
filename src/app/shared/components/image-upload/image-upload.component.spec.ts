@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ImageUploadComponent } from './image-upload.component';
 
 describe('ImageUploadComponent', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideTranslateStub()] }));
+
   function render() {
     const fixture = TestBed.createComponent(ImageUploadComponent);
     fixture.componentRef.setInput('label', 'Upload image');
@@ -36,7 +39,7 @@ describe('ImageUploadComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Replace image');
     expect(fixture.nativeElement.querySelector('input').disabled).toBe(true);
-    fixture.nativeElement.querySelector('button').click();
+    fixture.nativeElement.querySelector('.image-upload__remove').click();
     expect(removed).toHaveBeenCalledWith(0);
   });
 });

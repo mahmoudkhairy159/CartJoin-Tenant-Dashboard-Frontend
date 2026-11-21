@@ -127,7 +127,7 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <app-media-cell
+          <app-media-cell [preview]="true" [reference]="{ type: 'product', id: row.id }"
             [name]="row.name ?? ('products.emptyValue' | translate)"
             [imageUrl]="row.image_url"
             [imageSources]="row.image_variants"

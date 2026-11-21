@@ -50,6 +50,12 @@ export function bannerPlacementOptions(i18n: I18nService): readonly FilterOption
   }));
 }
 
+export function bannerTitle(record: Banner, language: 'en' | 'ar'): string | undefined {
+  return record.translations?.[language]?.title?.trim()
+    || record.translations?.['en']?.title?.trim()
+    || record.translations?.['ar']?.title?.trim();
+}
+
 export function bannerColumns(
   i18n: I18nService,
   locale: string,
@@ -59,7 +65,7 @@ export function bannerColumns(
     {
       key: 'title',
       header: i18n.instant('banners.columns.title'),
-      cell: (row) => row.translations?.['en']?.title ?? row.translations?.['ar']?.title,
+      cell: (row) => bannerTitle(row, i18n.language()),
     },
     {
       key: 'placement',

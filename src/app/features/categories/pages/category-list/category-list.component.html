@@ -73,7 +73,7 @@
         (sortChange)="applySort($event)"
       >
         <ng-template appDataTableCell="name" let-row>
-          <app-media-cell [name]="row.name" [imageUrl]="row.icon_url" icon="ri-folder-line" />
+          <app-media-cell [preview]="true" [reference]="{ type: 'category', id: row.id }" [name]="row.name" [imageUrl]="row.icon_url" icon="ri-folder-line" />
         </ng-template>
 
         <ng-template appDataTableCell="slug" let-row>

@@ -38,13 +38,8 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
-          <!--
-            No anchor here: the column declares a `reference`, so the table
-            already wraps this cell in `app-entity-link` — permission-checked,
-            and degrading to plain text when it cannot resolve.
-          -->
           <ng-template appDataTableCell="vendor" let-row>
-            <app-media-cell
+            <app-media-cell [preview]="true" [reference]="{ type: 'tenant-vendor', id: row.id }"
               [name]="row.vendor?.name || '#' + row.vendor_id"
               [imageUrl]="row.vendor?.logo_url"
               icon="ri-store-2-line"

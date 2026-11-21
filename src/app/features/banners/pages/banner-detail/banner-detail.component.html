@@ -14,7 +14,7 @@
   @if (record(); as current) {
     <app-detail-header
       detailPageHeader
-      [title]="translation(current, 'en', 'title')"
+      [title]="titleFor(current)"
       [subtitle]="placementLabels()[current.placement]"
       icon="ri-advertisement-line"
     >
@@ -83,7 +83,9 @@
                   [class.entity-detail__media--empty]="!current.image_url"
                 >
                   @if (current.image_url; as url) {
-                    <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="translation(current, 'en', 'title')" />
+                    <button [appImagePreview]="url" [imagePreviewLabel]="titleFor(current)">
+                      <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="titleFor(current)" />
+                    </button>
                   } @else {
                     <span class="entity-detail__media-placeholder" aria-hidden="true">
                       <i class="ri-image-line" aria-hidden="true"></i>
@@ -219,7 +221,9 @@
                 [class.entity-detail__media--empty]="!current.mobile_image_url"
               >
                 @if (current.mobile_image_url; as url) {
-                  <img appImage appImagePlaceholder [src]="url" [appImageSources]="current.mobile_image_variants" appImageSizes="144px" [alt]="translation(current, 'en', 'title')" />
+                  <button [appImagePreview]="url" [imagePreviewLabel]="titleFor(current)">
+                    <img appImage appImagePlaceholder [src]="url" [appImageSources]="current.mobile_image_variants" appImageSizes="144px" [alt]="titleFor(current)" />
+                  </button>
                 } @else {
                   <span class="entity-detail__media-placeholder" aria-hidden="true"
                     ><i class="ri-smartphone-line" aria-hidden="true"></i
