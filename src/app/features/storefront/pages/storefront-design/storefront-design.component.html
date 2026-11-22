@@ -22,58 +22,64 @@
           <p>{{ 'storefront.design.bannerChanges' | translate }}</p>
         }
       </div>
-      <div class="app-form-actions">
+      <div class="design-toolbar">
         @if (state.preview_url) {
-          <div class="design-preview-option">
-            <label class="d-block mb-8 fw-medium gray-color" for="design-preview-page">
-              {{ 'storefront.design.previewPage' | translate }}
-            </label>
-            <select
-              #pageChoice
-              id="design-preview-page"
-              class="input-control"
-              [value]="previewPath()"
-              [disabled]="busy() || previewPending()"
-              (change)="selectPreviewPath(pageChoice.value)"
-            >
-              @for (page of previewPages; track page.path) {
-                <option [value]="page.path">
-                  {{ 'storefront.design.templateNames.' + page.template | translate }}
-                </option>
-              }
-            </select>
-            @if (previewPath() === '/product') {
-              <label class="d-block mb-8 fw-medium gray-color" for="design-preview-product">
-                {{ 'storefront.design.previewProductSlug' | translate }}
+          <div class="design-preview-fields">
+            <div class="tagus-form-group">
+              <label class="d-block mb-8 fw-medium gray-color" for="design-preview-page">
+                {{ 'storefront.design.previewPage' | translate }}
               </label>
-              <input
-                #productSlug
-                id="design-preview-product"
+              <select
+                #pageChoice
+                id="design-preview-page"
                 class="input-control"
-                dir="ltr"
-                maxlength="255"
-                [value]="previewProductSlug()"
+                [value]="previewPath()"
                 [disabled]="busy() || previewPending()"
-                (input)="previewProductSlug.set(productSlug.value)"
-              />
+                (change)="selectPreviewPath(pageChoice.value)"
+              >
+                @for (page of previewPages; track page.path) {
+                  <option [value]="page.path">
+                    {{ 'storefront.design.templateNames.' + page.template | translate }}
+                  </option>
+                }
+              </select>
+            </div>
+            @if (previewPath() === '/product') {
+              <div class="tagus-form-group">
+                <label class="d-block mb-8 fw-medium gray-color" for="design-preview-product">
+                  {{ 'storefront.design.previewProductSlug' | translate }}
+                </label>
+                <input
+                  #productSlug
+                  id="design-preview-product"
+                  class="input-control"
+                  dir="ltr"
+                  maxlength="255"
+                  [value]="previewProductSlug()"
+                  [disabled]="busy() || previewPending()"
+                  (input)="previewProductSlug.set(productSlug.value)"
+                />
+              </div>
             }
           </div>
         }
-        <app-action-button
-          testId="preview-storefront-design"
-          [disabled]="busy() || hasUnsavedChanges() || !state.preview_url || !validPreviewPath()"
-          [loading]="previewPending()"
-          (clicked)="preview()"
-        >
-          {{ 'storefront.design.preview' | translate }}
-        </app-action-button>
-        <app-action-button
-          testId="publish-storefront-design"
-          [disabled]="busy() || hasUnsavedChanges() || conflict() || !changesToPublish()"
-          (clicked)="publish()"
-        >
-          {{ 'storefront.design.publish' | translate }}
-        </app-action-button>
+        <div class="design-toolbar-actions">
+          <app-action-button
+            testId="preview-storefront-design"
+            [disabled]="busy() || hasUnsavedChanges() || !state.preview_url || !validPreviewPath()"
+            [loading]="previewPending()"
+            (clicked)="preview()"
+          >
+            {{ 'storefront.design.preview' | translate }}
+          </app-action-button>
+          <app-action-button
+            testId="publish-storefront-design"
+            [disabled]="busy() || hasUnsavedChanges() || conflict() || !changesToPublish()"
+            (clicked)="publish()"
+          >
+            {{ 'storefront.design.publish' | translate }}
+          </app-action-button>
+        </div>
       </div>
     </div>
 

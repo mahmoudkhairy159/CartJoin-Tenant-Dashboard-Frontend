@@ -1,8 +1,5 @@
 .design-flow {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--appSpace4);
   margin-block-end: var(--appSpace5);
 
@@ -26,8 +23,40 @@
   gap: var(--appSpace5);
 }
 
-.design-preview-option {
-  min-inline-size: 10rem;
+.design-toolbar,
+.design-preview-fields,
+.design-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--appSpace3);
+  min-inline-size: 0;
+}
+
+.design-toolbar {
+  padding-block-start: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+
+.design-preview-fields {
+  flex: 0 1 14rem;
+}
+
+.design-preview-fields:has(#design-preview-product) {
+  flex-basis: 29rem;
+}
+
+.design-preview-fields > div {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+@media (max-width: 575px) {
+  .design-preview-fields,
+  .design-preview-fields:has(#design-preview-product),
+  .design-preview-fields > div {
+    flex-basis: 100%;
+  }
 }
 
 .design-template-option {
