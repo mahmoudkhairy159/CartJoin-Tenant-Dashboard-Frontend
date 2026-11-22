@@ -8,18 +8,8 @@
  */
 export const environment = {
   apiBaseUrl: 'http://localhost:8000/api/tenant/v1',
-  /**
-   * The dev server runs on localhost and the API on a shared hostname, so
-   * neither carries a tenant subdomain: without this, sign-in cannot resolve a
-   * store and `POST /auth/login` answers 500. Point it at whichever tenant you
-   * are testing against.
-   *
-   * `6` is TEN006 — the store the predefined admin in
-   * `Modules/TenantAdmin/Database/Seeders/TenantAdminSeeder.php` belongs to,
-   * assuming the seeders ran in order on a fresh database. Any other admin
-   * needs its own store's id here, or sign-in answers 401 for a real account.
-   */
-  tenantId: 1 as number | null,
+  /** Store code for a dedicated deployment. Use null to try shared sign-in locally. */
+  tenantCode: 'TEN001' as string | null,
   devTools: true as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.

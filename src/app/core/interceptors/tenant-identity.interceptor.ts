@@ -11,13 +11,11 @@ export const tenantIdentityInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
 
-  const workspace = request.context.get(AUTH_WORKSPACE);
-  const configuredTenant = environment.tenantId;
-  if (workspace) {
-    return next(request.clone({ setHeaders: { 'X-Tenant-Code': workspace } }));
-  }
+  const requestedWorkspace = request.context.get(AUTH_WORKSPACE);
+  const isInvitation = request.url.replace(/[?#].*$/, '').replace(/\/$/, '').endsWith('/auth/accept-invitation');
+  const workspace = isInvitation ? requestedWorkspace : (environment.tenantCode ?? requestedWorkspace);
 
-  return configuredTenant == null
-    ? next(request)
-    : next(request.clone({ setHeaders: { 'X-Tenant-ID': String(configuredTenant) } }));
+  return workspace
+    ? next(request.clone({ setHeaders: { 'X-Tenant-Code': workspace } }))
+    : next(request);
 };

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
-import { WORKSPACE_CODE_PATTERN } from '@core/auth/workspace-auth-context';
+import { workspaceSelection } from '@core/auth/workspace-auth-context';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
@@ -46,8 +46,9 @@ export class ForgotPasswordComponent {
   readonly error = this.submitState.formError;
   readonly busy = this.submitState.busy;
   readonly cooldownRemaining = this.submitState.cooldownRemaining;
+  readonly workspace = workspaceSelection(this.route.snapshot.queryParamMap);
   readonly form = this.fb.group({
-    workspace: [this.route.snapshot.queryParamMap.get('workspace') ?? '', Validators.pattern(WORKSPACE_CODE_PATTERN)],
+    workspace: [this.workspace.initialCode, this.workspace.validators],
     email: ['', recoveryEmailValidators()],
   });
 
@@ -72,7 +73,7 @@ export class ForgotPasswordComponent {
         this.submitState.fail(failure, {
           form: this.form,
           throttledMessage: 'auth.recovery.throttled',
-          statusMessages: { 404: 'auth.workspaceUnavailable' },
+          statusMessages: { 404: this.workspace.required ? 'auth.workspaceUnavailable' : 'auth.dedicatedWorkspaceUnavailable' },
           defaultMessage: 'errors.generic',
         });
       },

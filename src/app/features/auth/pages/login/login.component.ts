@@ -7,14 +7,14 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
-import { WORKSPACE_CODE_PATTERN } from '@core/auth/workspace-auth-context';
+import { workspaceSelection } from '@core/auth/workspace-auth-context';
 import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
@@ -57,8 +57,9 @@ export class LoginComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
+  readonly workspace = workspaceSelection(this.route.snapshot.queryParamMap);
   readonly form = this.fb.group({
-    workspace: [this.route.snapshot.queryParamMap.get('workspace') ?? '', Validators.pattern(WORKSPACE_CODE_PATTERN)],
+    workspace: [this.workspace.initialCode, this.workspace.validators],
     identity: ['', loginIdentityValidators()],
     password: ['', loginPasswordValidators()],
   });
@@ -114,7 +115,7 @@ export class LoginComponent {
         400: 'auth.login.errors.blocked',
         401: 'auth.login.errors.invalid',
         403: 'auth.login.errors.inactive',
-        404: 'auth.workspaceUnavailable',
+        404: this.workspace.required ? 'auth.workspaceUnavailable' : 'auth.dedicatedWorkspaceUnavailable',
       },
     });
   }

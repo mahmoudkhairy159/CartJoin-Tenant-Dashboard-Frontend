@@ -2,20 +2,14 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { workspaceAuthOptions } from '@core/auth/workspace-auth-context';
 import { environment } from '../../../environments/environment';
 import { tenantIdentityInterceptor } from './tenant-identity.interceptor';
 import { apiUrl } from '../../../testing/api-url';
 
-/**
- * Sign-in and password recovery run before a JWT exists, so the backend has no
- * claim to resolve the store from. `ResolvesTenantAuthContext` falls back to an
- * `X-Tenant-ID` header, then to the request's subdomain, and throws if it has
- * neither — verified against the deployed API, where `POST /auth/login` without
- * the header answers 500 and the same call with it answers 401.
- */
 describe('tenantIdentityInterceptor', () => {
   let http: HttpTestingController;
-  const configuredTenantId = environment.tenantId;
+  const configuredTenantCode = environment.tenantCode;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,17 +22,16 @@ describe('tenantIdentityInterceptor', () => {
   });
 
   afterEach(() => {
-    setTenantId(configuredTenantId);
+    setTenantCode(configuredTenantCode);
     http.verify();
   });
 
-  /** The environment object is frozen `as const`; tests need to vary the value. */
-  function setTenantId(value: number | null): void {
-    (environment as { tenantId: number | null }).tenantId = value;
+  function setTenantCode(value: string | null): void {
+    (environment as { tenantCode: string | null }).tenantCode = value;
   }
 
-  function get(path: string) {
-    TestBed.inject(HttpClient).get(apiUrl(path)).subscribe();
+  function get(path: string, workspace?: string) {
+    TestBed.inject(HttpClient).get(apiUrl(path), workspaceAuthOptions(workspace)).subscribe();
     return http.expectOne(apiUrl(path));
   }
 
@@ -50,46 +43,57 @@ describe('tenantIdentityInterceptor', () => {
     '/reset-password',
   ];
 
-  it('names the store on every pre-token auth request', () => {
-    setTenantId(7);
+  it('uses the dedicated store for sign-in and every recovery step', () => {
+    setTenantCode('TEN001');
 
     for (const path of preTokenPaths) {
-      const request = get(path);
-      expect(request.request.headers.get('X-Tenant-ID'), path).toBe('7');
+      const request = get(path, 'another-store');
+      expect(request.request.headers.get('X-Tenant-Code'), path).toBe('TEN001');
       request.flush({});
     }
+  });
+
+  it('uses the entered workspace on a shared dashboard', () => {
+    setTenantCode(null);
+
+    const request = get('/auth/login', '  Other-Store ');
+    expect(request.request.headers.get('X-Tenant-Code')).toBe('other-store');
+    request.flush({});
+  });
+
+  it('keeps invitation acceptance tied to the workspace in the invitation', () => {
+    setTenantCode('TEN001');
+
+    const request = get('/auth/accept-invitation', 'other-store');
+    expect(request.request.headers.get('X-Tenant-Code')).toBe('other-store');
+    request.flush({});
   });
 
   it('sends nothing on a request that carries a token', () => {
-    setTenantId(7);
+    setTenantCode('TEN001');
 
     for (const path of ['/me', '/dashboard/widgets/overview', '/tenant-admins']) {
       const request = get(path);
-      expect(request.request.headers.has('X-Tenant-ID'), path).toBe(false);
+      expect(request.request.headers.has('X-Tenant-Code'), path).toBe(false);
       request.flush({});
     }
   });
 
-  /**
-   * Deployed at `<code>.example.com`, the backend resolves the store from the
-   * hostname and the header is unnecessary — so it is not configured and not
-   * sent.
-   */
-  it('sends nothing when the deployment names no store', () => {
-    setTenantId(null);
+  it('sends no workspace header when none is selected', () => {
+    setTenantCode(null);
 
     const request = get('/auth/login');
-    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    expect(request.request.headers.has('X-Tenant-Code')).toBe(false);
     request.flush({});
   });
 
   it('leaves a third-party URL untouched', () => {
-    setTenantId(7);
+    setTenantCode('TEN001');
 
     TestBed.inject(HttpClient).get('https://evil.example.com/auth/login').subscribe();
     const request = http.expectOne('https://evil.example.com/auth/login');
 
-    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    expect(request.request.headers.has('X-Tenant-Code')).toBe(false);
     request.flush({});
   });
 });

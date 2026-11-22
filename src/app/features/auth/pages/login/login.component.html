@@ -14,21 +14,25 @@
     />
 
     <div class="auth-form-fields">
-      <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-medium gray-color" for="login-workspace">
-          {{ 'auth.workspace' | translate }}
-        </label>
-        <mat-form-field appearance="fill" subscriptSizing="dynamic">
-          <input
-            id="login-workspace" matInput dir="ltr" type="text" formControlName="workspace"
-            autocapitalize="none" spellcheck="false" autocomplete="off"
-            [attr.aria-describedby]="fieldError('workspace') ? 'login-workspace-error' : null"
-          />
-        </mat-form-field>
-        @if (fieldError('workspace'); as error) {
-          <p class="app-field-error" id="login-workspace-error" role="alert">{{ error | translate }}</p>
-        }
-      </div>
+      @if (workspace.required) {
+        <div class="tagus-form-group without-icon">
+          <label class="d-block mb-12 fw-medium gray-color" for="login-workspace">
+            {{ 'auth.workspace' | translate }} <span>*</span>
+          </label>
+          <mat-form-field appearance="fill" subscriptSizing="dynamic">
+            <input
+              id="login-workspace" matInput dir="ltr" type="text" formControlName="workspace"
+              autocapitalize="none" spellcheck="false" autocomplete="off" required
+              [attr.aria-invalid]="!!fieldError('workspace')"
+              [attr.aria-describedby]="fieldError('workspace') ? 'login-workspace-help login-workspace-error' : 'login-workspace-help'"
+            />
+          </mat-form-field>
+          <p class="mb-0 gray-color" id="login-workspace-help">{{ 'auth.workspaceHelp' | translate }}</p>
+          @if (fieldError('workspace'); as error) {
+            <p class="app-field-error" id="login-workspace-error" role="alert">{{ error | translate }}</p>
+          }
+        </div>
+      }
       <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-medium gray-color" for="login-identity">
           {{ 'auth.login.identity' | translate }} <span>*</span>

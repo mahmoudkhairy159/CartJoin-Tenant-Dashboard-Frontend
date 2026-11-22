@@ -47,15 +47,12 @@ Neither sibling is ever edited from here.
    carry over — `tenant_id` is legitimate there and forbidden here.)* Enforced by
    `src/app/core/interceptors/no-tenant-scope.spec.ts`.
 
-   **The exception is the five pre-token auth requests** — login, forgot-password,
-   resend-otp-code, verify-otp-code, reset-password. They run before a JWT exists, so there is no
-   claim to resolve the store from, and `Modules/Auth/App/Traits/ResolvesTenantAuthContext` falls
-   back to an `X-Tenant-ID` header and then to the request's **subdomain**, matched against
-   `tenants.code`. With neither it throws and sign-in fails: verified against the deployed API,
-   where `POST /auth/login` without the header answers **500** and the same call with
-   `X-Tenant-ID: 1` answers the expected **401**. `tenantIdentityInterceptor` owns this and is the
-   only file permitted to name the header; it sends nothing unless `environment.tenantId` is set,
-   which it need not be when the dashboard is deployed at `<code>.example.com`.
+   **Pre-token authentication uses the workspace code.** `tenantIdentityInterceptor` sends
+   `X-Tenant-Code` during sign-in and password recovery. Dedicated deployments set
+   `environment.tenantCode` to their store code. Shared deployments set it to `null` and let
+   the user enter a code or open a link with `?workspace=<code>`. Invitation acceptance always
+   uses the workspace from the invitation. The backend checks that the workspace agrees with
+   any tenant mapped to the request host.
 2. **404 means "not found."** The backend returns 404, never 403, for unknown or out-of-scope
    resources — including another tenant's records, which are indistinguishable from missing ones.
    Render a not-found state; never log out on a 404.

@@ -7,22 +7,8 @@
  */
 export const environment = {
   apiBaseUrl: '/api/tenant/v1',
-  /**
-   * Which store this deployment serves, for the five pre-token auth requests.
-   *
-   * Sign-in and password recovery run before a JWT exists, so the backend
-   * resolves the tenant from an `X-Tenant-ID` header or from the request's
-   * subdomain matched against `tenants.code`. Leave this `null` when the
-   * dashboard is served at `<code>.example.com` — the hostname answers the
-   * question and no header is sent. Set it to the numeric tenant id when the
-   * dashboard is served from a shared hostname, or sign-in cannot resolve a
-   * store at all.
-   *
-   * This deployment serves TEN001 from the shared `tenant-cart-join.*`
-   * hostname: its subdomain cannot match any tenant code, so the header
-   * is required or every pre-token auth request 500s (TenantNotResolvable).
-   */
-  tenantId: 1 as number | null,
+  /** Store code for a dedicated deployment. Use null for a shared dashboard. */
+  tenantCode: 'TEN001' as string | null,
   devTools: false as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.

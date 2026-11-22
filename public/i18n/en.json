@@ -429,8 +429,10 @@
       "signOut": "Sign out of the current account to continue"
     },
     "workspace": "Workspace code",
+    "workspaceHelp": "Find the code in your staff invitation or merchant onboarding confirmation. You can also ask your store owner for the dashboard link.",
     "workspaceFormat": "Use the workspace code from your store link.",
     "workspaceUnavailable": "This workspace could not be opened. Use the code and dashboard link for your store.",
+    "dedicatedWorkspaceUnavailable": "We couldn't open this store. Contact your store owner or CartJoin support and share this dashboard address.",
     "permissionsUnavailable": "Your access permissions could not be loaded. Refresh the page or contact your administrator.",
     "backToLogin": "Back to sign in",
     "login": {
