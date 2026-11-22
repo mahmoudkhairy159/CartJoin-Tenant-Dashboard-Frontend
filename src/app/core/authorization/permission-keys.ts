@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 13b923b1. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 321 permission keys from 45 module tenant_acl.php files,
+// 324 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -355,7 +355,10 @@ export type PermissionKey =
   // Vendor
   | 'tenant-vendors.approve'
   | 'tenant-vendors.commission-update'
+  | 'tenant-vendors.fulfillment-update'
   | 'tenant-vendors.pending'
+  | 'tenant-vendors.placements-manage'
+  | 'tenant-vendors.placements-verify'
   | 'tenant-vendors.reject'
   | 'tenant-vendors.show'
   | 'tenant-vendors.suspend'
@@ -671,7 +674,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'tenant-roles.update',
   'tenant-vendors.approve',
   'tenant-vendors.commission-update',
+  'tenant-vendors.fulfillment-update',
   'tenant-vendors.pending',
+  'tenant-vendors.placements-manage',
+  'tenant-vendors.placements-verify',
   'tenant-vendors.reject',
   'tenant-vendors.show',
   'tenant-vendors.suspend',

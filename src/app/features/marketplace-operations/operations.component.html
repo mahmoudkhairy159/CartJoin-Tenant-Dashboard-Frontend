@@ -426,6 +426,16 @@
                 }
               </td>
               <td>
+                @if (queueKey === 'participation') {
+                  @if (row.status) {
+                    <p>{{ 'operations.participationLinkStatus' | translate: {
+                      status: ('tenantVendors.statuses.' + row.status | translate)
+                    } }}</p>
+                  }
+                  @if (row.vendor_is_active === false) {
+                    <p>{{ 'operations.participationVendorInactive' | translate }}</p>
+                  }
+                }
                 @if (isReconciliationQueue(queueKey) && row.state) {
                   <p>{{ 'operations.finance.state.' + row.state | translate }}</p>
                   @if (row.reason) {

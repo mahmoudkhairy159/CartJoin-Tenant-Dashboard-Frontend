@@ -10,18 +10,7 @@ import { RecommendationRail } from '@domain/enums/recommendation-rail';
  * **exclude** a product from a rail, **pin** one product as a recommendation
  * for another, and read how the rails performed.
  *
- * Three shapes of asymmetry run through the module:
- *
- * - **Exclusions can be listed. Pins cannot.** There is a `GET` for
- *   `recommendations/exclusions` and none for `recommendations/pins`, so a pin
- *   can be created and removed but never read back. Recorded in
- *   `tenant-dashboard-frontend-documentation/backend-patches/`.
- * - **Both deletes take a body**, not a path id — `DELETE
- *   recommendations/exclusions` with `{product_id, scope}`. The composite key
- *   *is* the body, so there is no id to put in a URL.
- * - **The exclusion list is not paginated.** It answers
- *   `{ exclusions: [...] }` — a bare array under a named key, not the
- *   `data`/`pagination` envelope the rest of the surface uses.
+ * Both delete endpoints identify records by a composite key in the body.
  */
 
 export interface RecommendationExclusion {
@@ -40,10 +29,7 @@ export interface RecommendationExclusionList {
 }
 
 /**
- * `POST recommendations/exclusions` — `product_id` is validated
- * `exists:products,id`, **not** tenant-scoped, so the store is trusted to name
- * its own product. The dashboard feeds the picker from this store's dropdown
- * so the question does not arise.
+ * `POST recommendations/exclusions` uses a product selected in this store.
  */
 export interface RecommendationExclusionPayload {
   product_id: number;
@@ -69,6 +55,19 @@ export interface RecommendationPinKey {
   product_id: number;
   related_product_id: number;
   placement?: RecommendationPlacement | null;
+}
+
+export interface RecommendationPin extends RecommendationPinKey {
+  id: number;
+  product_name: string | null;
+  related_product_name: string | null;
+  placement: RecommendationPlacement | null;
+  sort_order: number;
+}
+
+export interface RecommendationPinList {
+  pins: RecommendationPin[];
+  pagination: Pagination;
 }
 
 /** What a create answers with: the row's id and its key, nothing more. */

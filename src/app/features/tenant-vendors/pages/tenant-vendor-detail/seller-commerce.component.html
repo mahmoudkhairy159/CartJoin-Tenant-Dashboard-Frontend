@@ -1,0 +1,53 @@
+<details>
+  <summary>{{ label('Seller fulfillment', 'تنفيذ طلبات البائع') }}</summary>
+  <button mat-button type="button" [disabled]="busy()" (click)="loadFulfillment()">{{ label('Load fulfillment settings', 'تحميل إعدادات التنفيذ') }}</button>
+  @if (fulfillment(); as settings) {
+    <form #fulfillmentForm (submit)="saveFulfillment($event, fulfillmentForm)">
+      <label>{{ label('Time zone', 'المنطقة الزمنية') }}
+        <input name="timezone" [value]="settings.timezone ?? 'UTC'" placeholder="Africa/Cairo" required />
+      </label>
+      <label><span><input name="limit_hours" type="checkbox" [checked]="settings.hours != null" /> {{ label('Accept orders only during these hours', 'قبول الطلبات خلال هذه الساعات فقط') }}</span></label>
+      <label>{{ label('One window per line: day (Monday 1), open, close', 'نافذة لكل سطر: اليوم (الاثنين ١)، الفتح، الإغلاق') }}
+        <textarea name="hours" placeholder="1,09:00,18:00" [value]="hours(settings)"></textarea>
+      </label>
+      <label>{{ label('One delivery area per line: country code, optional city. Empty allows all store destinations.', 'منطقة توصيل لكل سطر: رمز الدولة والمدينة اختيارياً. الفراغ يسمح بمناطق المتجر.') }}
+        <textarea name="areas" placeholder="EG,Cairo" [value]="areas(settings)"></textarea>
+      </label>
+      <label>{{ label('One branch per line: branch ID, can stock (0/1), can fulfill (0/1). Empty uses the store defaults.', 'فرع لكل سطر: المعرف، السماح بالتخزين (٠/١)، السماح بالتنفيذ (٠/١). الفراغ يستخدم إعدادات المتجر.') }}
+        <textarea name="branches" placeholder="12,1,1" [value]="branches(settings)"></textarea>
+      </label>
+      <button *appHasPermission="'tenant-vendors.fulfillment-update'" mat-button type="submit" [disabled]="busy()">{{ label('Save fulfillment', 'حفظ التنفيذ') }}</button>
+    </form>
+  }
+</details>
+
+<details>
+  <summary>{{ label('Sponsored placements', 'المواضع الممولة') }}</summary>
+  <p>{{ label('Book a fixed-price home placement. A different staff member verifies payment collected outside CartJoin.', 'احجز موضعاً بسعر ثابت. يتحقق موظف آخر من الدفع الذي تم خارج CartJoin.') }}</p>
+  <form *appHasPermission="'tenant-vendors.placements-manage'" #booking (submit)="book($event, booking)">
+    <label>{{ label('Product ID', 'معرف المنتج') }} <input name="product_id" type="number" required min="1" /></label>
+    <label>{{ label('Amount in store currency', 'المبلغ بعملة المتجر') }} <input name="amount" type="number" step="0.01" min="0.01" required /></label>
+    <label>{{ label('Starts (local time)', 'البداية (التوقيت المحلي)') }} <input name="starts_at" type="datetime-local" required /></label>
+    <label>{{ label('Ends (local time)', 'النهاية (التوقيت المحلي)') }} <input name="ends_at" type="datetime-local" required /></label>
+    <button mat-button type="submit" [disabled]="busy()">{{ label('Create booking', 'إنشاء حجز') }}</button>
+  </form>
+  <button mat-button type="button" [disabled]="busy()" (click)="loadPlacements()">{{ label('Load bookings', 'تحميل الحجوزات') }}</button>
+  @for (placement of placements(); track placement.id) {
+    <article>
+      <p>#{{ placement.id }} · {{ label('Product', 'المنتج') }} #{{ placement.product_id }} · {{ placement.amount }} ·
+        {{ placement.cancelled_at ? label('Cancelled', 'ملغى') : (placement.verified_at ? label('Payment verified', 'تم التحقق من الدفع') : label('Awaiting payment verification', 'بانتظار التحقق من الدفع')) }}</p>
+      @if (!placement.cancelled_at && !placement.verified_at) {
+        <form *appHasPermission="'tenant-vendors.placements-verify'" (submit)="verify($event, placement.id, reference.value)">
+          <label>{{ label('Payment reference', 'مرجع الدفع') }} <input #reference required maxlength="128" /></label>
+          <button mat-button type="submit" [disabled]="busy()">{{ label('Verify payment', 'التحقق من الدفع') }}</button>
+        </form>
+      }
+      @if (!placement.cancelled_at) {
+        <button *appHasPermission="'tenant-vendors.placements-manage'" mat-button type="button" [disabled]="busy()" (click)="cancel(placement.id)">{{ label('Cancel placement', 'إلغاء الموضع') }}</button>
+      }
+    </article>
+  }
+  @if (page() > 1) { <button mat-button type="button" [disabled]="busy()" (click)="loadPlacements(page() - 1)">{{ label('Previous', 'السابق') }}</button> }
+  @if (page() < lastPage()) { <button mat-button type="button" [disabled]="busy()" (click)="loadPlacements(page() + 1)">{{ label('Next', 'التالي') }}</button> }
+</details>
+@if (message()) { <p role="status">{{ message() }}</p> }

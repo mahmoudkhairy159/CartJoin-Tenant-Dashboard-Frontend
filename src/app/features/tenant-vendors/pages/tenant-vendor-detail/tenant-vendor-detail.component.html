@@ -209,3 +209,7 @@
     </app-detail-tabs>
   }
 </app-detail-page>
+
+@if (vendor(); as record) {
+  <app-seller-commerce [linkId]="record.id" />
+}

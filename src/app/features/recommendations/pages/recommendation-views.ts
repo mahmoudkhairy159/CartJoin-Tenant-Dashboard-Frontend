@@ -5,6 +5,7 @@ import { RecommendationRailValues } from '@domain/enums/recommendation-rail';
 import {
   RecommendationExclusion,
   RecommendationMetricRow,
+  RecommendationPin,
 } from '@domain/models/recommendation.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 
@@ -50,6 +51,26 @@ export function metricColumns(
       align: 'end',
     },
     { key: 'ctr', header: i18n.instant('recommendations.performance.columns.ctr'), align: 'end' },
+  ];
+}
+
+export function pinColumns(i18n: I18nService): readonly DataTableColumn<RecommendationPin>[] {
+  return [
+    {
+      key: 'product_id',
+      header: i18n.instant('recommendations.pins.fields.product'),
+      reference: (row) => ({ type: 'product', id: row.product_id }),
+      cell: (row) => row.product_name || `#${row.product_id}`,
+    },
+    {
+      key: 'related_product_id',
+      header: i18n.instant('recommendations.pins.fields.relatedProduct'),
+      reference: (row) => ({ type: 'product', id: row.related_product_id }),
+      cell: (row) => row.related_product_name || `#${row.related_product_id}`,
+    },
+    { key: 'placement', header: i18n.instant('recommendations.pins.fields.placement') },
+    { key: 'sort_order', header: i18n.instant('recommendations.pins.fields.sortOrder'), align: 'end' },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
 }
 

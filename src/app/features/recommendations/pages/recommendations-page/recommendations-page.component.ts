@@ -39,6 +39,7 @@ import { RecommendationRail, RecommendationRailValues } from '@domain/enums/reco
 import {
   RecommendationExclusion,
   RecommendationMetricRow,
+  RecommendationPin,
   clickThroughRate,
   totalMetrics,
 } from '@domain/models/recommendation.model';
@@ -68,6 +69,7 @@ import {
   RECOMMENDATION_WINDOWS,
   exclusionColumns,
   metricColumns,
+  pinColumns,
   placementLabels,
   railLabels,
   scopeLabels,
@@ -76,15 +78,6 @@ import {
 /**
  * Recommendation curation: what to keep out of the rails, what to force into
  * them, and how they performed.
- *
- * One page with three tabs rather than three routes, because the module has
- * two permission keys between six endpoints and none of the three views is
- * large enough to navigate to on its own.
- *
- * ⚠️ **The pins tab cannot list anything.** There is no `GET` for
- * `recommendations/pins`, so a pin can be created and removed but never read
- * back. The tab is an explicit "pin these two products" / "unpin these two
- * products" form and says plainly that the current pins are not visible here.
  */
 @Component({
   selector: 'app-recommendations-page',
@@ -138,6 +131,10 @@ export class RecommendationsPageComponent {
 
   readonly pinBusy = signal(false);
   readonly pinError = signal<string | null>(null);
+  readonly pinPage = signal<Paginated<RecommendationPin> | null>(null);
+  readonly pinListStatus = signal<PageStatus>('loading');
+  readonly pinListError = signal('errors.generic');
+  private pinRequest?: Subscription;
 
   readonly performanceStatus = signal<PageStatus>('loading');
   readonly performanceError = signal('errors.generic');
@@ -147,6 +144,7 @@ export class RecommendationsPageComponent {
 
   readonly exclusionColumnDefs = translatedComputed(() => exclusionColumns(this.i18n));
   readonly metricColumnDefs = translatedComputed(() => metricColumns(this.i18n));
+  readonly pinColumnDefs = translatedComputed(() => pinColumns(this.i18n));
   readonly scopeLabelMap = translatedComputed(() => scopeLabels(this.i18n));
   readonly placementLabelMap = translatedComputed(() => placementLabels(this.i18n));
   readonly railLabelMap = translatedComputed(() => railLabels(this.i18n));
@@ -159,7 +157,12 @@ export class RecommendationsPageComponent {
       icon: 'ri-eye-off-line',
       count: this.exclusionPage()?.pagination.total ?? 0,
     },
-    { id: 'pins', labelKey: 'recommendations.pins.title', icon: 'ri-pushpin-line' },
+    {
+      id: 'pins',
+      labelKey: 'recommendations.pins.title',
+      icon: 'ri-pushpin-line',
+      count: this.pinPage()?.pagination.total ?? 0,
+    },
     {
       id: 'performance',
       labelKey: 'recommendations.performance.title',
@@ -191,6 +194,7 @@ export class RecommendationsPageComponent {
   constructor() {
     if (this.canRead()) {
       this.loadExclusions();
+      this.loadPins();
       this.loadPerformance();
     }
   }
@@ -296,8 +300,51 @@ export class RecommendationsPageComponent {
   }
 
   // ------------------------------------------------------------------
-  // Pins — write-only
+  // Pins
   // ------------------------------------------------------------------
+
+  loadPins(
+    page = this.pinPage()?.pagination.current_page ?? 1,
+    perPage = this.pinPage()?.pagination.per_page ?? 15,
+  ): void {
+    this.pinRequest?.unsubscribe();
+    this.pinListStatus.set('loading');
+    this.pinRequest = this.api.listPins(page, perPage).pipe(
+      switchMap((result) => page > result.pagination.last_page
+        ? this.api.listPins(result.pagination.last_page, perPage)
+        : of(result)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (result) => {
+        this.pinPage.set(result);
+        this.pinListStatus.set('ready');
+      },
+      error: (error: ApiError) => {
+        this.pinListError.set(error.message || 'errors.generic');
+        this.pinListStatus.set('error');
+      },
+    });
+  }
+
+  confirmRemovePin(row: RecommendationPin): void {
+    this.confirm.run(
+      {
+        title: 'recommendations.pins.actions.unpin',
+        body: 'recommendations.pins.removePrompt',
+        confirmLabel: 'recommendations.pins.actions.unpin',
+        destructive: true,
+      },
+      () => this.api.destroyPin({
+        product_id: row.product_id,
+        related_product_id: row.related_product_id,
+        placement: row.placement,
+      }),
+      {
+        success: 'recommendations.pins.removed',
+        onSuccess: () => this.loadPins(),
+      },
+    );
+  }
 
   addPin(): void {
     this.submitPin('create');
@@ -351,6 +398,7 @@ export class RecommendationsPageComponent {
         this.toast.success(
           action === 'create' ? 'recommendations.pins.added' : 'recommendations.pins.removed',
         );
+        this.loadPins();
       },
       error: (error: ApiError) => {
         this.pinBusy.set(false);

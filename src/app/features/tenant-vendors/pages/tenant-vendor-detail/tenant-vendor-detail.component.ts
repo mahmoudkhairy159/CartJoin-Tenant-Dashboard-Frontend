@@ -1,3 +1,4 @@
+import { SellerCommerceComponent } from './seller-commerce.component';
 import type { Subscription } from 'rxjs';
 import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
@@ -125,6 +126,7 @@ const STATUS_ACTIONS: readonly StatusAction[] = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SellerCommerceComponent,
     PlanActionStatusComponent,
     ReactiveFormsModule,
     TranslatePipe,

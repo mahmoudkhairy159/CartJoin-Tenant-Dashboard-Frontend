@@ -12,8 +12,10 @@ import {
   RecommendationExclusionList,
   RecommendationExclusionPayload,
   RecommendationPerformance,
+  RecommendationPin,
   RecommendationPinCreated,
   RecommendationPinKey,
+  RecommendationPinList,
   RecommendationPinPayload,
 } from '@domain/models/recommendation.model';
 
@@ -35,6 +37,7 @@ export interface RecommendationPerformanceQuery {
  * GET    recommendations/exclusions     listExclusions
  * POST   recommendations/exclusions     storeExclusion
  * DELETE recommendations/exclusions     destroyExclusion   (body, not a path id)
+ * GET    recommendations/pins           listPins
  * POST   recommendations/pins           storePin
  * DELETE recommendations/pins           destroyPin         (body, not a path id)
  * GET    recommendations/performance    performance
@@ -46,10 +49,6 @@ export interface RecommendationPerformanceQuery {
  *   (`product_id` + `scope`, or `product_id` + `related_product_id` +
  *   `placement`), so there is no id to put in the path. `ApiClient.delete`
  *   takes no body, which is why these two go through `request()` directly.
- *
- * ⚠️ **There is no route that lists pins.** A pin can be created and removed,
- * but never read back, so no screen can show what is currently pinned.
- * Recorded in `tenant-dashboard-frontend-documentation/backend-patches/`.
  */
 @Injectable({ providedIn: 'root' })
 export class RecommendationsApiService {
@@ -96,8 +95,19 @@ export class RecommendationsApiService {
   }
 
   // ------------------------------------------------------------------
-  // Pins — write-only, because no list route exists
+  // Pins
   // ------------------------------------------------------------------
+  listPins(page = 1, perPage = 15): Observable<Paginated<RecommendationPin>> {
+    return this.api.get<RecommendationPinList>(this.pinsPath, {
+      params: toQueryParams({ page, per_page: perPage }),
+    }).pipe(map((result) => {
+      if (!result?.pagination || !Array.isArray(result.pins)) {
+        throw new Error('The recommendation pins response was incomplete.');
+      }
+      return { items: result.pins, pagination: result.pagination };
+    }));
+  }
+
 
   createPin(
     payload: RecommendationPinPayload,

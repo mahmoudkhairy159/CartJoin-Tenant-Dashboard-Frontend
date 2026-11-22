@@ -5960,7 +5960,10 @@
     },
     "pins": {
       "title": "Pinned pairs",
-      "noListing": "Pinned products can’t be listed here yet. Use the form below to pin or unpin a pair of products",
+      "loading": "Loading pinned pairs",
+      "loadFailed": "Pinned pairs could not be loaded",
+      "empty": "No pinned pairs",
+      "removePrompt": "Remove this pair from the selected recommendation placement?",
       "fields": {
         "product": "Shown on",
         "productHint": "The product whose recommendations you are curating",
@@ -9821,8 +9824,10 @@
     "currencyReference": "Currency number",
     "openConcern": "Review a concern",
     "emptyQueue": "No matching records in this queue.",
+    "participationLinkStatus": "Workspace link: {{status}}",
+    "participationVendorInactive": "Vendor inactive across all workspaces",
     "newPolicy": "Publish a new version",
-    "policyHelp": "Published versions are kept on record. Each vendor accepts a specific version. New terms do not change past deadlines or automatically change approval, commission or payouts.",
+    "policyHelp": "Publishing hides participating vendors’ offers and blocks new purchases until each vendor accepts this version and has valid required documents. Prior order deadlines, link approvals, commissions and payouts are preserved.",
     "policyTitle": "Policy title",
     "policyBody": "Operating rules",
     "dispatchHours": "Dispatch target in hours (optional)",

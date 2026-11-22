@@ -1,5 +1,4 @@
 <app-detail-tabs [tabs]="tabs()" testId="recommendation-tabs">
-  <!-- Exclusions: the only part of this module that can be read back. -->
   <ng-template appDetailTabContent="exclusions">
     <div class="app-detail-tabs__panel">
       <p class="muted-color mb-15">{{ 'recommendations.exclusions.description' | translate }}</p>
@@ -103,16 +102,46 @@
     </div>
   </ng-template>
 
-  <!-- Pins: write-only, because no list route exists. -->
   <ng-template appDetailTabContent="pins">
     <div class="app-detail-tabs__panel">
-      <!--
-        There is no GET for pins, so this tab cannot show what is pinned. Saying
-        so is better than a table that would always be empty.
-      -->
-      <app-alert tone="info" data-testid="pins-notice">
-        {{ 'recommendations.pins.noListing' | translate }}
-      </app-alert>
+      <div class="recommendations__exclusions" [attr.aria-busy]="pinListStatus() === 'loading' || null">
+        @if (pinListStatus() === 'loading' && !pinPage()) {
+          <app-loading-block layout="table" [columnCount]="pinColumnDefs().length"
+            [label]="'recommendations.pins.loading' | translate" />
+        } @else if (pinListStatus() === 'error') {
+          <app-error-state
+            [title]="'recommendations.pins.loadFailed' | translate"
+            [message]="pinListError() | translate"
+            [retryLabel]="'actions.retry' | translate"
+            (retry)="loadPins()"
+          />
+        } @else if (pinPage()?.items?.length) {
+          <app-data-table
+            [columns]="pinColumnDefs()"
+            [data]="pinPage()"
+            [compact]="true"
+            [tableLabel]="'recommendations.pins.title' | translate"
+            (pageChange)="loadPins($event.page, $event.per_page)"
+          >
+            <ng-template appDataTableCell="placement" let-row>
+              {{ row.placement === null
+                ? ('recommendations.pins.fields.everyPlacement' | translate)
+                : placementLabelMap()[row.placement] }}
+            </ng-template>
+            <ng-template appDataTableCell="actions" let-row>
+              <app-row-action
+                *appHasPermission="permissions.manage"
+                [testId]="'unpin-' + row.id"
+                [label]="'recommendations.pins.actions.unpin' | translate"
+                icon="ri-unpin-line"
+                (clicked)="confirmRemovePin(row)"
+              />
+            </ng-template>
+          </app-data-table>
+        } @else {
+          <app-empty-state icon="ri-pushpin-line" [title]="'recommendations.pins.empty' | translate" />
+        }
+      </div>
 
       <form
         *appHasPermission="permissions.manage"
