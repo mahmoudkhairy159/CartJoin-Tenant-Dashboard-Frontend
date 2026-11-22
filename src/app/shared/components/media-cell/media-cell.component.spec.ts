@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { MediaCellComponent, MediaCellShape } from './media-cell.component';
 
@@ -10,6 +11,7 @@ import { MediaCellComponent, MediaCellShape } from './media-cell.component';
     [subtitle]="subtitle()"
     [imageUrl]="imageUrl()"
     [shape]="shape()"
+    [layout]="layout()"
     icon="ri-store-2-line"
     ><span class="chip">VIP</span></app-media-cell
   >`,
@@ -19,6 +21,7 @@ class Host {
   readonly subtitle = signal<string | null>('mali');
   readonly imageUrl = signal<string | null>(null);
   readonly shape = signal<MediaCellShape>('rounded');
+  readonly layout = signal<'identity' | 'image'>('identity');
 }
 
 function render() {
@@ -47,6 +50,19 @@ describe('MediaCellComponent', () => {
     const icon = cell.querySelector('.app-media-cell__media i') as HTMLElement;
     expect(icon.classList).toContain('ri-store-2-line');
     expect(cell.querySelector('.app-media-cell__media')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('announces the translated fallback in a dedicated image cell', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    const translations = TestBed.inject(TranslateService);
+    translations.setTranslation('en', { imagePreview: { empty: 'No image available' } });
+    translations.use('en');
+    const { fixture, cell } = render();
+    fixture.componentInstance.layout.set('image');
+    fixture.detectChanges();
+
+    expect(cell.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('No image available');
+    expect(cell.querySelector('.app-media-cell__text')).toBeNull();
   });
 
   it('falls back to initials for circles, kept out of the text content', () => {

@@ -85,6 +85,11 @@ test('a product view restores its filters after navigation and a language switch
         ],
         pagination: { total: 1, current_page: 1, per_page: 15, last_page: 1, from: 1, to: 1 },
       };
+    } else if (path.endsWith('/orders/42/buyer-change-requests')) {
+      data = {
+        items: [],
+        pagination: { current_page: 1, last_page: 1, per_page: 15, total: 0, from: null, to: null },
+      };
     } else if (path.endsWith('/orders/42')) {
       data = {
         id: 42,

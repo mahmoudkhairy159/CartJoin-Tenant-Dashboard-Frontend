@@ -44,10 +44,6 @@ export type MediaCellFallback = 'initials' | 'icon';
     @if (layout() !== 'text') {
       <span
         class="app-media-cell__media"
-        [attr.role]="layout() === 'image' && !visibleImage() ? 'img' : null"
-        [attr.aria-label]="
-          layout() === 'image' && !visibleImage() ? ('imagePreview.empty' | translate) : null
-        "
         [attr.aria-hidden]="layout() === 'image' || (preview() && visibleImage()) ? null : 'true'"
       >
         @if (visibleImage(); as url) {
@@ -74,12 +70,22 @@ export type MediaCellFallback = 'initials' | 'icon';
           } @else {
             <ng-container [ngTemplateOutlet]="thumbnail" />
           }
-        } @else if (usesInitials()) {
-          <!-- Drawn from the attribute so the letters never leak into the
-             cell's text (entity-link tooltips, screen readers, copy). -->
-          <span class="app-media-cell__initials" [attr.data-initials]="initials()"></span>
         } @else {
-          <i [class]="'app-media-cell__icon ' + icon()"></i>
+          <ng-template #placeholder>
+            @if (usesInitials()) {
+              <!-- Keep the decorative initials out of tooltip, assistive and copied text. -->
+              <span class="app-media-cell__initials" [attr.data-initials]="initials()"></span>
+            } @else {
+              <i [class]="'app-media-cell__icon ' + icon()"></i>
+            }
+          </ng-template>
+          @if (layout() === 'image') {
+            <span role="img" [attr.aria-label]="'imagePreview.empty' | translate">
+              <ng-container [ngTemplateOutlet]="placeholder" />
+            </span>
+          } @else {
+            <ng-container [ngTemplateOutlet]="placeholder" />
+          }
         }
       </span>
     }

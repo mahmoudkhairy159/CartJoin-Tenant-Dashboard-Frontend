@@ -130,7 +130,7 @@ test('updates localized product data in place and opens image previews separatel
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   const productLink = page.getByRole('link', { name: arabic, exact: true });
   await expect(productLink).toBeVisible();
-  const arabicPreview = page.locator('app-data-table .app-image-preview');
+  const arabicPreview = page.locator('td.mat-column-image').getByRole('button');
   await expect(page.getByRole('columnheader', { name: 'الصورة', exact: true })).toBeVisible();
   await expectImageColumnAfterId(arabicPreview, 'rtl');
   await expect(page).toHaveURL(/\/products\?search=Canvas$/);
