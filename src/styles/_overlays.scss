@@ -1326,6 +1326,209 @@ div.mat-mdc-autocomplete-panel:is(.app-entity-select-panel, .app-timezone-select
   margin-block-start: var(--appSpace6);
 }
 
+.app-bulk-review-panel {
+  --bulk-review-gutter: clamp(var(--appSpace4), 4vw, var(--appSpace6));
+  --bulk-review-product-inset: calc(var(--cj-thumb-sm) + var(--appSpace3));
+
+  .mat-mdc-dialog-surface {
+    overflow: hidden;
+    background: var(--appSurfaceColor);
+    border: var(--appHairlineWidth) solid var(--appHairlineColor);
+  }
+
+  .bulk-review__header {
+    flex: none;
+    padding: var(--appSpace4) var(--bulk-review-gutter);
+    border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+    .mat-mdc-dialog-title {
+      margin: 0;
+      padding: 0;
+      color: var(--appHeadingColor);
+      font: var(--cj-weight-semibold) var(--appTextTitle) / var(--cj-leading-tight)
+        var(--fontFamily);
+      letter-spacing: normal;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    p {
+      margin: var(--appSpace1) 0 0;
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .bulk-review__content.mat-mdc-dialog-content {
+    display: grid;
+    gap: var(--appSpace4);
+    min-block-size: 0;
+    max-block-size: none;
+    padding: var(--appSpace4) var(--bulk-review-gutter);
+    color: var(--appTextColor);
+    font-size: var(--appTextBody);
+    line-height: var(--cj-leading-normal);
+
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: calc(-1 * var(--appFocusRingWidth));
+    }
+  }
+
+  .bulk-review__summary dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--appSpace2);
+    margin: 0;
+
+    > div {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--appSpace2);
+      padding: var(--appSpace2) var(--appSpace3);
+      border-radius: var(--appRadiusControl);
+      background: var(--appMutedSurfaceColor);
+    }
+
+    dt {
+      color: var(--appTextColor);
+      font-size: var(--appTextSmall);
+      font-weight: var(--cj-weight-regular);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--appHeadingColor);
+      font-size: var(--appTextBody);
+      font-weight: var(--cj-weight-semibold);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .bulk-review__products {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+
+    > li {
+      padding: var(--appSpace2) var(--appSpace3);
+
+      + li {
+        border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+      }
+    }
+  }
+
+  .bulk-review__product {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--appSpace2) var(--appSpace3);
+
+    app-media-cell {
+      --app-media-cell-max-inline: 100%;
+      flex: 1 1 calc(var(--appTouchTarget) * 4);
+    }
+
+    .app-media-cell__title {
+      font-family: var(--fontFamily);
+    }
+
+    :is(.app-media-cell__name, .app-media-cell__subtitle) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .app-media-cell__subtitle {
+      font-family: var(--appFontMono);
+    }
+  }
+
+  :is(.bulk-review__preview, .bulk-review__blockers, .bulk-review__note, .bulk-review__error) {
+    margin: var(--appSpace1) 0 0;
+    margin-inline-start: var(--bulk-review-product-inset);
+    font-size: var(--appTextSmall);
+    overflow-wrap: anywhere;
+  }
+
+  .bulk-review__preview summary {
+    inline-size: fit-content;
+    min-block-size: var(--appTouchTarget);
+    padding-block: var(--appSpace3);
+    color: var(--appAccentTextColor);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    }
+  }
+
+  .bulk-review__preview-content {
+    display: grid;
+    gap: var(--appSpace2);
+    margin-block-end: var(--appSpace2);
+    padding: var(--appSpace3);
+    border-radius: var(--appRadiusControl);
+    background: var(--appMutedSurfaceColor);
+
+    p {
+      margin: 0;
+    }
+
+    span {
+      display: block;
+    }
+  }
+
+  .bulk-review__blockers {
+    padding-inline-start: var(--appSpace4);
+  }
+
+  .bulk-review__error {
+    color: var(--appNegativeColor);
+  }
+
+  .bulk-review__note,
+  .bulk-review__notice {
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+  }
+
+  .bulk-review__notice {
+    margin: 0;
+  }
+
+  .bulk-review__reason.tagus-form-group {
+    margin: 0;
+
+    textarea {
+      display: block;
+      resize: vertical;
+    }
+  }
+
+  .bulk-review__actions.mat-mdc-dialog-actions {
+    --appActionButtonMinSize: var(--appTouchTarget);
+
+    gap: var(--appSpace2);
+    margin: 0;
+    padding: var(--appSpace3) var(--bulk-review-gutter);
+    border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+    button {
+      margin: 0;
+      white-space: normal;
+    }
+  }
+}
+
 .app-image-preview-hover-panel .preview-hover {
   box-sizing: border-box;
   inline-size: min(17rem, calc(100vw - 2 * var(--appSpace3)));

@@ -195,7 +195,15 @@ export class ProductListComponent implements OnInit {
     );
     if (!products.length) return;
     this.dialog
-      .open(BulkPublishDialogComponent, { data: products, width: '600px', maxWidth: '96vw' })
+      .open(BulkPublishDialogComponent, {
+        data: products,
+        panelClass: 'app-bulk-review-panel',
+        width: '42rem',
+        maxWidth: 'calc(100vw - 2 * var(--appSpace3))',
+        maxHeight: 'calc(100dvh - 2 * var(--appSpace3))',
+        direction: this.i18n.direction(),
+        autoFocus: 'dialog',
+      })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.retry());

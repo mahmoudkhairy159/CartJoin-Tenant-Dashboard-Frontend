@@ -76,45 +76,78 @@
     (emptyAction)="create()"
   >
     @if (page(); as productPage) {
-      <div *appHasPermission="selectionPermissions">
-        <label
-          ><input
-            type="checkbox"
-            [checked]="productPage.items.length > 0 && selectedCount() === productPage.items.length"
-            [indeterminate]="selectedCount() > 0 && selectedCount() < productPage.items.length"
-            (change)="togglePage()"
-          />
-          {{ 'selectionExport.selectPage' | translate }}</label
-        >
-        @if (selectedCount() > 0) {
-          <button
-            *appHasPermission="permissionsMap.publish"
-            mat-button
-            type="button"
-            (click)="reviewSelected()"
-            [disabled]="status() !== 'ready' || !!access.reason('tenant.catalog.publish')"
-            [attr.aria-describedby]="access.reason('tenant.catalog.publish') ? 'bulk-publication-plan-status' : null"
-          >
-            {{ 'bulkPublication.title' | translate }}
-          </button>
-          <app-plan-action-status *appHasPermission="permissionsMap.publish" action="tenant.catalog.publish" descriptionId="bulk-publication-plan-status" />
-          @if (canExportSelected()) {
-            <button
-              mat-button
-              type="button"
-              (click)="exportSelected()"
-              [disabled]="status() !== 'ready' || !!access.reason('tenant.catalog.export') || downloadingSelection() || selectedCount() > 100"
-            >
-              {{ 'selectionExport.export' | translate: { count: selectedCount() } }}
-            </button>
-            @if (selectedCount() > 100) { <p role="status">{{ 'planAccess.exportSelectionLimit' | translate }}</p> }
+      <div *appHasPermission="selectionPermissions" class="product-list__selection">
+        @let count = selectedCount();
+        <div class="product-list__selection-bar">
+          <div class="product-list__selection-summary">
+            <label class="product-list__select-page">
+              <input
+                class="product-list__checkbox"
+                type="checkbox"
+                [checked]="productPage.items.length > 0 && count === productPage.items.length"
+                [indeterminate]="count > 0 && count < productPage.items.length"
+                (change)="togglePage()"
+              />
+              {{ 'selectionExport.selectPage' | translate }}
+            </label>
+            <span class="product-list__selected-count" role="status">
+              @if (count > 0) {
+                {{ 'bulkPublication.selectedCount' | translate: { count } }}
+              }
+            </span>
+          </div>
+          @if (count > 0) {
+            <div class="product-list__selection-actions">
+              <button
+                *appHasPermission="permissionsMap.publish"
+                mat-flat-button
+                class="action-button action-button--secondary app-pressable"
+                type="button"
+                [disabled]="status() !== 'ready' || !!access.reason('tenant.catalog.publish')"
+                [attr.aria-describedby]="
+                  access.reason('tenant.catalog.publish') ? 'bulk-publication-plan-status' : null
+                "
+                (click)="reviewSelected()"
+              >
+                {{ 'bulkPublication.title' | translate }}
+              </button>
+              @if (canExportSelected()) {
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="
+                    status() !== 'ready' ||
+                    !!access.reason('tenant.catalog.export') ||
+                    downloadingSelection() ||
+                    count > 100
+                  "
+                  (click)="exportSelected()"
+                >
+                  {{ 'selectionExport.export' | translate: { count } }}
+                </button>
+              }
+            </div>
           }
+        </div>
+        @if (count > 0 && access.reason('tenant.catalog.publish')) {
+          <app-plan-action-status
+            *appHasPermission="permissionsMap.publish"
+            action="tenant.catalog.publish"
+            descriptionId="bulk-publication-plan-status"
+          />
+        }
+        @if (count > 100 && canExportSelected()) {
+          <p class="product-list__selection-notice" role="status">
+            {{ 'planAccess.exportSelectionLimit' | translate }}
+          </p>
         }
         @if (downloadingSelection()) {
-          <p role="status">{{ 'export.phase.starting' | translate }}</p>
+          <p class="product-list__selection-notice" role="status">
+            {{ 'export.phase.starting' | translate }}
+          </p>
         }
         @if (selectedExportError(); as message) {
-          <p role="alert">{{ message | translate }}</p>
+          <p class="product-list__selection-notice" role="alert">{{ message | translate }}</p>
         }
       </div>
       <app-data-table
@@ -147,14 +180,18 @@
         </ng-template>
 
         <ng-template appDataTableCell="sku" let-row>
-          <input
-            *appHasPermission="selectionPermissions"
-            type="checkbox"
-            [checked]="selectedIds().isSelected(row.id)"
-            [attr.aria-label]="('selectionExport.select' | translate) + ' ' + (row.name || row.id)"
-            (change)="toggleSelection(row.id)"
-          />
-          <bdi dir="ltr">{{ row.sku ?? ('products.emptyValue' | translate) }}</bdi>
+          <span class="product-list__sku">
+            <label *appHasPermission="selectionPermissions" class="product-list__row-select">
+              <input
+                class="product-list__checkbox"
+                type="checkbox"
+                [checked]="selectedIds().isSelected(row.id)"
+                [attr.aria-label]="('selectionExport.select' | translate) + ' ' + (row.name || row.id)"
+                (change)="toggleSelection(row.id)"
+              />
+            </label>
+            <bdi dir="ltr">{{ row.sku ?? ('products.emptyValue' | translate) }}</bdi>
+          </span>
         </ng-template>
 
         <ng-template appDataTableCell="brand" let-row>
