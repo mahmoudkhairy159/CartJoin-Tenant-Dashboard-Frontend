@@ -217,7 +217,7 @@
           </button>
         } @empty {
           @if (!loading()) {
-            <p class="operations-empty">{{ 'operations.emptyCases' | translate }}</p>
+            <app-empty-state [title]="'operations.emptyCases' | translate" />
           }
         }
       </div>
@@ -367,7 +367,7 @@
         }
       } @else {
         @if (!detailLoading()) {
-          <p class="operations-empty">{{ 'operations.selectCase' | translate }}</p>
+          <app-empty-state [title]="'operations.selectCase' | translate" />
         }
       }
     </mat-card>
@@ -390,7 +390,7 @@
     <div class="operations-table-wrap" role="region" tabindex="0" [attr.aria-label]="'operations.queues' | translate">
       @if (loading() && !queue()) {
         <app-loading-block layout="table" [label]="'operations.loading' | translate" [repeat]="3" />
-      } @else {
+      } @else if (queue()?.items?.length) {
       <table class="operations-table" [attr.aria-label]="'operations.queues' | translate">
         <thead>
           <tr>
@@ -497,15 +497,13 @@
                 }
               </td>
             </tr>
-          } @empty {
-            <tr>
-              <td [attr.colspan]="isReconciliationQueue(queueKey) ? 4 : 5">
-                {{ (loading() ? 'operations.loading' : 'operations.emptyQueue') | translate }}
-              </td>
-            </tr>
           }
         </tbody>
       </table>
+      } @else if (loading()) {
+        <p role="status">{{ 'operations.loading' | translate }}</p>
+      } @else {
+        <app-empty-state [title]="'operations.emptyQueue' | translate" />
       }
     </div>
     @if (queue(); as result) {
@@ -643,7 +641,7 @@
         </p>
       </article>
     } @empty {
-      <p class="operations-empty">{{ 'operations.noPolicy' | translate }}</p>
+      <app-empty-state [title]="'operations.noPolicy' | translate" />
     }
   </mat-card>
 }

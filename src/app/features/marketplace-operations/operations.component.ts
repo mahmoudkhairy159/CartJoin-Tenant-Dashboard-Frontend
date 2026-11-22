@@ -29,6 +29,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -79,6 +80,7 @@ import {
     ReconciliationDetailComponent,
     ActionButtonComponent,
     AlertComponent,
+    EmptyStateComponent,
     LoadingBlockComponent,
     PaginatorComponent,
     StatusChipComponent,
