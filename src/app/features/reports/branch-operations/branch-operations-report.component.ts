@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
@@ -13,25 +12,46 @@ import { Paginated } from '@core/models/paginated.model';
 import { orderStatusLabels } from '@features/orders/pages/order-views';
 import { TenantBranchesApiService } from '@features/tenant-branches/services/tenant-branches-api.service';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { BranchOperationsReportApi, BranchOperationsRow } from './branch-operations-report-api.service';
 
 @Component({
   selector: 'app-branch-operations-report',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntityCardComponent, EntitySelectComponent, HasPermissionDirective, MatButtonModule, PaginatorComponent,
-    ReactiveFormsModule, TranslatePipe],
+  imports: [
+    ActionButtonComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    EntitySelectComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    PaginatorComponent,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
   template: `
     <app-entity-card [title]="'reports.branchOperations.title' | translate" [count]="result()?.pagination?.total ?? null">
       <app-entity-select *appHasPermission="branchPermission" [formControl]="branch" [source]="branchSource"
         [label]="'reports.branchOperations.branch' | translate" />
       @if (error(); as message) {
-        <p role="alert">{{ message | translate }}</p>
-        <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
+        <app-alert tone="danger">{{ message | translate }}</app-alert>
+        <app-action-button variant="secondary" (clicked)="load()">
+          {{ 'actions.retry' | translate }}
+        </app-action-button>
       } @else if (loading()) {
-        <p role="status">{{ 'reports.branchOperations.loading' | translate }}</p>
+        <app-loading-block
+          layout="table"
+          [columnCount]="5"
+          [repeat]="4"
+          [label]="'reports.branchOperations.loading' | translate"
+        />
       } @else if (result(); as report) {
         @if (report.items.length) {
           <div class="branch-operations__scroll" role="region" tabindex="0"
@@ -63,7 +83,7 @@ import { BranchOperationsReportApi, BranchOperationsRow } from './branch-operati
           </div>
           <app-paginator [data]="report" [pageSizeOptions]="[15, 25, 50]" (pageChange)="load($event.page, $event.per_page)" />
         } @else {
-          <p>{{ 'reports.branchOperations.empty' | translate }}</p>
+          <app-empty-state [title]="'reports.branchOperations.empty' | translate" />
         }
       }
     </app-entity-card>
