@@ -1,0 +1,126 @@
+:host {
+  display: block;
+}
+
+.seller-commerce {
+  display: grid;
+  gap: var(--appContentGap);
+}
+
+.seller-commerce__panel {
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+}
+
+.seller-commerce__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace3);
+  min-block-size: var(--appTouchTarget);
+  padding: var(--appSpace3) var(--appContentGap);
+  color: var(--appHeadingColor);
+  font-size: var(--appTextBody);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: calc(-1 * var(--appFocusRingWidth));
+    border-radius: var(--appRadiusCard);
+  }
+
+  i {
+    color: var(--appMutedTextColor);
+    flex: none;
+  }
+}
+
+.seller-commerce__panel[open] > .seller-commerce__summary > i {
+  transform: rotate(180deg);
+}
+
+.seller-commerce__body {
+  display: grid;
+  justify-items: start;
+  gap: var(--appContentGap);
+  padding: var(--appContentGap);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+  > form,
+  > ul {
+    inline-size: 100%;
+  }
+}
+
+.seller-commerce__fields {
+  row-gap: var(--appSpace4);
+}
+
+.seller-commerce__hours-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--appSpace2);
+  color: var(--appTextColor);
+
+  input {
+    flex: none;
+    accent-color: var(--appAccentFillColor);
+  }
+}
+
+.seller-commerce__hint {
+  margin: 0;
+  color: var(--appMutedTextColor);
+}
+
+.seller-commerce__actions,
+.seller-commerce__booking-heading,
+.seller-commerce__booking-reference,
+.seller-commerce__verification {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--appSpace3);
+}
+
+.seller-commerce__booking-heading {
+  justify-content: space-between;
+}
+
+.seller-commerce__bookings {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seller-commerce__booking {
+  display: grid;
+  gap: var(--appSpace4);
+  padding-block: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+
+.seller-commerce__booking-reference {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--appTextColor);
+  overflow-wrap: anywhere;
+}
+
+.seller-commerce__verification {
+  align-items: end;
+
+  .tagus-form-group {
+    flex: 1 1 min(100%, 16rem);
+    min-inline-size: 0;
+    margin: 0;
+  }
+}

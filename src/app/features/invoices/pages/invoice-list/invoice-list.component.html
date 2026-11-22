@@ -110,7 +110,9 @@
               <app-row-action
                 [testId]="'view-invoice-' + row.id"
                 [link]="detailLink(row)"
-                [label]="'invoices.list.viewInvoice' | translate: { number: row.invoice_number }"
+                [label]="
+                  'invoices.list.viewInvoice' | translate: { number: row.invoice_number ?? '#' + row.id }
+                "
                 icon="ri-eye-line"
               />
               @if (row.pdf_ready && row.invoice_number) {

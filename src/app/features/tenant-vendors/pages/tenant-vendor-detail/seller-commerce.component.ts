@@ -1,7 +1,10 @@
 import { Component, LOCALE_ID, inject, input, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { ApiClient } from '@core/api/api-client.service';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 
 interface Fulfillment {
   timezone?: string;
@@ -23,9 +26,9 @@ interface Placement {
 
 @Component({
   selector: 'app-seller-commerce',
-  imports: [MatButtonModule, HasPermissionDirective],
+  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, HasPermissionDirective, StatusChipComponent],
   templateUrl: './seller-commerce.component.html',
-  styles: ['form { display:grid; gap:.75rem; max-width:42rem; } label { display:grid; gap:.25rem; } details { margin-block:1rem; } textarea { min-height:5rem; }'],
+  styleUrl: './seller-commerce.component.scss',
 })
 export class SellerCommerceComponent {
   readonly linkId = input.required<number>();
@@ -33,6 +36,7 @@ export class SellerCommerceComponent {
   private readonly arabic = inject(LOCALE_ID).startsWith('ar');
   readonly fulfillment = signal<Fulfillment | null>(null);
   readonly placements = signal<Placement[]>([]);
+  readonly placementsLoaded = signal(false);
   readonly page = signal(1);
   readonly lastPage = signal(1);
   readonly busy = signal(false);
@@ -87,9 +91,11 @@ export class SellerCommerceComponent {
 
   loadPlacements(page = 1): void {
     this.busy.set(true);
+    this.placementsLoaded.set(false);
     this.api.get<{ records: Placement[]; last_page: number }>(this.path('placements'), { params: { page } }).subscribe({
       next: (result) => {
         this.placements.set(result?.records ?? []);
+        this.placementsLoaded.set(true);
         this.page.set(page);
         this.lastPage.set(result?.last_page ?? 1);
         this.busy.set(false);

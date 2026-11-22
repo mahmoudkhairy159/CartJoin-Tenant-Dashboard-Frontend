@@ -385,9 +385,9 @@
         @for (key of queueKeys(); track key) {
           <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
         }
-      </mat-select></mat-form-field
-    >
-    <div class="operations-table-wrap">
+      </mat-select>
+    </mat-form-field>
+    <div class="operations-table-wrap" role="region" tabindex="0" [attr.aria-label]="'operations.queues' | translate">
       @if (loading() && !queue()) {
         <app-loading-block layout="table" [label]="'operations.loading' | translate" [repeat]="3" />
       } @else {
@@ -427,14 +427,20 @@
               </td>
               <td>
                 @if (queueKey === 'participation') {
-                  @if (row.status) {
-                    <p>{{ 'operations.participationLinkStatus' | translate: {
-                      status: ('tenantVendors.statuses.' + row.status | translate)
-                    } }}</p>
-                  }
-                  @if (row.vendor_is_active === false) {
-                    <p>{{ 'operations.participationVendorInactive' | translate }}</p>
-                  }
+                  <div class="operations-evidence">
+                    @if (row.status) {
+                      <app-status-chip
+                        enumName="TenantVendorStatus"
+                        [value]="row.status"
+                        [displayLabel]="'operations.participationLinkStatus' | translate: {
+                          status: ('tenantVendors.statuses.' + row.status | translate)
+                        }"
+                      />
+                    }
+                    @if (row.vendor_is_active === false) {
+                      <p class="muted-color mb-0">{{ 'operations.participationVendorInactive' | translate }}</p>
+                    }
+                  </div>
                 }
                 @if (isReconciliationQueue(queueKey) && row.state) {
                   <p>{{ 'operations.finance.state.' + row.state | translate }}</p>
