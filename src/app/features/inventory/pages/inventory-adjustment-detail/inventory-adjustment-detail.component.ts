@@ -30,6 +30,7 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -62,6 +63,7 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
     DetailTabsComponent,
     DetailTabContentDirective,
     DataTableComponent,
+    EmptyStateComponent,
     EntityCardComponent,
     StatusChipComponent,
   ],

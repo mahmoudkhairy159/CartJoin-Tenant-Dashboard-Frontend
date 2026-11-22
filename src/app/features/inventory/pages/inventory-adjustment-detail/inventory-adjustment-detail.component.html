@@ -40,9 +40,11 @@
         is visible; the list row can only show the net.
       -->
       @if (lines().length === 0) {
-        <p class="muted-color mb-0" data-testid="adjustment-lines-empty">
-          {{ 'inventory.adjustments.detail.lines.empty' | translate }}
-        </p>
+        <app-empty-state
+          data-testid="adjustment-lines-empty"
+          icon="ri-file-list-3-line"
+          [title]="'inventory.adjustments.detail.lines.empty' | translate"
+        />
       } @else {
         <!--
           The shared table: Tagus chrome, stacked cards on a phone, and the

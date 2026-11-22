@@ -1,3 +1,6 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -43,7 +46,7 @@ interface Purchase {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './gift-card-purchases.component.html',
   styleUrl: './gift-card-operations.scss',
 })

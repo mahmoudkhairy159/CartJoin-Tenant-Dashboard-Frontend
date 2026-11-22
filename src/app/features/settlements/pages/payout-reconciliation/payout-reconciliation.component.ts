@@ -8,6 +8,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { ApiClient } from '@core/api/api-client.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
@@ -45,8 +46,38 @@ interface ReconciliationCase {
 @Component({
   selector: 'app-payout-reconciliation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntityCardComponent, PaginatorComponent, MatButtonModule, TranslatePipe, HasPermissionDirective, MoneyPipe],
+  imports: [EmptyStateComponent, EntityCardComponent, PaginatorComponent, MatButtonModule, TranslatePipe, HasPermissionDirective, MoneyPipe],
   templateUrl: './payout-reconciliation.component.html',
+  styles: `
+    .statement-import {
+      margin: 0;
+    }
+
+    .statement-import input {
+      max-inline-size: 100%;
+    }
+
+    .reconciliation-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--appSpace3);
+      margin-block-end: var(--appContentGap);
+    }
+
+    .reconciliation-filters .tagus-form-group {
+      flex: 0 1 15rem;
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    .reconciliation-reviewed {
+      display: flex;
+      align-items: center;
+      gap: var(--appSpace2);
+      min-block-size: var(--cj-size-control);
+    }
+  `,
 })
 export class PayoutReconciliationComponent {
   private readonly api = inject(ApiClient);

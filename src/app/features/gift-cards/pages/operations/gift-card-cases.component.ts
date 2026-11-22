@@ -1,3 +1,6 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe, JsonPipe, KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -63,7 +66,7 @@ interface GiftCardRuns {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadingBlockComponent, DatePipe, FormsModule, JsonPipe, KeyValuePipe, RouterLink, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, LoadingBlockComponent, DatePipe, FormsModule, JsonPipe, KeyValuePipe, RouterLink, TranslatePipe],
   templateUrl: './gift-card-cases.component.html',
   styleUrl: './gift-card-operations.scss',
 })

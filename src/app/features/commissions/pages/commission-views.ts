@@ -167,14 +167,13 @@ export function ruleColumns(i18n: I18nService): readonly DataTableColumn<Commiss
   const scopes = scopeKindLabels(i18n);
 
   return [
-    { key: 'id', header: i18n.instant('commissions.rules.columns.id'), align: 'end' },
-    { key: 'window', header: i18n.instant('commissions.rules.columns.window') },
     {
       key: 'id',
-      header: i18n.instant('table.columns.id'),
+      header: i18n.instant('commissions.rules.columns.id'),
       align: 'end',
       reference: (row) => ({ type: 'commission-rule' as const, id: row.id }),
     },
+    { key: 'window', header: i18n.instant('commissions.rules.columns.window') },
     {
       // Derived: the API has no field that says which scope column is set.
       key: 'scope',

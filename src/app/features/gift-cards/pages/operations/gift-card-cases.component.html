@@ -1,8 +1,12 @@
-<header class="gift-ops-heading">
-  <h1>{{ (finance ? 'giftCardOps.reconciliation' : 'giftCardOps.security') | translate }}</h1>
-  <button type="button" (click)="refresh()">{{ 'giftCardOps.refresh' | translate }}</button>
-</header>
-@if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
+<div class="gift-ops-bar">
+  <app-action-button
+    variant="secondary"
+    (clicked)="refresh()"
+  >
+    {{ 'giftCardOps.refresh' | translate }}
+  </app-action-button>
+</div>
+@if (error()) { <app-alert tone="danger"><bdi>{{ error() | translate }}</bdi></app-alert> }
 
 @if (finance) {
   @let history = runs();
@@ -10,7 +14,13 @@
     <header class="gift-ops-heading">
       <h2>{{ 'giftCardOps.runs' | translate }}</h2>
       @if (history?.can_manage) {
-        <button type="button" (click)="startRun()" [disabled]="busy()">{{ 'giftCardOps.runNow' | translate }}</button>
+        <app-action-button
+          variant="secondary"
+          (clicked)="startRun()"
+          [disabled]="busy()"
+        >
+          {{ 'giftCardOps.runNow' | translate }}
+        </app-action-button>
       }
     </header>
     @if (history) {
@@ -19,12 +29,24 @@
       @for (run of history.runs.items; track run.public_id) {
         <li><button type="button" class="gift-ops-link" (click)="openRun(run.public_id)">{{ run.as_of | date:'medium' }}</button>
           · {{ label(run.status) }} · {{ run.cards_checked }} {{ 'giftCardOps.checked' | translate }} · {{ run.finding_count }} {{ 'giftCardOps.cases' | translate }}</li>
-      } @empty { <li>{{ 'giftCardOps.noRuns' | translate }}</li> }
+      } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noRuns' | translate" /></li> }
     </ul>
     @if (history.runs.pagination; as pagination) {
       <div class="gift-ops-actions">
-        <button type="button" [disabled]="pagination.current_page <= 1" (click)="loadRuns(pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
-        <button type="button" [disabled]="pagination.current_page >= pagination.last_page" (click)="loadRuns(pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+        <app-action-button
+          variant="secondary"
+          [disabled]="pagination.current_page <= 1"
+          (clicked)="loadRuns(pagination.current_page - 1)"
+        >
+          {{ 'giftCardOps.previous' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="secondary"
+          [disabled]="pagination.current_page >= pagination.last_page"
+          (clicked)="loadRuns(pagination.current_page + 1)"
+        >
+          {{ 'giftCardOps.next' | translate }}
+        </app-action-button>
       </div>
     }
     @if (detailRun(); as run) {
@@ -51,8 +73,20 @@
       }
       @if (run.findings?.pagination; as pagination) {
         <div class="gift-ops-actions">
-          <button type="button" [disabled]="pagination.current_page <= 1" (click)="openRun(run.public_id, pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
-          <button type="button" [disabled]="pagination.current_page >= pagination.last_page" (click)="openRun(run.public_id, pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+          <app-action-button
+            variant="secondary"
+            [disabled]="pagination.current_page <= 1"
+            (clicked)="openRun(run.public_id, pagination.current_page - 1)"
+          >
+            {{ 'giftCardOps.previous' | translate }}
+          </app-action-button>
+          <app-action-button
+            variant="secondary"
+            [disabled]="pagination.current_page >= pagination.last_page"
+            (clicked)="openRun(run.public_id, pagination.current_page + 1)"
+          >
+            {{ 'giftCardOps.next' | translate }}
+          </app-action-button>
         </div>
       }
     }
@@ -66,7 +100,7 @@
   <header class="gift-ops-heading">
     <h2>{{ 'giftCardOps.cases' | translate }}</h2>
     <label>{{ 'giftCardOps.status' | translate }}
-      <select [ngModel]="status()" (ngModelChange)="status.set($event); loadCases()">
+      <select class="input-control" [ngModel]="status()" (ngModelChange)="status.set($event); loadCases()">
         <option value="">{{ 'giftCardOps.all' | translate }}</option>
         @for (option of ['open', 'acknowledged', 'investigating', 'resolved', 'dismissed']; track option) {
           <option [value]="option">{{ ('giftCardOps.' + option) | translate }}</option>
@@ -79,11 +113,23 @@
       @for (item of page.items; track item.public_id) {
         <li><button type="button" class="gift-ops-link" (click)="openCase(item.public_id)">{{ label(item.rule) }}</button>
           · {{ ('giftCardOps.' + item.status) | translate }} · {{ ('giftCardOps.' + item.severity) | translate }} · {{ item.first_seen_at | date:'mediumDate' }}</li>
-      } @empty { <li>{{ 'giftCardOps.noCases' | translate }}</li> }
+      } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noCases' | translate" /></li> }
     </ul>
     <div class="gift-ops-actions">
-      <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="loadCases(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
-      <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="loadCases(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+      <app-action-button
+        variant="secondary"
+        [disabled]="page.pagination.current_page <= 1"
+        (clicked)="loadCases(page.pagination.current_page - 1)"
+      >
+        {{ 'giftCardOps.previous' | translate }}
+      </app-action-button>
+      <app-action-button
+        variant="secondary"
+        [disabled]="page.pagination.current_page >= page.pagination.last_page"
+        (clicked)="loadCases(page.pagination.current_page + 1)"
+      >
+        {{ 'giftCardOps.next' | translate }}
+      </app-action-button>
     </div>
   } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
 </section>
@@ -105,7 +151,7 @@
     @if (actions().length) {
       <form class="gift-ops-form" (ngSubmit)="updateCase()">
         <label>{{ 'giftCardOps.action' | translate }}
-          <select name="action" [ngModel]="action()" (ngModelChange)="action.set($event)" required>
+          <select class="input-control" name="action" [ngModel]="action()" (ngModelChange)="action.set($event)" required>
             <option value="">{{ 'giftCardOps.choose' | translate }}</option>
             @for (option of actions(); track option) { <option [value]="option">{{ ('giftCardOps.' + option) | translate }}</option> }
           </select>

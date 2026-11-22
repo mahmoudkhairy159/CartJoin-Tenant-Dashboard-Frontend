@@ -1,50 +1,77 @@
-.gift-ops-heading, .gift-ops-actions {
+.gift-ops-bar,
+.gift-ops-heading,
+.gift-ops-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .75rem;
+  gap: var(--appSpace3);
+}
+
+.gift-ops-bar {
+  justify-content: flex-end;
+  margin-block-end: var(--appContentGap);
 }
 
 .gift-ops-heading { justify-content: space-between; }
+.gift-ops-panel h2 {
+  margin-block: 0 var(--appSpace3);
+  font-size: var(--cj-text-lg);
+}
 .gift-ops-panel {
-  margin-block: 1rem;
-  padding: 1.25rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: .75rem;
-  background: var(--mat-sys-surface);
+  margin-block: var(--appContentGap);
+  padding: var(--appContentGap);
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appSurfaceColor);
 }
 
 .gift-ops-panel ul { padding-inline-start: 1.4rem; }
-.gift-ops-panel li { padding-block: .35rem; }
+.gift-ops-panel li { padding-block: var(--appSpace2); }
+
+.gift-ops-panel ul:has(> .gift-ops-empty) {
+  list-style: none;
+  padding-inline-start: 0;
+}
 
 .gift-ops-form {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
-  gap: .75rem;
-  margin-block-start: 1rem;
+  gap: var(--appSpace3);
+  margin-block-start: var(--appContentGap);
 }
 
-.gift-ops-form label { display: grid; gap: .3rem; }
+.gift-ops-form label {
+  display: grid;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+}
+
 input, select, button {
+  min-block-size: var(--cj-size-control);
+  padding: var(--appSpace2) var(--appSpace3);
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appElevatedSurfaceColor);
+  color: var(--appTextColor);
   font: inherit;
-  padding: .45rem .6rem;
-  color: inherit;
-  border: 1px solid var(--mat-sys-outline);
-  border-radius: .4rem;
-  background: var(--mat-sys-surface);
+}
+
+.gift-ops-form :is(input, select) {
+  max-inline-size: 100%;
 }
 
 button:enabled { cursor: pointer; }
 button:disabled { opacity: .55; }
 .gift-ops-link {
+  min-block-size: 0;
   padding: 0;
   border: 0;
+  background: transparent;
   color: var(--mat-sys-primary);
   text-decoration: underline;
 }
 
-.gift-ops-error { color: var(--mat-sys-error); }
 .gift-ops-panel pre { padding: .5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .gift-ops-panel table { width: 100%; border-collapse: collapse; }
 .gift-ops-panel th, .gift-ops-panel td {

@@ -1,3 +1,6 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -19,17 +22,27 @@ interface GiftCardExport {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadingBlockComponent, DatePipe, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, LoadingBlockComponent, DatePipe, TranslatePipe],
   styleUrl: './gift-card-operations.scss',
   template: `
-    <header class="gift-ops-heading">
-      <h1>{{ 'giftCardOps.exports' | translate }}</h1>
-      <div class="gift-ops-actions">
-        <button type="button" (click)="load()">{{ 'giftCardOps.refresh' | translate }}</button>
-        <button type="button" (click)="start()" [disabled]="busy()">{{ 'giftCardOps.createExport' | translate }}</button>
+    <div class="gift-ops-bar">
+        <div class="gift-ops-actions">
+        <app-action-button
+          variant="secondary"
+          (clicked)="load()"
+        >
+          {{ 'giftCardOps.refresh' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="primary"
+          (clicked)="start()"
+          [disabled]="busy()"
+        >
+          {{ 'giftCardOps.createExport' | translate }}
+        </app-action-button>
       </div>
-    </header>
-    @if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
+    </div>
+    @if (error()) { <app-alert tone="danger"><bdi>{{ error() | translate }}</bdi></app-alert> }
     <section class="gift-ops-panel">
       @if (rows(); as page) {
         <ul>
@@ -41,11 +54,23 @@ interface GiftCardExport {
               }
               @if (row.expires_at) { · {{ 'giftCardOps.expires' | translate }} {{ row.expires_at | date:'medium' }} }
             </li>
-          } @empty { <li>{{ 'giftCardOps.noExports' | translate }}</li> }
+          } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noExports' | translate" /></li> }
         </ul>
         <div class="gift-ops-actions">
-          <button type="button" [disabled]="page.pagination.current_page <= 1" (click)="load(page.pagination.current_page - 1)">{{ 'giftCardOps.previous' | translate }}</button>
-          <button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page" (click)="load(page.pagination.current_page + 1)">{{ 'giftCardOps.next' | translate }}</button>
+          <app-action-button
+            variant="secondary"
+            [disabled]="page.pagination.current_page <= 1"
+            (clicked)="load(page.pagination.current_page - 1)"
+          >
+            {{ 'giftCardOps.previous' | translate }}
+          </app-action-button>
+          <app-action-button
+            variant="secondary"
+            [disabled]="page.pagination.current_page >= page.pagination.last_page"
+            (clicked)="load(page.pagination.current_page + 1)"
+          >
+            {{ 'giftCardOps.next' | translate }}
+          </app-action-button>
         </div>
       } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
     </section>`,

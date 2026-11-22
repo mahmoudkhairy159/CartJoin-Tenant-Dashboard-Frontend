@@ -1,8 +1,8 @@
-<app-entity-card [title]="'settlements.reconciliation.title' | translate">
+<app-entity-card [title]="'settlements.reconciliation.statementUpload' | translate">
   <button entityCardActions mat-stroked-button type="button" (click)="refresh()">
     {{ 'settlements.reconciliation.refresh' | translate }}
   </button>
-  <div *appHasPermission="permissions.import">
+  <div *appHasPermission="permissions.import" class="tagus-form-group without-icon statement-import">
     <label for="bank-statement-import">{{ 'settlements.reconciliation.importLabel' | translate }}</label>
     <input id="bank-statement-import" type="file" accept=".json,application/json" #file
       [disabled]="writePending()" (change)="importFile(file)" />
@@ -29,7 +29,7 @@
         }
       </div>
     } @empty {
-      <p>{{ 'settlements.reconciliation.emptyImports' | translate }}</p>
+      <app-empty-state [title]="'settlements.reconciliation.emptyImports' | translate" />
     }
     <app-paginator [data]="page" [pageSizeOptions]="[15]" (pageChange)="applyImportPage($event)" />
   }
@@ -40,20 +40,22 @@
     <p><bdi>{{ record.statement_reference }}</bdi></p>
     <button mat-button type="button" (click)="showImport(null)">{{ 'settlements.reconciliation.exceptions' | translate }}</button>
   } @else {
-    <label>
-      {{ 'settlements.reconciliation.classification' | translate }}
-      <select #classification [value]="status()" (change)="filter(classification.value)">
-        <option value="">{{ 'settlements.reconciliation.all' | translate }}</option>
-        <option value="3">{{ 'settlements.reconciliation.unmatched' | translate }}</option>
-        <option value="4">{{ 'settlements.reconciliation.duplicate' | translate }}</option>
-        <option value="5">{{ 'settlements.reconciliation.returned' | translate }}</option>
-        <option value="6">{{ 'settlements.reconciliation.mismatch' | translate }}</option>
-      </select>
-    </label>
-    <label>
-      <input type="checkbox" #reviewed [checked]="showReviewed()" (change)="filter(status(), reviewed.checked)" />
-      {{ 'settlements.reconciliation.showReviewed' | translate }}
-    </label>
+    <div class="reconciliation-filters">
+      <div class="tagus-form-group without-icon">
+        <label for="reconciliation-status">{{ 'settlements.reconciliation.classification' | translate }}</label>
+        <select id="reconciliation-status" class="input-control" #classification [value]="status()" (change)="filter(classification.value)">
+          <option value="">{{ 'settlements.reconciliation.all' | translate }}</option>
+          <option value="3">{{ 'settlements.reconciliation.unmatched' | translate }}</option>
+          <option value="4">{{ 'settlements.reconciliation.duplicate' | translate }}</option>
+          <option value="5">{{ 'settlements.reconciliation.returned' | translate }}</option>
+          <option value="6">{{ 'settlements.reconciliation.mismatch' | translate }}</option>
+        </select>
+      </div>
+      <label class="reconciliation-reviewed">
+        <input type="checkbox" #reviewed [checked]="showReviewed()" (change)="filter(status(), reviewed.checked)" />
+        {{ 'settlements.reconciliation.showReviewed' | translate }}
+      </label>
+    </div>
   }
   @if (loadError()) {
     <p role="alert">{{ 'errors.generic' | translate }}</p>
@@ -68,7 +70,7 @@
         <bdi dir="ltr">{{ entry.amount | money: entry.currency_code }}</bdi>
       </div>
     } @empty {
-      <p>{{ 'settlements.reconciliation.noEntries' | translate }}</p>
+      <app-empty-state [title]="'settlements.reconciliation.noEntries' | translate" />
     }
     <app-paginator [data]="page" (pageChange)="applyPage($event)" />
   }

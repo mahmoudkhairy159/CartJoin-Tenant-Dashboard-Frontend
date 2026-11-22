@@ -7513,6 +7513,7 @@
     "reconciliation": {
       "title": "Bank reconciliation",
       "refresh": "Refresh",
+      "statementUpload": "Statement upload",
       "importLabel": "Import a bank statement file (JSON)",
       "invalidFile": "Choose a bank statement file in JSON format, smaller than 1 MB.",
       "imports": "Bank statement imports",

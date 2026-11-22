@@ -7513,6 +7513,7 @@
     "reconciliation": {
       "title": "مطابقة الحساب البنكي",
       "refresh": "تحديث",
+      "statementUpload": "رفع كشف الحساب",
       "importLabel": "استيراد ملف كشف حساب بنكي (JSON)",
       "invalidFile": "اختر ملف كشف حساب بنكي بصيغة JSON وبحجم أقل من ١ ميغابايت.",
       "imports": "كشوف الحساب المستوردة",

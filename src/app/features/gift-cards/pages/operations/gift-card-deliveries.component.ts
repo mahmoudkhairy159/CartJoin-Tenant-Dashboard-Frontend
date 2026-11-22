@@ -1,3 +1,6 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -28,18 +31,22 @@ interface Delivery {
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, LoadingBlockComponent, DatePipe, FormsModule, RouterLink, TranslatePipe],
   styleUrl: './gift-card-operations.scss',
   template: `
-    <header class="gift-ops-heading">
-      <h1>{{ 'giftCardOps.deliveries' | translate }}</h1>
-      <a [routerLink]="['/gift-cards', id]">{{ 'giftCardOps.viewCard' | translate }}</a>
-    </header>
-    @if (error()) { <p class="gift-ops-error" role="alert">{{ error() | translate }}</p> }
+    <div class="gift-ops-bar">
+        <a [routerLink]="['/gift-cards', id]">{{ 'giftCardOps.viewCard' | translate }}</a>
+    </div>
+    @if (error()) { <app-alert tone="danger"><bdi>{{ error() | translate }}</bdi></app-alert> }
     <section class="gift-ops-panel">
       <header class="gift-ops-heading">
         <h2>{{ 'giftCardOps.history' | translate }}</h2>
-        <button type="button" (click)="load()">{{ 'giftCardOps.refresh' | translate }}</button>
+        <app-action-button
+          variant="secondary"
+          (clicked)="load()"
+        >
+          {{ 'giftCardOps.refresh' | translate }}
+        </app-action-button>
       </header>
       @if (rows(); as list) {
         <ul>
@@ -51,15 +58,21 @@ interface Delivery {
               @if (delivery.sent_at) { · {{ 'giftCardOps.sentAt' | translate }} {{ delivery.sent_at | date:'medium' }} }
               @if (delivery.failure_code) { · {{ 'giftCardOps.unconfirmed' | translate }} }
             </li>
-          } @empty { <li>{{ 'giftCardOps.noDeliveries' | translate }}</li> }
+          } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noDeliveries' | translate" /></li> }
         </ul>
-      } @else { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
+      } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
       @if (mayReissue()) {
         <form class="gift-ops-form" (ngSubmit)="reissue()">
           <label>{{ 'giftCardOps.reason' | translate }}
             <input name="reason" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required />
           </label>
-          <button type="submit" [disabled]="busy() || !reason().trim()">{{ 'giftCardOps.reissue' | translate }}</button>
+          <app-action-button
+            variant="primary"
+            type="submit"
+            [disabled]="busy() || !reason().trim()"
+          >
+            {{ 'giftCardOps.reissue' | translate }}
+          </app-action-button>
         </form>
         <p>{{ 'giftCardOps.reissueEffect' | translate }}</p>
       }
