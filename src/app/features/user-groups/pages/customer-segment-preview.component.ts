@@ -11,6 +11,7 @@ import { PriceListsApiService } from '@features/price-lists/services/price-lists
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 
 @Component({
   selector: 'app-customer-segment-preview',
@@ -21,6 +22,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
     ActionButtonComponent,
     AlertComponent,
     EntityCardComponent,
+    LoadingBlockComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -87,6 +89,9 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
           </app-action-button>
         </div>
       </form>
+      @if (busy()) {
+        <app-loading-block [label]="'loading.skeleton' | translate" [repeat]="2" />
+      }
       @if (failed()) {
         <app-alert tone="danger" [autofocus]="false">{{ 'errors.generic' | translate }}</app-alert>
       }
@@ -129,6 +134,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
     .segment-preview__fields {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      align-items: end;
       gap: var(--appSpace3);
     }
   `,
