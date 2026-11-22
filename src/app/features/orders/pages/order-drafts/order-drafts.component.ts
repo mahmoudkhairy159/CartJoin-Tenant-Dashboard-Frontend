@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, Observable, Subscription } from 'rxjs';
 
@@ -10,6 +9,9 @@ import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
@@ -30,10 +32,12 @@ function draftLine() {
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     MatButtonModule,
     TranslatePipe,
     ActionButtonComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
     EntitySelectComponent,
     LoadingBlockComponent,
     VariantPickerComponent,
@@ -41,6 +45,7 @@ function draftLine() {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-drafts.component.html',
+  styleUrl: './order-drafts.component.scss',
 })
 export class OrderDraftsComponent {
   private readonly api = inject(OrdersApiService);

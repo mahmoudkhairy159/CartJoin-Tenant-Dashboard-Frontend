@@ -991,8 +991,8 @@ body.dark-theme {
   }
 }
 
-/* Form dropdowns use the same panel and option rhythm for static and searchable choices. */
-div.mat-mdc-select-panel:not(.paginator-page-size-panel),
+/* Dropdowns use the same panel and option rhythm for static and searchable choices. */
+div.mat-mdc-select-panel[role='listbox'],
 div.mat-mdc-autocomplete-panel:is(.app-entity-select-panel, .app-timezone-select-panel, .nav-search-panel) {
   box-sizing: border-box;
   margin-block: var(--appSpace1);
@@ -1001,6 +1001,10 @@ div.mat-mdc-autocomplete-panel:is(.app-entity-select-panel, .app-timezone-select
   border-radius: var(--appRadiusControl);
   background: var(--appElevatedSurfaceColor);
   box-shadow: var(--appOverlayShadow);
+
+  &.mat-mdc-select-panel {
+    --mat-select-panel-background-color: var(--appElevatedSurfaceColor);
+  }
 
   .mat-mdc-option {
     min-block-size: var(--appTouchTarget);

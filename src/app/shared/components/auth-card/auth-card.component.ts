@@ -39,7 +39,7 @@ import { I18nService } from '@core/i18n/i18n.service';
              moving focus to the new heading announces the step change instead
              of leaving screen-reader attention on the previous screen's
              submit button. -->
-        <h2 class="mb-0" tabindex="-1" #heading>{{ title() }}</h2>
+        <h1 class="mb-0" tabindex="-1" #heading>{{ title() }}</h1>
         @if (subtitle()) {
           <p class="muted-color">{{ subtitle() }}</p>
         }
@@ -88,7 +88,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     .title {
       margin-block-end: var(--appSpace6);
 
-      h2 {
+      h1 {
         font-size: var(--cj-text-2xl);
       }
 
@@ -125,7 +125,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       .title {
         margin-block-end: var(--appSpace5);
 
-        h2 {
+        h1 {
           font-size: var(--cj-text-xl);
         }
 

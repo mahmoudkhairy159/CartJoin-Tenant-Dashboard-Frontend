@@ -1435,6 +1435,43 @@ form,
   }
 }
 
+// Chromium's combined native calendar and clock can exceed a phone viewport.
+// Scale the popup with its input and preserve the field's rendered type and height.
+@media (max-width: 479px) {
+  input[type='datetime-local'] {
+    --app-native-datetime-scale: 0.8;
+
+    zoom: var(--app-native-datetime-scale);
+    font-size: calc(var(--appTextBody) / var(--app-native-datetime-scale));
+
+    &:is(.input-control, .form-control) {
+      min-block-size: calc(var(--cj-size-control) / var(--app-native-datetime-scale));
+    }
+
+    &.mat-mdc-input-element {
+      min-block-size: calc(var(--appTextBody) / var(--app-native-datetime-scale));
+    }
+
+    &[step='1'] {
+      --app-native-datetime-scale: 0.75;
+    }
+  }
+}
+
+@media (max-width: 359px) {
+  input[type='datetime-local'] {
+    --app-native-datetime-scale: 0.72;
+
+    &.mat-mdc-input-element {
+      --app-native-datetime-scale: 0.68;
+    }
+
+    &[step='1'] {
+      --app-native-datetime-scale: 0.63;
+    }
+  }
+}
+
 /* Native <select> — one shared rule for every plain select in the app
    (`.input-control`, `.form-select`, bare filter selects, the detail-tabs
    mobile switcher). Matches the dashboard field system: 40px control, 1px
