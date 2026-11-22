@@ -5,6 +5,7 @@ import {
   Component,
   DestroyRef,
   Directive,
+  ElementRef,
   computed,
   contentChild,
   effect,
@@ -13,6 +14,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -219,6 +221,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
             (submit)="$event.preventDefault()"
           >
             <input
+              #searchInput
               class="filter-bar__search-input d-block"
               type="search"
               [attr.aria-label]="searchLabel() | translate"
@@ -881,7 +884,9 @@ export class FilterBarComponent {
   private readonly destroyRef = inject(DestroyRef);
   /** Unique per instance so several filter bars can coexist on one page. */
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingSearch: string | null = null;
   private lastIncoming: FilterBarQuery = {};
   /** Entity keys with a name lookup in flight, so an effect re-run cannot double-fetch. */
   private readonly pendingEntityLookups = new Set<string>();
@@ -1064,10 +1069,30 @@ export class FilterBarComponent {
 
   onSearch(value: string): void {
     this.clearTimer();
+    this.pendingSearch = value;
     this.searchTimer = setTimeout(() => {
       this.searchTimer = null;
+      this.pendingSearch = null;
       this.patchQuery('search', value.trim() || undefined);
     }, 300);
+  }
+
+  currentQuery(): FilterBarQuery {
+    const pending = this.pendingSearch;
+    const query = this.query();
+    return pending === null ? query : cleanQuery({ ...query, search: pending.trim() });
+  }
+
+  cancelPendingSearch(): void {
+    if (this.pendingSearch === null) return;
+
+    this.clearTimer();
+    this.pendingSearch = null;
+    const element = this.searchInput()?.nativeElement;
+    if (element) {
+      // Restoring the same query can leave Angular's value binding unchanged.
+      element.value = String(this.query()['search'] ?? '');
+    }
   }
 
   onFilterChange(key: string, value: FilterValue | '' | null): void {
@@ -1120,7 +1145,7 @@ export class FilterBarComponent {
   }
 
   clearAll(): void {
-    this.clearTimer();
+    this.cancelPendingSearch();
     this.lastIncoming = {};
     this.query.set({});
     this.queryChange.emit({});

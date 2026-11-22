@@ -15,6 +15,7 @@ import {
   linkedSignal,
   signal,
   inject,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -114,6 +115,7 @@ export class ProductListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+  private readonly filterBar = viewChild(FilterBarComponent);
   readonly access = inject(TenantFeatureAccessStore);
   readonly downloadingSelection = signal(false);
   readonly selectedExportError = signal('');
@@ -131,8 +133,11 @@ export class ProductListComponent implements OnInit {
     remove: this.i18n.instant('savedViews.remove'),
     unavailable: this.i18n.instant('savedViews.unavailable'),
   }));
+  readonly captureSavedViewFilters = (): FilterBarQuery =>
+    this.filterBar()?.currentQuery() ?? this.filterQuery();
 
   restoreView(view: SavedListView): void {
+    this.filterBar()?.cancelPendingSearch();
     const sort =
       view.sort && this.sortableColumns.some((field) => field === view.sort?.field)
         ? view.sort

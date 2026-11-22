@@ -51,6 +51,39 @@ describe('FilterBarComponent', () => {
     expect(emitted).toEqual([{ search: 'admin' }]);
   });
 
+  it('includes the latest search in a filter snapshot before the debounce finishes', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'previous', isActive: 1 });
+    fixture.detectChanges();
+
+    component.onSearch('  current  ');
+    expect(component.currentQuery()).toEqual({ search: 'current', isActive: 1 });
+
+    component.onSearch('');
+    expect(component.currentQuery()).toEqual({ isActive: 1 });
+    expect(emitted).toEqual([]);
+  });
+
+  it('discards a pending search and displays the applied search again when cancelled', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'saved', isActive: 1 });
+    fixture.detectChanges();
+    const searchInput = fixture.nativeElement.querySelector(
+      '.filter-bar__search-input',
+    ) as HTMLInputElement;
+
+    searchInput.value = 'pending';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(searchInput.value).toBe('pending');
+
+    component.cancelPendingSearch();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+
+    expect(searchInput.value).toBe('saved');
+    expect(component.currentQuery()).toEqual({ search: 'saved', isActive: 1 });
+    expect(emitted).toEqual([]);
+  });
+
   it('renders the search control and hides the selects behind the filters popover', () => {
     const searchInput = fixture.nativeElement.querySelector('.filter-bar__search-input');
     expect(searchInput).not.toBeNull();

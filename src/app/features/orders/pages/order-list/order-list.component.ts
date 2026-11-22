@@ -14,6 +14,7 @@ import {
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, map, of, Subscription } from 'rxjs';
@@ -102,6 +103,7 @@ export class OrderListComponent implements OnInit {
   private readonly session = inject(SessionStore);
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly transport = inject(ApiClient);
+  private readonly filterBar = viewChild(FilterBarComponent);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
   readonly pageSize = ORDER_PAGE_SIZE;
@@ -147,6 +149,8 @@ export class OrderListComponent implements OnInit {
     remove: this.i18n.instant('savedViews.remove'),
     unavailable: this.i18n.instant('savedViews.unavailable'),
   }));
+  readonly captureSavedViewFilters = (): FilterBarQuery =>
+    this.filterBar()?.currentQuery() ?? this.filterQuery();
   readonly selectedIds = linkedSignal(() => {
     this.page();
     return [] as number[];
@@ -187,6 +191,7 @@ export class OrderListComponent implements OnInit {
   }
 
   restoreView(view: SavedListView): void {
+    this.filterBar()?.cancelPendingSearch();
     this.list.applyFilters(view.filters);
   }
 

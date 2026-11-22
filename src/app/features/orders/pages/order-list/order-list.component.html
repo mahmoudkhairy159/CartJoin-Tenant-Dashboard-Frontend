@@ -16,6 +16,7 @@
       <cj-saved-views
         [scope]="savedViewScope()"
         [filters]="filterQuery()"
+        [captureFilters]="captureSavedViewFilters"
         [sort]="null"
         [labels]="savedViewLabels()"
         (restore)="restoreView($event)"
