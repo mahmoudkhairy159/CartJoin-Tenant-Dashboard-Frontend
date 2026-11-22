@@ -2,6 +2,9 @@
   display: block;
   min-inline-size: 0;
 }
+.lifecycle-report {
+  padding: var(--appContentGap);
+}
 .intro,
 .hint,
 .coverage p {

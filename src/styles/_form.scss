@@ -1435,6 +1435,10 @@ form,
   }
 }
 
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--appAccentFillColor);
+}
+
 // Chromium's combined native calendar and clock can exceed a phone viewport.
 // Scale the popup with its input and preserve the field's rendered type and height.
 @media (max-width: 479px) {

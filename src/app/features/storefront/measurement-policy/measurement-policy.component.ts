@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -16,13 +18,19 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
     TranslatePipe,
     EntityCardComponent,
     ActionButtonComponent,
+    AlertComponent,
+    LoadingBlockComponent,
     HasPermissionDirective,
   ],
   template: `
     <app-entity-card [title]="'shoppingMeasurementPolicy.title' | translate">
-      <p>{{ 'shoppingMeasurementPolicy.boundary' | translate }}</p>
-      @if (loading()) {
-        <p role="status">{{ 'shoppingMeasurementPolicy.loading' | translate }}</p>
+      <p class="measurement-policy__boundary">{{ 'shoppingMeasurementPolicy.boundary' | translate }}</p>
+      @if (loading() && !policy()) {
+        <app-loading-block
+          layout="form"
+          [repeat]="2"
+          [label]="'shoppingMeasurementPolicy.loading' | translate"
+        />
       }
       @if (policy(); as p) {
         <p role="status">
@@ -30,11 +38,15 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
             (p.enabled ? 'shoppingMeasurementPolicy.enabled' : 'shoppingMeasurementPolicy.off')
               | translate
           }}
-          · {{ 'shoppingMeasurementPolicy.version' | translate }} <bdi>{{ p.notice_version }}</bdi>
+          Â· {{ 'shoppingMeasurementPolicy.version' | translate }} <bdi>{{ p.notice_version }}</bdi>
         </p>
-        <p>{{ p.notice[language()] }}</p>
+        <p class="measurement-policy__notice" [attr.lang]="language()" dir="auto">{{ p.notice[language()] }}</p>
         <p>{{ 'shoppingMeasurementPolicy.changeEffect' | translate }}</p>
-        <form (ngSubmit)="save()" *appHasPermission="'storefront.settings.manage'">
+        <form
+          *appHasPermission="'storefront.settings.manage'"
+          [attr.aria-busy]="loading()"
+          (ngSubmit)="save()"
+        >
           <label
             ><input
               type="checkbox"
@@ -45,50 +57,78 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
             />
             {{ 'shoppingMeasurementPolicy.allow' | translate }}</label
           >
-          <app-action-button type="submit" [disabled]="loading() || enabled() === p.enabled">{{
-            'shoppingMeasurementPolicy.apply' | translate
-          }}</app-action-button>
+          <app-action-button
+            type="submit"
+            [loading]="loading()"
+            [disabled]="enabled() === p.enabled"
+          >
+            {{ 'shoppingMeasurementPolicy.apply' | translate }}
+          </app-action-button>
         </form>
       }
       @if (conflict()) {
-        <p role="alert">{{ 'shoppingMeasurementPolicy.conflict' | translate }}</p>
+        <app-alert tone="warning">{{ 'shoppingMeasurementPolicy.conflict' | translate }}</app-alert>
       }
       @if (error()) {
-        <p role="alert">{{ 'shoppingMeasurementPolicy.error' | translate }}</p>
-        <app-action-button [disabled]="loading()" (clicked)="load()">{{
+        <app-alert tone="danger">{{ 'shoppingMeasurementPolicy.error' | translate }}</app-alert>
+        <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">{{
           'shoppingMeasurementPolicy.retry' | translate
         }}</app-action-button>
       }
       @if (saved()) {
-        <p role="status">{{ 'shoppingMeasurementPolicy.saved' | translate }}</p>
+        <app-alert tone="success">{{ 'shoppingMeasurementPolicy.saved' | translate }}</app-alert>
       }
     </app-entity-card>
   `,
   styles: `
     :host {
       display: block;
-      margin-block-end: 24px;
+      margin-block-end: var(--appContentGap);
     }
+
     p {
-      max-inline-size: 85ch;
-      line-height: 1.7;
+      max-inline-size: 75ch;
     }
+
+    .measurement-policy__boundary {
+      color: var(--appMutedTextColor);
+    }
+
+    .measurement-policy__notice {
+      padding: var(--appSpace4);
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
+      background: var(--appElevatedSurfaceColor);
+      overflow-wrap: anywhere;
+    }
+
     form {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 20px;
-      margin-block: 20px;
+      gap: var(--appSpace3) var(--appContentGap);
+      margin-block-start: var(--appSpace4);
+      padding-block-start: var(--appSpace4);
+      border-block-start: 1px solid var(--appBorderColor);
     }
+
     label {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-block-size: 44px;
+      gap: var(--appSpace3);
+      min-block-size: var(--cj-size-control);
     }
-    input {
-      inline-size: 20px;
-      block-size: 20px;
+
+    input[type='checkbox'] {
+      flex: 0 0 auto;
+      inline-size: var(--appSpace4);
+      block-size: var(--appSpace4);
+    }
+
+    app-alert {
+      display: block;
+      margin-block-start: var(--appSpace3);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

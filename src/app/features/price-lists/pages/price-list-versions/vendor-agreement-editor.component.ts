@@ -5,59 +5,155 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { PricingContractsApi, VendorAgreement } from '../../services/pricing-contracts-api.service';
 import { PriceListVersion } from '../../models/price-list-versions.model';
 
 @Component({
   selector: 'app-vendor-agreement-editor',
-  imports: [ActionButtonComponent, ReactiveFormsModule, TranslatePipe, VariantPickerComponent],
+  imports: [
+    ActionButtonComponent,
+    AlertComponent,
+    EntityCardComponent,
+    ReactiveFormsModule,
+    TranslatePipe,
+    VariantPickerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card p-20 mb-20">
-      <h2>{{ 'pricingContracts.vendorAgreements' | translate }}</h2>
-      @if (error(); as message) { <p role="alert">{{ message | translate }}</p> }
-      @for (row of page()?.items; track row.id) {
-        <p><bdi>#{{ row.variant_id }}</bdi> · {{ ('pricingContracts.state.' + row.state) | translate }} ·
-          {{ 'pricingContracts.floor' | translate }} <bdi>{{ row.unit_floor }} {{ row.terms.currency_code }}</bdi> ·
-          {{ ('pricingContracts.fundingOwner.' + row.funding_owner) | translate }}
-          @if (row.funding_owner === 2) { <bdi>{{ row.tenant_funding_per_unit }} {{ row.terms.currency_code }}</bdi> }
-        </p>
+    <app-entity-card [title]="'pricingContracts.vendorAgreements' | translate">
+      @if (error(); as message) {
+        <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert>
       }
-      @if (page()?.pagination; as pagination) {
-        @if (pagination.current_page > 1) {
-          <app-action-button [disabled]="busy()" (clicked)="load(pagination.current_page - 1)">{{ 'pricingContracts.previous' | translate }}</app-action-button>
+      @if (page(); as result) {
+        @if (result.items.length) {
+          <ul class="agreement-list" role="list">
+            @for (row of result.items; track row.id) {
+              <li>
+                <bdi>#{{ row.variant_id }}</bdi>
+                <span>{{ ('pricingContracts.state.' + row.state) | translate }}</span>
+                <span>
+                  {{ 'pricingContracts.floor' | translate }}
+                  <bdi>{{ row.unit_floor }} {{ row.terms.currency_code }}</bdi>
+                </span>
+                <span>
+                  {{ ('pricingContracts.fundingOwner.' + row.funding_owner) | translate }}
+                  @if (row.funding_owner === 2) {
+                    <bdi>{{ row.tenant_funding_per_unit }} {{ row.terms.currency_code }}</bdi>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="agreement-empty">{{ 'pricingContracts.noVendorAgreements' | translate }}</p>
         }
-        @if (pagination.current_page < pagination.last_page) {
-          <app-action-button [disabled]="busy()" (clicked)="load(pagination.current_page + 1)">{{ 'pricingContracts.next' | translate }}</app-action-button>
+        @if (result.pagination.current_page > 1 || result.pagination.current_page < result.pagination.last_page) {
+          <div class="agreement-actions">
+            @if (result.pagination.current_page > 1) {
+              <app-action-button variant="secondary" [disabled]="busy()" (clicked)="load(result.pagination.current_page - 1)">
+                {{ 'pricingContracts.previous' | translate }}
+              </app-action-button>
+            }
+            @if (result.pagination.current_page < result.pagination.last_page) {
+              <app-action-button variant="secondary" [disabled]="busy()" (clicked)="load(result.pagination.current_page + 1)">
+                {{ 'pricingContracts.next' | translate }}
+              </app-action-button>
+            }
+          </div>
         }
       }
       @if (editable()) {
-        <form [formGroup]="form" (ngSubmit)="submit()" class="row">
-          <div class="col-md-4">
-            <app-variant-picker formControlName="variant_id"
+        <form [formGroup]="form" (ngSubmit)="submit()" class="agreement-form">
+          <div class="app-form-grid agreement-fields">
+            <app-variant-picker
+              formControlName="variant_id"
               [productLabel]="'priceLists.items.fields.product' | translate"
-              [variantLabel]="'pricingContracts.variant' | translate" />
+              [variantLabel]="'pricingContracts.variant' | translate"
+            />
+            <div class="tagus-form-group without-icon">
+              <label for="agreement-unit-floor">{{ 'pricingContracts.floor' | translate }}</label>
+              <input id="agreement-unit-floor" class="input-control" formControlName="unit_floor" inputmode="decimal" dir="ltr" />
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label for="agreement-funding-owner">{{ 'pricingContracts.funding' | translate }}</label>
+              <select id="agreement-funding-owner" class="input-control" formControlName="funding_owner">
+                <option [ngValue]="1">{{ 'pricingContracts.fundingOwner.1' | translate }}</option>
+                <option [ngValue]="2">{{ 'pricingContracts.fundingOwner.2' | translate }}</option>
+              </select>
+            </div>
+            @if (form.controls.funding_owner.value === 2) {
+              <div class="tagus-form-group without-icon">
+                <label for="agreement-contribution">{{ 'pricingContracts.contribution' | translate }}</label>
+                <input id="agreement-contribution" class="input-control" formControlName="tenant_funding_per_unit" inputmode="decimal" dir="ltr" />
+              </div>
+            }
           </div>
-          <label class="col-md-4">{{ 'pricingContracts.floor' | translate }}
-            <input class="input-control" formControlName="unit_floor" inputmode="decimal" dir="ltr" />
-          </label>
-          <label class="col-md-4">{{ 'pricingContracts.funding' | translate }}
-            <select class="input-control" formControlName="funding_owner">
-              <option [ngValue]="1">{{ 'pricingContracts.fundingOwner.1' | translate }}</option>
-              <option [ngValue]="2">{{ 'pricingContracts.fundingOwner.2' | translate }}</option>
-            </select>
-          </label>
-          @if (form.controls.funding_owner.value === 2) {
-            <label class="col-md-4">{{ 'pricingContracts.contribution' | translate }}
-              <input class="input-control" formControlName="tenant_funding_per_unit" inputmode="decimal" dir="ltr" />
+          <div class="agreement-actions">
+            <label class="agreement-stacking">
+              <input type="checkbox" formControlName="allow_stacking" />
+              {{ 'pricingContracts.stacking' | translate }}
             </label>
-          }
-          <label class="col-md-4"><input type="checkbox" formControlName="allow_stacking" /> {{ 'pricingContracts.stacking' | translate }}</label>
-          <div class="mt-3"><app-action-button variant="primary" type="submit" [disabled]="form.invalid || blocked()" [loading]="busy()">{{ 'pricingContracts.requestApproval' | translate }}</app-action-button></div>
+            <app-action-button variant="primary" type="submit" [disabled]="form.invalid || blocked()" [loading]="busy()">
+              {{ 'pricingContracts.requestApproval' | translate }}
+            </app-action-button>
+          </div>
         </form>
       }
-    </section>
+    </app-entity-card>
+  `,
+  styles: `
+    :host {
+      display: block;
+      margin-block-end: var(--appContentGap);
+    }
+
+    .agreement-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .agreement-list li {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--appSpace2) var(--appContentGap);
+      padding-block: var(--appSpace3);
+      border-block-end: 1px solid var(--appBorderColor);
+    }
+
+    .agreement-empty {
+      color: var(--appMutedTextColor);
+    }
+
+    .agreement-form,
+    .agreement-actions {
+      margin-block-start: var(--appContentGap);
+    }
+
+    .agreement-fields {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      row-gap: var(--appContentGap);
+    }
+
+    .agreement-fields app-variant-picker {
+      grid-column: 1 / -1;
+    }
+
+    .agreement-actions,
+    .agreement-stacking {
+      display: flex;
+      align-items: center;
+      gap: var(--appSpace3);
+    }
+
+    .agreement-actions {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
   `,
 })
 export class VendorAgreementEditorComponent {

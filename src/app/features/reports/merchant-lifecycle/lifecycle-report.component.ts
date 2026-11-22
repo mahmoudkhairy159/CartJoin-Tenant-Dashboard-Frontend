@@ -15,7 +15,7 @@ import { Subscription, exhaustMap, finalize, take, timeout, timer } from 'rxjs';
 import { I18nService } from '@core/i18n/i18n.service';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { MatCardModule } from '@angular/material/card';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { LifecycleApiService } from './lifecycle-api.service';
 import {
@@ -41,7 +41,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
     FormsModule,
     TranslatePipe,
     HasPermissionDirective,
-    EntityCardComponent,
+    MatCardModule,
     ActionButtonComponent,
   ],
   templateUrl: './lifecycle-report.component.html',

@@ -60,7 +60,7 @@ interface BillingNotificationSettings {
                   <label class="check">
                     <input type="checkbox" [checked]="delegates().includes(delegate.id)"
                       (change)="select(delegate.id, $any($event.target).checked)" />
-                    {{ delegate.name }}
+                    <bdi>{{ delegate.name }}</bdi>
                   </label>
                 }
               }
@@ -71,26 +71,48 @@ interface BillingNotificationSettings {
           } @else {
             <p>{{ (data.mode === 1 ? 'planNotices.inApp' : 'planNotices.inAppAndEmail') | translate }}</p>
           }
-          @if (mode() === 2 && !data.email_enabled) {
-            <p class="caption">{{ 'planNotices.mailUnavailable' | translate }}</p>
-          }
-          <p class="caption">{{ ('planNotices.email.' + data.email_status) | translate }}</p>
-          @if (data.can_verify && data.email_status === 'unverified' && data.email_enabled) {
-            <app-action-button variant="secondary" icon="ri-mail-send-line" [disabled]="busy()" (clicked)="sendCode()">
-              {{ 'planNotices.sendCode' | translate }}
-            </app-action-button>
-            @if (challenged()) {
-              <form (ngSubmit)="verify()">
-                <label class="field-label" for="billing-email-code">{{ 'planNotices.code' | translate }}</label>
-                <input id="billing-email-code" class="input-control" name="billingCode" [ngModel]="code()"
-                  (ngModelChange)="code.set($event)" dir="ltr" inputmode="numeric"
-                  autocomplete="one-time-code" maxlength="6" required />
-                <app-action-button variant="secondary" type="submit" [disabled]="busy() || code().length !== 6">
-                  {{ 'planNotices.verify' | translate }}
-                </app-action-button>
-              </form>
+          <div class="notice-email">
+            @if (mode() === 2 && !data.email_enabled) {
+              <p class="caption">{{ 'planNotices.mailUnavailable' | translate }}</p>
             }
-          }
+            <p class="caption">{{ ('planNotices.email.' + data.email_status) | translate }}</p>
+            @if (data.can_verify && data.email_status === 'unverified' && data.email_enabled) {
+              <app-action-button
+                variant="secondary"
+                icon="ri-mail-send-line"
+                [disabled]="busy()"
+                (clicked)="sendCode()"
+              >
+                {{ 'planNotices.sendCode' | translate }}
+              </app-action-button>
+              @if (challenged()) {
+                <form (ngSubmit)="verify()">
+                  <div class="tagus-form-group without-icon">
+                    <label for="billing-email-code">{{ 'planNotices.code' | translate }}</label>
+                    <input
+                      id="billing-email-code"
+                      class="input-control"
+                      name="billingCode"
+                      [ngModel]="code()"
+                      (ngModelChange)="code.set($event)"
+                      dir="ltr"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      maxlength="6"
+                      required
+                    />
+                  </div>
+                  <app-action-button
+                    variant="secondary"
+                    type="submit"
+                    [disabled]="busy() || code().length !== 6"
+                  >
+                    {{ 'planNotices.verify' | translate }}
+                  </app-action-button>
+                </form>
+              }
+            }
+          </div>
         } @else if (!busy()) {
           <app-action-button variant="text" icon="ri-refresh-line" (clicked)="load()">
             {{ 'actions.retry' | translate }}
@@ -119,8 +141,30 @@ interface BillingNotificationSettings {
     .field-label { margin: 0; color: var(--cj-text); font-size: var(--cj-text-sm); font-weight: var(--cj-weight-medium); }
     .check { display: inline-flex; align-items: center; gap: var(--cj-space-2); font-size: var(--cj-text-md); }
     .caption { color: var(--cj-muted); font-size: var(--cj-text-sm); }
-    select.input-control, input.input-control { max-width: 20rem; }
-    form { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cj-space-2); margin-block-start: var(--cj-space-3); }
+    select.input-control { max-inline-size: 20rem; }
+
+    .notice-email {
+      padding-block-start: var(--appContentGap);
+      border-block-start: 1px solid var(--appBorderColor);
+    }
+
+    .notice-email > .caption:last-child {
+      margin-block-end: 0;
+    }
+
+    .notice-email form {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: var(--appSpace3);
+      margin-block-start: var(--appSpace4);
+    }
+
+    .notice-email .tagus-form-group {
+      flex: 0 1 12rem;
+      min-inline-size: 0;
+      margin: 0;
+    }
   `,
 })
 export class BillingNotificationSettingsComponent {

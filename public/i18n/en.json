@@ -10958,6 +10958,7 @@
     "any": "Any",
     "defaultChannel": "Default storefront",
     "vendorAgreements": "Vendor SKU approvals",
+    "noVendorAgreements": "No vendor approvals have been requested.",
     "variant": "Vendor SKU",
     "floor": "Minimum unit price",
     "funding": "Funding owner",
