@@ -71,18 +71,19 @@ export class ResetPasswordComponent {
       return;
     }
 
+    const workspace = this.recovery.workspace();
     this.api
       .resetPassword({
         email,
         code,
         ...this.form.getRawValue(),
-      })
+      }, workspace)
       .subscribe({
         next: () => {
           this.submitState.finish();
           this.recovery.clear();
           void this.router.navigate(['/auth/login'], {
-            queryParams: { reset: 'done' },
+            queryParams: { reset: 'done', ...(workspace ? { workspace } : {}) },
           });
         },
         error: (failure: ApiError) => this.present(failure),
@@ -90,8 +91,9 @@ export class ResetPasswordComponent {
   }
 
   restart(): void {
+    const workspace = this.recovery.workspace();
     this.recovery.clear();
-    void this.router.navigate(['/auth/forgot-password']);
+    void this.router.navigate(['/auth/forgot-password'], { queryParams: { workspace: workspace || null } });
   }
 
   private present(failure: ApiError): void {

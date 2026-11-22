@@ -45,8 +45,8 @@ export class AuthService {
    * required for the session to be valid; the identity call is not optional
    * though, because without a role there is nothing to authorize against.
    */
-  login(payload: LoginRequest): Observable<TenantAdmin> {
-    return this.api.login(payload).pipe(
+  login(payload: LoginRequest, workspace?: string): Observable<TenantAdmin> {
+    return this.api.login(payload, workspace).pipe(
       map((response) => {
         if (!response) {
           throw new Error('Login response did not include session data.');
@@ -71,8 +71,8 @@ export class AuthService {
   /**
    * Fills in the role's permission list, best effort.
    *
-   * Resolves to the freshest identity in the store either way: a failure here
-   * leaves gating permissive rather than breaking the sign-in.
+   * Resolves to the freshest identity in the store. Restricted actions remain
+   * hidden until a scoped permission list is available.
    */
   private hydratePermissions(fallback: TenantAdmin): Observable<TenantAdmin> {
     return this.permissionsHydrator
@@ -151,8 +151,7 @@ export class AuthService {
 
     return this.getInfo().pipe(
       tap((tenantAdmin) => this.session.setTenantAdmin(tenantAdmin)),
-      // `/auth/get-info` loads the role but not its permission list; resolve it
-      // before any guard runs against the restored session.
+      // Resolve permissions before the restored session reaches a guard.
       switchMap((tenantAdmin) => this.hydratePermissions(tenantAdmin)),
       catchError(() => {
         this.clearSession();

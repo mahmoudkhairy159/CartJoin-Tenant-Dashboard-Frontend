@@ -22,6 +22,13 @@ export const authRoutes: Routes = [
         data: { title: 'auth.login.title' },
       },
       {
+        path: 'accept-invitation',
+        loadComponent: () => import('./pages/accept-invitation/accept-invitation.component').then(
+          (module) => module.AcceptInvitationComponent,
+        ),
+        data: { title: 'auth.invitation.title' },
+      },
+      {
         path: 'forgot-password',
         canMatch: [guestGuard],
         loadComponent: () =>

@@ -45,7 +45,7 @@ describe('VerifyCodeComponent', () => {
 
     component.resend();
 
-    expect(api.resendOtpCode).toHaveBeenCalledWith({ email: 'admin@example.com' });
+    expect(api.resendOtpCode).toHaveBeenCalledWith({ email: 'admin@example.com' }, '');
     expect(component.message()).toBe('auth.recovery.verify.resent');
     expect(component.alertTone()).toBe('success');
     expect(component.busy()).toBe(false);

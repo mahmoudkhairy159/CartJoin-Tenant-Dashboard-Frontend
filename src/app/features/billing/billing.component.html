@@ -386,6 +386,15 @@
           </li>
         }
       </ul>
+      @if (readiness()?.launch_required) {
+        <p class="billing-caption">{{ (readiness()?.launched_at ? 'billing.launched' : 'billing.launchPending') | translate }}</p>
+        @if (isOwner() && !readiness()?.launched_at) {
+          <app-action-button *appHasPermission="'subscriptions.manage'" variant="primary"
+            [disabled]="busy() || !readiness()?.can_launch" (clicked)="launch()">
+            {{ 'billing.launch' | translate }}
+          </app-action-button>
+        }
+      }
       </mat-card-content>
     </mat-card>
   </aside>
@@ -443,6 +452,11 @@
             <td>{{ invoice.period_ends_at | localDateTime }}</td>
             <td>
               <ng-container *appHasPermission="'subscriptions.manage'">
+                @if (invoice.live_payment_available) {
+                  <app-action-button variant="primary" [disabled]="busy() || confirmRetry()" (clicked)="startLivePayment(invoice)">
+                    {{ 'billing.payInvoice' | translate }}
+                  </app-action-button>
+                }
                 @if (
                   overview()?.test_payments_available &&
                   invoice.is_test &&

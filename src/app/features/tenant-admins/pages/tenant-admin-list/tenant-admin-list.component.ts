@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,6 +65,7 @@ import {
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
 import { TENANT_ADMIN_PERMISSIONS } from '../../tenant-admins.permissions';
 import { createTenantAdminActions } from '../../tenant-admin-actions';
+import { TenantStaffInvitationsDialogComponent } from '../../tenant-staff-invitations-dialog.component';
 import {
   tenantAdminActiveLabels,
   tenantAdminBlockedLabels,
@@ -110,6 +112,11 @@ export class TenantAdminListComponent implements OnInit {
   private readonly session = inject(SessionStore);
   readonly access = inject(TenantFeatureAccessStore);
   private readonly actions = createTenantAdminActions(this.adminsApi);
+  private readonly dialog = inject(MatDialog);
+
+  openInvitations(): void {
+    this.dialog.open(TenantStaffInvitationsDialogComponent, { panelClass: 'app-dialog-panel' });
+  }
 
   private list!: ListPageController<TenantAdminListItem, TenantAdminFilters>;
   readonly showPermission = TENANT_ADMIN_PERMISSIONS.show;

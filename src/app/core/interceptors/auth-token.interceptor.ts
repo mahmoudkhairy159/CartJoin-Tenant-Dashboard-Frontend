@@ -8,6 +8,7 @@ import { TokenStorage } from '@core/auth/token.storage';
 
 const UNAUTHENTICATED_AUTH_PATHS = [
   '/auth/login',
+  '/auth/accept-invitation',
   '/forgot-password',
   '/resend-otp-code',
   '/verify-otp-code',
@@ -15,7 +16,8 @@ const UNAUTHENTICATED_AUTH_PATHS = [
 ] as const;
 
 export function isUnauthenticatedAuthPath(url: string): boolean {
-  return UNAUTHENTICATED_AUTH_PATHS.some((path) => url.includes(path));
+  const pathname = url.replace(/[?#].*$/, '').replace(/\/$/, '');
+  return UNAUTHENTICATED_AUTH_PATHS.some((path) => pathname.endsWith(path));
 }
 
 /**

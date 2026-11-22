@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeyValuePipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { merge, EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
@@ -33,6 +34,7 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
+import { BranchOperationsDialogComponent } from '../../branch-operations-dialog.component';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
@@ -74,9 +76,11 @@ export class TenantBranchDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly actions = createTenantBranchActions(this.branchesApi);
+  private readonly dialog = inject(MatDialog);
   private readonly reloadRequest = new Subject<void>();
 
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
+  readonly branchesLifecyclePermission = TENANT_BRANCH_PERMISSIONS.lifecycle;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
   readonly status = signal<PageStatus>('loading');
   readonly refreshing = signal(false);
@@ -178,6 +182,15 @@ export class TenantBranchDetailComponent {
     this.actions.confirmDelete(branch, {
       onSuccess: () => this.navigateToList(),
       onError: (error) => this.handleMutationNotFound(error),
+    });
+  }
+
+  openOperations(branch: TenantBranch): void {
+    this.dialog.open<BranchOperationsDialogComponent, TenantBranch, boolean>(BranchOperationsDialogComponent, {
+      data: branch,
+      panelClass: 'app-dialog-panel',
+    }).afterClosed().subscribe((updated) => {
+      if (updated) this.reload();
     });
   }
 

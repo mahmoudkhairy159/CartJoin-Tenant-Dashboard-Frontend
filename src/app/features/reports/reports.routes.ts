@@ -61,6 +61,14 @@ export const reportsRoutes: Routes = [
     },
   },
   {
+    path: 'branch-operations',
+    loadComponent: () => import('./branch-operations/branch-operations-report.component').then(
+      (module) => module.BranchOperationsReportComponent,
+    ),
+    canMatch: [permissionGuard],
+    data: { permission: REPORT_PERMISSIONS.show, title: 'reports.branchOperations.title', breadcrumb: 'reports.branchOperations.title' },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(

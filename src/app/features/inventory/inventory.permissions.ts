@@ -31,4 +31,7 @@ export const INVENTORY_PERMISSIONS = {
   movements: {
     show: 'inventory.movements.show',
   },
+  transfers: {
+    create: 'inventory.transfers.create',
+  },
 } as const satisfies Record<string, Record<string, PermissionKey>>;

@@ -13,4 +13,5 @@ export const TENANT_ADMIN_PERMISSIONS = {
   update: 'tenant-admins.update',
   destroy: 'tenant-admins.destroy',
   export: 'tenant-admins.export',
+  assignBranches: 'tenant-admins.assign-branches',
 } as const satisfies Record<string, PermissionKey>;

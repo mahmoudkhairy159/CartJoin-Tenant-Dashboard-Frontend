@@ -32,8 +32,10 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { MyStoreApiService } from '../../services/my-store-api.service';
+import { OwnershipTransferApi } from '../../services/ownership-transfer-api.service';
 
 type CandidatesStatus = 'loading' | 'ready' | 'empty' | 'forbidden' | 'error';
 
@@ -60,6 +62,7 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    PasswordFieldComponent,
     RouterLink,
     TranslatePipe,
     MatAutocompleteModule,
@@ -203,6 +206,15 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
             </div>
           }
 
+          @if (isCurrentOwner() && ownersChanged() && selected().length === 1) {
+            <div class="mb-20">
+              <label class="d-block" for="ownership-transfer-reason">{{ 'myStore.owners.transferReason' | translate }}</label>
+              <textarea #note id="ownership-transfer-reason" class="input-control" rows="2" maxlength="500" required
+                (input)="reason.set(note.value.trim())"></textarea>
+              <app-password-field [formControl]="currentPassword" [label]="'myStore.owners.currentPassword' | translate"
+                autocomplete="current-password" [required]="true" appearance="fill" />
+            </div>
+          }
           <div class="d-flex flex-wrap gap-2">
             <app-action-button
               variant="primary"
@@ -233,6 +245,7 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
   private readonly router = inject(Router);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly transferApi = inject(OwnershipTransferApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private saved = false;
@@ -247,18 +260,18 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
   private readonly initialOwnerIds = signal<readonly number[]>([]);
 
   readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly currentPassword = new FormControl('', { nonNullable: true });
+  readonly password = signal('');
   readonly searchTerm = signal('');
+  readonly reason = signal('');
+  readonly isCurrentOwner = computed(() => Boolean(this.session.tenantAdmin()?.is_owner));
 
   readonly ownersChanged = computed(
     () => ownerIdKey(this.selected()) !== ownerIdKey(this.initialOwnerIds()),
   );
 
-  /**
-   * Saving replaces the whole set, so an empty selection would strip the store
-   * of every owner. Block it here rather than letting the operator discover it
-   * from a failed write — or worse, a successful one.
-   */
-  readonly canSave = computed(() => this.ownersChanged() && this.selected().length > 0);
+  readonly canSave = computed(() => this.isCurrentOwner() && this.ownersChanged()
+    && this.selected().length === 1 && Boolean(this.reason() && this.password()));
 
   readonly filteredCandidates = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -277,6 +290,7 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
+    this.currentPassword.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => this.password.set(value));
     this.searchControl.valueChanges
       .pipe(startWith(''), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.searchTerm.set(value));
@@ -293,7 +307,7 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
   }
 
   reloadCandidates(): void {
-    if (!this.permissions.has(this.session.tenantAdmin()?.role, TENANT_ADMINS_SHOW)) {
+    if (!this.isCurrentOwner() || !this.permissions.has(this.session.tenantAdmin()?.role, TENANT_ADMINS_SHOW)) {
       this.candidatesStatus.set('forbidden');
       this.candidates.set([]);
       return;
@@ -328,7 +342,7 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
     if (this.selected().some((owner) => owner.id === candidate.id)) {
       return;
     }
-    this.selected.update((owners) => [...owners, candidate]);
+    this.selected.set([candidate]);
     this.searchControl.setValue('');
   }
 
@@ -337,24 +351,25 @@ export class MyStoreOwnersComponent implements CanLeaveWithUnsavedChanges {
   }
 
   confirmSave(): void {
-    if (!this.canSave()) {
+    const owner = this.selected()[0];
+    if (!owner || !this.canSave()) {
       return;
     }
 
-    const ownerIds = this.selected().map((owner) => owner.id);
     this.confirm.run(
       {
         title: 'myStore.owners.confirmSave.title',
         body: 'myStore.owners.confirmSave.body',
-        bodyParams: { count: ownerIds.length },
+        bodyParams: { count: 1 },
         confirmLabel: 'myStore.owners.actions.save',
       },
-      () => this.api.updateOwners({ owner_ids: ownerIds }),
+      () => this.transferApi.request(owner.id, this.reason(), this.currentPassword.value),
       {
-        success: 'myStore.owners.saved',
+        success: 'myStore.owners.transferRequested',
         onSuccess: () => {
           this.saved = true;
-          void this.router.navigate(['/my-store']);
+          this.currentPassword.reset();
+          void this.router.navigate(['/profile']);
         },
       },
     );

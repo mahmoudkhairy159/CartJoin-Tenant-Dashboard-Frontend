@@ -89,7 +89,7 @@ describe('MyStoreOwnersComponent', () => {
     expect(find('owners-last-owner-blocked')).not.toBeNull();
   });
 
-  it('enables saving only once the selection actually changed', () => {
+  it('requires a different eligible owner, a reason and the current password', () => {
     setUp();
     signInAsOwner();
     render();
@@ -109,6 +109,9 @@ describe('MyStoreOwnersComponent', () => {
     });
     fixture.detectChanges();
 
+    expect(fixture.componentInstance.canSave()).toBe(false);
+    fixture.componentInstance.reason.set('Role change');
+    fixture.componentInstance.currentPassword.setValue('test-password');
     expect(fixture.componentInstance.canSave()).toBe(true);
   });
 

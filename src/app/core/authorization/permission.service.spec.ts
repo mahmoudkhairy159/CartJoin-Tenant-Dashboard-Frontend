@@ -45,9 +45,9 @@ describe('PermissionService', () => {
       permission_type: TenantRolePermissionType.CUSTOM,
     };
 
-    it('is permissive rather than hiding the entire application', () => {
-      expect(service.has(unknown, 'dashboard.show')).toBe(true);
-      expect(service.has(unknown, 'settings.manage')).toBe(true);
+    it('denies permissions until the effective list is known', () => {
+      expect(service.has(unknown, 'dashboard.show')).toBe(false);
+      expect(service.has(unknown, 'settings.manage')).toBe(false);
     });
 
     it('reports that gating is not authoritative', () => {

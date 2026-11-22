@@ -15,6 +15,10 @@
       (sortChange)="applySort($event)"
     />
     <div class="tenant-admin-list__actions-group d-flex align-items-center">
+      <app-action-button *appHasPermission="showPermission" variant="secondary"
+        icon="ri-mail-add-line" (clicked)="openInvitations()">
+        {{ 'tenantAdmins.invitations.title' | translate }}
+      </app-action-button>
       <app-export-button
         *appHasPermission="exportPermission"
         [api]="exportApi"

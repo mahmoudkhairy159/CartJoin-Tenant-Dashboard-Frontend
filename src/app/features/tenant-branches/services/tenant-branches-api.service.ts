@@ -7,7 +7,8 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
+import { BranchLifecycleChange, BranchLifecyclePreview, TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
+import { TenantBranchStatus } from '@domain/enums/tenant-branch-status';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { sortQueryParams } from '@shared/utils/list-query';
 import {
@@ -24,6 +25,11 @@ const BRANCH_OPTIONS_PAGE_SIZE = 50;
 
 export interface TenantBranchWriteOptions {
   context?: HttpContext;
+}
+
+export interface StaffBranchAccess {
+  restricted: boolean;
+  branch_ids: number[];
 }
 
 /** Accepts a stale `tenant_id` so a form model can never resubmit it (FR-022). */
@@ -51,6 +57,22 @@ export class TenantBranchesApiService extends CrudApiService<
 > {
   constructor(api: ApiClient) {
     super(api, 'tenant-branches');
+  }
+
+  removalPreview(id: number) {
+    return this.api.get<BranchLifecyclePreview>(`${this.resourcePath}/${id}/removal-preview`);
+  }
+
+  changeLifecycle(id: number, payload: BranchLifecycleChange) {
+    return this.api.put<TenantBranch>(`${this.resourcePath}/${id}/lifecycle`, payload);
+  }
+
+  staffAccess(id: number) {
+    return this.api.get<StaffBranchAccess>(`${this.resourcePath}/staff-access/${id}`);
+  }
+
+  updateStaffAccess(id: number, payload: StaffBranchAccess) {
+    return this.api.put<StaffBranchAccess>(`${this.resourcePath}/staff-access/${id}`, payload);
   }
 
   override list(
@@ -103,20 +125,24 @@ export class TenantBranchesApiService extends CrudApiService<
    * where a location may point at one of the store's own branches.
    */
   optionsSource(
-    query: { search?: string; per_page?: number } = {},
+    query: { search?: string; page?: number; per_page?: number; status?: TenantBranchStatus } = {},
   ): Observable<Paginated<DropdownOption> | undefined> {
     return this.list({
       search: query.search,
+      page: query.page,
+      status: query.status,
       per_page: query.per_page ?? BRANCH_OPTIONS_PAGE_SIZE,
     }).pipe(
       map((page) =>
         page
           ? {
               ...page,
-              items: page.items.map((branch) => ({
-                id: branch.id,
-                name: branch.name || `#${branch.id}`,
-              })),
+              items: page.items
+                .filter((branch) => query.status === undefined || query.status === branch.status)
+                .map((branch) => ({
+                  id: branch.id,
+                  name: branch.name || `#${branch.id}`,
+                })),
             }
           : undefined,
       ),
@@ -131,7 +157,7 @@ export class TenantBranchesApiService extends CrudApiService<
 }
 
 /**
- * The branch index query: paging and `search`, and nothing else.
+ * The branch index query includes search, paging and optional status.
  *
  * `tenantId` is absent because the controller overwrites it with the acting
  * store. `createdBetween`, `createdBy` and `updatedBy` are absent because the
@@ -145,6 +171,7 @@ function toBranchQueryRecord(query: TenantBranchListQuery): Record<string, Query
     page: query.page,
     per_page: query.per_page,
     search: query.search,
+    status: query.status,
     ...sortQueryParams(query.sort, TENANT_BRANCH_SORTABLE_COLUMNS),
   };
 }

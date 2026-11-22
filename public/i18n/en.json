@@ -420,6 +420,18 @@
     "useLight": "Switch to light mode"
   },
   "auth": {
+    "invitation": {
+      "title": "Accept staff invitation",
+      "subtitle": "Set a password to join this merchant workspace.",
+      "accept": "Accept invitation",
+      "accepted": "Your account is ready. Sign in to the workspace with your new password.",
+      "invalid": "This invitation is unavailable or expired. Ask your administrator to send a new invitation.",
+      "signOut": "Sign out of the current account to continue"
+    },
+    "workspace": "Workspace code",
+    "workspaceFormat": "Use the workspace code from your store link.",
+    "workspaceUnavailable": "This workspace could not be opened. Use the code and dashboard link for your store.",
+    "permissionsUnavailable": "Your access permissions could not be loaded. Refresh the page or contact your administrator.",
     "backToLogin": "Back to sign in",
     "login": {
       "attemptWarning": "One more failed attempt may lock this account. Contact another administrator for help",
@@ -1400,6 +1412,36 @@
     }
   },
   "tenantAdmins": {
+    "branchAccess": {
+      "title": "Branch access",
+      "restricted": "Restricted to assigned branches",
+      "restrict": "Restrict access to selected branches",
+      "add": "Add branch",
+      "remove": "Remove {{name}}",
+      "removeAction": "Remove"
+    },
+    "invitations": {
+      "title": "Staff invitations",
+      "send": "Send invitation",
+      "sent": "Invitation queued for delivery.",
+      "seatHelp": "An active staff seat is required when the invitee accepts.",
+      "branchHelp": "Choose active branches to limit this invitation, or leave the selection empty for store-wide access under the selected role.",
+      "branchPermissionLost": "Your permission to assign branches changed. Refresh the invitations before sending.",
+      "restrictedScope": "Assigned branches: {{count}}",
+      "status": "Status",
+      "expiry": "Expires",
+      "actions": "Actions",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "resend": "Resend invitation",
+      "resendPrompt": "Send a fresh invitation to {{name}}? The previous link will stop working.",
+      "revoke": "Revoke invitation",
+      "revokePrompt": "Revoke the invitation for {{name}}?",
+      "updated": "Invitation updated.",
+      "empty": "No staff invitations."
+    },
     "title": "Staff",
     "actions": {
       "backToList": "Back to staff",
@@ -1585,6 +1627,29 @@
     }
   },
   "tenantBranches": {
+    "operations": {
+      "title": "Branch operations",
+      "manage": "Manage branch operations",
+      "status": "Status",
+      "defaultCurrent": "Default branch",
+      "setDefault": "Make this the default branch",
+      "pickup": "Available for in-person pickup",
+      "dependencies": "Records linked to this branch",
+      "day": "Day",
+      "opens": "Opens",
+      "closes": "Closes",
+      "hoursHelp": "Leave both times blank for a day the branch is closed. The closing time must follow the opening time.",
+      "reason": "Reason for change",
+      "cannotDelete": "This branch cannot be deleted. Check Branch operations for its status and linked records.",
+      "blockers": {
+        "default_branch": "Default branch. Set a replacement before closing.",
+        "inventory_locations": "Inventory locations",
+        "stock_balances": "Stock balances",
+        "active_reservations": "Active stock reservations",
+        "order_history": "Order history",
+        "open_orders": "Open orders"
+      }
+    },
     "title": "Branches",
     "actions": {
       "backToList": "Back to branches",
@@ -1756,6 +1821,16 @@
       }
     },
     "owners": {
+      "transferReason": "Reason for transferring ownership",
+      "currentPassword": "Current password",
+      "transferPending": "Pending ownership transfer",
+      "transferRequested": "Ownership transfer requested. The recipient must accept it from their profile.",
+      "transferExpiry": "Request expires",
+      "transferAccept": "Accept ownership",
+      "transferAccepted": "Ownership transferred.",
+      "transferCancel": "Cancel transfer request",
+      "transferCancelPrompt": "The recipient will no longer be able to accept this transfer.",
+      "transferCancelled": "Ownership transfer request cancelled.",
       "title": "Owners",
       "saved": "Owners updated",
       "selectedLabel": "Current owners",
@@ -2666,6 +2741,15 @@
     }
   },
   "inventory": {
+    "transfer": {
+      "title": "Stock transfer",
+      "open": "Transfer",
+      "from": "Source location",
+      "to": "Destination location",
+      "available": "Unreserved stock",
+      "quantity": "Quantity",
+      "submit": "Transfer stock"
+    },
     "title": "Inventory",
     "emptyValue": "—",
     "locationTypes": {
@@ -8154,6 +8238,24 @@
     }
   },
   "storefront": {
+    "domains": {
+      "title": "Storefront domains",
+      "help": "Verify a hostname you control before making it the primary storefront address. DNS routing and HTTPS also need to be configured for that hostname.",
+      "hostname": "Hostname",
+      "add": "Add domain",
+      "pending": "Pending verification",
+      "verified": "Verified",
+      "revoked": "Revoked",
+      "primary": "Primary",
+      "dnsHelp": "Add this TXT record at your DNS provider, then verify the domain.",
+      "txtName": "TXT record name",
+      "txtValue": "TXT record value",
+      "verify": "Verify DNS",
+      "setPrimary": "Make primary",
+      "revoke": "Revoke domain",
+      "revokePrompt": "Remove CartJoin access for {{hostname}}?",
+      "empty": "No custom storefront domains."
+    },
     "design": {
       "title": "Storefront design",
       "instructions": "Leave a field empty to inherit its default. Save the draft, preview it on your shop, and publish when it is ready.",
@@ -9277,6 +9379,16 @@
     }
   },
   "reports": {
+    "branchOperations": {
+      "title": "Branch operations",
+      "branch": "Branch",
+      "status": "Status",
+      "orders": "Orders by status",
+      "stock": "Stock on hand",
+      "reserved": "Reserved stock",
+      "loading": "Loading branch operations…",
+      "empty": "No branches match this report."
+    },
     "title": "Reports",
     "emptyValue": "—",
     "loading": "Loading the report",
@@ -9489,6 +9601,12 @@
     "orderBadge": "Guest purchase"
   },
   "billing": {
+    "launch": "Launch store",
+    "launchPrompt": "Open your storefront to customers? Orders remain subject to your selling and billing checks.",
+    "launched": "Store launched",
+    "launchPending": "The store is in setup. Complete the checklist before opening it to customers.",
+    "payInvoice": "Pay invoice",
+    "livePaymentUnavailable": "Online payment is temporarily unavailable for this invoice.",
     "monthly": "Billed monthly",
     "annual": "Billed annually",
     "renewalPrice": "Price per billing cycle",
@@ -9542,7 +9660,9 @@
     "resources": {
       "products": "Products",
       "vendors": "Approved vendors",
-      "staff": "Active staff"
+      "staff": "Active staff",
+      "branches": "Active branches",
+      "orders": "Orders this billing period"
     },
     "choosePlan": "Choose your next package",
     "quoteHelp": "Review your price before confirming. Eligible upgrades are priced for the remaining period. Downgrades take effect at renewal after usage and obligations are checked.",

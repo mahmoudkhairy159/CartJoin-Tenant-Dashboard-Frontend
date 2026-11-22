@@ -18,6 +18,7 @@ export interface TenantOwner extends TenantAdminOption {
   is_active: 0 | 1;
   blocked: 0 | 1;
   is_owner: 0 | 1;
+  branch_access_restricted?: boolean | 0 | 1;
   deleted_by_user_at: string | null;
   created_at: string;
   updated_at: string;
@@ -53,6 +54,7 @@ export interface TenantAdminListItem {
   is_active: 0 | 1;
   blocked: 0 | 1;
   is_owner: 0 | 1;
+  branch_access_restricted?: boolean | 0 | 1;
   deleted_by_user_at: string | null;
   created_at: string;
   updated_at: string;

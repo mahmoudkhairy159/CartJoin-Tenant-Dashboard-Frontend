@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
@@ -20,6 +20,7 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 export class LogoutComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   readonly done = signal(false);
 
   ngOnInit(): void {
@@ -33,6 +34,7 @@ export class LogoutComponent implements OnInit {
 
   private finish(): void {
     this.done.set(true);
-    void this.router.navigate(['/auth/login']);
+    const workspace = this.route.snapshot.queryParamMap.get('workspace');
+    void this.router.navigate(['/auth/login'], { queryParams: workspace ? { workspace } : {} });
   }
 }

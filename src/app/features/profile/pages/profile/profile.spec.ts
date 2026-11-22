@@ -4,6 +4,8 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
+import { AuthService } from '@core/auth/auth.service';
+import { OwnershipTransferApi } from '@features/my-store/services/ownership-transfer-api.service';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { ProfileComponent } from './profile.component';
@@ -26,6 +28,8 @@ describe('ProfileComponent', () => {
         provideRouter([]),
         provideNoopAnimations(),
         { provide: ProfileApiService, useValue: profileApi },
+        { provide: OwnershipTransferApi, useValue: { pending: () => of(null) } },
+        { provide: AuthService, useValue: { getInfo: () => of(undefined) } },
         provideTranslateStub(),
       ],
     }).compileComponents();

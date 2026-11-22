@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
+import { WORKSPACE_CODE_PATTERN } from '@core/auth/workspace-auth-context';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
@@ -37,6 +38,7 @@ export class ForgotPasswordComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(AuthApiService);
   private readonly recovery = inject(PasswordRecoveryStore);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
 
@@ -46,6 +48,7 @@ export class ForgotPasswordComponent {
   readonly busy = this.submitState.busy;
   readonly cooldownRemaining = this.submitState.cooldownRemaining;
   readonly form = this.fb.group({
+    workspace: [this.route.snapshot.queryParamMap.get('workspace') ?? '', Validators.pattern(WORKSPACE_CODE_PATTERN)],
     email: ['', recoveryEmailValidators()],
   });
 
@@ -57,19 +60,20 @@ export class ForgotPasswordComponent {
       return;
     }
 
-    const { email } = this.form.getRawValue();
-    this.api.forgotPassword({ email }).subscribe({
+    const { email, workspace } = this.form.getRawValue();
+    this.api.forgotPassword({ email }, workspace).subscribe({
       // The backend answers 200 whether or not the address exists. Advancing
       // unconditionally is what keeps the flow non-enumerable (FR-020).
       next: () => {
         this.submitState.finish();
-        this.recovery.request(email);
+        this.recovery.request(email, workspace);
         void this.router.navigate(['/auth/verify-code']);
       },
       error: (failure: ApiError) => {
         this.submitState.fail(failure, {
           form: this.form,
           throttledMessage: 'auth.recovery.throttled',
+          statusMessages: { 404: 'auth.workspaceUnavailable' },
           defaultMessage: 'errors.generic',
         });
       },
@@ -78,5 +82,9 @@ export class ForgotPasswordComponent {
 
   fieldError(): string | null {
     return fieldError(this.form.controls.email);
+  }
+
+  workspaceError(): string | null {
+    return fieldError(this.form.controls.workspace, { pattern: 'auth.workspaceFormat' });
   }
 }

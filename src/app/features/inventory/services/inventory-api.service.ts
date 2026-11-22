@@ -115,10 +115,11 @@ export class InventoryApiService {
    * search on every inventory screen actually matches.
    */
   locationOptionsSource(
-    query: { search?: string; per_page?: number } = {},
+    query: { search?: string; page?: number; per_page?: number } = {},
   ): Observable<Paginated<DropdownOption> | undefined> {
     return this.listLocations({
       search: query.search,
+      page: query.page,
       per_page: query.per_page ?? LOCATION_OPTIONS_PAGE_SIZE,
       isActive: 1,
     }).pipe(
@@ -134,6 +135,16 @@ export class InventoryApiService {
           : undefined,
       ),
     );
+  }
+
+  transfer(payload: {
+    idempotency_key: string;
+    variant_id: number;
+    from_location_id: number;
+    to_location_id: number;
+    quantity: number;
+  }) {
+    return this.api.post<{ id: number }>('inventory/transfers', payload);
   }
 
   // ------------------------------------------------------------------

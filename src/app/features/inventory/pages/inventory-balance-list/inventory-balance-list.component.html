@@ -62,6 +62,12 @@
               [variant]="statusVariant(row.is_low_stock)"
             />
           </ng-template>
+          <ng-template appDataTableCell="transfer" let-row>
+            <app-action-button *appHasPermission="transferPermission" variant="text" icon="ri-arrow-left-right-line"
+              [disabled]="row.available <= 0" (clicked)="transferStock(row)">
+              {{ 'inventory.transfer.open' | translate }}
+            </app-action-button>
+          </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {
         <app-empty-state

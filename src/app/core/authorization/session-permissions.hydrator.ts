@@ -9,24 +9,7 @@ import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { TenantRolePermissionType } from '@domain/enums/tenant-role-permission-type';
 import { TenantRole } from '@domain/models/tenant-role.model';
 
-/**
- * Fills in the signed-in actor's permission list, which the session payload omits.
- *
- * `BaseTenantRoleResource` — the shape login and `/auth/get-info` embed — carries
- * `permission_type` but not `permissions`. Only `GET /tenant-roles/{id}`
- * (`TenantRoleResource`) returns the list, so a CUSTOM role arrives at the client
- * with no way to know what it actually grants. {@link PermissionService} copes by
- * running permissively; this hydrator turns that guess into the real answer
- * whenever it can.
- *
- * Best effort by design. The lookup itself is gated on `tenant-roles.show`, which
- * a restricted role may well lack, so a 403 here is an expected outcome and not
- * an error: it is swallowed silently (no toast, no spinner) and gating stays
- * permissive. The server enforces every request regardless.
- *
- * Delete this once the backend adds `permissions` to `BaseTenantRoleResource` —
- * see `tenant-dashboard-frontend-documentation/backend-patches/`.
- */
+/** Compatibility fallback for a session response without explicit role permissions. */
 @Injectable({ providedIn: 'root' })
 export class SessionPermissionsHydrator {
   private readonly api = inject(ApiClient);
@@ -34,7 +17,7 @@ export class SessionPermissionsHydrator {
 
   /**
    * Resolves to `true` when the session now holds an authoritative permission
-   * list, `false` when gating remains permissive.
+   * list. Unknown permissions do not grant UI access.
    */
   hydrate(): Observable<boolean> {
     const tenantAdmin = this.session.tenantAdmin();

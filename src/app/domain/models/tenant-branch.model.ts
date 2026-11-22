@@ -1,6 +1,29 @@
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { TranslationMap } from '@shared/utils/translations';
 
+export interface BranchWorkingHours {
+  day: number;
+  opens_at: string;
+  closes_at: string;
+}
+
+export interface BranchLifecyclePreview {
+  status: number;
+  status_label: string;
+  can_archive: boolean;
+  can_delete: boolean;
+  allowed_transitions: { status: number; label: string }[];
+  dependencies: Record<string, number | boolean>;
+}
+
+export interface BranchLifecycleChange {
+  status: number;
+  reason: string;
+  is_default?: true;
+  is_pickup_point: boolean;
+  working_hours: BranchWorkingHours[];
+}
+
 /** One locale's branch text. Keyed by locale in {@link TenantBranchTranslations}. */
 export interface TenantBranchTranslationFields {
   name: string | null;
@@ -104,6 +127,11 @@ export interface BranchAddress {
  */
 export interface TenantBranchListItem {
   id: number;
+  status?: number;
+  status_label?: string;
+  is_default?: boolean;
+  is_pickup_point?: boolean | 0 | 1;
+  working_hours?: BranchWorkingHours[];
   tenant_id: number;
   name: string;
   slug: string;

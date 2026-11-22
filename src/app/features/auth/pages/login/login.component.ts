@@ -7,14 +7,17 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
+import { WORKSPACE_CODE_PATTERN } from '@core/auth/workspace-auth-context';
+import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
+import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
 import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
@@ -48,6 +51,7 @@ import {
 export class LoginComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly permissions = inject(PermissionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -55,6 +59,7 @@ export class LoginComponent {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly form = this.fb.group({
+    workspace: [this.route.snapshot.queryParamMap.get('workspace') ?? '', Validators.pattern(WORKSPACE_CODE_PATTERN)],
     identity: ['', loginIdentityValidators()],
     password: ['', loginPasswordValidators()],
   });
@@ -79,13 +84,14 @@ export class LoginComponent {
       return;
     }
 
+    const { workspace, identity, password } = this.form.getRawValue();
     this.auth
-      .login(this.form.getRawValue())
+      .login({ identity, password }, workspace)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (admin) => {
           this.submitState.finish();
-          void this.router.navigateByUrl(this.returnUrl());
+          void this.router.navigateByUrl(this.returnUrl(admin));
         },
         error: (error: ApiError) => {
           this.presentError(error);
@@ -93,8 +99,8 @@ export class LoginComponent {
       });
   }
 
-  fieldError(field: 'identity' | 'password'): string | null {
-    return fieldError(this.form.controls[field]);
+  fieldError(field: 'workspace' | 'identity' | 'password'): string | null {
+    return fieldError(this.form.controls[field], { pattern: 'auth.workspaceFormat' });
   }
 
   private presentError(error: ApiError): void {
@@ -109,6 +115,7 @@ export class LoginComponent {
         400: 'auth.login.errors.blocked',
         401: 'auth.login.errors.invalid',
         403: 'auth.login.errors.inactive',
+        404: 'auth.workspaceUnavailable',
       },
     });
   }
@@ -117,7 +124,16 @@ export class LoginComponent {
    * Only same-origin, single-slash paths are honoured. `//host` and
    * `/\host` are protocol-relative and would be an open redirect.
    */
-  private returnUrl(): string {
+  private returnUrl(admin: TenantAdmin): string {
+    if (admin?.branch_access_restricted) {
+      const destinations = [
+        { permission: 'tenant-branches.show', url: '/tenant-branches' },
+        { permission: 'orders.show', url: '/orders' },
+        { permission: 'inventory.balances.show', url: '/inventory/balances' },
+        { permission: 'reports.show', url: '/reports/branch-operations' },
+      ] as const;
+      return destinations.find(({ permission }) => this.permissions.has(admin.role, permission))?.url ?? '/profile';
+    }
     const value = this.route.snapshot.queryParamMap.get('returnUrl');
     if (!value || !value.startsWith('/') || /^\/[/\\]/.test(value)) {
       return '/dashboard';

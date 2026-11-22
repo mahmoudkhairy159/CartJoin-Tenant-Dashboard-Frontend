@@ -23,6 +23,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
+import { OwnershipTransferCardComponent } from '@features/profile/components/ownership-transfer-card.component';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
@@ -58,8 +59,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     SettingsTabsComponent,
     AvatarFieldComponent,
     DateFieldComponent,
+    OwnershipTransferCardComponent,
   ],
   template: `
+    @if (hasUnrestrictedBranchAccess()) {
+      <app-ownership-transfer-card />
+    }
     <mat-card class="mb-25 tagus-card">
       <mat-card-header class="border-bottom">
         <h5 class="mb-0">{{ 'profile.settings' | translate }}</h5>
@@ -221,6 +226,10 @@ export class ProfileComponent {
   readonly busy = this.submitState.busy;
   readonly currentImageUrl = computed(() => this.session.tenantAdmin()?.image_url ?? null);
   readonly displayName = computed(() => this.session.tenantAdmin()?.name ?? '');
+  readonly hasUnrestrictedBranchAccess = computed(() => {
+    const admin = this.session.tenantAdmin();
+    return admin !== null && !admin.branch_access_restricted;
+  });
   readonly form = this.fb.group({
     name: ['', adminNameValidators()],
     username: ['', adminUsernameValidators()],

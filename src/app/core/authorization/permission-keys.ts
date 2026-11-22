@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 54fbcbd0. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 1427b779. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 313 permission keys from 45 module tenant_acl.php files,
+// 320 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -121,6 +121,7 @@ export type PermissionKey =
   | 'inventory.locations.show'
   | 'inventory.locations.update'
   | 'inventory.movements.show'
+  | 'inventory.transfers.create'
   // Invoice
   | 'credit-notes.show'
   | 'invoice-sequences.show'
@@ -325,6 +326,12 @@ export type PermissionKey =
   | 'my-tenant-management.update'
   | 'my-tenant-management.update-owners'
   | 'my-tenant-management.update-working-hours'
+  | 'tenant-admins.assign-branches'
+  | 'tenant-branches.create'
+  | 'tenant-branches.destroy'
+  | 'tenant-branches.lifecycle'
+  | 'tenant-branches.show'
+  | 'tenant-branches.update'
   // TenantAdmin
   | 'roles.show'
   | 'tenant-admins.create'
@@ -473,6 +480,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'inventory.locations.show',
   'inventory.locations.update',
   'inventory.movements.show',
+  'inventory.transfers.create',
   'invoice-sequences.show',
   'invoice-settings.manage',
   'invoices.cancel',
@@ -643,12 +651,18 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'taxes.destroy',
   'taxes.show',
   'taxes.update',
+  'tenant-admins.assign-branches',
   'tenant-admins.create',
   'tenant-admins.destroy',
   'tenant-admins.export',
   'tenant-admins.import',
   'tenant-admins.show',
   'tenant-admins.update',
+  'tenant-branches.create',
+  'tenant-branches.destroy',
+  'tenant-branches.lifecycle',
+  'tenant-branches.show',
+  'tenant-branches.update',
   'tenant-roles.create',
   'tenant-roles.destroy',
   'tenant-roles.show',

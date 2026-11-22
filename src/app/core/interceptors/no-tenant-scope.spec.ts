@@ -37,7 +37,7 @@ describe('tenant scope contract', () => {
    * store from. Anywhere else it is a leak.
    */
   it('names the header only in the interceptor that owns the pre-token case', () => {
-    expect(scan(() => true, /X-Tenant-ID/i)).toEqual([
+    expect(scan(() => true, /X-Tenant-(?:ID|Code)/i)).toEqual([
       '/src/app/core/interceptors/tenant-identity.interceptor.ts',
     ]);
   });

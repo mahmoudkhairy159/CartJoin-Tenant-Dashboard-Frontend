@@ -1,5 +1,6 @@
 import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog } from '@angular/material/dialog';
 import { auditEntityType } from '@shared/utils/entity-destinations';
 import {
   DetailTabsComponent,
@@ -21,6 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
@@ -40,6 +42,7 @@ import { personInitials } from '@shared/utils/person-initials';
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
 import { TENANT_ADMIN_PERMISSIONS } from '../../tenant-admins.permissions';
 import { createTenantAdminActions } from '../../tenant-admin-actions';
+import { StaffBranchAccessDialogComponent } from '../../staff-branch-access-dialog.component';
 
 @Component({
   selector: 'app-tenant-admin-detail',
@@ -77,6 +80,18 @@ export class TenantAdminDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly access = inject(TenantFeatureAccessStore);
   private readonly actions = createTenantAdminActions(this.adminsApi);
+  private readonly dialog = inject(MatDialog);
+  private readonly session = inject(SessionStore);
+  readonly isOwner = computed(() => Boolean(this.session.tenantAdmin()?.is_owner));
+
+  openBranchAccess(admin: TenantAdmin): void {
+    this.dialog.open<StaffBranchAccessDialogComponent, TenantAdmin, boolean>(StaffBranchAccessDialogComponent, {
+      data: admin,
+      panelClass: 'app-dialog-panel',
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((updated) => {
+      if (updated) this.reload();
+    });
+  }
 
   readonly updatePermission = TENANT_ADMIN_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ADMIN_PERMISSIONS.destroy;

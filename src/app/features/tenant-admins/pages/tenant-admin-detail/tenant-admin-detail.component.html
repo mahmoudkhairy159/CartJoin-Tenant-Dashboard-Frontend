@@ -41,9 +41,17 @@
             variant="neutral"
           />
         }
+        @if (currentAdmin.branch_access_restricted) {
+          <span>{{ 'tenantAdmins.branchAccess.restricted' | translate }}</span>
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
+        @if (isOwner() && !currentAdmin.is_owner && !currentAdmin.deleted_by_user_at) {
+          <app-action-button variant="secondary" icon="ri-map-pin-line" (clicked)="openBranchAccess(currentAdmin)">
+            {{ 'tenantAdmins.branchAccess.title' | translate }}
+          </app-action-button>
+        }
         <app-action-button
           *appHasPermission="updatePermission"
           variant="primary"

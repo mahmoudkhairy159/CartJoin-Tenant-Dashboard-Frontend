@@ -50,7 +50,7 @@ export class TenantFeatureAccessStore {
   readonly scope = computed(() => {
     const credential = this.session.credential();
     const admin = this.session.tenantAdmin();
-    return credential && admin
+    return credential && admin && !admin.branch_access_restricted
       ? JSON.stringify([credential.sessionId ?? credential.token, admin.tenant_id, admin.id, admin.role])
       : null;
   });

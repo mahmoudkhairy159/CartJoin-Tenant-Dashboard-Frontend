@@ -1,0 +1,32 @@
+// ---------------------------------------------------------------------------
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**) at commit 1427b779. Regenerate with:
+//   bun run gen:types
+// ---------------------------------------------------------------------------
+// Source: Modules/Tenant/App/Enums/TenantBranchStatus.php  (backed by int)
+
+export const TenantBranchStatus = {
+  DRAFT: 1,
+  ACTIVE: 2,
+  CLOSING: 3,
+  ARCHIVED: 4,
+} as const;
+
+export type TenantBranchStatus = (typeof TenantBranchStatus)[keyof typeof TenantBranchStatus];
+
+export const TenantBranchStatusValues: readonly TenantBranchStatus[] = Object.values(TenantBranchStatus);
+
+/**
+ * Fallback display labels. The backend's label() returns translation keys, not
+ * text, so labels are owned here. Wire these through the i18n service for ar.
+ */
+export const TenantBranchStatusLabels: Record<TenantBranchStatus, string> = {
+  [TenantBranchStatus.DRAFT]: 'Draft',
+  [TenantBranchStatus.ACTIVE]: 'Active',
+  [TenantBranchStatus.CLOSING]: 'Closing',
+  [TenantBranchStatus.ARCHIVED]: 'Archived',
+};
+
+export function isTenantBranchStatus(value: unknown): value is TenantBranchStatus {
+  return (TenantBranchStatusValues as readonly unknown[]).includes(value);
+}

@@ -1,4 +1,7 @@
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { TenantBranchesApiService } from './services/tenant-branches-api.service';
 
@@ -19,8 +22,7 @@ export interface TenantBranchActionOutcome {
  * The confirmed delete a branch record exposes, shared by the list and detail
  * screens so the dialog copy and toast keys cannot drift apart.
  *
- * Branches have no active state (R-105), so there is deliberately no toggle.
- * Delete uses a simple confirm naming the branch — not type-to-confirm.
+ * Read the removal preview before confirming permanent deletion.
  *
  * Must be called from an injection context (a component field initializer).
  */
@@ -28,24 +30,37 @@ export function createTenantBranchActions(
   branchesApi: TenantBranchesApiService,
 ): TenantBranchActions {
   const confirm = createConfirmAction();
+  const destroyRef = inject(DestroyRef);
+  const toast = inject(ToastService);
 
   return {
     confirmDelete(branch, outcome) {
-      confirm.run(
-        {
-          title: 'tenantBranches.delete.title',
-          body: 'tenantBranches.delete.prompt',
-          bodyParams: { name: branch.name },
-          confirmLabel: 'tenantBranches.actions.delete',
-          destructive: true,
+      branchesApi.removalPreview(branch.id).pipe(takeUntilDestroyed(destroyRef)).subscribe({
+        next: (preview) => {
+          if (!preview?.can_delete) {
+            toast.error('tenantBranches.operations.cannotDelete');
+            return;
+          }
+          confirm.run(
+            {
+              title: 'tenantBranches.delete.title',
+              body: 'tenantBranches.delete.prompt',
+              bodyParams: { name: branch.name },
+              confirmLabel: 'tenantBranches.actions.delete',
+              destructive: true,
+            },
+            () => branchesApi.destroy(branch.id),
+            {
+              success: 'tenantBranches.delete.success',
+              onSuccess: outcome.onSuccess,
+              onError: outcome.onError,
+            },
+          );
         },
-        () => branchesApi.destroy(branch.id),
-        {
-          success: 'tenantBranches.delete.success',
-          onSuccess: outcome.onSuccess,
-          onError: outcome.onError,
+        error: (error: ApiError) => {
+          if (!outcome.onError?.(error)) toast.error(error.message || 'errors.generic');
         },
-      );
+      });
     },
   };
 }

@@ -85,7 +85,8 @@ export class SuspensionBannerComponent {
   constructor() {
     // The endpoint is gated on `my-tenant-management.show`; asking without it
     // would spend a request to earn a 403 toast on every page load.
-    if (!this.permissions.has(this.session.tenantAdmin()?.role, MY_STORE_PERMISSIONS.show)) {
+    const admin = this.session.tenantAdmin();
+    if (admin?.branch_access_restricted || !this.permissions.has(admin?.role, MY_STORE_PERMISSIONS.show)) {
       return;
     }
 

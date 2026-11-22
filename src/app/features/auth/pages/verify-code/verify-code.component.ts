@@ -76,7 +76,7 @@ export class VerifyCodeComponent {
     }
 
     const code = this.form.getRawValue().code;
-    this.api.verifyOtpCode({ email, code }).subscribe({
+    this.api.verifyOtpCode({ email, code }, this.recovery.workspace()).subscribe({
       next: () => {
         this.submitState.finish();
         this.recovery.verify(code);
@@ -94,7 +94,7 @@ export class VerifyCodeComponent {
       return;
     }
 
-    this.api.resendOtpCode({ email }).subscribe({
+    this.api.resendOtpCode({ email }, this.recovery.workspace()).subscribe({
       next: () => {
         this.submitState.finish();
         this.submitState.setFormError('auth.recovery.verify.resent');

@@ -102,6 +102,9 @@ interface NavSection {
       <div class="sidebar-scroll-area">
         <div class="sidebar-inner">
           <div class="sidebar-menu" id="app-sidebar-navigation">
+            @if (permissionsUnavailable()) {
+              <p class="gray-color px-3" role="status">{{ 'auth.permissionsUnavailable' | translate }}</p>
+            }
             <mat-accordion [displayMode]="'flat'">
               @for (group of navSections(); track group.section) {
                 <span class="sub-title gray-color">{{ group.section | translate }}</span>
@@ -296,6 +299,10 @@ export class SidebarComponent {
 
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+
+  readonly permissionsUnavailable = computed(() =>
+    !this.permissions.isAuthoritative(this.session.tenantAdmin()?.role),
+  );
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);

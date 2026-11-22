@@ -21,6 +21,8 @@ export interface BillingPlan {
   max_products: number | null;
   max_vendors: number | null;
   max_staff: number | null;
+  max_branches?: number | null;
+  max_orders?: number | null;
   marketplace_enabled: boolean;
   is_test: boolean;
   is_active: boolean;
@@ -85,6 +87,7 @@ export interface BillingInvoice {
   total: string;
   currency_code: string;
   is_test: boolean;
+  live_payment_available?: boolean;
   paid_at: string | null;
   period_starts_at: string;
   period_ends_at: string;
@@ -95,6 +98,9 @@ export interface SetupReadiness {
   steps: Record<string, boolean>;
   ready: boolean;
   provider_mode: string;
+  launch_required?: boolean;
+  launched_at?: string | null;
+  can_launch?: boolean;
 }
 export type BillingPage<T> = Paginated<T>;
 

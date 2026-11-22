@@ -20,6 +20,7 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -47,6 +48,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { MeasurementPolicyComponent } from '../../measurement-policy/measurement-policy.component';
 import { StorefrontApiService } from '../../services/storefront-api.service';
+import { StorefrontDomainsDialogComponent } from './storefront-domains-dialog.component';
 
 /**
  * The writable fields, named exactly as `UpdateStorefrontSettingsRequest`
@@ -113,6 +115,11 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly injector = inject(Injector);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly dialog = inject(MatDialog);
+
+  openDomains(): void {
+    this.dialog.open(StorefrontDomainsDialogComponent, { panelClass: 'app-dialog-panel' });
+  }
 
   readonly textMaxLength = STOREFRONT_TEXT_MAX_LENGTH;
   readonly messageMaxLength = STOREFRONT_MESSAGE_MAX_LENGTH;

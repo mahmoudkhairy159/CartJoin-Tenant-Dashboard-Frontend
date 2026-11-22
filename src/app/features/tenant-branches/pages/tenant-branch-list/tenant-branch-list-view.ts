@@ -51,6 +51,11 @@ export function buildTenantBranchColumns(
       header: i18n.instant('tenantBranches.list.columns.type'),
       cell: (branch) => branch.address?.type_label ?? dash,
     },
+    {
+      key: 'status',
+      header: i18n.instant('tenantBranches.operations.status'),
+      cell: (branch) => branch.status_label ?? i18n.instant('tenantBranches.detail.emptyValue'),
+    },
     { key: 'actions', header: i18n.instant('tenantBranches.list.actions') },
   ];
 

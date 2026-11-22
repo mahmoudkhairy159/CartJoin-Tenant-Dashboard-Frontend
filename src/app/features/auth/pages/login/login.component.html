@@ -15,6 +15,21 @@
 
     <div class="login-fields">
       <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-medium gray-color" for="login-workspace">
+          {{ 'auth.workspace' | translate }}
+        </label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <input
+            id="login-workspace" matInput dir="ltr" type="text" formControlName="workspace"
+            autocapitalize="none" spellcheck="false" autocomplete="off"
+            [attr.aria-describedby]="fieldError('workspace') ? 'login-workspace-error' : null"
+          />
+        </mat-form-field>
+        @if (fieldError('workspace'); as error) {
+          <p class="app-field-error" id="login-workspace-error" role="alert">{{ error | translate }}</p>
+        }
+      </div>
+      <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-medium gray-color" for="login-identity">
           {{ 'auth.login.identity' | translate }} <span>*</span>
         </label>
@@ -50,7 +65,8 @@
       >
         <!-- Paired with the field it resets, rather than stranded below the
              form where it competes with the submit button. -->
-        <a passwordFieldAction routerLink="/auth/forgot-password" class="main-color fw-medium">
+        <a passwordFieldAction routerLink="/auth/forgot-password" class="main-color fw-medium"
+          [queryParams]="{ workspace: form.controls.workspace.value || null }">
           {{ 'auth.login.forgotPassword' | translate }}
         </a>
       </app-password-field>

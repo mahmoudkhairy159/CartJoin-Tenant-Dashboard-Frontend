@@ -1,24 +1,14 @@
+import { TenantBranchStatus } from '@domain/enums/tenant-branch-status';
 import { FilterSpec, ListQuery } from '@shared/utils/list-query';
 
 /**
- * Branches have **no filters** on this surface.
- *
- * `TenantBranchFilter` implements only `search()` and `tenantId()`, and
- * `TenantBranchController::indexFilters()` merges
- * `['tenant_id' => $this->tenantId()]` over the request, so the acting store is
- * fixed and the one remaining filter is not ours to send.
- *
- * The controller also accepts `createdBetween`, `createdBy` and `updatedBy`, but
- * the filter class implements none of them: the platform's filter mechanism
- * ignores a key with no matching method, so a request carrying them returns the
- * *unfiltered* collection. They are deliberately not declared — a control that
- * looks like it works while doing nothing is worse than no control.
+ * The branch list uses search. Lookup callers can also request a status.
  */
 export type TenantBranchFilters = Record<never, never>;
 
 export const TENANT_BRANCH_FILTER_SPEC: FilterSpec<TenantBranchFilters> = {};
 
-export type TenantBranchListQuery = ListQuery<TenantBranchFilters>;
+export type TenantBranchListQuery = ListQuery<TenantBranchFilters> & { status?: TenantBranchStatus };
 
 /**
  * `BaseController::indexSortableColumns()` — the branch index goes through

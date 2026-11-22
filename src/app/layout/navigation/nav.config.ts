@@ -813,6 +813,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: REPORT_PERMISSIONS.show,
           },
           {
+            label: 'reports.branchOperations.title',
+            icon: 'ri-map-pin-line',
+            route: '/reports/branch-operations',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
             label: 'shoppingFunnel.title',
             icon: 'ri-filter-line',
             route: '/reports/shopping-funnel',

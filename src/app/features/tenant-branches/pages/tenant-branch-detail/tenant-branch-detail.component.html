@@ -47,6 +47,18 @@
   @if (branch(); as currentBranch) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
+        <app-info-card [title]="'tenantBranches.operations.title' | translate">
+          @if (currentBranch.status_label) {
+            <p>{{ currentBranch.status_label }}</p>
+          }
+          @if (currentBranch.is_default) {
+            <p>{{ 'tenantBranches.operations.defaultCurrent' | translate }}</p>
+          }
+          <app-action-button *appHasPermission="branchesLifecyclePermission" variant="secondary"
+            icon="ri-settings-3-line" (clicked)="openOperations(currentBranch)">
+            {{ 'tenantBranches.operations.manage' | translate }}
+          </app-action-button>
+        </app-info-card>
         <div class="app-detail-tabs__panel">
           <div class="branch-detail__grid">
             <div class="branch-detail__grid-item">

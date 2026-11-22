@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { map, Observable, of, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { BillingCycle } from '@domain/enums/billing-cycle';
@@ -79,6 +80,7 @@ interface QuoteReview {
 export class BillingComponent {
   private readonly api = inject(BillingApiService);
   private readonly access = inject(TenantFeatureAccessStore);
+  private readonly session = inject(SessionStore);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(I18nService);
@@ -100,7 +102,8 @@ export class BillingComponent {
   readonly invoices = computed(() => this.invoiceResults()?.items ?? []);
   readonly readiness = signal<SetupReadiness | null>(null);
   readonly review = signal<QuoteReview | null>(null);
-  readonly resources = ['products', 'vendors', 'staff'] as const;
+  readonly resources = ['products', 'vendors', 'staff', 'branches', 'orders'] as const;
+  readonly isOwner = computed(() => Boolean(this.session.tenantAdmin()?.is_owner));
   readonly cycles = BillingCycle;
   readonly invoiceStatuses = BillingInvoiceStatus;
   /** Invoice state → chip tone: pending waits, paid is done, void is inert, failed needs action. */
@@ -259,6 +262,43 @@ export class BillingComponent {
   }
   testPay(invoice: BillingInvoice, succeeded: boolean): void {
     this.write(this.api.testPayment(invoice.id, succeeded, crypto.randomUUID()));
+  }
+  startLivePayment(invoice: BillingInvoice): void {
+    if (this.busy() || this.confirmRetry() || !invoice.live_payment_available) return;
+    this.busy.set(true);
+    this.actionErrors.set([]);
+    this.api.paymentSession(invoice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (session) => {
+        this.busy.set(false);
+        const redirect = session ? this.paymentRedirect(session.redirect_url) : null;
+        if (redirect) location.assign(redirect.href);
+        else this.actionErrors.set(['billing.livePaymentUnavailable']);
+      },
+      error: (failure: ApiError) => {
+        this.busy.set(false);
+        this.actionErrors.set([failure.message || 'billing.livePaymentUnavailable']);
+        this.loadInvoices();
+      },
+    });
+  }
+
+  launch(): void {
+    if (this.busy() || this.confirmRetry() || !this.isOwner() || !this.readiness()?.can_launch) return;
+    const data: ConfirmDialogData = { title: 'billing.launch', body: 'billing.launchPrompt', confirmLabel: 'billing.launch' };
+    this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent,
+      { data, panelClass: 'app-dialog-panel' },
+    ).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmed) => {
+      if (confirmed) this.write(this.api.launch());
+    });
+  }
+
+  private paymentRedirect(value: string): URL | null {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+    } catch {
+      return null;
+    }
   }
   cancelChange(): void {
     this.write(this.api.cancelChange());

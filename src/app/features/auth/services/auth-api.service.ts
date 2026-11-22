@@ -13,6 +13,7 @@ import {
   TokenResponse,
   VerifyOtpCodeRequest,
 } from '@core/auth/auth.models';
+import { workspaceAuthOptions } from '@core/auth/workspace-auth-context';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 
 /**
@@ -32,8 +33,8 @@ import { TenantAdmin } from '@domain/models/tenant-admin.model';
 export class AuthApiService {
   private readonly api = inject(ApiClient);
 
-  login(payload: LoginRequest): Observable<LoginResponse | undefined> {
-    return this.api.post<LoginResponse>('/auth/login', payload);
+  login(payload: LoginRequest, workspace?: string): Observable<LoginResponse | undefined> {
+    return this.api.post<LoginResponse>('/auth/login', payload, workspaceAuthOptions(workspace));
   }
 
   logout(): Observable<void | undefined> {
@@ -64,19 +65,23 @@ export class AuthApiService {
     return this.api.delete<void>('/auth/account');
   }
 
-  forgotPassword(payload: ForgotPasswordRequest): Observable<void | undefined> {
-    return this.api.post<void>('/forgot-password', payload);
+  forgotPassword(payload: ForgotPasswordRequest, workspace?: string): Observable<void | undefined> {
+    return this.api.post<void>('/forgot-password', payload, workspaceAuthOptions(workspace));
   }
 
-  resendOtpCode(payload: ForgotPasswordRequest): Observable<void | undefined> {
-    return this.api.post<void>('/resend-otp-code', payload);
+  resendOtpCode(payload: ForgotPasswordRequest, workspace?: string): Observable<void | undefined> {
+    return this.api.post<void>('/resend-otp-code', payload, workspaceAuthOptions(workspace));
   }
 
-  verifyOtpCode(payload: VerifyOtpCodeRequest): Observable<void | undefined> {
-    return this.api.post<void>('/verify-otp-code', payload);
+  verifyOtpCode(payload: VerifyOtpCodeRequest, workspace?: string): Observable<void | undefined> {
+    return this.api.post<void>('/verify-otp-code', payload, workspaceAuthOptions(workspace));
   }
 
-  resetPassword(payload: ResetPasswordRequest): Observable<void | undefined> {
-    return this.api.post<void>('/reset-password', payload);
+  resetPassword(payload: ResetPasswordRequest, workspace?: string): Observable<void | undefined> {
+    return this.api.post<void>('/reset-password', payload, workspaceAuthOptions(workspace));
+  }
+
+  acceptInvitation(payload: { token: string; password: string; password_confirmation: string }, workspace: string) {
+    return this.api.post<void>('/auth/accept-invitation', payload, workspaceAuthOptions(workspace));
   }
 }

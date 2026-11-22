@@ -24,6 +24,9 @@ export class BillingApiService {
   readiness() {
     return this.api.get<SetupReadiness>('onboarding');
   }
+  launch() {
+    return this.api.post<SetupReadiness>('onboarding/launch');
+  }
   invoices(page = 1, perPage?: number) {
     return this.api.get<BillingPage<BillingInvoice>>(this.base + '/invoices', {
       params: offsetPageParams(page, perPage),
@@ -46,6 +49,11 @@ export class BillingApiService {
       succeeded,
       event_id: eventId,
     });
+  }
+  paymentSession(invoiceId: number) {
+    return this.api.post<{ session_id: string; redirect_url: string }>(
+      this.base + `/invoices/${invoiceId}/payment-session`,
+    );
   }
   cancelChange() {
     return this.api.delete(this.base + '/changes/scheduled');

@@ -88,6 +88,7 @@ export class MyStoreApiService {
       .post<Tenant>('me/update-owners', payload)
       .pipe(tap((tenant) => this.store.set(tenant ?? null)));
   }
+
 }
 
 /** Laravel reads `PUT` bodies from `_method` when the request is multipart. */
