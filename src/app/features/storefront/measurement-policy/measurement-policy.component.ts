@@ -38,7 +38,7 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
             (p.enabled ? 'shoppingMeasurementPolicy.enabled' : 'shoppingMeasurementPolicy.off')
               | translate
           }}
-          Â· {{ 'shoppingMeasurementPolicy.version' | translate }} <bdi>{{ p.notice_version }}</bdi>
+          · {{ 'shoppingMeasurementPolicy.version' | translate }} <bdi>{{ p.notice_version }}</bdi>
         </p>
         <p class="measurement-policy__notice" [attr.lang]="language()" dir="auto">{{ p.notice[language()] }}</p>
         <p>{{ 'shoppingMeasurementPolicy.changeEffect' | translate }}</p>
