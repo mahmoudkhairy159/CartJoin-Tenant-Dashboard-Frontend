@@ -50,8 +50,16 @@
           {{ summary | translate }}
         </app-alert>
       }
+      @if (revisionConflict()) {
+        <app-action-button variant="secondary" (clicked)="reload(true)">
+          {{ 'settingsRevision.reload' | translate }}
+        </app-action-button>
+      }
 
       <p class="muted-color mb-15">{{ 'storeSettings.description' | translate }}</p>
+      <p *appHasPermission="guestCheckoutPermission" class="muted-color mb-15">
+        <a routerLink="/storefront/settings">{{ 'storeSettings.guestCheckoutLink' | translate }}</a>
+      </p>
 
       <!-- Iterated from the response: the field set is the server's, not ours. -->
       @if (writableRows().length === 0) {
@@ -78,7 +86,7 @@
               @let hintId = 'setting-' + row.key + '-hint';
               <app-entity-select
                 [attr.data-testid]="'setting-' + row.key"
-                [label]="picker.label ? (picker.label | translate) : row.display_name"
+                [label]="picker.label ? (picker.label | translate) : labelFor(row)"
                 [placeholder]="picker.placeholder | translate"
                 [source]="picker.source"
                 [reloadToken]="parentId"
@@ -103,7 +111,7 @@
                 (change)="setValue(row.key, $event.checked)"
                 [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
               >
-                {{ row.display_name }}
+                {{ labelFor(row) }}
               </mat-checkbox>
               @if (fieldError(row.key); as error) {
                 <p
@@ -119,10 +127,23 @@
                   class="d-block mb-12 fw-medium gray-color"
                   [attr.for]="'setting-' + row.key"
                 >
-                  {{ row.display_name }}
+                  {{ labelFor(row) }}
                 </label>
 
-                @if (row.type === valueTypes.NUMBER) {
+                @if (row.key === 'default_locale') {
+                  <select
+                    [id]="'setting-' + row.key"
+                    class="form-select"
+                    [attr.data-testid]="'setting-' + row.key"
+                    [ngModel]="valueOf(row.key)"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setValue(row.key, $event)"
+                  >
+                    <option [ngValue]="null">{{ 'storeSettings.locales.inherit' | translate }}</option>
+                    <option value="en">{{ 'storeSettings.locales.en' | translate }}</option>
+                    <option value="ar">{{ 'storeSettings.locales.ar' | translate }}</option>
+                  </select>
+                } @else if (row.type === valueTypes.NUMBER) {
                   <input
                     [id]="'setting-' + row.key"
                     class="input-control"
@@ -176,7 +197,7 @@
           <dl class="settings__readonly">
             @for (row of readOnlyRows(); track row.key) {
               <div>
-                <dt class="fw-medium">{{ row.display_name }}</dt>
+                <dt class="fw-medium">{{ labelFor(row) }}</dt>
                 <dd class="gray-color mb-0">{{ displayValue(row) }}</dd>
               </div>
             }
@@ -191,7 +212,7 @@
           variant="primary"
           icon="ri-save-line"
           testId="save-store-settings"
-          [disabled]="saving()"
+          [disabled]="saving() || revisionConflict()"
           (clicked)="save()"
         >
           {{ 'actions.save' | translate }}
@@ -201,11 +222,16 @@
           variant="secondary"
           icon="ri-refresh-line"
           testId="reload-store-settings"
-          (clicked)="reload()"
+          (clicked)="reload(true)"
         >
           {{ 'storeSettings.reload' | translate }}
         </app-action-button>
       </div>
+      @if (settingsRevision()) {
+        <app-settings-history path="settings" [revision]="settingsRevision()"
+          [dirty]="isDirty() || saving() || revisionConflict()"
+          [canWrite]="canManage()" (restored)="reload(true)" />
+      }
     }
   </mat-card-content>
 </mat-card>

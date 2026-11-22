@@ -9,7 +9,7 @@
   />
 } @else {
   <app-entity-card [title]="'storefront.home.title' | translate">
-    <div entityCardActions class="d-flex align-items-center storefront-list__toolbar">
+    <div entityCardActions class="d-flex flex-wrap align-items-center storefront-list__toolbar">
       <app-action-button
         variant="secondary"
         icon="ri-add-fill"
@@ -22,19 +22,46 @@
         variant="primary"
         icon="ri-save-line"
         testId="save-home-config"
-        [disabled]="busy()"
+        [disabled]="busy() || conflict()"
         (clicked)="submit()"
       >
-        {{ 'actions.save' | translate }}
+        {{ (workspace() ? 'storefront.design.save' : 'actions.save') | translate }}
       </app-action-button>
+      @if (workspace(); as state) {
+        <app-storefront-preview-controls [(locale)]="previewLocale" [(mobile)]="previewMobile"
+          [disabled]="busy() || previewPending()" />
+        <app-action-button variant="secondary" testId="preview-storefront-home"
+          [disabled]="busy() || hasUnsavedChanges() || conflict() || !state.preview_url"
+          [loading]="previewPending()" (clicked)="preview()">
+          {{ 'storefront.design.preview' | translate }}
+        </app-action-button>
+        <app-action-button variant="primary" testId="publish-storefront-home"
+          [disabled]="busy() || hasUnsavedChanges() || conflict() || !canPublish()" (clicked)="publish()">
+          {{ 'storefront.design.publish' | translate }}
+        </app-action-button>
+      }
     </div>
 
     <!-- Order is the array order: there is no sort field on a section. -->
     <p class="muted-color mb-15">{{ 'storefront.home.description' | translate }}</p>
+    @if (workspace()) {
+      <p class="muted-color mb-15">{{ 'storefront.publications.homeDraftHint' | translate }}</p>
+    }
+
+    @if (previewStatus(); as message) {
+      <app-alert [tone]="message === 'storefront.design.previewOpened' ? 'info' : 'warning'">
+        {{ message | translate }}
+      </app-alert>
+    }
 
     @if (formError(); as summary) {
       <app-alert tone="danger" data-testid="storefront-home-error">
         {{ summary | translate }}
+        @if (conflict()) {
+          <app-action-button variant="secondary" (clicked)="reload()">
+            {{ 'storefront.design.reloadDraft' | translate }}
+          </app-action-button>
+        }
       </app-alert>
     }
 
@@ -43,7 +70,7 @@
         {{ 'storefront.home.empty' | translate }}
       </p>
     } @else {
-      @for (section of sections(); track $index) {
+      @for (section of sections(); track $index; let sectionIndex = $index) {
         <section
           class="storefront-list__grid-item mb-25"
           [attr.data-testid]="'home-section-' + $index"
@@ -288,9 +315,29 @@
                 }
               </div>
             </div>
+            @if (workspace() && usesLimit(section.type)) {
+              @for (locale of locales; track locale) {
+                <div class="col-lg-4 col-md-6">
+                  <label class="tagus-form-group d-flex flex-column gap-1">
+                    {{ ('storefront.publications.heading.' + locale) | translate }}
+                    <input class="input-control" type="text" [attr.maxlength]="labelMaxLength"
+                      [value]="section.labels?.[locale] ?? ''" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                      [attr.aria-invalid]="localizedLabelError(sectionIndex, locale) ? 'true' : null"
+                      (input)="setLocalizedLabel(sectionIndex, locale, $any($event.target).value)" />
+                  </label>
+                  @if (localizedLabelError(sectionIndex, locale); as error) {
+                    <p class="storefront-list__field-error" role="alert">{{ error | translate }}</p>
+                  }
+                </div>
+              }
+            }
           </div>
         </section>
       }
     }
   </app-entity-card>
+  @if (workspace()) {
+    <app-storefront-publications area="home-config" [disabled]="busy() || conflict() || hasUnsavedChanges()"
+      (restored)="restore($event)" />
+  }
 }

@@ -52,6 +52,22 @@ describe('StoreSettingsComponent', () => {
 
   afterEach(() => http.verify());
 
+  it('links permitted staff to the storefront guest checkout editor instead of rendering a second switch', () => {
+    setUp({
+      allow_guest_checkout: {
+        value: true,
+        type: ConfigValueType.BOOLEAN,
+        display_name: 'Allow Guest Checkout',
+        writable: true,
+      },
+    });
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[data-testid="setting-allow_guest_checkout"]')).toBeNull();
+    expect(host.querySelector('a[href="/storefront/settings"]')?.textContent?.trim())
+      .toBe('storeSettings.guestCheckoutLink');
+  });
+
   /**
    * `UpdateTenantSettingRequest` keys its 422 by the setting key itself —
    * which is exactly how the controls here are keyed. Before this the refusal

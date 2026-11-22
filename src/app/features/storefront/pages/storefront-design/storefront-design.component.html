@@ -62,6 +62,8 @@
               </div>
             }
           </div>
+          <app-storefront-preview-controls [(locale)]="previewLocale" [(mobile)]="previewMobile"
+            [disabled]="busy() || previewPending()" />
         }
         <div class="design-toolbar-actions">
           <app-action-button
@@ -178,6 +180,19 @@
               </div>
             }
           </ng-container>
+        </div>
+      </app-entity-card>
+
+      <app-entity-card [title]="'storefront.publications.announcement' | translate">
+        <p class="muted-color">{{ 'storefront.publications.announcementHint' | translate }}</p>
+        <div class="app-form-grid" formGroupName="announcement_text">
+          @for (locale of locales; track locale) {
+            <label class="tagus-form-group d-flex flex-column gap-1">
+              {{ ('storefront.publications.' + locale) | translate }}
+              <input class="input-control" [formControlName]="locale" [maxlength]="announcementLimit"
+                [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" />
+            </label>
+          }
         </div>
       </app-entity-card>
 
@@ -366,4 +381,6 @@
       </app-action-button>
     </div>
   </form>
+  <app-storefront-publications area="design" [disabled]="busy() || conflict() || hasUnsavedChanges()"
+    (restored)="restore($event)" />
 }

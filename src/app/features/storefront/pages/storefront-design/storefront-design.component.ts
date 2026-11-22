@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,7 +14,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
@@ -27,6 +26,9 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { formWriteOptions } from '@shared/forms/form-write-options';
 
 import { StorefrontApiService } from '../../services/storefront-api.service';
+import { createStorefrontPreview } from '../../services/storefront-preview';
+import { StorefrontPublicationsComponent } from '../storefront-publications.component';
+import { StorefrontPreviewControlsComponent } from '../storefront-preview-controls.component';
 import {
   CHROME_FIELDS,
   COLOR_FIELDS,
@@ -34,6 +36,7 @@ import {
   DESIGN_SECTIONS,
   DESIGN_TEMPLATES,
   DESIGN_THEMES,
+  DesignLocale,
   DesignTemplate,
   HERO_FIELDS,
   TEMPLATE_FIELDS,
@@ -45,6 +48,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const HERO_LIMITS = { heading: 180, description: 1200, primary_label: 80, secondary_label: 80 };
 const SITE_NAME_LIMIT = 120;
 const LOGO_URL_LIMIT = 2048;
+const ANNOUNCEMENT_LIMIT = 255;
 const PREVIEW_PAGES = [
   { path: '/', template: 'home' },
   { path: '/shop', template: 'shop' },
@@ -77,6 +81,8 @@ type PreviewPath = (typeof PREVIEW_PAGES)[number]['path'];
     EntityCardComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    StorefrontPublicationsComponent,
+    StorefrontPreviewControlsComponent,
   ],
   templateUrl: './storefront-design.component.html',
   styleUrl: './storefront-design.component.scss',
@@ -85,8 +91,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(StorefrontApiService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly browser = inject(DOCUMENT).defaultView;
-  private endPreview?: (close: boolean) => void;
+  private readonly popup = createStorefrontPreview();
 
   readonly workspace = signal<StorefrontDesignWorkspace | null>(null);
   readonly busy = signal(false);
@@ -94,8 +99,11 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   readonly errors = signal<string[]>([]);
   readonly conflict = signal(false);
   readonly feedback = signal('');
-  readonly previewStatus = signal('');
-  readonly previewPending = signal(false);
+  readonly previewStatus = this.popup.status;
+  readonly previewPending = this.popup.pending;
+  readonly previewLocale = signal<DesignLocale>('en');
+  readonly previewMobile = signal(false);
+  readonly announcementLimit = ANNOUNCEMENT_LIMIT;
   readonly locales = DESIGN_LOCALES;
   readonly themes = DESIGN_THEMES;
   readonly heroFields = HERO_FIELDS;
@@ -120,6 +128,9 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     site_name: ['', Validators.maxLength(SITE_NAME_LIMIT)],
     logo_url: this.assetUrlControl(),
+    announcement_text: this.fb.group(
+      mapFields(DESIGN_LOCALES, () => this.fb.control('', Validators.maxLength(ANNOUNCEMENT_LIMIT))),
+    ),
     hero: this.fb.group({ en: this.heroForm(), ar: this.heroForm() }),
     colors: this.fb.group({ noir: this.colorForm(), ivory: this.colorForm() }),
     chrome: this.fb.group(mapFields(CHROME_FIELDS, () => this.assetUrlControl())),
@@ -147,7 +158,6 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.endPreview?.(true));
     this.reload();
   }
 
@@ -195,6 +205,14 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     );
   }
 
+  restore(id: number): void {
+    if (this.hasUnsavedChanges()) return;
+    this.write(
+      (revision) => this.api.restoreDesign(revision, id, formWriteOptions()),
+      'storefront.publications.restored',
+    );
+  }
+
   selectTemplate(key: string): void {
     const template = this.templates.find((item) => item === key);
     if (template) this.selectedTemplate.set(template);
@@ -207,9 +225,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
 
   preview(): void {
     const state = this.workspace();
-    const browser = this.browser;
     if (
-      !browser ||
       !state?.preview_url ||
       !state.preview_tenant_key ||
       this.hasUnsavedChanges() ||
@@ -217,82 +233,16 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     )
       return;
 
-    this.endPreview?.(true);
-    this.previewStatus.set('');
-    let target: URL;
-    try {
-      target = new URL(state.preview_url);
-    } catch {
-      this.previewStatus.set('storefront.design.previewUnavailable');
-      return;
-    }
-
-    const local = isLocalHost(browser.location.hostname);
-    const localTarget = local && target.protocol === 'http:' && isLocalHost(target.hostname);
-    if (
-      (!localTarget && target.protocol !== 'https:') ||
-      target.username ||
-      target.password ||
-      target.pathname !== '/' ||
-      target.search ||
-      target.hash
-    ) {
-      this.previewStatus.set('storefront.design.previewUnavailable');
-      return;
-    }
-
-    const nonce = browser.crypto.randomUUID();
-    const design = state.draft;
-    const tenantKey = state.preview_tenant_key;
-    target.pathname =
-      this.previewPath() === '/product'
-        ? '/product/' + encodeURIComponent(this.previewProductSlug().trim())
-        : this.previewPath();
-    target.searchParams.set('designPreview', nonce);
-    target.searchParams.set('previewOrigin', browser.location.origin);
-    const popup = browser.open(target.href, '_blank');
-    if (!popup) {
-      this.previewStatus.set('storefront.design.previewBlocked');
-      return;
-    }
-
-    const onMessage = (event: MessageEvent<unknown>) => {
-      if (event.source !== popup || event.origin !== target.origin) return;
-      if (!event.data || typeof event.data !== 'object' || !('type' in event.data)) return;
-      if (!('nonce' in event.data) || event.data.nonce !== nonce) return;
-      if (!('tenantKey' in event.data) || event.data.tenantKey !== tenantKey) return;
-
-      if (event.data.type === 'cartjoin:design-preview:ready') {
-        popup.postMessage(
-          {
-            type: 'cartjoin:design-preview:apply',
-            nonce,
-            tenantKey,
-            design,
-            banners: state.preview_banners,
-          },
-          target.origin,
-        );
-      }
-      if (event.data.type === 'cartjoin:design-preview:applied') {
-        this.endPreview?.(false);
-        this.previewStatus.set('storefront.design.previewOpened');
-      }
-    };
-
-    this.previewPending.set(true);
-    browser.addEventListener('message', onMessage);
-    const timeout = browser.setTimeout(() => {
-      this.endPreview?.(true);
-      this.previewStatus.set('storefront.design.previewTimeout');
-    }, 12_000);
-    this.endPreview = (close) => {
-      browser.removeEventListener('message', onMessage);
-      browser.clearTimeout(timeout);
-      if (close) popup.close();
-      this.endPreview = undefined;
-      this.previewPending.set(false);
-    };
+    const path = this.previewPath() === '/product'
+      ? '/product/' + encodeURIComponent(this.previewProductSlug().trim())
+      : this.previewPath();
+    this.popup.open({
+      url: state.preview_url,
+      tenantKey: state.preview_tenant_key,
+      path,
+      locale: this.previewLocale(),
+      mobile: this.previewMobile(),
+    }, of({ design: state.draft, banners: state.preview_banners }));
   }
 
   private heroForm() {
@@ -340,11 +290,12 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     this.busy.set(true);
     this.feedback.set('');
     this.errors.set([]);
+    const edited = stableDesign(this.form.getRawValue());
     request(state.revision)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.apply(updated);
+          this.apply(updated, stableDesign(this.form.getRawValue()) === edited);
           if (updated) this.feedback.set(success);
         },
         error: (error: ApiError) => {
@@ -363,17 +314,22 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
-  private apply(state: StorefrontDesignWorkspace | undefined): void {
+  private apply(state: StorefrontDesignWorkspace | undefined, resetForm = true): void {
     this.busy.set(false);
     if (!state) {
       this.loadError.set('errors.generic');
       return;
     }
     this.workspace.set(state);
+    this.conflict.set(false);
+    this.errors.set([]);
+    this.feedback.set('');
+    if (!resetForm) return;
     const draft = state.draft;
     this.form.reset({
       site_name: draft?.site_name ?? '',
       logo_url: draft?.logo_url ?? '',
+      announcement_text: formFields(DESIGN_LOCALES, draft?.announcement_text ?? undefined),
       hero: {
         en: formFields(HERO_FIELDS, draft?.hero?.en),
         ar: formFields(HERO_FIELDS, draft?.hero?.ar),
@@ -390,9 +346,6 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
       ),
       sections: mapFields(DESIGN_SECTIONS, (section) => draft?.sections?.[section] ?? null),
     });
-    this.conflict.set(false);
-    this.errors.set([]);
-    this.feedback.set('');
   }
 }
 
@@ -411,10 +364,6 @@ function mapFields<Field extends string, Value>(
     Field,
     Value
   >;
-}
-
-function isLocalHost(hostname: string): boolean {
-  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.localhost');
 }
 
 function httpsAsset(control: AbstractControl<string>) {
@@ -439,6 +388,7 @@ function stableDesign(design: StorefrontDesign): string {
   return JSON.stringify([
     design.site_name?.trim() || '',
     design.logo_url?.trim() || '',
+    ...DESIGN_LOCALES.map((locale) => design.announcement_text?.[locale]?.trim() || ''),
     ...DESIGN_LOCALES.flatMap((locale) =>
       HERO_FIELDS.map((field) => design.hero?.[locale]?.[field]?.trim() || ''),
     ),

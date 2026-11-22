@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { DASHBOARD_PERMISSIONS } from '@features/dashboard/dashboard.permissions';
 import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
@@ -908,6 +909,17 @@ export const routes: Routes = [
           permission: FEATURE_POLICY_PERMISSIONS.manage,
           title: 'featurePolicies.title',
           breadcrumb: 'featurePolicies.title',
+        },
+      },
+      {
+        path: 'settings-overview',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/settings-overview/settings-overview.component').then((module) => module.SettingsOverviewComponent),
+        data: {
+          permission: SETTINGS_OVERVIEW_PERMISSIONS,
+          title: 'settingsOverview.title',
+          breadcrumb: 'settingsOverview.title',
         },
       },
       {

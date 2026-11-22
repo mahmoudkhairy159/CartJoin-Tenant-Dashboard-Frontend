@@ -3,20 +3,25 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { SETTINGS_REVISION, settingsWriteOptions } from '@core/api/settings-revision';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   HomeConfig,
   HomeConfigPayload,
+  HomeLayoutPreview,
+  HomeLayoutWorkspace,
   StorefrontSettings,
   StorefrontSettingsPayload,
 } from '@domain/models/storefront.model';
 
-import { StorefrontDesign, StorefrontDesignWorkspace } from '../storefront-design.model';
+import { DesignLocale, StorefrontDesign, StorefrontDesignWorkspace, StorefrontPublication } from '../storefront-design.model';
 
 export interface StorefrontWriteOptions {
   context?: HttpContext;
+  revision?: string | null;
+  onRevision?: (revision: string | null) => void;
 }
 
 /**
@@ -33,15 +38,25 @@ export interface StorefrontWriteOptions {
 export class StorefrontApiService {
   private readonly api = inject(ApiClient);
 
-  showSettings(): Observable<StorefrontSettings | undefined> {
-    return this.api.get<StorefrontSettings>('storefront/settings');
+  showSettings(onRevision?: (revision: string | null) => void): Observable<StorefrontSettings | undefined> {
+    return this.api.requestWithResponse<StorefrontSettings>('GET', 'storefront/settings')
+      .pipe(map(({ data, headers }) => {
+        onRevision?.(headers.get(SETTINGS_REVISION));
+        return data;
+      }));
   }
 
   updateSettings(
     payload: StorefrontSettingsPayload,
     options: StorefrontWriteOptions = {},
   ): Observable<StorefrontSettings | undefined> {
-    return this.api.put<StorefrontSettings>('storefront/settings', payload, options);
+    return this.api.requestWithResponse<StorefrontSettings>('PUT', 'storefront/settings', {
+      ...settingsWriteOptions(options.revision ?? null, options.context),
+      body: payload,
+    }).pipe(map(({ data, headers }) => {
+      options.onRevision?.(headers.get(SETTINGS_REVISION));
+      return data;
+    }));
   }
 
   showDesign(): Observable<StorefrontDesignWorkspace | undefined> {
@@ -87,6 +102,38 @@ export class StorefrontApiService {
     return this.api
       .get<{ home_config?: HomeConfig | null }>('storefront/home-config')
       .pipe(map((response) => response?.home_config ?? undefined));
+  }
+
+  showHomeEditor(): Observable<HomeLayoutWorkspace | undefined> {
+    return this.api.get<HomeLayoutWorkspace>('storefront/home-config/editor');
+  }
+
+  saveHomeDraft(
+    revision: number, home: HomeConfigPayload, options: StorefrontWriteOptions = {},
+  ): Observable<HomeLayoutWorkspace | undefined> {
+    return this.api.put<HomeLayoutWorkspace>('storefront/home-config/draft', { revision, ...home }, options);
+  }
+
+  previewHome(revision: number, locale: DesignLocale): Observable<HomeLayoutPreview | undefined> {
+    return this.api.get<HomeLayoutPreview>('storefront/home-config/preview', {
+      params: { revision }, headers: { 'Accept-Language': locale },
+    });
+  }
+
+  publishHome(revision: number, options: StorefrontWriteOptions = {}): Observable<HomeLayoutWorkspace | undefined> {
+    return this.api.post<HomeLayoutWorkspace>('storefront/home-config/publish', { revision }, options);
+  }
+
+  previousPublications(area: 'design' | 'home-config'): Observable<readonly StorefrontPublication[] | undefined> {
+    return this.api.get<readonly StorefrontPublication[]>(`storefront/${area}/revisions`);
+  }
+
+  restoreDesign(revision: number, id: number, options: StorefrontWriteOptions = {}): Observable<StorefrontDesignWorkspace | undefined> {
+    return this.api.post<StorefrontDesignWorkspace>(`storefront/design/revisions/${id}/restore`, { revision }, options);
+  }
+
+  restoreHome(revision: number, id: number, options: StorefrontWriteOptions = {}): Observable<HomeLayoutWorkspace | undefined> {
+    return this.api.post<HomeLayoutWorkspace>(`storefront/home-config/revisions/${id}/restore`, { revision }, options);
   }
 
   homeCategories(query: {

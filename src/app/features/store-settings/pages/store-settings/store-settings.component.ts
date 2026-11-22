@@ -12,10 +12,14 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { refreshSettingsOnFocus } from '@core/api/settings-revision';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -32,9 +36,11 @@ import {
   tenantSettingsDiff,
 } from '@domain/models/tenant-setting.model';
 import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
+import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -98,6 +104,7 @@ interface RelationPicker {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
@@ -110,6 +117,7 @@ interface RelationPicker {
     HasPermissionDirective,
     LoadingBlockComponent,
     NotFoundStateComponent,
+    SettingsHistoryComponent,
   ],
   templateUrl: './store-settings.component.html',
   styleUrl: './store-settings.component.scss',
@@ -121,8 +129,11 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
 
   readonly permissions = STORE_SETTINGS_PERMISSIONS;
+  readonly guestCheckoutPermission = STOREFRONT_PERMISSIONS.settings;
   readonly valueTypes = ConfigValueType;
 
   readonly status = signal<PageStatus>('loading');
@@ -132,6 +143,11 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly fieldErrors = signal<Readonly<Record<string, string>>>({});
   readonly saving = signal(false);
   readonly exporting = signal(false);
+  readonly settingsRevision = signal<string | null>(null);
+  readonly revisionConflict = signal(false);
+  readonly canManage = computed(() =>
+    this.permissionService.has(this.session.tenantAdmin()?.role, STORE_SETTINGS_PERMISSIONS.manage),
+  );
 
   private readonly record = signal<TenantSettings | null>(null);
   /** The edited values, keyed the way the payload is. */
@@ -140,9 +156,19 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   readonly dash = translatedComputed(() => this.i18n.instant('storeSettings.emptyValue'));
 
-  readonly rows = computed(() => tenantSettingRows(this.record()));
+  readonly rows = computed(() =>
+    tenantSettingRows(this.record()).filter((row) => row.key !== 'allow_guest_checkout'),
+  );
   readonly writableRows = computed(() => this.rows().filter((row) => row.writable));
   readonly readOnlyRows = computed(() => this.rows().filter((row) => !row.writable));
+  readonly rowLabels = translatedComputed(() =>
+    new Map(this.rows().map((row) => {
+      const key = `storeSettings.settingNames.${row.key}`;
+      const label = this.i18n.instant(key);
+      return [row.key, label === key ? row.display_name : label];
+    })),
+  );
+  readonly labelFor = (row: TenantSettingRow): string => this.rowLabels().get(row.key) ?? row.display_name;
 
   readonly relationPickers: Readonly<Partial<Record<string, RelationPicker>>> = {
     [CURRENCY_SETTING_KEY]: {
@@ -181,6 +207,10 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.reload();
+    refreshSettingsOnFocus(
+      () => this.status() === 'ready' && !this.dirty() && !this.saving() && !this.revisionConflict(),
+      () => this.reload(true),
+    );
   }
 
   hasUnsavedChanges(): boolean {
@@ -197,13 +227,14 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     return this.fieldErrors()[key] ?? null;
   }
 
-  reload(): void {
+  reload(refresh = false): void {
+    if (refresh) this.api.invalidate();
     this.status.set('loading');
     this.formError.set(null);
     this.fieldErrors.set({});
 
     this.api
-      .show()
+      .show((revision) => this.settingsRevision.set(revision))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {
@@ -218,6 +249,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
             ),
           );
           this.dirty.set(false);
+          this.revisionConflict.set(false);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -283,7 +315,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   private updateValues(changes: TenantSettingsPayload): void {
     this.values.update((current) => ({ ...current, ...changes }));
     this.dirty.set(true);
-    this.formError.set(null);
+    if (!this.revisionConflict()) this.formError.set(null);
     this.fieldErrors.update((errors) =>
       Object.fromEntries(Object.entries(errors).filter(([key]) => !Object.hasOwn(changes, key))),
     );
@@ -303,7 +335,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   save(): void {
-    if (this.saving()) {
+    if (this.saving() || this.revisionConflict()) {
       return;
     }
 
@@ -320,7 +352,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     this.fieldErrors.set({});
 
     this.api
-      .update(diff)
+      .update(diff, { revision: this.settingsRevision() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -334,6 +366,11 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
         },
         error: (error: ApiError) => {
           this.saving.set(false);
+          if (error.statusCode === 409) {
+            this.revisionConflict.set(true);
+            this.formError.set('settingsRevision.conflict');
+            return;
+          }
           // 422s here are keyed by setting key, which is exactly what the
           // fields are keyed by — so each one is rendered beside its own
           // control and only what is left over falls back to the summary.

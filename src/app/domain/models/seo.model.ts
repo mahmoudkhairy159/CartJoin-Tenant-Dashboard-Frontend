@@ -129,13 +129,10 @@ export const SEO_SITEMAP_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
 export type SeoSitemapFrequency = (typeof SEO_SITEMAP_FREQUENCIES)[number];
 
 /**
- * The six SEO fields that live on `tenant_settings`.
- *
- * ⚠️ `SeoSettingsController::update` runs `array_filter(..., !== null)` before
- * saving, so **sending `null` does not clear a field** — it is dropped. An
- * empty string is what clears one, which is what the form sends.
+ * Tenant SEO settings and the fields currently stored for compatibility.
  */
 export interface SeoSettings {
+  inactive_fields?: readonly string[];
   seo_google_analytics_id: string | null;
   seo_google_tag_manager_id: string | null;
   seo_facebook_pixel_id: string | null;

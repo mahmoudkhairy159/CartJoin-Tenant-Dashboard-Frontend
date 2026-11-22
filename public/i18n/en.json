@@ -1,4 +1,23 @@
 {
+  "settingsOverview": {
+    "title": "Settings overview"
+  },
+  "settingsRevision": {
+    "conflict": "Someone saved a newer version. Your edits are still here. Review them before loading the latest settings.",
+    "reload": "Discard edits and load latest settings",
+    "history": {
+      "show": "Show change history",
+      "hide": "Hide change history",
+      "loading": "Loading change history",
+      "unavailable": "Could not load change history.",
+      "empty": "No recorded settings changes.",
+      "version": "Revision {{revision}}",
+      "redacted": "Credential status changed.",
+      "restore": "Restore earlier values",
+      "confirm": "Restore the earlier values for the settings in this change?",
+      "restored": "Earlier settings restored."
+    }
+  },
   "cmsLive": {
     "saveDraft": "Save draft",
     "draftSaved": "Draft saved.",
@@ -8273,6 +8292,7 @@
       },
       "hints": {
         "changeFrequency": "What the sitemap tells crawlers about how often pages change",
+        "savedInactive": "Saved but inactive",
         "robots": "Leave empty to use the generated default"
       }
     },
@@ -8286,6 +8306,34 @@
     }
   },
   "storefront": {
+    "publications": {
+      "language": "Preview language",
+      "en": "English",
+      "ar": "Arabic",
+      "windowSize": "Preview size",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "show": "Show publication history",
+      "hide": "Hide publication history",
+      "loadError": "Could not load publication history.",
+      "empty": "No publications recorded.",
+      "restoreDraft": "Use in draft",
+      "restored": "Earlier publication copied to the draft. Publish the draft to make it live.",
+      "scope": {
+        "baseline": "Previous live version",
+        "design": "Design",
+        "home": "Home layout"
+      },
+      "heading": {
+        "en": "English section heading",
+        "ar": "Arabic section heading"
+      },
+      "homeDraftHint": "Save a draft to preview the layout. Publish it when ready. Publishing an empty layout restores the standard home page.",
+      "savedDraft": "Home layout draft saved.",
+      "published": "Home layout published.",
+      "announcement": "Announcement translations",
+      "announcementHint": "Add English and Arabic copy. A blank field uses the message in Storefront settings. The existing display rules and expiry still apply."
+    },
     "domains": {
       "title": "Storefront domains",
       "help": "Verify a hostname you control before making it the primary storefront address. DNS routing and HTTPS also need to be configured for that hostname.",
@@ -8472,6 +8520,7 @@
         "announcementLink": "Enter a storefront path starting with /, or a full link starting with http:// or https://",
         "brandingUrl": "Enter a valid HTTPS image URL"
       },
+      "footerPublicationHint": "Save footer text and links here, then preview and publish them under Storefront Design.",
       "socialLinks": {
         "platform": "Platform",
         "url": "Profile URL",
@@ -9421,6 +9470,23 @@
     }
   },
   "storeSettings": {
+    "settingNames": {
+      "default_locale": "Default storefront language",
+      "currency_id": "Currency",
+      "wallet_spend_limit_percent": "Maximum wallet share of checkout (%)",
+      "vendor_marketplace_enabled": "Vendor marketplace enabled",
+      "return_window_days": "Return window (days)",
+      "payout_hold_days": "Payout hold (days)",
+      "vendor_product_auto_publish": "Vendor product auto-publish",
+      "timezone": "Timezone",
+      "tax_rate": "Tax rate"
+    },
+    "locales": {
+      "inherit": "Use storefront default",
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "guestCheckoutLink": "Manage guest checkout in Storefront settings",
     "title": "Store settings",
     "emptyValue": "—",
     "loading": "Loading your settings",

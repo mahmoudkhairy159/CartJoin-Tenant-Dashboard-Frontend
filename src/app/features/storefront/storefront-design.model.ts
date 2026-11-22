@@ -60,13 +60,14 @@ export const DESIGN_SECTIONS = [
 
 export type DesignTemplate = (typeof DESIGN_TEMPLATES)[number];
 type DesignSection = (typeof DESIGN_SECTIONS)[number];
-type DesignLocale = (typeof DESIGN_LOCALES)[number];
+export type DesignLocale = (typeof DESIGN_LOCALES)[number];
 
 type Overrides<Field extends string> = Partial<Record<Field, string | null>>;
 
 export interface StorefrontDesign {
   site_name?: string | null;
   logo_url?: string | null;
+  announcement_text?: Overrides<DesignLocale> | null;
   hero?: Partial<Record<DesignLocale, Overrides<(typeof HERO_FIELDS)[number]>>>;
   colors?: Partial<
     Record<(typeof DESIGN_THEMES)[number], Overrides<(typeof COLOR_FIELDS)[number]>>
@@ -89,4 +90,12 @@ export interface StorefrontDesignWorkspace {
   preview_tenant_key: string;
   has_banner_changes?: boolean;
   preview_banners?: readonly { id: number; placement: string }[];
+}
+
+export interface StorefrontPublication {
+  id: number;
+  revision: number;
+  scope: 'baseline' | 'design' | 'home';
+  actor_id: number | null;
+  published_at: string;
 }

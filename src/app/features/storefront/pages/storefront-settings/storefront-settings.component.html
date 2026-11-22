@@ -30,6 +30,11 @@
         {{ summary | translate }}
       </app-alert>
     }
+    @if (revisionConflict()) {
+      <app-action-button variant="secondary" (clicked)="reload()">
+        {{ 'settingsRevision.reload' | translate }}
+      </app-action-button>
+    }
 
     <fieldset class="storefront-settings__grid" [disabled]="busy()">
       <app-entity-card [title]="'guest.checkoutTitle' | translate">
@@ -258,6 +263,7 @@
           <p class="muted-color mb-12" id="social-links-hint">
             {{ 'storefront.settings.hints.socialLinks' | translate }}
           </p>
+          <p class="muted-color mb-12">{{ 'storefront.settings.footerPublicationHint' | translate }}</p>
           @if (controlError('social_links'); as error) {
             <p class="app-field-error" role="alert" data-testid="social-links-error">
               {{ error | translate }}
@@ -401,10 +407,14 @@
         icon="ri-save-line"
         testId="save-storefront-settings"
         [loading]="busy()"
-        [disabled]="form.pristine"
+        [disabled]="form.pristine || revisionConflict()"
       >
         {{ 'actions.save' | translate }}
       </app-action-button>
     </div>
   </form>
+  @if (settingsRevision()) {
+    <app-settings-history path="storefront/settings" [revision]="settingsRevision()"
+      [dirty]="form.dirty || busy() || revisionConflict()" [canWrite]="true" (restored)="reload()" />
+  }
 }

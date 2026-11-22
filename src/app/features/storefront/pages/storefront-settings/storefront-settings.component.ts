@@ -25,6 +25,8 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { refreshSettingsOnFocus } from '@core/api/settings-revision';
+import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
@@ -103,6 +105,7 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
     EntityCardComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    SettingsHistoryComponent,
   ],
   templateUrl: './storefront-settings.component.html',
   styleUrl: './storefront-settings.component.scss',
@@ -134,6 +137,8 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly settings = signal<StorefrontSettings | null>(null);
+  readonly settingsRevision = signal<string | null>(null);
+  readonly revisionConflict = signal(false);
 
   readonly form = this.fb.group({
     guest_checkout_enabled: this.fb.control(true),
@@ -157,6 +162,10 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.reload();
+    refreshSettingsOnFocus(
+      () => this.status() === 'ready' && !this.form.dirty && !this.busy() && !this.revisionConflict(),
+      () => this.reload(),
+    );
   }
 
   hasUnsavedChanges(): boolean {
@@ -203,13 +212,15 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   reload(): void {
     this.status.set('loading');
+    this.submitState.setFormError(null);
     this.api
-      .showSettings()
+      .showSettings((revision) => this.settingsRevision.set(revision))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {
           this.settings.set(settings ?? null);
           this.patch(settings);
+          this.revisionConflict.set(false);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -220,6 +231,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.revisionConflict()) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -254,7 +266,9 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
     this.api
       .updateSettings(
         {
-          guest_checkout_enabled: raw.guest_checkout_enabled,
+          ...(this.form.controls.guest_checkout_enabled.dirty
+            ? { guest_checkout_enabled: raw.guest_checkout_enabled }
+            : {}),
           announcement_bar_enabled: raw.announcement_bar_enabled,
           announcement_bar_text: blankToNull(raw.announcement_bar_text),
           announcement_bar_url: blankToNull(raw.announcement_bar_url),
@@ -264,7 +278,9 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           ...(this.form.controls.announcement_bar_expires_at.dirty
             ? { announcement_bar_expires_at: toBackendDateTime(raw.announcement_bar_expires_at) }
             : {}),
-          maintenance_mode: raw.maintenance_mode,
+          ...(this.form.controls.maintenance_mode.dirty
+            ? { maintenance_mode: raw.maintenance_mode }
+            : {}),
           maintenance_message: blankToNull(raw.maintenance_message),
           cookie_consent_enabled: raw.cookie_consent_enabled,
           footer_copyright_text: blankToNull(raw.footer_copyright_text),
@@ -272,7 +288,11 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           ...(this.form.controls.favicon.dirty ? { favicon: blankToNull(raw.favicon) } : {}),
           social_links: links.size > 0 ? Object.fromEntries(links) : null,
         },
-        formWriteOptions(),
+        {
+          ...formWriteOptions(),
+          revision: this.settingsRevision(),
+          onRevision: (revision) => this.settingsRevision.set(revision),
+        },
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -283,6 +303,12 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.patch(settings);
         },
         error: (error: ApiError) => {
+          if (error.statusCode === 409) {
+            this.revisionConflict.set(true);
+            this.submitState.finish();
+            this.submitState.setFormError('settingsRevision.conflict');
+            return;
+          }
           this.submitState.fail(error, { form: this.form, validationAliases });
           afterNextRender(() => focusFirstInvalidControl(this.form, this.host.nativeElement), {
             injector: this.injector,

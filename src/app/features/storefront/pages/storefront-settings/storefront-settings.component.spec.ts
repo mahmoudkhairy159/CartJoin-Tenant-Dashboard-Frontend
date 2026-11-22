@@ -223,6 +223,42 @@ describe('StorefrontSettingsComponent', () => {
     expect(component.brandingPreview('favicon')).toBeNull();
   });
 
+  it('includes the changed guest policy without replaying an untouched maintenance value', () => {
+    const component = fixture.componentInstance;
+    const control = component.form.controls.guest_checkout_enabled;
+    control.setValue(false);
+    control.markAsDirty();
+
+    component.submit();
+    const request = http.expectOne((r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT');
+    expect(request.request.body.guest_checkout_enabled).toBe(false);
+    expect(request.request.body).not.toHaveProperty('maintenance_mode');
+    request.flush({ success: true, statusCode: 200, data: null });
+  });
+
+  it('sends the loaded revision and preserves an unsaved change after a conflict', () => {
+    const component = fixture.componentInstance;
+    component.settingsRevision.set('12');
+    const control = component.form.controls.guest_checkout_enabled;
+    control.setValue(false);
+    control.markAsDirty();
+
+    component.submit();
+    const request = http.expectOne((r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT');
+    expect(request.request.headers.get('X-Settings-Revision')).toBe('12');
+    request.flush(
+      { success: false, statusCode: 409, errors: { code: 'settings_revision_conflict' } },
+      { status: 409, statusText: 'Conflict' },
+    );
+
+    expect(component.revisionConflict()).toBe(true);
+    expect(control.value).toBe(false);
+    expect(control.dirty).toBe(true);
+    expect(component.formError()).toBe('settingsRevision.conflict');
+    component.submit();
+    http.expectNone((r) => r.method === 'PUT');
+  });
+
   it('requires announcement text before enabling the bar', () => {
     const component = fixture.componentInstance;
     component.form.controls.announcement_bar_enabled.setValue(true);

@@ -1,4 +1,5 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
@@ -949,6 +950,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.storeSettings',
         icon: 'ri-settings-3-line',
         children: [
+          {
+            label: 'settingsOverview.title',
+            icon: 'ri-settings-2-line',
+            route: '/settings-overview',
+            permission: SETTINGS_OVERVIEW_PERMISSIONS,
+          },
           {
             label: 'featurePolicies.title',
             icon: 'ri-list-settings-line',

@@ -44,14 +44,16 @@ type SeoSettingsField =
   | 'seo_noindex_out_of_stock'
   | 'seo_sitemap_change_frequency';
 
+const LEGACY_INACTIVE_FIELDS: readonly SeoSettingsField[] = [
+  'seo_google_analytics_id',
+  'seo_google_tag_manager_id',
+  'seo_facebook_pixel_id',
+  'seo_noindex_out_of_stock',
+  'seo_sitemap_change_frequency',
+];
+
 /**
  * The six SEO fields on `tenant_settings`, plus the manual sitemap rebuild.
- *
- * ⚠️ **`null` does not clear a field.** `SeoSettingsController::update` runs
- * `array_filter(..., !== null)` before saving, so a null is simply dropped and
- * the old value survives. Clearing is done with an **empty string**, which is
- * exactly what an emptied text input produces — so the form sends what it has
- * and never substitutes null for blank.
  *
  * The sitemap rebuild is a separate permission (`seo.sitemap.regenerate`) and
  * queues the same job the nightly schedule runs. It answers 202 with a message
@@ -96,6 +98,8 @@ export class SeoSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
+  private readonly inactiveFields = signal<readonly string[]>(LEGACY_INACTIVE_FIELDS);
+  readonly inactive = (field: SeoSettingsField): boolean => this.inactiveFields().includes(field);
 
   readonly frequencyLabels = translatedComputed<Record<string, string>>(() =>
     Object.fromEntries(
@@ -150,9 +154,7 @@ export class SeoSettingsComponent implements CanLeaveWithUnsavedChanges {
     this.api
       .updateSettings(
         {
-          // Trimmed strings, never nulls: a null is dropped server-side and
-          // would leave the old value in place, which is not what an emptied
-          // field means.
+          // Blank input is supported by old and new versions of the API.
           seo_google_analytics_id: raw.seo_google_analytics_id.trim(),
           seo_google_tag_manager_id: raw.seo_google_tag_manager_id.trim(),
           seo_facebook_pixel_id: raw.seo_facebook_pixel_id.trim(),
@@ -199,6 +201,7 @@ export class SeoSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(settings: SeoSettings | undefined): void {
+    this.inactiveFields.set(settings?.inactive_fields ?? LEGACY_INACTIVE_FIELDS);
     this.form.reset({
       seo_google_analytics_id: settings?.seo_google_analytics_id ?? '',
       seo_google_tag_manager_id: settings?.seo_google_tag_manager_id ?? '',

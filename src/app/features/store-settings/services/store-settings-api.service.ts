@@ -4,6 +4,7 @@ import { Observable, map, tap } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
+import { SETTINGS_REVISION, settingsWriteOptions } from '@core/api/settings-revision';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -16,6 +17,7 @@ import {
 
 export interface StoreSettingsWriteOptions {
   context?: HttpContext;
+  revision?: string | null;
 }
 
 /**
@@ -39,10 +41,19 @@ export class StoreSettingsApiService {
   private readonly api = inject(ApiClient);
   private readonly cache = inject(ReferenceDataCache);
 
-  show(): Observable<TenantSettings | undefined> {
+  show(onRevision?: (revision: string | null) => void): Observable<TenantSettings | undefined> {
     return this.cache.read('configuration', { path: 'settings' }, () =>
-      this.api.get<TenantSettings>('settings'),
+      this.api.requestWithResponse<TenantSettings>('GET', 'settings'),
+    ).pipe(
+      map(({ data, headers }) => {
+        onRevision?.(headers.get(SETTINGS_REVISION));
+        return data;
+      }),
     );
+  }
+
+  invalidate(): void {
+    this.cache.invalidate('configuration', { path: 'settings' });
   }
 
   currencyOptions(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
@@ -57,8 +68,8 @@ export class StoreSettingsApiService {
     payload: TenantSettingsPayload,
     options: StoreSettingsWriteOptions = {},
   ): Observable<void> {
-    return this.api.put<never>('settings', payload, options).pipe(
-      tap(() => this.cache.invalidate('configuration', { path: 'settings' })),
+    return this.api.put<never>('settings', payload, settingsWriteOptions(options.revision ?? null, options.context)).pipe(
+      tap(() => this.invalidate()),
       map(() => undefined),
     );
   }

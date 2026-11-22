@@ -23,6 +23,9 @@
           <div class="tagus-form-group">
             <label class="d-block mb-12 fw-medium gray-color" for="seo-ga">
               {{ 'seo.settings.fields.googleAnalytics' | translate }}
+              @if (inactive('seo_google_analytics_id')) {
+                <span class="muted-color">({{ 'seo.settings.hints.savedInactive' | translate }})</span>
+              }
             </label>
             <input
               id="seo-ga"
@@ -46,6 +49,9 @@
           <div class="tagus-form-group">
             <label class="d-block mb-12 fw-medium gray-color" for="seo-gtm">
               {{ 'seo.settings.fields.googleTagManager' | translate }}
+              @if (inactive('seo_google_tag_manager_id')) {
+                <span class="muted-color">({{ 'seo.settings.hints.savedInactive' | translate }})</span>
+              }
             </label>
             <input
               id="seo-gtm"
@@ -69,6 +75,9 @@
           <div class="tagus-form-group">
             <label class="d-block mb-12 fw-medium gray-color" for="seo-pixel">
               {{ 'seo.settings.fields.facebookPixel' | translate }}
+              @if (inactive('seo_facebook_pixel_id')) {
+                <span class="muted-color">({{ 'seo.settings.hints.savedInactive' | translate }})</span>
+              }
             </label>
             <input
               id="seo-pixel"
@@ -108,7 +117,8 @@
               }
             </mat-select>
             <p class="muted-color mt-8 mb-0">
-              {{ 'seo.settings.hints.changeFrequency' | translate }}
+              {{ (inactive('seo_sitemap_change_frequency') ? 'seo.settings.hints.savedInactive'
+                : 'seo.settings.hints.changeFrequency') | translate }}
             </p>
             @if (controlError('seo_sitemap_change_frequency'); as error) {
               <p class="seo-list__field-error" data-testid="seo-frequency-error">
@@ -138,7 +148,6 @@
                 {{ error | translate }}
               </p>
             }
-            <!-- Emptying the box clears the value; the API drops nulls, not blanks. -->
             <p class="muted-color mt-8 mb-0">{{ 'seo.settings.hints.robots' | translate }}</p>
           </div>
         </div>
@@ -147,6 +156,9 @@
       <div class="mb-15">
         <mat-checkbox formControlName="seo_noindex_out_of_stock" data-testid="seo-noindex-oos">
           {{ 'seo.settings.fields.noindexOutOfStock' | translate }}
+          @if (inactive('seo_noindex_out_of_stock')) {
+            <span class="muted-color">({{ 'seo.settings.hints.savedInactive' | translate }})</span>
+          }
         </mat-checkbox>
         @if (controlError('seo_noindex_out_of_stock'); as error) {
           <p class="seo-list__field-error" data-testid="seo-noindex-oos-error">

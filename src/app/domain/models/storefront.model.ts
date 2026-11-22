@@ -32,6 +32,7 @@ export interface HomeSection {
   /** `featured_category` only. */
   category_id?: number | null;
   label?: string | null;
+  labels?: Partial<Record<'en' | 'ar', string | null>>;
   /** `featured_products` and `featured_category`: 1–48. */
   limit?: number | null;
 }
@@ -39,6 +40,19 @@ export interface HomeSection {
 export interface HomeConfig {
   sections?: HomeSection[];
   [key: string]: unknown;
+}
+
+export interface HomeLayoutWorkspace {
+  home_config: HomeConfig;
+  published_home_config: HomeConfig | null;
+  revision: number;
+  preview_url: string | null;
+  preview_tenant_key: string;
+}
+
+export interface HomeLayoutPreview {
+  uses_custom_layout: boolean;
+  sections: readonly unknown[];
 }
 
 export const HOME_SECTION_LIMIT_MIN = 1;
@@ -75,6 +89,9 @@ export function pruneSection(section: HomeSection): HomeSection {
       ? { category_id: section.category_id }
       : {}),
     ...(section.label ? { label: section.label } : {}),
+    ...(sectionUsesLimit(section.type) && section.labels && Object.values(section.labels).some(Boolean)
+      ? { labels: section.labels }
+      : {}),
     ...(sectionUsesLimit(section.type) && section.limit ? { limit: section.limit } : {}),
   };
 }

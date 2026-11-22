@@ -49,6 +49,13 @@ describe('SeoSettingsComponent', () => {
 
   afterEach(() => http.verify());
 
+  it('labels compatibility-only controls while preserving the saved values', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('label[for="seo-ga"]')?.textContent).toContain('seo.settings.hints.savedInactive');
+    expect(host.querySelector('label[for="seo-robots"]')?.textContent).not.toContain('seo.settings.hints.savedInactive');
+    expect(fixture.componentInstance.form.controls.seo_google_analytics_id.value).toBe('UA-1');
+  });
+
   /**
    * Before this, a 422 reached only the page-level alert and no control was
    * marked, so the operator was told "something was wrong" and had to guess.

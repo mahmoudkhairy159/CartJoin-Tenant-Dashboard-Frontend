@@ -15,6 +15,11 @@ interface ApiClientRequestOptions {
   context?: HttpContext;
 }
 
+export interface ApiResult<T> {
+  data: T | undefined;
+  headers: HttpHeaders;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
@@ -73,6 +78,14 @@ export class ApiClient {
     path: string,
     options: ApiClientRequestOptions = {},
   ): Observable<T | undefined> {
+    return this.requestWithResponse<T>(method, path, options).pipe(map((response) => response.data));
+  }
+
+  requestWithResponse<T>(
+    method: string,
+    path: string,
+    options: ApiClientRequestOptions = {},
+  ): Observable<ApiResult<T>> {
     return this.http
       .request<ApiResponse<unknown>>(method, this.toUrl(path), {
         body: options.body,
@@ -83,7 +96,10 @@ export class ApiClient {
       })
       .pipe(
         tap((response) => this.rememberMutationMessage(method, response.body)),
-        map((response) => this.unwrap<T>(response.body, response.status)),
+        map((response) => ({
+          data: this.unwrap<T>(response.body, response.status),
+          headers: response.headers,
+        })),
       );
   }
 

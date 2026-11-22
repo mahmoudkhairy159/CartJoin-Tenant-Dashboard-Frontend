@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -25,6 +26,7 @@ import {
   HOME_SECTION_TYPES,
   HomeSection,
   HomeSectionType,
+  HomeLayoutWorkspace,
   pruneSection,
   sectionUsesCategory,
   sectionUsesLimit,
@@ -44,21 +46,27 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { StorefrontApiService } from '../../services/storefront-api.service';
+import { createStorefrontPreview } from '../../services/storefront-preview';
+import { DESIGN_LOCALES, DesignLocale } from '../../storefront-design.model';
+import { StorefrontPreviewControlsComponent } from '../storefront-preview-controls.component';
+import { StorefrontPublicationsComponent } from '../storefront-publications.component';
 
 /** The per-section keys `UpdateHomeConfigRequest` validates. */
-export type HomeSectionField = 'type' | 'placement' | 'category_id' | 'label' | 'limit';
+export type HomeSectionField = 'type' | 'placement' | 'category_id' | 'label' | 'limit' | `labels.${DesignLocale}`;
 
 const SECTION_FIELDS: readonly HomeSectionField[] = [
   'type',
   'placement',
   'category_id',
   'label',
+  'labels.en',
+  'labels.ar',
   'limit',
 ];
 
 /** `home_config.sections.3.limit` → `3.limit`; anything else → null. */
 function sectionErrorKey(field: string): string | null {
-  const match = /^home_config\.sections\.(\d+)\.([a-z_]+)$/.exec(field);
+  const match = /^home_config\.sections\.(\d+)\.([a-z_.]+)$/.exec(field);
   if (!match) {
     return null;
   }
@@ -106,6 +114,8 @@ function sectionErrorKey(field: string): string | null {
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    StorefrontPreviewControlsComponent,
+    StorefrontPublicationsComponent,
   ],
   templateUrl: './storefront-home.component.html',
   styleUrl: './storefront-home.component.scss',
@@ -116,6 +126,7 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly popup = createStorefrontPreview();
 
   readonly sectionTypes = HOME_SECTION_TYPES;
   readonly placements = ['HOMEPAGE_HERO', 'HOMEPAGE_PROMO'].map((name) => ({
@@ -135,6 +146,18 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   readonly loadError = signal('errors.generic');
 
   readonly sections = signal<readonly HomeSection[]>([]);
+  readonly workspace = signal<HomeLayoutWorkspace | null>(null);
+  readonly conflict = signal(false);
+  readonly previewStatus = this.popup.status;
+  readonly previewPending = this.popup.pending;
+  readonly locales = DESIGN_LOCALES;
+  readonly previewLocale = signal<DesignLocale>(this.i18n.language());
+  readonly previewMobile = signal(false);
+  readonly canPublish = computed(() => {
+    const state = this.workspace();
+    return !!state && (state.published_home_config === null ||
+      JSON.stringify(state.published_home_config.sections ?? []) !== JSON.stringify(state.home_config.sections ?? []));
+  });
   /** 422 messages keyed `{index}.{field}`, so each lands beside its own input. */
   private readonly sectionErrors = signal<Readonly<Record<string, string>>>({});
   private readonly dirty = signal(false);
@@ -167,16 +190,29 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     return this.sectionErrors()[`${index}.${field}`] ?? null;
   }
 
+  localizedLabelError(index: number, locale: DesignLocale): string | null {
+    return this.sectionError(index, `labels.${locale}`);
+  }
+
   reload(): void {
     this.status.set('loading');
+    this.submitState.setFormError(null);
     this.api
-      .showHomeConfig()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .showHomeEditor()
+      .pipe(
+        map((workspace) => ({ workspace, config: workspace?.home_config })),
+        catchError((error: ApiError) => error.statusCode === 404
+          ? this.api.showHomeConfig().pipe(map((config) => ({ workspace: undefined, config })))
+          : throwError(() => error)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (config) => {
+        next: ({ workspace, config }) => {
+          this.workspace.set(workspace ?? null);
           this.sections.set(config?.sections ?? []);
           this.sectionErrors.set({});
           this.dirty.set(false);
+          this.conflict.set(false);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -225,6 +261,13 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
     this.patchSection(index, (section) => ({ ...section, label }));
   }
 
+  setLocalizedLabel(index: number, locale: DesignLocale, label: string): void {
+    this.patchSection(index, (section) => ({
+      ...section,
+      labels: { ...section.labels, [locale]: label.trim() || null },
+    }));
+  }
+
   setCategoryId(index: number, categoryId: number | null): void {
     this.patchSection(index, (section) => ({ ...section, category_id: categoryId }));
   }
@@ -238,13 +281,15 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.conflict()) return;
     if (!this.submitState.beginRequest()) {
       return;
     }
 
     this.sectionErrors.set({});
 
-    const sections = this.sections().map(pruneSection);
+    const edited = this.sections();
+    const sections = edited.map(pruneSection);
     for (const [index, section] of sections.entries()) {
       const invalid = this.invalidField(section);
       if (invalid) {
@@ -258,6 +303,15 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
       }
     }
 
+    const state = this.workspace();
+    if (state) {
+      this.applyWrite(
+        this.api.saveHomeDraft(state.revision, { home_config: { sections } }, formWriteOptions()),
+        'storefront.publications.savedDraft',
+      );
+      return;
+    }
+
     this.api
       // `home_config` is `required` on this route, so an empty layout still
       // sends the wrapper with an empty section list rather than nothing.
@@ -267,14 +321,72 @@ export class StorefrontHomeComponent implements CanLeaveWithUnsavedChanges {
         next: (config) => {
           this.submitState.finish();
           this.toast.success('storefront.home.saved');
-          this.sections.set(config?.sections ?? sections);
-          this.dirty.set(false);
+          if (this.sections() === edited) {
+            this.sections.set(config?.sections ?? sections);
+            this.dirty.set(false);
+          }
         },
         error: (error: ApiError) => {
           this.submitState.fail(error, { defaultMessage: 'errors.generic' });
           this.applyFieldErrors(error);
         },
       });
+  }
+
+  preview(): void {
+    const state = this.workspace();
+    if (!state || this.busy() || this.dirty() || this.conflict() || this.previewPending()) return;
+    const locale = this.previewLocale();
+    this.popup.open({
+      url: state.preview_url,
+      tenantKey: state.preview_tenant_key,
+      path: '/',
+      area: 'home',
+      locale,
+      mobile: this.previewMobile(),
+    }, this.api.previewHome(state.revision, locale)
+      .pipe(map((home) => home ? { home } : undefined)));
+  }
+
+  publish(): void {
+    const state = this.workspace();
+    if (!state || this.dirty() || this.conflict() || !this.canPublish() || !this.submitState.beginRequest()) return;
+    this.applyWrite(this.api.publishHome(state.revision, formWriteOptions()), 'storefront.publications.published');
+  }
+
+  restore(id: number): void {
+    const state = this.workspace();
+    if (!state || this.dirty() || this.conflict() || !this.submitState.beginRequest()) return;
+    this.applyWrite(this.api.restoreHome(state.revision, id, formWriteOptions()), 'storefront.publications.restored');
+  }
+
+  private applyWrite(request: Observable<HomeLayoutWorkspace | undefined>, success: string): void {
+    const edited = this.sections();
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (state) => {
+        this.submitState.finish();
+        if (!state) {
+          this.submitState.setFormError('errors.generic');
+          return;
+        }
+        this.workspace.set(state);
+        if (this.sections() === edited) {
+          this.sections.set(state.home_config.sections ?? []);
+          this.dirty.set(false);
+        }
+        this.toast.success(success);
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 409) {
+          this.conflict.set(true);
+          this.submitState.finish();
+          this.submitState.setFormError('storefront.design.conflict');
+          return;
+        }
+        this.submitState.fail(error, { defaultMessage: 'errors.generic' });
+        this.applyFieldErrors(error);
+      },
+    });
   }
 
   /**

@@ -14,5 +14,7 @@ export const localeInterceptor: HttpInterceptorFn = (request, next) => {
   const injector = inject(Injector);
   const language = runInInjectionContext(injector, () => inject(I18nService).language());
 
-  return next(request.clone({ setHeaders: { 'Accept-Language': language } }));
+  return next(request.headers.has('Accept-Language')
+    ? request
+    : request.clone({ setHeaders: { 'Accept-Language': language } }));
 };

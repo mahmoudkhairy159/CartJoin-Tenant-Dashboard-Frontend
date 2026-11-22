@@ -34,6 +34,9 @@ describe('StorefrontHomeComponent', () => {
 
     fixture = TestBed.createComponent(StorefrontHomeComponent);
     fixture.detectChanges();
+    http.expectOne(apiUrl('/storefront/home-config/editor')).flush(
+      { success: false, statusCode: 404 }, { status: 404, statusText: 'Not Found' },
+    );
     http
       .expectOne((r) => r.url === apiUrl('/storefront/home-config'))
       .flush({
@@ -52,6 +55,111 @@ describe('StorefrontHomeComponent', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('saves and publishes a localized layout in separate revision-checked writes', () => {
+    const component = fixture.componentInstance;
+    const state = {
+      home_config: { sections: [{ type: 'featured_products', limit: 8 }] },
+      published_home_config: { sections: [] },
+      preview_url: null,
+      preview_tenant_key: 'tenant-preview-key',
+      revision: 3,
+    };
+    component.reload();
+    http.expectOne(apiUrl('/storefront/home-config/editor')).flush({ success: true, data: state });
+
+    component.setLocalizedLabel(0, 'ar', 'مختارات المتجر');
+    component.submit();
+    const draft = http.expectOne(apiUrl('/storefront/home-config/draft'));
+    expect(draft.request.method).toBe('PUT');
+    expect(draft.request.body).toEqual({
+      revision: 3,
+      home_config: { sections: [{ type: 'featured_products', labels: { ar: 'مختارات المتجر' }, limit: 8 }] },
+    });
+    http.expectNone(apiUrl('/storefront/home-config/publish'));
+    draft.flush({ success: true, data: { ...state, home_config: draft.request.body.home_config, revision: 4 } });
+
+    component.publish();
+    const publish = http.expectOne(apiUrl('/storefront/home-config/publish'));
+    expect(publish.request.body).toEqual({ revision: 4 });
+    publish.flush({
+      success: true,
+      data: { ...state, home_config: draft.request.body.home_config, published_home_config: draft.request.body.home_config, revision: 5 },
+    });
+    expect(component.canPublish()).toBe(false);
+  });
+
+  it('restores a prior publication into the draft without publishing it', () => {
+    const component = fixture.componentInstance;
+    const state = {
+      home_config: { sections: [] },
+      published_home_config: { sections: [] },
+      preview_url: null,
+      preview_tenant_key: 'tenant-preview-key',
+      revision: 7,
+    };
+    component.reload();
+    http.expectOne(apiUrl('/storefront/home-config/editor')).flush({ success: true, data: state });
+
+    component.restore(6);
+    const restore = http.expectOne(apiUrl('/storefront/home-config/revisions/6/restore'));
+    expect(restore.request.body).toEqual({ revision: 7 });
+    restore.flush({
+      success: true,
+      data: { ...state, home_config: { sections: [{ type: 'featured_products', limit: 4 }] }, revision: 8 },
+    });
+    expect(component.sections()).toEqual([{ type: 'featured_products', limit: 4 }]);
+    expect(component.canPublish()).toBe(true);
+    http.expectNone(apiUrl('/storefront/home-config/publish'));
+  });
+
+  it('sends the localized saved draft only to the storefront that acknowledges the preview', () => {
+    const component = fixture.componentInstance;
+    const storefront = 'https://store.example';
+    const tenantKey = 'tenant-preview-key';
+    const popup = { postMessage: vi.fn(), close: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
+    try {
+      component.reload();
+      http.expectOne(apiUrl('/storefront/home-config/editor')).flush({ success: true, data: {
+        home_config: { sections: [] }, published_home_config: null, revision: 4,
+        preview_url: storefront, preview_tenant_key: tenantKey,
+      } });
+      component.previewLocale.set('ar');
+      component.previewMobile.set(true);
+      component.preview();
+      const [url, , features] = open.mock.calls[0] ?? [];
+      const location = new URL(String(url));
+      expect(location.origin).toBe(storefront);
+      expect(location.searchParams.get('previewArea')).toBe('home');
+      expect(location.searchParams.get('previewLocale')).toBe('ar');
+      expect(features).toContain('width=390');
+      const nonce = location.searchParams.get('designPreview');
+      const request = http.expectOne(apiUrl('/storefront/home-config/preview?revision=4'));
+      expect(request.request.headers.get('Accept-Language')).toBe('ar');
+      const home = { sections: [], uses_custom_layout: false };
+      request.flush({ success: true, data: home });
+      expect(popup.postMessage).not.toHaveBeenCalled();
+
+      function dispatch(type: string, origin: string) {
+        const event = new MessageEvent('message', { origin, data: { type, nonce, tenantKey } });
+        Object.defineProperty(event, 'source', { value: popup });
+        window.dispatchEvent(event);
+      }
+
+      dispatch('cartjoin:design-preview:ready', 'https://other.example');
+      expect(popup.postMessage).not.toHaveBeenCalled();
+      dispatch('cartjoin:design-preview:ready', storefront);
+      expect(popup.postMessage).toHaveBeenCalledExactlyOnceWith({
+        type: 'cartjoin:design-preview:apply', nonce, tenantKey, home,
+      }, storefront);
+      dispatch('cartjoin:design-preview:applied', storefront);
+      expect(component.previewPending()).toBe(false);
+      expect(popup.close).not.toHaveBeenCalled();
+    } finally {
+      open.mockRestore();
+    }
+  });
 
   /**
    * This screen has no `FormGroup`, so the 422 keys —
