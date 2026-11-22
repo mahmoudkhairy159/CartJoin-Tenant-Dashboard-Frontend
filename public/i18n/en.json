@@ -2073,8 +2073,8 @@
         "slug": "Required per language and unique within your store. It is used in storefront URLs",
         "tenantLocked": "Categories belong to your store and cannot be moved",
         "parent": "The parent must be one of your own categories, and cannot be the category itself or one of its descendants",
-        "image": "JPG, PNG, GIF, BMP or WebP, up to 5 MB. SVG files are not accepted",
-        "icon": "Same rules as the image",
+        "image": "Use a landscape image for the home category tile. JPG, PNG, GIF, BMP or WebP up to 5 MB.",
+        "icon": "Choose a simple icon. Use the same formats and size limit as the category image.",
         "sortOrder": "Siblings are ordered by this value (1 by default)"
       },
       "imageInvalidType": "Only JPG, PNG, GIF, bmp and WebP images are accepted (SVG is not)",
@@ -2334,7 +2334,7 @@
       },
       "translations": {
         "title": "Localized banner content",
-        "description": "Add the customer-facing title, subtitle and description for each supported language"
+        "description": "When the lead banner has an image and appears beside the home introduction, its caption shows the title and subtitle. A blank subtitle uses the description."
       },
       "fields": {
         "title": "Title",
@@ -2350,12 +2350,12 @@
       },
       "placeholders": {},
       "hints": {
-        "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
-        "mobileImage": "Mobile banner image — same rules",
+        "image": "Use desktop artwork with a clear subject. JPG, PNG, GIF, BMP or WebP up to 5 MB.",
+        "mobileImage": "Optional. Use artwork that reads clearly on a narrow screen. The desktop formats and size limit also apply.",
         "tenantLocked": "Banners belong to your store and cannot be moved",
         "link": "Use a storefront path like /shop, or a full link starting with https://",
         "period": "Times use your browser’s time zone. After publication, a blank start makes an enabled banner eligible immediately and a blank end leaves it eligible until paused.",
-        "draft": "Save your changes, then open Storefront Design to preview and publish."
+        "draft": "Save the changes and open Storefront Design to preview the relevant page before publishing. The Home preview shows hero banners alongside the store introduction."
       },
       "errors": {
         "linkUrl": "Enter a storefront path starting with /, or a full link starting with http:// or https://",
@@ -8306,7 +8306,7 @@
     },
     "design": {
       "title": "Storefront design",
-      "instructions": "Leave a field empty to inherit its default. Save the draft, preview it on your shop, and publish when it is ready.",
+      "instructions": "Write the home introduction in both languages. The Shop button uses its default label when blank. When the introduction appears beside a campaign, enter a Vendors button label to show that second button. Save the draft and preview Home.",
       "loading": "Loading storefront design",
       "loadFailed": "Could not load storefront design",
       "draftAhead": "This draft contains changes that customers have yet to see.",
@@ -8399,8 +8399,8 @@
       "colorError": "Enter six hexadecimal digits after #.",
       "identity": "Site identity",
       "hero": {
-        "en": "Homepage hero in English",
-        "ar": "Homepage hero in Arabic"
+        "en": "Home introduction in English",
+        "ar": "Home introduction in Arabic"
       },
       "theme": {
         "noir": "Noir color palette",
@@ -8420,7 +8420,7 @@
         "accent": "Accent color",
         "accent_text": "Text on accent"
       },
-      "bannerChanges": "Saved banner changes are ready to preview and publish.",
+      "bannerChanges": "Publishing this design also publishes the saved banner changes.",
       "previewProductSlug": "Product slug"
     },
     "title": "Storefront",
@@ -8488,8 +8488,8 @@
       "error": {
         "title": "Layout unavailable"
       },
-      "description": "Sections appear on the home page in this order. Drag is not available; use the arrows",
-      "empty": "No sections yet. Add one to start building the home page",
+      "description": "This editor saves your section list and order. The live storefront currently uses its built-in order. Use Storefront Design to choose which supported sections appear.",
+      "empty": "No saved sections. Add a section to configure the layout.",
       "addSection": "Add section",
       "removeSection": "Remove",
       "sectionNumber": "Section {{number}}",
@@ -8512,7 +8512,7 @@
         "placement": "Choose a banner slot"
       },
       "hints": {
-        "placement": "Shows active banners assigned to this slot",
+        "placement": "Uses banners assigned to this slot in the saved layout.",
         "limit": "Between 1 and 48",
         "viewCategory": "Open this category"
       },

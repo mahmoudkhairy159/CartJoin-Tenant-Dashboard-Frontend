@@ -38,7 +38,7 @@ from page 1. Views live in the current browser for your account and store, and c
 appear in other open tabs for the same page.
 
 Banner edits from **Banners** save as drafts. A staff member with
-`storefront.settings.manage` can preview and publish them in **Storefront → Design**.
+`storefront.settings.manage` can preview them alongside the home introduction and publish them in **Storefront → Design**. **Home layout** saves the layout configuration. The current storefront uses its built-in section order and the visibility controls in **Design**.
 Staff with `reports.show` can open **Banner performance** from **Banners** or
 **Insights** to see measured impressions, clicks, and CTR by banner and placement.
 

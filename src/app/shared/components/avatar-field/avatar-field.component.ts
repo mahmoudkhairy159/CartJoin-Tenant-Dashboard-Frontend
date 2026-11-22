@@ -38,13 +38,20 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
   imports: [ImagePreviewComponent, AppImageComponent, TranslatePipe],
   template: `
     <div class="avatar-field">
-      <div class="avatar-field__preview">
+      <div class="avatar-field__preview" [attr.data-layout]="previewLayout()">
         @if (previewUrl(); as url) {
-          <button [appImagePreview]="url" [imagePreviewLabel]="displayName()">
+          <button
+            [appImagePreview]="url"
+            [imagePreviewLabel]="
+              previewLayout() === 'avatar' ? displayName() : (labelKey() | translate)
+            "
+          >
             <img appImage appImagePlaceholder [src]="url" alt="" />
           </button>
-        } @else {
+        } @else if (previewLayout() === 'avatar') {
           <span class="avatar-field__initials" aria-hidden="true">{{ initials() }}</span>
+        } @else {
+          <i class="ri-image-line avatar-field__placeholder" aria-hidden="true"></i>
         }
       </div>
 
@@ -117,6 +124,33 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .avatar-field__preview:is([data-layout='landscape'], [data-layout='icon']) {
+      position: relative;
+      inline-size: min(100%, var(--cj-space-24));
+      block-size: auto;
+      aspect-ratio: 3 / 2;
+      border-radius: var(--appRadiusControl);
+      background: var(--appMutedSurfaceColor);
+    }
+
+    .avatar-field__preview[data-layout='icon'] {
+      aspect-ratio: 1;
+    }
+
+    .avatar-field__preview[data-layout='icon'] img {
+      object-fit: contain;
+    }
+
+    .avatar-field__preview:is([data-layout='landscape'], [data-layout='icon']) button {
+      position: absolute;
+      inset: 0;
+    }
+
+    .avatar-field__placeholder {
+      color: var(--appMutedTextColor);
+      font-size: var(--cj-text-2xl);
     }
 
     .avatar-field__initials {
@@ -266,6 +300,7 @@ export class AvatarFieldComponent {
 
   readonly currentImageUrl = input<string | null>(null);
   readonly displayName = input('');
+  readonly previewLayout = input<'avatar' | 'landscape' | 'icon'>('avatar');
   readonly disabled = input<boolean>(false);
   /** i18n key for the visible upload label. */
   readonly labelKey = input('profile.avatar.upload');
