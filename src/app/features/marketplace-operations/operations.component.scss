@@ -11,6 +11,16 @@
   gap: var(--cj-space-3);
 }
 
+.operations-reconciliation-header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--cj-space-3);
+}
+
+.operations-reconciliation-header h5 {
+  flex: 1 1 12rem;
+}
+
 .operations-heading {
   justify-content: space-between;
   margin-block-end: var(--cj-space-6);
