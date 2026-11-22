@@ -93,12 +93,12 @@
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
-                <label
-                  class="d-block mb-12 fw-medium gray-color"
+                <span
+                  class="app-field-label"
                   [id]="'section-type-label-' + $index"
                 >
                   {{ 'storefront.home.fields.type' | translate }}
-                </label>
+                </span>
                 <mat-select
                   class="input-control"
                   [value]="section.type"
@@ -133,12 +133,12 @@
             @if (usesPlacement(section.type)) {
               <div class="col-lg-4 col-md-6">
                 <div class="tagus-form-group">
-                  <label
-                    class="d-block mb-12 fw-medium gray-color"
+                  <span
+                    class="app-field-label"
                     [id]="'section-placement-label-' + $index"
                   >
                     {{ 'storefront.home.fields.placement' | translate }}<span>*</span>
-                  </label>
+                  </span>
                   <mat-select
                     class="input-control"
                     [value]="section.placement ?? null"

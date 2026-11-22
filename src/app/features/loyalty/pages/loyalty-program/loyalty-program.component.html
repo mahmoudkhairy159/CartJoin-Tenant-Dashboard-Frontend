@@ -191,11 +191,12 @@
               <div class="row">
                 <div class="col-lg-5">
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-medium gray-color" for="wind-down-disposition">
+                    <span class="app-field-label" id="wind-down-disposition-label">
                       {{ 'loyalty.program.windDown.disposition' | translate }}
-                    </label>
+                    </span>
                     <mat-select
                       id="wind-down-disposition"
+                      aria-labelledby="wind-down-disposition-label"
                       class="input-control"
                       formControlName="outstanding_points_disposition"
                       data-testid="wind-down-disposition"

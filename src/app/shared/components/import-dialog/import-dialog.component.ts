@@ -155,7 +155,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
           }
 
           <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-medium gray-color">
+            <label class="app-field-label" [for]="fileInputId">
               {{ 'export.import.file.label' | translate }}
             </label>
 
@@ -169,6 +169,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
               <input
                 type="file"
                 class="app-dialog__file-input"
+                [id]="fileInputId"
                 data-testid="import-file-input"
                 [accept]="accept"
                 (change)="onFileChange($event)"
@@ -613,6 +614,7 @@ export class ImportDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly data = inject<ImportDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<ImportDialogComponent>);
+  readonly fileInputId = this.dialogRef.id + '-file';
   private validationSubscription: Subscription | undefined;
 
   readonly accept = ADMIN_IMPORT_EXTENSIONS.map((extension) => `.${extension}`).join(',');

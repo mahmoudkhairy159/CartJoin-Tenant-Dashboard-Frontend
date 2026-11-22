@@ -59,11 +59,12 @@
     <div class="row">
       <div class="col-lg-4">
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-medium gray-color" for="export-type">
+          <span class="app-field-label" id="export-type-label">
             {{ 'wallet.reports.export.exportType' | translate }}
-          </label>
+          </span>
           <mat-select
             id="export-type"
+            aria-labelledby="export-type-label"
             class="input-control"
             formControlName="export_type"
             data-testid="export-type"

@@ -437,55 +437,6 @@ button {
   }
 }
 
-// Tenant-dashboard polish: the profile panel is wide enough that no label
-// ("Change password") ever wraps to a second line.
-.profile-menu-dropdown {
-  &.mat-mdc-menu-panel {
-    &.mat-mdc-menu-panel {
-      width: 200px;
-      min-width: unset;
-      max-width: unset;
-      min-height: auto;
-      border-radius: var(--cj-radius-md);
-      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
-      overflow: {
-        y: auto;
-        x: hidden;
-      }
-
-      ul {
-        padding-inline-start: 0;
-        list-style-type: none;
-
-        li {
-          a {
-            display: block;
-            font-size: var(--cj-text-md);
-            position: relative;
-            padding: 7px 13px 7px 37px;
-            color: var(--paragraphColor);
-
-            i {
-              top: 50%;
-              inset-inline-start: 15px;
-              position: absolute;
-              transform: translateY(-50%);
-            }
-
-            &:hover {
-              background-color: var(--appMutedSurfaceColor);
-            }
-          }
-        }
-      }
-
-      .mat-mdc-menu-content {
-        padding: var(--cj-space-3) 0;
-      }
-    }
-  }
-}
-
 .language-menu-dropdown {
   &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
@@ -1700,31 +1651,6 @@ quill-editor {
     }
   }
 
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          direction: rtl;
-          padding-inline-start: 0;
-
-          li {
-            a {
-              padding: {
-                inline-end: 13px;
-                inline-start: 37px;
-              }
-
-              i {
-                inset-inline-end: auto;
-                inset-inline-start: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -1958,31 +1884,6 @@ quill-editor {
             font-size: var(--cj-text-sm);
             padding-inline-end: var(--cj-space-4);
           }
-        }
-      }
-    }
-  }
-
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        width: 120px;
-
-        ul {
-          li {
-            a {
-              font-size: var(--cj-text-md);
-              padding: 6px var(--cj-space-3) 6px 31px;
-
-              i {
-                inset-inline-start: 10px;
-              }
-            }
-          }
-        }
-
-        .mat-mdc-menu-content {
-          padding: var(--cj-space-1) 0;
         }
       }
     }
@@ -2309,28 +2210,6 @@ quill-editor {
       }
     }
 
-    .profile-menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          ul {
-            li {
-              a {
-                padding: {
-                  inline-end: var(--cj-space-3);
-                  inline-start: 31px;
-                }
-
-                i {
-                  inset-inline-end: auto;
-                  inset-inline-start: 10px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
     .language-menu-dropdown {
       &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
@@ -2436,20 +2315,6 @@ quill-editor {
                   margin-top: 1px;
                 }
               }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            a {
-              font-size: var(--cj-text-md);
             }
           }
         }

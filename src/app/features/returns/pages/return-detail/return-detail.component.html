@@ -305,8 +305,8 @@
                     <p class="muted-color">{{ 'returns.inspection.hint' | translate }}</p>
 
                     @if (unreceivedShipments().length > 1) {
-                      <label for="return-receipt-parcel">{{ 'returnOperations.parcel' | translate }}</label>
-                      <mat-select id="return-receipt-parcel" class="input-control" formControlName="shipment_id">
+                      <span class="app-field-label" id="return-receipt-parcel-label">{{ 'returnOperations.parcel' | translate }}</span>
+                      <mat-select id="return-receipt-parcel" class="input-control" formControlName="shipment_id" aria-labelledby="return-receipt-parcel-label">
                         @for (parcel of unreceivedShipments(); track parcel.id) {
                           <mat-option [value]="parcel.id">{{ parcel.tracking_number ?? '#' + parcel.id }}</mat-option>
                         }
@@ -326,7 +326,7 @@
                           <div class="row align-items-end">
                             <div class="col-lg-3">
                               <div class="tagus-form-group">
-                                <label class="d-block mb-12 fw-medium gray-color">
+                                <label class="app-field-label" [for]="'return-inspection-quantity-input-' + index">
                                   {{ 'returns.items.received' | translate }}
                                 </label>
                                 <input
@@ -337,16 +337,18 @@
                                   step="1"
                                   dir="ltr"
                                   formControlName="quantity_received"
+                                  [id]="'return-inspection-quantity-input-' + index"
                                   [attr.data-testid]="'return-inspection-quantity-' + index"
                                 />
                               </div>
                             </div>
                             <div class="col-lg-4">
                               <div class="tagus-form-group">
-                                <label class="d-block mb-12 fw-medium gray-color">
+                                <span class="app-field-label" [id]="'return-inspection-condition-label-' + index">
                                   {{ 'returns.items.condition' | translate }}
-                                </label>
+                                </span>
                                 <mat-select
+                                  [aria-labelledby]="'return-inspection-condition-label-' + index"
                                   class="input-control"
                                   formControlName="condition"
                                   [attr.data-testid]="'return-inspection-condition-' + index"
@@ -391,8 +393,8 @@
                   <form class="return-detail__step" [formGroup]="missingParcelForm" (ngSubmit)="closeMissingParcel()">
                     <h6>{{ 'returnOperations.missingTitle' | translate }}</h6>
                     <p class="muted-color">{{ 'returnOperations.missingHint' | translate }}</p>
-                    <label for="return-missing-parcel">{{ 'returnOperations.missingParcel' | translate }}</label>
-                    <mat-select id="return-missing-parcel" class="input-control" formControlName="shipment_id">
+                    <span class="app-field-label" id="return-missing-parcel-label">{{ 'returnOperations.missingParcel' | translate }}</span>
+                    <mat-select id="return-missing-parcel" class="input-control" formControlName="shipment_id" aria-labelledby="return-missing-parcel-label">
                       @for (shipment of unreceivedShipments(); track shipment.id) {
                         <mat-option [value]="shipment.id">{{ shipment.tracking_number ?? '#' + shipment.id }}</mat-option>
                       }
@@ -463,14 +465,12 @@
                     <div class="row align-items-end">
                       <div class="col-lg-5">
                         <div class="tagus-form-group">
-                          <label
-                            class="d-block mb-12 fw-medium gray-color"
-                            for="return-refund-method"
-                          >
+                          <span class="app-field-label" id="return-refund-method-label">
                             {{ 'returns.refund.method' | translate }}
-                          </label>
+                          </span>
                           <mat-select
                             id="return-refund-method"
+                            aria-labelledby="return-refund-method-label"
                             class="input-control"
                             formControlName="method"
                             data-testid="return-refund-method"
@@ -531,10 +531,10 @@
                     @if (work.tracking_number) {
                       <p><bdi>{{ work.tracking_number }}</bdi></p>
                     }
-                    @if (work.carrier_state != null) {
+                    @if (work.carrier_state !== null && work.carrier_state !== undefined) {
                       <p>{{ 'returns.bostaPickup.carrierState' | translate: { state: work.carrier_state } }}</p>
                     }
-                    @if (work.exception_code != null) {
+                    @if (work.exception_code !== null && work.exception_code !== undefined) {
                       <p>{{ 'returns.bostaPickup.exception' | translate: { code: work.exception_code } }}</p>
                     }
                     @if (work.observed_at; as observed) {

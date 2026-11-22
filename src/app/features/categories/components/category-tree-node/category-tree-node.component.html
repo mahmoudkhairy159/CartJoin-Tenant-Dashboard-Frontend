@@ -1,8 +1,7 @@
 <div
   class="category-tree-node"
   [class.category-tree-node--inactive]="node().is_active === 0"
-  role="treeitem"
-  [attr.aria-expanded]="hasChildren() ? expanded() : undefined"
+  role="listitem"
 >
   <div class="category-tree-node__row">
     @if (hasChildren()) {
@@ -45,7 +44,7 @@
   </div>
 
   @if (hasChildren() && expanded()) {
-    <ul class="category-tree-node__children" role="group" [attr.id]="uid" [attr.aria-busy]="loading() || null">
+    <ul class="category-tree-node__children" [attr.id]="uid" [attr.aria-busy]="loading() || null">
       @if (loading() && !page()) {
         <li role="none">
           <app-loading-block [label]="'categories.tree.loading' | translate" [repeat]="2" />

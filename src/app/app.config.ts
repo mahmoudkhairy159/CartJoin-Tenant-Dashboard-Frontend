@@ -56,7 +56,10 @@ export const appConfig: ApplicationConfig = {
       }),
     }),
     importProvidersFrom(MatDialogModule, MatSnackBarModule),
-    { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { panelClass: 'app-dialog-panel' } },
+    {
+      provide: MAT_DIALOG_DEFAULT_OPTIONS,
+      useValue: { panelClass: 'app-dialog-panel', autoFocus: 'first-tabbable', restoreFocus: true },
+    },
     // One translated paginator intl for every mat-paginator in the app.
     { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
     APP_LOCALE_ID,

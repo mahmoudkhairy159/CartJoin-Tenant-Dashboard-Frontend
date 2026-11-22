@@ -119,9 +119,9 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               </div>
               <div class="col-lg-6 col-md-6">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-medium gray-color" for="sg-role">Role</label>
+                  <span class="app-field-label" id="sg-role-label">Role</span>
                   <mat-form-field appearance="fill">
-                    <mat-select id="sg-role">
+                    <mat-select id="sg-role" aria-labelledby="sg-role-label">
                       <mat-option value="admin">Admin</mat-option>
                       <mat-option value="super">Super Admin</mat-option>
                     </mat-select>

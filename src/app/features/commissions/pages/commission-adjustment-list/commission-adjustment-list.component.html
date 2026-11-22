@@ -142,11 +142,12 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="adjustment-type">
+              <span class="app-field-label" id="adjustment-type-label">
                 {{ 'commissions.adjustments.columns.type' | translate }}<span>*</span>
-              </label>
+              </span>
               <mat-select
                 id="adjustment-type"
+                aria-labelledby="adjustment-type-label"
                 class="input-control"
                 formControlName="type"
                 data-testid="adjustment-type"

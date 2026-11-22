@@ -241,11 +241,12 @@
                 <div class="row">
                   <div class="col-lg-3 col-md-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-medium gray-color" for="adjustment-direction">
+                      <span class="app-field-label" id="adjustment-direction-label">
                         {{ 'wallet.adjustments.fields.direction' | translate }}<span>*</span>
-                      </label>
+                      </span>
                       <mat-select
                         id="adjustment-direction"
+                        aria-labelledby="adjustment-direction-label"
                         class="input-control"
                         formControlName="direction"
                         data-testid="adjustment-direction"

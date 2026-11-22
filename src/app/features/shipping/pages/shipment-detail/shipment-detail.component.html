@@ -310,7 +310,7 @@
                       <bdi>{{ buyer.shipping_discount_total }}</bdi>
                     </dd>
                   </div>
-                  @if (buyer.buyer_shipping_quote_total != null) {
+                  @if (buyer.buyer_shipping_quote_total !== null && buyer.buyer_shipping_quote_total !== undefined) {
                     <div>
                       <dt>{{ 'shippingCharges.checkoutQuote' | translate }}</dt>
                       <dd>
@@ -496,11 +496,12 @@
               <div class="app-form-grid">
                 <div>
                   <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-event-status">
+                    <span class="app-field-label" id="shipment-event-status-label">
                       {{ 'shipments.columns.status' | translate }}
-                    </label>
+                    </span>
                     <mat-select
                       id="shipment-event-status"
+                      aria-labelledby="shipment-event-status-label"
                       class="input-control"
                       formControlName="status"
                       data-testid="shipment-event-status"

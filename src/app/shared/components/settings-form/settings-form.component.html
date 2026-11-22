@@ -103,9 +103,7 @@
                       class="tagus-form-group without-icon settings-form__file"
                       [attr.data-testid]="'config-' + entry.key"
                     >
-                      <label class="d-block mb-12 fw-medium gray-color">{{
-                        labelFor(entry)
-                      }}</label>
+                      <span class="app-field-label">{{ labelFor(entry) }}</span>
                       @if (entry.value) {
                         <a [href]="entry.value" target="_blank" rel="noreferrer" dir="ltr">
                           {{ entry.value }}
@@ -163,6 +161,7 @@
       <label
         class="settings-form__field-label d-block mb-12 fw-medium gray-color"
         [attr.for]="controlId(entry.key)"
+        [id]="controlId(entry.key) + '-label'"
         [attr.dir]="fieldLabelDirection(entry)"
       >
         {{ localeFieldLabel(entry) }}
@@ -192,7 +191,7 @@
       } @else {
         <mat-form-field appearance="fill" [attr.dir]="fieldInputDirection(entry, contentLocale)">
           @if (selectOptions(entry); as options) {
-            <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
+            <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key" [aria-labelledby]="controlId(entry.key) + '-label'">
               @for (option of options; track option.value) {
                 <mat-option [value]="option.value">{{ option.label }}</mat-option>
               } @empty {

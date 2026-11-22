@@ -90,11 +90,12 @@
 
         <div class="col-lg-4 col-md-6">
           <div class="tagus-form-group">
-            <label class="d-block mb-12 fw-medium gray-color" for="seo-frequency">
+            <span class="app-field-label" id="seo-frequency-label">
               {{ 'seo.settings.fields.changeFrequency' | translate }}
-            </label>
+            </span>
             <mat-select
               id="seo-frequency"
+              aria-labelledby="seo-frequency-label"
               class="input-control"
               formControlName="seo_sitemap_change_frequency"
               data-testid="seo-frequency"

@@ -47,7 +47,7 @@
     @if (currentTree.length > 0) {
       <div
         class="category-tree__body"
-        role="tree"
+        role="list"
         [attr.aria-busy]="status() === 'loading' || null"
         [attr.aria-label]="'categories.tree.title' | translate"
       >

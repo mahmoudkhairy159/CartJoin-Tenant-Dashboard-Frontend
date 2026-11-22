@@ -66,11 +66,12 @@
             </div>
             <div class="col-lg-4">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-medium gray-color" for="exclusion-scope">
+                <span class="app-field-label" id="exclusion-scope-label">
                   {{ 'recommendations.exclusions.fields.scope' | translate }}
-                </label>
+                </span>
                 <mat-select
                   id="exclusion-scope"
+                  aria-labelledby="exclusion-scope-label"
                   class="input-control"
                   formControlName="scope"
                   data-testid="exclusion-scope"
@@ -182,11 +183,12 @@
           </div>
           <div class="col-lg-2">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="pin-placement">
+              <span class="app-field-label" id="pin-placement-label">
                 {{ 'recommendations.pins.fields.placement' | translate }}
-              </label>
+              </span>
               <mat-select
                 id="pin-placement"
+                aria-labelledby="pin-placement-label"
                 class="input-control"
                 formControlName="placement"
                 data-testid="pin-placement"
@@ -255,11 +257,12 @@
     <div class="app-detail-tabs__panel">
       <div class="recommendations__filters">
         <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-medium gray-color" for="performance-rail">
+          <span class="app-field-label" id="performance-rail-label">
             {{ 'recommendations.performance.fields.rail' | translate }}
-          </label>
+          </span>
           <mat-select
             id="performance-rail"
+            aria-labelledby="performance-rail-label"
             class="input-control"
             [formControl]="railFilter"
             (selectionChange)="applyPerformanceFilters()"
@@ -277,11 +280,12 @@
         </div>
 
         <div class="tagus-form-group mb-0">
-          <label class="d-block mb-12 fw-medium gray-color" for="performance-window">
+          <span class="app-field-label" id="performance-window-label">
             {{ 'recommendations.performance.fields.window' | translate }}
-          </label>
+          </span>
           <mat-select
             id="performance-window"
+            aria-labelledby="performance-window-label"
             class="input-control"
             [formControl]="windowFilter"
             (selectionChange)="applyPerformanceFilters()"

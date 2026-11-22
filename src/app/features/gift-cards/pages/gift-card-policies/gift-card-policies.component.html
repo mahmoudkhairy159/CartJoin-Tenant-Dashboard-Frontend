@@ -5,11 +5,12 @@
   <mat-card-content>
     <!-- Two documents, one per card type; the route segment is the type's key. -->
     <div class="tagus-form-group">
-      <label class="d-block mb-12 fw-medium gray-color" for="policy-type">
+      <span class="app-field-label" id="policy-type-label">
         {{ 'giftCardPolicies.fields.cardType' | translate }}
-      </label>
+      </span>
       <mat-select
         id="policy-type"
+        aria-labelledby="policy-type-label"
         class="input-control"
         [formControl]="selectedType"
         data-testid="policy-type"
@@ -122,11 +123,12 @@
             </div>
             <div class="col-lg-3 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-medium gray-color" for="policy-status">
+                <span class="app-field-label" id="policy-status-label">
                   {{ 'giftCardPolicies.fields.status' | translate }}
-                </label>
+                </span>
                 <mat-select
                   id="policy-status"
+                  aria-labelledby="policy-status-label"
                   class="input-control"
                   formControlName="status"
                   data-testid="policy-status"

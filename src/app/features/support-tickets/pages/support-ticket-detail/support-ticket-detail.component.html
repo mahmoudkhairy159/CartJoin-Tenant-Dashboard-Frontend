@@ -162,11 +162,12 @@
                 <div class="row">
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
-                      <label class="d-block mb-12 fw-medium gray-color" for="support-ticket-status">
+                      <span class="app-field-label" id="support-ticket-status-label">
                         {{ 'supportTickets.columns.status' | translate }}
-                      </label>
+                      </span>
                       <mat-select
                         id="support-ticket-status"
+                        aria-labelledby="support-ticket-status-label"
                         class="input-control"
                         formControlName="status"
                         data-testid="support-ticket-status"
@@ -182,14 +183,15 @@
 
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        for="support-ticket-priority"
+                      <span
+                        class="app-field-label"
+                        id="support-ticket-priority-label"
                       >
                         {{ 'supportTickets.columns.priority' | translate }}
-                      </label>
+                      </span>
                       <mat-select
                         id="support-ticket-priority"
+                        aria-labelledby="support-ticket-priority-label"
                         class="input-control"
                         formControlName="priority"
                         data-testid="support-ticket-priority"
