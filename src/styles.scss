@@ -3275,9 +3275,12 @@ button.rounded-circle,
 .app-detail-header__title,
 .app-detail-header__subtitle {
   max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.app-detail-header__subtitle .app-order-reference {
+  white-space: inherit;
 }
 .app-detail-header__actions {
   min-inline-size: 0;

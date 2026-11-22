@@ -34,14 +34,15 @@ import { BranchOperationsReportApi, BranchOperationsRow } from './branch-operati
         <p role="status">{{ 'reports.branchOperations.loading' | translate }}</p>
       } @else if (result(); as report) {
         @if (report.items.length) {
-          <div class="table-responsive">
-            <table class="table">
+          <div class="branch-operations__scroll" role="region" tabindex="0"
+            [attr.aria-label]="'reports.branchOperations.title' | translate">
+            <table class="branch-operations__table" [attr.aria-label]="'reports.branchOperations.title' | translate">
               <thead><tr>
                 <th scope="col">{{ 'reports.branchOperations.branch' | translate }}</th>
                 <th scope="col">{{ 'reports.branchOperations.status' | translate }}</th>
                 <th scope="col">{{ 'reports.branchOperations.orders' | translate }}</th>
-                <th scope="col">{{ 'reports.branchOperations.stock' | translate }}</th>
-                <th scope="col">{{ 'reports.branchOperations.reserved' | translate }}</th>
+                <th scope="col" class="branch-operations__quantity">{{ 'reports.branchOperations.stock' | translate }}</th>
+                <th scope="col" class="branch-operations__quantity">{{ 'reports.branchOperations.reserved' | translate }}</th>
               </tr></thead>
               <tbody>
                 @for (row of report.items; track row.branch_id) {
@@ -53,8 +54,8 @@ import { BranchOperationsReportApi, BranchOperationsRow } from './branch-operati
                         <div>{{ orderLabels()[entry[0]] ?? entry[0] }} <bdi>{{ entry[1] }}</bdi></div>
                       } @empty { 0 }
                     </td>
-                    <td><bdi>{{ row.stock.on_hand }}</bdi></td>
-                    <td><bdi>{{ row.stock.reserved }}</bdi></td>
+                    <td class="branch-operations__quantity"><bdi>{{ row.stock.on_hand }}</bdi></td>
+                    <td class="branch-operations__quantity"><bdi>{{ row.stock.reserved }}</bdi></td>
                   </tr>
                 }
               </tbody>
@@ -66,6 +67,52 @@ import { BranchOperationsReportApi, BranchOperationsRow } from './branch-operati
         }
       }
     </app-entity-card>
+  `,
+  styles: `
+    .branch-operations__scroll {
+      margin-block-start: var(--appSpace4);
+      max-inline-size: 100%;
+      overflow-x: auto;
+    }
+
+    .branch-operations__scroll:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: var(--appSpace1);
+    }
+
+    .branch-operations__table {
+      inline-size: 100%;
+      min-inline-size: 36rem;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-block-end: var(--appHairlineWidth) solid var(--appBorderColor);
+      padding: var(--appSpace3);
+      text-align: start;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    th[scope='col'] {
+      color: var(--appMutedTextColor);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    th[scope='row'] {
+      min-inline-size: 10rem;
+    }
+
+    td:nth-child(2) {
+      white-space: nowrap;
+    }
+
+    .branch-operations__quantity {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
   `,
 })
 export class BranchOperationsReportComponent {

@@ -101,8 +101,8 @@
   }
 
   <app-entity-card [title]="'packing.items' | translate">
-    <div class="packing-table-scroll" tabindex="0" [attr.aria-label]="'packing.items' | translate">
-      <table class="packing-table">
+    <div class="packing-table-scroll" role="region" tabindex="0" [attr.aria-label]="'packing.items' | translate">
+      <table class="packing-table" [attr.aria-label]="'packing.items' | translate">
         <thead>
           <tr>
             <th scope="col">{{ 'packing.item' | translate }}</th>
@@ -333,7 +333,7 @@
         @if (record.can_reopen) {
           <app-action-button
             variant="secondary"
-            icon="ri-lock-unlock-line"
+            icon="ri-refresh-line"
             [disabled]="busy() || loading() || conflict() || dirty()"
             (clicked)="command('reopen')"
           >

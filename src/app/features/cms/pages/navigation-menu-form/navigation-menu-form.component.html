@@ -32,10 +32,10 @@
         <div class="row">
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="navigation-menu-location">
+              <span class="app-field-label" id="navigation-menu-location-label">
                 {{ 'navigationMenus.form.fields.location' | translate }}<span>*</span>
-              </label>
-              <mat-select id="navigation-menu-location" class="input-control" formControlName="location" data-testid="navigation-menu-location">
+              </span>
+              <mat-select id="navigation-menu-location" aria-labelledby="navigation-menu-location-label" class="input-control" formControlName="location" data-testid="navigation-menu-location">
                 <mat-option value="header">{{ 'cmsEditorial.locationHeader' | translate }}</mat-option>
                 <mat-option value="footer">{{ 'cmsEditorial.locationFooter' | translate }}</mat-option>
                 <mat-option value="mobile">{{ 'cmsEditorial.locationMobile' | translate }}</mat-option>
@@ -150,15 +150,16 @@
 
                 <div class="col-lg-6">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      [attr.for]="'navigation-item-kind-' + $index"
+                    <span
+                      class="app-field-label"
+                      [id]="('navigation-item-kind-' + $index) + '-label'"
                     >
                       {{ 'navigationMenus.form.items.linkKind' | translate }}
-                    </label>
+                    </span>
                     <!-- The API infers the link type; the form picks the shape. -->
                     <mat-select
                       [id]="'navigation-item-kind-' + $index"
+                      [aria-labelledby]="('navigation-item-kind-' + $index) + '-label'"
                       class="input-control"
                       formControlName="link_kind"
                       [attr.data-testid]="'navigation-item-kind-' + $index"
@@ -187,14 +188,15 @@
                 @if (item.controls.link_kind.value === 'entity') {
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        [attr.for]="'navigation-item-entity-type-' + $index"
+                      <span
+                        class="app-field-label"
+                        [id]="('navigation-item-entity-type-' + $index) + '-label'"
                       >
                         {{ 'navigationMenus.form.items.entityType' | translate }}
-                      </label>
+                      </span>
                       <mat-select
                         [id]="'navigation-item-entity-type-' + $index"
+                        [aria-labelledby]="('navigation-item-entity-type-' + $index) + '-label'"
                         class="input-control"
                         formControlName="entity_type"
                         (selectionChange)="item.controls.entity_id.setValue(null)"
@@ -285,18 +287,19 @@
 
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      [attr.for]="'navigation-item-parent-' + $index"
+                    <span
+                      class="app-field-label"
+                      [id]="('navigation-item-parent-' + $index) + '-label'"
                     >
                       {{ 'navigationMenus.form.items.parent' | translate }}
-                    </label>
+                    </span>
                     <!--
                       Only saved items are offered: a `parent_id` outside the
                       surviving set is nulled by the API without complaint.
                     -->
                     <mat-select
                       [id]="'navigation-item-parent-' + $index"
+                      [aria-labelledby]="('navigation-item-parent-' + $index) + '-label'"
                       class="input-control"
                       formControlName="parent_client_id"
                       [attr.data-testid]="'navigation-item-parent-' + $index"
@@ -318,14 +321,15 @@
 
                 <div class="col-lg-4">
                   <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      [attr.for]="'navigation-item-target-' + $index"
+                    <span
+                      class="app-field-label"
+                      [id]="('navigation-item-target-' + $index) + '-label'"
                     >
                       {{ 'navigationMenus.form.items.target' | translate }}
-                    </label>
+                    </span>
                     <mat-select
                       [id]="'navigation-item-target-' + $index"
+                      [aria-labelledby]="('navigation-item-target-' + $index) + '-label'"
                       class="input-control"
                       formControlName="target"
                       [attr.data-testid]="'navigation-item-target-' + $index"

@@ -44,11 +44,12 @@
         <div class="row attribute-form__fields">
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="attribute-type">
+              <span class="app-field-label" id="attribute-type-label">
                 {{ 'attributes.form.fields.type' | translate }}
-              </label>
+              </span>
               <mat-select
                 id="attribute-type"
+                aria-labelledby="attribute-type-label"
                 class="input-control"
                 formControlName="type"
                 data-testid="attribute-type"

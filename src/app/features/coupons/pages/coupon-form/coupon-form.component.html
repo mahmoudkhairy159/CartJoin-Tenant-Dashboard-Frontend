@@ -92,11 +92,12 @@
           }
           <div class="col-lg-3">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="coupon-type">
+              <span class="app-field-label" id="coupon-type-label">
                 {{ 'coupons.form.fields.type' | translate }}
-              </label>
+              </span>
               <mat-select
                 id="coupon-type"
+                aria-labelledby="coupon-type-label"
                 class="input-control"
                 formControlName="type"
                 data-testid="coupon-type"

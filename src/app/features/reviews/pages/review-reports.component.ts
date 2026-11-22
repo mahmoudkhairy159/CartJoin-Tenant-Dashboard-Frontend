@@ -6,45 +6,129 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, finalize, switchMap } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { ReviewReport } from '@domain/models/review.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { ReviewsApiService } from '../services/reviews-api.service';
 
 @Component({
   selector: 'app-review-reports',
-  imports: [DatePipe, RouterLink, TranslatePipe],
+  imports: [
+    DatePipe,
+    RouterLink,
+    TranslatePipe,
+    ActionButtonComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="card p-3">
-      <h1>{{ 'reviews.reports.title' | translate }}</h1>
-      <a routerLink="..">{{ 'reviews.list.title' | translate }}</a>
+    <app-entity-card [title]="'reviews.reports.title' | translate">
+      <app-action-button entityCardActions variant="secondary" [routerLink]="['..']">
+        {{ 'reviews.list.title' | translate }}
+      </app-action-button>
+
       @if (failed()) {
-        <p role="alert">{{ 'errors.generic' | translate }}</p>
-        <button type="button" class="btn btn-secondary" (click)="load()">{{ 'actions.retry' | translate }}</button>
+        <app-error-state
+          [title]="'reviews.list.error.title' | translate"
+          [message]="'errors.generic' | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="load()"
+        />
       } @else if (page(); as current) {
-        @for (report of current.items; track report.id) {
-          <article class="d-flex flex-wrap align-items-center gap-3 border-bottom py-3">
-            <a [routerLink]="['..', report.review_id]">{{ 'reviews.detail.title' | translate }} #{{ report.review_id }}</a>
-            <span>{{ report.reason_label }}</span>
-            <time [attr.datetime]="report.created_at">{{ report.created_at | date: 'medium' }}</time>
-            <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="resolve(report.id)">
-              {{ 'reviews.reports.resolve' | translate }}
-            </button>
-          </article>
-        } @empty {
-          <p>{{ 'reviews.reports.empty' | translate }}</p>
+        @if (current.items.length) {
+          <ul class="reports">
+            @for (report of current.items; track report.id) {
+              <li class="reports__row">
+                <div class="reports__summary">
+                  <strong><bdi>{{ report.reason_label }}</bdi></strong>
+                  <div class="reports__meta">
+                    <a [routerLink]="['..', report.review_id]">
+                      {{ 'reviews.detail.title' | translate }} <bdi>#{{ report.review_id }}</bdi>
+                    </a>
+                    <time [attr.datetime]="report.created_at">{{ report.created_at | date: 'medium' }}</time>
+                  </div>
+                </div>
+                <app-action-button variant="secondary" [disabled]="busy()" (clicked)="resolve(report.id)">
+                  {{ 'reviews.reports.resolve' | translate }}
+                </app-action-button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state [title]="'reviews.reports.empty' | translate" />
         }
+
         @if (current.pagination.last_page > 1) {
-          <nav class="d-flex align-items-center gap-2 py-3" [attr.aria-label]="'reviews.reports.title' | translate">
-            <button type="button" class="btn btn-secondary" [disabled]="busy() || current.pagination.current_page <= 1"
-              (click)="load(current.pagination.current_page - 1)">{{ 'reviews.reports.previous' | translate }}</button>
-            <span>{{ current.pagination.current_page }} / {{ current.pagination.last_page }}</span>
-            <button type="button" class="btn btn-secondary" [disabled]="busy() || current.pagination.current_page >= current.pagination.last_page"
-              (click)="load(current.pagination.current_page + 1)">{{ 'reviews.reports.next' | translate }}</button>
+          <nav class="reports__pagination" [attr.aria-label]="'reviews.reports.title' | translate">
+            <app-action-button
+              variant="secondary"
+              [disabled]="busy() || current.pagination.current_page <= 1"
+              (clicked)="load(current.pagination.current_page - 1)"
+            >
+              {{ 'reviews.reports.previous' | translate }}
+            </app-action-button>
+            <bdi>{{ current.pagination.current_page }} / {{ current.pagination.last_page }}</bdi>
+            <app-action-button
+              variant="secondary"
+              [disabled]="busy() || current.pagination.current_page >= current.pagination.last_page"
+              (clicked)="load(current.pagination.current_page + 1)"
+            >
+              {{ 'reviews.reports.next' | translate }}
+            </app-action-button>
           </nav>
         }
       } @else {
-        <p role="status">{{ 'reviews.list.loading' | translate }}</p>
+        <app-loading-block layout="table" [columnCount]="3" [label]="'reviews.list.loading' | translate" />
       }
-    </section>
+    </app-entity-card>
+  `,
+  styles: `
+    .reports {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .reports__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--appSpace3) var(--appSpace4);
+      padding-block: var(--appSpace4);
+    }
+
+    .reports__row + .reports__row,
+    .reports__pagination {
+      border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+    }
+
+    .reports__summary {
+      display: grid;
+      gap: var(--appSpace1);
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .reports__meta,
+    .reports__pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--appMutedTextColor);
+      gap: var(--appSpace2) var(--appSpace3);
+    }
+
+    .reports__pagination {
+      justify-content: flex-end;
+      padding-block-start: var(--appSpace4);
+      font-variant-numeric: tabular-nums;
+    }
   `,
 })
 export class ReviewReportsComponent {

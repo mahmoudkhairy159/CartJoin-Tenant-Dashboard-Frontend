@@ -36,10 +36,10 @@
           ids, so a payload with two of them can never be built.
         -->
         <div class="tagus-form-group">
-          <label class="d-block mb-12 fw-medium gray-color">
+          <span class="app-field-label" id="commission-rule-scope-label">
             {{ 'commissions.rules.form.fields.scope' | translate }}
-          </label>
-          <div class="d-flex flex-wrap gap-2 mb-12">
+          </span>
+          <div class="d-flex flex-wrap gap-2 mb-12" role="group" aria-labelledby="commission-rule-scope-label">
             @for (kind of scopeKinds; track kind) {
               <button
                 type="button"
@@ -100,11 +100,12 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="rule-type">
+              <span class="app-field-label" id="rule-type-label">
                 {{ 'commissions.rules.columns.type' | translate }}<span>*</span>
-              </label>
+              </span>
               <mat-select
                 id="rule-type"
+                aria-labelledby="rule-type-label"
                 class="input-control"
                 formControlName="type"
                 data-testid="rule-type"
@@ -162,11 +163,12 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="rule-status">
+              <span class="app-field-label" id="rule-status-label">
                 {{ 'commissions.rules.columns.status' | translate }}
-              </label>
+              </span>
               <mat-select
                 id="rule-status"
+                aria-labelledby="rule-status-label"
                 class="input-control"
                 formControlName="status"
                 data-testid="rule-status"

@@ -36,9 +36,9 @@
     @let originalLabel = original?.variant_sku || original?.variant_name;
     <div class="tagus-form-group">
       @if (!compact()) {
-        <label class="d-block mb-12 fw-medium gray-color" [id]="labelId">
+        <span class="app-field-label" [id]="labelId">
           {{ variantLabel() || ('pickers.variant.variant' | translate) }}
-        </label>
+        </span>
       }
       <mat-select
         class="input-control"

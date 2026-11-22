@@ -84,6 +84,8 @@
   border-block-end: 0;
 }
 .packing-table tbody th {
+  min-inline-size: 11rem;
+  overflow-wrap: anywhere;
   color: var(--cj-ink);
   font-weight: var(--cj-weight-medium);
 }

@@ -57,11 +57,12 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="content-block-type">
+              <span class="app-field-label" id="content-block-type-label">
                 {{ 'contentBlocks.form.fields.type' | translate }}
-              </label>
+              </span>
               <mat-select
                 id="content-block-type"
+                aria-labelledby="content-block-type-label"
                 class="input-control"
                 formControlName="type"
                 data-testid="content-block-type"

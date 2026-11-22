@@ -82,15 +82,16 @@
           @if (!isCreateMode()) {
             <div class="col-lg-4">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-medium gray-color" for="promotion-status">
+                <span class="app-field-label" id="promotion-status-label">
                   {{ 'promotions.form.fields.status' | translate }}
-                </label>
+                </span>
                 <!--
                   "Active" is absent on purpose: going live runs the overlap
                   check, which only the activate action performs.
                 -->
                 <mat-select
                   id="promotion-status"
+                  aria-labelledby="promotion-status-label"
                   class="input-control"
                   formControlName="status"
                   data-testid="promotion-status"

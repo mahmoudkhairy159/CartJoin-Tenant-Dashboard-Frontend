@@ -71,13 +71,13 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
           }
           @if (result.errors.length) {
             <p>{{ 'productImport.limit' | translate }}</p>
-            <div class="import-table">
-              <table>
+            <div class="import-table" role="region" tabindex="0" [attr.aria-label]="'productImport.title' | translate">
+              <table [attr.aria-label]="'productImport.title' | translate">
                 <thead>
                   <tr>
-                    <th>{{ 'productImport.row' | translate }}</th>
-                    <th>{{ 'productImport.field' | translate }}</th>
-                    <th>{{ 'productImport.correction' | translate }}</th>
+                    <th scope="col">{{ 'productImport.row' | translate }}</th>
+                    <th scope="col">{{ 'productImport.field' | translate }}</th>
+                    <th scope="col">{{ 'productImport.correction' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -122,17 +122,34 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
       overflow-wrap: anywhere;
     }
     .import-table {
+      max-inline-size: 100%;
       overflow-x: auto;
     }
+    .import-table:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: var(--appSpace1);
+    }
     table {
-      width: 100%;
+      inline-size: 100%;
+      min-inline-size: 34rem;
       border-collapse: collapse;
     }
     th,
     td {
-      padding: 12px;
-      border-block-end: 1px solid var(--appBorderColor);
+      padding: var(--appSpace3);
+      border-block-end: var(--appHairlineWidth) solid var(--appBorderColor);
       text-align: start;
+      vertical-align: top;
+    }
+    th {
+      color: var(--appMutedTextColor);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    td:nth-child(2) {
+      white-space: nowrap;
+    }
+    td:last-child {
       overflow-wrap: anywhere;
     }
   `,

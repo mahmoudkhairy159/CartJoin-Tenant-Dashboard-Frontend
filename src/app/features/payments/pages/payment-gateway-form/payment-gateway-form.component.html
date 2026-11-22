@@ -42,12 +42,13 @@
         <div class="row">
           <div class="col-lg-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="gateway-provider">
+              <span class="app-field-label" id="gateway-provider-label">
                 {{ 'paymentGateways.form.fields.provider' | translate }}
-              </label>
+              </span>
               @if (isCreateMode()) {
                 <mat-select
                   id="gateway-provider"
+                  aria-labelledby="gateway-provider-label"
                   class="input-control"
                   formControlName="provider"
                   data-testid="gateway-provider"

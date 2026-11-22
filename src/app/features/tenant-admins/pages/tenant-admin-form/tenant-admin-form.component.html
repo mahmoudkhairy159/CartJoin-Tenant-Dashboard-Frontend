@@ -157,11 +157,11 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color">{{
+              <span id="tenant-admins-is-active-label" class="app-field-label">{{
                 'tenantAdmins.form.fields.active' | translate
-              }}</label>
+              }}</span>
               <mat-form-field appearance="fill"
-                ><mat-select formControlName="is_active">
+                ><mat-select formControlName="is_active" aria-labelledby="tenant-admins-is-active-label">
                   <mat-option [value]="1">{{
                     'tenantAdmins.status.active' | translate
                   }}</mat-option>
@@ -174,11 +174,11 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color">{{
+              <span id="tenant-admins-blocked-label" class="app-field-label">{{
                 'tenantAdmins.form.fields.blocked' | translate
-              }}</label>
+              }}</span>
               <mat-form-field appearance="fill"
-                ><mat-select formControlName="blocked">
+                ><mat-select formControlName="blocked" aria-labelledby="tenant-admins-blocked-label">
                   <mat-option [value]="0">{{
                     'tenantAdmins.status.notBlocked' | translate
                   }}</mat-option>
@@ -216,11 +216,11 @@
           <div class="row">
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-medium gray-color">{{
+                <span id="tenant-admins-type-label" class="app-field-label">{{
                   'tenantAdmins.form.fields.addressType' | translate
-                }}</label>
+                }}</span>
                 <mat-form-field appearance="fill"
-                  ><mat-select formControlName="type">
+                  ><mat-select formControlName="type" aria-labelledby="tenant-admins-type-label">
                     <mat-option [value]="null">—</mat-option>
                     <mat-option [value]="addressType.HOME">{{
                       'tenantAdmins.form.addressTypes.home' | translate

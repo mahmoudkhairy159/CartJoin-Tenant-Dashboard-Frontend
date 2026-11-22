@@ -94,11 +94,11 @@
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="branch-address-type">
-                <label class="d-block mb-12 fw-medium gray-color">
+                <span id="tenant-branches-type-label" class="app-field-label">
                   {{ 'tenantBranches.form.fields.addressType' | translate }}
-                </label>
+                </span>
                 <mat-form-field appearance="fill">
-                  <mat-select formControlName="type">
+                  <mat-select formControlName="type" aria-labelledby="tenant-branches-type-label">
                     <mat-option [value]="null">—</mat-option>
                     <mat-option [value]="addressType.STORE">
                       {{ 'tenantBranches.form.addressTypes.store' | translate }}

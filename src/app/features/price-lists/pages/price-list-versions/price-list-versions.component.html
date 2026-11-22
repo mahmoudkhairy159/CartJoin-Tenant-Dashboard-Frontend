@@ -30,8 +30,9 @@
     @if (versions.versions.length === 0) {
       <p>{{ 'priceLists.versions.empty' | translate }}</p>
     } @else {
-      <div class="app-editable-table-scroll" [attr.aria-busy]="historyLoading()">
-        <table class="app-editable-table">
+      <div class="app-editable-table-scroll" role="region" tabindex="0"
+        [attr.aria-label]="'priceLists.versions.history' | translate" [attr.aria-busy]="historyLoading()">
+        <table class="app-editable-table" [attr.aria-label]="'priceLists.versions.history' | translate">
           <thead>
             <tr>
               <th scope="col">{{ 'priceLists.versions.version' | translate }}</th>

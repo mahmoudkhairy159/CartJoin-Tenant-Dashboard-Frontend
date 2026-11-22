@@ -55,11 +55,11 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="product-type">
+              <span class="app-field-label" id="product-type-label">
                 {{ 'products.form.fields.type' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-select id="product-type" formControlName="type">
+                <mat-select id="product-type" aria-labelledby="product-type-label" formControlName="type">
                   @for (option of typeOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   } @empty {
@@ -72,11 +72,11 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="product-status">
+              <span class="app-field-label" id="product-status-label">
                 {{ 'products.form.fields.status' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-select id="product-status" formControlName="status">
+                <mat-select id="product-status" aria-labelledby="product-status-label" formControlName="status">
                   @for (option of statusOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   } @empty {
@@ -90,11 +90,11 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="product-weight-unit">
+              <span class="app-field-label" id="product-weight-unit-label">
                 {{ 'products.form.fields.weightUnit' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-select id="product-weight-unit" formControlName="weight_unit">
+                <mat-select id="product-weight-unit" aria-labelledby="product-weight-unit-label" formControlName="weight_unit">
                   @for (option of weightUnitOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   } @empty {

@@ -14,14 +14,14 @@ import { MatCardModule } from '@angular/material/card';
   imports: [MatCardModule],
   template: `
     <mat-card class="mb-25 tagus-card">
-      <mat-card-header>
+      <mat-card-header class="entity-card__header">
         <h5 class="mb-0 entity-card__title">
-          {{ title() }}
+          <span>{{ title() }}</span>
           @if (count() !== null) {
             <span class="gray-color fw-medium entity-card__count">({{ count() }})</span>
           }
         </h5>
-        <div class="d-flex align-items-start tagus-card-header-actions">
+        <div class="entity-card__actions tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>
       </mat-card-header>
@@ -31,12 +31,33 @@ import { MatCardModule } from '@angular/material/card';
     </mat-card>
   `,
   styles: `
+    .entity-card__header {
+      flex-wrap: wrap;
+      gap: var(--appSpace2) var(--appSpace4);
+    }
+
     .entity-card__title {
-      column-gap: var(--appSpace1);
+      column-gap: var(--appSpace2);
     }
 
     .entity-card__count {
+      flex: none;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
+    }
+
+    .entity-card__actions {
+      display: flex;
+    }
+
+    .entity-card__actions:empty {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .entity-card__header > .entity-card__title {
+        min-block-size: 0;
+      }
     }
   `,
 })

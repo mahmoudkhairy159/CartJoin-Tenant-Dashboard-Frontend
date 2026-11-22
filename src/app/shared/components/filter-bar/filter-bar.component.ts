@@ -1,4 +1,3 @@
-import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
@@ -173,8 +172,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
   ],
   template: `
     <div class="filter-bar-shell">
-      <div class="filter-bar d-flex align-items-start flex-wrap">
-        <div class="filter-bar__group d-flex align-items-start">
+      <div class="filter-bar">
+        <div class="filter-bar__group">
           @if (hasPopoverContent()) {
             <button
               type="button"
@@ -289,8 +288,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       <div
         class="filter-bar__panel"
         role="group"
+        tabindex="-1"
         [attr.aria-label]="'filters.title' | translate"
         (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
       >
         <div class="filter-bar__header">
           <div class="filter-bar__header-title">
@@ -312,14 +313,11 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                      move menu focus instead of reaching the input.
                      Compact entity-select: external label + no floating mat-label,
                      matching the static selects in this same 41px panel. -->
-                <label class="filter-bar__label">{{ filter.label }}</label>
-                <div
-                  class="filter-bar__control"
-                  (click)="$event.stopPropagation()"
-                  (keydown)="$event.stopPropagation()"
-                >
+                <span class="filter-bar__label">{{ filter.label }}</span>
+                <div class="filter-bar__control">
                   <app-entity-select
                     [compact]="true"
+                    (keydown)="$event.stopPropagation()"
                     [label]="filter.label"
                     [placeholder]="filter.placeholder ?? ('filters.selectPlaceholder' | translate)"
                     [source]="filter.source"
@@ -361,12 +359,12 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                   </mat-form-field>
                 </div>
               } @else {
-                <label class="filter-bar__label">{{ filter.label }}</label>
+                <span class="filter-bar__label" [id]="filterInputId(filter.key)">{{ filter.label }}</span>
                 <div class="tagus-form-group without-icon filter-bar__control">
                   <mat-form-field appearance="fill" subscriptSizing="dynamic">
                     <mat-select
                       [value]="query()[filter.key] ?? null"
-                      [aria-label]="filter.label"
+                      [aria-labelledby]="filterInputId(filter.key)"
                       [placeholder]="'filters.selectPlaceholder' | translate"
                       (selectionChange)="onFilterChange(filter.key, $event.value)"
                       (click)="$event.stopPropagation()"
@@ -390,13 +388,13 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               <div class="filter-bar__section-divider" aria-hidden="true"></div>
             }
             <div class="filter-bar__field" [class.is-active]="sort() !== null">
-              <label class="filter-bar__label">{{ sortDefinition.fieldLabel }}</label>
+              <span class="filter-bar__label" [id]="filterInputId('sort-field')">{{ sortDefinition.fieldLabel }}</span>
               <div class="tagus-form-group without-icon filter-bar__control">
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
                     data-testid="filter-sort-field"
                     [value]="sort()?.field ?? ''"
-                    [aria-label]="sortDefinition.fieldLabel"
+                    [aria-labelledby]="filterInputId('sort-field')"
                     (selectionChange)="onSortFieldChange($event.value)"
                     (click)="$event.stopPropagation()"
                   >
@@ -411,14 +409,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               </div>
             </div>
             <div class="filter-bar__field" [class.is-active]="sort() !== null">
-              <label class="filter-bar__label">{{ sortDefinition.directionLabel }}</label>
+              <span class="filter-bar__label" [id]="filterInputId('sort-direction')">{{ sortDefinition.directionLabel }}</span>
               <div class="tagus-form-group without-icon filter-bar__control">
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
                     data-testid="filter-sort-direction"
                     [value]="sort()?.direction ?? 'desc'"
                     [disabled]="sort() === null"
-                    [aria-label]="sortDefinition.directionLabel"
+                    [aria-labelledby]="filterInputId('sort-direction')"
                     (selectionChange)="onSortDirectionChange($event.value)"
                     (click)="$event.stopPropagation()"
                   >
@@ -472,9 +470,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__group {
       display: flex;
       align-items: flex-start;
-      align-self: flex-start;
+      flex-wrap: wrap;
       flex: 0 0 auto;
-      column-gap: 8px;
+      max-inline-size: 100%;
+      gap: var(--appSpace2);
+    }
+
+    .filter-bar__group:empty {
+      display: none;
     }
 
     /* Bordered surface controls: pills and the search box share one recipe
@@ -574,20 +577,12 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       padding-inline-end: calc(var(--appSpace5) * 2);
     }
 
-    .filter-bar__search.has-hint {
-      margin-block-end: var(--appSpace6);
-    }
     .filter-bar__search-hint {
-      position: absolute;
-      inset-inline: 0;
-      inset-block-start: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
       margin: var(--appSpace1) 0 0;
       color: var(--appMutedTextColor);
       font-size: var(--appTextMeta);
       line-height: 1.5;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .filter-bar__search-input {
@@ -844,28 +839,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     @media (max-width: 767px) {
       .filter-bar {
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: none;
-      }
-
-      .filter-bar__group {
-        width: 100%;
-      }
-
-      .filter-bar__pill {
-        flex: 1 1 auto;
-        justify-content: center;
-      }
-
-      .filter-bar__pill-label {
-        display: none;
-      }
-
-      .filter-bar__search {
-        width: 100%;
-        max-width: none;
-        margin: 0;
+        flex-basis: 100%;
+        inline-size: 100%;
       }
     }
 

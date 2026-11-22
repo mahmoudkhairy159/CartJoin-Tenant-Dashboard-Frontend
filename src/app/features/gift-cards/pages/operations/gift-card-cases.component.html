@@ -31,9 +31,9 @@
       <h3>{{ 'giftCardOps.runDetails' | translate }} · {{ run.as_of | date:'medium' }}</h3>
       @if (run.liability; as liability) {
         <p>{{ 'giftCardOps.period' | translate }} · {{ liability.period_start | date:'mediumDate':'UTC' }} – {{ liability.period_end | date:'mediumDate':'UTC' }}</p>
-        <div class="gift-ops-table"><table>
-          <thead><tr><th>{{ 'giftCardOps.currencyId' | translate }}</th><th>{{ 'giftCardOps.opening' | translate }}</th>
-            <th>{{ 'giftCardOps.movement' | translate }}</th><th>{{ 'giftCardOps.closing' | translate }}</th></tr></thead>
+        <div class="gift-ops-table"><table [attr.aria-label]="'giftCardOps.runDetails' | translate">
+          <thead><tr><th scope="col">{{ 'giftCardOps.currencyId' | translate }}</th><th scope="col">{{ 'giftCardOps.opening' | translate }}</th>
+            <th scope="col">{{ 'giftCardOps.movement' | translate }}</th><th scope="col">{{ 'giftCardOps.closing' | translate }}</th></tr></thead>
           <tbody>
             @for (row of liability.currencies; track row.currency_id) {
               <tr>

@@ -122,7 +122,7 @@
             (data.new_sales_allowed ? 'billing.salesOpen' : 'billing.salesRestricted') | translate
           }}
         </p>
-        <table class="billing-table billing-usage">
+        <table class="billing-table billing-usage" [attr.aria-label]="'billing.resource' | translate">
           <thead>
             <tr>
               <th scope="col">{{ 'billing.resource' | translate }}</th>
@@ -374,8 +374,8 @@
             <i
               [class]="
                 step.complete
-                  ? 'billing-step__icon complete ri-checkbox-circle-fill'
-                  : 'billing-step__icon incomplete ri-checkbox-blank-circle-line'
+                  ? 'billing-step__icon complete ri-checkbox-circle-line'
+                  : 'billing-step__icon incomplete ri-time-line'
               "
               aria-hidden="true"
             ></i

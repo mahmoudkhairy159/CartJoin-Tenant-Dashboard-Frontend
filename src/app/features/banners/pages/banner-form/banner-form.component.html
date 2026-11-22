@@ -34,11 +34,11 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="banner-placement">
+              <span class="app-field-label" id="banner-placement-label">
                 {{ 'banners.form.fields.placement' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-select id="banner-placement" formControlName="placement">
+                <mat-select id="banner-placement" aria-labelledby="banner-placement-label" formControlName="placement">
                   @for (option of placementOptions(); track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   } @empty {
@@ -86,12 +86,13 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="banner-destination-type">
+              <span class="app-field-label" id="banner-destination-type-label">
                 {{ 'banners.destination.label' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-select
                   id="banner-destination-type"
+                  aria-labelledby="banner-destination-type-label"
                   formControlName="destination_type"
                   [canSelectNullableOptions]="true"
                   (selectionChange)="changeDestination()"
@@ -161,11 +162,11 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-medium gray-color" for="banner-link-target">
+              <span class="app-field-label" id="banner-link-target-label">
                 {{ 'banners.form.fields.linkTarget' | translate }}
-              </label>
+              </span>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-select id="banner-link-target" formControlName="link_target">
+                <mat-select id="banner-link-target" aria-labelledby="banner-link-target-label" formControlName="link_target">
                   <mat-option value="_blank">{{ 'banners.form.newTab' | translate }}</mat-option>
                   <mat-option value="_self">{{ 'banners.form.sameTab' | translate }}</mat-option>
                 </mat-select>

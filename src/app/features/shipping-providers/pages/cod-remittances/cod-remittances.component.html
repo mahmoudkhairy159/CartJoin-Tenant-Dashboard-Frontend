@@ -73,7 +73,7 @@
       [attr.aria-label]="'codRemittances.title' | translate"
       [attr.aria-busy]="loading()"
     >
-      <table class="table">
+      <table class="table" [attr.aria-label]="'codRemittances.title' | translate">
         <thead>
           <tr>
             <th scope="col">{{ 'codRemittances.transfer' | translate }}</th>

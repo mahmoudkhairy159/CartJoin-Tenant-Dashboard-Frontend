@@ -56,11 +56,12 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="setting-cadence">
+              <span class="app-field-label" id="setting-cadence-label">
                 {{ 'settlements.settings.columns.cadence' | translate }}<span>*</span>
-              </label>
+              </span>
               <mat-select
                 id="setting-cadence"
+                aria-labelledby="setting-cadence-label"
                 class="input-control"
                 formControlName="cadence"
                 data-testid="setting-cadence"

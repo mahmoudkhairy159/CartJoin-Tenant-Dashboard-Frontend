@@ -48,9 +48,9 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="tier-metric">
+              <span class="app-field-label" id="tier-metric-label">
                 {{ 'loyalty.tiers.form.fields.metric' | translate }}<span>*</span>
-              </label>
+              </span>
               <!--
                 Editable only on create. The show route returns the metric as a
                 key string with no mapping back to its integer, so an edit
@@ -59,6 +59,7 @@
               @if (isCreateMode()) {
                 <mat-select
                   id="tier-metric"
+                  aria-labelledby="tier-metric-label"
                   class="input-control"
                   formControlName="qualification_metric"
                   data-testid="tier-metric"
