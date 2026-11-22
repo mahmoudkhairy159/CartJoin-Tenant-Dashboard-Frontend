@@ -83,13 +83,14 @@ interface BostaBooking {
                       aria-describedby="bosta-district-hint" />
                     <p class="app-field-hint" id="bosta-district-hint">{{ 'bostaBooking.districtHint' | translate }}</p>
                   </div>
-                  <label class="col-sm">{{ 'bostaBooking.size' | translate }}
-                    <select class="form-select" name="size" [(ngModel)]="size">
+                  <div class="col-sm">
+                    <label class="d-block" for="bosta-size">{{ 'bostaBooking.size' | translate }}</label>
+                    <select id="bosta-size" class="form-select" name="size" [(ngModel)]="size">
                       @for (sizeOption of sizes; track sizeOption) {
                         <option [value]="sizeOption">{{ 'bostaBooking.sizes.' + sizeOption | translate }}</option>
                       }
                     </select>
-                  </label>
+                  </div>
                   <div class="col-sm-auto">
                     <app-action-button variant="primary" type="submit" [disabled]="!district.trim()" [loading]="busy()">
                       {{ 'bostaBooking.book' | translate }}
