@@ -807,18 +807,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: REPORT_PERMISSIONS.show,
           },
           {
-            label: 'orderOperations.title',
-            icon: 'ri-truck-line',
-            route: '/reports/order-operations',
-            permission: REPORT_PERMISSIONS.show,
-          },
-          {
-            label: 'reports.branchOperations.title',
-            icon: 'ri-map-pin-line',
-            route: '/reports/branch-operations',
-            permission: REPORT_PERMISSIONS.show,
-          },
-          {
             label: 'shoppingFunnel.title',
             icon: 'ri-filter-line',
             route: '/reports/shopping-funnel',
@@ -828,6 +816,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
             label: 'bannerPerformance.title',
             icon: 'ri-bar-chart-box-line',
             route: '/reports/banner-performance',
+            permission: REPORT_PERMISSIONS.show,
+          },
+        ],
+      },
+      {
+        label: 'nav.operations',
+        icon: 'ri-briefcase-line',
+        children: [
+          {
+            label: 'orderOperations.title',
+            icon: 'ri-truck-line',
+            route: '/reports/order-operations',
+            permission: REPORT_PERMISSIONS.show,
+          },
+          {
+            label: 'reports.branchOperations.title',
+            icon: 'ri-map-pin-line',
+            route: '/reports/branch-operations',
             permission: REPORT_PERMISSIONS.show,
           },
         ],

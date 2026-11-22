@@ -1,4 +1,5 @@
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 
 /**
  * Only implemented, independently guarded detail destinations.
@@ -24,7 +25,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 export const ENTITY_DESTINATIONS = {
   'tenant-admin': { path: ['/tenant-admins'], permission: 'tenant-admins.show' },
   'tenant-role': { path: ['/tenant-roles'], permission: 'tenant-roles.show' },
-  'tenant-branch': { path: ['/tenant-branches'], permission: 'my-tenant-management.show' },
+  'tenant-branch': { path: ['/tenant-branches'], permission: TENANT_BRANCH_PERMISSIONS.show },
   brand: { path: ['/brands'], permission: 'brands.show' },
   category: { path: ['/categories'], permission: 'categories.show' },
   tax: { path: ['/taxes'], permission: 'taxes.show' },

@@ -87,6 +87,9 @@ describe('ENTITY_DESTINATIONS', () => {
   for (const [type, destination] of entries) {
     describe(type, () => {
       const base = destination.path.join('/').replace(/^\//, '');
+      const detailRoute = () => resolved.find(({ path }) =>
+        path.startsWith(`${base}/:`) && !path.slice(base.length + 1).includes('/'),
+      );
 
       it('resolves to a route that can render one record', () => {
         // A destination is only useful if the path accepts an id segment —
@@ -95,15 +98,11 @@ describe('ENTITY_DESTINATIONS', () => {
         const match = resolved.find((route) => route.path === base);
         expect(match, `no route matches ${base}`).toBeDefined();
 
-        const hasIdChild = resolved.some((route) =>
-          /^[^:]*\/:[A-Za-z]+$/.test(route.path.replace(`${base}`, `${base}`)) &&
-          route.path.startsWith(`${base}/:`),
-        );
-        expect(hasIdChild, `${base} has no ':id' child route`).toBe(true);
+        expect(detailRoute(), `${base} has no ':id' child route`).toBeDefined();
       });
 
       it('declares the permission its route is actually guarded by', () => {
-        const idRoute = resolved.find((route) => route.path.startsWith(`${base}/:`));
+        const idRoute = detailRoute();
         expect(idRoute, `no id route under ${base}`).toBeDefined();
 
         // The guard may sit on the record route or be inherited from the
