@@ -87,7 +87,7 @@ import { ProductsApiService, ProductImportProgress } from '../../services/produc
                       <td>
                         <bdi dir="ltr">{{ item.field }}</bdi>
                       </td>
-                      <td dir="auto">{{ item.message }}</td>
+                      <td><bdi>{{ item.message }}</bdi></td>
                     </tr>
                   }
                 </tbody>

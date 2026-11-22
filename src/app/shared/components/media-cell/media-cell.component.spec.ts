@@ -103,11 +103,10 @@ describe('MediaCellComponent', () => {
     const { fixture, cell } = render();
 
     const name = cell.querySelector('.app-media-cell__name') as HTMLElement;
-    expect(name.tagName).toBe('BDI');
-    expect(name.textContent?.trim()).toBe('Mohamed Ali');
+    expect(name.querySelector('bdi')?.textContent?.trim()).toBe('Mohamed Ali');
     expect(name.getAttribute('title')).toBe('Mohamed Ali');
     expect(cell.querySelector('.app-media-cell__title .chip')?.textContent).toBe('VIP');
-    expect(cell.querySelector('.app-media-cell__subtitle')?.textContent?.trim()).toBe('mali');
+    expect(cell.querySelector('.app-media-cell__subtitle bdi')?.textContent?.trim()).toBe('mali');
 
     fixture.componentInstance.subtitle.set(null);
     fixture.detectChanges();

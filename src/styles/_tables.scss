@@ -252,8 +252,6 @@ html:not([dir='rtl']) .user-info {
   .app-media-cell__name,
   .app-media-cell__subtitle {
     overflow-wrap: anywhere;
-    /* Wrapped lines of a Latin name follow the row's start edge in Arabic. */
-    text-align: match-parent;
     white-space: normal;
   }
 }

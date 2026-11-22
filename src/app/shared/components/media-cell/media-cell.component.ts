@@ -100,12 +100,12 @@ export type MediaCellFallback = 'initials' | 'icon';
               [name]="name() ?? ''"
             />
           } @else {
-            <bdi class="app-media-cell__name" [title]="name() ?? ''">{{ name() }}</bdi>
+            <span class="app-media-cell__name" [title]="name() ?? ''"><bdi>{{ name() }}</bdi></span>
           }
           <ng-content />
         </span>
         @if (subtitle(); as supportingText) {
-          <bdi class="app-media-cell__subtitle" [title]="supportingText">{{ supportingText }}</bdi>
+          <span class="app-media-cell__subtitle" [title]="supportingText"><bdi>{{ supportingText }}</bdi></span>
         }
       </span>
     }
