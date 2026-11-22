@@ -164,6 +164,7 @@ export interface CreditNote {
    */
   currency_id?: number | null;
   subtotal: string;
+  shipping_total?: string;
   tax_total: string;
   grand_total: string;
   issued_at: string | null;

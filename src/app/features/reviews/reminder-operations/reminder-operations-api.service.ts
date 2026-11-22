@@ -41,7 +41,7 @@ export interface ReminderPage<T> {
 }
 export interface ReminderListing extends ReminderPage<ReminderWork> {
   enabled: boolean;
-  test_adapter_only: true;
+  test_adapter_only: boolean;
 }
 export interface ReminderDetail {
   work: ReminderWork;

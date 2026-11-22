@@ -32,7 +32,6 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
     AuthSubmitButtonComponent,
   ],
   templateUrl: './forgot-password.component.html',
-  styleUrl: './forgot-password.component.scss',
 })
 export class ForgotPasswordComponent {
   private readonly fb = inject(NonNullableFormBuilder);

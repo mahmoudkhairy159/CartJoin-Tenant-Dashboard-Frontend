@@ -36,6 +36,19 @@ export function createUserActions(usersApi: UsersApiService) {
       );
     },
 
+    confirmInvite(user: UserActionTarget): void {
+      confirm.run(
+        {
+          title: 'users.lifecycle.inviteTitle',
+          body: 'users.lifecycle.invitePrompt',
+          bodyParams: { name: user.name },
+          confirmLabel: 'users.actions.invite',
+        },
+        () => usersApi.invite(user.id),
+        { success: 'users.lifecycle.inviteAccepted' },
+      );
+    },
+
     confirmDelete(user: UserActionTarget, outcome: UserActionOutcome): void {
       confirm.run(
         {

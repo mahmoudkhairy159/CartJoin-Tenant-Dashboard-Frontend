@@ -14,9 +14,8 @@ import { ListStatus } from '@shared/utils/list-page';
  * Deliberately keyed off `hasData` (whether `ListPageController.page()` is
  * non-null) rather than `status()` alone: once a page has loaded once, a
  * later `loading` (refetch) or `error` (failed refetch) keeps the stale table
- * on screen — dimmed via `.is-refreshing` while loading, left as-is on a
- * failed refetch — instead of replacing it with a full-page state. Only the
- * *first* load's loading/error state takes over the whole body.
+ * on screen. The table dims while loading and a retry notice appears if the
+ * refetch fails. Only the first load's loading/error state takes over the body.
  *
  * The table markup itself is the caller's `<ng-content>` — this component
  * owns only the state switch and the empty-state copy, never columns,
@@ -38,6 +37,15 @@ import { ListStatus } from '@shared/utils/list-page';
         (retry)="retry.emit()"
       />
     } @else if (hasData()) {
+      @if (status() === 'error') {
+        <app-error-state
+          [compact]="true"
+          [title]="errorTitle()"
+          [message]="errorMessage()"
+          [retryLabel]="retryLabel()"
+          (retry)="retry.emit()"
+        />
+      }
       <div
         class="app-list-page__body"
         [class.is-refreshing]="isRefreshing()"

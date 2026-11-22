@@ -11,6 +11,6 @@
 }
 
 .category-list__actions {
-  gap: 10px;
+  gap: var(--appSpace3);
   white-space: nowrap;
 }

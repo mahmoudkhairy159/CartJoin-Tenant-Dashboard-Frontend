@@ -15,31 +15,33 @@
       class="app-reference-header"
       detailPageHeader
       [title]="record.credit_note_number"
+      [subtitle]="'creditNotes.detail.title' | translate"
       icon="ri-file-reduce-line"
     >
       <ng-container detailHeaderChips>
-        @if (record.pdf_ready) {
-          <app-status-chip [value]="'true'" [labelMap]="pdfStateLabels()" variant="success" />
-        }
+        <app-status-chip
+          [value]="record.pdf_ready ? 'true' : 'false'"
+          [labelMap]="pdfStateLabels()"
+          [variant]="record.pdf_ready ? 'success' : 'neutral'"
+        />
       </ng-container>
 
       <ng-container detailHeaderActions>
         @if (record.pdf_ready) {
           <app-action-button
-            variant="secondary"
-            icon="ri-file-pdf-line"
+            variant="primary"
+            icon="ri-download-2-line"
             testId="credit-note-detail-pdf"
-            [disabled]="pdfBusyId() !== null"
+            [ariaLabel]="
+              'creditNotes.list.downloadPdf' | translate: { number: record.credit_note_number }
+            "
+            [loading]="pdfBusyId() !== null"
             (clicked)="downloadPdf()"
           >
             {{ 'creditNotes.actions.pdf' | translate }}
           </app-action-button>
         }
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
+        <app-action-button variant="text" icon="ri-arrow-go-back-line" (clicked)="backToList()">
           {{ 'creditNotes.detail.backToList' | translate }}
         </app-action-button>
       </ng-container>
@@ -52,85 +54,100 @@
   -->
   @if (note(); as record) {
     <app-entity-card [title]="'creditNotes.detail.summary' | translate">
-      <dl class="entity-detail__facts credit-note-detail__facts">
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-hashtag" aria-hidden="true"></i>
-            {{ 'table.columns.id' | translate }}
-          </dt>
-          <dd>
-            <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
-              record.id
-            }}</bdi>
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-bill-line" aria-hidden="true"></i>
-            {{ 'creditNotes.columns.invoice' | translate }}
-          </dt>
-          <dd>
-            @if (record.invoice_id) {
-              <app-entity-link type="invoice" [id]="record.invoice_id">
-                <bdi dir="ltr">{{ record.invoice_number || '#' + record.invoice_id }}</bdi>
-              </app-entity-link>
-            } @else {
-              <bdi>{{ dash() }}</bdi>
-            }
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-links-line" aria-hidden="true"></i>
-            {{ 'creditNotes.columns.source' | translate }}
-          </dt>
-          <dd>
-            <!--
+      <div class="credit-note-detail__summary">
+        <dl class="entity-detail__facts credit-note-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>{{ 'table.columns.id' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="record.id">{{
+                record.id
+              }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>{{ 'creditNotes.columns.invoice' | translate }}</dt>
+            <dd>
+              @if (record.invoice_id) {
+                <app-entity-link type="invoice" [id]="record.invoice_id">
+                  <bdi dir="ltr">{{ record.invoice_number || '#' + record.invoice_id }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi>{{ dash() }}</bdi>
+              }
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>{{ 'creditNotes.columns.source' | translate }}</dt>
+            <dd>
+              <!--
               What raised the note — a refund or an order cancellation —
               linked to the refund or order when the payload carries their
               ids, exactly as the list renders it.
             -->
-            @if (refundLink(record); as link) {
-              <a [routerLink]="link" data-testid="credit-note-source-link">
+              @if (refundLink(record); as link) {
+                <a [routerLink]="link" data-testid="credit-note-source-link">
+                  <bdi dir="auto">{{ sourceLabel(record) }}</bdi>
+                </a>
+              } @else if (orderLink(record); as link) {
+                <a [routerLink]="link" data-testid="credit-note-source-link">
+                  <bdi dir="auto">{{ sourceLabel(record) }}</bdi>
+                </a>
+              } @else {
                 <bdi dir="auto">{{ sourceLabel(record) }}</bdi>
-              </a>
-            } @else if (orderLink(record); as link) {
-              <a [routerLink]="link" data-testid="credit-note-source-link">
-                <bdi dir="auto">{{ sourceLabel(record) }}</bdi>
-              </a>
-            } @else {
-              <bdi dir="auto">{{ sourceLabel(record) }}</bdi>
-            }
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-            {{ 'creditNotes.columns.total' | translate }}
-          </dt>
-          <dd>
-            <bdi dir="ltr" class="app-money">{{ record.grand_total | money: currencyCode() }}</bdi>
-          </dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-calendar-line" aria-hidden="true"></i>
-            {{ 'creditNotes.columns.issuedAt' | translate }}
-          </dt>
-          <dd>{{ formatDate(record.issued_at) }}</dd>
-        </div>
-        <div class="entity-detail__fact">
-          <dt>
-            <i class="ri-time-line" aria-hidden="true"></i>
-            {{ 'invoices.detail.fields.createdAt' | translate }}
-          </dt>
-          <dd>{{ formatDate(record.created_at) }}</dd>
-        </div>
-      </dl>
+              }
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>{{ 'creditNotes.columns.issuedAt' | translate }}</dt>
+            <dd>
+              <bdi class="app-detail-date">{{ formatDate(record.issued_at) }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>{{ 'invoices.detail.fields.createdAt' | translate }}</dt>
+            <dd>
+              <bdi class="app-detail-date">{{ formatDate(record.created_at) }}</bdi>
+            </dd>
+          </div>
+        </dl>
+        <dl
+          class="app-money-summary credit-note-detail__amounts"
+          [attr.aria-label]="'creditNotes.detail.summary' | translate"
+        >
+          <div>
+            <dt>{{ 'invoices.totals.subtotal' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="app-money">{{ record.subtotal | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          @if (record.shipping_total; as shipping) {
+            <div>
+              <dt>{{ 'invoices.totals.shipping' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money">{{ shipping | money: currencyCode() }}</bdi>
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'invoices.totals.tax' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="app-money">{{ record.tax_total | money: currencyCode() }}</bdi>
+            </dd>
+          </div>
+          <div class="app-money-summary__total credit-note-detail__total">
+            <dt>{{ 'creditNotes.columns.total' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr" class="app-money">{{
+                record.grand_total | money: currencyCode()
+              }}</bdi>
+            </dd>
+          </div>
+        </dl>
+      </div>
     </app-entity-card>
 
     @if (items().length > 0) {
-      <app-entity-card [title]="'creditNotes.detail.items' | translate">
+      <app-entity-card [title]="'creditNotes.detail.items' | translate" [count]="items().length">
         <app-data-table
           [rows]="items()"
           [columns]="itemColumns()"

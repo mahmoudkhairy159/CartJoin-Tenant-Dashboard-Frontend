@@ -1,19 +1,19 @@
 .category-form__form {
   display: grid;
-  gap: 20px;
+  gap: var(--appSpace5);
 }
 
 .category-form__static-field {
   min-block-size: var(--appTouchTarget);
-  padding: 12px 16px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  padding: var(--appSpace3) var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
   color: var(--appHeadingColor);
   overflow-wrap: anywhere;
 }
 
 .category-form__hint {
-  margin: 6px 0 0;
+  margin: var(--appSpace2) 0 0;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
 }

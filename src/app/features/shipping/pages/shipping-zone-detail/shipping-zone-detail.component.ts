@@ -1,4 +1,3 @@
-import { LifecycleCardComponent } from '@shared/components/lifecycle-card/lifecycle-card.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { merge, EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
@@ -31,7 +30,8 @@ import {
   DetailHeaderMenuDirective,
 } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -51,8 +51,6 @@ import { regionTypeLabels } from '../shipping-views';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    LifecycleCardComponent,
-    RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
@@ -61,7 +59,8 @@ import { regionTypeLabels } from '../shipping-views';
     DetailTabContentDirective,
     DetailTabsComponent,
     HasPermissionDirective,
-    InfoCardComponent,
+    EntityCardComponent,
+    RelativeDateComponent,
     StatusChipComponent,
   ],
   templateUrl: './shipping-zone-detail.component.html',

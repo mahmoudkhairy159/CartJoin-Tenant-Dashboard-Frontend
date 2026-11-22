@@ -3,7 +3,7 @@
   [attr.aria-busy]="loading()"
 >
   <p class="intro">{{ 'reviewReminders.description' | translate }}</p>
-  <p class="notice">{{ 'reviewReminders.testOnly' | translate }}</p>
+  <p class="notice">{{ 'reviewReminders.deliveryNotice' | translate }}</p>
   <app-action-button variant="secondary" [disabled]="loading() || retrying()" (clicked)="load()">{{
     'reviewReminders.refresh' | translate
   }}</app-action-button>

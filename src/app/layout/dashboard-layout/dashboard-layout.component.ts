@@ -36,6 +36,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
           class="flex-grow-1"
           [class.is-lang-switching]="i18n.switching()"
           [attr.aria-busy]="i18n.switching() ? 'true' : null"
+          [attr.inert]="i18n.switching() ? '' : null"
         >
           <app-suspension-banner />
           <app-page-header />
@@ -77,17 +78,17 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
     .skip-link {
       position: fixed;
       inset-block-start: -100vh;
-      inset-inline-start: 25px;
+      inset-inline-start: var(--appSpace6);
       z-index: 9999;
-      padding: 10px 20px;
+      padding: var(--appSpace3) var(--appSpace5);
       color: var(--blackColor);
       background: var(--appSurfaceColor);
-      border-radius: 8px;
+      border-radius: var(--appRadiusControl);
       text-decoration: none;
     }
 
     .skip-link:focus-visible {
-      inset-block-start: 20px;
+      inset-block-start: var(--appSpace5);
     }
 
     .main-content {
@@ -125,10 +126,10 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       }
     }
 
-    // The tablet and phone header has two 44px rows, an 8px gap and 8px padding.
+    // At this breakpoint the header is in flow and provides its own spacing.
     @media only screen and (max-width: 991px) {
       .main-content {
-        padding-block-start: calc(var(--appTouchTarget) * 2 + var(--appSpace2) * 3 + var(--appSpace8));
+        padding-block-start: var(--appSpace3);
       }
     }
 

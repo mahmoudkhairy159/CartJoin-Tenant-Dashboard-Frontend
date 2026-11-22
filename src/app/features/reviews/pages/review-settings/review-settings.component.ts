@@ -64,6 +64,7 @@ export class ReviewSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   readonly form = this.fb.group({
     review_auto_approve: this.fb.control(false),
+    review_inbox_invitations: this.fb.control(false),
   });
 
   constructor() {
@@ -81,7 +82,10 @@ export class ReviewSettingsComponent implements CanLeaveWithUnsavedChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {
-          this.form.reset({ review_auto_approve: settings?.review_auto_approve ?? false });
+          this.form.reset({
+            review_auto_approve: settings?.review_auto_approve ?? false,
+            review_inbox_invitations: settings?.review_inbox_invitations ?? false,
+          });
           this.form.markAsPristine();
           this.status.set('ready');
         },
@@ -99,7 +103,7 @@ export class ReviewSettingsComponent implements CanLeaveWithUnsavedChanges {
 
     this.api
       .updateSettings(
-        { review_auto_approve: this.form.getRawValue().review_auto_approve },
+        this.form.getRawValue(),
         formWriteOptions(),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -109,7 +113,10 @@ export class ReviewSettingsComponent implements CanLeaveWithUnsavedChanges {
           this.toast.success('reviews.settings.saved');
           // The response is the stored value, which is also what a plain read
           // returns — so it is applied rather than assumed.
-          this.form.reset({ review_auto_approve: settings?.review_auto_approve ?? false });
+          this.form.reset({
+            review_auto_approve: settings?.review_auto_approve ?? false,
+            review_inbox_invitations: settings?.review_inbox_invitations ?? false,
+          });
           this.form.markAsPristine();
         },
         error: (error: ApiError) => {

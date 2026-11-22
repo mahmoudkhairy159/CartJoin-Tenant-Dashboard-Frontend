@@ -54,9 +54,9 @@ import { I18nService } from '@core/i18n/i18n.service';
        reads as an unfinished fragment on a wide viewport; the card tokens
        (radius/shadow/dark surface) are the template's own. */
     .tagus-form {
-      padding: 35px;
+      padding: var(--appSpace8);
       background-color: var(--appSurfaceColor);
-      border-radius: 12px;
+      border-radius: var(--appRadiusCard);
       box-shadow: var(--appCardShadow);
     }
 
@@ -68,8 +68,8 @@ import { I18nService } from '@core/i18n/i18n.service';
     .auth-card__brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-block-end: 28px;
+      gap: var(--appSpace3);
+      margin-block-end: var(--appSpace6);
     }
 
     .auth-card__mark {
@@ -86,14 +86,14 @@ import { I18nService } from '@core/i18n/i18n.service';
 
     /* Ported from Tagus login.component.scss (.tagus-form .title). */
     .title {
-      margin-bottom: 28px;
+      margin-block-end: var(--appSpace6);
 
       h2 {
         font-size: var(--cj-text-2xl);
       }
 
       p {
-        margin-block: 8px 0;
+        margin-block: var(--appSpace2) 0;
         font-size: var(--cj-text-md);
         line-height: 1.6;
       }
@@ -115,15 +115,15 @@ import { I18nService } from '@core/i18n/i18n.service';
       }
 
       .tagus-form {
-        padding: 25px 20px;
+        padding: var(--appSpace6) var(--appSpace5);
       }
 
       .auth-card__brand {
-        margin-block-end: 22px;
+        margin-block-end: var(--appSpace5);
       }
 
       .title {
-        margin-bottom: 20px;
+        margin-block-end: var(--appSpace5);
 
         h2 {
           font-size: var(--cj-text-xl);

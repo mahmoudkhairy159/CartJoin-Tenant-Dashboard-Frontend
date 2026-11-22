@@ -6,8 +6,6 @@ export interface UserFormValue {
   username: string;
   email: string;
   phone: string;
-  password: string;
-  password_confirmation: string;
   is_active: 0 | 1;
   blocked: 0 | 1;
 }
@@ -32,11 +30,6 @@ export function toUserCreatePayload(value: UserFormValue, image: File | null): U
   return payload;
 }
 
-/**
- * Update: same shape minus the password pair when the operator left both
- * blank. `username` is stripped by the API service — it has no validation
- * rule on update, so the server would drop it anyway.
- */
-export function toUserUpdatePayload(value: UserFormValue, image: File | null): UserUpdatePayload {
+export function toUserUpdatePayload(value: UserFormValue): UserUpdatePayload {
   return { is_active: value.is_active, blocked: value.blocked };
 }

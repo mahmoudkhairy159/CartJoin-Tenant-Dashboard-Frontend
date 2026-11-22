@@ -681,26 +681,6 @@ button {
   }
 }
 
-.filter-bar-select-panel {
-  &.mat-mdc-select-panel {
-    border-radius: var(--cj-radius-md);
-    box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
-    border: 1px solid var(--appBorderColor);
-
-    .mat-mdc-option {
-      min-height: 40px;
-      font-size: var(--cj-text-md);
-
-      &:hover:not(.mdc-list-item--disabled),
-      &.mat-mdc-option-active {
-        .mdc-list-item__primary-text {
-          color: var(--heraBlueColor);
-        }
-      }
-    }
-  }
-}
-
 // Sidemenu CSS
 @include meta.load-css('./styles/sidebar');
 

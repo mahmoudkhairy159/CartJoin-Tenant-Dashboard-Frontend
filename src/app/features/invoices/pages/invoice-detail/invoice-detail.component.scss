@@ -1,132 +1,111 @@
-// Design ported from the admin dashboard's invoice detail (entity fact tiles +
-// expansion-panel overview + snapshot cards). Everything is a Tagus CSS
-// variable or the shared badge palette — no colour invented here.
-
 .invoice-detail__content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--appSpace4);
 }
 
-/* Cancel block at the end of the overview — separated from the read sections
-   above so the destructive intent reads clearly. */
-.invoice-detail__actions {
+.invoice-detail__summary {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background-color: var(--appMutedSurfaceColor);
+  gap: var(--appSpace6);
 }
 
-/* Fact tiles inherit the shared entity-detail composition; the invoice adds
-   an auto-fill grid so the ~16 facts wrap at any width. */
-.invoice-detail__amount {
-  font-weight: 500;
+.invoice-detail__facts {
+  flex: 2 1 22rem;
+  min-inline-size: 0;
+}
+
+.invoice-detail__summary-amounts {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+}
+
+.invoice-detail__summary-total dd {
+  font-size: var(--appTextTitle);
 }
 
 .invoice-detail__hint {
-  color: var(--paragraphColor);
-  font-size: var(--cj-text-sm);
-  margin: 0 0 12px;
+  margin: 0 0 var(--appSpace3);
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
 }
 
 .invoice-detail__section-count {
-  margin-inline-start: 6px;
-  color: var(--paragraphColor);
+  margin-inline-start: var(--appSpace2);
+  color: var(--appMutedTextColor);
   font-weight: 400;
-}
-
-.invoice-detail__numeric {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .invoice-detail__totals {
-  margin: 20px 0 0;
+  max-inline-size: 23rem;
+  margin: var(--appSpace5) 0 0;
   margin-inline-start: auto;
-  max-width: 360px;
+}
 
-  > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 6px 0;
-  }
-
-  dt {
-    color: var(--appMutedColor);
-  }
-
-  dd {
-    margin: 0;
+.invoice-detail__summary-amounts,
+.invoice-detail__totals {
+  .app-money {
+    white-space: normal;
   }
 }
 
 .invoice-detail__total--emphasis {
-  border-top: 1px solid var(--appBorderColor);
-  margin-top: 6px;
-  padding-top: 10px;
+  font-size: var(--appTextBody);
   font-weight: 500;
-
-  dt {
-    color: inherit;
-  }
 }
 
 .invoice-detail__snapshots {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--appSpace4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
 .invoice-detail__snapshot {
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background-color: var(--appTintFillColor);
+  min-inline-size: 0;
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
 }
 
 .invoice-detail__snapshot-title {
-  margin: 0 0 10px;
-  font-size: var(--cj-text-md);
+  margin: 0 0 var(--appSpace3);
+  font-size: var(--appTextBody);
   font-weight: 500;
 }
 
 .invoice-detail__snapshot-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  gap: var(--appSpace2);
   margin: 0;
 }
 
 .invoice-detail__snapshot-fact {
   display: grid;
-  grid-template-columns: minmax(120px, 40%) 1fr;
-  gap: 4px 12px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--appSpace1) var(--appSpace3);
 
   dt {
-    color: var(--paragraphColor);
-    font-size: var(--cj-text-sm);
-    font-weight: 500;
-    word-break: break-word;
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    overflow-wrap: anywhere;
   }
 
   dd {
     margin: 0;
-    min-width: 0;
     // Free-form JSON: a nested object renders as its JSON text, which must
     // wrap rather than stretch the card.
     overflow-wrap: anywhere;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 48rem) {
   .invoice-detail__snapshot-fact {
     grid-template-columns: 1fr;
   }

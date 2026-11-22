@@ -50,6 +50,7 @@ interface RemittancePage extends Paginated<RemittanceLine> {
     TranslatePipe,
   ],
   templateUrl: './cod-remittances.component.html',
+  styleUrl: './cod-remittances.component.scss',
 })
 export class CodRemittancesComponent {
   private readonly api = inject(ApiClient);
@@ -61,7 +62,8 @@ export class CodRemittancesComponent {
   private write?: Subscription;
   private selectedFile = 0;
 
-  readonly header = BOSTA_STATEMENT_COLUMNS.join(',');
+  readonly columns = BOSTA_STATEMENT_COLUMNS;
+  readonly fileName = linkedSignal({ source: this.scope, computation: (): string | null => null });
   readonly page = linkedSignal({
     source: this.scope,
     computation: (): RemittancePage | null => null,
@@ -97,6 +99,7 @@ export class CodRemittancesComponent {
     input.value = '';
     const selected = ++this.selectedFile;
     const current = () => this.selectedFile === selected && this.scope() === scope;
+    this.fileName.set(null);
     this.rows.set([]);
     this.error.set(null);
     this.imported.set(null);
@@ -107,7 +110,10 @@ export class CodRemittancesComponent {
         throw new Error('Statement exceeds the size limit');
       }
       const rows = readBostaStatement(await file.text());
-      if (current()) this.rows.set(rows);
+      if (current()) {
+        this.fileName.set(file.name);
+        this.rows.set(rows);
+      }
     } catch {
       if (current()) this.error.set('codRemittances.invalidFile');
     }

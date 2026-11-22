@@ -21,8 +21,8 @@
         />
       </ng-container>
 
-      <ng-container detailHeaderActions
-        ><app-action-button
+      <ng-container detailHeaderActions>
+        <app-action-button
           *appHasPermission="permissions.update"
           variant="primary"
           icon="ri-pencil-line"
@@ -30,8 +30,8 @@
           [routerLink]="editLink(current)"
         >
           {{ 'shippingZones.actions.edit' | translate }}
-        </app-action-button></ng-container
-      >
+        </app-action-button>
+      </ng-container>
       <ng-template detailHeaderMenu>
         <app-action-button
           *appHasPermission="permissions.destroy"
@@ -53,36 +53,37 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="shipping-zone-detail__grid">
-            <div class="shipping-zone-detail__grid-item">
-              <app-info-card [title]="'shippingZones.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr" class="app-reference-ellipsis" [attr.title]="current.id">{{
-                        current.id
-                      }}</bdi>
-                    </dd>
-                  </div>
+        <div class="app-detail-tabs__panel shipping-zone-detail__overview">
+          <div class="shipping-zone-detail__metadata">
+            <section aria-labelledby="shipping-zone-details-title">
+              <h2 id="shipping-zone-details-title">
+                {{ 'shippingZones.detail.identity' | translate }}
+              </h2>
+              <dl class="shipping-zone-detail__facts">
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
+                  <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                </div>
+                <div>
+                  <dt>{{ 'shippingZones.form.fields.sortOrder' | translate }}</dt>
+                  <dd><bdi dir="ltr">{{ current.sort_order }}</bdi></dd>
+                </div>
+              </dl>
+            </section>
 
-                  <div>
-                    <dt class="fw-medium">{{ 'shippingZones.columns.sortOrder' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.sort_order }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
-
-            <div class="shipping-zone-detail__grid-item">
-              <app-lifecycle-card
-                [createdAt]="current.created_at"
-                [updatedAt]="current.updated_at"
-              />
-            </div>
+            <section class="shipping-zone-detail__history" aria-labelledby="shipping-zone-history-title">
+              <h2 id="shipping-zone-history-title">{{ 'detail.lifecycle' | translate }}</h2>
+              <dl class="shipping-zone-detail__facts">
+                <div>
+                  <dt>{{ 'detail.createdAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="current.created_at" /></dd>
+                </div>
+                <div>
+                  <dt>{{ 'detail.updatedAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="current.updated_at" /></dd>
+                </div>
+              </dl>
+            </section>
           </div>
 
           <!--
@@ -90,30 +91,31 @@
             label. Without the eager-loaded record there is only an id, and
             showing it beats inventing a name.
           -->
-          <section class="mt-25">
-            <h6 class="mb-15">{{ 'shippingZones.detail.regions' | translate }}</h6>
+          <app-entity-card
+            [title]="'shippingZones.detail.regions' | translate"
+            [count]="current.regions?.length ?? 0"
+          >
             @if (current.regions?.length) {
               <ul class="shipping-zone-detail__regions" data-testid="shipping-zone-regions">
                 @for (region of current.regions; track region.id) {
                   <li class="shipping-zone-detail__region">
+                    @if (region.regionable?.name; as name) {
+                      <bdi dir="auto">{{ name }}</bdi>
+                    } @else {
+                      <bdi dir="ltr">#{{ region.regionable_id }}</bdi>
+                    }
                     <span class="shipping-zone-detail__region-type">
                       {{ typeLabels()[region.regionable_type] ?? region.regionable_type }}
                     </span>
-                    <bdi dir="auto">
-                      {{
-                        region.regionable?.name ||
-                          (typeLabels()[region.regionable_type] || region.regionable_type) +
-                            ' #' +
-                            region.regionable_id
-                      }}
-                    </bdi>
                   </li>
                 }
               </ul>
             } @else {
-              <p class="muted-color mb-0">{{ 'shippingZones.detail.noRegions' | translate }}</p>
+              <p class="shipping-zone-detail__empty">
+                {{ 'shippingZones.detail.noRegions' | translate }}
+              </p>
             }
-          </section>
+          </app-entity-card>
         </div>
       </ng-template>
     </app-detail-tabs>

@@ -4,13 +4,14 @@ import {
   Component,
   computed,
   DestroyRef,
+  Injector,
   LOCALE_ID,
   OnInit,
   Signal,
   inject,
   signal,
 } from '@angular/core';
-import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { formatMoney, MoneyPipe } from '@shared/pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,6 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Payment } from '@domain/models/payment.model';
+import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { RECONCILIATION_PERMISSIONS } from '@features/marketplace-operations/reconciliation.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -39,6 +41,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
@@ -96,6 +99,7 @@ export class PaymentListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly injector = inject(Injector);
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -218,11 +222,17 @@ export class PaymentListComponent implements OnInit {
   }
 
   approve(payment: Payment): void {
+    const currency = payment.currency?.code?.trim() || this.fallbackCurrency(payment.currency_id);
+    // Keep the recorded two decimals even when the currency's display precision differs.
+    const amount = formatMoney(payment.amount, this.i18n.language());
     this.confirm.run(
       {
         title: 'payments.approve.title',
-        body: 'payments.approve.prompt',
-        bodyParams: { amount: payment.amount },
+        body: currency ? 'payments.approve.prompt' : 'payments.approve.currencyUnavailable',
+        detail: {
+          label: 'payments.columns.amount',
+          value: currency ? `${amount} ${currency}` : amount,
+        },
         confirmLabel: 'payments.actions.approve',
       },
       () => this.api.approvePayment(payment.id, formWriteOptions()),
@@ -231,6 +241,13 @@ export class PaymentListComponent implements OnInit {
         onSuccess: () => this.list.reload(),
       },
     );
+  }
+
+  private fallbackCurrency(currencyId: Payment['currency_id']): string | undefined {
+    const role = this.session.tenantAdmin()?.role;
+    return currencyId !== null && this.permissions.has(role, CURRENCY_PERMISSIONS.show)
+      ? this.injector.get(CurrencyLookup).codeFor(currencyId)
+      : undefined;
   }
 
   startReject(payment: Payment): void {

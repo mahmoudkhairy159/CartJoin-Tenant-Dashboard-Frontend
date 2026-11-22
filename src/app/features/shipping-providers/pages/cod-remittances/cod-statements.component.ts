@@ -40,6 +40,7 @@ import { injectCodReconciliationScope } from './cod-reconciliation-scope';
     TranslatePipe,
   ],
   templateUrl: './cod-statements.component.html',
+  styleUrl: './cod-remittances.component.scss',
 })
 export class CodStatementsComponent {
   private readonly api = inject(CodStatementsApiService);
@@ -50,7 +51,8 @@ export class CodStatementsComponent {
   private work?: Subscription;
   private selection = 0;
 
-  readonly header = COD_STATEMENT_COLUMNS.join(',');
+  readonly columns = COD_STATEMENT_COLUMNS;
+  readonly fileName = linkedSignal({ source: this.scope, computation: (): string | null => null });
   readonly statement = linkedSignal({
     source: this.scope,
     computation: (): CodStatement | null => null,
@@ -103,7 +105,10 @@ export class CodStatementsComponent {
     try {
       if (file.size > 128 * 1024) throw new Error('Statement exceeds the size limit');
       const statement = readCodStatement(await file.text());
-      if (current()) this.statement.set(statement);
+      if (current()) {
+        this.fileName.set(file.name);
+        this.statement.set(statement);
+      }
     } catch {
       if (current()) this.error.set('codStatements.invalidFile');
     } finally {
@@ -145,6 +150,7 @@ export class CodStatementsComponent {
   private resetSelection(): void {
     this.selection++;
     this.work?.unsubscribe();
+    this.fileName.set(null);
     this.statement.set(null);
     this.result.set(null);
     this.rechecked.set(false);

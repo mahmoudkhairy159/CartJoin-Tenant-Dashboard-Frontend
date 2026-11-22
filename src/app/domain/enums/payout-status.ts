@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit e86fe04d. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/SettlementPayout/App/Enums/PayoutStatus.php  (backed by int)

@@ -5,7 +5,7 @@
   <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
     <app-auth-alert [tone]="alertTone()" [message]="message()" />
 
-    <div class="recovery-fields">
+    <div class="auth-form-fields">
       <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-medium gray-color" for="recovery-code">
           {{ 'auth.recovery.code' | translate }} <span>*</span>

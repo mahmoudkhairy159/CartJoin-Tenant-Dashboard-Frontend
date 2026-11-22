@@ -34,6 +34,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as zonePage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'shippingZones.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="shipping-list__body"
       [class.is-refreshing]="status() === 'loading'"

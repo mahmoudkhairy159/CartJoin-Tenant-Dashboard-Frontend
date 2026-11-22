@@ -1,0 +1,68 @@
+.shipping-rate-form__method {
+  max-inline-size: 32rem;
+}
+
+.shipping-rate-form__locked-method {
+  margin: 0;
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.shipping-rate-form__pricing {
+  align-items: start;
+  row-gap: var(--appSpace4);
+  margin-block-start: var(--appSpace5);
+}
+
+.shipping-rate-form__free {
+  padding-block: var(--appSpace2);
+  padding-inline: var(--appSpace3);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+}
+
+.shipping-rate-form__hint {
+  margin: var(--appSpace1) 0 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+
+.shipping-rate-form__conditions {
+  margin-block-start: var(--appSpace6);
+  padding-block-start: var(--appSpace5);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.shipping-rate-form__bounds {
+  row-gap: var(--appSpace4);
+  margin-block: var(--appSpace4);
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-block-end: var(--appSpace2);
+    padding: 0;
+    color: var(--appHeadingColor);
+    font-size: var(--appTextBody);
+    font-weight: 500;
+  }
+}
+
+.shipping-rate-form__range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--appSpace3);
+}
+
+.shipping-rate-form__priority {
+  max-inline-size: 32rem;
+  margin: 0;
+}

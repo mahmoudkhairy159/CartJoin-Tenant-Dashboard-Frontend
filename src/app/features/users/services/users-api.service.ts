@@ -106,6 +106,10 @@ export class UsersApiService extends CrudApiService<User, number> {
     throw new Error('The tenant guard has no restore-account route for customers.');
   }
 
+  invite(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/invite`);
+  }
+
   /**
    * The export carries the current list filters so the file matches the
    * screen. `exportFilters()` forwards `$request->all()` straight into

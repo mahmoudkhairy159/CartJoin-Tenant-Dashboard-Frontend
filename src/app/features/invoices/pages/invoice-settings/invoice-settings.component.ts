@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -60,6 +61,7 @@ import { InvoicesApiService } from '../../services/invoices-api.service';
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
+    MatFormFieldModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -67,6 +69,15 @@ import { InvoicesApiService } from '../../services/invoices-api.service';
     LoadingBlockComponent,
   ],
   templateUrl: './invoice-settings.component.html',
+  styles: `
+    .invoice-settings__numbering {
+      --mat-form-field-outlined-container-shape: var(--appRadiusControl);
+      --mat-form-field-outlined-outline-color: var(--appControlBorderColor);
+      --mat-form-field-outlined-hover-outline-color: var(--appHeadingColor);
+      --mat-form-field-outlined-focus-outline-color: var(--appFocusRingColor);
+      --mat-select-enabled-trigger-text-color: var(--appHeadingColor);
+    }
+  `,
 })
 export class InvoiceSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);

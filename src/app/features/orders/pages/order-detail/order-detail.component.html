@@ -190,16 +190,16 @@
             </div>
           </section>
         }
-        @for (target of [record]; track target.id) {
-          <app-order-refund *appHasPermission="'refunds.show'" [order]="target" (issued)="reload()" />
-        }
-        <app-order-amendments
-          *appHasPermission="permissionsMap.amend"
-          [orderId]="record.id"
-          [items]="record.items ?? []"
-          (addressCorrected)="reload()"
-        />
-        <div class="app-detail-tabs__panel">
+        <div class="app-detail-tabs__panel order-detail__overview">
+          @for (target of [record]; track target.id) {
+            <app-order-refund *appHasPermission="'refunds.show'" [order]="target" (issued)="reload()" />
+          }
+          <app-order-amendments
+            *appHasPermission="permissionsMap.amend"
+            [orderId]="record.id"
+            [items]="record.items ?? []"
+            (addressCorrected)="reload()"
+          />
           <div class="app-detail-columns">
             <div class="app-detail-columns__main">
               <app-entity-card
@@ -442,18 +442,18 @@
                 the role holds. Cancelling is separate: its own route, its own key.
               -->
                 @if (isTerminal()) {
-                  <p class="app-field-hint" data-testid="order-terminal-notice">
+                  <p class="order-detail__status-note" data-testid="order-terminal-notice">
                     <app-bidi-translate
                       [key]="'orders.transitions.terminal'"
                       [params]="{ status: statusText(record.status) }"
                     />
                   </p>
                 } @else if (availableTransitions().length === 0 && !canCancel()) {
-                  <p class="muted-color" data-testid="order-no-actions">
+                  <p class="order-detail__status-note" data-testid="order-no-actions">
                     {{ 'orders.transitions.none' | translate }}
                   </p>
                 } @else {
-                  <div class="d-flex flex-wrap gap-2">
+                  <div class="order-detail__status-actions">
                     @for (target of availableTransitions(); track target) {
                       <app-action-button
                         variant="primary"

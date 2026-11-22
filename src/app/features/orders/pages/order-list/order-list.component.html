@@ -12,48 +12,39 @@
       [initialQuery]="filterQuery()"
       (queryChange)="applyFilters($event)"
     />
-    @if (!relatedScope) {
-      <cj-saved-views
-        [scope]="savedViewScope()"
-        [filters]="filterQuery()"
-        [captureFilters]="captureSavedViewFilters"
-        [sort]="null"
-        [labels]="savedViewLabels()"
-        (restore)="restoreView($event)"
-      />
-      <a *appHasPermission="permissionsMap.manageDrafts" routerLink="/orders/drafts" mat-flat-button class="action-button action-button--secondary gray small app-pressable">
-        {{ 'orders.drafts.title' | translate }}
-      </a>
-    }
-    <div *appHasPermission="permissionsMap.export" class="d-flex align-items-center gap-2">
-      @if (selectedIds().length) {
-        <span aria-live="polite">{{ 'orders.export.selected' | translate: { count: selectedIds().length } }}</span>
-        <button *appHasPermission="'invoices.show'" class="btn btn-outline-secondary" type="button"
-          [disabled]="documentsBusy()" (click)="prepareDocuments()">
-          {{ 'orders.export.prepareDocuments' | translate }}
-        </button>
+    <div class="d-flex order-list__actions-group">
+      @if (!relatedScope) {
+        <cj-saved-views
+          [scope]="savedViewScope()"
+          [filters]="filterQuery()"
+          [captureFilters]="captureSavedViewFilters"
+          [sort]="null"
+          [labels]="savedViewLabels()"
+          (restore)="restoreView($event)"
+        />
+        <app-action-button
+          *appHasPermission="permissionsMap.manageDrafts"
+          variant="secondary"
+          routerLink="/orders/drafts"
+        >
+          {{ 'orders.drafts.title' | translate }}
+        </app-action-button>
       }
-      <app-export-button [api]="exportApi" filenamePrefix="orders" fileExtension="csv" />
+      <app-export-button
+        *appHasPermission="permissionsMap.export"
+        [api]="exportApi"
+        filenamePrefix="orders"
+        fileExtension="csv"
+      />
     </div>
   </div>
 
-  @if (documentResults().length) {
-    <ul class="list-group mb-3" aria-live="polite">
-      @for (result of documentResults(); track result.order) {
-        <li class="list-group-item d-flex gap-2 align-items-center">
-          <bdi>{{ result.order }}</bdi>
-          @if (result.url) {
-            <a [href]="result.url" target="_blank" rel="noopener noreferrer">{{ 'orders.export.print' | translate }}</a>
-          } @else {
-            <span>{{ 'orders.export.documents.' + result.status | translate }}</span>
-          }
-        </li>
-      }
-    </ul>
-  }
-
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'orders.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'orders.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'orders.list.error.title' | translate"
@@ -62,12 +53,61 @@
       (retry)="retry()"
     />
   } @else if (page(); as orderPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'orders.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="order-list__body"
       [class.is-refreshing]="status() === 'loading'"
       [attr.aria-busy]="status() === 'loading' ? 'true' : null"
     >
       @if (orderPage.items.length > 0) {
+        <ng-container *appHasPermission="permissionsMap.export">
+          @let selectedCount = selectedIds().length;
+          <div class="order-list__selection" [class.cdk-visually-hidden]="!selectedCount">
+            <span role="status">
+              @if (selectedCount) {
+                {{ 'orders.export.selected' | translate: { count: selectedCount } }}
+              }
+            </span>
+            @if (selectedCount) {
+              <app-action-button
+                *appHasPermission="invoicePermissions.show"
+                variant="secondary"
+                icon="ri-file-list-3-line"
+                [loading]="documentsBusy()"
+                (clicked)="prepareDocuments()"
+              >
+                {{ 'orders.export.prepareDocuments' | translate }}
+              </app-action-button>
+            }
+          </div>
+          <div *appHasPermission="invoicePermissions.show" aria-live="polite">
+            @if (documentResults().length) {
+              <ul class="order-list__documents">
+                @for (result of documentResults(); track result.order) {
+                  <li>
+                    <bdi class="order-list__number">{{ result.order }}</bdi>
+                    @if (result.url) {
+                      <a [href]="result.url" target="_blank" rel="noopener noreferrer">
+                        {{ 'orders.export.print' | translate }}
+                        <bdi class="cdk-visually-hidden">{{ result.order }}</bdi>
+                      </a>
+                    } @else {
+                      <span>{{ 'orders.export.documents.' + result.status | translate }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </ng-container>
         <app-data-table
           [columns]="columns()"
           [data]="orderPage"
@@ -85,19 +125,20 @@
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
-            <input
-              *appHasPermission="permissionsMap.export"
-              type="checkbox"
-              [checked]="selectedIds().includes(row.id)"
-              [attr.aria-label]="('selectionExport.select' | translate) + ' ' + row.order_number"
-              (click)="$event.stopPropagation()"
-              (change)="toggleSelection(row.id)"
-            />
-            <app-status-chip
-              enumName="OrderStatus"
-              [value]="row.status"
-              [labelMap]="statusLabels()"
-            />
+            <span class="order-list__status">
+              <mat-checkbox
+                *appHasPermission="permissionsMap.export"
+                [checked]="selectedIds().includes(row.id)"
+                [aria-label]="('selectionExport.select' | translate) + ' ' + row.order_number"
+                (click)="$event.stopPropagation()"
+                (change)="toggleSelection(row.id)"
+              />
+              <app-status-chip
+                enumName="OrderStatus"
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+              />
+            </span>
           </ng-template>
 
           <ng-template appDataTableCell="payment_status" let-row>

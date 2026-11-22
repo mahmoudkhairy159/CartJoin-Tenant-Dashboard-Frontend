@@ -4,7 +4,18 @@
       <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'attributes.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
-} @else if (status() === 'error' || status() === 'not-found') {
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'errors.notFound.title' | translate"
+        [description]="'errors.notFound.message' | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
       <app-error-state
@@ -30,7 +41,7 @@
 
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
 
-        <div class="row">
+        <div class="row attribute-form__fields">
           <div class="col-lg-6">
             <div class="tagus-form-group">
               <label class="d-block mb-12 fw-medium gray-color" for="attribute-type">
@@ -94,9 +105,11 @@
           inline, so a whole axis is one round trip. On update the array
           replaces the set, which is why the warning is here and not buried.
         -->
-        <section class="attribute-form__values">
-          <div class="d-flex align-items-center justify-content-space-between flex-wrap">
-            <h6 class="mb-0">{{ 'attributes.form.values.title' | translate }}</h6>
+        <section class="attribute-form__values" aria-labelledby="attribute-values-heading">
+          <div class="attribute-form__values-heading">
+            <h6 class="mb-0" id="attribute-values-heading">
+              {{ 'attributes.form.values.title' | translate }}
+            </h6>
             <app-action-button
               variant="secondary"
               icon="ri-add-fill"
@@ -114,71 +127,83 @@
           }
 
           @if (values.length === 0) {
-            <p class="muted-color mt-15" data-testid="attribute-values-empty">
+            <p class="app-field-hint" data-testid="attribute-values-empty">
               {{ 'attributes.form.values.empty' | translate }}
             </p>
           } @else {
             <ul class="attribute-form__value-rows" formArrayName="values">
               @for (control of values.controls; track control; let index = $index) {
                 <li [formGroupName]="index" [attr.data-testid]="'attribute-value-row-' + index">
-                  <div class="row">
-                    <div class="col-lg-3" formGroupName="en">
+                  <div class="attribute-form__value-fields">
+                    <div class="tagus-form-group" formGroupName="en">
+                      <label [attr.for]="'attribute-en-label-' + index">
+                        {{ 'attributes.form.values.labelEn' | translate }}
+                      </label>
                       <input
+                        [id]="'attribute-en-label-' + index"
                         class="input-control"
                         type="text"
                         dir="ltr"
                         formControlName="label"
-                        [attr.aria-label]="'attributes.form.values.labelEn' | translate"
-                        [placeholder]="'attributes.form.values.labelEn' | translate"
                       />
                     </div>
-                    <div class="col-lg-3" formGroupName="en">
+                    <div class="tagus-form-group" formGroupName="en">
+                      <label [attr.for]="'attribute-en-value-' + index">
+                        {{ 'attributes.form.values.valueEn' | translate }}
+                      </label>
                       <input
+                        [id]="'attribute-en-value-' + index"
                         class="input-control"
                         type="text"
                         dir="ltr"
                         formControlName="value"
-                        [attr.aria-label]="'attributes.form.values.valueEn' | translate"
-                        [placeholder]="'attributes.form.values.valueEn' | translate"
                       />
                     </div>
-                    <div class="col-lg-3" formGroupName="ar">
+                    <div class="tagus-form-group" formGroupName="ar">
+                      <label [attr.for]="'attribute-ar-label-' + index">
+                        {{ 'attributes.form.values.labelAr' | translate }}
+                      </label>
                       <input
+                        [id]="'attribute-ar-label-' + index"
                         class="input-control"
                         type="text"
                         dir="rtl"
                         formControlName="label"
-                        [attr.aria-label]="'attributes.form.values.labelAr' | translate"
-                        [placeholder]="'attributes.form.values.labelAr' | translate"
                       />
                     </div>
-                    <div class="col-lg-2" formGroupName="ar">
+                    <div class="tagus-form-group" formGroupName="ar">
+                      <label [attr.for]="'attribute-ar-value-' + index">
+                        {{ 'attributes.form.values.valueAr' | translate }}
+                      </label>
                       <input
+                        [id]="'attribute-ar-value-' + index"
                         class="input-control"
                         type="text"
                         dir="rtl"
                         formControlName="value"
-                        [attr.aria-label]="'attributes.form.values.valueAr' | translate"
-                        [placeholder]="'attributes.form.values.valueAr' | translate"
                       />
                     </div>
-                    <div class="col-lg-1 d-flex align-items-center gap-2">
+                  </div>
+                  <div class="attribute-form__value-actions">
+                    <div class="tagus-form-group">
+                      <label [attr.for]="'attribute-colour-' + index">
+                        {{ 'attributes.form.values.colour' | translate }}
+                      </label>
                       <input
+                        [id]="'attribute-colour-' + index"
                         class="attribute-form__colour"
                         type="color"
                         formControlName="color_hex"
-                        [attr.aria-label]="'attributes.form.values.colour' | translate"
                       />
-                      <button
-                        type="button"
-                        class="attribute-form__remove"
-                        [attr.data-testid]="'remove-attribute-value-' + index"
-                        [attr.aria-label]="'attributes.form.values.remove' | translate"
-                        (click)="removeValue(index)"
-                      >
-                        <i class="ri-close-line" aria-hidden="true"></i>
-                      </button>
                     </div>
+                    <app-action-button
+                      variant="text"
+                      icon="ri-delete-bin-line"
+                      [testId]="'remove-attribute-value-' + index"
+                      (clicked)="removeValue(index)"
+                    >
+                      {{ 'attributes.form.values.remove' | translate }}
+                    </app-action-button>
                   </div>
                 </li>
               }

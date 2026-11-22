@@ -1,0 +1,34 @@
+// ---------------------------------------------------------------------------
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
+//   bun run gen:types
+// ---------------------------------------------------------------------------
+// Source: Modules/SettlementPayout/App/Enums/SettlementGenerationRunStatus.php  (backed by int)
+
+export const SettlementGenerationRunStatus = {
+  QUEUED: 1,
+  COMPLETED: 2,
+  NO_ACTIVITY: 3,
+  BLOCKED: 4,
+  FAILED: 5,
+} as const;
+
+export type SettlementGenerationRunStatus = (typeof SettlementGenerationRunStatus)[keyof typeof SettlementGenerationRunStatus];
+
+export const SettlementGenerationRunStatusValues: readonly SettlementGenerationRunStatus[] = Object.values(SettlementGenerationRunStatus);
+
+/**
+ * Fallback display labels. The backend's label() returns translation keys, not
+ * text, so labels are owned here. Wire these through the i18n service for ar.
+ */
+export const SettlementGenerationRunStatusLabels: Record<SettlementGenerationRunStatus, string> = {
+  [SettlementGenerationRunStatus.QUEUED]: 'Queued',
+  [SettlementGenerationRunStatus.COMPLETED]: 'Completed',
+  [SettlementGenerationRunStatus.NO_ACTIVITY]: 'No Activity',
+  [SettlementGenerationRunStatus.BLOCKED]: 'Blocked',
+  [SettlementGenerationRunStatus.FAILED]: 'Failed',
+};
+
+export function isSettlementGenerationRunStatus(value: unknown): value is SettlementGenerationRunStatus {
+  return (SettlementGenerationRunStatusValues as readonly unknown[]).includes(value);
+}

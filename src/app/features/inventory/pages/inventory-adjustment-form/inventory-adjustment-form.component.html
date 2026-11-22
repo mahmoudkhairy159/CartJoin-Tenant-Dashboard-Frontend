@@ -49,9 +49,17 @@
         </div>
       </div>
 
-      <section class="adjustment-form__lines">
-        <div class="d-flex align-items-center justify-content-space-between flex-wrap">
-          <h6 class="mb-0">{{ 'inventory.adjustments.form.lines.title' | translate }}</h6>
+      <section class="adjustment-form__lines" aria-labelledby="adjustment-lines-title">
+        <div class="adjustment-form__lines-header">
+          <div>
+            <h6 class="mb-0" id="adjustment-lines-title">
+              {{ 'inventory.adjustments.form.lines.title' | translate }}
+            </h6>
+            <p class="adjustment-form__hint muted-color">
+              {{ 'inventory.adjustments.form.lines.hint' | translate }}
+            </p>
+          </div>
+
           <app-action-button
             variant="secondary"
             icon="ri-add-fill"
@@ -61,10 +69,6 @@
             {{ 'inventory.adjustments.form.lines.add' | translate }}
           </app-action-button>
         </div>
-
-        <p class="muted-color mt-8">
-          {{ 'inventory.adjustments.form.lines.hint' | translate }}
-        </p>
 
         <ul class="adjustment-form__rows" formArrayName="items">
           @for (control of items.controls; track control; let index = $index) {
@@ -76,35 +80,35 @@
                 [variantLabel]="'inventory.adjustments.form.fields.variant' | translate"
               />
 
-              <div class="row">
-                <div class="col-lg-3">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12 fw-medium gray-color">
-                      {{ 'inventory.adjustments.form.fields.quantityChange' | translate }}
-                    </label>
-                    <input
-                      class="input-control"
-                      type="number"
-                      step="1"
-                      dir="ltr"
-                      formControlName="quantity_change"
-                      [attr.data-testid]="'adjustment-quantity-' + index"
-                    />
-                  </div>
+              <div class="adjustment-form__row-controls">
+                <div class="tagus-form-group adjustment-form__quantity">
+                  <label
+                    class="d-block mb-12 fw-medium gray-color"
+                    [attr.for]="'adjustment-quantity-' + index"
+                  >
+                    {{ 'inventory.adjustments.form.fields.quantityChange' | translate }}
+                  </label>
+                  <input
+                    class="input-control"
+                    type="number"
+                    step="1"
+                    dir="ltr"
+                    formControlName="quantity_change"
+                    [id]="'adjustment-quantity-' + index"
+                    [attr.data-testid]="'adjustment-quantity-' + index"
+                  />
                 </div>
 
-                <div class="col-lg-1 d-flex align-items-center">
-                  <button
-                    type="button"
-                    class="adjustment-form__remove"
-                    [disabled]="items.length === 1"
-                    [attr.data-testid]="'remove-adjustment-line-' + index"
-                    [attr.aria-label]="'inventory.adjustments.form.lines.remove' | translate"
-                    (click)="removeItem(index)"
+                @if (items.length > 1) {
+                  <app-action-button
+                    variant="text"
+                    icon="ri-delete-bin-line"
+                    [testId]="'remove-adjustment-line-' + index"
+                    (clicked)="removeItem(index)"
                   >
-                    <i class="ri-close-line" aria-hidden="true"></i>
-                  </button>
-                </div>
+                    {{ 'inventory.adjustments.form.lines.remove' | translate }}
+                  </app-action-button>
+                }
               </div>
             </li>
           }

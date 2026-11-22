@@ -24,6 +24,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as balancePage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'inventory.balances.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="inventory-list__body"
       [class.is-refreshing]="status() === 'loading'"

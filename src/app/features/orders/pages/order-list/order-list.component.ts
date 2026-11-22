@@ -19,8 +19,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, finalize, forkJoin, map, of, Subscription } from 'rxjs';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -29,6 +29,8 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiClient } from '@core/api/api-client.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { OrderListItem } from '@domain/models/order.model';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -70,8 +72,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SavedViewsComponent,
-    MatButtonModule,
-    RouterLink,
+    MatCheckboxModule,
+    ActionButtonComponent,
     HasPermissionDirective,
     ExportButtonComponent,
     RowActionComponent,
@@ -106,6 +108,7 @@ export class OrderListComponent implements OnInit {
   private readonly filterBar = viewChild(FilterBarComponent);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly invoicePermissions = INVOICE_PERMISSIONS;
   readonly pageSize = ORDER_PAGE_SIZE;
 
   private list!: ListPageController<OrderListItem, OrderFilters>;

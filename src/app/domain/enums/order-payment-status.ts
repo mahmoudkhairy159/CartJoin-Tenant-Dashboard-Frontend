@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Order/App/Enums/PaymentStatus.php  (backed by string)
@@ -13,6 +13,7 @@ export const OrderPaymentStatus = {
   FAILED: 'failed',
   REFUNDED: 'refunded',
   PARTIAL_REFUND: 'partial_refund',
+  EXPIRED: 'expired',
 } as const;
 
 export type OrderPaymentStatus = (typeof OrderPaymentStatus)[keyof typeof OrderPaymentStatus];
@@ -31,6 +32,7 @@ export const OrderPaymentStatusLabels: Record<OrderPaymentStatus, string> = {
   [OrderPaymentStatus.FAILED]: 'Failed',
   [OrderPaymentStatus.REFUNDED]: 'Refunded',
   [OrderPaymentStatus.PARTIAL_REFUND]: 'Partial Refund',
+  [OrderPaymentStatus.EXPIRED]: 'Expired',
 };
 
 export function isOrderPaymentStatus(value: unknown): value is OrderPaymentStatus {

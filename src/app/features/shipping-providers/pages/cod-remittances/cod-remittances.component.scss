@@ -1,0 +1,176 @@
+.cod-import__instructions {
+  max-inline-size: 72ch;
+  margin: 0 0 var(--appSpace3);
+  color: var(--appTextColor);
+}
+
+.cod-import__header {
+  margin: 0 0 var(--appSpace5);
+  padding: var(--appSpace3) var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appHairlineColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+  color: var(--appTextColor);
+  font-family: var(--appFontMono);
+  font-size: var(--appTextSmall);
+  text-align: start;
+
+  code {
+    display: flex;
+    flex-wrap: wrap;
+    font: inherit;
+    color: inherit;
+  }
+
+  span {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+.cod-import__controls,
+.cod-import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace3);
+  min-inline-size: 0;
+}
+
+.cod-import__controls--legacy {
+  align-items: flex-end;
+  margin-block-end: var(--appSpace4);
+}
+
+.cod-import__field {
+  display: grid;
+  flex: 0 1 var(--appSummaryColumn);
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+
+  label {
+    font-weight: var(--cj-weight-medium);
+  }
+
+  select {
+    min-block-size: var(--appTouchTarget);
+  }
+}
+
+.cod-import__actions {
+  --appActionButtonMinSize: var(--appTouchTarget);
+}
+
+.cod-import__picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  min-block-size: var(--appTouchTarget);
+  max-inline-size: 100%;
+  padding: var(--appSpace2) var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  color: var(--appTextColor);
+  font-weight: var(--cj-weight-medium);
+  overflow-wrap: anywhere;
+
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  i {
+    color: var(--appMutedTextColor);
+    font-size: var(--appIconSize);
+    line-height: 1;
+  }
+
+  &:hover:not(:has(input:disabled)) {
+    background: var(--appMutedSurfaceColor);
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: var(--appSpace1);
+  }
+
+  &:has(input:disabled) {
+    color: var(--appMutedTextColor);
+    background: var(--appMutedSurfaceColor);
+
+    input {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.cod-import__selection,
+.cod-import__notice,
+.cod-import__error {
+  margin: var(--appSpace3) 0;
+  color: var(--appMutedTextColor);
+  overflow-wrap: anywhere;
+
+  p,
+  ul {
+    margin-block: 0;
+  }
+}
+
+.cod-import__filename {
+  display: block;
+  color: var(--appTextColor);
+  font-weight: var(--cj-weight-medium);
+}
+
+.cod-import__error {
+  color: var(--appNegativeColor);
+}
+
+.cod-import__review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--appSpace4);
+  min-inline-size: 0;
+  margin-block-start: var(--appSpace5);
+  padding-block-start: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+  h6,
+  p {
+    margin-block: 0;
+  }
+}
+
+.cod-import__review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace3);
+  padding: var(--appSpace3) var(--appSpace4);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+  color: var(--appTextColor);
+}
+
+.cod-import__reasons ul {
+  margin: var(--appSpace2) 0 0;
+  padding-inline-start: var(--appSpace5);
+}
+
+.cod-import__table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+
+  table {
+    margin-block-end: 0;
+  }
+}

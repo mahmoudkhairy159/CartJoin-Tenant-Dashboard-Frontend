@@ -1,0 +1,23 @@
+.shipping-provider-connect {
+  --appActionButtonMinSize: var(--appTouchTarget);
+
+  max-inline-size: 40rem;
+}
+
+.shipping-provider-connect__description {
+  margin: 0 0 var(--appSpace5);
+  color: var(--appMutedTextColor);
+}
+
+.shipping-provider-connect__activation {
+  margin-block-start: var(--appSpace4);
+  padding: var(--appSpace2) var(--appSpace3);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+
+  mat-checkbox {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--appTouchTarget);
+  }
+}

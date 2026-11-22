@@ -11,6 +11,7 @@ import {
   RefundPreviewLine,
 } from '@domain/models/payment.model';
 import { PaymentsApiService } from '../../../payments/services/payments-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { newIdempotencyKey } from '@shared/utils/idempotency';
@@ -44,95 +45,10 @@ const REASON_MAX = 1000;
 @Component({
   selector: 'app-order-refund',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, HasPermissionDirective, MoneyPipe],
+  imports: [ActionButtonComponent, FormsModule, TranslatePipe, HasPermissionDirective, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ` <details class="card p-3 mb-3">
-    <summary>{{ 'walletOps.refundPreview' | translate }}</summary>
-    <fieldset [disabled]="busy()">
-      @for (line of order().items ?? []; track line.id) {
-        <label class="d-block"
-          >{{ line.product_name }} · {{ 'walletOps.quantity' | translate }}
-          <input
-            type="number"
-            min="0"
-            [max]="maxFor(line)"
-            [ngModel]="quantities()[line.id] ?? 0"
-            (ngModelChange)="quantity(line.id, $event)"
-          />
-          @if (refundableQuantity(line.id) !== null) {
-            <small class="muted-color">
-              {{
-                'walletOps.refundableQuantity' | translate: { count: refundableQuantity(line.id) }
-              }}
-              @if (refundableBalance(line.id); as balance) {
-                · <bdi dir="ltr">{{ balance | money: currencyCode() }}</bdi>
-              }
-            </small>
-          }
-        </label>
-      }
-      <label
-        >{{ 'walletOps.amount' | translate }}
-        <input
-          inputmode="decimal"
-          [ngModel]="amount()"
-          (ngModelChange)="amount.set($event); invalidate()"
-      /></label>
-      <label
-        >{{ 'walletOps.refundReason' | translate }}
-        <input
-          type="text"
-          dir="auto"
-          [maxlength]="reasonMax"
-          [ngModel]="reason()"
-          (ngModelChange)="reason.set($event); invalidate()"
-      /></label>
-      <label
-        >{{ 'walletOps.method' | translate }}
-        <select [ngModel]="method()" (ngModelChange)="method.set($event); invalidate()">
-          <option value="gateway">{{ 'walletOps.original' | translate }}</option>
-          @if (walletDestinationAvailable()) {
-            <option value="wallet">{{ 'walletOps.wallet' | translate }}</option>
-          }
-        </select>
-      </label>
-      <button type="button" [disabled]="!valid()" (click)="preview()">
-        {{ 'walletOps.refundPreview' | translate }}
-      </button>
-      @if (quote(); as result) {
-        <ul>
-          @for (leg of result.legs; track $index) {
-            <li>
-              {{ 'walletOps.rail.' + leg.funding_rail | translate }} →
-              {{ 'walletOps.destination.' + leg.destination | translate }} ·
-              <bdi dir="ltr">{{ leg.amount | money: currencyCode() }}</bdi>
-              @if (leg.settles_manually) {
-                · {{ 'walletOps.manual' | translate }}
-              }
-            </li>
-          }
-        </ul>
-        <p data-testid="refund-preview-total">
-          {{
-            'walletOps.totalRefundable'
-              | translate: { amount: formatTotal(result.total_refundable) }
-          }}
-        </p>
-        <button
-          *appHasPermission="'refunds.create'"
-          type="button"
-          data-testid="refund-confirm"
-          [disabled]="!confirmable()"
-          (click)="issue()"
-        >
-          {{ 'walletOps.confirmRefund' | translate }}
-        </button>
-      }
-    </fieldset>
-    @if (message()) {
-      <p role="status">{{ message() | translate }}</p>
-    }
-  </details>`,
+  templateUrl: './order-refund.component.html',
+  styleUrl: './order-refund.component.scss',
 })
 export class OrderRefundComponent {
   private readonly api = inject(PaymentsApiService);

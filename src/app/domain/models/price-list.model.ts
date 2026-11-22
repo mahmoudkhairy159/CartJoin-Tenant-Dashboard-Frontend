@@ -85,6 +85,7 @@ export interface UserGroup {
   description: string | null;
   /** Legacy metadata. Membership is assigned manually. */
   is_default: boolean;
+  archived_at?: string | null;
   /** Counted on both index and show. */
   member_count?: number;
   created_at: string | null;
@@ -102,10 +103,38 @@ export interface UserGroupPayload {
  * ⚠️ **Not wrapped in a resource.** The controller paginates
  * `$group->users()->select('users.id', 'users.name', 'users.email')` and hands
  * the paginator straight to the response, so these three columns are the whole
- * shape — no avatar, no status, nothing a user resource would add.
+ * shape, including the current store eligibility and assignment source.
  */
 export interface UserGroupMember {
+  source?: 'automatic' | 'manual';
   id: number;
   name: string;
-  email: string;
+  email: string | null;
+  eligible?: boolean;
+}
+
+export interface UserGroupHistoryEntry {
+  id: number;
+  event: string;
+  actor_id: number | null;
+  customer_ids: number[];
+  created_at: string;
+}
+
+export interface CustomerSegmentCriteria {
+  days: number;
+  minimum_orders: number;
+  minimum_net_spend: string | null;
+}
+
+export interface CustomerSegmentPreview {
+  count: number;
+  currency_code: string | null;
+}
+
+export interface CustomerSegmentVersion extends CustomerSegmentCriteria {
+  revision: number;
+  match_count: number | null;
+  evaluated_at: string | null;
+  evaluation_failed_at: string | null;
 }

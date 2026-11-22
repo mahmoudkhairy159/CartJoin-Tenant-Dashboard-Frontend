@@ -8,11 +8,8 @@ import { ReviewStatus } from '@domain/enums/review-status';
  *
  * Three contract facts shape the client:
  *
- * - ⚠️ **The tenant surface reuses the customer-facing resources**
- *   (`Http/Resources/User/Review/*`). There is no tenant-specific resource, so
- *   the moderation screens see exactly what a shopper sees — **no rejection
- *   reason, no moderator, no moderated-at**. The reason is required when
- *   rejecting and can never be read back.
+ * - Staff detail includes moderation history. Decisions carry the revision
+ *   that the operator reviewed.
  * - **Questions have no permission keys of their own.** Reading them is
  *   `reviews.show`, publishing is `reviews.approve`, answering is
  *   `reviews.respond` — the review keys, reused.
@@ -43,8 +40,28 @@ export interface ReviewResponse {
   [key: string]: unknown;
 }
 
+export interface ReviewModerationEvent {
+  action: string;
+  previous_status: number | null;
+  status: number | null;
+  actor_type: string | null;
+  actor_id: number | null;
+  reason: string | null;
+  revision: number;
+  created_at: string | null;
+}
+
+export interface ReviewReport {
+  id: number;
+  review_id: number;
+  reason_label: string;
+  created_at: string;
+}
+
 export interface Review {
   id: number;
+  revision: number;
+  moderation_history?: readonly ReviewModerationEvent[];
   product_id: number;
   user_id: number;
   product_name?: string | null;
@@ -63,8 +80,8 @@ export interface Review {
   updated_at: string | null;
 }
 
-/** `RejectReviewRequest` — required, and **never returned by any route**. */
 export interface ReviewRejectPayload {
+  expected_revision: number;
   reason: string;
 }
 
@@ -79,15 +96,14 @@ export const REVIEW_RATING_MIN = 1;
 export const REVIEW_RATING_MAX = 5;
 
 /**
- * Moderation is only meaningful while a review is pending.
- *
- * `ReviewModerationService` does not refuse a repeat, but offering "approve"
- * on an already-approved review says nothing, so the controls appear for
- * `PENDING` only. A `HIDDEN` review was hidden elsewhere and is not something
- * this surface can act on.
+ * Approval is offered while a review is pending.
  */
 export function canModerateReview(status: number | null): boolean {
   return status === ReviewStatus.PENDING;
+}
+
+export function canRejectReview(status: number | null): boolean {
+  return status === ReviewStatus.PENDING || status === ReviewStatus.APPROVED;
 }
 
 /** The store can reply to any review it can see, moderated or not. */
@@ -109,10 +125,12 @@ export function canRespondToReview(status: number | null): boolean {
  */
 export interface ReviewSettings {
   review_auto_approve: boolean;
+  review_inbox_invitations?: boolean;
 }
 
 export interface ReviewSettingsPayload {
   review_auto_approve: boolean;
+  review_inbox_invitations?: boolean;
 }
 
 // ---------------------------------------------------------------------------

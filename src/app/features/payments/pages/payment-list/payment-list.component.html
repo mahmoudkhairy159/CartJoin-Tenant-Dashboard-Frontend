@@ -30,6 +30,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as paymentPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'payments.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="payment-list__body"
       [class.is-refreshing]="status() === 'loading'"
@@ -50,7 +59,7 @@
           <!-- Decimal strings, rendered exactly as received. -->
           <ng-template appDataTableCell="amount" let-row>
             @if (row.order_payment; as context) {
-              @if (context.invoice_total != null) {
+              @if (context.invoice_total !== null && context.invoice_total !== undefined) {
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
                   <bdi dir="ltr" class="app-money">
@@ -90,7 +99,8 @@
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
-            @if (row.order_payment?.invoice_amount != null) {
+            @let invoiceAmount = row.order_payment?.invoice_amount;
+            @if (invoiceAmount !== null && invoiceAmount !== undefined) {
               <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
             }
             <bdi dir="ltr" class="app-money payment-list__numeric"

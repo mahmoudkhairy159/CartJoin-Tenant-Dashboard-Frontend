@@ -23,6 +23,12 @@ export const reviewsRoutes: Routes = [
     },
   },
   {
+    path: 'reports',
+    loadComponent: () => import('./pages/review-reports.component').then((module) => module.ReviewReportsComponent),
+    canMatch: [permissionGuard],
+    data: { permission: REVIEW_PERMISSIONS.reject, title: 'reviews.reports.title' },
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./pages/review-detail/review-detail.component').then(

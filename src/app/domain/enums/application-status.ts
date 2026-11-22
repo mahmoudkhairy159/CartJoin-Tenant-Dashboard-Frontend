@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Subscription/App/Enums/ApplicationStatus.php  (backed by int)
@@ -11,6 +11,7 @@ export const ApplicationStatus = {
   APPROVED: 3,
   REJECTED: 4,
   PROVISIONED: 5,
+  CLOSED: 6,
 } as const;
 
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
@@ -27,6 +28,7 @@ export const ApplicationStatusLabels: Record<ApplicationStatus, string> = {
   [ApplicationStatus.APPROVED]: 'Approved',
   [ApplicationStatus.REJECTED]: 'Rejected',
   [ApplicationStatus.PROVISIONED]: 'Provisioned',
+  [ApplicationStatus.CLOSED]: 'Closed',
 };
 
 export function isApplicationStatus(value: unknown): value is ApplicationStatus {

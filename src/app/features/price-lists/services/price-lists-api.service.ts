@@ -8,12 +8,16 @@ import { Paginated, Pagination } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { ListQuerySort, sortQueryParams } from '@shared/utils/list-query';
 import {
+  CustomerSegmentCriteria,
+  CustomerSegmentPreview,
+  CustomerSegmentVersion,
   PriceList,
   PriceListItem,
   PriceListMutationResult,
   PriceListPayload,
   SyncPriceListItemsPayload,
   UserGroup,
+  UserGroupHistoryEntry,
   UserGroupMember,
   UserGroupPayload,
 } from '@domain/models/price-list.model';
@@ -207,7 +211,39 @@ export class PriceListsApiService {
     return this.api.delete<void>(`${this.userGroupsPath}/${id}`);
   }
 
-  /** Three columns: id, name, email. Not wrapped in a resource. */
+  archiveUserGroup(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.userGroupsPath}/${id}/archive`, {});
+  }
+
+  userGroupHistory(id: number, page: number): Observable<Paginated<UserGroupHistoryEntry> | undefined> {
+    return this.api.get<Paginated<UserGroupHistoryEntry>>(`${this.userGroupsPath}/${id}/history`, {
+      params: { page },
+    });
+  }
+
+  previewCustomerSegment(criteria: CustomerSegmentCriteria): Observable<CustomerSegmentPreview | undefined> {
+    return this.api.post<CustomerSegmentPreview>(`${this.userGroupsPath}/segment-preview`, criteria);
+  }
+
+  showCustomerSegment(id: number): Observable<CustomerSegmentVersion | null | undefined> {
+    return this.api.get<CustomerSegmentVersion | null>(`${this.userGroupsPath}/${id}/segment`);
+  }
+
+  publishCustomerSegment(
+    id: number,
+    criteria: CustomerSegmentCriteria,
+    expectedRevision: number,
+  ): Observable<CustomerSegmentVersion | undefined> {
+    return this.api.post<CustomerSegmentVersion>(`${this.userGroupsPath}/${id}/segment`, {
+      ...criteria,
+      expected_revision: expectedRevision,
+    });
+  }
+
+  refreshCustomerSegment(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.userGroupsPath}/${id}/segment/refresh`);
+  }
+
   userGroupMembers(
     id: number,
     query: { page?: number; per_page?: number } = {},

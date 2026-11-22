@@ -52,11 +52,14 @@ describe('ReviewsApiService', () => {
    * are PUT, respond is POST — and publish is PUT while answer is POST.
    */
   it('uses the verb each moderation route actually declares', () => {
-    service.approveReview(5).subscribe();
-    expectOne('/reviews/5/approve', 'PUT');
+    service.approveReview(5, 2).subscribe();
+    expect(expectOne('/reviews/5/approve', 'PUT').request.body).toEqual({ expected_revision: 2 });
 
-    service.rejectReview(5, { reason: 'Off topic' }).subscribe();
-    expect(expectOne('/reviews/5/reject', 'PUT').request.body).toEqual({ reason: 'Off topic' });
+    service.rejectReview(5, { expected_revision: 2, reason: 'Off topic' }).subscribe();
+    expect(expectOne('/reviews/5/reject', 'PUT').request.body).toEqual({
+      expected_revision: 2,
+      reason: 'Off topic',
+    });
 
     service.respondToReview(5, { body: 'Thanks for the feedback.' }).subscribe();
     expectOne('/reviews/5/respond', 'POST');

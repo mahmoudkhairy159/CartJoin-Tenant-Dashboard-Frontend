@@ -36,6 +36,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as blockPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'contentBlocks.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="cms-list__body"
       [class.is-refreshing]="status() === 'loading'"

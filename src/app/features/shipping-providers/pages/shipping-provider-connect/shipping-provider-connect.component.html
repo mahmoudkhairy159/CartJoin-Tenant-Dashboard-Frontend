@@ -3,32 +3,31 @@
     <h5 class="mb-0">{{ 'shippingProviders.connect.title' | translate }}</h5>
   </mat-card-header>
   <mat-card-content>
-    <form [formGroup]="form" (ngSubmit)="submit()">
+    <form class="shipping-provider-connect" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="shipping-provider-connect__summary">
           {{ summary | translate }}
         </app-alert>
       }
 
-      <p class="muted-color mb-15">{{ 'shippingProviders.connect.description' | translate }}</p>
+      <p class="shipping-provider-connect__description" id="shipping-provider-connect-description">
+        {{ 'shippingProviders.connect.description' | translate }}
+      </p>
 
-      <div class="row">
-        <div class="col-lg-6">
-          <app-entity-select
-            formControlName="provider_id"
-            data-testid="shipping-provider-id"
-            [label]="'shippingProviders.connect.provider' | translate"
-            [placeholder]="'filters.selectPlaceholder' | translate"
-            [source]="providerSource"
-            [required]="true"
-          />
-        </div>
+      <app-entity-select
+        formControlName="provider_id"
+        data-testid="shipping-provider-id"
+        [label]="'shippingProviders.connect.provider' | translate"
+        [placeholder]="'filters.selectPlaceholder' | translate"
+        [source]="providerSource"
+        [required]="true"
+        describedBy="shipping-provider-connect-description"
+      />
 
-        <div class="col-lg-6 d-flex align-items-center">
-          <mat-checkbox formControlName="is_active" data-testid="shipping-provider-is-active">
-            {{ 'shippingProviders.connect.isActive' | translate }}
-          </mat-checkbox>
-        </div>
+      <div class="shipping-provider-connect__activation">
+        <mat-checkbox formControlName="is_active" data-testid="shipping-provider-is-active">
+          {{ 'shippingProviders.connect.isActive' | translate }}
+        </mat-checkbox>
       </div>
 
       <div class="app-form-actions">
@@ -37,14 +36,13 @@
           variant="primary"
           icon="ri-plug-line"
           testId="save-shipping-provider-connect"
-          [disabled]="busy()"
+          [loading]="busy()"
         >
           {{ 'shippingProviders.connect.submit' | translate }}
         </app-action-button>
         <app-action-button
           type="button"
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
+          variant="text"
           testId="cancel-shipping-provider-connect"
           (clicked)="backToList()"
         >

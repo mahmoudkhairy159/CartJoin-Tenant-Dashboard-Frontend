@@ -35,6 +35,15 @@
       (retry)="reload()"
     />
   } @else if (tree(); as currentTree) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'categories.tree.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    }
     @if (currentTree.length > 0) {
       <div
         class="category-tree__body"

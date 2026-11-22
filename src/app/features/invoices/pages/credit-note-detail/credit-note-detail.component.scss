@@ -1,18 +1,29 @@
-.credit-note-detail__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px 24px;
-  margin: 0;
-}
-
-.credit-note-detail__facts dt {
+.credit-note-detail__summary {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--appMutedColor, var(--mutedColor, #6b7280));
-  font-size: 13px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--appSpace6);
 }
 
-.credit-note-detail__facts dd {
-  margin: 4px 0 0;
+.credit-note-detail__facts {
+  flex: 2 1 22rem;
+  min-inline-size: 0;
+}
+
+.credit-note-detail__amounts {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+
+  .app-money {
+    white-space: normal;
+  }
+}
+
+.credit-note-detail__total dd {
+  font-size: var(--appTextTitle);
 }

@@ -28,22 +28,25 @@
 
       <ng-container detailHeaderActions></ng-container>
       <ng-template detailHeaderMenu>
-        <!-- Three verbs, three keys; moderation only while pending. -->
         @if (canModerate()) {
           <app-action-button
             *appHasPermission="permissions.approve"
             variant="primary"
             icon="ri-check-line"
             testId="review-approve"
+            [disabled]="!review.revision || refreshing()"
             (clicked)="confirmApprove()"
           >
             {{ 'reviews.approve.action' | translate }}
           </app-action-button>
+        }
+        @if (canReject()) {
           <app-action-button
             *appHasPermission="permissions.reject"
             variant="danger"
             icon="ri-close-circle-line"
             testId="review-reject"
+            [disabled]="!review.revision || refreshing()"
             (clicked)="startAction('reject')"
           >
             {{ 'reviews.reject.action' | translate }}
@@ -132,6 +135,28 @@
             </div>
           </div>
 
+          @if (review.moderation_history?.length) {
+            <section class="mt-25" aria-labelledby="review-moderation-history">
+              <h6 id="review-moderation-history" class="mb-8">{{ 'reviews.history.title' | translate }}</h6>
+              <ul class="list-unstyled mb-0">
+                @for (event of review.moderation_history; track event.revision) {
+                  <li class="mb-12">
+                    <strong>{{ ('reviews.history.actions.' + event.action) | translate }}</strong>
+                    <span class="muted-color">
+                      · {{ moderationActor(event.actor_type) | translate }}
+                      @if (event.actor_id !== null) { <bdi dir="ltr">#{{ event.actor_id }}</bdi> }
+                    </span>
+                    <div class="muted-color">
+                      <app-relative-date [value]="event.created_at" />
+                      @if (event.status !== null) { · {{ statusLabels()[event.status] }} }
+                    </div>
+                    @if (event.reason) { <bdi dir="auto">{{ event.reason }}</bdi> }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
           @if (review.responses?.length) {
             <section class="mt-25">
               <h6 class="mb-8">{{ 'reviews.detail.replies' | translate }}</h6>
@@ -158,11 +183,6 @@
 
               @if (action === 'reject') {
                 <h6 class="mb-8">{{ 'reviews.reject.title' | translate }}</h6>
-                <!--
-                  ⚠️ The reason is required, and no route on this guard returns
-                  it — so the copy says it is for the audit trail rather than
-                  implying it will appear on this page afterwards.
-                -->
                 <p class="muted-color mb-15">{{ 'reviews.reject.description' | translate }}</p>
 
                 <form [formGroup]="rejectForm" (ngSubmit)="submitReject()">
@@ -186,7 +206,7 @@
                       variant="danger"
                       icon="ri-close-circle-line"
                       testId="submit-reject"
-                      [disabled]="actionBusy()"
+                      [disabled]="actionBusy() || refreshing() || !canReject()"
                     >
                       {{ 'reviews.reject.confirm' | translate }}
                     </app-action-button>

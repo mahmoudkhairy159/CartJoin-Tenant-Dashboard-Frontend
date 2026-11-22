@@ -71,6 +71,7 @@ export class UserDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly actions = createUserActions(this.usersApi);
 
+  readonly createPermission = USERS_PERMISSIONS.create;
   readonly updatePermission = USERS_PERMISSIONS.update;
   readonly destroyPermission = USERS_PERMISSIONS.destroy;
   readonly status = signal<PageStatus>('loading');
@@ -137,6 +138,10 @@ export class UserDetailComponent {
           this.status.set('error');
         },
       });
+  }
+
+  confirmInvite(user: User): void {
+    this.actions.confirmInvite(user);
   }
 
   confirmToggleActive(user: User): void {

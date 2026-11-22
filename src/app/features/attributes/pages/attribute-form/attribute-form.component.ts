@@ -29,6 +29,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   TranslatableInputComponent,
@@ -69,10 +70,12 @@ import { AttributesApiService } from '../../services/attributes-api.service';
     AlertComponent,
     EntitySelectComponent,
     ErrorStateComponent,
+    NotFoundStateComponent,
     LoadingBlockComponent,
     TranslatableInputComponent,
   ],
   templateUrl: './attribute-form.component.html',
+  styleUrl: './attribute-form.component.scss',
 })
 export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);

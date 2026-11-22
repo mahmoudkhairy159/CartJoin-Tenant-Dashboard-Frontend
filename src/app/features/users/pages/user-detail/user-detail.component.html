@@ -21,6 +21,13 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip [value]="currentUser.is_active" [labelMap]="activeLabels()" />
+        @if (currentUser.setup_required) {
+          <app-status-chip
+            value="setup-required"
+            [displayLabel]="'users.status.setupRequired' | translate"
+            variant="warning"
+          />
+        }
         <app-status-chip
           [value]="currentUser.blocked"
           [labelMap]="blockedLabels()"
@@ -48,6 +55,18 @@
         </app-action-button>
       </ng-container>
       <ng-template detailHeaderMenu>
+        @if (currentUser.setup_required && currentUser.is_active === 1 && currentUser.blocked === 0 && !currentUser.deleted_by_user_at) {
+          <button
+            mat-menu-item
+            type="button"
+            *appHasPermission="createPermission"
+            [attr.data-testid]="'invite-user-' + currentUser.id"
+            (click)="confirmInvite(currentUser)"
+          >
+            <i class="ri-mail-send-line" aria-hidden="true"></i>
+            {{ 'users.actions.invite' | translate }}
+          </button>
+        }
         <!--
           No restore button: `restore-account` is a platform-admin route and
           does not exist on this guard. A customer who deleted their own account

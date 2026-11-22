@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
@@ -17,6 +16,7 @@ import {
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
 import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissions';
@@ -34,7 +34,6 @@ import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissi
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
     MatCardModule,
     MatCheckboxModule,
     ActionButtonComponent,
@@ -42,6 +41,7 @@ import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissi
     EntitySelectComponent,
   ],
   templateUrl: './shipping-provider-connect.component.html',
+  styleUrl: './shipping-provider-connect.component.scss',
 })
 export class ShippingProviderConnectComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -49,6 +49,7 @@ export class ShippingProviderConnectComponent implements CanLeaveWithUnsavedChan
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly permissionsMap = SHIPPING_PROVIDER_PERMISSIONS;
@@ -72,6 +73,7 @@ export class ShippingProviderConnectComponent implements CanLeaveWithUnsavedChan
 
   submit(): void {
     if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 

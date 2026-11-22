@@ -35,6 +35,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as branchesPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'tenantBranches.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="branches-list__body"
       [class.is-refreshing]="status() === 'loading'"

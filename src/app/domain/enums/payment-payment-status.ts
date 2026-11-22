@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 9389c3bb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Payment/App/Enums/PaymentStatus.php  (backed by string)
@@ -13,6 +13,7 @@ export const PaymentPaymentStatus = {
   FAILED: 'failed',
   REFUNDED: 'refunded',
   PARTIAL_REFUND: 'partial_refund',
+  EXPIRED: 'expired',
 } as const;
 
 export type PaymentPaymentStatus = (typeof PaymentPaymentStatus)[keyof typeof PaymentPaymentStatus];
@@ -31,6 +32,7 @@ export const PaymentPaymentStatusLabels: Record<PaymentPaymentStatus, string> = 
   [PaymentPaymentStatus.FAILED]: 'Failed',
   [PaymentPaymentStatus.REFUNDED]: 'Refunded',
   [PaymentPaymentStatus.PARTIAL_REFUND]: 'Partial Refund',
+  [PaymentPaymentStatus.EXPIRED]: 'Expired',
 };
 
 export function isPaymentPaymentStatus(value: unknown): value is PaymentPaymentStatus {

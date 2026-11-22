@@ -991,6 +991,42 @@ body.dark-theme {
   }
 }
 
+/* Form dropdowns use the same panel and option rhythm for static and searchable choices. */
+div.mat-mdc-select-panel:not(.paginator-page-size-panel),
+div.mat-mdc-autocomplete-panel:is(.app-entity-select-panel, .app-timezone-select-panel) {
+  box-sizing: border-box;
+  margin-block: var(--appSpace1);
+  padding: var(--appSpace1);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appElevatedSurfaceColor);
+  box-shadow: var(--appOverlayShadow);
+
+  .mat-mdc-option {
+    min-block-size: var(--appTouchTarget);
+    padding: var(--appSpace2);
+    border-radius: calc(var(--appRadiusControl) - var(--appSpace1));
+    color: var(--appTextColor);
+    font-size: var(--appTextBody);
+
+    &.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+      --mat-option-selected-state-label-text-color: var(--appHeadingColor);
+
+      background: var(--appAccentSoftColor);
+      font-weight: 500;
+
+      .mat-pseudo-checkbox::after {
+        color: var(--appAccentTextColor);
+      }
+    }
+
+    &.mat-mdc-option-active:not(.mdc-list-item--disabled) {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: calc(-1 * var(--appFocusRingWidth));
+    }
+  }
+}
+
 /* Jump-to-page autocomplete: page icon, single-line label and section metadata. */
 .nav-search-panel.mat-mdc-autocomplete-panel {
   .mat-mdc-option {
@@ -1096,6 +1132,30 @@ body.dark-theme {
         font-weight: 500;
       }
     }
+  }
+}
+
+.app-dialog-panel .app-confirm-dialog__detail {
+  display: grid;
+  gap: var(--appSpace1);
+  margin: var(--appSpace4) 0 0;
+  padding: var(--appSpace3) var(--appSpace4);
+  border-radius: var(--appRadiusControl);
+  background: var(--appNeutralSoftColor);
+
+  dt {
+    color: var(--appMutedTextColor);
+    font-size: var(--cj-text-sm);
+    font-weight: var(--cj-weight-medium);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: var(--cj-text-xl);
+    font-weight: var(--cj-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
 }
 

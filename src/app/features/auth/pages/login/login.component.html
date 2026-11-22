@@ -13,7 +13,7 @@
       [message]="attemptWarning() ? 'auth.login.attemptWarning' : null"
     />
 
-    <div class="login-fields">
+    <div class="auth-form-fields">
       <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-medium gray-color" for="login-workspace">
           {{ 'auth.workspace' | translate }}
@@ -40,6 +40,7 @@
             id="login-identity"
             matInput
             type="text"
+            dir="auto"
             autocapitalize="none"
             spellcheck="false"
             formControlName="identity"

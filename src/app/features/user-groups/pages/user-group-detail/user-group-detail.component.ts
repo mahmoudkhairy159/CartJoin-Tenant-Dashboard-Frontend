@@ -121,6 +121,9 @@ export class UserGroupDetailComponent {
   readonly membersPage = signal(1);
   readonly membersTotal = signal(0);
   readonly adding = signal(false);
+  readonly canEditGroup = computed(() => this.group()?.id === this.groupId() && !this.group()?.archived_at);
+  private groupRead?: import('rxjs').Subscription;
+  private membersRead?: import('rxjs').Subscription;
 
   /** The customer about to be added. Cleared after each successful add. */
   readonly customerControl = new FormControl<number | null>(null);
@@ -144,6 +147,8 @@ export class UserGroupDetailComponent {
       reference: (row) => ({ type: 'user' as const, id: row.id }),
     },
     { key: 'email', header: this.i18n.instant('userGroups.members.columns.email') },
+    { key: 'eligible', header: this.i18n.instant('userGroups.eligibility.title') },
+    { key: 'source', header: this.i18n.instant('userGroups.assignment.title') },
     {
       key: 'actions',
       header: this.i18n.instant('table.columns.actions'),
@@ -165,6 +170,13 @@ export class UserGroupDetailComponent {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
+      this.groupRead?.unsubscribe();
+      this.membersRead?.unsubscribe();
+      this.customerControl.reset();
+      this.members.set([]);
+      this.membersTotal.set(0);
+      this.membersPage.set(1);
+      this.adding.set(false);
       this.groupId.set(id);
       if (id === null) {
         this.status.set('not-found');
@@ -211,7 +223,7 @@ export class UserGroupDetailComponent {
   addMember(): void {
     const id = this.groupId();
     const userId = this.customerControl.value;
-    if (id === null || userId === null || this.adding()) {
+    if (id === null || userId === null || this.adding() || !this.canEditGroup()) {
       return;
     }
 
@@ -221,6 +233,7 @@ export class UserGroupDetailComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          if (this.groupId() !== id) return;
           this.adding.set(false);
           this.customerControl.setValue(null);
           this.toast.success('userGroups.members.added');
@@ -230,6 +243,7 @@ export class UserGroupDetailComponent {
           this.load(id);
         },
         error: (error: ApiError) => {
+          if (this.groupId() !== id) return;
           this.adding.set(false);
           this.toast.error(error.message || 'errors.generic');
         },
@@ -238,7 +252,7 @@ export class UserGroupDetailComponent {
 
   confirmRemove(member: UserGroupMember): void {
     const id = this.groupId();
-    if (id === null) {
+    if (id === null || !this.canEditGroup() || !this.members().some((row) => row.id === member.id)) {
       return;
     }
 
@@ -254,8 +268,29 @@ export class UserGroupDetailComponent {
       {
         success: 'userGroups.members.remove.success',
         onSuccess: () => {
+          if (this.groupId() !== id) return;
           this.loadMembers(id, this.membersPage());
           this.load(id);
+        },
+      },
+    );
+  }
+
+  confirmArchive(): void {
+    const id = this.groupId();
+    if (id === null || !this.canEditGroup()) return;
+    this.confirm.run(
+      {
+        title: 'userGroups.archive.title',
+        body: 'userGroups.archive.prompt',
+        confirmLabel: 'userGroups.archive.action',
+        destructive: true,
+      },
+      () => this.api.archiveUserGroup(id),
+      {
+        success: 'userGroups.archive.success',
+        onSuccess: () => {
+          if (this.groupId() === id) this.reload();
         },
       },
     );
@@ -267,6 +302,7 @@ export class UserGroupDetailComponent {
    * it, so the operator keeps the record they were looking at.
    */
   private load(id: number): void {
+    this.groupRead?.unsubscribe();
     const isRefresh = this.group()?.id === id;
     if (isRefresh) {
       this.refreshing.set(true);
@@ -275,7 +311,7 @@ export class UserGroupDetailComponent {
       this.status.set('loading');
     }
 
-    this.api
+    this.groupRead = this.api
       .showUserGroup(id)
       .pipe(
         tap((group) => {
@@ -304,9 +340,10 @@ export class UserGroupDetailComponent {
   }
 
   private loadMembers(id: number, page: number): void {
+    this.membersRead?.unsubscribe();
     this.membersStatus.set('loading');
 
-    this.api
+    this.membersRead = this.api
       .userGroupMembers(id, { page, per_page: MEMBERS_PAGE_SIZE })
       .pipe(
         tap((result) => {

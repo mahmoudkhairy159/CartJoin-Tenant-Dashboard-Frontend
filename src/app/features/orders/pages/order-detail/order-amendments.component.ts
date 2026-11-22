@@ -10,6 +10,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { OrderItem } from '@domain/models/order.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BuyerChangeRequest, BuyerChangeReview } from '../../models/order-servicing.models';
@@ -36,9 +37,17 @@ interface ReductionState {
 @Component({
   selector: 'app-order-amendments',
   standalone: true,
-  imports: [ActionButtonComponent, FormsModule, LoadingBlockComponent, LocalDateTimePipe, TranslatePipe],
+  imports: [
+    ActionButtonComponent,
+    AlertComponent,
+    FormsModule,
+    LoadingBlockComponent,
+    LocalDateTimePipe,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-amendments.component.html',
+  styleUrl: './order-amendments.component.scss',
 })
 export class OrderAmendmentsComponent {
   private readonly api = inject(ApiClient);

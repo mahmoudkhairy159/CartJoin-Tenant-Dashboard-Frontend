@@ -35,6 +35,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as listPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'priceLists.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="negotiated-list__body"
       [class.is-refreshing]="status() === 'loading'"

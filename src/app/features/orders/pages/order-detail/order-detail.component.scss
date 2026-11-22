@@ -114,3 +114,25 @@
     font-size: var(--appSpace4);
   }
 }
+
+.order-detail__overview {
+  display: grid;
+  gap: var(--appSpace6);
+}
+
+.order-detail__overview > * {
+  min-inline-size: 0;
+}
+
+.order-detail__status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace3);
+  --appActionButtonMinSize: var(--appTouchTarget);
+}
+
+.order-detail__status-note {
+  margin: 0;
+  color: var(--appMutedTextColor);
+}

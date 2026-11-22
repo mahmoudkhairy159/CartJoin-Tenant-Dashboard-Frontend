@@ -24,6 +24,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as addressPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'vendorAddresses.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="vendor-list__body"
       [class.is-refreshing]="status() === 'loading'"

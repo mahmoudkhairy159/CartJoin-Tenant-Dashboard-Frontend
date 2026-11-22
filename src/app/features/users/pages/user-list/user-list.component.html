@@ -47,6 +47,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as usersPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'users.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="user-list__body"
       [class.is-refreshing]="status() === 'loading'"

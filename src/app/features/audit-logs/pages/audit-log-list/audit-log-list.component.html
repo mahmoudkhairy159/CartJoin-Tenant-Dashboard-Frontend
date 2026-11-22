@@ -39,6 +39,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as logPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'auditLogs.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div
       class="audit__body"
       [class.is-refreshing]="status() === 'loading'"

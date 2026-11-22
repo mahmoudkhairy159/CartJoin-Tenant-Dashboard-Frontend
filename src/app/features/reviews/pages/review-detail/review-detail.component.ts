@@ -30,6 +30,7 @@ import {
   REVIEW_REASON_MAX_LENGTH,
   Review,
   canModerateReview,
+  canRejectReview,
   canRespondToReview,
   reviewImageUrl,
 } from '@domain/models/review.model';
@@ -50,6 +51,7 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { morphActorKind } from '@shared/utils/morph-actor';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ReviewsApiService } from '../../services/reviews-api.service';
@@ -60,13 +62,8 @@ import { ratingStars, reviewStatusLabels, reviewStatusVariant } from '../review-
  * One review: what the shopper wrote, and the three things the store can do.
  *
  * **Approve, reject and respond are three separate keys**, so each control
- * gates itself. Moderation is offered only while the review is `PENDING` —
- * approving an approved review says nothing.
- *
- * ⚠️ **A rejection reason is required and can never be read back.** The tenant
- * surface reuses the customer-facing resource, which serialises no reason, no
- * moderator and no moderated-at — so the form says the reason is for the audit
- * trail rather than implying it will appear here afterwards.
+ * gates itself. Decisions apply to the reviewed revision and are recorded
+ * in the staff moderation history.
  *
  * Replying answers only the new reply's id, so the page re-reads the review to
  * show it.
@@ -134,6 +131,10 @@ export class ReviewDetailComponent {
   readonly statusVariant = reviewStatusVariant;
   readonly stars = ratingStars;
 
+  moderationActor(type: string | null): string {
+    return 'reviews.history.actors.' + (morphActorKind(type) ?? 'unknown');
+  }
+
   readonly actionBusy = this.actionSubmit.busy;
   readonly actionError = this.actionSubmit.formError;
   readonly pendingAction = signal<'reject' | 'respond' | null>(null);
@@ -143,6 +144,7 @@ export class ReviewDetailComponent {
   ];
 
   readonly canModerate = computed(() => canModerateReview(this.record()?.status ?? null));
+  readonly canReject = computed(() => canRejectReview(this.record()?.status ?? null));
   readonly canRespond = computed(() => canRespondToReview(this.record()?.status ?? null));
 
   readonly detailRows = computed(() => {
@@ -172,7 +174,7 @@ export class ReviewDetailComponent {
   });
 
   readonly rejectForm = this.fb.group({
-    reason: ['', [Validators.required, Validators.maxLength(REVIEW_REASON_MAX_LENGTH)]],
+    reason: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(REVIEW_REASON_MAX_LENGTH)]],
   });
 
   readonly respondForm = this.fb.group({
@@ -185,7 +187,13 @@ export class ReviewDetailComponent {
       .subscribe(() => this.reload());
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.recordId.set(numericRouteId(params.get('id')));
+      const id = numericRouteId(params.get('id'));
+      if (id !== this.recordId()) {
+        this.record.set(null);
+        this.cancelAction();
+        this.rejectForm.reset();
+      }
+      this.recordId.set(id);
       this.reload();
     });
   }
@@ -246,10 +254,9 @@ export class ReviewDetailComponent {
     this.actionSubmit.setFormError(null);
   }
 
-  /** Approving takes no body, so it is a confirmation rather than a form. */
   confirmApprove(): void {
-    const id = this.recordId();
-    if (id === null) {
+    const review = this.record();
+    if (!review || !this.canModerate() || !Number.isInteger(review.revision)) {
       return;
     }
 
@@ -260,47 +267,46 @@ export class ReviewDetailComponent {
         confirmLabel: 'reviews.approve.confirm',
         destructive: false,
       },
-      () => this.api.approveReview(id),
+      () => this.api.approveReview(review.id, review.revision),
       {
         success: 'reviews.approve.success',
-        onSuccess: (updated) => {
-          if (updated) {
-            this.record.set(updated);
-          } else {
-            this.reload();
-          }
+        onSuccess: () => this.reload(),
+        onError: (error) => {
+          if (error.statusCode === 409) this.reload();
+          return false;
         },
       },
     );
   }
 
   submitReject(): void {
-    const id = this.recordId();
-    if (id === null || !this.actionSubmit.begin(this.rejectForm)) {
+    const review = this.record();
+    if (!review || !this.canReject() || !Number.isInteger(review.revision)
+        || !this.actionSubmit.begin(this.rejectForm)) {
       return;
     }
 
     this.api
-      .rejectReview(id, { reason: this.rejectForm.getRawValue().reason.trim() }, formWriteOptions())
+      .rejectReview(review.id, {
+        expected_revision: review.revision,
+        reason: this.rejectForm.getRawValue().reason.trim(),
+      }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (updated) => {
+        next: () => {
           this.actionSubmit.finish();
           this.toast.success('reviews.reject.success');
           this.cancelAction();
-          // The reason is not in the response — nothing on this guard returns
-          // it — so only the status changes on screen.
-          if (updated) {
-            this.record.set(updated);
-          } else {
-            this.reload();
-          }
+          this.rejectForm.reset();
+          this.reload();
         },
-        error: (error: ApiError) =>
+        error: (error: ApiError) => {
+          if (error.statusCode === 409) this.reload();
           this.actionSubmit.fail(error, {
             form: this.rejectForm,
             defaultMessage: 'errors.generic',
-          }),
+          });
+        },
       });
   }
 

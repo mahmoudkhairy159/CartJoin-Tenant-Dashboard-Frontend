@@ -7,11 +7,70 @@
 }
 
 .order-list__filters {
-  min-width: 0;
+  min-inline-size: 0;
+}
+
+.order-list__toolbar > .order-list__actions-group {
+  max-inline-size: 100%;
+  justify-content: flex-start;
+
+  &:empty {
+    display: none !important;
+  }
 }
 
 .order-list__body {
   position: relative;
+}
+
+.order-list__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace2) var(--appSpace4);
+  margin-block-end: var(--appSpace3);
+  padding: var(--appSpace2) var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+  font-variant-numeric: tabular-nums;
+
+  app-action-button {
+    --appActionButtonMinSize: var(--appTouchTarget);
+  }
+}
+
+.order-list__documents {
+  margin: 0 0 var(--appSpace4);
+  padding: 0;
+  list-style: none;
+  border-block-end: var(--appHairlineWidth) solid var(--appBorderColor);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--appSpace1) var(--appSpace4);
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+    color: var(--appMutedTextColor);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--appTouchTarget);
+    color: var(--appLinkColor);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.order-list__status {
+  display: inline-flex;
+  align-items: center;
 }
 
 .order-list__numeric {
@@ -28,6 +87,6 @@
 
 /* Icon targets sit on one line and never wrap mid-row. */
 .order-list__actions {
-  gap: 10px;
+  gap: var(--appSpace2);
   white-space: nowrap;
 }

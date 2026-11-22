@@ -30,27 +30,38 @@
 
         <div class="row">
           <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="invoice-numbering-reset">
+            <div class="tagus-form-group without-icon">
+              <label
+                id="invoice-numbering-reset-label"
+                class="d-block"
+                for="invoice-numbering-reset"
+              >
                 {{ 'invoiceSettings.fields.numberingReset' | translate }}
               </label>
-              <mat-select
-                id="invoice-numbering-reset"
-                class="input-control"
-                formControlName="numbering_reset"
-                data-testid="invoice-settings-numbering"
+              <mat-form-field
+                class="invoice-settings__numbering"
+                appearance="outline"
+                subscriptSizing="dynamic"
               >
-                @for (option of resetOptions; track option) {
-                  <mat-option [value]="option">{{ resetLabels()[option] }}</mat-option>
-                } @empty {
-                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
-                }
-              </mat-select>
-              <p class="muted-color mt-8 mb-0">
+                <mat-select
+                  id="invoice-numbering-reset"
+                  formControlName="numbering_reset"
+                  aria-labelledby="invoice-numbering-reset-label"
+                  aria-describedby="invoice-numbering-reset-hint"
+                  data-testid="invoice-settings-numbering"
+                >
+                  @for (option of resetOptions; track option) {
+                    <mat-option [value]="option">{{ resetLabels()[option] }}</mat-option>
+                  } @empty {
+                    <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <p id="invoice-numbering-reset-hint" class="app-field-hint">
                 {{ 'invoiceSettings.fields.numberingResetHint' | translate }}
               </p>
               @if (numberingEffectiveOn(); as effectiveOn) {
-                <p class="muted-color mt-8 mb-0" data-testid="invoice-numbering-effective-on">
+                <p class="app-field-hint" data-testid="invoice-numbering-effective-on">
                   {{ 'invoiceSettings.fields.numberingEffectiveOn' | translate }}
                   <bdi dir="ltr">{{ effectiveOn }}</bdi>
                   @if (activeReset(); as active) {
@@ -78,7 +89,7 @@
                 formControlName="due_days"
                 data-testid="invoice-settings-due-days"
               />
-              <p class="muted-color mt-8 mb-0">
+              <p class="app-field-hint">
                 {{ 'invoiceSettings.fields.dueDaysHint' | translate }}
               </p>
             </div>

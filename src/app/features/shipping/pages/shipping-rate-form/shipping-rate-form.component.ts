@@ -75,6 +75,7 @@ const WEIGHT_PATTERN = /^\d+(\.\d{1,3})?$/;
     LoadingBlockComponent,
   ],
   templateUrl: './shipping-rate-form.component.html',
+  styleUrl: './shipping-rate-form.component.scss',
 })
 export class ShippingRateFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);

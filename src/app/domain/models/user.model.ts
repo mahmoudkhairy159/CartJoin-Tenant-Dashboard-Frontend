@@ -20,6 +20,7 @@ export interface User {
   login_attempts: number;
   last_failed_login_at: string | null;
   verified_at: string | null;
+  setup_required?: boolean;
   image_url: string | null;
   /** Locale code string (`"en"`, `"ar"`) — never the int-backed enum value. */
   preferable_language: string | null;

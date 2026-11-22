@@ -1,153 +1,307 @@
-<section class="card mb-3">
-  <div class="card-body">
-    <div class="d-flex justify-content-between gap-2">
-      <h3 class="h5">{{ 'orderAmendments.title' | translate }}</h3>
-      <app-action-button icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
-        {{ 'orderAmendments.refresh' | translate }}
-      </app-action-button>
-    </div>
-    @if (error()) {
-      <p class="text-danger" role="alert">{{ 'orderAmendments.failed' | translate }}</p>
+<section class="order-amendments" aria-labelledby="order-amendments-title">
+  <header class="order-amendments__header">
+    <h3 id="order-amendments-title">{{ 'orderAmendments.title' | translate }}</h3>
+    <app-action-button icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
+      {{ 'orderAmendments.refresh' | translate }}
+    </app-action-button>
+  </header>
+
+  @if (error()) {
+    <app-alert tone="danger" class="order-amendments__error">
+      {{ 'orderAmendments.failed' | translate }}
+    </app-alert>
+  }
+
+  <section class="order-amendments__section" aria-labelledby="buyer-change-requests-title">
+    <h4 id="buyer-change-requests-title">{{ 'orderAmendments.buyer.title' | translate }}</h4>
+    @if (buyerError(); as message) {
+      <app-alert tone="danger" data-testid="buyer-review-error">{{
+        message | translate
+      }}</app-alert>
     }
-    <section class="mt-3 mb-4" aria-labelledby="buyer-change-requests-title">
-      <h4 id="buyer-change-requests-title" class="h6">{{ 'orderAmendments.buyer.title' | translate }}</h4>
-      @if (buyerError(); as message) {
-        <p class="text-danger" role="alert" data-testid="buyer-review-error">{{ message | translate }}</p>
-      }
-      @if (buyerRequests(); as page) {
-        @for (request of page.items; track request.id) {
-          <article class="border-bottom py-3" [attr.data-testid]="'buyer-change-request-' + request.id">
-            <h5 class="h6">{{ itemName(request.order_item_id) }}</h5>
-            <dl class="mb-2">
+    @if (buyerRequests(); as page) {
+      @for (request of page.items; track request.id) {
+        <article
+          class="order-amendments__request"
+          [attr.data-testid]="'buyer-change-request-' + request.id"
+        >
+          <h5>
+            <bdi>{{ itemName(request.order_item_id) }}</bdi>
+          </h5>
+          <dl class="order-amendments__facts">
+            <div>
               <dt>{{ 'orderAmendments.buyer.requested-units' | translate }}</dt>
-              <dd><bdi>{{ request.quantity }}</bdi></dd>
+              <dd>
+                <bdi>{{ request.quantity }}</bdi>
+              </dd>
+            </div>
+            <div>
               <dt>{{ 'orderAmendments.buyer.requested-on' | translate }}</dt>
-              <dd><bdi>{{ request.created_at | localDateTime }}</bdi></dd>
+              <dd>
+                <bdi>{{ request.created_at | localDateTime }}</bdi>
+              </dd>
+            </div>
+            <div>
               <dt>{{ 'orderAmendments.buyer.request-reason' | translate }}</dt>
-              <dd dir="auto">{{ request.reason }}</dd>
+              <dd>
+                <bdi>{{ request.reason }}</bdi>
+              </dd>
+            </div>
+            <div>
               <dt>{{ 'orderAmendments.buyer.review-decision' | translate }}</dt>
               <dd data-testid="buyer-review-decision">
                 {{ 'orderAmendments.buyer.decision.' + request.decision | translate }}
-                @if (request.reviewed_at) { <bdi>{{ request.reviewed_at | localDateTime }}</bdi> }
+                @if (request.reviewed_at) {
+                  · <bdi>{{ request.reviewed_at | localDateTime }}</bdi>
+                }
               </dd>
-              @if (request.review_reason) {
+            </div>
+            @if (request.review_reason) {
+              <div>
                 <dt>{{ 'orderAmendments.buyer.review-reason' | translate }}</dt>
-                <dd dir="auto">{{ request.review_reason }}</dd>
-              }
-              @if (request.amendment; as amendment) {
-                <dt>{{ 'orderAmendments.buyer.amendment' | translate }} <bdi>#{{ amendment.id }}</bdi></dt>
-                <dd data-testid="buyer-review-amendment">{{ 'orderAmendments.buyer.execution.' + amendment.status | translate }}</dd>
+                <dd>
+                  <bdi>{{ request.review_reason }}</bdi>
+                </dd>
+              </div>
+            }
+            @if (request.amendment; as amendment) {
+              <div>
+                <dt>
+                  {{ 'orderAmendments.buyer.amendment' | translate }} <bdi>#{{ amendment.id }}</bdi>
+                </dt>
+                <dd data-testid="buyer-review-amendment">
+                  {{ 'orderAmendments.buyer.execution.' + amendment.status | translate }}
+                </dd>
+              </div>
+              <div>
                 <dt>{{ 'orderAmendments.buyer.refund' | translate }}</dt>
                 <dd data-testid="buyer-review-refund">
                   {{ 'orderAmendments.buyer.money.' + amendment.refund_status | translate }}
                   @if (amendment.refund_counts.total) {
-                    <div class="small">{{ 'orderAmendments.buyer.refund-parts' | translate: amendment.refund_counts }}</div>
+                    <span class="order-amendments__meta">
+                      {{
+                        'orderAmendments.buyer.refund-parts' | translate: amendment.refund_counts
+                      }}
+                    </span>
                   }
                 </dd>
-              }
-            </dl>
-            @if (request.decision === 'pending') {
-              <label class="d-block">
-                {{ 'orderAmendments.buyer.reason-instructions' | translate }}
-                <textarea class="form-control" rows="2" maxlength="500" dir="auto"
-                  [(ngModel)]="buyerReviewReasons[request.id]" [disabled]="buyerBusy()"></textarea>
-              </label>
-              <div class="d-flex flex-wrap gap-2 mt-2">
-                <app-action-button variant="primary" [disabled]="buyerBusy()" (clicked)="reviewBuyerRequest(request.id, 'approve')"
-                  testId="buyer-review-approve">
-                  {{ 'orderAmendments.buyer.approve' | translate }}
-                </app-action-button>
-                <app-action-button [disabled]="buyerBusy() || !buyerReviewReasons[request.id]?.trim()"
-                  (clicked)="reviewBuyerRequest(request.id, 'decline')" testId="buyer-review-decline">
-                  {{ 'orderAmendments.buyer.decline' | translate }}
-                </app-action-button>
               </div>
             }
-          </article>
-        } @empty {
-          <p>{{ 'orderAmendments.buyer.empty' | translate }}</p>
-        }
-        @if (page.pagination.last_page > 1) {
-          <nav class="d-flex gap-2 mt-3" [attr.aria-label]="'orderAmendments.buyer.title' | translate">
-            <app-action-button [disabled]="buyerBusy() || page.pagination.current_page <= 1"
-              (clicked)="loadBuyerRequests(page.pagination.current_page - 1)">{{ 'orderAmendments.buyer.previous' | translate }}</app-action-button>
-            <app-action-button [disabled]="buyerBusy() || page.pagination.current_page >= page.pagination.last_page"
-              (clicked)="loadBuyerRequests(page.pagination.current_page + 1)">{{ 'orderAmendments.buyer.next' | translate }}</app-action-button>
-          </nav>
-        }
-      } @else if (!buyerError() && buyerBusy()) {
-        <app-loading-block [label]="'orderAmendments.buyer.loading' | translate" [repeat]="3" />
-      }
-    </section>
-    @if (addressState(); as state) {
-      @if (state.editable && address; as current) {
-        <form #addressForm="ngForm" (ngSubmit)="correctAddress()">
-          <h4 class="h6">{{ 'orderAmendments.address' | translate }}</h4>
-          <div class="row g-2">
-            @for (field of fields; track field) {
-              <label class="col-sm-6 col-xl-4">
-                {{ 'orderAmendments.fields.' + field | translate }}
-                <input class="form-control" [name]="field" [(ngModel)]="current[field]" [required]="!optional.has(field)" />
+          </dl>
+
+          @if (request.decision === 'pending') {
+            <div class="tagus-form-group">
+              <label [for]="'buyer-review-reason-' + request.id">
+                {{ 'orderAmendments.buyer.reason-instructions' | translate }}
               </label>
+              <textarea
+                [id]="'buyer-review-reason-' + request.id"
+                class="input-control"
+                rows="2"
+                maxlength="500"
+                dir="auto"
+                [(ngModel)]="buyerReviewReasons[request.id]"
+                [disabled]="buyerBusy()"
+              ></textarea>
+            </div>
+            <div class="order-amendments__actions">
+              <app-action-button
+                variant="primary"
+                [disabled]="buyerBusy()"
+                (clicked)="reviewBuyerRequest(request.id, 'approve')"
+                testId="buyer-review-approve"
+              >
+                {{ 'orderAmendments.buyer.approve' | translate }}
+              </app-action-button>
+              <app-action-button
+                [disabled]="buyerBusy() || !buyerReviewReasons[request.id]?.trim()"
+                (clicked)="reviewBuyerRequest(request.id, 'decline')"
+                testId="buyer-review-decline"
+              >
+                {{ 'orderAmendments.buyer.decline' | translate }}
+              </app-action-button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="order-amendments__meta">{{ 'orderAmendments.buyer.empty' | translate }}</p>
+      }
+      @if (page.pagination.last_page > 1) {
+        <nav
+          class="order-amendments__actions"
+          [attr.aria-label]="'orderAmendments.buyer.title' | translate"
+        >
+          <app-action-button
+            [disabled]="buyerBusy() || page.pagination.current_page <= 1"
+            (clicked)="loadBuyerRequests(page.pagination.current_page - 1)"
+          >
+            {{ 'orderAmendments.buyer.previous' | translate }}
+          </app-action-button>
+          <app-action-button
+            [disabled]="buyerBusy() || page.pagination.current_page >= page.pagination.last_page"
+            (clicked)="loadBuyerRequests(page.pagination.current_page + 1)"
+          >
+            {{ 'orderAmendments.buyer.next' | translate }}
+          </app-action-button>
+        </nav>
+      }
+    } @else if (!buyerError() && buyerBusy()) {
+      <app-loading-block [label]="'orderAmendments.buyer.loading' | translate" [repeat]="3" />
+    }
+  </section>
+
+  @if (addressState(); as state) {
+    <section class="order-amendments__section" aria-labelledby="order-address-correction-title">
+      <h4 id="order-address-correction-title">{{ 'orderAmendments.address' | translate }}</h4>
+      @if (state.editable && address; as current) {
+        <form #addressForm="ngForm" class="order-amendments__form" (ngSubmit)="correctAddress()">
+          <div class="app-form-grid order-amendments__fields">
+            @for (field of fields; track field) {
+              <div class="tagus-form-group">
+                <label [for]="'order-amendment-' + field">{{
+                  'orderAmendments.fields.' + field | translate
+                }}</label>
+                <input
+                  [id]="'order-amendment-' + field"
+                  class="input-control"
+                  dir="auto"
+                  [name]="field"
+                  [(ngModel)]="current[field]"
+                  [required]="!optional.has(field)"
+                />
+              </div>
             }
-            <label class="col-12">
-              {{ 'orderAmendments.reason' | translate }}
-              <textarea class="form-control" name="addressReason" [(ngModel)]="addressReason" maxlength="500" required></textarea>
-            </label>
           </div>
-          <div class="mt-2">
-            <app-action-button variant="primary" type="submit" [disabled]="busy() || !!addressForm.invalid">
+          <div class="tagus-form-group">
+            <label for="order-address-correction-reason">{{
+              'orderAmendments.reason' | translate
+            }}</label>
+            <textarea
+              id="order-address-correction-reason"
+              class="input-control"
+              name="addressReason"
+              rows="2"
+              dir="auto"
+              [(ngModel)]="addressReason"
+              maxlength="500"
+              required
+            ></textarea>
+          </div>
+          <div>
+            <app-action-button
+              variant="primary"
+              type="submit"
+              [disabled]="busy() || !!addressForm.invalid"
+            >
               {{ 'orderAmendments.save-address' | translate }}
             </app-action-button>
           </div>
         </form>
       } @else {
-        <p>{{ 'orderAmendments.address-unavailable' | translate }}</p>
+        <p class="order-amendments__meta">
+          {{ 'orderAmendments.address-unavailable' | translate }}
+        </p>
       }
       @for (receipt of state.receipts; track receipt.revision) {
-        <p class="small"><bdi>{{ receipt.created_at }}</bdi> · {{ receipt.reason }}</p>
+        <p class="order-amendments__meta">
+          <bdi>{{ receipt.created_at }}</bdi> · <bdi>{{ receipt.reason }}</bdi>
+        </p>
       }
-    }
-    @if (reductionState(); as state) {
+    </section>
+  }
+
+  @if (reductionState(); as state) {
+    <section class="order-amendments__section" aria-labelledby="order-quantity-reduction-title">
+      <h4 id="order-quantity-reduction-title">{{ 'orderAmendments.reduce' | translate }}</h4>
       @if (state.editable) {
-        <form #quantityForm="ngForm" class="mt-3" (ngSubmit)="reduceQuantity()">
-          <h4 class="h6">{{ 'orderAmendments.reduce' | translate }}</h4>
-          @for (line of state.lines; track line.order_item_id) {
-            @if (line.remaining > 0) {
-              <label class="d-block mb-2">
-                {{ itemName(line.order_item_id) }}
-                <input class="form-control" type="number" min="0" [max]="line.remaining" [name]="'quantity' + line.order_item_id"
-                  [(ngModel)]="quantities[line.order_item_id]" />
-              </label>
+        <form #quantityForm="ngForm" class="order-amendments__form" (ngSubmit)="reduceQuantity()">
+          <div class="app-form-grid order-amendments__fields">
+            @for (line of state.lines; track line.order_item_id) {
+              @if (line.remaining > 0) {
+                <div class="tagus-form-group">
+                  <label [for]="'order-amendment-quantity-' + line.order_item_id">
+                    <bdi>{{ itemName(line.order_item_id) }}</bdi>
+                  </label>
+                  <input
+                    [id]="'order-amendment-quantity-' + line.order_item_id"
+                    class="input-control"
+                    type="number"
+                    min="0"
+                    [max]="line.remaining"
+                    [name]="'quantity' + line.order_item_id"
+                    [(ngModel)]="quantities[line.order_item_id]"
+                  />
+                </div>
+              }
             }
-          }
-          <label class="d-block">
-            {{ 'orderAmendments.reason' | translate }}
-            <textarea class="form-control" name="reductionReason" [(ngModel)]="reductionReason" maxlength="500" required></textarea>
-          </label>
-          <div class="mt-2">
-            <app-action-button variant="primary" type="submit" [disabled]="busy() || !!quantityForm.invalid">
+          </div>
+          <div class="tagus-form-group">
+            <label for="order-quantity-reduction-reason">{{
+              'orderAmendments.reason' | translate
+            }}</label>
+            <textarea
+              id="order-quantity-reduction-reason"
+              class="input-control"
+              name="reductionReason"
+              rows="2"
+              dir="auto"
+              [(ngModel)]="reductionReason"
+              maxlength="500"
+              required
+            ></textarea>
+          </div>
+          <div>
+            <app-action-button
+              variant="primary"
+              type="submit"
+              [disabled]="busy() || !!quantityForm.invalid"
+            >
               {{ 'orderAmendments.request-reduction' | translate }}
             </app-action-button>
           </div>
         </form>
       } @else {
-        <p>{{ 'orderAmendments.reduction-unavailable' | translate }}</p>
+        <p class="order-amendments__meta">
+          {{ 'orderAmendments.reduction-unavailable' | translate }}
+        </p>
       }
       @for (receipt of state.receipts; track receipt.revision) {
-        <p class="small"><bdi>{{ receipt.amount }}</bdi> · {{ 'orderAmendments.state.' + receipt.state | translate }} · {{ receipt.reason }}</p>
-        @if (receipt.can_abandon) {
-          <form class="d-flex gap-2 align-items-end mb-3" (ngSubmit)="abandon(receipt.id)">
-            <label>
-              {{ 'orderAmendments.abandon-reason' | translate }}
-              <input class="form-control" name="abandonReason" [(ngModel)]="abandonReasons[receipt.id]" maxlength="500" required />
-            </label>
-            <app-action-button variant="danger" type="submit" [disabled]="busy() || !abandonReasons[receipt.id]?.trim()">
-              {{ 'orderAmendments.abandon' | translate }}
-            </app-action-button>
-          </form>
-        }
+        <div class="order-amendments__receipt">
+          <p class="order-amendments__meta">
+            <bdi>{{ receipt.amount }}</bdi> ·
+            {{ 'orderAmendments.state.' + receipt.state | translate }} ·
+            <bdi>{{ receipt.reason }}</bdi>
+          </p>
+          @if (receipt.can_abandon) {
+            <form
+              class="order-amendments__actions order-amendments__abandon"
+              (ngSubmit)="abandon(receipt.id)"
+            >
+              <div class="tagus-form-group">
+                <label [for]="'order-amendment-abandon-' + receipt.id">
+                  {{ 'orderAmendments.abandon-reason' | translate }}
+                </label>
+                <input
+                  [id]="'order-amendment-abandon-' + receipt.id"
+                  class="input-control"
+                  name="abandonReason"
+                  dir="auto"
+                  [(ngModel)]="abandonReasons[receipt.id]"
+                  maxlength="500"
+                  required
+                />
+              </div>
+              <app-action-button
+                variant="danger"
+                type="submit"
+                [disabled]="busy() || !abandonReasons[receipt.id]?.trim()"
+              >
+                {{ 'orderAmendments.abandon' | translate }}
+              </app-action-button>
+            </form>
+          }
+        </div>
       }
-    }
-  </div>
+    </section>
+  }
 </section>

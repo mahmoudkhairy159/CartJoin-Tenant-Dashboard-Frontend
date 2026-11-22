@@ -27,6 +27,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
@@ -62,6 +63,7 @@ import { PriceListsApiService } from '../../services/price-lists-api.service';
     DateFieldComponent,
     EntitySelectComponent,
     ErrorStateComponent,
+    NotFoundStateComponent,
     LoadingBlockComponent,
   ],
   templateUrl: './price-list-form.component.html',
@@ -91,7 +93,6 @@ export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
   readonly needsAudienceReview = signal(false);
   readonly currencyLocked = signal(false);
   readonly conflict = signal(false);
-  readonly prioritySelectionEnabled = signal<boolean | null>(null);
   private revision: number | undefined;
   private loadRequest?: Subscription;
 
@@ -132,7 +133,6 @@ export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
       if (id === null) {
         this.loadRequest?.unsubscribe();
         this.revision = undefined;
-        this.prioritySelectionEnabled.set(null);
         this.conflict.set(false);
         this.needsAudienceReview.set(false);
         this.currencyLocked.set(false);
@@ -275,7 +275,6 @@ export class PriceListFormComponent implements CanLeaveWithUnsavedChanges {
 
   private patch(list: PriceList): void {
     this.revision = list.revision;
-    this.prioritySelectionEnabled.set(list.priority_selection_enabled ?? null);
     this.conflict.set(false);
     this.submitState.setFormError(null);
     this.needsAudienceReview.set(list.audience_type == null);

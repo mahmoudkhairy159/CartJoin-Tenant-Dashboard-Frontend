@@ -1,92 +1,114 @@
 .shipment-detail__grid {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--appSpace6);
+
+  > app-info-card {
+    flex: 1 1 17rem;
+    min-inline-size: 0;
+  }
+
+  > app-info-card:first-child {
+    flex: 2 1 22rem;
+  }
 }
 
-.shipment-detail__grid-item {
-  min-width: 0;
+.shipment-detail__tracking-number {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+  color: var(--appHeadingColor);
+}
+
+.shipment-detail__tracking-number,
+.shipment-detail__tracking-value {
+  overflow-wrap: anywhere;
+}
+
+.shipment-detail__tracking-link i {
+  margin-inline-start: var(--appSpace1);
 }
 
 .shipment-detail__error {
-  margin-bottom: 15px;
+  margin: 0 0 var(--appSpace2);
   color: var(--appNegativeColor);
 }
 
-.shipment-detail__timeline {
+.shipment-detail__exception {
+  margin-block-start: var(--appSpace4);
+  padding-block-start: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+
+  .app-form-grid {
+    row-gap: var(--appSpace3);
+  }
+}
+
+.shipment-detail__exception-actions {
   display: flex;
-  flex-direction: column;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
+  margin-block-start: var(--appSpace4);
+}
+
+.shipment-detail__timeline {
+  display: grid;
+  gap: var(--appSpace4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Events read as a vertical timeline: a rail dot per entry, connected by the
-   existing hairline, instead of a plain stacked list. */
 .shipment-detail__event {
   position: relative;
-  padding-inline-start: 26px;
-}
-
-.shipment-detail__event::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 16px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: var(--heraBlueColor);
-  box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
-}
-
-@media only screen and (max-width: 767px) {
-  .shipment-detail__event::before {
-    top: 20px;
-  }
-}
-
-.shipment-detail__event {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--appHairlineColor);
+  gap: var(--appSpace2) var(--appSpace3);
+  padding-inline-start: var(--appSpace5);
 
-  &:last-child {
-    border-bottom: 0;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: var(--appSpace2);
+    inline-size: var(--appSpace2);
+    block-size: var(--appSpace2);
+    border-radius: var(--appRadiusPill);
+    background: var(--appMutedTextColor);
+  }
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc((var(--appSpace2) - var(--appHairlineWidth)) / 2);
+    inset-block: var(--appSpace4) calc(-1 * (var(--appSpace4) + var(--appSpace2)));
+    border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
   }
 }
 
 .shipment-detail__event-body {
-  flex: 1 1 240px;
-  min-width: 0;
+  flex: 1 1 15rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.shipment-detail__event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace1) var(--appSpace3);
+  margin: var(--appSpace1) 0 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-variant-numeric: tabular-nums;
 }
 
 .shipment-detail__labels {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--appSpace3);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/*
- * Deleting a label is destructive, so its icon target carries the semantic
- * negative role. Scoped here rather than added to the global `.dot-btn`,
- * which no other screen needs a danger variant of yet.
- */
-.shipment-detail__label .dot-btn--danger {
-  color: var(--appNegativeColor);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--whiteColor);
-    background-color: var(--appNegativeColor);
-  }
 }
 
 .shipment-detail__label {
@@ -94,32 +116,45 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
+  gap: var(--appSpace3);
+  padding: var(--appSpace3) var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+
+  > div {
+    min-inline-size: 0;
+  }
 }
 
-/* "Record tracking" / "Record an event" forms: the fields sit in a soft,
-   bordered panel so the submit action reads as part of one unit instead of
-   floating under the grid, and the button keeps a comfortable gap from the
-   last field row (the global .tagus-form-group margin covers the rest). */
-.shipment-detail__tracking-form,
-.shipment-detail__event-form {
-  padding: 18px;
-  border: 1px solid var(--appBorderColor);
+.shipment-detail__form-card {
+  margin-block-start: var(--appSpace6);
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--appRadiusCard);
-  background-color: var(--appControlSurfaceColor);
+  background: var(--appControlSurfaceColor);
+}
 
-  > .row {
-    margin-inline: -10px;
+.shipment-detail__form-header {
+  margin-block-end: var(--appSpace4);
 
-    > [class*='col-'] {
-      padding-inline: 10px;
-    }
+  h6 {
+    margin: 0;
   }
 
-  app-action-button {
-    margin-top: 4px;
+  p {
+    max-inline-size: 65ch;
+    margin: var(--appSpace1) 0 0;
+    color: var(--appMutedTextColor);
+  }
+}
+
+.shipment-detail__form {
+  display: grid;
+  justify-items: start;
+  gap: var(--appSpace4);
+
+  > .app-form-grid {
+    justify-self: stretch;
+    row-gap: var(--appSpace3);
   }
 }

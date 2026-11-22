@@ -15,6 +15,7 @@ export interface ConfirmDialogData {
   body: string;
   /** Interpolation params for the body key, when the copy names a record ({{name}}…). */
   bodyParams?: Record<string, unknown>;
+  detail?: { label: string; value: string };
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
@@ -54,6 +55,12 @@ export interface ConfirmDialogData {
 
       <div mat-dialog-content>
         <p class="mb-0"><app-bidi-translate [key]="data.body" [params]="data.bodyParams" /></p>
+        @if (data.detail; as detail) {
+          <dl class="app-confirm-dialog__detail">
+            <dt>{{ detail.label | translate }}</dt>
+            <dd><bdi>{{ detail.value }}</bdi></dd>
+          </dl>
+        }
       </div>
 
       <mat-dialog-actions align="end">

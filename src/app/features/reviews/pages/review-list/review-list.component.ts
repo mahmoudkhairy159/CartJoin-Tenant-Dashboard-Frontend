@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Review } from '@domain/models/review.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -52,6 +53,7 @@ import {
   imports: [
     RowActionComponent,
     RouterLink,
+    HasPermissionDirective,
     TranslatePipe,
     DataTableCellDirective,
     DataTableComponent,

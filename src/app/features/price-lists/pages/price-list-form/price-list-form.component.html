@@ -4,7 +4,18 @@
       <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'priceLists.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
-} @else if (status() === 'error' || status() === 'not-found') {
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'priceLists.detail.notFound.title' | translate"
+        [description]="'priceLists.detail.notFound.description' | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
       <app-error-state
@@ -120,11 +131,7 @@
                 aria-describedby="price-list-priority-help"
               />
               <p id="price-list-priority-help" class="muted-color mt-8 mb-0">
-                {{
-                  (prioritySelectionEnabled() === false
-                    ? 'priceLists.form.fields.priorityDisabled'
-                    : 'priceLists.form.fields.priorityHint') | translate
-                }}
+                {{ 'priceLists.form.fields.priorityHint' | translate }}
               </p>
             </div>
           </div>

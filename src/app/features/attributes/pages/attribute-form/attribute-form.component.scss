@@ -1,0 +1,65 @@
+.attribute-form__fields {
+  row-gap: var(--appSpace4);
+  margin-block: var(--appSpace5);
+
+  .tagus-form-group {
+    margin-block: 0;
+  }
+}
+
+.attribute-form__values {
+  --appActionButtonMinSize: var(--appTouchTarget);
+
+  padding-block-start: var(--appSpace5);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.attribute-form__values-heading,
+.attribute-form__value-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--appSpace3);
+}
+
+.attribute-form__value-rows {
+  display: grid;
+  gap: var(--appSpace4);
+  margin: var(--appSpace4) 0 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    gap: var(--appSpace3);
+    padding: var(--appSpace4);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+  }
+
+  .tagus-form-group {
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+}
+
+.attribute-form__value-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--appSpace3);
+}
+
+.attribute-form__value-actions {
+  align-items: end;
+}
+
+.attribute-form__colour {
+  display: block;
+  inline-size: var(--appTouchTarget);
+  min-block-size: var(--appTouchTarget);
+  padding: var(--appSpace1);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+}

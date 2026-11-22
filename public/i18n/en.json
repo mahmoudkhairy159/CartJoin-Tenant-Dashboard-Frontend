@@ -3141,8 +3141,7 @@
         "isActive": "Enabled",
         "audienceReview": "This list needs an audience before its prices can apply.",
         "currencyLocked": "Currency cannot change while the list has saved prices.",
-        "priorityHint": "When priority selection is enabled for this store, the higher value wins between eligible lists with the same audience type.",
-        "priorityDisabled": "This value is saved. It will take effect when priority selection is enabled for this store."
+        "priorityHint": "Eligible group prices take precedence over store-wide prices for the same SKU and quantity. When lists for the same audience type are ranked, higher priority wins."
       },
       "errors": {
         "endBeforeStart": "The end date cannot be before the start date",
@@ -3335,6 +3334,37 @@
     }
   },
   "userGroups": {
+    "assignment": { "title": "Assignment", "automatic": "Automatic", "manual": "Manual" },
+    "history": {
+      "title": "Group history", "created": "Group created", "updated": "Group updated", "archived": "Group archived",
+      "members_added": "Members added", "member_removed": "Member removed", "segment_published": "Segment rules published", "empty": "There are no recorded changes.",
+      "operator": "Operator #{{id}}", "customers": "Customer IDs"
+    },
+    "eligibility": { "title": "Pricing eligibility", "active": "Eligible", "inactive": "Ineligible" },
+    "segment": {
+      "revision": "Published rule version {{revision}}",
+      "publish": "Publish rules for analysis",
+      "pending": "Waiting for evaluation.",
+      "retry": "Queue a fresh evaluation",
+      "checkStatus": "Check evaluation status",
+      "evaluationFailed": "The last evaluation failed. You can queue another attempt.",
+      "title": "Preview customer segment",
+      "description": "Count active customers by paid orders in the selected period. Adding a spend threshold uses orders in the store currency and subtracts settled refunds. Previewing a segment does not change customer memberships.",
+      "recent": "Recent buyers",
+      "repeat": "Repeat buyers",
+      "days": "Lookback days",
+      "minimumOrders": "Minimum paid orders",
+      "minimumSpend": "Minimum net spend in the store currency (optional)",
+      "calculate": "Preview matches",
+      "matches": "Matching customers: {{count}}"
+    },
+    "archive": {
+      "action": "Archive group",
+      "title": "Archive customer group",
+      "prompt": "Members will lose this group's prices. Memberships and price-list history will be kept.",
+      "success": "Customer group archived",
+      "archived": "Archived"
+    },
     "title": "Customer groups",
     "emptyValue": "—",
     "default": {
@@ -3434,7 +3464,7 @@
     },
     "delete": {
       "title": "Delete customer group",
-      "prompt": "Delete {{name}} and its {{count}} members? Any price list aimed at this group will apply to everyone instead",
+      "prompt": "Delete {{name}} and remove its {{count}} membership assignments? Groups referenced by price lists can be archived from their detail page.",
       "success": "Customer group deleted",
       "notFound": "That customer group no longer exists"
     }
@@ -3447,6 +3477,7 @@
       "create": "Create user",
       "delete": "Revoke store access",
       "edit": "Edit",
+      "invite": "Send setup invitation",
       "save": "Save user",
       "toggleActive": "Toggle active state",
       "update": "Update user",
@@ -3458,6 +3489,9 @@
       "success": "Store access revoked"
     },
     "lifecycle": {
+      "inviteTitle": "Send a setup invitation?",
+      "invitePrompt": "Send account setup instructions to the phone number on file for {{name}}?",
+      "inviteAccepted": "Setup invitation requested",
       "toggleTitle": "Toggle active state?",
       "togglePrompt": "Flip the active state of {{name}}'s account? The current state is reversed",
       "toggleSuccess": "Active state updated"
@@ -3556,9 +3590,8 @@
         "account": "Account & security"
       },
       "centralAccountPolicy": "Customer identity is shared across CartJoin stores. Here you manage access to this store only. Customers manage their profile and password.",
-      "setupPasswordPolicy": "New customers must verify ownership through password recovery to set their own password. No password is assigned by the store.",
+      "setupPasswordPolicy": "After creating the customer, open their profile to send a setup invitation. The customer verifies their phone number and chooses a password.",
       "usernameManaged": "Usernames are managed by the platform and cannot be changed here",
-      "passwordOptional": "Leave blank to keep the current password",
       "avatarHint": "PNG, JPG or GIF up to 10 MB",
       "avatarInvalidType": "The image must be a JPG, PNG or GIF file",
       "avatarTooLarge": "The image exceeds 10 MB",
@@ -3574,9 +3607,6 @@
         "email": "Email",
         "phone": "Phone",
         "username": "Username",
-        "password": "Password",
-        "newPassword": "New password",
-        "passwordConfirmation": "Confirm password",
         "active": "Active",
         "blocked": "Blocked"
       }
@@ -3588,7 +3618,8 @@
       "notBlocked": "Not blocked",
       "verified": "Verified",
       "unverified": "Unverified",
-      "selfDeleted": "Self-deleted"
+      "selfDeleted": "Self-deleted",
+      "setupRequired": "Setup required"
     }
   },
   "tenantVendors": {
@@ -3789,8 +3820,8 @@
       }
     },
     "export": {
-      "selected": "{{count}} orders selected",
-      "prepareDocuments": "Prepare invoices for printing",
+      "selected": "{{count}} selected",
+      "prepareDocuments": "Prepare invoices",
       "print": "Open printable invoice",
       "documents": {
         "pending": "Invoice is being prepared. Check again shortly.",
@@ -3857,7 +3888,7 @@
       "status": "Status",
       "payment": "Payment",
       "shipping": "Shipping",
-      "searchHint": "Searches order numbers and customer details"
+      "searchHint": "Order number or customer details"
     },
     "detail": {
       "title": "Order",
@@ -4293,7 +4324,8 @@
     },
     "approve": {
       "title": "Approve this payment",
-      "prompt": "Confirm that {{amount}} was received?",
+      "prompt": "Confirm you received the full payment amount.",
+      "currencyUnavailable": "The payment currency is unavailable. Verify it against the payment record before approving.",
       "success": "Payment approved"
     },
     "reject": {
@@ -8474,8 +8506,36 @@
     }
   },
   "reviews": {
+    "reports": {
+      "title": "Review reports",
+      "resolve": "Mark as handled",
+      "empty": "There are no open reports.",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "title": "Reviews",
     "emptyValue": "—",
+    "history": {
+      "title": "Moderation history",
+      "reason": "Reason",
+      "actors": {
+        "admin": "Platform admin",
+        "tenant-admin": "Store admin",
+        "vendor-admin": "Vendor admin",
+        "user": "Customer",
+        "unknown": "Unknown actor"
+      },
+      "actions": {
+        "approve": "Review approved",
+        "reject": "Review rejected",
+        "platform_hide": "Hidden by the platform",
+        "platform_restore": "Restored for moderation by the platform",
+        "author_edit": "Review edited by its author",
+        "author_upload": "Image added by the author",
+        "author_remove_image": "Image removed by the author",
+        "author_delete": "Image removed by the author"
+      }
+    },
     "verified": "Verified",
     "unverified": "Unverified",
     "statuses": {
@@ -8576,7 +8636,9 @@
       },
       "description": "With this on, new reviews go live without anyone reading them first. Leave it off to moderate each one",
       "fields": {
-        "autoApprove": "Publish new reviews automatically"
+        "autoApprove": "Publish new reviews automatically",
+        "inboxInvitations": "Send review invitations to the storefront inbox",
+        "inboxDescription": "Invitations reach eligible buyers who opted in, once inbox delivery is enabled for the platform."
       }
     },
     "questions": {
@@ -10156,6 +10218,7 @@
     }
   },
   "reviewReminders": {
+    "deliveryNotice": "Inbox invitations are available to customers who opt in when processing is enabled. Test SMS acceptance is recorded separately.",
     "title": "Review reminders",
     "description": "Inspect post-delivery review requests and read each channel outcome independently. Customer contact details are not shown here.",
     "testOnly": "In-app availability does not prove that the customer read the request. SMS test acceptance is a local result, not a delivered message, a review or revenue.",

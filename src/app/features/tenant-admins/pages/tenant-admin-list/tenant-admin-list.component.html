@@ -47,6 +47,15 @@
       (retry)="retry()"
     />
   } @else if (page(); as adminsPage) {
+    @if (status() === 'error') {
+      <app-error-state
+        [compact]="true"
+        [title]="'tenantAdmins.list.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
     <div class="tenant-admin-list__body" [class.is-refreshing]="status() === 'loading'">
       @if (adminsPage.items.length > 0) {
         <app-data-table

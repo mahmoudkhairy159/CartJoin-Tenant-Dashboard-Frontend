@@ -4,7 +4,18 @@
       <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'paymentGateways.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
-} @else if (status() === 'error' || status() === 'not-found') {
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'errors.notFound.title' | translate"
+        [description]="'errors.notFound.message' | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
       <app-error-state

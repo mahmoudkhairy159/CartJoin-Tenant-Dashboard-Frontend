@@ -40,6 +40,7 @@ let nextTimezoneSelectId = 0;
         />
         <mat-autocomplete
           #autocomplete="matAutocomplete"
+          class="app-timezone-select-panel"
           (optionSelected)="selectZone($event.option.value)"
         >
           @for (zone of filteredZones(); track zone) {

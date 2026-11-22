@@ -365,7 +365,6 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                 <div class="tagus-form-group without-icon filter-bar__control">
                   <mat-form-field appearance="fill" subscriptSizing="dynamic">
                     <mat-select
-                      panelClass="filter-bar-select-panel"
                       [value]="query()[filter.key] ?? null"
                       [aria-label]="filter.label"
                       [placeholder]="'filters.selectPlaceholder' | translate"
@@ -396,7 +395,6 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
                     data-testid="filter-sort-field"
-                    panelClass="filter-bar-select-panel"
                     [value]="sort()?.field ?? ''"
                     [aria-label]="sortDefinition.fieldLabel"
                     (selectionChange)="onSortFieldChange($event.value)"
@@ -418,7 +416,6 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
                     data-testid="filter-sort-direction"
-                    panelClass="filter-bar-select-panel"
                     [value]="sort()?.direction ?? 'desc'"
                     [disabled]="sort() === null"
                     [aria-label]="sortDefinition.directionLabel"

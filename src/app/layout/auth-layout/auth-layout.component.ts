@@ -22,6 +22,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
           class="auth-layout__page"
           [class.is-lang-switching]="i18n.switching()"
           [attr.aria-busy]="i18n.switching() ? 'true' : null"
+          [attr.inert]="i18n.switching() ? '' : null"
         >
           <router-outlet />
         </div>
@@ -54,13 +55,13 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
       display: flex;
       justify-content: center;
       min-height: 100dvh;
-      padding: 40px 20px;
+      padding: var(--appSpace8) var(--appSpace5);
     }
 
     .auth-layout__content {
       display: grid;
       grid-template-rows: minmax(0, 1fr) auto;
-      width: min(100%, 460px);
+      inline-size: min(100%, 28rem);
     }
 
     .auth-layout__page {
@@ -71,7 +72,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
     .auth-layout__footer {
       display: flex;
       justify-content: center;
-      margin-block-start: 22px;
+      margin-block-start: var(--appSpace6);
     }
   `,
 })

@@ -16,40 +16,55 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ActionButtonComponent],
   template: `
-    <main class="d-table w-100 pt-50 pb-50" [class.h-100vh]="fullscreen()">
-      <div class="d-table-cell">
-        <div class="not-found text-center">
-          <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
-          <h4 class="mb-15">{{ title() }}</h4>
-          <p class="ms-auto me-auto">{{ message() }}</p>
-          <app-action-button variant="primary" class="mt-8" [routerLink]="actionLink()">
-            {{ actionLabel() }}
-          </app-action-button>
-        </div>
-      </div>
-    </main>
+    <section
+      class="error-page"
+      [class.error-page--fullscreen]="fullscreen()"
+      [attr.role]="fullscreen() ? 'main' : null"
+      [attr.aria-label]="fullscreen() ? null : title()"
+    >
+      <i [class]="icon() + ' error-page__icon'" aria-hidden="true"></i>
+      @if (fullscreen()) {
+        <h1>{{ title() }}</h1>
+      }
+      <p>{{ message() }}</p>
+      <app-action-button variant="primary" [routerLink]="actionLink()">
+        {{ actionLabel() }}
+      </app-action-button>
+    </section>
   `,
   styles: `
-    .not-found {
-      padding-block: 100px;
+    .error-page {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: var(--appSpace3);
+      padding: var(--appSpace8) var(--appSpace4);
+      text-align: center;
     }
 
-    .not-found p {
-      max-width: 540px;
+    .error-page--fullscreen {
+      min-block-size: 100dvh;
     }
 
-    .not-found i {
+    h1,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: var(--appTextTitle);
+      color: var(--appHeadingColor);
+    }
+
+    p {
+      max-inline-size: 50ch;
+      color: var(--appMutedTextColor);
+    }
+
+    .error-page__icon {
+      font-size: var(--appTextTitle);
       line-height: 1;
-    }
-
-    @media (max-width: 767px) {
-      .not-found {
-        padding-block: 50px;
-      }
-
-      .not-found p {
-        max-width: 100%;
-      }
+      color: var(--appMutedTextColor);
     }
   `,
 })

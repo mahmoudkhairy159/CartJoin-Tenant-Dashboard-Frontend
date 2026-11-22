@@ -1,45 +1,66 @@
 <app-entity-card [title]="'codStatements.title' | translate">
-  <p>{{ 'codStatements.instructions' | translate }}</p>
-  <p class="text-break">
-    <code dir="ltr">{{ header }}</code>
+  <p class="cod-import__instructions" id="cod-statement-instructions">
+    {{ 'codStatements.instructions' | translate }}
   </p>
-  <div class="d-flex flex-wrap align-items-end gap-3 mb-3" [attr.aria-busy]="busy() || reading()">
-    <div>
-      <label for="cod-fixture">{{ 'codStatements.file' | translate }}</label>
+  <div class="cod-import__header" dir="ltr">
+    <code>
+      @for (column of columns; track column; let last = $last) {
+        <span>{{ column }}{{ last ? '' : ',' }}</span>
+      }
+    </code>
+  </div>
+  <div class="cod-import__controls" [attr.aria-busy]="busy() || reading()">
+    <label class="cod-import__picker">
       <input
         #fixture
         id="cod-fixture"
-        class="form-control"
         type="file"
         accept=".csv,text/csv"
+        aria-describedby="cod-statement-instructions"
         [disabled]="busy()"
         (change)="chooseFile(fixture.files?.[0]); fixture.value = ''"
       />
+      <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+      <span>{{ 'codStatements.file' | translate }}</span>
+    </label>
+    <div class="cod-import__actions">
+      <app-action-button
+        [variant]="canImport() ? 'secondary' : 'primary'"
+        icon="ri-file-search-line"
+        [disabled]="busy() || reading() || !statement()"
+        (clicked)="preview()"
+      >
+        {{ 'codStatements.preview' | translate }}
+      </app-action-button>
+      <app-action-button
+        [variant]="canImport() ? 'primary' : 'secondary'"
+        icon="ri-upload-2-line"
+        [disabled]="!canImport()"
+        (clicked)="importStatement()"
+      >
+        {{ 'codStatements.import' | translate }}
+      </app-action-button>
     </div>
-    <app-action-button
-      variant="secondary"
-      [disabled]="busy() || reading() || !statement()"
-      (clicked)="preview()"
-    >
-      {{ 'codStatements.preview' | translate }}
-    </app-action-button>
-    <app-action-button variant="primary" [disabled]="!canImport()" (clicked)="importStatement()">
-      {{ 'codStatements.import' | translate }}
-    </app-action-button>
   </div>
   @if (statement(); as file) {
-    <p>
-      {{
-        'codStatements.selected' | translate: { binding: file.binding_id, count: file.rows.length }
-      }}
-      <bdi>{{ file.statement_reference }}</bdi>
-    </p>
+    <div class="cod-import__selection" role="status">
+      @if (fileName(); as name) {
+        <bdi class="cod-import__filename">{{ name }}</bdi>
+      }
+      <p>
+        {{
+          'codStatements.selected'
+            | translate: { binding: file.binding_id, count: file.rows.length }
+        }}
+        <bdi>{{ file.statement_reference }}</bdi>
+      </p>
+    </div>
   }
   @if (busy() || reading()) {
-    <p role="status">{{ 'codStatements.working' | translate }}</p>
+    <p class="cod-import__notice" role="status">{{ 'codStatements.working' | translate }}</p>
   }
   @if (error(); as message) {
-    <div role="alert" class="text-danger">
+    <div role="alert" class="cod-import__error">
       <p>{{ message | translate }}</p>
       @if (errors().length) {
         <ul>
@@ -52,81 +73,151 @@
   }
 
   @if (result(); as review) {
-    @if (review.batch_id !== null) {
-      <p role="status">
-        {{
-          (rechecked()
-            ? 'codStatements.rechecked'
-            : review.replayed
-              ? 'codStatements.alreadyImported'
-              : 'codStatements.imported'
-          ) | translate: { id: review.batch_id }
-        }}
-      </p>
-      @if (review.recheck_available) {
-        <app-action-button variant="secondary" [disabled]="busy()" (clicked)="recheck()">
-          {{ 'codStatements.recheck' | translate }}
-        </app-action-button>
-      }
-    } @else {
-      <p role="status">{{ 'codStatements.previewReady' | translate }}</p>
-    }
-    @if (reasonSummary().length) {
-      <h6>{{ 'codStatements.reviewReasons' | translate }}</h6>
-      <ul>
-        @for (entry of reasonSummary(); track entry[0]) {
-          <li>
-            {{ reasonKey(entry[0]) | translate }} <bdi>({{ entry[1] }})</bdi>
-          </li>
+    <div class="cod-import__review" [attr.aria-busy]="busy()">
+      <div class="cod-import__review-status">
+        @if (review.batch_id !== null) {
+          <p role="status">
+            {{
+              (rechecked()
+                ? 'codStatements.rechecked'
+                : review.replayed
+                  ? 'codStatements.alreadyImported'
+                  : 'codStatements.imported'
+              ) | translate: { id: review.batch_id }
+            }}
+          </p>
+          @if (review.recheck_available) {
+            <app-action-button variant="secondary" [disabled]="busy()" (clicked)="recheck()">
+              {{ 'codStatements.recheck' | translate }}
+            </app-action-button>
+          }
+        } @else {
+          <p role="status">{{ 'codStatements.previewReady' | translate }}</p>
         }
-      </ul>
-    } @else if (!withLineExceptions()) {
-      <p>{{ 'codStatements.noExceptions' | translate }}</p>
-    }
-    @if (review.reviews.length) {
-      <div class="table-responsive mb-3">
+      </div>
+      @if (reasonSummary().length) {
+        <div class="cod-import__reasons">
+          <h6>{{ 'codStatements.reviewReasons' | translate }}</h6>
+          <ul>
+            @for (entry of reasonSummary(); track entry[0]) {
+              <li>
+                {{ reasonKey(entry[0]) | translate }} <bdi>({{ entry[1] }})</bdi>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else if (!withLineExceptions()) {
+        <p>{{ 'codStatements.noExceptions' | translate }}</p>
+      }
+      @if (review.reviews.length) {
+        <div
+          class="table-responsive cod-import__table"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'codStatements.reviewReasons' | translate"
+        >
+          <table class="table">
+            <caption class="caption-top">
+              {{
+                'codStatements.reviewReasons' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'codRemittances.tracking' | translate }}</th>
+                <th scope="col">{{ 'codStatements.expected' | translate }}</th>
+                <th scope="col">{{ 'codStatements.transferred' | translate }}</th>
+                <th scope="col">{{ 'codStatements.variance' | translate }}</th>
+                <th scope="col">{{ 'codStatements.reviewReason' | translate }}</th>
+                <th scope="col">{{ 'codStatements.related' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of review.reviews; track $index) {
+                <tr>
+                  <td>
+                    <bdi>{{ item.tracking_number }}</bdi>
+                  </td>
+                  <td>
+                    <bdi dir="ltr">{{
+                      item.expected_amount === null
+                        ? '—'
+                        : item.expected_amount + ' ' + item.currency
+                    }}</bdi>
+                  </td>
+                  <td>
+                    <bdi dir="ltr">{{
+                      item.transfer_amount === null
+                        ? '—'
+                        : item.transfer_amount + ' ' + item.currency
+                    }}</bdi>
+                  </td>
+                  <td>
+                    <bdi dir="ltr">{{
+                      item.variance_amount === null
+                        ? '—'
+                        : item.variance_amount + ' ' + item.currency
+                    }}</bdi>
+                  </td>
+                  <td>{{ reasonKey(item.reason) | translate }}</td>
+                  <td>
+                    <ng-container
+                      [ngTemplateOutlet]="relatedRecords"
+                      [ngTemplateOutletContext]="{ $implicit: item }"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <div
+        class="table-responsive cod-import__table"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="'codStatements.lines' | translate"
+      >
         <table class="table">
           <caption class="caption-top">
             {{
-              'codStatements.reviewReasons' | translate
+              'codStatements.lines' | translate
             }}
           </caption>
           <thead>
             <tr>
+              <th scope="col">{{ 'codStatements.line' | translate }}</th>
               <th scope="col">{{ 'codRemittances.tracking' | translate }}</th>
-              <th scope="col">{{ 'codStatements.expected' | translate }}</th>
-              <th scope="col">{{ 'codStatements.transferred' | translate }}</th>
-              <th scope="col">{{ 'codStatements.variance' | translate }}</th>
-              <th scope="col">{{ 'codStatements.reviewReason' | translate }}</th>
+              <th scope="col">{{ 'codStatements.amount' | translate }}</th>
+              <th scope="col">{{ 'codRemittances.state' | translate }}</th>
               <th scope="col">{{ 'codStatements.related' | translate }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (item of review.reviews; track $index) {
+            @for (line of review.rows; track line.line_reference) {
               <tr>
                 <td>
-                  <bdi>{{ item.tracking_number }}</bdi>
+                  <bdi>{{ line.line_reference }}</bdi
+                  ><br /><bdi>{{ line.occurred_at }}</bdi>
                 </td>
                 <td>
-                  <bdi>{{
-                    item.expected_amount === null ? '—' : item.expected_amount + ' ' + item.currency
-                  }}</bdi>
+                  <bdi>{{ line.tracking_number }}</bdi>
                 </td>
                 <td>
-                  <bdi>{{
-                    item.transfer_amount === null ? '—' : item.transfer_amount + ' ' + item.currency
-                  }}</bdi>
+                  {{ 'codStatements.type.' + line.type | translate }}<br /><bdi dir="ltr"
+                    >{{ line.amount }} {{ line.currency }}</bdi
+                  >
                 </td>
                 <td>
-                  <bdi>{{
-                    item.variance_amount === null ? '—' : item.variance_amount + ' ' + item.currency
-                  }}</bdi>
+                  {{ 'codStatements.disposition.' + line.disposition | translate }}
+                  @if (line.reason; as reason) {
+                    <p class="mb-0">{{ reasonKey(reason) | translate }}</p>
+                  }
                 </td>
-                <td>{{ reasonKey(item.reason) | translate }}</td>
                 <td>
                   <ng-container
                     [ngTemplateOutlet]="relatedRecords"
-                    [ngTemplateOutletContext]="{ $implicit: item }"
+                    [ngTemplateOutletContext]="{ $implicit: line }"
                   />
                 </td>
               </tr>
@@ -134,54 +225,6 @@
           </tbody>
         </table>
       </div>
-    }
-    <div class="table-responsive">
-      <table class="table">
-        <caption class="caption-top">
-          {{
-            'codStatements.lines' | translate
-          }}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ 'codStatements.line' | translate }}</th>
-            <th scope="col">{{ 'codRemittances.tracking' | translate }}</th>
-            <th scope="col">{{ 'codStatements.amount' | translate }}</th>
-            <th scope="col">{{ 'codRemittances.state' | translate }}</th>
-            <th scope="col">{{ 'codStatements.related' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of review.rows; track line.line_reference) {
-            <tr>
-              <td>
-                <bdi>{{ line.line_reference }}</bdi
-                ><br /><bdi>{{ line.occurred_at }}</bdi>
-              </td>
-              <td>
-                <bdi>{{ line.tracking_number }}</bdi>
-              </td>
-              <td>
-                {{ 'codStatements.type.' + line.type | translate }}<br /><bdi
-                  >{{ line.amount }} {{ line.currency }}</bdi
-                >
-              </td>
-              <td>
-                {{ 'codStatements.disposition.' + line.disposition | translate }}
-                @if (line.reason; as reason) {
-                  <p class="mb-0">{{ reasonKey(reason) | translate }}</p>
-                }
-              </td>
-              <td>
-                <ng-container
-                  [ngTemplateOutlet]="relatedRecords"
-                  [ngTemplateOutletContext]="{ $implicit: line }"
-                />
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
     </div>
   }
 </app-entity-card>

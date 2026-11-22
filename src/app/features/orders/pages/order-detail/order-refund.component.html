@@ -1,0 +1,125 @@
+<details class="order-refund">
+  <summary class="order-refund__toggle">
+    <i class="ri-refund-2-line" aria-hidden="true"></i>
+    <span>{{ 'walletOps.refundPreview' | translate }}</span>
+    <i class="ri-arrow-down-s-line order-refund__chevron" aria-hidden="true"></i>
+  </summary>
+
+  <div class="order-refund__content" [attr.aria-busy]="busy()">
+    <fieldset [disabled]="busy()">
+      <div class="app-form-grid order-refund__fields">
+        @for (line of order().items ?? []; track line.id) {
+          <div class="tagus-form-group">
+            <label [for]="'order-refund-quantity-' + line.id">
+              <bdi>{{ line.product_name }}</bdi> · {{ 'walletOps.quantity' | translate }}
+            </label>
+            <input
+              [id]="'order-refund-quantity-' + line.id"
+              class="input-control"
+              type="number"
+              min="0"
+              [max]="maxFor(line)"
+              [ngModel]="quantities()[line.id] ?? 0"
+              (ngModelChange)="quantity(line.id, $event)"
+            />
+            @if (refundableQuantity(line.id) !== null) {
+              <p class="app-field-hint">
+                {{
+                  'walletOps.refundableQuantity' | translate: { count: refundableQuantity(line.id) }
+                }}
+                @if (refundableBalance(line.id); as balance) {
+                  · <bdi dir="ltr">{{ balance | money: currencyCode() }}</bdi>
+                }
+              </p>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="app-form-grid order-refund__fields">
+        <div class="tagus-form-group">
+          <label for="order-refund-amount">{{ 'walletOps.amount' | translate }}</label>
+          <input
+            id="order-refund-amount"
+            class="input-control"
+            inputmode="decimal"
+            [ngModel]="amount()"
+            (ngModelChange)="amount.set($event); invalidate()"
+          />
+        </div>
+        <div class="tagus-form-group">
+          <label for="order-refund-reason">{{ 'walletOps.refundReason' | translate }}</label>
+          <input
+            id="order-refund-reason"
+            class="input-control"
+            type="text"
+            dir="auto"
+            [maxlength]="reasonMax"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event); invalidate()"
+          />
+        </div>
+        <div class="tagus-form-group">
+          <label for="order-refund-method">{{ 'walletOps.method' | translate }}</label>
+          <select
+            id="order-refund-method"
+            class="input-control"
+            [ngModel]="method()"
+            (ngModelChange)="method.set($event); invalidate()"
+          >
+            <option value="gateway">{{ 'walletOps.original' | translate }}</option>
+            @if (walletDestinationAvailable()) {
+              <option value="wallet">{{ 'walletOps.wallet' | translate }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <app-action-button [disabled]="busy() || !valid()" (clicked)="preview()">
+          {{ 'walletOps.refundPreview' | translate }}
+        </app-action-button>
+      </div>
+
+      @if (quote(); as result) {
+        <div class="order-refund__quote">
+          <p class="order-refund__total" data-testid="refund-preview-total">
+            {{
+              'walletOps.totalRefundable'
+                | translate: { amount: formatTotal(result.total_refundable) }
+            }}
+          </p>
+          <ul class="order-refund__legs" role="list">
+            @for (leg of result.legs; track $index) {
+              <li>
+                <span class="order-refund__funding">
+                  {{ 'walletOps.rail.' + leg.funding_rail | translate }}
+                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                  {{ 'walletOps.destination.' + leg.destination | translate }}
+                  @if (leg.settles_manually) {
+                    · {{ 'walletOps.manual' | translate }}
+                  }
+                </span>
+                <bdi dir="ltr">{{ leg.amount | money: currencyCode() }}</bdi>
+              </li>
+            }
+          </ul>
+          <div>
+            <app-action-button
+              *appHasPermission="'refunds.create'"
+              variant="primary"
+              testId="refund-confirm"
+              [disabled]="busy() || !confirmable()"
+              (clicked)="issue()"
+            >
+              {{ 'walletOps.confirmRefund' | translate }}
+            </app-action-button>
+          </div>
+        </div>
+      }
+    </fieldset>
+    @if (message()) {
+      <p class="order-refund__message" role="status">{{ message() | translate }}</p>
+    }
+  </div>
+</details>

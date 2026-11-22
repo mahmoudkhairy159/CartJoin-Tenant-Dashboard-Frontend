@@ -28,6 +28,15 @@
         </mat-checkbox>
       </div>
 
+      <div class="mb-15">
+        <mat-checkbox formControlName="review_inbox_invitations" aria-describedby="review-inbox-description">
+          {{ 'reviews.settings.fields.inboxInvitations' | translate }}
+        </mat-checkbox>
+        <p id="review-inbox-description" class="muted-color">
+          {{ 'reviews.settings.fields.inboxDescription' | translate }}
+        </p>
+      </div>
+
       <app-action-button
         type="submit"
         variant="primary"

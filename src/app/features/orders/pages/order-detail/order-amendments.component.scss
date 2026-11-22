@@ -1,0 +1,116 @@
+.order-amendments {
+  --appActionButtonMinSize: var(--appTouchTarget);
+
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+
+  h3,
+  h4,
+  h5 {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-weight: 500;
+  }
+
+  h3 {
+    font-size: var(--appTextTitle);
+  }
+
+  h4,
+  h5 {
+    font-size: var(--appTextBody);
+  }
+}
+
+.order-amendments__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--appSpace2) var(--appSpace4);
+  padding: var(--appSpace3) var(--appSpace4);
+}
+
+.order-amendments__error {
+  margin-inline: var(--appSpace4);
+}
+
+.order-amendments__section {
+  display: grid;
+  gap: var(--appSpace2);
+  padding: var(--appSpace4);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+  overflow-wrap: anywhere;
+}
+
+.order-amendments__request,
+.order-amendments__receipt,
+.order-amendments__form {
+  display: grid;
+  gap: var(--appSpace3);
+}
+
+.order-amendments__request {
+  padding-block: var(--appSpace3);
+}
+
+.order-amendments__request + .order-amendments__request {
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.order-amendments__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--appSpace3) var(--appSpace4);
+  margin: 0;
+
+  dt {
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.order-amendments__meta {
+  display: block;
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+
+.order-amendments__fields {
+  row-gap: var(--appSpace3);
+}
+
+.order-amendments .tagus-form-group {
+  margin: 0;
+
+  label {
+    display: block;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.order-amendments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace2) var(--appSpace3);
+}
+
+.order-amendments__abandon {
+  align-items: end;
+
+  .tagus-form-group {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+}

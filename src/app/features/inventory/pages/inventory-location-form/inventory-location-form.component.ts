@@ -31,6 +31,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
@@ -69,6 +70,7 @@ import { LocationLookupService } from '../../services/location-lookup.service';
     AlertComponent,
     EntitySelectComponent,
     ErrorStateComponent,
+    NotFoundStateComponent,
     LoadingBlockComponent,
   ],
   templateUrl: './inventory-location-form.component.html',

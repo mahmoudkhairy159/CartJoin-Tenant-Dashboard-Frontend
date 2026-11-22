@@ -15,7 +15,7 @@
     <app-detail-header
       class="app-reference-header"
       detailPageHeader
-      [title]="current.order?.order_number || '#' + current.order_id"
+      [title]="current.tracking_number || current.order?.order_number || '#' + current.id"
       [subtitle]="current.carrier"
       icon="ri-truck-line"
     >
@@ -28,7 +28,12 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <app-action-button variant="secondary" icon="ri-archive-line" [routerLink]="['/fulfillment/orders', current.order_id]">{{ 'packing.title' | translate }}</app-action-button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-archive-line"
+          [routerLink]="['/fulfillment/orders', current.order_id]"
+          >{{ 'packing.title' | translate }}</app-action-button
+        >
         <span *appHasPermission="shipmentPermissions.update" class="d-inline-flex">
           <button
             type="button"
@@ -75,168 +80,243 @@
       <!-- Overview -->
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-          <app-bosta-booking *appHasPermission="'shipping-labels.show'" [shipmentId]="current.id" />
           <div class="shipment-detail__grid">
-            <div class="shipment-detail__grid-item">
-              <app-info-card [title]="'shipments.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.columns.order' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-entity-link type="order" [id]="current.order_id">
-                        <bdi
-                          dir="ltr"
-                          class="app-reference-ellipsis"
-                          [attr.title]="current.order?.order_number || '#' + current.order_id"
-                          >{{ current.order?.order_number || '#' + current.order_id }}</bdi
-                        >
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.detail.method' | translate }}</dt>
-                    <dd class="gray-color">
-                      @if (current.shipping_method_id) {
-                        <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
-                          <bdi dir="auto">{{
-                            current.shipping_method?.name ||
-                              ('shippingMethods.title' | translate) +
-                                ' #' +
-                                current.shipping_method_id
-                          }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi>{{ dash() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                  <div>
-                    <!--
-                      A vendor is a real actor but has no tenant-side page, so
-                      the name is readable text rather than a dead link.
-                    -->
-                    <dt class="fw-medium">{{ 'shipments.detail.vendor' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="auto">{{ current.vendor?.name ?? dash() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.columns.shippedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="formatDate(current.shipped_at)"
-                        >{{ formatDate(current.shipped_at) }}</bdi
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="formatDate(current.delivered_at)"
-                        >{{ formatDate(current.delivered_at) }}</bdi
-                      >
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
-
-            <div class="shipment-detail__grid-item">
-              <app-info-card [title]="'shipments.detail.tracking' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.columns.carrier' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="auto">{{ current.carrier ?? dash() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.columns.tracking' | translate }}</dt>
-                    <dd class="gray-color">
+            <app-info-card [title]="'shipments.detail.identity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-medium">{{ 'table.columns.id' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.columns.order' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="order" [id]="current.order_id">
                       <bdi
                         dir="ltr"
                         class="app-reference-ellipsis"
-                        [attr.title]="current.tracking_number ?? dash()"
-                        >{{ current.tracking_number ?? dash() }}</bdi
+                        [attr.title]="current.order?.order_number || '#' + current.order_id"
+                        >{{ current.order?.order_number || '#' + current.order_id }}</bdi
                       >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-medium">{{ 'shipments.detail.trackingUrl' | translate }}</dt>
-                    <dd class="gray-color">
-                      @if (trackingHref(current.tracking_url); as href) {
-                        <a
-                          [href]="href"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-testid="shipment-tracking-link"
-                        >
-                          {{ 'shipments.detail.openTracking' | translate }}
-                        </a>
-                      } @else {
-                        <bdi dir="ltr">{{ current.tracking_url ?? dash() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.detail.method' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (current.shipping_method_id) {
+                      <app-entity-link type="shipping-method" [id]="current.shipping_method_id">
+                        <bdi dir="auto">{{
+                          current.shipping_method?.name ||
+                            ('shippingMethods.title' | translate) +
+                              ' #' +
+                              current.shipping_method_id
+                        }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi>{{ dash() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <!--
+                      A vendor is a real actor but has no tenant-side page, so
+                      the name is readable text rather than a dead link.
+                    -->
+                  <dt class="fw-medium">{{ 'shipments.detail.vendor' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{ current.vendor?.name ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.columns.shippedAt' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(current.shipped_at)"
+                      >{{ formatDate(current.shipped_at) }}</bdi
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.columns.deliveredAt' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi
+                      dir="ltr"
+                      class="app-detail-date"
+                      [attr.title]="formatDate(current.delivered_at)"
+                      >{{ formatDate(current.delivered_at) }}</bdi
+                    >
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'shipments.detail.tracking' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.columns.carrier' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{ current.carrier ?? dash() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.columns.tracking' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi
+                      dir="ltr"
+                      class="shipment-detail__tracking-number"
+                      [attr.title]="current.tracking_number ?? dash()"
+                      >{{ current.tracking_number ?? dash() }}</bdi
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-medium">{{ 'shipments.detail.trackingUrl' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (trackingHref(current.tracking_url); as href) {
+                      <a
+                        [href]="href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="shipment-detail__tracking-link"
+                        data-testid="shipment-tracking-link"
+                      >
+                        {{ 'shipments.detail.openTracking' | translate }}
+                        <i class="ri-external-link-line" aria-hidden="true"></i>
+                      </a>
+                    } @else {
+                      <bdi dir="ltr" class="shipment-detail__tracking-value">{{
+                        current.tracking_url ?? dash()
+                      }}</bdi>
+                    }
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
           </div>
+
+          <app-bosta-booking *appHasPermission="labelPermissions.show" [shipmentId]="current.id" />
 
           <app-info-card [title]="'deliveryOperations.verified' | translate">
             <ng-container infoCardRow>
               <div>
                 <dt>{{ 'deliveryOperations.verified' | translate }}</dt>
-                <dd>{{ current.verified_status != null ? statusText(current.verified_status) : dash() }}</dd>
+                <dd>
+                  @if (current.verified_status !== null && current.verified_status !== undefined) {
+                    <app-status-chip
+                      enumName="ShipmentStatus"
+                      [value]="current.verified_status"
+                      [labelMap]="statusLabels()"
+                    />
+                  } @else {
+                    {{ dash() }}
+                  }
+                </dd>
               </div>
               @if (current.delivery_exception; as issue) {
                 <div>
                   <dt>{{ 'deliveryOperations.exception' | translate }}</dt>
-                  <dd>{{ 'deliveryOperations.states.' + issue.state | translate }} · {{ formatDate(issue.occurred_at) }}</dd>
+                  <dd>
+                    {{ 'deliveryOperations.states.' + issue.state | translate }} ·
+                    {{ formatDate(issue.occurred_at) }}
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'deliveryOperations.attempts' | translate }}</dt>
                   <dd>{{ issue.attempt_count }}</dd>
                 </div>
                 @if (issue.follow_up_at) {
-                  <div><dt>{{ 'deliveryOperations.followUp' | translate }}</dt><dd>{{ formatDate(issue.follow_up_at) }}</dd></div>
+                  <div>
+                    <dt>{{ 'deliveryOperations.followUp' | translate }}</dt>
+                    <dd>{{ formatDate(issue.follow_up_at) }}</dd>
+                  </div>
                 }
               }
             </ng-container>
+            @if (current.delivery_exception_actions?.length) {
+              <section
+                *appHasPermission="shipmentPermissions.update"
+                class="shipment-detail__exception"
+                [attr.aria-label]="'deliveryOperations.exception' | translate"
+              >
+                @if (exceptionError(); as message) {
+                  <p class="shipment-detail__error" role="alert">{{ message | translate }}</p>
+                }
+                <div class="app-form-grid">
+                  <div class="tagus-form-group">
+                    <label class="app-field-label" for="delivery-exception-reason">{{
+                      'deliveryOperations.reason' | translate
+                    }}</label>
+                    <input
+                      id="delivery-exception-reason"
+                      class="input-control"
+                      dir="auto"
+                      [formControl]="exceptionReason"
+                      maxlength="1000"
+                    />
+                  </div>
+                  @if (
+                    current.delivery_exception_actions.includes('record_retry') ||
+                    current.delivery_exception_actions.includes('assign_review')
+                  ) {
+                    <app-date-time-field
+                      inputId="delivery-exception-follow-up"
+                      [label]="'deliveryOperations.followUp' | translate"
+                      [formControl]="exceptionFollowUp"
+                    />
+                  }
+                </div>
+                <div class="shipment-detail__exception-actions">
+                  @for (action of current.delivery_exception_actions; track action) {
+                    <app-action-button
+                      variant="secondary"
+                      [disabled]="
+                        exceptionBusy() ||
+                        exceptionReason.invalid ||
+                        (needsFollowUp(action) && !exceptionFollowUp.value)
+                      "
+                      (clicked)="recordException(action)"
+                    >
+                      {{ 'deliveryOperations.actions.' + action | translate }}
+                    </app-action-button>
+                  }
+                </div>
+              </section>
+            }
           </app-info-card>
-          @if (current.delivery_exception_actions?.length) {
-            <section *appHasPermission="shipmentPermissions.update" class="mt-25">
-              <label for="delivery-exception-reason">{{ 'deliveryOperations.reason' | translate }}</label>
-              <input id="delivery-exception-reason" class="input-control" [formControl]="exceptionReason" maxlength="1000" />
-              @if (exceptionError(); as message) {
-                <p class="shipment-detail__error" role="alert">{{ message | translate }}</p>
-              }
-              @if (current.delivery_exception_actions.includes('record_retry') || current.delivery_exception_actions.includes('assign_review')) {
-                <label class="d-block" for="delivery-exception-follow-up">{{ 'deliveryOperations.followUp' | translate }}</label>
-                <input id="delivery-exception-follow-up" class="input-control" type="datetime-local" [formControl]="exceptionFollowUp" />
-              }
-              @for (action of current.delivery_exception_actions; track action) {
-                <button mat-stroked-button type="button" [disabled]="exceptionBusy() || exceptionReason.invalid || (needsFollowUp(action) && !exceptionFollowUp.value)" (click)="recordException(action)">
-                  {{ 'deliveryOperations.actions.' + action | translate }}
-                </button>
-              }
-            </section>
-          }
 
           @if (shippingCosts(); as costs) {
             @if (costs.buyer_shipping_charges; as buyer) {
               <app-info-card [title]="'shippingCharges.buyer' | translate">
                 <ng-container infoCardRow>
-                  <div><dt>{{ 'shippingCharges.orderCharge' | translate }}</dt><dd><bdi>{{ buyer.order_shipping_total }}</bdi></dd></div>
-                  <div><dt>{{ 'shippingCharges.orderBeforeDiscount' | translate }}</dt><dd><bdi>{{ buyer.order_shipping_before_discount }}</bdi></dd></div>
-                  <div><dt>{{ 'shippingCharges.discount' | translate }}</dt><dd><bdi>{{ buyer.shipping_discount_total }}</bdi></dd></div>
+                  <div>
+                    <dt>{{ 'shippingCharges.orderCharge' | translate }}</dt>
+                    <dd>
+                      <bdi>{{ buyer.order_shipping_total }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'shippingCharges.orderBeforeDiscount' | translate }}</dt>
+                    <dd>
+                      <bdi>{{ buyer.order_shipping_before_discount }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'shippingCharges.discount' | translate }}</dt>
+                    <dd>
+                      <bdi>{{ buyer.shipping_discount_total }}</bdi>
+                    </dd>
+                  </div>
                   @if (buyer.buyer_shipping_quote_total != null) {
-                    <div><dt>{{ 'shippingCharges.checkoutQuote' | translate }}</dt><dd><bdi>{{ buyer.buyer_shipping_quote_total }}</bdi></dd></div>
+                    <div>
+                      <dt>{{ 'shippingCharges.checkoutQuote' | translate }}</dt>
+                      <dd>
+                        <bdi>{{ buyer.buyer_shipping_quote_total }}</bdi>
+                      </dd>
+                    </div>
                   }
                 </ng-container>
               </app-info-card>
@@ -245,8 +325,12 @@
               <app-info-card [title]="'shippingCharges.quotes' | translate">
                 <ng-container infoCardRow>
                   @for (quote of costs.carrier_quotes; track quote.id) {
-                    <div><dt>{{ quote.provider_name ?? '#' + quote.provider_id }}</dt>
-                      <dd><bdi>{{ quote.amount }} {{ quote.currency }}</bdi></dd></div>
+                    <div>
+                      <dt>{{ quote.provider_name ?? '#' + quote.provider_id }}</dt>
+                      <dd>
+                        <bdi>{{ quote.amount }} {{ quote.currency }}</bdi>
+                      </dd>
+                    </div>
                   }
                 </ng-container>
               </app-info-card>
@@ -255,8 +339,12 @@
               <app-info-card [title]="'shippingCharges.fees' | translate">
                 <ng-container infoCardRow>
                   @for (fee of costs.bosta_statement_totals; track fee.type + fee.currency) {
-                    <div><dt>{{ 'shippingCharges.' + fee.type | translate }}</dt>
-                      <dd><bdi>{{ fee.amount }} {{ fee.currency }}</bdi></dd></div>
+                    <div>
+                      <dt>{{ 'shippingCharges.' + fee.type | translate }}</dt>
+                      <dd>
+                        <bdi>{{ fee.amount }} {{ fee.currency }}</bdi>
+                      </dd>
+                    </div>
                   }
                 </ng-container>
               </app-info-card>
@@ -264,23 +352,33 @@
           }
 
           <!-- Its own route and its own permission, so its own form. -->
-          <section *appHasPermission="shipmentPermissions.tracking" class="mt-25">
-            <h6 class="mb-8">{{ 'shipments.tracking.title' | translate }}</h6>
-            <p class="muted-color mb-15">{{ 'shipments.tracking.description' | translate }}</p>
+          <section
+            *appHasPermission="shipmentPermissions.tracking"
+            class="shipment-detail__form-card"
+            aria-labelledby="shipment-tracking-title"
+          >
+            <header class="shipment-detail__form-header">
+              <h6 id="shipment-tracking-title">{{ 'shipments.tracking.title' | translate }}</h6>
+              <p>{{ 'shipments.tracking.description' | translate }}</p>
+            </header>
 
             <form
-              class="shipment-detail__tracking-form"
+              class="shipment-detail__form"
               [formGroup]="trackingForm"
               (ngSubmit)="saveTracking()"
             >
               @if (trackingError(); as message) {
-                <p class="shipment-detail__error" data-testid="shipment-tracking-error">
+                <p
+                  class="shipment-detail__error"
+                  role="alert"
+                  data-testid="shipment-tracking-error"
+                >
                   {{ message | translate }}
                 </p>
               }
 
-              <div class="row">
-                <div class="col-lg-4">
+              <div class="app-form-grid">
+                <div>
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-carrier">
                       {{ 'shipments.columns.carrier' | translate }}
@@ -296,7 +394,7 @@
                     />
                   </div>
                 </div>
-                <div class="col-lg-4">
+                <div>
                   <div class="tagus-form-group">
                     <label
                       class="d-block mb-12 fw-medium gray-color"
@@ -315,7 +413,7 @@
                     />
                   </div>
                 </div>
-                <div class="col-lg-4">
+                <div>
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-tracking-url">
                       {{ 'shipments.detail.trackingUrl' | translate }}
@@ -338,7 +436,7 @@
                 variant="primary"
                 icon="ri-save-line"
                 testId="save-shipment-tracking"
-                [disabled]="savingTracking()"
+                [loading]="savingTracking()"
               >
                 {{ 'shipments.tracking.save' | translate }}
               </app-action-button>
@@ -363,15 +461,11 @@
                     <p class="mb-0">
                       <bdi dir="auto">{{ event.description ?? dash() }}</bdi>
                     </p>
-                    <p class="muted-color mb-0">
+                    <p class="shipment-detail__event-meta">
                       <bdi dir="auto">{{ event.location ?? dash() }}</bdi>
-                      <span aria-hidden="true"> · </span>
-                      <bdi
-                        dir="ltr"
-                        class="app-detail-date"
-                        [attr.title]="formatDate(event.occurred_at ?? event.created_at)"
-                        >{{ formatDate(event.occurred_at ?? event.created_at) }}</bdi
-                      >
+                      <time [attr.datetime]="event.occurred_at ?? event.created_at">{{
+                        formatDate(event.occurred_at ?? event.created_at)
+                      }}</time>
                     </p>
                   </div>
                 </li>
@@ -381,23 +475,26 @@
             <p class="muted-color">{{ 'shipments.detail.noEvents' | translate }}</p>
           }
 
-          <section *appHasPermission="shipmentPermissions.events" class="mt-25" [hidden]="!eventStatuses().length">
-            <h6 class="mb-8">{{ 'shipments.events.title' | translate }}</h6>
-            <p class="muted-color mb-15">{{ 'shipments.events.description' | translate }}</p>
+          <section
+            *appHasPermission="shipmentPermissions.events"
+            class="shipment-detail__form-card"
+            aria-labelledby="shipment-event-title"
+            [hidden]="!eventStatuses().length"
+          >
+            <header class="shipment-detail__form-header">
+              <h6 id="shipment-event-title">{{ 'shipments.events.title' | translate }}</h6>
+              <p>{{ 'shipments.events.description' | translate }}</p>
+            </header>
 
-            <form
-              class="shipment-detail__event-form"
-              [formGroup]="eventForm"
-              (ngSubmit)="addEvent()"
-            >
+            <form class="shipment-detail__form" [formGroup]="eventForm" (ngSubmit)="addEvent()">
               @if (eventError(); as message) {
-                <p class="shipment-detail__error" data-testid="shipment-event-error">
+                <p class="shipment-detail__error" role="alert" data-testid="shipment-event-error">
                   {{ message | translate }}
                 </p>
               }
 
-              <div class="row">
-                <div class="col-lg-3">
+              <div class="app-form-grid">
+                <div>
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-event-status">
                       {{ 'shipments.columns.status' | translate }}
@@ -416,7 +513,7 @@
                     </mat-select>
                   </div>
                 </div>
-                <div class="col-lg-3">
+                <div>
                   <div class="tagus-form-group">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-event-location">
                       {{ 'shipments.events.location' | translate }}
@@ -432,7 +529,7 @@
                     />
                   </div>
                 </div>
-                <div class="col-lg-3">
+                <div>
                   <app-date-time-field
                     inputId="shipment-event-at"
                     testId="shipment-event-occurred-at"
@@ -440,7 +537,7 @@
                     formControlName="occurred_at"
                   />
                 </div>
-                <div class="col-lg-3">
+                <div>
                   <div class="tagus-form-group">
                     <label
                       class="d-block mb-12 fw-medium gray-color"
@@ -465,7 +562,7 @@
                 variant="primary"
                 icon="ri-add-line"
                 testId="add-shipment-event"
-                [disabled]="savingEvent()"
+                [loading]="savingEvent()"
               >
                 {{ 'shipments.events.add' | translate }}
               </app-action-button>
@@ -478,7 +575,7 @@
       <ng-template appDetailTabContent="labels">
         <div class="app-detail-tabs__panel">
           @if (labelError(); as message) {
-            <p class="shipment-detail__error" data-testid="shipment-label-error">
+            <p class="shipment-detail__error" role="alert" data-testid="shipment-label-error">
               {{ message | translate }}
             </p>
           }
@@ -534,22 +631,28 @@
             <p class="muted-color">{{ 'shipmentLabels.empty' | translate }}</p>
           }
 
-          <section *appHasPermission="labelPermissions.create" class="mt-25">
-            <h6 class="mb-8">{{ 'shipmentLabels.upload.title' | translate }}</h6>
-            <!--
+          <section
+            *appHasPermission="labelPermissions.create"
+            class="shipment-detail__form-card"
+            aria-labelledby="shipment-label-title"
+          >
+            <header class="shipment-detail__form-header">
+              <h6 id="shipment-label-title">{{ 'shipmentLabels.upload.title' | translate }}</h6>
+              <!--
               The provider catalogue is not readable from this guard, so the
               picker offers the providers this store has enabled.
             -->
-            <p class="muted-color mb-15">{{ 'shipmentLabels.upload.description' | translate }}</p>
+              <p>{{ 'shipmentLabels.upload.description' | translate }}</p>
+            </header>
 
             @if (selectedLabelProvider()?.is_test) {
               <p class="alert alert-warning" role="status">
                 {{ 'shipmentLabels.test.notice' | translate }}
               </p>
             }
-            <form [formGroup]="labelForm" (ngSubmit)="uploadLabel()">
-              <div class="row">
-                <div class="col-lg-4">
+            <form class="shipment-detail__form" [formGroup]="labelForm" (ngSubmit)="uploadLabel()">
+              <div class="app-form-grid">
+                <div>
                   <app-entity-select
                     formControlName="provider_id"
                     [label]="'shipmentLabels.upload.provider' | translate"
@@ -558,30 +661,24 @@
                     [required]="true"
                   />
                 </div>
-                <div class="col-lg-4" [style.display]="generatesLabel() ? 'none' : null">
+                <div [hidden]="generatesLabel()">
                   <div class="tagus-form-group">
-                    <label
-                      [hidden]="generatesLabel()"
-                      class="d-block mb-12 fw-medium gray-color"
-                      for="shipment-label-tracking"
-                    >
+                    <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-tracking">
                       {{ 'shipments.columns.tracking' | translate }}
                     </label>
                     <input
-                      [hidden]="generatesLabel()"
                       id="shipment-label-tracking"
                       class="input-control"
                       type="text"
                       dir="ltr"
                       maxlength="255"
                       formControlName="tracking_number"
-                      data-test[hidden]="generatesLabel()"
-                      id="shipment-label-tracking"
+                      data-testid="shipment-label-tracking"
                     />
                   </div>
                 </div>
-                <div class="col-lg-4">
-                  <div class="tagus-form-group without-icon" [hidden]="generatesLabel()">
+                <div [hidden]="generatesLabel()">
+                  <div class="tagus-form-group without-icon">
                     <label class="d-block mb-12 fw-medium gray-color" for="shipment-label-file">
                       {{ 'shipmentLabels.upload.file' | translate }}
                     </label>
@@ -638,7 +735,7 @@
                 variant="primary"
                 icon="ri-upload-2-line"
                 testId="upload-shipment-label"
-                [disabled]="uploadingLabel()"
+                [loading]="uploadingLabel()"
               >
                 {{
                   (generatesLabel()

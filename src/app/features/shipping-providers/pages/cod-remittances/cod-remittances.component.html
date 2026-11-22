@@ -1,17 +1,25 @@
 <app-cod-statements />
 
 <app-entity-card [title]="'codRemittances.title' | translate">
-  <p>{{ 'codRemittances.instructions' | translate }}</p>
-  <p class="text-break"><code dir="ltr">{{ header }}</code></p>
+  <p class="cod-import__instructions" id="cod-remittance-instructions">
+    {{ 'codRemittances.instructions' | translate }}
+  </p>
+  <div class="cod-import__header" dir="ltr">
+    <code>@for (column of columns; track column; let last = $last) {
+      <span>{{ column }}{{ last ? '' : ',' }}</span>
+    }</code>
+  </div>
   @if (error(); as errorMessage) {
-    <p class="text-danger" role="alert">{{ errorMessage | translate }}</p>
+    <p class="cod-import__error" role="alert">{{ errorMessage | translate }}</p>
   }
   @if (imported() !== null) {
-    <p role="status">{{ 'codRemittances.imported' | translate: { count: imported() } }}</p>
+    <p class="cod-import__notice" role="status">
+      {{ 'codRemittances.imported' | translate: { count: imported() } }}
+    </p>
   }
 
-  <div class="row align-items-end gy-3 mb-4">
-    <div class="col-md-4">
+  <div class="cod-import__controls cod-import__controls--legacy">
+    <div class="cod-import__field">
       <label for="cod-binding">{{ 'codRemittances.binding' | translate }}</label>
       <select id="cod-binding" class="form-select" [value]="bindingId() ?? ''" (change)="selectBinding($event)" [disabled]="busy()">
         <option value="">{{ 'codRemittances.choose' | translate }}</option>
@@ -20,20 +28,36 @@
         }
       </select>
     </div>
-    <div class="col-md-4">
-      <label for="cod-statement">{{ 'codRemittances.statement' | translate }}</label>
-      <input id="cod-statement" class="form-control" type="file" accept=".csv,text/csv" [disabled]="busy()"
-        (change)="chooseFile($event)" />
-    </div>
-    <div class="col-md-4">
-      <app-action-button variant="primary" [disabled]="busy() || loading() || !bindingId() || rows().length === 0"
-        (clicked)="importStatement()">
+    <label class="cod-import__picker">
+      <input
+        id="cod-statement"
+        type="file"
+        accept=".csv,text/csv"
+        aria-describedby="cod-remittance-instructions"
+        [disabled]="busy()"
+        (change)="chooseFile($event)"
+      />
+      <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+      <span>{{ 'codRemittances.statement' | translate }}</span>
+    </label>
+    <div class="cod-import__actions">
+      <app-action-button
+        variant="primary"
+        icon="ri-upload-2-line"
+        [disabled]="busy() || loading() || !bindingId() || rows().length === 0"
+        (clicked)="importStatement()"
+      >
         {{ 'codRemittances.import' | translate }}
       </app-action-button>
     </div>
   </div>
   @if (rows().length; as count) {
-    <p role="status">{{ 'codRemittances.ready' | translate: { count } }}</p>
+    <div class="cod-import__selection" role="status">
+      @if (fileName(); as name) {
+        <bdi class="cod-import__filename">{{ name }}</bdi>
+      }
+      <p>{{ 'codRemittances.ready' | translate: { count } }}</p>
+    </div>
   }
 
   @if (page(); as statement) {
@@ -42,7 +66,13 @@
         {{ 'codRemittances.all' | translate }}
       </app-action-button>
     }
-    <div class="table-responsive" [attr.aria-busy]="loading()">
+    <div
+      class="table-responsive cod-import__table"
+      role="region"
+      tabindex="0"
+      [attr.aria-label]="'codRemittances.title' | translate"
+      [attr.aria-busy]="loading()"
+    >
       <table class="table">
         <thead>
           <tr>

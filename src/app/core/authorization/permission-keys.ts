@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 1427b779. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 320 permission keys from 45 module tenant_acl.php files,
+// 321 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -217,6 +217,7 @@ export type PermissionKey =
   | 'refund-reconciliation.review'
   | 'refund-reconciliation.show'
   | 'refunds.create'
+  | 'refunds.self-settle'
   | 'refunds.settle'
   | 'refunds.show'
   | 'refunds.withdraw'
@@ -558,6 +559,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'refund-reconciliation.review',
   'refund-reconciliation.show',
   'refunds.create',
+  'refunds.self-settle',
   'refunds.settle',
   'refunds.show',
   'refunds.withdraw',

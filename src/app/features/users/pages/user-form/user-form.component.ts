@@ -18,7 +18,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { User } from '@domain/models/user.model';
@@ -32,19 +31,13 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
-import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import {
-  adminPasswordConfirmationValidators,
-  adminPasswordValidators,
-  adminPhoneValidators,
-} from '@shared/validators/admin-auth.validators';
+import { adminPhoneValidators } from '@shared/validators/admin-auth.validators';
 import {
   USER_AVATAR_EXTENSIONS,
   USER_AVATAR_TYPES,
   optionalUserEmailValidators,
-  optionalUserNameValidators,
   optionalUserUsernameValidators,
   requiredUserNameValidators,
   validateUserAvatar,
@@ -81,7 +74,6 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly submitState = createAsyncFormSubmit();
@@ -104,9 +96,6 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
   readonly submitLabelKey = computed(() =>
     this.isCreate() ? 'users.actions.save' : 'users.actions.update',
   );
-  readonly passwordLabelKey = computed(() =>
-    this.isCreate() ? 'users.form.fields.password' : 'users.form.fields.newPassword',
-  );
   readonly nameMinLengthErrorKey = computed(() =>
     this.isCreate()
       ? 'users.form.errors.nameMinLengthCreate'
@@ -120,17 +109,11 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
     username: ['', optionalUserUsernameValidators()],
     email: ['', optionalUserEmailValidators()],
     phone: ['', adminPhoneValidators()],
-    password: ['', adminPasswordValidators('password_confirmation')],
-    password_confirmation: ['', adminPasswordConfirmationValidators()],
     is_active: this.fb.control<0 | 1>(1, { validators: [Validators.required] }),
     blocked: this.fb.control<0 | 1>(0, { validators: [Validators.required] }),
   });
 
   constructor() {
-    this.form.controls.password_confirmation.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.form.controls.password.updateValueAndValidity({ onlySelf: true }));
-
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.userId.set(id);
@@ -192,7 +175,7 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
         ? this.usersApi.create(toUserCreatePayload(value, this.avatarFile()), formWriteOptions())
         : this.usersApi.update(
             id,
-            toUserUpdatePayload(value, this.avatarFile()),
+            toUserUpdatePayload(value),
             formWriteOptions(),
           );
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -243,25 +226,12 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
     void this.router.navigate(['/users']);
   }
 
-  /**
-   * Swaps the two mode-dependent rules: name becomes optional 3–255 on edit,
-   * the password pair only validates when the operator typed something, and
-   * `username` turns read-only — `UpdateUserRequest` has no rule for it, so
-   * the server would silently drop any edit anyway.
-   */
   private configureModeValidators(): void {
     for (const field of ['name', 'username', 'email', 'phone'] as const) {
       const control = this.form.controls[field];
       if (this.isCreate()) control.enable({ emitEvent: false });
       else control.disable({ emitEvent: false });
     }
-    for (const field of ['password', 'password_confirmation'] as const) {
-      this.form.controls[field].clearValidators();
-      this.form.controls[field].disable({ emitEvent: false });
-      this.form.controls[field].updateValueAndValidity({ emitEvent: false });
-    }
-    this.form.controls.name.setValidators(this.isCreate() ? requiredUserNameValidators() : []);
-    this.form.controls.name.updateValueAndValidity({ emitEvent: false });
   }
 
   private patchUser(user: User): void {
@@ -270,8 +240,6 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       username: user.username ?? '',
       email: user.email ?? '',
       phone: user.phone,
-      password: '',
-      password_confirmation: '',
       is_active: user.is_active,
       blocked: user.blocked,
     });

@@ -1,10 +1,10 @@
 .brand-form__form {
   display: grid;
-  gap: 20px;
+  gap: var(--appSpace5);
 }
 
 .brand-form__hint {
-  margin: 6px 0 0;
+  margin: var(--appSpace2) 0 0;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
 }

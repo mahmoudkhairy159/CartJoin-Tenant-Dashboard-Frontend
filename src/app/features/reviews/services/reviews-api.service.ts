@@ -10,6 +10,7 @@ import {
   QuestionAnswerPayload,
   Review,
   ReviewRejectPayload,
+  ReviewReport,
   ReviewRespondPayload,
   ReviewSettings,
   ReviewSettingsPayload,
@@ -67,21 +68,24 @@ export class ReviewsApiService {
     return this.api.get<Review>(`reviews/${id}`);
   }
 
-  /** `PUT`, and it takes no body. */
-  approveReview(id: number): Observable<Review | undefined> {
-    return this.api.put<Review>(`reviews/${id}/approve`, undefined);
+  approveReview(id: number, revision: number): Observable<Review | undefined> {
+    return this.api.put<Review>(`reviews/${id}/approve`, { expected_revision: revision });
   }
 
-  /**
-   * ⚠️ The reason is **required and unreadable**: no resource on this guard
-   * serialises it, so it is written for the audit trail and never shown back.
-   */
   rejectReview(
     id: number,
     payload: ReviewRejectPayload,
     options: ReviewWriteOptions = {},
   ): Observable<Review | undefined> {
     return this.api.put<Review>(`reviews/${id}/reject`, payload, options);
+  }
+
+  listReports(page = 1): Observable<Paginated<ReviewReport> | undefined> {
+    return this.api.get<Paginated<ReviewReport>>('review-reports', { params: { page } });
+  }
+
+  resolveReport(id: number): Observable<void | undefined> {
+    return this.api.put<void>(`review-reports/${id}/resolve`, {});
   }
 
   /** `POST`, and it answers `{id}` rather than the review. */
