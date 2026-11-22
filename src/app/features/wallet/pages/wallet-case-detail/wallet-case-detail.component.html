@@ -137,8 +137,11 @@
               }
 
               <form [formGroup]="resolveForm" (ngSubmit)="submitResolve()">
-                <label class="tagus-form-group">{{ 'walletOps.caseActions' | translate }}
-                  <select class="input-control" [value]="action()" (change)="action.set($any($event.target).value)">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-8 fw-medium gray-color" for="wallet-case-action">
+                    {{ 'walletOps.caseActions' | translate }}
+                  </label>
+                  <select id="wallet-case-action" class="input-control" [value]="action()" (change)="action.set($any($event.target).value)">
                     @for (option of ['assign','recheck','verify','dismiss']; track option) {
                       <option [value]="option">{{ 'walletOps.' + option | translate }}</option>
                     }
@@ -146,7 +149,7 @@
                       <option *appHasPermission="permissions.adjustmentsRequest" value="compensation-request">{{ 'walletOps.compensate' | translate }}</option>
                     }
                   </select>
-                </label>
+                </div>
                 @if (action() === 'assign') {
                   <label>{{ 'walletOps.assignee' | translate }} <input class="input-control" type="number" min="1" formControlName="assigned_to" /></label>
                 }
