@@ -63,6 +63,7 @@ import { personInitials } from '@shared/utils/person-initials';
         <div class="header-left-side d-flex align-items-center">
           <button
             type="button"
+            id="header-sidebar-toggle"
             class="burger-menu"
             [class.active]="collapse.collapsed()"
             [attr.aria-pressed]="collapse.collapsed()"

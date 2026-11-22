@@ -138,10 +138,10 @@
               </mat-expansion-panel>
             </mat-accordion>
 
-            <div class="mt-25">
-              <button mat-button type="button" (click)="backToList()">
+            <div class="adjustment-detail__actions">
+              <app-action-button icon="ri-arrow-go-back-line" (clicked)="backToList()">
                 {{ 'inventory.adjustments.detail.backToList' | translate }}
-              </button>
+              </app-action-button>
             </div>
           </div>
         </div>

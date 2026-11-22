@@ -167,7 +167,12 @@ export class InventoryBalanceListComponent implements OnInit {
 
   transferStock(balance: InventoryBalance): void {
     this.dialog.open<StockTransferDialogComponent, InventoryBalance, boolean>(StockTransferDialogComponent,
-      { data: balance, panelClass: 'app-dialog-panel' },
+      {
+        data: balance,
+        panelClass: 'app-dialog-panel',
+        width: '32rem',
+        maxWidth: 'calc(100vw - 2 * var(--appSpace3))',
+      },
     ).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((updated) => {
       if (updated) this.list.reload();
     });

@@ -5,6 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { ApiError } from '@core/models/api-error.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
@@ -14,15 +16,22 @@ import { EntitySelectComponent, EntitySelectSource } from '@shared/components/en
 @Component({
   selector: 'app-staff-branch-access-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntitySelectComponent, MatButtonModule, MatDialogModule,
-    ReactiveFormsModule, TranslatePipe],
+  imports: [
+    AlertComponent,
+    EntitySelectComponent,
+    LoadingBlockComponent,
+    MatButtonModule,
+    MatDialogModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
   template: `
     <div class="create-dialog-box app-dialog">
       <h2 mat-dialog-title>{{ 'tenantAdmins.branchAccess.title' | translate }}</h2>
       <div mat-dialog-content>
-        @if (error(); as message) { <p role="alert">{{ message | translate }}</p> }
+        @if (error(); as message) { <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert> }
         @if (loaded()) {
-          <p>{{ admin.name }}</p>
+          <p class="app-dialog__lede"><bdi>{{ admin.name }}</bdi></p>
           <label class="d-block mb-12">
             <input #restrictedToggle type="checkbox" [checked]="restricted()" [disabled]="saving()"
               (change)="restricted.set(restrictedToggle.checked)">
@@ -32,10 +41,10 @@ import { EntitySelectComponent, EntitySelectSource } from '@shared/components/en
             <app-entity-select [formControl]="branchControl" [source]="branchSource"
               [label]="'tenantAdmins.branchAccess.add' | translate"
               (selectedOptionChange)="add($event)" />
-            <ul>
+            <ul class="staff-branch-list" role="list">
               @for (branch of selected(); track branch.id) {
                 <li>
-                  {{ branch.name }}
+                  <bdi>{{ branch.name }}</bdi>
                   <button mat-button type="button" [disabled]="saving()" (click)="remove(branch.id)"
                     [attr.aria-label]="'tenantAdmins.branchAccess.remove' | translate: { name: branch.name }">
                     {{ 'tenantAdmins.branchAccess.removeAction' | translate }}
@@ -45,15 +54,32 @@ import { EntitySelectComponent, EntitySelectSource } from '@shared/components/en
             </ul>
           }
         } @else if (!error()) {
-          <p role="status">{{ 'tenantAdmins.detail.loading' | translate }}</p>
+          <app-loading-block layout="form" [repeat]="3" [label]="'tenantAdmins.detail.loading' | translate" />
         }
       </div>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialog.close(false)">{{ 'dialog.cancel' | translate }}</button>
-        <button mat-flat-button type="button" [disabled]="!loaded() || saving() || (restricted() && !selected().length)"
+        <button mat-flat-button class="action-button action-button--secondary app-pressable gray" type="button" (click)="dialog.close(false)">{{ 'dialog.cancel' | translate }}</button>
+        <button mat-flat-button class="action-button action-button--primary app-pressable tagus" type="button" [disabled]="!loaded() || saving() || (restricted() && !selected().length)"
           (click)="save()">{{ 'tenantAdmins.actions.save' | translate }}</button>
       </mat-dialog-actions>
     </div>
+  `,
+  styles: `
+    .staff-branch-list {
+      list-style: none;
+      margin: var(--appContentGap) 0 0;
+      padding: 0;
+    }
+
+    .staff-branch-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--appSpace3);
+      padding-block: var(--appSpace2);
+      border-block-end: 1px solid var(--appBorderColor);
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class StaffBranchAccessDialogComponent {

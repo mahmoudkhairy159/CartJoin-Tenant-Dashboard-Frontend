@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,6 +18,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { InventoryAdjustment, InventoryAdjustmentItem } from '@domain/models/inventory.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   DetailTabDescriptor,
   DetailTabsComponent,
@@ -55,8 +55,8 @@ import { adjustmentNetChange, inventoryAdjustmentStatusVariant } from '../invent
   imports: [
     NgTemplateOutlet,
     TranslatePipe,
-    MatButtonModule,
     MatExpansionModule,
+    ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabsComponent,

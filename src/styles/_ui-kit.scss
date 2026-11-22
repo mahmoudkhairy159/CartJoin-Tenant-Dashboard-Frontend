@@ -53,11 +53,6 @@ html {
   --mat-toolbar-title-text-tracking: normal;
   --mat-expansion-container-text-line-height: 1.2rem;
   --mat-expansion-header-text-line-height: 1.25rem;
-  --mat-expansion-header-indicator-color: color-mix(
-    in srgb,
-    var(--appShadowBaseColor) 54%,
-    transparent
-  );
   --mat-menu-container-color: var(--whiteColor);
   --mat-divider-color: color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent);
   --mat-table-background-color: transparent;
@@ -77,10 +72,20 @@ html {
   --mat-form-field-hover-state-layer-opacity: 0.04;
   --mat-standard-button-toggle-divider-color: var(--appBorderColor);
   --mat-text-button-state-layer-color: var(--heraBlueColor);
-  --mat-expansion-container-background-color: var(--appSurfaceColor);
   --mat-select-focused-arrow-color: var(--heraBlueColor);
   --mat-form-field-focus-select-arrow-color: var(--heraBlueColor);
   --mat-sys-primary: var(--heraBlueColor);
+}
+
+.mat-expansion-panel {
+  --mat-expansion-container-background-color: var(--appSurfaceColor);
+  --mat-expansion-container-text-color: var(--appTextColor);
+  --mat-expansion-header-text-color: var(--appHeadingColor);
+  --mat-expansion-header-indicator-color: var(--appMutedTextColor);
+
+  mat-panel-title > i:first-child {
+    margin-inline-end: var(--appSpace2);
+  }
 }
 
 // Mat Progressbar

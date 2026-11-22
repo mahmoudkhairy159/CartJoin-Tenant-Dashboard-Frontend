@@ -10,6 +10,7 @@ import { map } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { InventoryBalance } from '@domain/models/inventory.model';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
@@ -18,28 +19,99 @@ import { InventoryApiService } from '../../services/inventory-api.service';
 @Component({
   selector: 'app-stock-transfer-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntitySelectComponent, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,
-    ReactiveFormsModule, TranslatePipe],
+  imports: [
+    AlertComponent,
+    EntitySelectComponent,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+  ],
   template: `
     <form class="create-dialog-box app-dialog" [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
       <h2 mat-dialog-title>{{ 'inventory.transfer.title' | translate }}</h2>
       <div mat-dialog-content>
-        <p>{{ 'inventory.transfer.from' | translate }} <bdi>{{ source.location_name || '#' + source.location_id }}</bdi></p>
-        <p>{{ 'inventory.transfer.available' | translate }} <bdi>{{ source.available }}</bdi></p>
-        @if (error(); as message) { <p role="alert">{{ message | translate }}</p> }
-        <app-entity-select formControlName="to_location_id" [source]="locationSource"
-          [required]="true" [label]="'inventory.transfer.to' | translate" />
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'inventory.transfer.quantity' | translate }}</mat-label>
-          <input matInput type="number" step="1" formControlName="quantity" />
-          @if (quantityError(); as message) { <mat-error>{{ message | translate }}</mat-error> }
-        </mat-form-field>
+        <dl class="app-form-grid transfer-summary">
+          <div>
+            <dt>{{ 'inventory.transfer.from' | translate }}</dt>
+            <dd><bdi>{{ source.location_name || '#' + source.location_id }}</bdi></dd>
+          </div>
+          <div>
+            <dt>{{ 'inventory.transfer.available' | translate }}</dt>
+            <dd><bdi dir="ltr">{{ source.available }}</bdi></dd>
+          </div>
+        </dl>
+        @if (error(); as message) {
+          <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert>
+        }
+        <div class="transfer-fields">
+          <app-entity-select
+            formControlName="to_location_id"
+            [source]="locationSource"
+            [required]="true"
+            [label]="'inventory.transfer.to' | translate"
+          />
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'inventory.transfer.quantity' | translate }}</mat-label>
+            <input matInput type="number" step="1" formControlName="quantity" />
+            @if (quantityError(); as message) {
+              <mat-error>{{ message | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
       </div>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" [disabled]="busy()" (click)="dialog.close(false)">{{ 'dialog.cancel' | translate }}</button>
-        <button mat-flat-button type="submit" [disabled]="busy() || form.invalid">{{ 'inventory.transfer.submit' | translate }}</button>
+        <button
+          mat-flat-button
+          class="action-button action-button--secondary app-pressable gray"
+          type="button"
+          [disabled]="busy()"
+          (click)="dialog.close(false)"
+        >
+          {{ 'dialog.cancel' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          class="action-button action-button--primary app-pressable tagus"
+          type="submit"
+          [disabled]="busy() || form.invalid"
+        >
+          {{ 'inventory.transfer.submit' | translate }}
+        </button>
       </mat-dialog-actions>
     </form>
+  `,
+  styles: `
+    .transfer-summary {
+      margin-block-end: var(--appContentGap);
+      padding: var(--appSpace4);
+      background: var(--appElevatedSurfaceColor);
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
+    }
+
+    .transfer-summary dt {
+      color: var(--appMutedTextColor);
+      font-size: var(--cj-text-sm);
+      font-weight: 500;
+    }
+
+    .transfer-summary dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .transfer-fields {
+      display: grid;
+      gap: var(--appSpace4);
+      margin-block-start: var(--appContentGap);
+    }
+
+    .transfer-fields > * {
+      min-inline-size: 0;
+    }
   `,
 })
 export class StockTransferDialogComponent {

@@ -1,13 +1,19 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { A11yModule } from '@angular/cdk/a11y';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -60,6 +66,7 @@ interface NavSection {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    A11yModule,
     AppImageComponent,
     NgTemplateOutlet,
     RouterLink,
@@ -77,8 +84,10 @@ interface NavSection {
   template: `
     <aside
       class="sidebar-area bg-white box-shadow"
+      [cdkTrapFocus]="drawerOpen()"
       [class.active]="collapse.collapsed()"
-      role="navigation"
+      [attr.role]="drawerOpen() ? 'dialog' : 'navigation'"
+      [attr.aria-modal]="drawerOpen() ? 'true' : null"
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">
@@ -89,17 +98,18 @@ interface NavSection {
       </div>
       <button
         type="button"
+        #drawerToggle
         class="burger-menu"
         [class.active]="collapse.collapsed()"
         [attr.aria-pressed]="collapse.collapsed()"
         [attr.aria-label]="'nav.toggleSidebar' | translate"
-        (click)="collapse.toggle()"
+        (click)="toggleSidebar()"
       >
         <span class="top-bar"></span>
         <span class="middle-bar"></span>
         <span class="bottom-bar"></span>
       </button>
-      <div class="sidebar-scroll-area">
+      <div class="sidebar-scroll-area" [attr.role]="drawerOpen() ? 'navigation' : null">
         <div class="sidebar-inner">
           <div class="sidebar-menu" id="app-sidebar-navigation">
             @if (permissionsUnavailable()) {
@@ -119,7 +129,7 @@ interface NavSection {
                         [attr.title]="node.item.label | translate"
                         [attr.aria-label]="node.item.label | translate"
                         [matTooltip]="node.item.label | translate"
-                        [matTooltipDisabled]="!collapse.collapsed()"
+                        [matTooltipDisabled]="!collapse.collapsed() || drawerOpen()"
                         matTooltipPosition="after"
                       >
                         <mat-panel-title>
@@ -143,7 +153,7 @@ interface NavSection {
                       [attr.aria-current]="leafActive.isActive ? 'page' : null"
                       [attr.aria-label]="node.item.label | translate"
                       [matTooltip]="node.item.label | translate"
-                      [matTooltipDisabled]="!collapse.collapsed()"
+                      [matTooltipDisabled]="!collapse.collapsed() || drawerOpen()"
                       matTooltipPosition="after"
                     >
                       <i [class]="node.item.icon" aria-hidden="true"></i>
@@ -211,7 +221,7 @@ interface NavSection {
       </div>
     </aside>
     @if (drawerOpen()) {
-      <div class="sidebar-scrim" aria-hidden="true" (click)="collapse.close()"></div>
+      <div class="sidebar-scrim" aria-hidden="true" (click)="closeDrawer()"></div>
     }
   `,
   styles: `
@@ -306,6 +316,8 @@ export class SidebarComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly drawerToggle = viewChild<ElementRef<HTMLButtonElement>>('drawerToggle');
 
   /**
    * Panels the operator opened or closed by hand since the last navigation.
@@ -378,6 +390,12 @@ export class SidebarComponent {
   });
 
   constructor() {
+    afterRenderEffect(() => {
+      if (this.drawerOpen()) {
+        this.drawerToggle()?.nativeElement.focus();
+      }
+    });
+
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         // A new page owns the open chain again: drop the manual overrides.
@@ -398,11 +416,23 @@ export class SidebarComponent {
     }
   }
 
-  /** Escape closes the mobile drawer; on desktop the key is left alone. */
-  closeDrawer(): void {
+  toggleSidebar(): void {
     if (this.drawerOpen()) {
-      this.collapse.close();
+      this.closeDrawer();
+    } else {
+      this.collapse.toggle();
     }
+  }
+
+  /** Escape and the drawer controls return focus to the header toggle. */
+  closeDrawer(): void {
+    if (!this.drawerOpen()) return;
+
+    this.collapse.close();
+    afterNextRender(
+      () => this.document.getElementById('header-sidebar-toggle')?.focus(),
+      { injector: this.injector },
+    );
   }
 
   isOpen(node: NavNode): boolean {

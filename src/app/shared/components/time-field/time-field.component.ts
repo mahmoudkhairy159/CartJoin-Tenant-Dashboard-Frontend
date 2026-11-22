@@ -82,20 +82,16 @@ interface ClockParts {
         #origin="cdkOverlayOrigin"
         [class.mat-form-field-invalid]="!!error()"
       >
-        @if (!compact()) {
-
-        }
         <input
           matInput
           #field
           [id]="inputId()"
-          [attr.aria-label]="label()"
           [attr.data-testid]="testId() || null"
           [value]="displayValue()"
           [disabled]="disabled()"
           [placeholder]="compact() ? placeholder() : ''"
           [required]="required()"
-          [attr.aria-label]="ariaLabel() || null"
+          [attr.aria-label]="ariaLabel() || label()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-describedby]="describedByIds()"
           [attr.aria-expanded]="panelOpen()"
@@ -106,8 +102,8 @@ interface ClockParts {
           (focus)="open()"
           (blur)="markTouched()"
           (keydown.escape)="close()"
-          (keydown.enter)="open(); $event.preventDefault()"
-          (keydown.arrowdown)="open(); $event.preventDefault()"
+          (keydown.enter)="focusOptions($event)"
+          (keydown.arrowdown)="focusOptions($event)"
         />
         <button
           matIconSuffix
@@ -151,10 +147,12 @@ interface ClockParts {
         (detach)="close()"
       >
         <div
+          #panel
           class="time-field__panel mat-elevation-z8"
           role="dialog"
           [attr.aria-label]="'pickers.timeListLabel' | translate"
           [attr.data-testid]="testId() ? testId() + '-panel' : 'time-field-panel'"
+          (keydown.escape)="dismissFromPanel($event)"
         >
           <div class="time-field__columns">
             <div class="time-field__column">
@@ -165,14 +163,16 @@ interface ClockParts {
                 [attr.aria-label]="'pickers.hours' | translate"
               >
                 @for (hour of hours; track hour) {
-                  <li>
+                  <li role="presentation">
                     <button
                       type="button"
                       role="option"
                       class="time-field__option"
                       [class.time-field__option--selected]="parts().hour12 === hour"
                       [attr.aria-selected]="parts().hour12 === hour"
+                      [attr.tabindex]="(parts().hour12 ?? hours[0]) === hour ? 0 : -1"
                       [attr.data-testid]="'time-hour-' + hour"
+                      (keydown)="navigateOptions($event)"
                       (click)="selectHour(hour)"
                     >
                       {{ pad(hour) }}
@@ -190,14 +190,16 @@ interface ClockParts {
                 [attr.aria-label]="'pickers.minutes' | translate"
               >
                 @for (minute of minutes; track minute) {
-                  <li>
+                  <li role="presentation">
                     <button
                       type="button"
                       role="option"
                       class="time-field__option"
                       [class.time-field__option--selected]="parts().minute === minute"
                       [attr.aria-selected]="parts().minute === minute"
+                      [attr.tabindex]="(parts().minute ?? minutes[0]) === minute ? 0 : -1"
                       [attr.data-testid]="'time-minute-' + minute"
+                      (keydown)="navigateOptions($event)"
                       (click)="selectMinute(minute)"
                     >
                       {{ pad(minute) }}
@@ -215,14 +217,16 @@ interface ClockParts {
                 [attr.aria-label]="'pickers.period' | translate"
               >
                 @for (period of periods; track period) {
-                  <li>
+                  <li role="presentation">
                     <button
                       type="button"
                       role="option"
                       class="time-field__option"
                       [class.time-field__option--selected]="parts().period === period"
                       [attr.aria-selected]="parts().period === period"
+                      [attr.tabindex]="(parts().period ?? periods[0]) === period ? 0 : -1"
                       [attr.data-testid]="'time-period-' + period"
+                      (keydown)="navigateOptions($event)"
                       (click)="selectPeriod(period)"
                     >
                       {{ periodLabel(period) }}
@@ -283,14 +287,8 @@ interface ClockParts {
     }
 
     .time-field__panel {
-      /*
-        --whiteColor is a fixed var(--appOnPrimaryColor) and is never redefined for dark mode, so
-        hardcoding it produced a white panel with invisible white text. The app
-        themes every popup surface through the menu token, which the dark theme
-        does override — and CDK overlays sit under body, so the variable still
-        resolves.
-      */
-      background: var(--mat-menu-container-color, var(--appOnPrimaryColor));
+      background: var(--appElevatedSurfaceColor);
+      color: var(--appTextColor);
       border-radius: 8px;
       overflow: hidden;
       inline-size: min(330px, calc(100vw - 24px));
@@ -319,7 +317,7 @@ interface ClockParts {
       font-size: var(--cj-text-xs);
       letter-spacing: 0;
       text-transform: none;
-      opacity: 0.6;
+      color: var(--appMutedTextColor);
     }
 
     .time-field__list {
@@ -364,8 +362,8 @@ interface ClockParts {
       cursor: pointer;
     }
 
-    .time-field__option:hover,
-    .time-field__option:focus-visible {
+    .time-field__option:not(.time-field__option--selected):hover,
+    .time-field__option:not(.time-field__option--selected):focus-visible {
       background: var(--appBorderColor);
     }
 
@@ -387,6 +385,8 @@ interface ClockParts {
 export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatcher {
   private readonly i18n = inject(I18nService);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private restoringFocus = false;
 
   readonly label = input.required<string>();
   readonly placeholder = input('');
@@ -477,9 +477,57 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
   }
 
   open(): void {
-    if (!this.disabled()) {
+    if (!this.disabled() && !this.restoringFocus) {
       this.panelOpen.set(true);
     }
+  }
+
+  focusOptions(event: Event): void {
+    event.preventDefault();
+    this.open();
+    requestAnimationFrame(() => {
+      this.panel()?.nativeElement.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus();
+    });
+  }
+
+  navigateOptions(event: Event): void {
+    if (!(event instanceof KeyboardEvent) || !(event.currentTarget instanceof HTMLElement)) return;
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+
+    const list = event.currentTarget.closest('[role="listbox"]');
+    if (!list) return;
+
+    const options = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+    const focusedIndex = options.indexOf(event.currentTarget);
+    if (focusedIndex < 0) return;
+
+    event.preventDefault();
+    const targetIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? options.length - 1
+          : (focusedIndex + (event.key === 'ArrowUp' ? -1 : 1) + options.length) % options.length;
+
+    const target = options[targetIndex];
+    if (!target) return;
+
+    event.currentTarget.tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus();
+  }
+
+  dismissFromPanel(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeAndRestoreFocus();
+  }
+
+  private closeAndRestoreFocus(): void {
+    this.close();
+    this.restoringFocus = true;
+    this.field()?.nativeElement.focus();
+    this.restoringFocus = false;
   }
 
   close(): void {
@@ -511,14 +559,14 @@ export class TimeFieldComponent implements ControlValueAccessor, ErrorStateMatch
   selectNow(): void {
     const now = new Date();
     this.commit(this.fromHours24(now.getHours(), now.getMinutes()));
-    this.close();
+    this.closeAndRestoreFocus();
   }
 
   clear(): void {
     this.value.set('');
     this.onChange('');
     this.markTouched();
-    this.close();
+    this.closeAndRestoreFocus();
   }
 
   markTouched(): void {

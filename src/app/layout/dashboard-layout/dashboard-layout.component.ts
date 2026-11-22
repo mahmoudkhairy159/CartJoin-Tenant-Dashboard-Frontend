@@ -25,10 +25,16 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
     TranslatePipe,
   ],
   template: `
-    <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
+    <a class="skip-link" href="#app-main-content" [attr.inert]="sidebar.drawerOpen() ? '' : null">{{
+      'actions.skipToContent' | translate
+    }}</a>
     <div>
-      <app-sidebar />
-      <div class="main-content d-flex flex-column" [class.active]="collapse.collapsed()">
+      <app-sidebar #sidebar />
+      <div
+        class="main-content d-flex flex-column"
+        [class.active]="collapse.collapsed()"
+        [attr.inert]="sidebar.drawerOpen() ? '' : null"
+      >
         <app-header />
         <main
           id="app-main-content"

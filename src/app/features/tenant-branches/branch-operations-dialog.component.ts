@@ -5,20 +5,22 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { ApiError } from '@core/models/api-error.model';
 import { BranchLifecyclePreview, BranchWorkingHours, TenantBranch } from '@domain/models/tenant-branch.model';
 import { TenantBranchesApiService } from './services/tenant-branches-api.service';
 
 @Component({
   selector: 'app-branch-operations-dialog',
-  imports: [MatButtonModule, MatDialogModule, TranslatePipe],
+  imports: [AlertComponent, LoadingBlockComponent, MatButtonModule, MatDialogModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="create-dialog-box app-dialog">
       <h2 mat-dialog-title>{{ 'tenantBranches.operations.title' | translate }}</h2>
       <div mat-dialog-content>
         @if (error(); as message) {
-          <p role="alert">{{ message | translate }}</p>
+          <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert>
         }
         @if (preview()) {
           <div class="tagus-form-group">
@@ -55,40 +57,83 @@ import { TenantBranchesApiService } from './services/tenant-branches-api.service
             </ul>
           }
 
-          <table class="table">
-            <thead><tr>
-              <th scope="col">{{ 'tenantBranches.operations.day' | translate }}</th>
-              <th scope="col">{{ 'tenantBranches.operations.opens' | translate }}</th>
-              <th scope="col">{{ 'tenantBranches.operations.closes' | translate }}</th>
-            </tr></thead>
-            <tbody>
-              @for (hour of hours(); track hour.day) {
-                <tr>
-                  <th scope="row">{{ weekday(hour.day) }}</th>
-                  <td><input #opening type="time" [value]="hour.opens_at" [disabled]="saving()"
-                    [attr.aria-label]="weekday(hour.day) + ' ' + ('tenantBranches.operations.opens' | translate)"
-                    (input)="setHour(hour.day, 'opens_at', opening.value)"></td>
-                  <td><input #closing type="time" [value]="hour.closes_at" [disabled]="saving()"
-                    [attr.aria-label]="weekday(hour.day) + ' ' + ('tenantBranches.operations.closes' | translate)"
-                    (input)="setHour(hour.day, 'closes_at', closing.value)"></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          <p>{{ 'tenantBranches.operations.hoursHelp' | translate }}</p>
-          <label class="d-block" for="branch-operations-reason">{{ 'tenantBranches.operations.reason' | translate }}</label>
-          <textarea #note id="branch-operations-reason" class="input-control" rows="2" maxlength="500" required
-            [disabled]="saving()" (input)="reason.set(note.value.trim())"></textarea>
+          <div class="branch-hours">
+            <table class="table" aria-describedby="branch-hours-help">
+              <thead><tr>
+                <th scope="col">{{ 'tenantBranches.operations.day' | translate }}</th>
+                <th scope="col">{{ 'tenantBranches.operations.opens' | translate }}</th>
+                <th scope="col">{{ 'tenantBranches.operations.closes' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                @for (hour of hours(); track hour.day) {
+                  <tr>
+                    <th scope="row">{{ weekday(hour.day) }}</th>
+                    <td><input #opening type="time" class="input-control" [value]="hour.opens_at" [disabled]="saving()"
+                      [attr.aria-label]="weekday(hour.day) + ' ' + ('tenantBranches.operations.opens' | translate)"
+                      (input)="setHour(hour.day, 'opens_at', opening.value)"></td>
+                    <td><input #closing type="time" class="input-control" [value]="hour.closes_at" [disabled]="saving()"
+                      [attr.aria-label]="weekday(hour.day) + ' ' + ('tenantBranches.operations.closes' | translate)"
+                      (input)="setHour(hour.day, 'closes_at', closing.value)"></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p id="branch-hours-help">{{ 'tenantBranches.operations.hoursHelp' | translate }}</p>
+          <div class="tagus-form-group without-icon">
+            <label for="branch-operations-reason">{{ 'tenantBranches.operations.reason' | translate }}</label>
+            <textarea
+              #note
+              id="branch-operations-reason"
+              class="input-control"
+              rows="2"
+              dir="auto"
+              maxlength="500"
+              required
+              [disabled]="saving()"
+              (input)="reason.set(note.value.trim())"
+            ></textarea>
+          </div>
         } @else if (!error()) {
-          <p role="status">{{ 'tenantBranches.detail.loading' | translate }}</p>
+          <app-loading-block layout="form" [repeat]="3" [label]="'tenantBranches.detail.loading' | translate" />
         }
       </div>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialog.close(false)">{{ 'dialog.cancel' | translate }}</button>
-        <button mat-flat-button type="button" [disabled]="!preview() || !validHours() || !reason() || saving()"
+        <button mat-flat-button class="action-button action-button--secondary app-pressable gray" type="button" (click)="dialog.close(false)">{{ 'dialog.cancel' | translate }}</button>
+        <button mat-flat-button class="action-button action-button--primary app-pressable tagus" type="button" [disabled]="!preview() || !validHours() || !reason() || saving()"
           (click)="save()">{{ 'tenantBranches.actions.save' | translate }}</button>
       </mat-dialog-actions>
     </div>
+  `,
+  styles: `
+    .branch-hours {
+      overflow-x: auto;
+      margin-block: var(--appContentGap) var(--appSpace2);
+    }
+
+    .branch-hours table {
+      inline-size: 100%;
+      margin: 0;
+      font-size: var(--appTextSmall);
+    }
+
+    .branch-hours :is(th, td) {
+      padding: var(--appSpace1);
+    }
+
+    .branch-hours input {
+      inline-size: 100%;
+      min-inline-size: 6rem;
+      block-size: var(--appSpace8);
+      min-block-size: var(--appSpace8);
+      padding-inline: var(--appSpace2);
+      background: var(--appElevatedSurfaceColor);
+      color: var(--appTextColor);
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
   `,
 })
 export class BranchOperationsDialogComponent {
