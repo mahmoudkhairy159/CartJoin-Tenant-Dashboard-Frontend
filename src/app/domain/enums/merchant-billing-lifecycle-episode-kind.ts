@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 65e49689. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 // Source: Modules/Subscription/App/Enums/MerchantBillingLifecycleEpisodeKind.php  (backed by int)

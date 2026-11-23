@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit cfb14ceb. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 65e49689. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -167,6 +167,7 @@ export * from './review-report-reason';
 export * from './review-status';
 export * from './review-vote-type';
 export * from './role-permission-type';
+export * from './seller-application-status';
 export * from './seo-entity-type';
 export * from './seo-redirect-type';
 export * from './sequence-document-type';
@@ -195,6 +196,7 @@ export * from './shopping-funnel-stage';
 export * from './shopping-measurement-actor';
 export * from './statement-export-status';
 export * from './statement-export-type';
+export * from './storefront-publication-scope';
 export * from './subscription-status';
 export * from './support-ticket-priority';
 export * from './support-ticket-status';
