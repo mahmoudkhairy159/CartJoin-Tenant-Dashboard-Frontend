@@ -28,6 +28,17 @@ export const webhooksRoutes: Routes = [
     },
   },
   {
+    path: 'reconciliation',
+    loadComponent: () =>
+      import('./pages/webhook-reconciliation.component').then((module) => module.WebhookReconciliationComponent),
+    canMatch: [permissionGuard],
+    data: {
+      permission: WEBHOOK_DELIVERY_PERMISSIONS.show,
+      title: 'webhooks.reconciliation.title',
+      breadcrumb: 'webhooks.reconciliation.title',
+    },
+  },
+  {
     path: 'new',
     loadComponent: () =>
       import('./pages/webhook-form/webhook-form.component').then(

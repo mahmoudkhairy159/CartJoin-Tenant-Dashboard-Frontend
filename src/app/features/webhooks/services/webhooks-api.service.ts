@@ -11,6 +11,9 @@ import {
   WebhookDelivery,
   WebhookUpdatePayload,
   WebhookWithSecret,
+  WebhookEventCatalog,
+  WebhookMetrics,
+  WebhookRecoveryEntry,
 } from '@domain/models/webhook.model';
 import { WebhookDeliveryListQuery, WebhookListQuery } from '../models/webhook-filters.model';
 
@@ -94,13 +97,34 @@ export class WebhooksApiService {
   rotateSecret(
     id: number,
     options: WebhookWriteOptions = {},
+    overlapHours = 0,
   ): Observable<WebhookWithSecret | undefined> {
-    return this.api.post<WebhookWithSecret>(`webhooks/${id}/rotate-secret`, undefined, options);
+    return this.api.post<WebhookWithSecret>(
+      `webhooks/${id}/rotate-secret`,
+      overlapHours > 0 ? { overlap_hours: overlapHours } : undefined,
+      options,
+    );
+  }
+
+  revokePreviousSecret(id: number): Observable<Webhook | undefined> {
+    return this.api.delete<Webhook>(`webhooks/${id}/previous-secret`);
   }
 
   /** Queues a test payload; answers 202 with the queued delivery. */
-  sendTest(id: number, options: WebhookWriteOptions = {}): Observable<WebhookDelivery | undefined> {
-    return this.api.post<WebhookDelivery>(`webhooks/${id}/test`, undefined, options);
+  sendTest(id: number, options: WebhookWriteOptions = {}, event?: string): Observable<WebhookDelivery | undefined> {
+    return this.api.post<WebhookDelivery>(`webhooks/${id}/test`, event ? { event } : undefined, options);
+  }
+
+  reconciliation(page = 1, perPage = 15): Observable<Paginated<WebhookRecoveryEntry> | undefined> {
+    return this.api.get<Paginated<WebhookRecoveryEntry>>('webhooks/reconciliation', { params: toQueryParams({ page, per_page: perPage }) });
+  }
+
+  eventCatalog(): Observable<WebhookEventCatalog | undefined> {
+    return this.api.get<WebhookEventCatalog>('webhooks/events');
+  }
+
+  deliveryMetrics(webhookId: number): Observable<WebhookMetrics | undefined> {
+    return this.api.get<WebhookMetrics>(`webhooks/${webhookId}/delivery-metrics`);
   }
 
   listDeliveries(

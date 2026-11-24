@@ -83,6 +83,18 @@
                   <span class="webhooks__numeric"> {{ delivery.http_status_code ?? dash() }}</span>
                 </p>
 
+                @if (delivery.payload_purged_at) {
+                  <p>{{ 'webhooks.retention.payloadPurged' | translate }}</p>
+                } @else if (delivery.replay_until; as deadline) {
+                  <p>{{ 'webhooks.retention.replayUntil' | translate }} <bdi dir="ltr">{{ formatDate(deadline) }}</bdi></p>
+                }
+                @if (delivery.replay_request; as replay) {
+                  <p>{{ 'webhooks.retry.action' | translate }} · {{ statusLabels()[replay.status] ?? replay.status }}</p>
+                  @if (replay.error) {
+                    <p class="webhooks__error mb-8">{{ replay.error }}</p>
+                  }
+                }
+
                 @if (delivery.last_error; as error) {
                   <p class="webhooks__error mb-8">{{ error }}</p>
                 }
@@ -130,6 +142,20 @@
                     <bdi dir="ltr">{{ attempt.completed_at ?? dash() }}</bdi>
                   </p>
 
+                  @if (attempt.destination_origin; as origin) {
+                    <p><bdi dir="ltr">{{ origin }}</bdi></p>
+                  }
+                  @if (attempt.signed_at; as signedAt) {
+                    <p>{{ 'webhooks.retention.signedAt' | translate }} <bdi dir="ltr">{{ formatDate(signedAt) }}</bdi>
+                      · {{ 'webhooks.retention.signingKeyVersion' | translate }} {{ attempt.signing_key_version }}
+                    </p>
+                  }
+                  @if (attempt.duration_ms != null) {
+                    <p>{{ 'webhooks.metrics.latency' | translate }} {{ attempt.duration_ms }}</p>
+                  }
+                  @if (attempt.requested_by_id; as actor) {
+                    <p>{{ 'webhooks.metrics.actor' | translate }} #{{ actor }}</p>
+                  }
                   @if (attempt.error; as error) {
                     <p class="webhooks__error mb-0 mt-8">{{ error }}</p>
                   }

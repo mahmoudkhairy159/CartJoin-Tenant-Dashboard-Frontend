@@ -13,6 +13,9 @@
       (queryChange)="applyFilters($event)"
     />
 
+    <a *appHasPermission="deliveryPermissions.show" mat-button [routerLink]="['/webhooks/reconciliation']">
+      {{ 'webhooks.reconciliation.title' | translate }}
+    </a>
     <app-action-button
       *appHasPermission="permissions.create"
       variant="primary"
@@ -60,7 +63,7 @@
         >
           <ng-template appDataTableCell="url" let-row>
             <a [routerLink]="detailLink(row)" class="fw-medium webhooks__url">
-              <bdi dir="ltr">{{ row.url ?? dash() }}</bdi>
+              <bdi dir="ltr">{{ row.name ?? row.url ?? dash() }}</bdi>
             </a>
           </ng-template>
 

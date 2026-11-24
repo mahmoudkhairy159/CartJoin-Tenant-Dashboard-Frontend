@@ -67,6 +67,16 @@
           </div>
         </div>
 
+        @if (issuedSecret(); as secret) {
+          <app-alert tone="warning">
+            <p>{{ 'webhooks.secret.description' | translate }}</p>
+            <bdi dir="ltr">{{ secret }}</bdi>
+          </app-alert>
+        }
+
+        <label for="webhook-name" class="gray-color fw-medium">{{ 'webhooks.verification.name' | translate }}</label>
+        <input id="webhook-name" class="form-control mb-15" type="text" formControlName="name" maxlength="120" />
+
         <fieldset class="webhooks__events">
           <legend class="fw-medium gray-color mb-12">
             {{ 'webhooks.form.fields.events' | translate }}<span>*</span>
@@ -78,22 +88,30 @@
             event is a 422 on `events.N`, a key with no control to show it on.
           -->
           <div class="webhooks__event-grid">
-            @for (event of events; track event) {
+            @if (catalogError()) {
+              <button type="button" mat-button (click)="loadCatalog()">{{ 'webhooks.form.retryCatalog' | translate }}</button>
+            }
+            @for (topic of events(); track topic.name) {
+              @let event = topic.name;
               <mat-checkbox
                 [checked]="isSelected(event)"
                 [attr.data-testid]="'webhook-event-' + event"
                 (change)="toggleEvent(event, $event.checked)"
               >
-                <bdi dir="ltr">{{ event }}</bdi>
+                <bdi dir="ltr">{{ event }} · v{{ topic.schema_version }}</bdi>
               </mat-checkbox>
             }
           </div>
         </fieldset>
 
         <div class="mb-15">
-          <mat-checkbox formControlName="is_active" data-testid="webhook-is-active">
-            {{ 'webhooks.form.fields.isActive' | translate }}
-          </mat-checkbox>
+          @if (isCreateMode()) {
+            <p>{{ 'webhooks.verification.required' | translate }}</p>
+          } @else {
+            <mat-checkbox formControlName="is_active" data-testid="webhook-is-active">
+              {{ 'webhooks.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          }
         </div>
 
         <div class="app-form-actions">
@@ -102,7 +120,7 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-webhook"
-            [disabled]="isCreateMode() && !!access.reason('tenant.webhooks.create')"
+            [disabled]="!catalog() || !!issuedSecret() || (isCreateMode() && !!access.reason('tenant.webhooks.create'))"
             [ariaDescribedBy]="access.reason('tenant.webhooks.create') ? 'webhook-form-plan' : null"
             [loading]="busy()"
           >

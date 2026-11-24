@@ -1,13 +1,12 @@
 import {
   WEBHOOK_DELIVERY_STATUS_NAMES,
-  WEBHOOK_SUBSCRIBABLE_EVENTS,
   WebhookDeliveryStatusName,
-  WebhookEvent,
 } from '@domain/models/webhook.model';
 import {
   FilterSpec,
   ListQuery,
   enumQueryValue,
+  stringQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -35,14 +34,14 @@ export interface WebhookFilters {
   isActive: 0 | 1;
   blocked: 0 | 1;
   disabled: 0 | 1;
-  event: WebhookEvent;
+  event: string;
 }
 
 export const WEBHOOK_FILTER_SPEC: FilterSpec<WebhookFilters> = {
   isActive: zeroOrOneQueryValue,
   blocked: zeroOrOneQueryValue,
   disabled: zeroOrOneQueryValue,
-  event: enumQueryValue(WEBHOOK_SUBSCRIBABLE_EVENTS),
+  event: stringQueryValue,
 };
 
 export type WebhookListQuery = ListQuery<WebhookFilters>;
@@ -58,12 +57,12 @@ export type WebhookListQuery = ListQuery<WebhookFilters>;
  */
 export interface WebhookDeliveryFilters {
   status: WebhookDeliveryStatusName;
-  eventType: WebhookEvent;
+  eventType: string;
 }
 
 export const WEBHOOK_DELIVERY_FILTER_SPEC: FilterSpec<WebhookDeliveryFilters> = {
   status: enumQueryValue(WEBHOOK_DELIVERY_STATUS_NAMES),
-  eventType: enumQueryValue(WEBHOOK_SUBSCRIBABLE_EVENTS),
+  eventType: stringQueryValue,
 };
 
 export type WebhookDeliveryListQuery = ListQuery<WebhookDeliveryFilters>;

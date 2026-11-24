@@ -43,11 +43,14 @@ export function attemptTriggerLabels(i18n: I18nService): Record<string, string> 
  * independent: a blocked webhook stays blocked whatever `is_active` says, and
  * that is the state an operator needs to see first.
  */
-export type WebhookHealth = 'blocked' | 'inactive' | 'failing' | 'healthy';
+export type WebhookHealth = 'blocked' | 'autoDisabled' | 'inactive' | 'failing' | 'healthy';
 
 export function webhookHealth(webhook: Webhook): WebhookHealth {
   if (webhook.is_blocked) {
     return 'blocked';
+  }
+  if (webhook.disabled_at) {
+    return 'autoDisabled';
   }
   if (webhook.is_active !== 1) {
     return 'inactive';
@@ -60,6 +63,7 @@ export function webhookHealth(webhook: Webhook): WebhookHealth {
 export function webhookHealthLabels(i18n: I18nService): Record<string, string> {
   return {
     blocked: i18n.instant('webhooks.health.blocked'),
+    autoDisabled: i18n.instant('webhooks.health.autoDisabled'),
     inactive: i18n.instant('webhooks.health.inactive'),
     failing: i18n.instant('webhooks.health.failing'),
     healthy: i18n.instant('webhooks.health.healthy'),
@@ -70,7 +74,7 @@ export function webhookHealthVariant(health: WebhookHealth): StatusChipVariant {
   return statusTone(health, {
     positive: ['healthy'],
     pending: ['failing'],
-    negative: ['blocked'],
+    negative: ['blocked', 'autoDisabled'],
     inactive: ['inactive'],
   });
 }

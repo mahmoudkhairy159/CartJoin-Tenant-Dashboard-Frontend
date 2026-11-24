@@ -9449,11 +9449,15 @@
     }
   },
   "webhooks": {
+    "verification": {"name": "Endpoint name (optional)", "required": "Send a successful test to verify this URL, then enable the webhook.", "verified": "Verified", "topic": "Test sample", "generic": "Generic verification test"},
+    "reconciliation": {"title": "Recover missed deliveries", "description": "Review failed or cancelled deliveries and reconcile current records before replaying.", "references": "Related records", "action": "View delivery", "order": "Order", "invoice": "Invoice", "return": "Return", "replay": "Review and replay", "empty": "No missed deliveries in the retained history."},
+    "retention": {"replayUntil": "Replay deadline", "payloadPurged": "Payload removed by retention", "signedAt": "Signature time", "signingKeyVersion": "Signing key version"},
     "title": "Webhooks",
     "emptyValue": "—",
     "created": "Webhook created",
     "updated": "Webhook saved",
     "health": {
+      "autoDisabled": "Automatically disabled",
       "healthy": "Healthy",
       "failing": "Failing",
       "inactive": "Paused",
@@ -9528,6 +9532,7 @@
       }
     },
     "form": {
+      "retryCatalog": "Load event catalog",
       "createTitle": "Add webhook",
       "editTitle": "Edit webhook",
       "loading": "Loading the webhook",
@@ -9572,7 +9577,7 @@
     },
     "delete": {
       "title": "Delete this webhook?",
-      "prompt": "{{url}} will stop receiving events, and its delivery history goes with it",
+      "prompt": "{{url}} will stop receiving events. Platform operators can review delivery history until it expires.",
       "confirm": "Delete",
       "success": "Webhook deleted"
     },
@@ -9583,7 +9588,14 @@
       "confirm": "Send test",
       "success": "Test queued. It appears under deliveries once it has been attempted"
     },
+    "metrics": {"all": "All", "action": "Delivery metrics", "attempts": "Attempts in 24 hours", "success": "Success rate", "latency": "Response time (ms)", "backlog": "Queued", "overdue": "Overdue", "actor": "Requested by"},
     "rotate": {
+      "overlap": "Rotate with a 24-hour overlap",
+      "overlapPrompt": "The previous key remains valid for 24 hours. Update the receiver to use the new key during this window.",
+      "expiresAt": "Previous key expires",
+      "revoke": "Revoke previous key",
+      "revokePrompt": "Receivers still using the previous key will reject new deliveries.",
+      "revokeSuccess": "Previous secret revoked",
       "action": "Change secret",
       "title": "Change the signing secret?",
       "prompt": "The current secret stops working immediately, so anything verifying signatures with it will start rejecting your events until you update it",
@@ -9617,7 +9629,7 @@
       "payload": "What was sent",
       "attempts": "Attempts",
       "attemptNumber": "Attempt {{number}}",
-      "noBody": "No response body was recorded",
+      "noBody": "No response summary is available",
       "noAttempts": "No attempt has been recorded yet",
       "notFound": {
         "title": "Delivery not found",

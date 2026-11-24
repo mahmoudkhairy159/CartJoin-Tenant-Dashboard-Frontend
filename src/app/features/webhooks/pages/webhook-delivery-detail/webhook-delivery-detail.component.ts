@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { exhaustMap, finalize, take, takeWhile, timer } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -241,16 +241,30 @@ export class WebhookDeliveryDetailComponent {
       .retryDelivery(webhookId, deliveryId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.retrying.set(false);
+        next: (queued) => {
           this.toast.success('webhooks.retry.success');
-          // 202: the replay is queued, so the new attempt only appears on a
-          // later read.
-          this.reload();
+          if (!queued?.replay_request) {
+            this.retrying.set(false);
+            this.reload();
+            return;
+          }
+          this.record.update((current) => current ? { ...current, ...queued } : queued);
+          const requestId = queued.replay_request.id;
+          timer(0, 5000).pipe(
+            take(122),
+            takeWhile(() => this.webhookId() === webhookId && this.deliveryId() === deliveryId),
+            exhaustMap(() => this.api.showDelivery(webhookId, deliveryId)),
+            takeWhile((row) => row?.replay_request?.id === requestId && row.replay_request.status === 'PENDING', true),
+            takeUntilDestroyed(this.destroyRef),
+            finalize(() => this.retrying.set(false)),
+          ).subscribe({
+            next: (row) => { if (row && this.deliveryId() === deliveryId) this.record.set(row); },
+            error: () => {},
+          });
         },
         error: (error: ApiError) => {
           this.retrying.set(false);
-          this.toast.error(error.statusCode === 404 ? 'webhooks.retry.unavailable' : error.message);
+          this.toast.error([404, 409].includes(error.statusCode) ? 'webhooks.retry.unavailable' : error.message);
         },
       });
   }

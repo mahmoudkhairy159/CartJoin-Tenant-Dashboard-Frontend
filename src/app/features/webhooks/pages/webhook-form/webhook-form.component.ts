@@ -16,11 +16,14 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
-  WEBHOOK_SUBSCRIBABLE_EVENTS,
+  WebhookEventCatalog,
   WEBHOOK_URL_MAX_LENGTH,
   Webhook,
 } from '@domain/models/webhook.model';
@@ -46,8 +49,7 @@ import { WebhooksApiService } from '../../services/webhooks-api.service';
  * shows the server's own message rather than the form guessing the rule.
  *
  * **At least one event is required** (`events` is `array|min:1`), and each one
- * must be in `WebhookEventCatalog::SUBSCRIBABLE` — a list nothing on this API
- * exposes, so it is carried in the domain model and rendered as checkboxes
+ * must come from the backend event catalog. The form renders its topics as checkboxes
  * rather than as free text an operator could get wrong.
  *
  * ⚠️ **Creating answers the signing secret, once.** It appears in no other
@@ -89,7 +91,12 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly urlMaxLength = WEBHOOK_URL_MAX_LENGTH;
-  readonly events = WEBHOOK_SUBSCRIBABLE_EVENTS;
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  readonly catalog = signal<WebhookEventCatalog | null>(null);
+  readonly catalogError = signal(false);
+  readonly issuedSecret = signal<string | null>(null);
+  readonly events = computed(() => this.catalog()?.events ?? []);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
 
@@ -104,9 +111,11 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'webhooks.form.createTitle' : 'webhooks.form.editTitle',
   );
   readonly selected = computed(() => new Set(this.selectedEvents()));
-  readonly hasEvents = computed(() => this.selectedEvents().length > 0);
+  readonly selectedCatalogEvents = computed(() => this.events().map((topic) => topic.name).filter((event) => this.selected().has(event)));
+  readonly hasEvents = computed(() => this.selectedCatalogEvents().length > 0);
 
   readonly form = this.fb.group({
+    name: ['', [Validators.maxLength(120)]],
     url: [
       '',
       [Validators.required, Validators.maxLength(WEBHOOK_URL_MAX_LENGTH), httpsUrlValidator],
@@ -122,9 +131,21 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   constructor() {
+    this.loadCatalog();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
+    });
+  }
+
+  loadCatalog(): void {
+    this.catalogError.set(false);
+    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (catalog) => {
+        this.catalog.set(catalog ?? null);
+        this.catalogError.set(!catalog);
+      },
+      error: () => this.catalogError.set(true),
     });
   }
 
@@ -195,24 +216,27 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const raw = this.form.getRawValue();
-    const events = [...this.selectedEvents()];
+    const events = [...this.selectedCatalogEvents()];
     const isActive = (raw.is_active ? 1 : 0) as 0 | 1;
     const id = this.recordId();
 
     if (id === null) {
       this.api
-        .createRecord({ url: raw.url.trim(), events, is_active: isActive }, formWriteOptions())
+        .createRecord({ name: raw.name.trim() || null, url: raw.url.trim(), events }, formWriteOptions())
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (created) => {
             this.submitState.finish();
             this.form.markAsPristine();
             this.toast.success('webhooks.created');
-            // The secret is in this response and nowhere else, so it is handed
-            // to the detail page rather than dropped on navigation.
-            void this.router.navigate(['/webhooks', created?.webhook.id], {
-              state: { secret: created?.secret ?? null },
-            });
+            if (!this.permissions.hasAny(this.session.tenantAdmin()?.role, WEBHOOK_PERMISSIONS.show)) {
+              this.issuedSecret.set(created?.secret ?? null);
+              return;
+            }
+            const reveal = { webhookId: created?.webhook.id, secret: created?.secret };
+            void this.router
+              .navigate(['/webhooks', reveal.webhookId], { info: reveal })
+              .finally(() => (reveal.secret = undefined));
           },
           error: (error: ApiError) => this.handleSaveError(error),
         });
@@ -220,7 +244,7 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     this.api
-      .updateRecord(id, { url: raw.url.trim(), events, is_active: isActive }, formWriteOptions())
+      .updateRecord(id, { name: raw.name.trim() || null, url: raw.url.trim(), events, is_active: isActive }, formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -243,6 +267,7 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
 
   private patch(webhook: Webhook): void {
     this.form.patchValue({
+      name: webhook.name ?? '',
       url: webhook.url ?? '',
       is_active: webhook.is_active === 1,
     });

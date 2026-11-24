@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   WEBHOOK_DELIVERY_STATUS_NAMES,
-  WEBHOOK_SUBSCRIBABLE_EVENTS,
   Webhook,
   canRetryDelivery,
   isWebhookDeliverable,
@@ -82,6 +81,27 @@ describe('WebhooksApiService', () => {
     replay.flush(envelope(delivery()), { status: 202, statusText: 'Accepted' });
   });
 
+  it('uses the backend versioned event catalog', () => {
+    const catalog = {
+      events: [{ name: 'review.published', schema_version: 2, example_data: { revision: 3 } }],
+      delivery: { max_automatic_attempts: 6, replay_retention_days: 30 },
+    };
+    service.eventCatalog().subscribe((result) => expect(result).toEqual(catalog));
+    http.expectOne(apiUrl('/webhooks/events')).flush({ success: true, statusCode: 200, data: catalog });
+  });
+
+  it('sends optional overlap and can revoke just the previous secret', () => {
+    service.rotateSecret(3, {}, 24).subscribe();
+    const rotate = http.expectOne(apiUrl('webhooks/3/rotate-secret'));
+    expect(rotate.request.body).toEqual({ overlap_hours: 24 });
+    rotate.flush(envelope({ webhook: webhook(), secret: 'new-signing-key' }));
+
+    service.revokePreviousSecret(3).subscribe();
+    const revoke = http.expectOne(apiUrl('webhooks/3/previous-secret'));
+    expect(revoke.request.method).toBe('DELETE');
+    revoke.flush(envelope(webhook()));
+  });
+
   /** The log filters on the status **name**, which is what the resource returns. */
   it('filters deliveries by the status name', () => {
     service.listDeliveries(3, { status: 'FAILED', eventType: 'payment.failed' }).subscribe();
@@ -133,15 +153,6 @@ describe('webhook rules', () => {
     ]);
   });
 
-  /**
-   * The catalogue is a PHP `const` array no route exposes, so this list is the
-   * only client-side copy — its size is asserted so a silent edit is caught.
-   */
-  it('carries the 16 subscribable events', () => {
-    expect(WEBHOOK_SUBSCRIBABLE_EVENTS).toHaveLength(16);
-    expect(WEBHOOK_SUBSCRIBABLE_EVENTS).toContain('order.placed');
-    expect(WEBHOOK_SUBSCRIBABLE_EVENTS).toContain('user.registered');
-  });
 });
 
 function webhook(overrides: Partial<Webhook> = {}): Webhook {

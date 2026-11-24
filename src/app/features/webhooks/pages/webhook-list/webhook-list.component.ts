@@ -8,7 +8,9 @@ import {
   Signal,
   computed,
   inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -18,7 +20,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { WEBHOOK_SUBSCRIBABLE_EVENTS, Webhook } from '@domain/models/webhook.model';
+import { Webhook } from '@domain/models/webhook.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -39,7 +41,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { WEBHOOK_FILTER_SPEC, WebhookFilters } from '../../models/webhook-filters.model';
-import { WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
+import { WEBHOOK_DELIVERY_PERMISSIONS, WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
 import { WebhooksApiService } from '../../services/webhooks-api.service';
 import { webhookHealth, webhookHealthLabels, webhookHealthVariant } from '../webhook-views';
 
@@ -90,6 +92,7 @@ export class WebhookListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissions = WEBHOOK_PERMISSIONS;
+  readonly deliveryPermissions = WEBHOOK_DELIVERY_PERMISSIONS;
   readonly health = webhookHealth;
   readonly healthVariant = webhookHealthVariant;
 
@@ -141,6 +144,8 @@ export class WebhookListComponent implements OnInit {
     ];
   });
 
+  readonly eventNames = signal<readonly string[]>([]);
+
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() => [
     {
       key: 'isActive',
@@ -162,7 +167,7 @@ export class WebhookListComponent implements OnInit {
     {
       key: 'event',
       label: this.i18n.instant('webhooks.filters.event'),
-      options: WEBHOOK_SUBSCRIBABLE_EVENTS.map((event) => ({ label: event, value: event })),
+      options: this.eventNames().map((event) => ({ label: event, value: event })),
     },
   ]);
 
@@ -173,6 +178,10 @@ export class WebhookListComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+      error: () => this.eventNames.set([]),
+    });
     this.list = new ListPageController<Webhook, WebhookFilters>(
       {
         filters: WEBHOOK_FILTER_SPEC,

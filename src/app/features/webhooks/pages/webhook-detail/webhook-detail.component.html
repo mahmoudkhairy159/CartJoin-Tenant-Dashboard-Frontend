@@ -43,7 +43,7 @@
           variant="secondary"
           icon="ri-send-plane-line"
           testId="webhook-test"
-          [disabled]="!deliverable() || !!access.reason('tenant.webhooks.create')"
+          [disabled]="webhook.is_blocked || !!access.reason('tenant.webhooks.create')"
           [ariaDescribedBy]="access.reason('tenant.webhooks.create') ? 'webhook-test-plan' : null"
           (clicked)="sendTest()"
         >
@@ -69,7 +69,7 @@
   -->
   @if (record(); as webhook) {
     <app-plan-action-status *appHasPermission="permissions.test" action="tenant.webhooks.create" descriptionId="webhook-test-plan" />
-    <app-detail-tabs [tabs]="tabs">
+    <app-detail-tabs [tabs]="tabs()">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <!-- The one moment the secret exists on the client. -->
@@ -90,6 +90,37 @@
                 {{ 'webhooks.secret.dismiss' | translate }}
               </button>
             </app-alert>
+          }
+
+          <div *appHasPermission="permissions.update" class="mb-8">
+            @if (webhook.previous_secret_expires_at; as expiry) {
+              <p>{{ 'webhooks.rotate.expiresAt' | translate }} <bdi dir="ltr">{{ formatDate(expiry) }}</bdi></p>
+              <button type="button" mat-button color="warn" (click)="revokePreviousSecret()">
+                {{ 'webhooks.rotate.revoke' | translate }}
+              </button>
+            } @else {
+              <button type="button" mat-button (click)="rotateSecret(true)">
+                {{ 'webhooks.rotate.overlap' | translate }}
+              </button>
+            }
+          </div>
+
+          @if (webhook.needs_verification) {
+            <app-alert tone="warning"><p>{{ 'webhooks.verification.required' | translate }}</p></app-alert>
+          } @else if (webhook.verified_at; as verifiedAt) {
+            <p>{{ 'webhooks.verification.verified' | translate }} <bdi dir="ltr">{{ formatDate(verifiedAt) }}</bdi></p>
+          }
+          <label *appHasPermission="permissions.test" for="webhook-test-topic" class="mb-8">
+            {{ 'webhooks.verification.topic' | translate }}
+            <select id="webhook-test-topic" class="form-select" (change)="testEvent.set($any($event.target).value)">
+              <option value="">{{ 'webhooks.verification.generic' | translate }}</option>
+              @for (event of webhook.events; track event) {
+                <option [value]="event">{{ event }}</option>
+              }
+            </select>
+          </label>
+          @if (testOutcome(); as outcome) {
+            <p role="status">{{ 'webhooks.test.action' | translate }} · {{ statusLabels()[outcome] ?? outcome }}</p>
           }
 
           @if (webhook.is_blocked) {
@@ -184,6 +215,36 @@
 
       <ng-template appDetailTabContent="deliveries">
         <div class="app-detail-tabs__panel">
+          <div class="d-flex gap-2 mb-8">
+            <label>
+              {{ 'webhooks.deliveryColumns.status' | translate }}
+              <select class="form-select" (change)="filterDeliveries('status', $any($event.target).value)">
+                <option value="">{{ 'webhooks.metrics.all' | translate }}</option>
+                @for (status of deliveryStatuses; track status) {
+                  <option [value]="status">{{ statusLabels()[status] ?? status }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              {{ 'webhooks.deliveryColumns.event' | translate }}
+              <select class="form-select" (change)="filterDeliveries('eventType', $any($event.target).value)">
+                <option value="">{{ 'webhooks.metrics.all' | translate }}</option>
+                @for (event of (eventNames().length ? eventNames() : webhook.events); track event) {
+                  <option [value]="event">{{ event }}</option>
+                }
+              </select>
+            </label>
+            <button type="button" mat-button (click)="loadMetrics()">{{ 'webhooks.metrics.action' | translate }}</button>
+          </div>
+          @if (metrics(); as stats) {
+            <p>
+              {{ 'webhooks.metrics.attempts' | translate }} {{ stats.attempts_24h }} ·
+              {{ 'webhooks.metrics.success' | translate }} {{ stats.success_rate_24h === null ? dash() : stats.success_rate_24h + '%' }} ·
+              {{ 'webhooks.metrics.latency' | translate }} {{ stats.average_duration_ms_24h ?? dash() }} ·
+              {{ 'webhooks.metrics.backlog' | translate }} {{ stats.backlog }} ·
+              {{ 'webhooks.metrics.overdue' | translate }} {{ stats.overdue }}
+            </p>
+          }
           @if (deliveryStatus() === 'loading' && !deliveries()) {
             <app-loading-block layout="table" [columnCount]="(deliveryColumns()).length" [label]="'webhooks.deliveries.loading' | translate" />
           } @else if (deliveryStatus() === 'error' && !deliveries()) {

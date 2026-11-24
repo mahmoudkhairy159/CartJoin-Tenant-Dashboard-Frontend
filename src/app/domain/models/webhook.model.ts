@@ -32,44 +32,43 @@ export type WebhookDeliveryStatusName = keyof typeof TenantWebhookDeliveryStatus
 /** The attempt-trigger names, likewise. */
 export type WebhookAttemptTriggerName = keyof typeof WebhookAttemptTrigger;
 
-/**
- * `WebhookEventCatalog::SUBSCRIBABLE`, the 16 events a store may subscribe to.
- *
- * ⚠️ **Carried client-side because nothing exposes it.** The catalogue is a
- * PHP `const` array in `App/Support`, not an enum — so the type generator does
- * not see it — and no route on any guard returns it. `events.*` is validated
- * with `Rule::in(...)`, so an unknown string is a 422 on the `events.N` key.
- * A `GET /webhooks/events` endpoint is proposed in `backend-patches/`; until it
- * exists this list is the only copy, and it must be re-checked against
- * `WebhookEventCatalog` whenever the backend moves.
- */
-export const WEBHOOK_SUBSCRIBABLE_EVENTS = [
-  'order.placed',
-  'order.confirmed',
-  'order.status_changed',
-  'order.cancelled',
-  'order.delivered',
-  'payment.succeeded',
-  'payment.failed',
-  'payment.refunded',
-  'shipment.dispatched',
-  'shipment.delivered',
-  'shipment.status_changed',
-  'inventory.low_stock',
-  'review.published',
-  'return.approved',
-  'return.refunded',
-  'user.registered',
-] as const;
+export interface WebhookEventCatalog {
+  events: readonly { name: string; schema_version: number; example_data: Record<string, unknown> }[];
+  delivery: { max_automatic_attempts: number; replay_retention_days: number };
+}
 
-export type WebhookEvent = (typeof WEBHOOK_SUBSCRIBABLE_EVENTS)[number];
+export interface WebhookMetrics {
+  attempts_24h: number;
+  success_rate_24h: number | null;
+  average_duration_ms_24h: number | null;
+  backlog: number;
+  overdue: number;
+}
+
+export interface WebhookRecoveryEntry {
+  id: string;
+  event_id: string;
+  webhook_id: number;
+  endpoint: string | null;
+  endpoint_available: boolean;
+  event_type: string;
+  occurred_at: string;
+  replay_until: string | null;
+  status: WebhookDeliveryStatusName;
+  retry_eligible: boolean;
+  references: Partial<Record<string, number | number[]>>;
+}
 
 export interface Webhook {
   id: number;
+  name?: string | null;
+  needs_verification?: boolean;
+  verified_at?: string | null;
   url: string | null;
   /** Always an array on the wire (`$this->events ?? []`). */
   events: readonly string[];
   is_active: number | null;
+  destination_generation?: number;
   /** Derived from `blocked_at`: the platform stopped delivering to this URL. */
   is_blocked: boolean;
   block_reason: string | null;
@@ -77,6 +76,8 @@ export interface Webhook {
   failure_started_at: string | null;
   disabled_at: string | null;
   secret_last_rotated_at: string | null;
+  secret_version?: number;
+  previous_secret_expires_at?: string | null;
   last_triggered_at: string | null;
   last_status_code: number | null;
   created_at: string | null;
@@ -99,6 +100,11 @@ export interface WebhookDeliveryAttempt {
   trigger: WebhookAttemptTriggerName | string | null;
   requested_by_type: string | null;
   requested_by_id: number | null;
+  destination_origin?: string | null;
+  duration_ms?: number | null;
+  failure_code?: string | null;
+  signed_at?: string | null;
+  signing_key_version?: number | null;
   http_status_code: number | null;
   response_body: string | null;
   error: string | null;
@@ -118,6 +124,13 @@ export interface WebhookDelivery {
   http_status_code: number | null;
   response_body: string | null;
   last_error: string | null;
+  destination_generation?: number | null;
+  cancellation_reason?: string | null;
+  replay_until?: string | null;
+  payload_purged_at?: string | null;
+  is_overdue?: boolean;
+  retry_eligible?: boolean;
+  replay_request?: { id: string; status: WebhookDeliveryStatusName; error: string | null } | null;
   attempt_count: number;
   manual_replay_count: number;
   next_retry_at: string | null;
@@ -138,6 +151,7 @@ export interface WebhookDelivery {
  * is a 422, not a silently ignored field.
  */
 export interface WebhookCreatePayload {
+  name?: string | null;
   url: string;
   /** At least one, `distinct`, each from the catalogue. */
   events: readonly string[];
@@ -146,15 +160,13 @@ export interface WebhookCreatePayload {
 
 /** `UpdateWebhookRequest` — the same three keys, all `sometimes`. */
 export interface WebhookUpdatePayload {
+  name?: string | null;
   url?: string;
   events?: readonly string[];
   is_active?: 0 | 1;
 }
 
 export const WEBHOOK_URL_MAX_LENGTH = 2048;
-
-/** `WebhookEventCatalog::MAX_AUTOMATIC_ATTEMPTS`. */
-export const WEBHOOK_MAX_AUTOMATIC_ATTEMPTS = 6;
 
 /**
  * `TenantWebhook::isDeliverable()` — active and not blocked.
@@ -169,9 +181,8 @@ export function isWebhookDeliverable(webhook: Webhook): boolean {
 
 /**
  * The statuses `WebhookService::retryForTenant` will replay: a failed,
- * exhausted **or already delivered** delivery. A pending or cancelled one is
- * refused — and the refusal is a **404**, indistinguishable from a delivery
- * that does not exist, so the control is hidden rather than left to fail.
+ * exhausted or already delivered delivery on the current destination generation.
+ * An owned but ineligible delivery returns 409. A missing or foreign delivery returns 404.
  */
 export const WEBHOOK_RETRYABLE_STATUSES: readonly WebhookDeliveryStatusName[] = [
   'FAILED',
@@ -180,10 +191,23 @@ export const WEBHOOK_RETRYABLE_STATUSES: readonly WebhookDeliveryStatusName[] = 
 ];
 
 export function canRetryDelivery(
-  delivery: Pick<WebhookDelivery, 'status'>,
+  delivery: Pick<WebhookDelivery, 'status'> &
+    Partial<Pick<WebhookDelivery, 'destination_generation' | 'event_type' | 'schema_version' | 'replay_request' | 'replay_until' | 'payload_purged_at' | 'retry_eligible'>>,
   webhook: Webhook | null,
 ): boolean {
   if (!webhook || !isWebhookDeliverable(webhook)) {
+    return false;
+  }
+
+  if (
+    delivery.retry_eligible === false ||
+    delivery.replay_request?.status === 'PENDING' ||
+    !!delivery.payload_purged_at ||
+    (!!delivery.replay_until && Date.parse(delivery.replay_until) <= Date.now()) ||
+    (delivery.destination_generation !== undefined &&
+      delivery.destination_generation !== webhook.destination_generation) ||
+    (delivery.event_type === 'review.published' && (delivery.schema_version ?? 0) < 2)
+  ) {
     return false;
   }
 

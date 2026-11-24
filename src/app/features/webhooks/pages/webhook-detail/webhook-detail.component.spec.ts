@@ -49,6 +49,21 @@ describe('WebhookDetailComponent', () => {
     fixture.detectChanges();
   }
 
+  it('removes a legacy secret from history without revealing it', () => {
+    const previousState = history.state;
+    history.replaceState({ navigationId: 1, secret: 'legacy-placeholder' }, '');
+    try {
+      setUp();
+      fixture = TestBed.createComponent(WebhookDetailComponent);
+
+      expect(fixture.componentInstance.revealedSecret()).toBeNull();
+      expect(history.state).toEqual({ navigationId: 1 });
+      flushWebhook();
+    } finally {
+      history.replaceState(previousState, '');
+    }
+  });
+
   /** Nothing is on screen yet, so the first read owns the whole body. */
   it('shows the loading block on the first read', () => {
     setUp();

@@ -388,6 +388,7 @@ export type PermissionKey =
   | 'wallet.reconciliation.show'
   // Webhook
   | 'webhook-deliveries.retry'
+  | 'webhook-deliveries.diagnostics'
   | 'webhook-deliveries.show'
   | 'webhooks.create'
   | 'webhooks.destroy'
@@ -725,6 +726,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.reconciliation.resolve',
   'wallet.reconciliation.show',
   'webhook-deliveries.retry',
+  'webhook-deliveries.diagnostics',
   'webhook-deliveries.show',
   'webhooks.create',
   'webhooks.destroy',

@@ -12,16 +12,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { exhaustMap, finalize, take, takeWhile, timer } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { WebhookDeliveryListQuery } from '../../models/webhook-filters.model';
+import { WebhookMetrics } from '@domain/models/webhook.model';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import {
-  WEBHOOK_SUBSCRIBABLE_EVENTS,
+  WEBHOOK_DELIVERY_STATUS_NAMES,
   Webhook,
   WebhookDelivery,
   canRetryDelivery,
@@ -124,7 +128,7 @@ export class WebhookDetailComponent {
 
   readonly permissions = WEBHOOK_PERMISSIONS;
   readonly deliveryPermissions = WEBHOOK_DELIVERY_PERMISSIONS;
-  readonly allEvents = WEBHOOK_SUBSCRIBABLE_EVENTS;
+  readonly deliveryStatuses = WEBHOOK_DELIVERY_STATUS_NAMES;
 
   readonly status = signal<PageStatus>('loading');
   /**
@@ -146,6 +150,8 @@ export class WebhookDetailComponent {
   readonly deliveries = signal<Paginated<WebhookDelivery> | null>(null);
   readonly deliveryStatus = signal<PageStatus>('loading');
   readonly retryingId = signal<string | null>(null);
+  readonly testEvent = signal('');
+  readonly testOutcome = signal<string | null>(null);
 
   readonly healthLabels = translatedComputed(() => webhookHealthLabels(this.i18n));
   readonly statusLabels = translatedComputed(() => deliveryStatusLabels(this.i18n));
@@ -153,10 +159,19 @@ export class WebhookDetailComponent {
   readonly healthVariant = webhookHealthVariant;
   readonly statusVariant = deliveryStatusVariant;
 
-  readonly tabs = [
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  readonly canReadDeliveries = computed(() =>
+    this.permissionService.hasAny(this.session.tenantAdmin()?.role, WEBHOOK_DELIVERY_PERMISSIONS.show),
+  );
+  readonly metrics = signal<WebhookMetrics | null>(null);
+  readonly eventNames = signal<readonly string[]>([]);
+  readonly deliveryFilters = signal<WebhookDeliveryListQuery>({});
+
+  readonly tabs = computed(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
-    { id: 'deliveries', labelKey: 'webhooks.tabs.deliveries', icon: 'ri-send-plane-line' },
-  ];
+    ...(this.canReadDeliveries() ? [{ id: 'deliveries', labelKey: 'webhooks.tabs.deliveries', icon: 'ri-send-plane-line' }] : []),
+  ]);
 
   readonly health = computed(() => {
     const webhook = this.record();
@@ -196,15 +211,25 @@ export class WebhookDetailComponent {
   });
 
   constructor() {
-    // The create form navigates here with the one-time secret in history
-    // state, which is where the router leaves it once the navigation ends.
-    const secret = (history.state as { secret?: unknown } | null)?.secret;
-    if (typeof secret === 'string' && secret !== '') {
-      this.revealedSecret.set(secret);
+    const navigation = this.router.currentNavigation();
+    const reveal = navigation?.extras.info as { webhookId?: number; secret?: string } | undefined;
+    if (navigation?.extras.state) {
+      delete navigation.extras.state['secret'];
+    }
+    const storedState = history.state as Record<string, unknown> | null;
+    if (storedState && Object.hasOwn(storedState, 'secret')) {
+      const state = { ...storedState };
+      delete state['secret'];
+      history.replaceState(state, '');
     }
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.recordId.set(numericRouteId(params.get('id')));
+      const id = numericRouteId(params.get('id'));
+      this.recordId.set(id);
+      this.revealedSecret.set(id !== null && reveal?.webhookId === id ? reveal.secret ?? null : null);
+      if (reveal) {
+        reveal.secret = undefined;
+      }
       this.reload();
     });
   }
@@ -262,9 +287,11 @@ export class WebhookDetailComponent {
       return;
     }
 
+    if (!this.canReadDeliveries()) return;
+
     this.deliveryStatus.set('loading');
     this.api
-      .listDeliveries(id, { page, per_page: DELIVERY_PAGE_SIZE })
+      .listDeliveries(id, { ...this.deliveryFilters(), page, per_page: DELIVERY_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -276,6 +303,26 @@ export class WebhookDetailComponent {
         // deliveries.
         error: () => this.deliveryStatus.set('error'),
       });
+  }
+
+  filterDeliveries(key: 'status' | 'eventType', value: string): void {
+    this.deliveryFilters.update((filters) => ({ ...filters, [key]: value || undefined }));
+    this.loadDeliveries();
+  }
+
+  loadMetrics(): void {
+    const id = this.recordId();
+    if (id === null || !this.canReadDeliveries()) return;
+    if (this.eventNames().length === 0) {
+      this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+        error: () => this.eventNames.set([]),
+      });
+    }
+    this.api.deliveryMetrics(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (metrics) => this.metrics.set(metrics ?? null),
+      error: () => this.toast.error('errors.generic'),
+    });
   }
 
   applyDeliveryPage(event: { page: number; per_page: number }): void {
@@ -297,7 +344,7 @@ export class WebhookDetailComponent {
   /** Queues a test payload against the live endpoint. Its own permission key. */
   sendTest(): void {
     const id = this.recordId();
-    if (id === null || this.access.reason('tenant.webhooks.create')) {
+    if (id === null || this.record()?.is_blocked || this.access.reason('tenant.webhooks.create')) {
       return;
     }
 
@@ -308,11 +355,45 @@ export class WebhookDetailComponent {
         confirmLabel: 'webhooks.test.confirm',
         destructive: false,
       },
-      () => this.api.sendTest(id),
+      () => this.api.sendTest(id, {}, this.testEvent() || undefined),
       {
         success: 'webhooks.test.success',
-        // 202: the delivery is queued, so its outcome appears on a later read.
-        onSuccess: () => this.loadDeliveries(),
+        onSuccess: (delivery) => {
+          this.loadDeliveries();
+          if (!delivery) return;
+          this.testOutcome.set(delivery.status);
+
+          if (!this.canReadDeliveries()) {
+            timer(0, 5000).pipe(
+              take(122),
+              takeWhile(() => this.recordId() === id),
+              exhaustMap(() => this.api.showRecord(id)),
+              takeWhile((webhook) => webhook?.needs_verification === true, true),
+              takeUntilDestroyed(this.destroyRef),
+            ).subscribe({
+              next: (webhook) => {
+                if (webhook && this.recordId() === id) this.record.set(webhook);
+              },
+              error: () => {},
+            });
+            return;
+          }
+          timer(0, 5000).pipe(
+            take(122),
+            takeWhile(() => this.recordId() === id),
+            exhaustMap(() => this.api.showDelivery(id, delivery.id)),
+            takeWhile((row) => row?.status === 'PENDING', true),
+            takeUntilDestroyed(this.destroyRef),
+          ).subscribe({
+            next: (row) => {
+              if (row && this.recordId() === id) {
+                this.testOutcome.set(row.status);
+                if (row.status !== 'PENDING') this.reload();
+              }
+            },
+            error: () => {},
+          });
+        },
         onError: (error) => {
           const reason = planErrorKey(error);
           if (!reason) return false;
@@ -324,11 +405,7 @@ export class WebhookDetailComponent {
     );
   }
 
-  /**
-   * Rotating invalidates the current secret immediately, so it is confirmed
-   * and the new value is revealed once — it is in no later response.
-   */
-  rotateSecret(): void {
+  rotateSecret(withOverlap = false): void {
     const id = this.recordId();
     if (id === null) {
       return;
@@ -337,11 +414,11 @@ export class WebhookDetailComponent {
     this.confirm.run(
       {
         title: 'webhooks.rotate.title',
-        body: 'webhooks.rotate.prompt',
+        body: withOverlap ? 'webhooks.rotate.overlapPrompt' : 'webhooks.rotate.prompt',
         confirmLabel: 'webhooks.rotate.confirm',
         destructive: true,
       },
-      () => this.api.rotateSecret(id),
+      () => this.api.rotateSecret(id, {}, withOverlap ? 24 : 0),
       {
         success: 'webhooks.rotate.success',
         onSuccess: (rotated) => {
@@ -353,6 +430,22 @@ export class WebhookDetailComponent {
           }
         },
       },
+    );
+  }
+
+  revokePreviousSecret(): void {
+    const id = this.recordId();
+    if (id === null) return;
+
+    this.confirm.run(
+      {
+        title: 'webhooks.rotate.revoke',
+        body: 'webhooks.rotate.revokePrompt',
+        confirmLabel: 'webhooks.rotate.revoke',
+        destructive: true,
+      },
+      () => this.api.revokePreviousSecret(id),
+      { success: 'webhooks.rotate.revokeSuccess', onSuccess: () => this.reload() },
     );
   }
 
