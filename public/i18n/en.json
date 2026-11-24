@@ -2651,6 +2651,8 @@
         "ar": "Arabic"
       },
       "fields": {
+        "seoTitle": "SEO title",
+        "seoDescription": "SEO description",
         "name": "Name",
         "localeSlug": "Slug (per locale)",
         "description": "Description",

@@ -2651,6 +2651,8 @@
         "ar": "العربية"
       },
       "fields": {
+        "seoTitle": "عنوان محركات البحث",
+        "seoDescription": "وصف محركات البحث",
         "name": "الاسم",
         "localeSlug": "المعرّف (لكل لغة)",
         "description": "الوصف",
