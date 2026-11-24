@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
-import { map, Observable, of, Subscription } from 'rxjs';
+import { catchError, exhaustMap, map, Observable, of, Subscription, take, takeWhile, timer } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { SessionStore } from '@core/auth/session.store';
@@ -34,7 +34,7 @@ import {
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import type { DropdownOption } from '@domain/models/dropdown-option.model';
-import { BillingApiService } from './billing-api.service';
+import { BillingApiService, type AutomaticRenewalState, type CapacityPacks } from './billing-api.service';
 import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
 import {
   BillingOverview,
@@ -91,6 +91,11 @@ export class BillingComponent {
     readiness: 'loading',
   });
   readonly busy = signal(false);
+  readonly automaticRenewalState = signal<AutomaticRenewalState | null>(null);
+  readonly capacityPacks = signal<CapacityPacks | null>(null);
+  staffPack: number | null = null;
+  branchPack: number | null = null;
+  readonly paymentReturnInvoice = signal<BillingInvoice | null>(null);
   readonly actionErrors = signal<string[]>([]);
   readonly confirmRetry = signal(false);
   readonly expired = signal(false);
@@ -129,6 +134,23 @@ export class BillingComponent {
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.reviewTimer));
     this.load();
+    const reference = new URLSearchParams(globalThis.location?.search ?? '').get('payment_return');
+    if (reference && /^[0-9a-f-]{36}$/i.test(reference)) {
+      timer(0, 5000).pipe(
+        take(24),
+        exhaustMap(() => this.api.paymentReturn(reference).pipe(catchError(() => of(null)))),
+        takeWhile((invoice) => !invoice || invoice.status === BillingInvoiceStatus.PENDING, true),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe((invoice) => {
+        if (invoice) {
+          this.paymentReturnInvoice.set(invoice);
+          if (invoice.status !== BillingInvoiceStatus.PENDING) {
+            this.loadOverview();
+            this.loadInvoices();
+          }
+        }
+      });
+    }
     effect((onCleanup) => {
       const access = this.overview()?.service_access;
       if (!access || !access.access_ends_at || !access.new_sales_allowed) return;
@@ -146,11 +168,75 @@ export class BillingComponent {
       }
     });
   }
+  private loadRenewalOptions(): void {
+    this.api.automaticRenewal().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (state) => this.automaticRenewalState.set(state ?? null), error: () => {},
+    });
+    this.api.capacityPacks().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (packs) => {
+        this.capacityPacks.set(packs ?? null);
+        const selected = packs?.pending ?? packs?.current ?? [];
+        this.staffPack = selected.find((pack) => pack.resource === 'staff')?.id ?? null;
+        this.branchPack = selected.find((pack) => pack.resource === 'branches')?.id ?? null;
+      },
+      error: () => {},
+    });
+  }
+
+  changeAutomaticRenewal(enabled: boolean, invoiceId?: number): void {
+    if (this.busy()) return;
+    this.dialog.open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+      data: {
+        title: 'billing.automaticRenewalTitle',
+        body: enabled ? 'billing.automaticRenewalConsent' : 'billing.automaticRenewalDisable',
+        confirmLabel: enabled ? 'billing.automaticRenewalEnable' : 'billing.automaticRenewalDisable',
+      },
+      panelClass: 'app-dialog-panel',
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmed) => {
+      if (confirmed) this.write(this.api.setAutomaticRenewal(enabled, invoiceId));
+    });
+  }
+
+  saveCapacityPacks(): void {
+    if (this.busy()) return;
+    const ids = [this.staffPack, this.branchPack].filter((id): id is number => id !== null);
+    this.write(this.api.setCapacityPacks(ids));
+  }
+
+  downloadReceipt(invoice: BillingInvoice): void {
+    this.api.receipt(invoice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = invoice.number + '.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      },
+      error: () => this.actionErrors.set(['billing.error']),
+    });
+  }
+
+  earlyRenewal(): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.actionErrors.set([]);
+    this.api.renew().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.load(); },
+      error: (error: ApiError) => { this.busy.set(false); this.actionErrors.set([error.message]); },
+    });
+  }
+  earlyRenewalAvailable(): boolean {
+    const term = this.overview()?.subscription;
+    if (!term || term.cancel_at_period_end || this.overview()?.service_access?.state !== 'active') return false;
+    const remaining = Date.parse(term.period_ends_at) - Date.now();
+    return remaining > 0 && remaining <= 7 * 86400_000;
+  }
   load(): void {
     this.loadOverview();
     this.loadPlans();
     this.loadInvoices();
     this.loadReadiness();
+    this.loadRenewalOptions();
   }
   loadOverview(): void {
     this.loadSection('overview', this.api.overview(), (data) => this.overview.set(data ?? null));

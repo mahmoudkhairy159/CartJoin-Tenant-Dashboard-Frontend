@@ -36,6 +36,8 @@ function setup() {
     invoices: vi.fn(() =>
       of({ items: [{ id: 9 }], pagination: { current_page: 1, last_page: 1 } }),
     ),
+    automaticRenewal: vi.fn(() => of({ available: false, enabled: false })),
+    capacityPacks: vi.fn(() => of({ offers: [], current: [], pending: null, effective_at: null })),
     readiness: vi.fn(() => of(null)),
     quote: vi.fn(() => {
       const quote: BillingQuote = {

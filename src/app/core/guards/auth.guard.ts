@@ -10,8 +10,13 @@ export const authGuard: CanMatchFn = (_route, segments) => {
     return true;
   }
 
+  const returnUrl = attemptedUrl(router, segments);
+  const workspace = router.parseUrl(returnUrl).queryParams['workspace'];
   return router.createUrlTree(['/auth/login'], {
-    queryParams: { returnUrl: attemptedUrl(router, segments) },
+    queryParams: {
+      returnUrl,
+      ...(typeof workspace === 'string' && /^[a-z0-9-]{1,100}$/i.test(workspace) ? { workspace } : {}),
+    },
   });
 };
 

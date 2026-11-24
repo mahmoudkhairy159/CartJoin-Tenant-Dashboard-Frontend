@@ -10074,6 +10074,17 @@
     "orderBadge": "Guest purchase"
   },
   "billing": {
+    "liveInvoiceHelp": "Pay the confirmed invoice in Billing to activate these terms.",
+    "activatePlan": "Continue to activation",
+    "automaticRenewalTitle": "Automatic renewal",
+    "automaticRenewalConsent": "Allow CartJoin to charge the card saved for this invoice at renewal, up to this invoice amount. You can turn this off at any time.",
+    "automaticRenewalEnable": "Enable automatic renewal",
+    "automaticRenewalDisable": "Disable automatic renewal",
+    "capacityPacks": "Capacity packs",
+    "noPack": "No pack",
+    "schedulePacks": "Schedule for renewal",
+    "downloadReceipt": "Download receipt",
+    "earlyRenewal": "Renew early",
     "launch": "Launch store",
     "launchPrompt": "Open your storefront to customers? Orders remain subject to your selling and billing checks.",
     "launched": "Store launched",
@@ -10739,6 +10750,7 @@
       "trial_expired": "Free trial ended",
       "active": "Active",
       "grace": "Renewal grace period",
+      "renewal_funded": "Paid renewal is being applied",
       "sales_restricted": "New sales paused",
       "cancelled": "Subscription ended",
       "tenant_inactive": "Store inactive"

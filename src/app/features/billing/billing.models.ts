@@ -57,7 +57,7 @@ export interface BillingOverview {
   downgrade_blockers: Record<string, number>;
   test_payments_available: boolean;
   service_access?: {
-    state: 'legacy' | 'trialing' | 'activation_required' | 'trial_expired' | 'active' | 'grace' | 'sales_restricted' | 'cancelled' | 'tenant_inactive';
+    state: 'legacy' | 'trialing' | 'activation_required' | 'trial_expired' | 'active' | 'grace' | 'sales_restricted' | 'renewal_funded' | 'cancelled' | 'tenant_inactive';
     access_ends_at: string | null;
     grace_ends_at: string | null;
     new_sales_allowed: boolean;
@@ -65,6 +65,7 @@ export interface BillingOverview {
 }
 export interface BillingQuote {
   quote_id: string;
+  live_payment_available?: boolean;
   expires_at: string;
   kind: 'activation' | 'upgrade' | 'scheduled';
   plan_id: number;
