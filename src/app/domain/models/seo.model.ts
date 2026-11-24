@@ -114,6 +114,7 @@ export interface SeoMeta {
   noindex: boolean;
   /** `null` when nothing has been overridden for this entity. */
   override_id: number | null;
+  public_url?: string | null;
   locale?: SeoLocale;
   overrides?: SeoMetaPayload | null;
   json_ld?: Record<string, unknown>;

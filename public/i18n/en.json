@@ -8420,6 +8420,7 @@
       "locale": "Metadata language",
       "locales": { "en": "English", "ar": "Arabic" },
       "preview": "Saved metadata preview",
+      "openPublishedPage": "Open published page",
       "reset": "Reset to inherited values",
       "discard": "Discard unsaved edits",
       "indexing": {

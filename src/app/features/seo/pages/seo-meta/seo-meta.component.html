@@ -259,6 +259,11 @@
 
   @if (meta(); as current) {
     <app-entity-card class="d-block mt-25" [title]="'seo.meta.preview' | translate">
+      @if (current.public_url; as url) {
+        <a class="d-inline-block mb-12" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ 'seo.meta.openPublishedPage' | translate }}
+        </a>
+      }
       <dl class="seo-meta__preview">
         @for (field of previewFields; track field[0]) {
           <dt>{{ ('seo.meta.fields.' + field[1]) | translate }}</dt>
