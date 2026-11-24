@@ -79,6 +79,11 @@
               {{ 'planAccess.reviewNotice' | translate }}
             </a>
           } @else {
+            @if (actionUrl(notification); as link) {
+              <a class="d-inline-block mt-25" [routerLink]="link">
+                {{ 'notifications.actions.openRecord' | translate }}
+              </a>
+            }
             <section class="mt-25">
               <app-json-viewer [title]="'notifications.inbox.payload' | translate" [data]="notification.data" />
             </section>

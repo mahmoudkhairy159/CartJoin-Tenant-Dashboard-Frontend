@@ -1,4 +1,5 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { NOTIFICATION_CAMPAIGN_PERMISSIONS } from '@features/notifications/notification-campaigns.permissions';
 import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { MY_STORE_PERMISSIONS } from '@features/my-store/my-store.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
@@ -982,7 +983,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-notification-3-line',
         children: [
           {
-            // Not gated: the module has no permission keys at all.
             label: 'nav.notificationsInbox',
             icon: 'ri-notification-3-line',
             route: '/notifications/inbox',
@@ -991,6 +991,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
             label: 'nav.notificationPreferences',
             icon: 'ri-settings-4-line',
             route: '/notifications/preferences',
+          },
+          {
+            label: 'notificationCampaigns.title',
+            icon: 'ri-mail-send-line',
+            route: '/notifications/campaigns',
+            permission: NOTIFICATION_CAMPAIGN_PERMISSIONS.show,
           },
         ],
       },

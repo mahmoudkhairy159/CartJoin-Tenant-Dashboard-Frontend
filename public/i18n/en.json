@@ -838,7 +838,106 @@
     "helpCenter": "Help centre",
     "discovery": "Global discovery"
   },
+  "notificationCampaigns": {
+    "refresh": "Refresh",
+    "audienceModes": {
+      "all": "All eligible customers",
+      "selected": "Selected customers",
+      "segment": "Saved segment"
+    },
+    "title": "Offer campaigns",
+    "loading": "Loading offer campaigns",
+    "unavailable": "Offer campaigns are unavailable for this store.",
+    "loadError": "Could not load offer campaigns.",
+    "recordUnavailable": "This campaign or saved audience is unavailable.",
+    "empty": "No offer campaigns yet",
+    "campaign": "Campaign",
+    "statusLabel": "Status",
+    "scheduledAt": "Scheduled for",
+    "recipients": "Audience processed",
+    "eligibility": "Offers use email. Recipients need a verified address and current consent for offers from this store.",
+    "newDraft": "New draft",
+    "editDraft": "Edit draft",
+    "saved": "Draft saved",
+    "save": "Save draft",
+    "audience": "Audience",
+    "audienceAll": "All eligible customers",
+    "audienceSelected": "Selected customers",
+    "audienceSegment": "Saved segment",
+    "customerIds": "Customer IDs, separated by commas",
+    "segment": "Saved segment",
+    "selectSegment": "Choose a segment",
+    "subject": "Subject",
+    "message": "Message",
+    "actionUrl": "Storefront path (optional)",
+    "preview": "Preview",
+    "estimate": "Estimated recipients: {{count}}. Eligibility is checked again before sending.",
+    "test": "Send test to my inbox",
+    "testQueued": "The in-app test is queued.",
+    "scheduleTime": "Send time ({{zone}})",
+    "schedule": "Schedule",
+    "sendNow": "Send now",
+    "cancel": "Cancel campaign",
+    "deliveries": "Email delivery outcomes",
+    "futureDate": "Enter a future date and time.",
+    "copyValidation": "Enter a subject and message in both languages. If provided, use a relative storefront path.",
+    "idsValidation": "Enter between 1 and 500 valid customer IDs.",
+    "segmentRequired": "Choose a saved segment.",
+    "createSegment": "Create an audience segment",
+    "segmentName": "Name",
+    "segmentLanguage": "Customer language",
+    "anyLanguage": "Any language",
+    "purchasedLastDays": "Purchased within the last number of days",
+    "saveSegment": "Save segment",
+    "segmentSaved": "Segment saved.",
+    "segmentNameUsed": "A segment with that name already exists.",
+    "segmentValidation": "Enter a name and at least one criterion. Purchase history accepts 1 to 365 days.",
+    "segmentsError": "Could not load saved segments.",
+    "language": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "processing": "Processing",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "partial": "Partially completed",
+      "failed": "Failed"
+    },
+    "delivery": {
+      "pending": "Pending",
+      "processing": "In progress",
+      "retry": "Scheduled retry",
+      "accepted": "Provider accepted",
+      "failed": "Failed",
+      "suppressed": "Skipped",
+      "unknown": "Unknown outcome",
+      "cancelled": "Cancelled",
+      "partial": "Partial",
+      "accepted_test": "Test accepted"
+    },
+    "confirm": {
+      "send": {
+        "title": "Send this offer now?",
+        "body": "The campaign will queue email to eligible customers in this audience.",
+        "success": "Campaign queued."
+      },
+      "schedule": {
+        "title": "Schedule this offer?",
+        "body": "The campaign will queue email at the selected time and recheck recipient eligibility.",
+        "success": "Campaign scheduled."
+      },
+      "cancel": {
+        "title": "Cancel this campaign?",
+        "body": "Cancellation stops remaining work. Email already submitted to the provider can still arrive.",
+        "success": "Campaign cancelled."
+      }
+    }
+  },
   "notifications": {
+    "actions": { "openRecord": "Open related record" },
     "title": "Notifications",
     "emptyValue": "—",
     "list": {

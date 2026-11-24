@@ -24,7 +24,6 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PageStatus } from '@shared/utils/page-status';
 import {
-  NOTIFICATION_CHANNELS,
   NotificationChannel,
   NotificationSubscription,
   NotificationTopic,
@@ -76,7 +75,7 @@ export class NotificationPreferencesComponent {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly channels = NOTIFICATION_CHANNELS;
+  readonly channels = ['database'] as const;
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -101,7 +100,7 @@ export class NotificationPreferencesComponent {
         subscribed: subscription !== undefined,
         // A subscription's channels, or the topic's own defaults when it has
         // none of its own — the payload omits channels in that case.
-        channels: subscription?.channels ?? topic.channels ?? [],
+        channels: (subscription?.channels ?? topic.channels ?? ['database']).filter((channel) => channel === 'database'),
       };
     }),
   );

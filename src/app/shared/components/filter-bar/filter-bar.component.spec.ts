@@ -96,7 +96,9 @@ describe('FilterBarComponent', () => {
     openFiltersPopover();
     const select = document.querySelector('.tagus-form-group mat-select') as HTMLElement | null;
     expect(select).not.toBeNull();
-    expect(select?.getAttribute('aria-label')).toBe('Active');
+    const labelIds = select?.getAttribute('aria-labelledby')?.split(' ') ?? [];
+    const labels = labelIds.map((id) => document.getElementById(id)?.textContent?.trim());
+    expect(labels).toContain('Active');
 
     // mat-select renders its options in a second overlay container, outside
     // the popover — open it and read them from the document body.

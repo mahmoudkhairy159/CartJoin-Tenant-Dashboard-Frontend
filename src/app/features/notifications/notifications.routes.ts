@@ -1,18 +1,21 @@
 import { Routes } from '@angular/router';
+import { permissionGuard } from '@core/guards/permission.guard';
+import { NOTIFICATION_CAMPAIGN_PERMISSIONS } from './notification-campaigns.permissions';
 
-/**
- * **No `permissionGuard` anywhere.** Every route in
- * `Modules/Notification/routes/tenant-api.php` is `auth:tenant-api` only and
- * the module ships no `tenant_acl.php`, so an operator's own inbox and their
- * own subscription preferences are not gated — see
- * `notifications.permissions.ts`, which exists to record exactly that.
- *
- * `inbox` rather than `''` because the header bell links to
- * `/notifications/inbox`, and a bare `/notifications` would otherwise be a
- * second address for the same screen.
- */
 export const notificationsRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inbox' },
+  {
+    path: 'campaigns',
+    canMatch: [permissionGuard],
+    loadComponent: () => import('./pages/notification-campaigns/notification-campaigns.component').then(
+      (module) => module.NotificationCampaignsComponent,
+    ),
+    data: {
+      permission: NOTIFICATION_CAMPAIGN_PERMISSIONS.show,
+      title: 'notificationCampaigns.title',
+      breadcrumb: 'notificationCampaigns.title',
+    },
+  },
   {
     path: 'inbox',
     loadComponent: () =>

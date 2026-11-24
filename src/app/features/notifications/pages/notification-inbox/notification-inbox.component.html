@@ -18,7 +18,7 @@
       variant="secondary"
       icon="ri-check-double-line"
       testId="mark-all-as-read"
-      [disabled]="markingAll()"
+      [disabled]="markingAll() || markingId() !== null || !hasUnread()"
       (clicked)="markAllAsRead()"
     >
       {{ 'notifications.inbox.markAllAsRead' | translate }}
@@ -106,13 +106,16 @@
                 type="button"
                 mat-button
                 class="gray"
-                [disabled]="markingId() !== null"
+                [disabled]="markingId() !== null || markingAll()"
                 [attr.data-testid]="'notification-mark-read-' + row.id"
                 (click)="markAsRead(row)"
               >
                 {{ 'notifications.inbox.markAsRead' | translate }}
               </button>
             }
+            <button type="button" mat-button [disabled]="markingId() !== null || markingAll()" (click)="dismiss(row)">
+              {{ 'actions.dismiss' | translate }}
+            </button>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

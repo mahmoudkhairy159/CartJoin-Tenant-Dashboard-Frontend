@@ -52,7 +52,6 @@ import { STORE_SETTINGS_PERMISSIONS } from '@features/store-settings/store-setti
 import { FEATURE_POLICY_PERMISSIONS } from '@features/feature-policies/feature-policy.permissions';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
-import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
 import {
   CMS_PAGE_PERMISSIONS,
   CONTENT_BLOCK_PERMISSIONS,
@@ -852,11 +851,9 @@ export const routes: Routes = [
       },
       {
         path: 'webhooks',
-        canMatch: [permissionGuard],
         loadChildren: () =>
           import('@features/webhooks/webhooks.routes').then((module) => module.webhooksRoutes),
         data: {
-          permission: WEBHOOK_PERMISSIONS.show,
           title: 'webhooks.title',
           breadcrumb: 'webhooks.title',
         },
@@ -886,7 +883,7 @@ export const routes: Routes = [
         },
       },
       {
-        // No `canMatch`: notifications carry no permission keys on this guard.
+        // Inbox and preferences only require authentication. The campaign child checks its own permission.
         path: 'notifications',
         loadChildren: () =>
           import('@features/notifications/notifications.routes').then(

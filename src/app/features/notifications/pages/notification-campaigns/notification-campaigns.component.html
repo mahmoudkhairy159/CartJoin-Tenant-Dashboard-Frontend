@@ -1,0 +1,250 @@
+<app-entity-card
+  [title]="'notificationCampaigns.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  @if (pageStatus() === 'ready') {
+    <div entityCardActions class="campaign-actions">
+      <app-action-button variant="secondary" icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
+        {{ 'notificationCampaigns.refresh' | translate }}
+      </app-action-button>
+      @if (canManage()) {
+        <app-action-button variant="primary" icon="ri-add-line" [disabled]="busy()" (clicked)="startDraft()">
+          {{ 'notificationCampaigns.newDraft' | translate }}
+        </app-action-button>
+      }
+    </div>
+  }
+
+  @if (pageStatus() === 'unavailable') {
+    <app-alert tone="info">{{ 'notificationCampaigns.unavailable' | translate }}</app-alert>
+  } @else if (pageStatus() === 'error') {
+    <app-alert tone="danger">{{ 'notificationCampaigns.loadError' | translate }}</app-alert>
+    <button type="button" mat-button (click)="load()">{{ 'actions.retry' | translate }}</button>
+  } @else if (pageStatus() === 'loading' && !page()) {
+    <app-loading-block layout="cards" [label]="'notificationCampaigns.loading' | translate" />
+  } @else {
+    <p class="muted-color">{{ 'notificationCampaigns.eligibility' | translate }}</p>
+    @if (page(); as currentPage) {
+      @if (currentPage.items.length) {
+        <div class="campaign-table-wrap">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'notificationCampaigns.campaign' | translate }}</th>
+                <th scope="col">{{ 'notificationCampaigns.statusLabel' | translate }}</th>
+                <th scope="col">{{ 'notificationCampaigns.scheduledAt' | translate }}</th>
+                <th scope="col">{{ 'notificationCampaigns.recipients' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of currentPage.items; track row.id) {
+                <tr>
+                  <td>
+                    <button type="button" mat-button [disabled]="busy()" (click)="select(row)">
+                      <bdi>{{ row.translations[language()].title }}</bdi>
+                    </button>
+                  </td>
+                  <td>{{ 'notificationCampaigns.status.' + row.status | translate }}</td>
+                  <td>{{ formatDate(row.scheduled_at) }}</td>
+                  <td>{{ row.recipients_count }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginator
+          [data]="currentPage"
+          [pageSizeOptions]="pageSizes"
+          [disabled]="busy() || pageStatus() === 'loading'"
+          (pageChange)="load($event)"
+        />
+      } @else {
+        <app-empty-state icon="ri-mail-line" [title]="'notificationCampaigns.empty' | translate" />
+      }
+    }
+
+    @if (error()) {
+      <app-alert tone="danger">{{ error() | translate }}</app-alert>
+    }
+
+    @if (selected(); as record) {
+      <section class="campaign-detail">
+        <h3 dir="auto">{{ record.translations[language()].title }}</h3>
+        <p>
+          {{ 'notificationCampaigns.status.' + record.status | translate }} ·
+          {{ 'notificationCampaigns.audienceModes.' + record.audience_mode | translate }}
+        </p>
+        @if (deliveryCounts().length) {
+          <h4>{{ 'notificationCampaigns.deliveries' | translate }}</h4>
+          <dl class="campaign-counts">
+            @for (count of deliveryCounts(); track count[0]) {
+              <div>
+                <dt>{{ 'notificationCampaigns.delivery.' + count[0] | translate }}</dt>
+                <dd>{{ count[1] }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        @if (record.status !== 'draft' || !canManage()) {
+          <div class="campaign-fields">
+            @for (locale of locales; track locale) {
+              <article [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
+                <h4>{{ record.translations[locale].title }}</h4>
+                <p class="campaign-copy">{{ record.translations[locale].message }}</p>
+              </article>
+            }
+          </div>
+        }
+        <div class="campaign-actions">
+          @if (canSend() && (record.status === 'draft' || record.status === 'scheduled')) {
+            <label>
+              <span>{{ 'notificationCampaigns.scheduleTime' | translate: { zone: localTimeZone } }}</span>
+              <input type="datetime-local" class="input-control" [formControl]="scheduledAt" />
+            </label>
+            <app-action-button
+              variant="secondary"
+              icon="ri-calendar-line"
+              [disabled]="busy() || editor.dirty || !scheduledAt.value"
+              (clicked)="execute('schedule')"
+            >{{ 'notificationCampaigns.schedule' | translate }}</app-action-button>
+            <app-action-button
+              variant="primary"
+              icon="ri-send-plane-line"
+              [disabled]="busy() || editor.dirty"
+              (clicked)="execute('send')"
+            >{{ 'notificationCampaigns.sendNow' | translate }}</app-action-button>
+          }
+          @if (canCancel() && (record.status === 'draft' || record.status === 'scheduled' || record.status === 'processing')) {
+            <app-action-button variant="secondary" icon="ri-close-line" [disabled]="busy()" (clicked)="execute('cancel')">
+              {{ 'notificationCampaigns.cancel' | translate }}
+            </app-action-button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (canManage() && (!selected() || selected()?.status === 'draft')) {
+      <form class="campaign-detail" [formGroup]="editor" (ngSubmit)="save()">
+        <h3>{{ (selected() ? 'notificationCampaigns.editDraft' : 'notificationCampaigns.newDraft') | translate }}</h3>
+        <fieldset [disabled]="busy()">
+          <div class="campaign-fields">
+            <label>
+              <span>{{ 'notificationCampaigns.audience' | translate }}</span>
+              <select class="input-control" formControlName="audience">
+                <option value="all">{{ 'notificationCampaigns.audienceAll' | translate }}</option>
+                <option value="selected">{{ 'notificationCampaigns.audienceSelected' | translate }}</option>
+                <option value="segment">{{ 'notificationCampaigns.audienceSegment' | translate }}</option>
+              </select>
+            </label>
+            @if (editor.controls.audience.value === 'selected') {
+              <label>
+                <span>{{ 'notificationCampaigns.customerIds' | translate }}</span>
+                <input type="text" class="input-control" formControlName="customerIds" dir="ltr" />
+              </label>
+            }
+            @if (editor.controls.audience.value === 'segment') {
+              <label>
+                <span>{{ 'notificationCampaigns.segment' | translate }}</span>
+                <select class="input-control" formControlName="segmentId">
+                  <option [ngValue]="null">{{ 'notificationCampaigns.selectSegment' | translate }}</option>
+                  @for (segment of segments(); track segment.id) {
+                    <option [ngValue]="segment.id">{{ segment.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+
+          <div class="campaign-fields" formGroupName="translations">
+            @for (locale of locales; track locale) {
+              <fieldset [formGroupName]="locale">
+                <legend>{{ 'notificationCampaigns.language.' + locale | translate }}</legend>
+                <label>
+                  <span>{{ 'notificationCampaigns.subject' | translate }}</span>
+                  <input
+                    type="text" maxlength="255" class="input-control" formControlName="title"
+                    [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" required
+                  />
+                </label>
+                <label>
+                  <span>{{ 'notificationCampaigns.message' | translate }}</span>
+                  <textarea
+                    class="input-control" rows="4" maxlength="5000" formControlName="message"
+                    [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" required
+                  ></textarea>
+                </label>
+              </fieldset>
+            }
+          </div>
+
+          <label>
+            <span>{{ 'notificationCampaigns.actionUrl' | translate }}</span>
+            <input type="text" class="input-control" formControlName="actionUrl" dir="ltr" placeholder="/shop" />
+          </label>
+          <div class="campaign-actions">
+            <app-action-button variant="primary" icon="ri-save-line" [disabled]="busy()" type="submit">
+              {{ 'notificationCampaigns.save' | translate }}
+            </app-action-button>
+            <app-action-button variant="secondary" icon="ri-eye-line" [disabled]="busy()" (clicked)="previewDraft()">
+              {{ 'notificationCampaigns.preview' | translate }}
+            </app-action-button>
+            @if (canSend()) {
+              <app-action-button variant="secondary" icon="ri-inbox-line" [disabled]="busy()" (clicked)="testDraft()">
+                {{ 'notificationCampaigns.test' | translate }}
+              </app-action-button>
+            }
+          </div>
+        </fieldset>
+      </form>
+
+      @if (preview(); as estimate) {
+        <section class="campaign-detail" aria-live="polite">
+          <h3>{{ 'notificationCampaigns.preview' | translate }}</h3>
+          <p>{{ 'notificationCampaigns.estimate' | translate: { count: estimate.estimated_recipients } }}</p>
+          <div class="campaign-fields">
+            @for (locale of locales; track locale) {
+              <article [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
+                <h4>{{ estimate.translations[locale].title }}</h4>
+                <p class="campaign-copy">{{ estimate.translations[locale].message }}</p>
+              </article>
+            }
+          </div>
+          @if (estimate.action_url) {
+            <p><bdi dir="ltr">{{ estimate.action_url }}</bdi></p>
+          }
+        </section>
+      }
+
+      @if (editor.controls.audience.value === 'segment') {
+        <form class="campaign-detail" [formGroup]="segmentForm" (ngSubmit)="saveSegment()">
+          <h3>{{ 'notificationCampaigns.createSegment' | translate }}</h3>
+          @if (segmentsError()) {
+            <app-alert tone="danger">{{ 'notificationCampaigns.segmentsError' | translate }}</app-alert>
+            <button type="button" mat-button (click)="loadSegments()">{{ 'actions.retry' | translate }}</button>
+          }
+          <fieldset class="campaign-fields" [disabled]="busy()">
+            <label>
+              <span>{{ 'notificationCampaigns.segmentName' | translate }}</span>
+              <input type="text" class="input-control" maxlength="100" formControlName="name" required />
+            </label>
+            <label>
+              <span>{{ 'notificationCampaigns.segmentLanguage' | translate }}</span>
+              <select class="input-control" formControlName="language">
+                <option value="">{{ 'notificationCampaigns.anyLanguage' | translate }}</option>
+                <option value="en">{{ 'notificationCampaigns.language.en' | translate }}</option>
+                <option value="ar">{{ 'notificationCampaigns.language.ar' | translate }}</option>
+              </select>
+            </label>
+            <label>
+              <span>{{ 'notificationCampaigns.purchasedLastDays' | translate }}</span>
+              <input type="number" class="input-control" min="1" max="365" formControlName="purchasedLastDays" />
+            </label>
+          </fieldset>
+          <app-action-button variant="secondary" icon="ri-save-line" [disabled]="busy()" type="submit">
+            {{ 'notificationCampaigns.saveSegment' | translate }}
+          </app-action-button>
+        </form>
+      }
+    }
+  }
+</app-entity-card>

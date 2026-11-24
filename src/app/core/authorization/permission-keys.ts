@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 65e49689. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 60459349. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 328 permission keys from 45 module tenant_acl.php files,
+// 332 permission keys from 46 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -150,6 +150,11 @@ export type PermissionKey =
   | 'marketplace-cases.review'
   | 'marketplace-operations.show'
   | 'marketplace-policies.publish'
+  // Notification
+  | 'notification-campaigns.cancel'
+  | 'notification-campaigns.manage'
+  | 'notification-campaigns.send'
+  | 'notification-campaigns.show'
   // Order
   | 'orders.add_note'
   | 'orders.amend'
@@ -316,8 +321,8 @@ export type PermissionKey =
   | 'support-tickets.assign'
   | 'support-tickets.escalate'
   | 'support-tickets.reply'
-  | 'support-tickets.transition'
   | 'support-tickets.show'
+  | 'support-tickets.transition'
   | 'support-tickets.update'
   // Tax
   | 'taxes.create'
@@ -522,6 +527,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'navigation-menus.destroy',
   'navigation-menus.show',
   'navigation-menus.update',
+  'notification-campaigns.cancel',
+  'notification-campaigns.manage',
+  'notification-campaigns.send',
+  'notification-campaigns.show',
   'order-drafts.manage',
   'orders.add_note',
   'orders.amend',
@@ -656,8 +665,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'support-tickets.assign',
   'support-tickets.escalate',
   'support-tickets.reply',
-  'support-tickets.transition',
   'support-tickets.show',
+  'support-tickets.transition',
   'support-tickets.update',
   'tags.show',
   'taxes.create',

@@ -38,7 +38,13 @@ export interface NotificationTopicRef {
  * one collection and it is always the reader's own; the prefix is kept so the
  * shared bell component ports across unchanged.
  */
+export interface NotificationUnreadCount {
+  unread_count: number;
+}
+
 export interface MyNotification {
+  action_url?: string | null;
+  category?: string;
   id: number;
   title: string;
   message: string;
@@ -55,6 +61,7 @@ export interface MyNotification {
 
 /** `markAllAsRead` returns how many rows it flipped. */
 export interface MarkAllAsReadResult {
+  unread_count?: number;
   count: number;
 }
 

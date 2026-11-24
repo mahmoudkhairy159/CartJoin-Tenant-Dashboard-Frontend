@@ -9,6 +9,7 @@ import { toQueryParams } from '@core/api/query-params.util';
 import {
   MarkAllAsReadResult,
   MyNotification,
+  NotificationUnreadCount,
   NotificationSubscription,
   NotificationTopic,
   TopicSubscriptionPayload,
@@ -69,8 +70,8 @@ export class NotificationsApiService {
   listMine(
     query: NotificationInboxQuery = {},
     options: { background?: boolean } = {},
-  ): Observable<Paginated<MyNotification> | undefined> {
-    return this.api.get<Paginated<MyNotification>>(this.resourcePath, {
+  ): Observable<Paginated<MyNotification> & Partial<NotificationUnreadCount> | undefined> {
+    return this.api.get<Paginated<MyNotification> & Partial<NotificationUnreadCount>>(this.resourcePath, {
       params: toQueryParams(notificationInboxParams(query)),
       context: options.background ? new HttpContext().set(SKIP_GLOBAL_LOADING, true) : undefined,
     });
@@ -81,8 +82,8 @@ export class NotificationsApiService {
   }
 
   /** Returns the updated row, which the caller may ignore. */
-  markMineAsRead(id: number): Observable<MyNotification | undefined> {
-    return this.api.post<MyNotification>(`${this.resourcePath}/${id}/mark-as-read`);
+  markMineAsRead(id: number): Observable<(MyNotification & Partial<NotificationUnreadCount>) | undefined> {
+    return this.api.post<MyNotification & Partial<NotificationUnreadCount>>(`${this.resourcePath}/${id}/mark-as-read`);
   }
 
   markAllMineAsRead(): Observable<MarkAllAsReadResult | undefined> {
@@ -111,5 +112,8 @@ export class NotificationsApiService {
       `${this.resourcePath}/topics/unsubscribe`,
       payload,
     );
+  }
+  dismissMine(id: number): Observable<NotificationUnreadCount | undefined> {
+    return this.api.post<NotificationUnreadCount>(`${this.resourcePath}/${id}/dismiss`);
   }
 }

@@ -156,6 +156,11 @@ export class NotificationDetailComponent {
     });
   }
 
+  actionUrl(row: MyNotification): string | null {
+    const url = row.action_url;
+    return url && /^\/(?!\/)[^\s\\]*$/.test(url) ? url : null;
+  }
+
   backToInbox(): void {
     void this.router.navigate(['/notifications/inbox']);
   }

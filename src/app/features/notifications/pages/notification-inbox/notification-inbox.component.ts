@@ -5,6 +5,7 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -102,6 +103,13 @@ export class NotificationInboxComponent implements OnInit {
   readonly statusVariant = notificationStatusVariant;
   readonly markingId = signal<number | null>(null);
   readonly markingAll = signal(false);
+  readonly hasUnread = computed(() => {
+    const page = this.page();
+    if (page && 'unread_count' in page && typeof page.unread_count === 'number') {
+      return page.unread_count > 0;
+    }
+    return page?.items.some((row) => !row.is_read) ?? false;
+  });
 
   private list!: ListPageController<MyNotification, NotificationInboxFilters>;
 
@@ -219,8 +227,27 @@ export class NotificationInboxComponent implements OnInit {
     return formatBackendUtcDateTime(value, this.locale, 'medium', this.dash());
   }
 
+  dismiss(row: MyNotification): void {
+    if (this.markingId() !== null || this.markingAll()) return;
+
+    this.markingId.set(row.id);
+    this.api.dismissMine(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.markingId.set(null);
+          this.list.retry();
+          this.transport.refresh();
+        },
+        error: (error: ApiError) => {
+          this.markingId.set(null);
+          this.toast.error(error.message || 'errors.generic');
+        },
+      });
+  }
+
   markAsRead(row: MyNotification): void {
-    if (row.is_read || this.markingId() !== null) {
+    if (row.is_read || this.markingId() !== null || this.markingAll()) {
       return;
     }
 
@@ -244,7 +271,7 @@ export class NotificationInboxComponent implements OnInit {
 
   /** Answers how many rows it flipped, which is worth reporting back. */
   markAllAsRead(): void {
-    if (this.markingAll()) {
+    if (this.markingAll() || this.markingId() !== null || !this.hasUnread()) {
       return;
     }
 

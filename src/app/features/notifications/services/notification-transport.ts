@@ -1,10 +1,11 @@
 import { onDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, Signal, computed, inject, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { DestroyRef, Injectable, Signal, inject, signal } from '@angular/core';
+import { Observable, Subscription, finalize } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
-import { MyNotification } from '../models/notification.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { MyNotification, NotificationUnreadCount } from '../models/notification.model';
 import { NOTIFICATION_BELL_PAGE_SIZE } from '../models/notification-filters.model';
 import { NotificationsApiService } from './notifications-api.service';
 
@@ -69,24 +70,22 @@ export const NOTIFICATION_POLL_INTERVAL_MS = 60_000;
 export class PollingNotificationTransport implements NotificationTransport {
   private readonly api = inject(NotificationsApiService);
   private readonly document = inject(DOCUMENT);
+  private readonly toast = inject(ToastService);
 
   private readonly rows = signal<readonly MyNotification[]>([]);
   private readonly state = signal<NotificationTransportStatus>('idle');
   private readonly isPaused = signal(false);
+  private readonly totalUnread = signal(0);
 
   readonly notifications = this.rows.asReadonly();
   readonly status = this.state.asReadonly();
   readonly paused = this.isPaused.asReadonly();
 
-  /**
-   * Derived from the loaded page, not from a separate counter: no endpoint
-   * returns an unread total, and inventing one from `pagination.total` would
-   * count read rows too.
-   */
-  readonly unreadCount = computed(() => this.rows().filter((row) => !row.is_read).length);
+  readonly unreadCount = this.totalUnread.asReadonly();
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private request: Subscription | null = null;
+  private mutation: Subscription | null = null;
   private running = false;
   private readonly onVisibilityChange = (): void => this.syncWithVisibility();
 
@@ -111,6 +110,11 @@ export class PollingNotificationTransport implements NotificationTransport {
     this.document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.clearTimer();
     this.cancelRequest();
+    this.mutation?.unsubscribe();
+    this.mutation = null;
+    this.rows.set([]);
+    this.totalUnread.set(0);
+    this.state.set('idle');
     this.isPaused.set(false);
   }
 
@@ -121,33 +125,36 @@ export class PollingNotificationTransport implements NotificationTransport {
     this.fetch();
   }
 
-  /**
-   * Optimistic: the row is flipped locally the moment the request is issued, so
-   * the badge drops immediately. A failure re-fetches rather than trying to undo
-   * the flip, which keeps the displayed state server-authoritative.
-   */
   markAsRead(id: number): void {
     const target = this.rows().find((row) => row.id === id);
-    if (!target || target.is_read) {
-      return;
-    }
+    if (!target || target.is_read) return;
 
-    this.patchRow(id, { is_read: true });
-
-    this.api.markMineAsRead(id).subscribe({
-      error: () => this.refresh(),
-    });
+    this.acknowledge(this.api.markMineAsRead(id), () => this.patchRow(id, { is_read: true }));
   }
 
   markAllAsRead(): void {
-    if (this.unreadCount() === 0) {
-      return;
-    }
+    if (this.unreadCount() === 0) return;
 
-    this.rows.update((rows) => rows.map((row) => (row.is_read ? row : { ...row, is_read: true })));
+    this.acknowledge(this.api.markAllMineAsRead(), () =>
+      this.rows.update((rows) => rows.map((row) => (row.is_read ? row : { ...row, is_read: true }))),
+    );
+  }
 
-    this.api.markAllMineAsRead().subscribe({
-      error: () => this.refresh(),
+  private acknowledge(
+    request: Observable<Partial<NotificationUnreadCount> | undefined>,
+    updateRows: () => void,
+  ): void {
+    if (this.mutation && !this.mutation.closed) return;
+    this.cancelRequest();
+    this.mutation = request.pipe(finalize(() => {
+      this.mutation = null;
+      this.refresh();
+    })).subscribe({
+      next: (result) => {
+        updateRows();
+        if (typeof result?.unread_count === 'number') this.totalUnread.set(result.unread_count);
+      },
+      error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),
     });
   }
 
@@ -191,6 +198,7 @@ export class PollingNotificationTransport implements NotificationTransport {
   }
 
   private fetch(): void {
+    if (this.mutation && !this.mutation.closed) return;
     // A slow poll must not stack behind the next tick, and a late response must
     // never replace a newer one.
     this.cancelRequest();
@@ -200,7 +208,9 @@ export class PollingNotificationTransport implements NotificationTransport {
       .listMine({ page: 1, per_page: NOTIFICATION_BELL_PAGE_SIZE }, { background: true })
       .subscribe({
         next: (page) => {
-          this.rows.set(page?.items ?? []);
+          const rows = page?.items ?? [];
+          this.rows.set(rows);
+          this.totalUnread.set(page?.unread_count ?? rows.filter((row) => !row.is_read).length);
           this.state.set('ready');
         },
         error: (_error: ApiError) => {
