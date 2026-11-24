@@ -31,11 +31,14 @@ export interface NotificationCampaign {
   recipients_count: number;
   created_at: string;
   scheduled_at: string | null;
+  schedule_timezone?: string;
+  channel_availability?: { email?: boolean };
   delivery_counts?: Record<string, Record<string, number>>;
 }
 
 export interface CampaignPreview {
   estimated_recipients: number;
+  channel_availability?: { email?: boolean };
   translations: CampaignCopy;
   action_url: string | null;
 }

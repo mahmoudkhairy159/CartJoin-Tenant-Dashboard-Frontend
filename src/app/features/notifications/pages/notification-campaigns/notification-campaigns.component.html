@@ -95,22 +95,25 @@
             }
           </div>
         }
+        @if (canSend() && emailUnavailable() && (record.status === 'draft' || record.status === 'scheduled')) {
+          <app-alert tone="warning">{{ 'notificationCampaigns.emailUnavailable' | translate }}</app-alert>
+        }
         <div class="campaign-actions">
           @if (canSend() && (record.status === 'draft' || record.status === 'scheduled')) {
             <label>
-              <span>{{ 'notificationCampaigns.scheduleTime' | translate: { zone: localTimeZone } }}</span>
+              <span>{{ 'notificationCampaigns.scheduleTime' | translate: { zone: scheduleTimezone() } }}</span>
               <input type="datetime-local" class="input-control" [formControl]="scheduledAt" />
             </label>
             <app-action-button
               variant="secondary"
               icon="ri-calendar-line"
-              [disabled]="busy() || editor.dirty || !scheduledAt.value"
+              [disabled]="busy() || emailUnavailable() || editor.dirty || !scheduledAt.value"
               (clicked)="execute('schedule')"
             >{{ 'notificationCampaigns.schedule' | translate }}</app-action-button>
             <app-action-button
               variant="primary"
               icon="ri-send-plane-line"
-              [disabled]="busy() || editor.dirty"
+              [disabled]="busy() || emailUnavailable() || editor.dirty"
               (clicked)="execute('send')"
             >{{ 'notificationCampaigns.sendNow' | translate }}</app-action-button>
           }

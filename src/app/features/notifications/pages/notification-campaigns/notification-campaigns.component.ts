@@ -12,6 +12,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { NotificationUserType } from '@domain/enums/notification-user-type';
+import { scheduleInputValue, scheduleInstant } from '@features/flash-sales/pages/flash-sale-form/flash-sale-schedule';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -59,10 +60,10 @@ export class NotificationCampaignsComponent {
   readonly locales = LOCALES;
   readonly language = inject(I18nService).language;
   readonly pageSizes = PAGE_SIZES;
-  readonly localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   readonly page = signal<Paginated<NotificationCampaign> | null>(null);
   readonly pageStatus = signal<'loading' | 'ready' | 'unavailable' | 'error'>('loading');
   readonly selected = signal<NotificationCampaign | null>(null);
+  readonly scheduleTimezone = computed(() => this.selected()?.schedule_timezone ?? 'UTC');
   readonly preview = signal<CampaignPreview | null>(null);
   readonly segments = signal<CampaignSegment[]>([]);
   readonly segmentsError = signal(false);
@@ -70,6 +71,7 @@ export class NotificationCampaignsComponent {
   readonly busy = signal(false);
   readonly canManage = computed(() => this.permissions.has(this.session.tenantAdmin()?.role, NOTIFICATION_CAMPAIGN_PERMISSIONS.manage));
   readonly canSend = computed(() => this.permissions.has(this.session.tenantAdmin()?.role, NOTIFICATION_CAMPAIGN_PERMISSIONS.send));
+  readonly emailUnavailable = computed(() => this.selected()?.channel_availability?.email === false);
   readonly canCancel = computed(() => this.permissions.has(this.session.tenantAdmin()?.role, NOTIFICATION_CAMPAIGN_PERMISSIONS.cancel));
   readonly deliveryCounts = computed(() => Object.entries(this.selected()?.delivery_counts?.['email'] ?? {}));
 
@@ -187,10 +189,13 @@ export class NotificationCampaignsComponent {
     const record = this.selected();
     if (!record || this.busy()) return;
     if (action === 'cancel' && (!this.canCancel() || !['draft', 'scheduled', 'processing'].includes(record.status))) return;
-    if (action !== 'cancel' && (!this.canSend() || this.editor.dirty || !['draft', 'scheduled'].includes(record.status))) return;
+    if (action !== 'cancel' && (!this.canSend() || this.emailUnavailable() || this.editor.dirty
+      || !['draft', 'scheduled'].includes(record.status))) return;
 
-    const schedule = action === 'schedule' ? new Date(this.scheduledAt.value) : null;
-    if (schedule && (!Number.isFinite(schedule.getTime()) || schedule.getTime() <= Date.now())) {
+    const schedule = action === 'schedule'
+      ? scheduleInstant(this.scheduledAt.value, this.scheduleTimezone(), record.scheduled_at)
+      : null;
+    if (action === 'schedule' && (!schedule || Date.parse(schedule) <= Date.now())) {
       this.error.set('notificationCampaigns.futureDate');
       return;
     }
@@ -204,7 +209,7 @@ export class NotificationCampaignsComponent {
       this.error.set('');
       const request = action === 'cancel'
         ? this.api.cancel(record.id)
-        : schedule ? this.api.schedule(record.id, schedule.toISOString()) : this.api.send(record.id);
+        : schedule ? this.api.schedule(record.id, schedule) : this.api.send(record.id);
       return request.pipe(finalize(() => this.busy.set(false)));
     }), {
       success: `notificationCampaigns.confirm.${action}.success`,
@@ -258,7 +263,7 @@ export class NotificationCampaignsComponent {
       translations: { en: record?.translations.en ?? blank, ar: record?.translations.ar ?? blank },
       actionUrl: record?.action_url ?? '',
     }, { emitEvent: false });
-    this.scheduledAt.reset('', { emitEvent: false });
+    this.scheduledAt.reset(scheduleInputValue(record?.scheduled_at ?? null, this.scheduleTimezone()), { emitEvent: false });
     this.preview.set(null);
     this.draftRequest = null;
     this.error.set('');
