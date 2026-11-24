@@ -101,8 +101,27 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly scheduleTimezone = signal('UTC');
   private existingStartsAt: string | null = null;
   private existingEndsAt: string | null = null;
+  private readonly existingSale = signal<FlashSale | null>(null);
 
   readonly isCreateMode = computed(() => this.saleId() === null);
+  readonly writeAccessAction = (): string | null => {
+    if (this.isCreateMode()) return 'tenant.flash-sales.draft';
+    const sale = this.existingSale();
+    if (!sale?.published_at) return null;
+
+    const input = this.form.getRawValue();
+    const startsAt = scheduleInstant(input.starts_at, this.scheduleTimezone(), this.existingStartsAt);
+    const endsAt = scheduleInstant(input.ends_at, this.scheduleTimezone(), this.existingEndsAt);
+    const expandsWindow = (startsAt && sale.starts_at && Date.parse(startsAt) < Date.parse(sale.starts_at))
+      || (endsAt && sale.ends_at && Date.parse(endsAt) > Date.parse(sale.ends_at));
+    return expandsWindow || (input.allows_stacking && !sale.allows_stacking)
+      || (input.accepts_vendor_proposals && !sale.accepts_vendor_proposals)
+      ? 'tenant.flash-sales.expand' : null;
+  };
+  readonly writeAccessReason = (): string | undefined => {
+    const action = this.writeAccessAction();
+    return action ? this.access.reason(action) : undefined;
+  };
   readonly titleKey = computed(() =>
     this.isCreateMode() ? 'flashSales.form.createTitle' : 'flashSales.form.editTitle',
   );
@@ -218,7 +237,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
-    if (this.isCreateMode() && this.access.reason('tenant.flash-sales.create')) return;
+    if (this.writeAccessReason()) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -302,6 +321,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(sale: FlashSale): void {
+    this.existingSale.set(sale);
     this.existingStartsAt = sale.starts_at;
     this.existingEndsAt = sale.ends_at;
     this.form.patchValue({

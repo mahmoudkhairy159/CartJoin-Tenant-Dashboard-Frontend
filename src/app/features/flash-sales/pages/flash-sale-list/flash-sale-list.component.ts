@@ -141,7 +141,7 @@ export class FlashSaleListComponent implements OnInit {
   readonly statusVariant = flashSaleStatusVariant;
 
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create) && !this.access.reason('tenant.flash-sales.create')
+    this.permissions.has(this.session.tenantAdmin()?.role, this.permissionsMap.create) && !this.access.reason('tenant.flash-sales.draft')
       ? this.i18n.instant('flashSales.actions.create')
       : null,
   );
@@ -177,7 +177,7 @@ export class FlashSaleListComponent implements OnInit {
   }
 
   create(): void {
-    if (this.access.reason('tenant.flash-sales.create')) return;
+    if (this.access.reason('tenant.flash-sales.draft')) return;
     void this.router.navigate(['/flash-sales/new']);
   }
 
@@ -190,7 +190,7 @@ export class FlashSaleListComponent implements OnInit {
   }
 
   confirmActivate(row: FlashSale): void {
-    if (this.access.reason('tenant.flash-sales.create')) return;
+    if (this.access.reason('tenant.flash-sales.publish')) return;
     this.runLifecycle(row, 'activate', () => this.api.activate(row.id));
   }
 

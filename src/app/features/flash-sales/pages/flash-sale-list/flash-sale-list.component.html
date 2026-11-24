@@ -18,14 +18,14 @@
       variant="primary"
       icon="ri-add-fill"
       testId="create-flash-sale"
-      [disabled]="!!access.reason('tenant.flash-sales.create')"
-      [ariaDescribedBy]="access.reason('tenant.flash-sales.create') ? 'create-flash-sale-plan' : null"
+      [disabled]="!!access.reason('tenant.flash-sales.draft')"
+      [ariaDescribedBy]="access.reason('tenant.flash-sales.draft') ? 'create-flash-sale-plan' : null"
       (clicked)="create()"
     >
       {{ 'flashSales.actions.create' | translate }}
     </app-action-button>
   </div>
-  <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.flash-sales.create" descriptionId="create-flash-sale-plan" />
+  <app-plan-action-status *appHasPermission="permissionsMap.create" action="tenant.flash-sales.draft" descriptionId="create-flash-sale-plan" />
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'flashSales.list.loading' | translate" />
@@ -122,12 +122,12 @@
                     class="position-relative"
                     type="button"
                     [attr.data-testid]="'flash-sale-activate-' + row.id"
-                    [disabled]="!!access.reason('tenant.flash-sales.create')"
+                    [disabled]="!!access.reason('tenant.flash-sales.publish')"
                     (click)="confirmActivate(row)"
                   >
                     <i class="ri-play-circle-line" aria-hidden="true"></i>
                     <span>{{ 'flashSales.actions.activate' | translate }}</span>
-                    @if (access.reason('tenant.flash-sales.create'); as reason) {
+                    @if (access.reason('tenant.flash-sales.publish'); as reason) {
                       <span class="muted-color">{{ reason | translate }}</span>
                     }
                   </button>

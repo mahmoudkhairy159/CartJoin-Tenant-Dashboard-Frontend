@@ -10525,6 +10525,17 @@
     "orderStateExplanation": "This order cannot be packed in its current state. Resolve any inventory settlement review first. Packing does not advance pending, cancelled, refunded or completed orders."
   },
   "featurePolicies": {
+    "earlyAccess": {
+      "title": "Storefront early access",
+      "catalogFilters": "Let shoppers filter to in-stock products directly above the product grid.",
+      "on": "Quick filters are on for this store.",
+      "offered": "This store can try quick filters.",
+      "notOffered": "Quick filters are currently unavailable for this store.",
+      "unverified": "Early access could not be verified.",
+      "join": "Try quick filters",
+      "leave": "Leave early access"
+    },
+    "reason": "Reason for the change",
     "title": "Feature controls",
     "features": "Package features",
     "loading": "Loading feature controls",
@@ -10717,6 +10728,8 @@
     }
   },
   "planAccess": {
+    "verifying": "Access could not be verified. Reconnect or return to this tab to refresh it.",
+    "releaseUnavailable": "The buyer rollout is unavailable for this store.",
     "startsOnPayment": "Starts when payment is confirmed.",
     "exportSelectionLimit": "Select up to 100 products for one export.",
     "state": {

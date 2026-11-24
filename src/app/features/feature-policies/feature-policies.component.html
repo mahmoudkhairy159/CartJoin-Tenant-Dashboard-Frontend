@@ -1,3 +1,5 @@
+<app-storefront-early-access />
+
 @if (loading() && !features().length) {
   <app-loading-block layout="cards" [label]="'featurePolicies.loading' | translate" />
 } @else if (loadError(); as error) {
@@ -48,6 +50,19 @@
           <strong>{{ 'featurePolicies.defaultStatus' | translate }}</strong>
           <span>{{ 'featurePolicies.reasons.' + active.reason | translate }}</span>
         </p>
+        @if (conflict()) {
+          <app-alert tone="warning">{{ 'settingsRevision.conflict' | translate }}</app-alert>
+          <app-action-button variant="secondary" [disabled]="loading() || busy()" (clicked)="reloadAfterConflict()">
+            {{ 'settingsRevision.reload' | translate }}
+          </app-action-button>
+        }
+        @if (active.granted || active.audience !== 'tenant') {
+          <div class="mb-3">
+            <label for="feature-policy-reason">{{ 'featurePolicies.reason' | translate }}</label>
+            <input id="feature-policy-reason" class="input-control" type="text" maxlength="500"
+              [ngModel]="reason()" (ngModelChange)="reason.set($event)" [disabled]="busy() || conflict()" />
+          </div>
+        }
 
         <form (ngSubmit)="saveDefaults()" [attr.aria-busy]="saving()">
           <fieldset class="policy-defaults" [disabled]="busy() || loading() || !active.granted">
@@ -90,7 +105,7 @@
                 type="submit"
                 variant="primary"
                 testId="save-feature-policy"
-                [disabled]="busy() || loading() || !dirty()"
+                [disabled]="busy() || loading() || !dirty() || !revision() || !reason().trim() || conflict()"
                 [loading]="saving()"
               >
                 {{ 'featurePolicies.save' | translate }}
@@ -183,6 +198,10 @@
                           busy() ||
                           loading() ||
                           dirty() ||
+                          conflict() ||
+                          !revision() ||
+                          subjectRevision() !== revision() ||
+                          !reason().trim() ||
                           (choice.enabled === true && !active.granted)
                         "
                         (click)="setSubject(subject, choice.enabled)"
@@ -203,3 +222,4 @@
 } @else {
   <app-alert tone="info">{{ 'featurePolicies.empty' | translate }}</app-alert>
 }
+<app-settings-history path="feature-policies" [revision]="revision()" />

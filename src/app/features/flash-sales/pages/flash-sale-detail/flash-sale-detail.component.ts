@@ -171,6 +171,25 @@ export class FlashSaleDetailComponent {
   readonly addError = signal<string | null>(null);
   readonly adding = signal(false);
   readonly editingVariant = signal<number | null>(null);
+  readonly productAccessAction = (): string | null => {
+    const input = this.addForm.getRawValue();
+    const editing = this.editingVariant();
+    if (editing !== null && !input.is_active) return null;
+    if (!this.record()?.published_at || !input.is_active) return 'tenant.flash-sales.create';
+
+    const current = this.productPage()?.items.find((row) => row.variant_id === editing);
+    const previousPrice = cents(current?.sale_price ?? '');
+    const nextPrice = cents(input.sale_price);
+    const expands = !current || !current.is_active || current.archived_at
+      || (nextPrice !== null && previousPrice !== null && nextPrice < previousPrice)
+      || raisesLimit(current.stock_limit, input.stock_limit)
+      || raisesLimit(current.per_buyer_limit ?? null, input.per_buyer_limit);
+    return expands ? 'tenant.flash-sales.expand' : 'tenant.flash-sales.create';
+  };
+  readonly productAccessReason = (): string | undefined => {
+    const action = this.productAccessAction();
+    return action ? this.access.reason(action) : undefined;
+  };
 
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
   readonly productColumns = translatedComputed(() => flashSaleProductColumns(this.i18n));
@@ -236,7 +255,7 @@ export class FlashSaleDetailComponent {
   // ------------------------------------------------------------------
 
   confirmActivate(record: FlashSale): void {
-    if (this.access.reason('tenant.flash-sales.create')) return;
+    if (this.access.reason('tenant.flash-sales.publish')) return;
     this.runLifecycle(record, 'activate', () => this.api.activate(record.id));
   }
 
@@ -304,7 +323,7 @@ export class FlashSaleDetailComponent {
 
   addProduct(): void {
     const id = this.saleId();
-    if (id === null || this.adding() || this.access.reason('tenant.flash-sales.create')) {
+    if (id === null || this.adding() || this.productAccessReason()) {
       return;
     }
 
@@ -483,4 +502,14 @@ export class FlashSaleDetailComponent {
         },
       });
   }
+}
+
+function cents(price: string): bigint | null {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(price)) return null;
+  const [whole, fraction = ''] = price.split('.');
+  return BigInt(whole + fraction.padEnd(2, '0'));
+}
+
+function raisesLimit(previous: number | null, next: number | null): boolean {
+  return previous !== null && (next === null || next > previous);
 }

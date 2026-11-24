@@ -33,7 +33,9 @@
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()">
-        <app-plan-action-status action="tenant.flash-sales.create" descriptionId="flash-sale-form-plan" />
+        @if (writeAccessAction(); as action) {
+          <app-plan-action-status [action]="action" descriptionId="flash-sale-form-plan" />
+        }
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="flash-sale-form__summary">
             {{ summary | translate }}
@@ -209,8 +211,8 @@
             variant="primary"
             icon="ri-save-line"
             testId="save-flash-sale"
-            [disabled]="isCreateMode() && !!access.reason('tenant.flash-sales.create')"
-            [ariaDescribedBy]="access.reason('tenant.flash-sales.create') ? 'flash-sale-form-plan' : null"
+            [disabled]="!!writeAccessReason()"
+            [ariaDescribedBy]="writeAccessReason() ? 'flash-sale-form-plan' : null"
             [loading]="busy()"
           >
             {{ 'flashSales.form.save' | translate }}

@@ -17,6 +17,7 @@ interface SettingsHistoryEntry {
   actor_type: string | null;
   actor_id: number | null;
   changed_at: string;
+  reason?: string;
   changes: Record<string, { old: unknown; new: unknown }>;
   redacted_keys?: string[];
   restorable: boolean;
@@ -47,6 +48,9 @@ interface SettingsHistoryEntry {
                   · <bdi>{{ item.actor_type }} #{{ item.actor_id }}</bdi>
                 }
               </summary>
+              @if (item.reason) {
+                <p><bdi>{{ item.reason }}</bdi></p>
+              }
               <dl>
                 @for (change of item.changes | keyvalue; track change.key) {
                   <dt><bdi>{{ change.key }}</bdi></dt>

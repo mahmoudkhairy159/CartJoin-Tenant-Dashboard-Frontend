@@ -48,12 +48,12 @@
             type="button"
             *appHasPermission="permissions.activate"
             [attr.data-testid]="'flash-sale-activate-' + current.id"
-            [disabled]="!!access.reason('tenant.flash-sales.create')"
+            [disabled]="!!access.reason('tenant.flash-sales.publish')"
             (click)="confirmActivate(current)"
           >
             <i class="ri-play-circle-line" aria-hidden="true"></i>
             {{ 'flashSales.actions.activate' | translate }}
-            @if (access.reason('tenant.flash-sales.create'); as reason) {
+            @if (access.reason('tenant.flash-sales.publish'); as reason) {
               <span class="muted-color">{{ reason | translate }}</span>
             }
           </button>
@@ -241,7 +241,7 @@
             }
           }
 
-          <app-flash-sale-operations [campaignId]="current.id" [enrollmentsEditable]="enrollmentsEditable()" (enrollmentsChanged)="retryProducts()" />
+          <app-flash-sale-operations [campaignId]="current.id" [published]="!!current.published_at" [enrollmentsEditable]="enrollmentsEditable()" (enrollmentsChanged)="retryProducts()" />
           @if (enrollmentsEditable()) {
           <!-- Adding a line is `flash-sales.update`; the sub-resource has no key. -->
           <section *appHasPermission="permissions.update" class="mt-4">
@@ -249,7 +249,9 @@
             <p class="muted-color mb-3">
               {{ 'flashSaleProducts.add.description' | translate }}
             </p>
-            <app-plan-action-status action="tenant.flash-sales.create" descriptionId="flash-sale-product-plan" />
+            @if (productAccessAction(); as action) {
+              <app-plan-action-status [action]="action" descriptionId="flash-sale-product-plan" />
+            }
 
             <form [formGroup]="addForm" (ngSubmit)="addProduct()">
               @if (addError(); as message) {
@@ -340,8 +342,8 @@
                 variant="primary"
                 icon="ri-add-line"
                 testId="add-sale-product"
-                [disabled]="adding() || !!access.reason('tenant.flash-sales.create')"
-                [ariaDescribedBy]="access.reason('tenant.flash-sales.create') ? 'flash-sale-product-plan' : null"
+                [disabled]="adding() || !!productAccessReason()"
+                [ariaDescribedBy]="productAccessReason() ? 'flash-sale-product-plan' : null"
               >
                 {{ (editingVariant() ? 'flashSales.form.save' : 'flashSaleProducts.add.submit') | translate }}
               </app-action-button>

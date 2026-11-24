@@ -37,6 +37,7 @@ export interface FlashSale {
   description: string | null;
   status: FlashSaleStatus;
   phase?: 'draft' | 'scheduled' | 'active' | 'ended' | 'cancelled' | 'archived';
+  published_at?: string | null;
   allows_stacking?: boolean;
   accepts_vendor_proposals?: boolean;
   /** Resolved in the request's locale by the backend enum. */

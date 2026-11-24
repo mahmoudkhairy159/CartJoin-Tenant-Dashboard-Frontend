@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PlanActionStatusComponent, TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { FlashSaleProductPayload } from '@domain/models/flash-sale.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -14,7 +15,7 @@ import { Paginated } from '@core/models/paginated.model';
 
 @Component({
   selector: 'app-flash-sale-operations',
-  imports: [ActionButtonComponent, AlertComponent, FormsModule, HasPermissionDirective, TranslatePipe],
+  imports: [ActionButtonComponent, AlertComponent, FormsModule, HasPermissionDirective, PlanActionStatusComponent, TranslatePipe],
   template: `
     @if (enrollmentsEditable()) {
     <section *appHasPermission="'flash-sales.update'" class="mt-4">
@@ -30,9 +31,9 @@ import { Paginated } from '@core/models/paginated.model';
             }
           </ul>
           @if (previewCurrent()) {
-            <app-action-button variant="primary" [loading]="busy()" (clicked)="enroll(rows)">{{ 'flashOperations.bulkApply' | translate }}</app-action-button>
+            <app-action-button variant="primary" [disabled]="!!unavailableReason()" [loading]="busy()" (clicked)="enroll(rows)">{{ 'flashOperations.bulkApply' | translate }}</app-action-button>
           } @else {
-            <app-action-button icon="ri-check-double-line" [loading]="busy()" (clicked)="preview(rows)">{{ 'flashOperations.bulkValidate' | translate }}</app-action-button>
+            <app-action-button icon="ri-check-double-line" [disabled]="!!unavailableReason()" [loading]="busy()" (clicked)="preview(rows)">{{ 'flashOperations.bulkValidate' | translate }}</app-action-button>
           }
         } @else {
           <p role="alert">{{ 'flashOperations.bulkInvalid' | translate }}</p>
@@ -54,7 +55,7 @@ import { Paginated } from '@core/models/paginated.model';
               <label [for]="'proposal-reason-' + row.id">{{ 'flashOperations.reason' | translate }}</label>
               <input class="input-control" [id]="'proposal-reason-' + row.id" #reason maxlength="500" />
               <div class="d-flex flex-wrap gap-2 mt-2">
-                <app-action-button [disabled]="busy()" (clicked)="decide(row, 'approve', reason.value)">{{ 'flashOperations.approve' | translate }}</app-action-button>
+                <app-action-button [disabled]="busy() || !!unavailableReason()" (clicked)="decide(row, 'approve', reason.value)">{{ 'flashOperations.approve' | translate }}</app-action-button>
               <app-action-button variant="danger" [disabled]="busy()" (clicked)="decide(row, 'reject', reason.value)">{{ 'flashOperations.reject' | translate }}</app-action-button>
               </div>
             }
@@ -68,6 +69,7 @@ import { Paginated } from '@core/models/paginated.model';
         }
       }
     </section>
+    <app-plan-action-status [action]="changeAction()" />
 
     <section *appHasPermission="'reports.show'" class="mt-4">
       <app-action-button icon="ri-bar-chart-line" [disabled]="busy()" (clicked)="loadReport()">{{ 'flashOperations.report' | translate }}</app-action-button>
@@ -88,8 +90,12 @@ export class FlashSaleOperationsComponent {
   private readonly api = inject(FlashSaleOperationsApi);
   private readonly enrollment = inject(FlashSalesApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly access = inject(TenantFeatureAccessStore);
   readonly campaignId = input.required<number>();
   readonly enrollmentsEditable = input(true);
+  readonly published = input(false);
+  readonly changeAction = computed(() => this.published() ? 'tenant.flash-sales.expand' : 'tenant.flash-sales.create');
+  readonly unavailableReason = computed(() => this.access.reason(this.changeAction()));
   readonly enrollmentsChanged = output<void>();
   readonly approvalPermission = 'flash-sales.approve-proposals' as const;
   readonly busy = signal(false);
@@ -105,6 +111,7 @@ export class FlashSaleOperationsComponent {
   readonly report = signal<CampaignReport | null>(null);
 
   preview(rows: FlashSaleProductPayload[]): void {
+    if (this.unavailableReason()) return;
     const id = this.campaignId();
     const text = this.bulkText();
     this.busy.set(true);
@@ -119,7 +126,7 @@ export class FlashSaleOperationsComponent {
   }
 
   enroll(rows: FlashSaleProductPayload[]): void {
-    if (!this.previewCurrent()) return;
+    if (!this.previewCurrent() || this.unavailableReason()) return;
     const id = this.campaignId();
     this.busy.set(true);
     this.message.set(null);
@@ -150,6 +157,7 @@ export class FlashSaleOperationsComponent {
   }
 
   decide(row: VendorProposal, decision: 'approve' | 'reject', reason: string): void {
+    if (decision === 'approve' && this.unavailableReason()) return;
     if (decision === 'reject' && !reason.trim()) {
       this.message.set('flashOperations.rejectionReason');
       return;

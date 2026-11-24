@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { ApiClient } from '@core/api/api-client.service';
+import { ApiClient, ApiResult } from '@core/api/api-client.service';
+import { SETTINGS_REVISION } from '@core/api/settings-revision';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 
 import { FeaturePolicy, FeaturePolicyDefaults, FeaturePolicySubject } from './feature-policy.model';
@@ -11,16 +12,18 @@ export class FeaturePolicyApiService {
   private readonly api = inject(ApiClient);
   private readonly path = 'feature-policies';
 
-  list(): Observable<FeaturePolicy[] | undefined> {
-    return this.api.get<FeaturePolicy[]>(this.path);
+  list(): Observable<ApiResult<FeaturePolicy[]>> {
+    return this.api.requestWithResponse<FeaturePolicy[]>('GET', this.path);
   }
 
-  update(key: string, defaults: FeaturePolicyDefaults): Observable<FeaturePolicy | undefined> {
-    return this.api.put<FeaturePolicy>(this.featurePath(key), defaults, formWriteOptions());
+  update(key: string, defaults: FeaturePolicyDefaults, revision: string, reason: string): Observable<ApiResult<FeaturePolicy>> {
+    return this.api.requestWithResponse<FeaturePolicy>('PUT', this.featurePath(key), {
+      ...formWriteOptions(), headers: { [SETTINGS_REVISION]: revision }, body: { ...defaults, reason },
+    });
   }
 
-  subjects(key: string, search: string): Observable<FeaturePolicySubject[] | undefined> {
-    return this.api.get<FeaturePolicySubject[]>(`${this.featurePath(key)}/subjects`, {
+  subjects(key: string, search: string): Observable<ApiResult<FeaturePolicySubject[]>> {
+    return this.api.requestWithResponse<FeaturePolicySubject[]>('GET', `${this.featurePath(key)}/subjects`, {
       params: search ? { search } : {},
     });
   }
@@ -29,11 +32,15 @@ export class FeaturePolicyApiService {
     key: string,
     id: number,
     enabled: boolean | null,
-  ): Observable<FeaturePolicySubject | undefined> {
+    revision: string,
+    reason: string,
+  ): Observable<ApiResult<FeaturePolicySubject>> {
     const path = `${this.featurePath(key)}/subjects/${id}`;
-    return enabled === null
-      ? this.api.delete<FeaturePolicySubject>(path, formWriteOptions())
-      : this.api.put<FeaturePolicySubject>(path, { enabled }, formWriteOptions());
+    return this.api.requestWithResponse<FeaturePolicySubject>(enabled === null ? 'DELETE' : 'PUT', path, {
+      ...formWriteOptions(),
+      headers: { [SETTINGS_REVISION]: revision },
+      body: enabled === null ? { reason } : { enabled, reason },
+    });
   }
 
   private featurePath(key: string): string {
