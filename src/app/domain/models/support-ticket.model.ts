@@ -64,6 +64,8 @@ export interface SupportTicketHistoryEntry {
 }
 
 export interface SupportTicket {
+  unread?: boolean;
+  latest_message_id?: number | null;
   id: number;
   subject: string | null;
   description: string | null;

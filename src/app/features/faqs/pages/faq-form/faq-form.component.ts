@@ -52,9 +52,7 @@ import { FaqCategoriesApiService, FaqsApiService } from '../../services/faqs-api
 /**
  * Create or edit one FAQ.
  *
- * **Both locales are required.** `StoreFaqRequest` loops over every supported
- * language and marks `question` and `answer` `required`, so a half-translated
- * FAQ is a 422 — the form asks for both rather than letting the server refuse.
+ * Drafts may have incomplete translations. Publication requires both locales.
  *
  * The answer is rich text, so it uses the shared editor rather than a textarea:
  * the storefront renders it as HTML, and the editor's short format list is what
@@ -126,7 +124,6 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     {
       controlName: 'question',
       label: this.i18n.instant('faqs.columns.question'),
-      required: true,
     },
   ]);
 
@@ -138,12 +135,12 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     sort_order: this.fb.control<number | null>(null, Validators.min(FAQ_SORT_ORDER_MIN)),
     is_active: this.fb.control(false),
     en: this.fb.group({
-      question: ['', [Validators.required, Validators.maxLength(FAQ_QUESTION_MAX_LENGTH)]],
-      answer: ['', Validators.required],
+      question: ['', Validators.maxLength(FAQ_QUESTION_MAX_LENGTH)],
+      answer: [''],
     }),
     ar: this.fb.group({
-      question: ['', [Validators.required, Validators.maxLength(FAQ_QUESTION_MAX_LENGTH)]],
-      answer: ['', Validators.required],
+      question: ['', Validators.maxLength(FAQ_QUESTION_MAX_LENGTH)],
+      answer: [''],
     }),
   });
 

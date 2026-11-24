@@ -67,6 +67,9 @@
               [title]="row.subject || dash()"
               >{{ row.subject || dash() }}</a
             >
+            @if (row.unread) {
+              <span class="badge text-bg-primary ms-1">{{ 'supportTickets.unreadMessages' | translate }}</span>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

@@ -50,8 +50,7 @@ import { FaqCategoriesApiService } from '../../services/faqs-api.service';
  * never submitted — so this uses the shared locale-tab control rather than the
  * side-by-side layout the FAQ itself needs for its rich-text answers.
  *
- * Both locales are required, matching `StoreFaqCategoryRequest`, which loops
- * over every supported language.
+ * Drafts may have incomplete translations. Publication requires both locales.
  */
 @Component({
   selector: 'app-faq-category-form',
@@ -108,7 +107,6 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
     {
       controlName: 'name',
       label: this.i18n.instant('faqCategories.columns.name'),
-      required: true,
     },
   ]);
 
@@ -116,10 +114,10 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
     sort_order: this.fb.control<number | null>(null, Validators.min(FAQ_SORT_ORDER_MIN)),
     is_active: this.fb.control(false),
     en: this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(FAQ_CATEGORY_NAME_MAX_LENGTH)]],
+      name: ['', Validators.maxLength(FAQ_CATEGORY_NAME_MAX_LENGTH)],
     }),
     ar: this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(FAQ_CATEGORY_NAME_MAX_LENGTH)]],
+      name: ['', Validators.maxLength(FAQ_CATEGORY_NAME_MAX_LENGTH)],
     }),
   });
 
