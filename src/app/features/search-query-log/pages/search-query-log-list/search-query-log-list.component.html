@@ -14,6 +14,53 @@
     />
   </div>
 
+  <details class="search-log__summary mb-3">
+    <summary>{{ 'searchQueryLog.analytics.title' | translate }}</summary>
+    <div class="d-flex flex-wrap gap-2 align-items-end mt-2">
+      <label>{{ 'searchQueryLog.analytics.from' | translate }} <input #from type="date" /></label>
+      <label>{{ 'searchQueryLog.analytics.to' | translate }} <input #to type="date" /></label>
+      <label>{{ 'searchQueryLog.analytics.source' | translate }}
+        <select #source>
+          <option value="">{{ 'searchQueryLog.analytics.all' | translate }}</option>
+          <option value="shop">{{ 'searchQueryLog.analytics.shop' | translate }}</option>
+          <option value="search">{{ 'searchQueryLog.analytics.direct' | translate }}</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn-outline-primary" [disabled]="analyticsLoading()"
+        (click)="loadAnalytics(from.value, to.value, source.value)">
+        {{ 'searchQueryLog.analytics.load' | translate }}
+      </button>
+    </div>
+    <div *appHasPermission="analyticsExportPermission" class="mt-2">
+      <button type="button" class="btn btn-outline-primary" [disabled]="analyticsLoading()"
+        (click)="queueAnalyticsExport(from.value, to.value)">
+        {{ 'searchQueryLog.analytics.exportAll' | translate }}
+      </button>
+      @if (analyticsExportQueued()) {
+        <a routerLink="/reports/export-history">{{ 'searchQueryLog.analytics.exportQueued' | translate }}</a>
+      }
+    </div>
+    @if (analyticsError()) {
+      <p role="alert">{{ 'searchQueryLog.analytics.error' | translate }}</p>
+    }
+    @if (analytics(); as report) {
+      <p class="mt-2">
+        <bdi>{{ report.from }} – {{ report.to }} UTC</bdi> ·
+        {{ 'searchQueryLog.analytics.counts' | translate:{ total: report.searches, zero: report.zero_results } }}
+      </p>
+      @if (report.measured_searches > 0) {
+        <p>{{ 'searchQueryLog.analytics.clicks' | translate:{ measured: report.measured_searches, clicked: report.clicked_searches, noClick: report.no_click_searches } }}</p>
+      }
+      <ul>
+        @for (term of report.top_terms; track term.query) {
+          <li><bdi>{{ term.query }}</bdi> ·
+            {{ 'searchQueryLog.analytics.counts' | translate:{ total: term.searches, zero: term.zero_results } }}
+          </li>
+        }
+      </ul>
+    }
+  </details>
+
   @if (status() === 'loading' && !page()) {
     <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'searchQueryLog.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {

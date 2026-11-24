@@ -1,4 +1,30 @@
 {
+  "reportExportOperations": {
+    "all": "All statuses",
+    "download": "Download",
+    "title": "Export history",
+    "refresh": "Refresh",
+    "operation": "Operation",
+    "created": "Created",
+    "status": "Status",
+    "attempts": "Attempts",
+    "actions": "Actions",
+    "retryOf": "Retry of",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "next": "Older exports",
+    "empty": "No exports in this workspace.",
+    "error": "The export operation could not be loaded or updated.",
+    "states": {
+      "queued": "Queued",
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "cancelling": "Cancelling",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    }
+  },
   "settingsOverview": {
     "title": "Settings overview"
   },
@@ -9642,6 +9668,15 @@
     }
   },
   "auditLogs": {
+    "queuedExport": {
+      "title": "Queue audit CSV",
+      "from": "From (UTC)",
+      "to": "To (UTC)",
+      "tenant": "Tenant ID",
+      "submit": "Queue export",
+      "queued": "Export queued. Open export history.",
+      "error": "Could not queue the audit export. Check the dates, tenant and access."
+    },
     "title": "Audit log",
     "emptyValue": "—",
     "events": {
@@ -9716,6 +9751,21 @@
     }
   },
   "searchQueryLog": {
+    "analytics": {
+      "exportAll": "Export all sources as CSV",
+      "exportQueued": "Export queued. Open export history.",
+      "clicks": "{{clicked}} of {{measured}} measured searches received a click, {{noClick}} had no click",
+      "title": "Search analytics",
+      "from": "From",
+      "to": "To",
+      "source": "Source",
+      "all": "All sources",
+      "shop": "Storefront shop",
+      "direct": "Product search API",
+      "load": "Load report",
+      "error": "Could not load search analytics. Check the date range and try again.",
+      "counts": "{{total}} searches, {{zero}} with no results"
+    },
     "title": "Search queries",
     "emptyValue": "—",
     "columns": {

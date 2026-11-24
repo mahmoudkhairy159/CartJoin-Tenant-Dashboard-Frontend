@@ -29,6 +29,25 @@
     </app-action-button>
   </div>
 
+  <ng-container *appHasPermission="permissions.export">
+    <details *appHasPermission="auditQueuePermission" class="mb-3">
+      <summary>{{ 'auditLogs.queuedExport.title' | translate }}</summary>
+      <div class="d-flex flex-wrap align-items-end gap-2 mt-2">
+        <label>{{ 'auditLogs.queuedExport.from' | translate }} <input #auditFrom type="date" /></label>
+        <label>{{ 'auditLogs.queuedExport.to' | translate }} <input #auditTo type="date" /></label>
+        <button type="button" class="btn btn-outline-primary" [disabled]="auditQueueBusy()"
+          (click)="queueAuditExport(auditFrom.value, auditTo.value)">
+          {{ 'auditLogs.queuedExport.submit' | translate }}
+        </button>
+      </div>
+      @if (auditQueueStatus() === 'queued') {
+        <a routerLink="/reports/export-history">{{ 'auditLogs.queuedExport.queued' | translate }}</a>
+      } @else if (auditQueueStatus() === 'error') {
+        <p role="alert">{{ 'auditLogs.queuedExport.error' | translate }}</p>
+      }
+    </details>
+  </ng-container>
+
   @if (status() === 'loading' && !page()) {
     <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'auditLogs.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {

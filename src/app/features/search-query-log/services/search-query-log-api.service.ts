@@ -8,21 +8,29 @@ import { SearchQueryLog } from '@domain/models/search-query-log.model';
 import { rangeQueryParams } from '@shared/utils/list-query';
 import { SearchQueryLogListQuery } from '../models/search-query-log-filters.model';
 
-/**
- * The search query log — one route, `GET /search/query-log`.
- *
- * The controller assembles its filter array by hand, so only `search`,
- * `zeroResultsOnly` and `dateRange` survive; everything else in the query
- * string is dropped before the repository sees it. `zeroResultsOnly` is read
- * with `$request->boolean(...)`, so it is sent only when narrowing — a `0`
- * would be indistinguishable from omitting it.
- *
- * **`tenantId` is never sent**, and not only because of the surface rule: the
- * controller answers 404 when a supplied one differs from the JWT's.
- */
+export interface SearchAnalytics {
+  from: string;
+  to: string;
+  searches: number;
+  zero_results: number;
+  zero_result_rate: number | null;
+  measured_searches: number;
+  clicked_searches: number;
+  no_click_searches: number;
+  top_terms: { query: string; searches: number; zero_results: number }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class SearchQueryLogApiService {
   private readonly api = inject(ApiClient);
+
+  exportAnalytics(params: Record<string, string | number>): Observable<{ job_id: string } | undefined> {
+    return this.api.post<{ job_id: string }>('search/analytics/export', params);
+  }
+
+  analytics(params: Record<string, string | number>): Observable<SearchAnalytics | undefined> {
+    return this.api.get<SearchAnalytics>('search/analytics', { params });
+  }
 
   listRecords(
     query: SearchQueryLogListQuery = {},

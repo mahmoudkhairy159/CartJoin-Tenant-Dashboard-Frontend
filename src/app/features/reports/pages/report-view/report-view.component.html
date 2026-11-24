@@ -1,4 +1,7 @@
 <app-entity-card [title]="'reports.title' | translate">
+    <a *appHasPermission="permissions.export" routerLink="/reports/export-history" class="btn btn-outline-primary mb-3">
+      {{ 'reportExportOperations.title' | translate }}
+    </a>
   <div class="app-report-filters report-view__toolbar">
     <div class="tagus-form-group report-view__type">
       <label id="report-type-label" class="d-block mb-12 fw-medium gray-color" for="report-type">

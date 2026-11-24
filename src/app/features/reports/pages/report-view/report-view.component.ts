@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { DateRangeComponent } from '@shared/components/date-range/date-range.component';
 import {
   ChangeDetectionStrategy,
@@ -117,6 +118,7 @@ const POLL_TIMEOUT_MS = 120000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     DateRangeComponent,
     FormsModule,
     TranslatePipe,

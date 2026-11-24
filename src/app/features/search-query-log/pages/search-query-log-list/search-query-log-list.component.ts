@@ -5,10 +5,14 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  signal,
   inject,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TranslatePipe } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -33,26 +37,15 @@ import {
   SEARCH_QUERY_LOG_FILTER_SPEC,
   SearchQueryLogFilters,
 } from '../../models/search-query-log-filters.model';
-import { SearchQueryLogApiService } from '../../services/search-query-log-api.service';
+import { SearchAnalytics, SearchQueryLogApiService } from '../../services/search-query-log-api.service';
 
-/**
- * What shoppers searched for on the storefront.
- *
- * The one filter worth having is **"found nothing"**: a query with zero results
- * is a gap in the catalogue — a product that is missing, mis-named or
- * unpublished — so those rows are marked and can be isolated.
- *
- * `zeroResultsOnly` is read server-side with `$request->boolean(...)`, so it
- * narrows only when truthy. There is no "had results" counterpart, which is why
- * the filter offers one option rather than two.
- *
- * Read-only, and no export: the module exposes one route on this guard.
- */
 @Component({
   selector: 'app-search-query-log-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HasPermissionDirective,
+    RouterLink,
     TranslatePipe,
     DataTableCellDirective,
     DataTableComponent,
@@ -67,6 +60,51 @@ import { SearchQueryLogApiService } from '../../services/search-query-log-api.se
 })
 export class SearchQueryLogListComponent implements OnInit {
   private readonly api = inject(SearchQueryLogApiService);
+  readonly analytics = signal<SearchAnalytics | undefined>(undefined);
+  readonly analyticsLoading = signal(false);
+  readonly analyticsError = signal(false);
+  readonly analyticsExportQueued = signal(false);
+  readonly analyticsExportPermission = 'reports.export' as const;
+
+  queueAnalyticsExport(from: string, to: string): void {
+    this.analyticsExportQueued.set(false);
+    this.analyticsError.set(false);
+    this.analyticsLoading.set(true);
+    const params: Record<string, string | number> = {};
+    if (from || to) {
+      params['from'] = from;
+      params['to'] = to;
+    }
+    this.api.exportAnalytics(params).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.analyticsLoading.set(false)),
+    ).subscribe({
+      next: (result) => this.analyticsExportQueued.set(Boolean(result?.job_id)),
+      error: () => this.analyticsError.set(true),
+    });
+  }
+
+  loadAnalytics(from: string, to: string, source: string): void {
+    this.analytics.set(undefined);
+    this.analyticsError.set(false);
+    this.analyticsLoading.set(true);
+    const params: Record<string, string | number> = {};
+    if (from || to) {
+      params['from'] = from;
+      params['to'] = to;
+    }
+    if (source) {
+      params['source'] = source;
+    }
+    this.api.analytics(params).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.analyticsLoading.set(false)),
+    ).subscribe({
+      next: (report) => this.analytics.set(report),
+      error: () => this.analyticsError.set(true),
+    });
+  }
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

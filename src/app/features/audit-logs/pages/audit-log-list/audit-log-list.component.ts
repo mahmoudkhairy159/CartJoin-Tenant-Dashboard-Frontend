@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -95,6 +96,29 @@ import { auditActorLabel, auditEventVariant, auditSubjectLabel } from '../audit-
 })
 export class AuditLogListComponent implements OnInit {
   private readonly api = inject(AuditLogsApiService);
+  readonly auditQueuePermission = 'reports.export' as const;
+  readonly auditQueueBusy = signal(false);
+  readonly auditQueueStatus = signal<'queued' | 'error' | null>(null);
+
+  queueAuditExport(from: string, to: string, tenantId?: string): void {
+    const query = this.filterQuery();
+    const params: Record<string, string | number> = { from, to };
+    if (tenantId) params['tenantId'] = tenantId;
+    for (const key of ['event', 'subjectType', 'subjectId', 'causerType', 'causerId']) {
+      const value = query[key];
+      if (typeof value === 'string' || typeof value === 'number') params[key] = value;
+    }
+    this.auditQueueBusy.set(true);
+    this.auditQueueStatus.set(null);
+    this.api.queueExport(params).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.auditQueueBusy.set(false)),
+    ).subscribe({
+      next: (result) => this.auditQueueStatus.set(result?.job_id ? 'queued' : 'error'),
+      error: () => this.auditQueueStatus.set('error'),
+    });
+  }
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

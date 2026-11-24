@@ -69,6 +69,14 @@ export const reportsRoutes: Routes = [
     data: { permission: REPORT_PERMISSIONS.show, title: 'reports.branchOperations.title', breadcrumb: 'reports.branchOperations.title' },
   },
   {
+    path: 'export-history',
+    loadComponent: () => import('./pages/report-export-operations.component').then(
+      (module) => module.ReportExportOperationsComponent,
+    ),
+    canMatch: [permissionGuard],
+    data: { permission: REPORT_PERMISSIONS.export, title: 'reportExportOperations.title' },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(

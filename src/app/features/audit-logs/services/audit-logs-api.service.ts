@@ -26,6 +26,10 @@ import { AuditLogListQuery } from '../models/audit-log-filters.model';
 export class AuditLogsApiService {
   private readonly api = inject(ApiClient);
 
+  queueExport(params: Record<string, string | number>): Observable<{ job_id: string } | undefined> {
+    return this.api.post<{ job_id: string }>('audit-logs/export', params);
+  }
+
   listRecords(query: AuditLogListQuery = {}): Observable<Paginated<AuditLog> | undefined> {
     return this.api.get<Paginated<AuditLog>>('audit-logs', {
       params: toQueryParams(listParams(query)),
