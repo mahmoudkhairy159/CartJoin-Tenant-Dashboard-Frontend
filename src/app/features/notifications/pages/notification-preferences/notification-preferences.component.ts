@@ -139,7 +139,7 @@ export class NotificationPreferencesComponent {
 
   isChannelOn(topicKey: string, channel: NotificationChannel): boolean {
     const row = this.rows().find((candidate) => candidate.topic.key === topicKey);
-    return row ? row.channels.includes(channel) : false;
+    return row?.channels.some((selected) => selected === channel) ?? false;
   }
 
   subscribe(topic: NotificationTopic): void {

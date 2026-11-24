@@ -15,15 +15,11 @@ import { signInAsOwner } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 
 describe('seoEntityDestination', () => {
-  it('resolves the three entity types that have a detail screen', () => {
+  it('resolves every supported entity to its detail screen', () => {
     expect(seoEntityDestination(SeoEntityType.PRODUCT)).toBe('product');
     expect(seoEntityDestination(SeoEntityType.CATEGORY)).toBe('category');
     expect(seoEntityDestination(SeoEntityType.BRAND)).toBe('brand');
-  });
-
-  /** A CMS page has an edit form and no detail route, so it stays text. */
-  it('resolves to nothing for a page', () => {
-    expect(seoEntityDestination(SeoEntityType.PAGE)).toBeNull();
+    expect(seoEntityDestination(SeoEntityType.PAGE)).toBe('cms-page');
   });
 
   it('addresses the record by the id the lookup used', () => {
@@ -57,6 +53,7 @@ describe('SeoMetaComponent', () => {
     fixture.componentInstance.lookupForm.setValue({
       entity_type: SeoEntityType.PRODUCT,
       entity_id: 7,
+      locale: 'en',
     });
     fixture.componentInstance.load();
     http
@@ -105,7 +102,7 @@ describe('SeoMetaComponent', () => {
     }
 
     component.load();
-    http.expectOne(apiUrl('/seo/meta/brand/7')).flush({
+    http.expectOne((request) => request.url === apiUrl('/seo/meta/brand/7')).flush({
       success: true,
       statusCode: 200,
       data: { entity_type: 'brand', entity_id: 7, override_id: null },
@@ -123,9 +120,14 @@ describe('SeoMetaComponent', () => {
     picker.selectOption({ id: 11, name: 'Accessories' });
 
     component.form.controls.title.setValue('Edited product title');
+    component.lookupForm.controls.locale.setValue('ar');
     component.submit();
 
-    const update = http.expectOne({ url: apiUrl('/seo/meta/product/7'), method: 'PUT' });
+    const update = http.expectOne((request) =>
+      request.url === apiUrl('/seo/meta/product/7') && request.method === 'PUT',
+    );
+    expect(update.request.params.get('locale')).toBe('en');
+    expect(update.request.body).toMatchObject({ description: null, canonical_url: null, noindex: null });
     expect(update.request.body.title).toBe('Edited product title');
     update.flush({
       success: true,

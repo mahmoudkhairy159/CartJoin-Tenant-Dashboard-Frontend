@@ -1,0 +1,37 @@
+<app-entity-card [title]="'seo.sitemap.title' | translate">
+  <p class="muted-color mb-15">{{ 'seo.sitemap.description' | translate }}</p>
+  @if (loading() && !status()) {
+    <app-loading-block layout="cards" [label]="'seo.sitemap.loading' | translate" />
+  }
+  @if (loadError(); as error) {
+    <app-alert tone="danger">{{ error | translate }}</app-alert>
+  }
+  @if (status(); as current) {
+    <p>
+      {{ 'seo.sitemap.lastGenerated' | translate }}
+      @if (current.last_generated_at; as lastGenerated) {
+        {{ lastGenerated | localDateTime }}
+      } @else {
+        {{ 'seo.sitemap.notGenerated' | translate }}
+      }
+    </p>
+    @if (current.sitemap_url; as url) {
+      <p>
+        <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'seo.sitemap.open' | translate }}</a>
+      </p>
+    }
+  }
+  <div class="d-flex flex-wrap gap-2">
+    <app-action-button
+      variant="secondary"
+      icon="ri-refresh-line"
+      testId="regenerate-sitemap"
+      (clicked)="confirmRegenerate()"
+    >
+      {{ 'seo.sitemap.action' | translate }}
+    </app-action-button>
+    <app-action-button variant="secondary" [disabled]="loading()" (clicked)="reload()">
+      {{ 'seo.sitemap.refresh' | translate }}
+    </app-action-button>
+  </div>
+</app-entity-card>

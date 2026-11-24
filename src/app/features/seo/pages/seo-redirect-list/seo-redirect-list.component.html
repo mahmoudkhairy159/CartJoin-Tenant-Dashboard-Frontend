@@ -71,24 +71,18 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="redirect-to">
-                {{ 'seo.redirects.columns.to' | translate }}<span>*</span>
-              </label>
-              <input
-                id="redirect-to"
+              <span class="app-field-label" id="redirect-destination-label">
+                {{ 'seo.redirects.form.fields.destination' | translate }}
+              </span>
+              <mat-select
                 class="input-control"
-                type="text"
-                dir="ltr"
-                [maxlength]="pathMaxLength"
-                formControlName="to_path"
-                data-testid="redirect-to"
-                [attr.aria-invalid]="controlError('to_path') ? 'true' : null"
-              />
-              @if (controlError('to_path'); as error) {
-                <p class="seo-list__field-error" data-testid="redirect-to-error">
-                  {{ error | translate }}
-                </p>
-              }
+                aria-labelledby="redirect-destination-label"
+                [value]="destination()"
+                (selectionChange)="setDestination($event.value)"
+              >
+                <mat-option value="path">{{ 'seo.redirects.form.fields.fixedPath' | translate }}</mat-option>
+                <mat-option value="product">{{ 'seo.redirects.form.fields.product' | translate }}</mat-option>
+              </mat-select>
             </div>
           </div>
 
@@ -118,6 +112,64 @@
                 <p class="seo-list__field-error" data-testid="redirect-type-error">
                   {{ error | translate }}
                 </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="tagus-form-group">
+              @if (destination() === 'product') {
+                @if (canPickProduct()) {
+                  <app-entity-select
+                    [label]="'seo.redirects.form.fields.product' | translate"
+                    [placeholder]="'seo.redirects.form.fields.findProduct' | translate"
+                    [source]="productSource"
+                    [required]="true"
+                    [invalid]="!!controlError('target_product_id')"
+                    [describedBy]="controlError('target_product_id') ? 'redirect-product-error' : null"
+                    formControlName="target_product_id"
+                  />
+                } @else {
+                  <label class="d-block mb-12 fw-medium gray-color" for="redirect-product">
+                    {{ 'seo.redirects.form.fields.productId' | translate }}<span>*</span>
+                  </label>
+                  <input id="redirect-product" class="input-control" type="number" min="1" step="1"
+                    formControlName="target_product_id"
+                    [attr.aria-invalid]="controlError('target_product_id') ? 'true' : null"
+                    [attr.aria-describedby]="controlError('target_product_id') ? 'redirect-product-error' : null" />
+                }
+                <p class="muted-color mt-8 mb-0">{{ 'seo.redirects.form.hints.product' | translate }}</p>
+                @if (controlError('target_product_id'); as error) {
+                  <p class="seo-list__field-error" id="redirect-product-error" role="alert">{{ error | translate }}</p>
+                }
+              } @else {
+                <label class="d-block mb-12 fw-medium gray-color" for="redirect-to">
+                  {{ 'seo.redirects.columns.to' | translate }}<span>*</span>
+                </label>
+                <input
+                  id="redirect-to"
+                  class="input-control"
+                  type="text"
+                  dir="ltr"
+                  [maxlength]="pathMaxLength"
+                  formControlName="to_path"
+                  data-testid="redirect-to"
+                  [attr.aria-invalid]="controlError('to_path') ? 'true' : null"
+                  [attr.aria-describedby]="controlError('to_path') ? 'redirect-to-error' : null"
+                />
+                @if (controlError('to_path'); as error) {
+                  <p class="seo-list__field-error" id="redirect-to-error" data-testid="redirect-to-error" role="alert">
+                    {{ error | translate }}
+                  </p>
+                }
+                @if (target !== 'new' && target.authored_to_path && target.authored_to_path !== target.to_path) {
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'seo.redirects.form.hints.resolved' | translate }}
+                    <bdi dir="ltr">{{ target.to_path }}</bdi>
+                  </p>
+                }
               }
             </div>
           </div>
@@ -183,6 +235,23 @@
       [attr.aria-busy]="status() === 'loading' ? 'true' : null"
     >
       @if (redirectPage.items.length > 0) {
+        <div class="d-flex flex-wrap gap-2 mb-15 align-items-center">
+          <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="selectPage()">
+            {{ 'seo.redirects.bulk.selectPage' | translate }}
+          </app-action-button>
+          @if (selected().size; as count) {
+            <span aria-live="polite">{{ 'seo.redirects.bulk.selected' | translate: { count } }}</span>
+            <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="clearSelection()">
+              {{ 'seo.redirects.bulk.clear' | translate }}
+            </app-action-button>
+            <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="confirmBulk('disable')">
+              {{ 'seo.redirects.bulk.disable.title' | translate }}
+            </app-action-button>
+            <app-action-button type="button" variant="danger" [disabled]="bulkBusy()" (clicked)="confirmBulk('delete')">
+              {{ 'seo.redirects.bulk.delete.title' | translate }}
+            </app-action-button>
+          }
+        </div>
         <app-data-table
           [columns]="columns()"
           [data]="redirectPage"
@@ -191,12 +260,26 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
+          <ng-template appDataTableCell="select" let-row>
+            <mat-checkbox
+              [aria-label]="'seo.redirects.bulk.selectRow' | translate: { path: row.from_path }"
+              [checked]="selected().has(row.id)" [disabled]="bulkBusy()"
+              (change)="toggleSelection(row.id, $event.checked)"
+            />
+          </ng-template>
+
           <ng-template appDataTableCell="from_path" let-row>
             <bdi dir="ltr" class="fw-medium">{{ row.from_path }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="to_path" let-row>
-            <bdi dir="ltr">{{ row.to_path }}</bdi>
+            @if (row.target_product_id; as productId) {
+              <app-entity-link type="product" [id]="productId">
+                {{ 'seo.redirects.form.fields.productReference' | translate: { id: productId } }}
+              </app-entity-link>
+            } @else {
+              <bdi dir="ltr">{{ row.to_path }}</bdi>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>
@@ -270,3 +353,5 @@
     </div>
   }
 </app-entity-card>
+
+<app-seo-redirect-tools (changed)="retry()" />

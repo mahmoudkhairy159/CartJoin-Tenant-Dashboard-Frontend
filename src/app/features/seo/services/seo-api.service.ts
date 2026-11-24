@@ -8,11 +8,18 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   SeoMeta,
+  SeoLocale,
   SeoMetaPayload,
   SeoRedirect,
+  SeoRedirectBulkAction,
+  SeoRedirectDiagnostics,
+  SeoRedirectImportResult,
+  SeoRedirectMatch,
   SeoRedirectPayload,
+  SeoRobotsValidation,
   SeoSettings,
   SeoSettingsPayload,
+  SeoSitemapStatus,
 } from '@domain/models/seo.model';
 import { SeoRedirectListQuery } from '../models/seo-filters.model';
 
@@ -73,6 +80,29 @@ export class SeoApiService {
     return this.api.delete<void>(`seo/redirects/${id}`);
   }
 
+  testRedirect(path: string, options: SeoWriteOptions = {}) {
+    return this.api.post<SeoRedirectMatch>('seo/redirects/test', { path }, options);
+  }
+
+  exportRedirects(): Observable<Blob> {
+    return this.api.getBlob('seo/redirects/export');
+  }
+
+  importRedirects(file: File, dryRun: boolean, options: SeoWriteOptions = {}) {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('dry_run', dryRun ? '1' : '0');
+    return this.api.post<SeoRedirectImportResult>('seo/redirects/import', body, options);
+  }
+
+  bulkRedirects(ids: number[], action: SeoRedirectBulkAction, options: SeoWriteOptions = {}) {
+    return this.api.post<{ affected: number }>('seo/redirects/bulk', { ids, action }, options);
+  }
+
+  redirectDiagnostics() {
+    return this.api.get<SeoRedirectDiagnostics>('seo/redirects/diagnostics');
+  }
+
   // ------------------------------------------------------------------
   // Meta overrides
   // ------------------------------------------------------------------
@@ -86,21 +116,23 @@ export class SeoApiService {
     });
   }
 
-  /**
-   * Always answers a **complete** block — the override when one exists, the
-   * computed default otherwise. `override_id` is what distinguishes them.
-   */
-  showMeta(entitySlug: string, entityId: number): Observable<SeoMeta | undefined> {
-    return this.api.get<SeoMeta>(`seo/meta/${entitySlug}/${entityId}`);
+  showMeta(entitySlug: string, entityId: number, locale?: SeoLocale): Observable<SeoMeta | undefined> {
+    return this.api.get<SeoMeta>(`seo/meta/${entitySlug}/${entityId}`, {
+      params: toQueryParams({ locale }),
+    });
   }
 
   updateMeta(
     entitySlug: string,
     entityId: number,
     payload: SeoMetaPayload,
-    options: SeoWriteOptions = {},
+    options: SeoWriteOptions & { locale?: SeoLocale } = {},
   ): Observable<SeoMeta | undefined> {
-    return this.api.put<SeoMeta>(`seo/meta/${entitySlug}/${entityId}`, payload, options);
+    const { locale, ...requestOptions } = options;
+    return this.api.put<SeoMeta>(`seo/meta/${entitySlug}/${entityId}`, payload, {
+      ...requestOptions,
+      params: toQueryParams({ locale }),
+    });
   }
 
   // ------------------------------------------------------------------
@@ -111,15 +143,19 @@ export class SeoApiService {
     return this.api.get<SeoSettings>('seo/settings');
   }
 
-  /**
-   * ⚠️ The controller drops every `null` before saving, so a field is cleared
-   * by sending an **empty string**, not `null`. The form does that.
-   */
   updateSettings(
     payload: SeoSettingsPayload,
     options: SeoWriteOptions = {},
   ): Observable<SeoSettings | undefined> {
     return this.api.put<SeoSettings>('seo/settings', payload, options);
+  }
+
+  validateRobots(value: string | null, options: SeoWriteOptions = {}) {
+    return this.api.post<SeoRobotsValidation>(
+      'seo/settings/robots/validate',
+      { seo_robots_custom: value },
+      options,
+    );
   }
 
   // ------------------------------------------------------------------
@@ -128,10 +164,13 @@ export class SeoApiService {
 
   /**
    * Queues `GenerateSitemapJob` and answers **202 with a message only** — the
-   * same work the nightly job does. There is no status route and nothing to
-   * poll, so the screen says the rebuild was queued and stops there.
+   * same work the nightly job does.
    */
   regenerateSitemap(options: SeoWriteOptions = {}): Observable<void | undefined> {
     return this.api.post<void>('seo/sitemap/regenerate', undefined, options);
+  }
+
+  sitemapStatus() {
+    return this.api.get<SeoSitemapStatus>('seo/sitemap/status');
   }
 }

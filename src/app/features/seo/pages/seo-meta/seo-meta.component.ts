@@ -9,7 +9,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -30,6 +29,7 @@ import {
   SEO_META_KEYWORDS_MAX_LENGTH,
   SEO_META_TITLE_MAX_LENGTH,
   SEO_META_URL_MAX_LENGTH,
+  SeoLocale,
   SeoMeta,
   seoEntitySlug,
 } from '@domain/models/seo.model';
@@ -54,19 +54,18 @@ import { SeoApiService } from '../../services/seo-api.service';
  * so a 422 keyed by one of these reaches the control it belongs to.
  */
 type SeoMetaField = 'title' | 'description' | 'keywords' | 'og_image' | 'canonical_url' | 'noindex';
+type SeoIndexing = 'inherit' | 'hide' | 'show';
+const SEO_LOCALES = ['en', 'ar'] as const;
 
-/**
- * The detail destination each SEO entity type has on this surface.
- *
- * `PAGE` is a CMS page, which has no detail route here — only an edit form —
- * so it resolves to `null` and the subject stays readable text.
- */
+/** The permission-gated detail destination for each SEO entity type. */
 export function seoEntityDestination(type: SeoEntityType): EntityType | null {
   switch (type) {
     case SeoEntityType.PRODUCT:
       return 'product';
     case SeoEntityType.CATEGORY:
       return 'category';
+    case SeoEntityType.PAGE:
+      return 'cms-page';
     case SeoEntityType.BRAND:
       return 'brand';
     default:
@@ -81,14 +80,8 @@ export function seoEntityDestination(type: SeoEntityType): EntityType | null {
  * time as `/seo/meta/{slug}/{id}` — so this screen asks which entity to open
  * rather than showing a table that does not exist.
  *
- * ⚠️ **The response is override-or-default.** Every field comes back filled in
- * with the *effective* value, so a populated form does not mean anything was
- * overridden: `override_id` is the only thing that says so, and the page
- * reports it plainly. Saving a field that merely matched the default creates a
- * real override, which is a decision the operator should make knowingly.
- *
- * An unknown entity-type slug is a **404**, not a 422, so the slug always comes
- * from the generated enum's mapping rather than a typed string.
+ * The form edits raw overrides for one language. The preview shows effective
+ * metadata, which can include values inherited from the resource.
  */
 @Component({
   selector: 'app-seo-meta',
@@ -98,7 +91,6 @@ export function seoEntityDestination(type: SeoEntityType): EntityType | null {
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
-    MatCheckboxModule,
     MatSelectModule,
     ActionButtonComponent,
     AlertComponent,
@@ -120,6 +112,14 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly entityTypes = SeoEntityTypeValues;
+  readonly locales = SEO_LOCALES;
+  readonly previewFields = [
+    ['title', 'metaTitle'],
+    ['description', 'metaDescription'],
+    ['keywords', 'keywords'],
+    ['canonical_url', 'canonicalUrl'],
+    ['og_image_url', 'ogImage'],
+  ] as const;
   readonly titleMaxLength = SEO_META_TITLE_MAX_LENGTH;
   readonly descriptionMaxLength = SEO_META_DESCRIPTION_MAX_LENGTH;
   readonly keywordsMaxLength = SEO_META_KEYWORDS_MAX_LENGTH;
@@ -133,6 +133,7 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   readonly meta = signal<SeoMeta | null>(null);
   readonly lookupType = signal<SeoEntityType>(SeoEntityType.PRODUCT);
   readonly lookupOption = signal<DropdownOption | null>(null);
+  readonly loadedLocale = signal<SeoLocale>(this.i18n.language());
   private readonly loadedEntityName = signal<string | null>(null);
 
   readonly entitySource: EntitySelectSource = (query) =>
@@ -147,6 +148,7 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
   readonly lookupForm = this.fb.group({
     entity_type: this.fb.control<SeoEntityType>(SeoEntityType.PRODUCT, Validators.required),
     entity_id: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
+    locale: this.fb.control<SeoLocale>(this.i18n.language()),
   });
 
   readonly form = this.fb.group({
@@ -155,7 +157,7 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
     keywords: ['', Validators.maxLength(SEO_META_KEYWORDS_MAX_LENGTH)],
     og_image: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
     canonical_url: ['', Validators.maxLength(SEO_META_URL_MAX_LENGTH)],
-    noindex: this.fb.control(false),
+    noindex: this.fb.control<SeoIndexing>('inherit'),
   });
 
   /**
@@ -226,18 +228,18 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
     return this.meta() !== null;
   }
 
-  /** Whether anything is actually overridden for this entity, or it is all default. */
+  /** Whether the selected language has any of its own values. */
   isOverridden(): boolean {
-    return this.meta()?.override_id !== null && this.meta()?.override_id !== undefined;
+    return Object.values(this.meta()?.overrides ?? {}).some((value) => value != null);
   }
 
   load(): void {
-    if (this.loading() || this.busy()) {
+    if (this.loading() || this.busy() || this.form.dirty) {
       return;
     }
 
     this.lookupForm.markAllAsTouched();
-    const { entity_type: entityType, entity_id: entityId } = this.lookupForm.getRawValue();
+    const { entity_type: entityType, entity_id: entityId, locale } = this.lookupForm.getRawValue();
     if (this.lookupForm.invalid || entityId === null) {
       return;
     }
@@ -250,12 +252,13 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
 
     this.api
       // Never a literal: an unrecognised slug 404s.
-      .showMeta(seoEntitySlug(entityType), entityId)
+      .showMeta(seoEntitySlug(entityType), entityId, locale)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (meta) => {
           this.loading.set(false);
           this.loadedEntityName.set(name);
+          this.loadedLocale.set(meta?.locale ?? locale);
           this.meta.set(meta ?? null);
           this.patch(meta);
         },
@@ -292,16 +295,14 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
         current.entity_type,
         current.entity_id,
         {
-          // Blank clears the override for that field; the API stores what it
-          // is given and falls back per field when reading.
-          title: raw.title.trim(),
-          description: raw.description.trim(),
-          keywords: raw.keywords.trim(),
-          og_image: raw.og_image.trim(),
-          canonical_url: raw.canonical_url.trim(),
-          noindex: raw.noindex,
+          title: raw.title.trim() || null,
+          description: raw.description.trim() || null,
+          keywords: raw.keywords.trim() || null,
+          og_image: raw.og_image.trim() || null,
+          canonical_url: raw.canonical_url.trim() || null,
+          noindex: raw.noindex === 'inherit' ? null : raw.noindex === 'hide',
         },
-        formWriteOptions(),
+        { ...formWriteOptions(), locale: this.loadedLocale() },
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -320,14 +321,26 @@ export class SeoMetaComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
+  discardEdits(): void {
+    this.patch(this.meta() ?? undefined);
+    this.submitState.setFormError(null);
+  }
+
+  resetOverrides(): void {
+    this.form.reset();
+    this.form.markAsDirty();
+    this.submitState.setFormError(null);
+  }
+
   private patch(meta: SeoMeta | undefined): void {
+    const overrides = meta?.overrides;
     this.form.reset({
-      title: meta?.title ?? '',
-      description: meta?.description ?? '',
-      keywords: meta?.keywords ?? '',
-      og_image: meta?.og_image ?? '',
-      canonical_url: meta?.canonical_url ?? '',
-      noindex: meta?.noindex ?? false,
+      title: overrides?.title ?? '',
+      description: overrides?.description ?? '',
+      keywords: overrides?.keywords ?? '',
+      og_image: overrides?.og_image ?? '',
+      canonical_url: overrides?.canonical_url ?? '',
+      noindex: overrides?.noindex == null ? 'inherit' : overrides.noindex ? 'hide' : 'show',
     });
     this.form.markAsPristine();
   }

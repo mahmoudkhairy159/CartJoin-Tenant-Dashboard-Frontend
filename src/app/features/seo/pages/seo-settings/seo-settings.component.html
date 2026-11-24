@@ -1,13 +1,13 @@
-@if (status() === 'loading') {
+@if (canManageSettings() && status() === 'loading') {
   <app-loading-block layout="cards" [label]="'seo.settings.loading' | translate" />
-} @else if (status() === 'error') {
+} @else if (canManageSettings() && status() === 'error') {
   <app-error-state
     [title]="'seo.settings.error.title' | translate"
     [message]="loadError() | translate"
     [retryLabel]="'actions.retry' | translate"
     (retry)="reload()"
   />
-} @else {
+} @else if (canManageSettings()) {
   <app-entity-card class="d-block mb-25" [title]="'seo.settings.title' | translate">
     <p class="muted-color mb-15">{{ 'seo.settings.description' | translate }}</p>
 
@@ -149,6 +149,41 @@
               </p>
             }
             <p class="muted-color mt-8 mb-0">{{ 'seo.settings.hints.robots' | translate }}</p>
+            <div class="d-flex flex-wrap gap-2 mt-8">
+              <app-action-button type="button" variant="secondary"
+                [disabled]="validatingRobots() || busy()" (clicked)="validateRobots()">
+                {{ 'seo.settings.robots.validate' | translate }}
+              </app-action-button>
+              <app-action-button type="button" variant="secondary"
+                [disabled]="busy()" (clicked)="resetRobots()">
+                {{ 'seo.settings.robots.reset' | translate }}
+              </app-action-button>
+            </div>
+            @if (robotsValidationError(); as error) {
+              <app-alert class="d-block mt-8" tone="danger">{{ error | translate }}</app-alert>
+            }
+            @if (robotsValidation(); as validation) {
+              <div class="mt-8" aria-live="polite">
+                <app-alert [tone]="validation.valid ? 'success' : 'danger'">
+                  {{ (validation.valid ? 'seo.settings.robots.valid' : 'seo.settings.robots.invalid') | translate }}
+                </app-alert>
+                @if (validation.errors.length) {
+                  <ul class="mt-8">
+                    @for (error of validation.errors; track $index) {
+                      <li>{{ error }}</li>
+                    }
+                  </ul>
+                }
+                @if (validation.warnings.length) {
+                  <p class="mt-8 fw-medium">{{ 'seo.settings.robots.warnings' | translate }}</p>
+                  <ul>
+                    @for (warning of validation.warnings; track $index) {
+                      <li>{{ warning }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -179,20 +214,6 @@
     </form>
   </app-entity-card>
 
-  <app-entity-card
-    *appHasPermission="permissions.sitemap"
-    [title]="'seo.sitemap.title' | translate"
-  >
-    <!-- The same work the nightly job does; nothing to poll afterwards. -->
-    <p class="muted-color mb-15">{{ 'seo.sitemap.description' | translate }}</p>
-
-    <app-action-button
-      variant="secondary"
-      icon="ri-refresh-line"
-      testId="regenerate-sitemap"
-      (clicked)="confirmRegenerate()"
-    >
-      {{ 'seo.sitemap.action' | translate }}
-    </app-action-button>
-  </app-entity-card>
 }
+
+<app-seo-sitemap *appHasPermission="permissions.sitemap" />

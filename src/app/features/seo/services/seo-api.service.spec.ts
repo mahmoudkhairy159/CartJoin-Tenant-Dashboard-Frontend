@@ -114,9 +114,9 @@ describe('seo domain rules', () => {
   });
 
   /** The one loop the client can refuse without a round trip. */
-  it('recognises a redirect to itself, whatever the spelling', () => {
+  it('checks direct self-redirects while leaving URL normalization to the API', () => {
     expect(isSelfRedirect('/old', '/old')).toBe(true);
-    expect(isSelfRedirect('/Old/', '/old')).toBe(true);
+    expect(isSelfRedirect('/Old/', '/old')).toBe(false);
     expect(isSelfRedirect(' /old ', '/old')).toBe(true);
     expect(isSelfRedirect('/old', '/new')).toBe(false);
   });

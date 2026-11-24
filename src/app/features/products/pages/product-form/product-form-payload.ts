@@ -4,10 +4,17 @@ import { ProductType } from '@domain/enums/product-type';
 import { WeightUnit } from '@domain/enums/weight-unit';
 import { normalizeOptionalText } from '@shared/utils/text';
 
+interface ProductLocaleFormValue {
+  name: string;
+  description: string;
+  meta_title: string;
+  meta_description: string;
+}
+
 /** Shape of `productForm.getRawValue()` — the source every payload is built from. */
 export interface ProductFormValue {
-  en: { name: string; description: string };
-  ar: { name: string; description: string };
+  en: ProductLocaleFormValue;
+  ar: ProductLocaleFormValue;
   sku: string;
   type: ProductType | null;
   status: ProductStatus | null;
@@ -100,16 +107,12 @@ function applyOptionalFields(
   }
 }
 
-function toLocalePayload(value: { name: string; description: string }) {
-  const locale: {
-    name: string;
-    description?: string | null;
-  } = { name: value.name.trim() };
-
+function toLocalePayload(value: ProductLocaleFormValue) {
   const description = normalizeOptionalText(value.description);
-  if (description) {
-    locale.description = description;
-  }
-
-  return locale;
+  return {
+    name: value.name.trim(),
+    ...(description ? { description } : {}),
+    meta_title: normalizeOptionalText(value.meta_title),
+    meta_description: normalizeOptionalText(value.meta_description),
+  };
 }

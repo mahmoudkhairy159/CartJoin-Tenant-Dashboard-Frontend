@@ -71,6 +71,7 @@ describe('SeoRedirectListComponent', () => {
     component.form.setValue({
       from_path: '/old',
       to_path: '/new',
+      target_product_id: null,
       type: component.form.controls.type.value,
       is_active: true,
     });
@@ -115,5 +116,17 @@ describe('SeoRedirectListComponent', () => {
 
     expect(component.busy()).toBe(false);
     expect(component.formError()).toBe('seo.redirects.errors.selfRedirect');
+  });
+
+  it('sends the product ID in place of a fixed path', () => {
+    const component = fixture.componentInstance;
+    component.startCreate();
+    component.setDestination('product');
+    component.form.patchValue({ from_path: '/old', to_path: '/ignored', target_product_id: 23 });
+    component.submit();
+
+    const create = http.expectOne((r) => r.url === apiUrl('/seo/redirects') && r.method === 'POST');
+    expect(create.request.body).toMatchObject({ from_path: '/old', to_path: null, target_product_id: 23 });
+    create.flush({ success: true, statusCode: 201, data: null });
   });
 });

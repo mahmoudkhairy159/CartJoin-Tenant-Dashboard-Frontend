@@ -13,6 +13,8 @@ export interface ProductTranslationFields {
   name: string | null;
   slug: string | null;
   description: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
 }
 
 export type ProductTranslations = TranslationMap<ProductTranslationFields>;

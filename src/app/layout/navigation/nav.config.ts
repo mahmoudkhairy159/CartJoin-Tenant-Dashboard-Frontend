@@ -64,7 +64,7 @@ import {
   NAVIGATION_MENU_PERMISSIONS,
 } from '@features/cms/cms.permissions';
 import { FAQ_CATEGORY_PERMISSIONS, FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
-import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
+import { SEO_PERMISSIONS, SEO_SETTINGS_ROUTE_PERMISSIONS } from '@features/seo/seo.permissions';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 import {
@@ -772,7 +772,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
             label: 'nav.seoSettings',
             icon: 'ri-search-eye-line',
             route: '/seo/settings',
-            permission: SEO_PERMISSIONS.settings,
+            permission: SEO_SETTINGS_ROUTE_PERMISSIONS,
           },
         ],
       },

@@ -19,3 +19,5 @@ export const SEO_PERMISSIONS = {
   /** Queue a sitemap rebuild; the same work the nightly job does. */
   sitemap: 'seo.sitemap.regenerate',
 } as const satisfies Record<string, PermissionKey>;
+
+export const SEO_SETTINGS_ROUTE_PERMISSIONS = [SEO_PERMISSIONS.settings, SEO_PERMISSIONS.sitemap] as const;

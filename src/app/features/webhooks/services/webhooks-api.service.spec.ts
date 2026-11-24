@@ -109,17 +109,17 @@ describe('webhook rules', () => {
   it('offers a replay only for the statuses the service accepts', () => {
     const live = webhook({ is_active: 1, is_blocked: false });
 
-    expect(canRetryDelivery({ status: 'FAILED' }, live)).toBe(true);
-    expect(canRetryDelivery({ status: 'EXHAUSTED' }, live)).toBe(true);
-    expect(canRetryDelivery({ status: 'DELIVERED' }, live)).toBe(true);
-    expect(canRetryDelivery({ status: 'PENDING' }, live)).toBe(false);
-    expect(canRetryDelivery({ status: 'CANCELLED' }, live)).toBe(false);
+    expect(canRetryDelivery({ status: 'FAILED', event_type: 'order.placed', schema_version: 1 }, live)).toBe(true);
+    expect(canRetryDelivery({ status: 'EXHAUSTED', event_type: 'order.placed', schema_version: 1 }, live)).toBe(true);
+    expect(canRetryDelivery({ status: 'DELIVERED', event_type: 'order.placed', schema_version: 1 }, live)).toBe(true);
+    expect(canRetryDelivery({ status: 'PENDING', event_type: 'order.placed', schema_version: 1 }, live)).toBe(false);
+    expect(canRetryDelivery({ status: 'CANCELLED', event_type: 'order.placed', schema_version: 1 }, live)).toBe(false);
   });
 
   /** A replay also needs the webhook itself to be deliverable. */
   it('refuses a replay through a blocked webhook', () => {
-    expect(canRetryDelivery({ status: 'FAILED' }, webhook({ is_blocked: true }))).toBe(false);
-    expect(canRetryDelivery({ status: 'FAILED' }, null)).toBe(false);
+    expect(canRetryDelivery({ status: 'FAILED', event_type: 'order.placed', schema_version: 1 }, webhook({ is_blocked: true }))).toBe(false);
+    expect(canRetryDelivery({ status: 'FAILED', event_type: 'order.placed', schema_version: 1 }, null)).toBe(false);
   });
 
   /** Derived from the generated enum, so a backend rename breaks the build. */

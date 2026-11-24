@@ -30,6 +30,11 @@ describe('SeoSettingsComponent', () => {
 
     fixture = TestBed.createComponent(SeoSettingsComponent);
     fixture.detectChanges();
+    http.expectOne(apiUrl('/seo/sitemap/status')).flush({
+      success: true,
+      statusCode: 200,
+      data: { last_generated_at: null, sitemap_url: 'https://example.test/sitemap.xml' },
+    });
     http
       .expectOne((r) => r.url === apiUrl('/seo/settings'))
       .flush({

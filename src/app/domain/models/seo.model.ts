@@ -26,6 +26,8 @@ export interface SeoRedirect {
   id: number;
   from_path: string;
   to_path: string;
+  authored_to_path?: string | null;
+  target_product_id?: number | null;
   type: SeoRedirectType | number | null;
   type_label?: string | null;
   is_active: boolean | number | null;
@@ -44,21 +46,48 @@ export interface SeoRedirect {
  */
 export interface SeoRedirectPayload {
   from_path: string;
-  to_path: string;
+  to_path?: string | null;
+  target_product_id?: number | null;
   type: SeoRedirectType;
   is_active?: boolean;
 }
 
-export const SEO_PATH_MAX_LENGTH = 500;
+export type SeoRedirectBulkAction = 'disable' | 'delete';
 
-/** A redirect to itself is the one loop the client can see before sending. */
-export function isSelfRedirect(from: string, to: string): boolean {
-  return normalisePath(from) === normalisePath(to);
+export interface SeoRedirectMatch {
+  to: string | null;
+  status: SeoRedirectType | 410;
 }
 
-function normalisePath(path: string): string {
-  const trimmed = path.trim().replace(/\/+$/, '');
-  return trimmed.length > 0 ? trimmed.toLowerCase() : '/';
+export interface SeoRedirectImportResult {
+  rows: {
+    line: number;
+    from_path?: string | null;
+    to_path?: string | null;
+    target_product_id?: number | null;
+    type?: number | null;
+    is_active?: boolean | null;
+    error: string | null;
+  }[];
+  imported: number;
+}
+
+export interface SeoRedirectDiagnostics {
+  missed_paths: { path: string; count: number; last_seen_at: string }[];
+  broken_targets: {
+    id: number;
+    from_path: string;
+    to_path: string;
+    reason: 'missing_page' | 'missing_product' | 'retired_page' | 'invalid_rule';
+  }[];
+}
+
+export const SEO_PATH_MAX_LENGTH = 255;
+export const SEO_TEST_PATH_MAX_LENGTH = 8192;
+
+/** The backend checks equivalence again after normalizing the URLs. */
+export function isSelfRedirect(from: string, to: string): boolean {
+  return from.trim() === to.trim();
 }
 
 // ---------------------------------------------------------------------------
@@ -85,8 +114,12 @@ export interface SeoMeta {
   noindex: boolean;
   /** `null` when nothing has been overridden for this entity. */
   override_id: number | null;
+  locale?: SeoLocale;
+  overrides?: SeoMetaPayload | null;
   json_ld?: Record<string, unknown>;
 }
+
+export type SeoLocale = 'en' | 'ar';
 
 export interface SeoMetaPayload {
   title?: string | null;
@@ -94,13 +127,13 @@ export interface SeoMetaPayload {
   keywords?: string | null;
   og_image?: string | null;
   canonical_url?: string | null;
-  noindex?: boolean;
+  noindex?: boolean | null;
 }
 
 export const SEO_META_TITLE_MAX_LENGTH = 200;
 export const SEO_META_DESCRIPTION_MAX_LENGTH = 5000;
 export const SEO_META_KEYWORDS_MAX_LENGTH = 2000;
-export const SEO_META_URL_MAX_LENGTH = 500;
+export const SEO_META_URL_MAX_LENGTH = 255;
 
 /**
  * The slug each entity type is addressed by.
@@ -145,9 +178,20 @@ export interface SeoSettingsPayload {
   seo_google_analytics_id?: string;
   seo_google_tag_manager_id?: string;
   seo_facebook_pixel_id?: string;
-  seo_robots_custom?: string;
+  seo_robots_custom?: string | null;
   seo_noindex_out_of_stock?: boolean;
   seo_sitemap_change_frequency?: SeoSitemapFrequency;
+}
+
+export interface SeoRobotsValidation {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface SeoSitemapStatus {
+  last_generated_at: string | null;
+  sitemap_url: string | null;
 }
 
 export const SEO_TRACKING_ID_MAX_LENGTH = 50;

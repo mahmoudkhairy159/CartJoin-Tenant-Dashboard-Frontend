@@ -139,10 +139,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       // (Constraint 1: a blank name is a 500, not a 422).
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
       description: this.fb.control(''),
+      meta_title: this.fb.control('', Validators.maxLength(255)),
+      meta_description: this.fb.control(''),
     }),
     ar: this.fb.group({
       name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
       description: this.fb.control(''),
+      meta_title: this.fb.control('', Validators.maxLength(255)),
+      meta_description: this.fb.control(''),
     }),
     sku: this.fb.control('', Validators.maxLength(IDENTIFIER_MAX_LENGTH)),
     type: this.fb.control<ProductType | null>(ProductType.SIMPLE),
@@ -163,6 +167,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       label: this.i18n.instant('products.form.fields.description'),
       multiline: true,
       rows: 5,
+    },
+    { controlName: 'meta_title', label: this.i18n.instant('products.form.fields.seoTitle') },
+    {
+      controlName: 'meta_description',
+      label: this.i18n.instant('products.form.fields.seoDescription'),
+      multiline: true,
+      rows: 3,
     },
   ]);
 
@@ -392,10 +403,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       en: {
         name: translationField(record.translations, 'en', 'name'),
         description: translationField(record.translations, 'en', 'description'),
+        meta_title: translationField(record.translations, 'en', 'meta_title'),
+        meta_description: translationField(record.translations, 'en', 'meta_description'),
       },
       ar: {
         name: translationField(record.translations, 'ar', 'name'),
         description: translationField(record.translations, 'ar', 'description'),
+        meta_title: translationField(record.translations, 'ar', 'meta_title'),
+        meta_description: translationField(record.translations, 'ar', 'meta_description'),
       },
       sku: record.sku ?? '',
       type: record.type,

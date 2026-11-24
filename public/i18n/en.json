@@ -2627,6 +2627,8 @@
         "deleteOne": "Delete variant {{sku}}"
       },
       "delete": {
+        "seoTitle": "SEO title",
+        "seoDescription": "SEO description",
         "title": "Delete this variant?",
         "prompt": "Variant {{sku}} will be removed from this product",
         "success": "Variant deleted"
@@ -8221,12 +8223,20 @@
       "form": {
         "createTitle": "Add redirect",
         "editTitle": "Edit redirect",
-        "description": "Chains are collapsed and loops refused when the redirect is saved, so a refusal here explains itself",
+        "description": "Enter storefront paths beginning with /. Rules with matching query parameters take precedence over path-only rules.",
         "fields": {
-          "isActive": "Active"
+          "isActive": "Active",
+          "destination": "Destination type",
+          "fixedPath": "Fixed storefront path",
+          "product": "Product",
+          "productId": "Product ID",
+          "findProduct": "Find a product",
+          "productReference": "Product #{{id}}"
         },
         "hints": {
-          "type": "Permanent tells search engines to update their index; temporary does not"
+          "type": "Permanent tells search engines to update their index; temporary does not",
+          "resolved": "Current resolved destination",
+          "product": "Uses the published product’s current storefront URL."
         }
       },
       "delete": {
@@ -8234,6 +8244,63 @@
         "prompt": "Requests to {{path}} will stop being redirected",
         "confirm": "Delete",
         "success": "Redirect deleted"
+      },
+      "bulk": {
+        "select": "Select",
+        "selectRow": "Select {{path}}",
+        "selectPage": "Select this page",
+        "selected": "Selected redirects ({{count}})",
+        "clear": "Clear selection",
+        "disable": {
+          "title": "Disable selected redirects",
+          "prompt": "{{count}} selected redirects will stop forwarding requests. You can enable them again later.",
+          "success": "Selected redirects disabled"
+        },
+        "delete": {
+          "title": "Delete selected redirects",
+          "prompt": "{{count}} selected redirects will be removed.",
+          "success": "Selected redirects deleted"
+        }
+      },
+      "tools": {
+        "title": "Redirect tools",
+        "path": "Storefront path to test",
+        "test": "Test redirect",
+        "noMatch": "No active redirect matches this path",
+        "removed": "Permanently removed (HTTP {{status}})",
+        "csv": "Redirect CSV file",
+        "csvFormat": "Use this header and up to 100 data rows.",
+        "csvProductColumn": "To link a product instead of a fixed path, add the optional final column and leave the destination path empty.",
+        "previewCsv": "Check CSV",
+        "importCsv": "Import CSV",
+        "exportCsv": "Export CSV",
+        "invalidFile": "Choose a non-empty CSV file up to 2 MiB.",
+        "conflicts": "Correct these rows and check the file again before importing.",
+        "line": "Line {{line}}",
+        "ready": "Rows ready to import ({{count}})",
+        "reviewRows": "Review redirect mappings",
+        "imported": "Redirects imported ({{count}})"
+      },
+      "diagnostics": {
+        "title": "Redirect diagnostics",
+        "description": "Review sampled missing paths from the last 30 days and broken destinations among the latest active redirect rules.",
+        "open": "Load diagnostics",
+        "refresh": "Refresh diagnostics",
+        "loading": "Loading diagnostics",
+        "missed": "Missing request paths",
+        "broken": "Broken destinations",
+        "path": "Path",
+        "count": "Sampled requests",
+        "lastSeen": "Last seen",
+        "reason": "Reason",
+        "noMisses": "No missing paths were recorded.",
+        "noBrokenTargets": "No broken destinations were found in the checked rules.",
+        "reasons": {
+          "missing_page": "Page is missing or unpublished",
+          "missing_product": "Product is missing or unavailable",
+          "retired_page": "Page is permanently removed",
+          "invalid_rule": "The redirect rule is invalid"
+        }
       },
       "actionsFor": "Actions for {{path}}"
     },
@@ -8245,8 +8312,18 @@
       "editor": "Meta for this entity",
       "subject": "Entity:",
       "saved": "Meta saved",
-      "overridden": "This entity has its own meta. Clearing a field falls back to the computed default",
-      "usingDefaults": "Nothing is overridden yet — these are the computed defaults. Saving creates an override",
+      "overridden": "This language has overrides. Clear any text field to inherit its value.",
+      "usingDefaults": "This language inherits its metadata. Enter only the fields you want to override.",
+      "locale": "Metadata language",
+      "locales": { "en": "English", "ar": "Arabic" },
+      "preview": "Saved metadata preview",
+      "reset": "Reset to inherited values",
+      "discard": "Discard unsaved edits",
+      "indexing": {
+        "inherit": "Inherit indexing setting",
+        "hide": "Ask search engines not to index",
+        "show": "Allow indexing"
+      },
       "jsonLd": "Structured data",
       "fields": {
         "entityType": "Entity type",
@@ -8256,7 +8333,6 @@
         "keywords": "Keywords",
         "canonicalUrl": "Canonical URL",
         "ogImage": "Social image path",
-        "ogImageResolved": "Resolves to:",
         "noindex": "Ask search engines not to index this page"
       },
       "placeholders": {
@@ -8294,11 +8370,23 @@
         "changeFrequency": "What the sitemap tells crawlers about how often pages change",
         "savedInactive": "Saved but inactive",
         "robots": "Leave empty to use the generated default"
+      },
+      "robots": {
+        "validate": "Validate robots.txt",
+        "reset": "Use generated default",
+        "valid": "Robots instructions passed validation",
+        "invalid": "Robots instructions need changes",
+        "warnings": "Warnings"
       }
     },
     "sitemap": {
       "title": "Sitemap",
-      "description": "Rebuilds the sitemap now, doing the same work as the nightly job. It runs in the background and there is nothing to wait for here",
+      "description": "Rebuild queues the same job as the nightly schedule. Refresh the status to see when the new sitemap is available.",
+      "loading": "Loading sitemap status",
+      "lastGenerated": "Last generated",
+      "notGenerated": "No generation recorded",
+      "open": "Open public sitemap",
+      "refresh": "Refresh status",
       "action": "Rebuild sitemap",
       "prompt": "The sitemap will be rebuilt in the background",
       "confirm": "Rebuild",

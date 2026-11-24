@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
-import { SEO_PERMISSIONS } from './seo.permissions';
+import { SEO_PERMISSIONS, SEO_SETTINGS_ROUTE_PERMISSIONS } from './seo.permissions';
 
 /**
  * Three screens, three permission keys — and no shared parent grant, because a
@@ -53,7 +53,7 @@ export const seoRoutes: Routes = [
     canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
-      permission: SEO_PERMISSIONS.settings,
+      permission: SEO_SETTINGS_ROUTE_PERMISSIONS,
       title: 'seo.settings.title',
       breadcrumb: 'seo.settings.title',
     },

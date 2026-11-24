@@ -6,7 +6,9 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,13 +20,18 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { SeoRedirectType, SeoRedirectTypeValues } from '@domain/enums/seo-redirect-type';
-import { SEO_PATH_MAX_LENGTH, SeoRedirect, isSelfRedirect } from '@domain/models/seo.model';
+import { SEO_PATH_MAX_LENGTH, SeoRedirect, SeoRedirectBulkAction, isSelfRedirect } from '@domain/models/seo.model';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { ProductsApiService } from '@features/products/services/products-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -35,6 +42,8 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
@@ -55,13 +64,15 @@ import {
 } from '../../models/seo-filters.model';
 import { SeoApiService } from '../../services/seo-api.service';
 import { SEO_PERMISSIONS } from '../../seo.permissions';
+import { SeoRedirectToolsComponent } from './seo-redirect-tools.component';
 
 /**
  * The redirect fields, named exactly as `StoreSeoRedirectRequest` and
  * `UpdateSeoRedirectRequest` validate them — so a 422 keyed by one of these
  * reaches the control it belongs to.
  */
-type SeoRedirectField = 'from_path' | 'to_path' | 'type' | 'is_active';
+type SeoRedirectField = 'from_path' | 'to_path' | 'target_product_id' | 'type' | 'is_active';
+type RedirectDestination = 'path' | 'product';
 
 /**
  * URL redirects, edited in place.
@@ -97,9 +108,12 @@ type SeoRedirectField = 'from_path' | 'to_path' | 'type' | 'is_active';
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLinkComponent,
+    EntitySelectComponent,
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
+    SeoRedirectToolsComponent,
     StatusChipComponent,
   ],
   templateUrl: './seo-redirect-list.component.html',
@@ -112,6 +126,8 @@ export class SeoRedirectListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
+  private readonly permission = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly confirm = createConfirmAction();
@@ -121,8 +137,18 @@ export class SeoRedirectListComponent implements OnInit {
   readonly pageSizeOptions = SEO_PAGE_SIZE_OPTIONS;
   readonly redirectTypes = SeoRedirectTypeValues;
   readonly pathMaxLength = SEO_PATH_MAX_LENGTH;
+  readonly productSource = inject(ProductsApiService).pickerSource;
+  readonly canPickProduct = computed(() =>
+    this.permission.hasAny(this.session.tenantAdmin()?.role ?? null, PRODUCT_PERMISSIONS.show),
+  );
+  readonly destination = signal<RedirectDestination>('path');
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  readonly bulkBusy = signal(false);
+  readonly selected = linkedSignal<ReadonlySet<number>>(() => {
+    this.page();
+    return new Set();
+  });
 
   private list!: ListPageController<SeoRedirect, SeoRedirectFilters>;
 
@@ -163,6 +189,7 @@ export class SeoRedirectListComponent implements OnInit {
     const dash = this.i18n.instant('seo.emptyValue');
 
     return [
+      { key: 'select', header: this.i18n.instant('seo.redirects.bulk.select') },
       { key: 'from_path', header: this.i18n.instant('seo.redirects.columns.from') },
       { key: 'to_path', header: this.i18n.instant('seo.redirects.columns.to') },
       { key: 'type', header: this.i18n.instant('seo.redirects.columns.type') },
@@ -205,6 +232,10 @@ export class SeoRedirectListComponent implements OnInit {
   readonly form = this.fb.group({
     from_path: ['', [Validators.required, Validators.maxLength(SEO_PATH_MAX_LENGTH)]],
     to_path: ['', [Validators.required, Validators.maxLength(SEO_PATH_MAX_LENGTH)]],
+    target_product_id: this.fb.control<number | null>(
+      { value: null, disabled: true },
+      [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/u)],
+    ),
     type: this.fb.control<SeoRedirectType>(SeoRedirectType.MOVED_PERMANENTLY, Validators.required),
     is_active: this.fb.control(true),
   });
@@ -242,9 +273,11 @@ export class SeoRedirectListComponent implements OnInit {
 
   startCreate(): void {
     this.editing.set('new');
+    this.setDestination('path');
     this.form.reset({
       from_path: '',
       to_path: '',
+      target_product_id: null,
       type: SeoRedirectType.MOVED_PERMANENTLY,
       is_active: true,
     });
@@ -253,13 +286,27 @@ export class SeoRedirectListComponent implements OnInit {
 
   startEdit(row: SeoRedirect): void {
     this.editing.set(row);
+    this.setDestination(row.target_product_id ? 'product' : 'path');
     this.form.reset({
       from_path: row.from_path,
-      to_path: row.to_path,
+      to_path: row.target_product_id ? '' : (row.authored_to_path ?? row.to_path ?? ''),
+      target_product_id: row.target_product_id ?? null,
       type: (row.type as SeoRedirectType) ?? SeoRedirectType.MOVED_PERMANENTLY,
       is_active: this.isActive(row),
     });
     this.submitState.setFormError(null);
+  }
+
+  setDestination(destination: RedirectDestination): void {
+    this.destination.set(destination);
+    const { to_path, target_product_id } = this.form.controls;
+    if (destination === 'product') {
+      to_path.disable();
+      target_product_id.enable();
+    } else {
+      target_product_id.disable();
+      to_path.enable();
+    }
   }
 
   cancelEdit(): void {
@@ -278,7 +325,7 @@ export class SeoRedirectListComponent implements OnInit {
     const to = raw.to_path.trim();
 
     // The server refuses loops; this is the one it can see without asking.
-    if (isSelfRedirect(from, to)) {
+    if (this.destination() === 'path' && isSelfRedirect(from, to)) {
       // `begin` already flipped `busy`; without releasing it the save button
       // stays disabled and the form looks dead.
       this.submitState.finish();
@@ -288,7 +335,9 @@ export class SeoRedirectListComponent implements OnInit {
 
     const payload = {
       from_path: from,
-      to_path: to,
+      ...(this.destination() === 'product'
+        ? { to_path: null, target_product_id: raw.target_product_id }
+        : { to_path: to, ...(target === 'new' ? {} : { target_product_id: null }) }),
       type: raw.type,
       // A real boolean here, not the `0 | 1` tinyint used elsewhere.
       is_active: raw.is_active,
@@ -333,6 +382,50 @@ export class SeoRedirectListComponent implements OnInit {
       },
       () => this.api.deleteRedirect(row.id),
       { success: 'seo.redirects.delete.success', onSuccess: () => this.list.retry() },
+    );
+  }
+
+  toggleSelection(id: number, checked: boolean): void {
+    this.selected.update((current) => {
+      const selected = new Set(current);
+      if (checked) selected.add(id);
+      else selected.delete(id);
+      return selected;
+    });
+  }
+
+  selectPage(): void {
+    this.selected.set(new Set(this.page()?.items.map((row) => row.id)));
+  }
+
+  clearSelection(): void {
+    this.selected.set(new Set());
+  }
+
+  confirmBulk(action: SeoRedirectBulkAction): void {
+    const ids = [...this.selected()];
+    if (!ids.length || this.bulkBusy()) return;
+
+    const key = `seo.redirects.bulk.${action}`;
+    this.confirm.run(
+      {
+        title: `${key}.title`,
+        body: `${key}.prompt`,
+        bodyParams: { count: ids.length },
+        confirmLabel: `${key}.title`,
+        destructive: action === 'delete',
+      },
+      () => {
+        this.bulkBusy.set(true);
+        return this.api.bulkRedirects(ids, action, formWriteOptions()).pipe(finalize(() => this.bulkBusy.set(false)));
+      },
+      {
+        success: `${key}.success`,
+        onSuccess: () => {
+          this.clearSelection();
+          this.retry();
+        },
+      },
     );
   }
 }

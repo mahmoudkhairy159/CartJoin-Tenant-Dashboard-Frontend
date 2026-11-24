@@ -47,13 +47,24 @@
         }
       </div>
 
+      <div class="seo-meta__lookup-field">
+        <div class="tagus-form-group mb-0">
+          <span class="app-field-label" id="meta-locale-label">{{ 'seo.meta.locale' | translate }}</span>
+          <mat-select class="input-control" aria-labelledby="meta-locale-label" formControlName="locale">
+            @for (locale of locales; track locale) {
+              <mat-option [value]="locale">{{ ('seo.meta.locales.' + locale) | translate }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
       <app-action-button
         class="seo-meta__lookup-btn"
         type="submit"
         variant="secondary"
         icon="ri-search-line"
         testId="load-seo-meta"
-        [disabled]="loading() || busy()"
+        [disabled]="loading() || busy() || form.dirty"
       >
         {{ 'seo.meta.load' | translate }}
       </app-action-button>
@@ -71,10 +82,6 @@
   <app-loading-block layout="cards" [label]="'seo.meta.loading' | translate" />
 } @else if (hasMeta()) {
   <app-entity-card [title]="'seo.meta.editor' | translate">
-    <!--
-      The record this block belongs to. A page has no detail screen on this
-      surface, so it reads as text rather than a link that goes nowhere.
-    -->
     @if (metaSubject(); as subject) {
       <p class="muted-color mb-15" data-testid="seo-meta-subject">
         {{ 'seo.meta.subject' | translate }}
@@ -87,10 +94,7 @@
         }
       </p>
     }
-    <!--
-      ⚠️ Every field arrives filled in with the *effective* value, so a
-      populated form does not mean anything is overridden yet.
-    -->
+    <p class="muted-color mb-15">{{ ('seo.meta.locales.' + loadedLocale()) | translate }}</p>
     @if (isOverridden()) {
       <app-alert tone="info" data-testid="seo-meta-overridden">
         {{ 'seo.meta.overridden' | translate }}
@@ -116,6 +120,7 @@
               id="meta-title"
               class="input-control"
               type="text"
+              dir="auto"
               [maxlength]="titleMaxLength"
               formControlName="title"
               data-testid="meta-title"
@@ -161,6 +166,7 @@
               id="meta-description"
               class="input-control"
               rows="3"
+              dir="auto"
               [maxlength]="descriptionMaxLength"
               formControlName="description"
               data-testid="meta-description"
@@ -216,20 +222,17 @@
                 {{ error | translate }}
               </p>
             }
-            @if (meta()?.og_image_url; as resolved) {
-              <p class="muted-color mt-8 mb-0">
-                {{ 'seo.meta.fields.ogImageResolved' | translate }}
-                <bdi dir="ltr">{{ resolved }}</bdi>
-              </p>
-            }
           </div>
         </div>
       </div>
 
       <div class="mb-15">
-        <mat-checkbox formControlName="noindex" data-testid="meta-noindex">
-          {{ 'seo.meta.fields.noindex' | translate }}
-        </mat-checkbox>
+        <span class="app-field-label" id="meta-noindex-label">{{ 'seo.meta.fields.noindex' | translate }}</span>
+        <mat-select class="input-control" aria-labelledby="meta-noindex-label" formControlName="noindex" data-testid="meta-noindex">
+          <mat-option value="inherit">{{ 'seo.meta.indexing.inherit' | translate }}</mat-option>
+          <mat-option value="hide">{{ 'seo.meta.indexing.hide' | translate }}</mat-option>
+          <mat-option value="show">{{ 'seo.meta.indexing.show' | translate }}</mat-option>
+        </mat-select>
         @if (controlError('noindex'); as error) {
           <p class="seo-list__field-error" data-testid="meta-noindex-error">
             {{ error | translate }}
@@ -237,25 +240,36 @@
         }
       </div>
 
-      <app-action-button
-        type="submit"
-        variant="primary"
-        icon="ri-save-line"
-        testId="save-seo-meta"
-        [disabled]="busy()"
-      >
-        {{ 'actions.save' | translate }}
-      </app-action-button>
+      <div class="d-flex flex-wrap gap-2">
+        <app-action-button type="submit" variant="primary" icon="ri-save-line" testId="save-seo-meta"
+          [disabled]="busy() || !form.dirty">
+          {{ 'actions.save' | translate }}
+        </app-action-button>
+        <app-action-button type="button" variant="secondary" [disabled]="busy() || !isOverridden()"
+          (clicked)="resetOverrides()">
+          {{ 'seo.meta.reset' | translate }}
+        </app-action-button>
+        <app-action-button type="button" variant="secondary" [disabled]="busy() || !form.dirty"
+          (clicked)="discardEdits()">
+          {{ 'seo.meta.discard' | translate }}
+        </app-action-button>
+      </div>
     </form>
-
-    <!--
-      Structured data, attached only for entity types that have a builder. It
-      is generated, not editable, so it is shown rather than offered.
-    -->
-    @if (meta()?.json_ld; as jsonLd) {
-      <section class="mt-25">
-        <app-json-viewer [title]="'seo.meta.jsonLd' | translate" [data]="jsonLd" />
-      </section>
-    }
   </app-entity-card>
+
+  @if (meta(); as current) {
+    <app-entity-card class="d-block mt-25" [title]="'seo.meta.preview' | translate">
+      <dl class="seo-meta__preview">
+        @for (field of previewFields; track field[0]) {
+          <dt>{{ ('seo.meta.fields.' + field[1]) | translate }}</dt>
+          <dd><bdi dir="auto">{{ current[field[0]] || ('seo.emptyValue' | translate) }}</bdi></dd>
+        }
+        <dt>{{ 'seo.meta.fields.noindex' | translate }}</dt>
+        <dd>{{ (current.noindex ? 'seo.meta.indexing.hide' : 'seo.meta.indexing.show') | translate }}</dd>
+      </dl>
+      @if (current.json_ld; as jsonLd) {
+        <app-json-viewer [title]="'seo.meta.jsonLd' | translate" [data]="jsonLd" />
+      }
+    </app-entity-card>
+  }
 }
