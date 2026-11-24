@@ -2,6 +2,7 @@ import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
@@ -39,12 +40,13 @@ export interface SupportTicketWriteOptions {
 @Injectable({ providedIn: 'root' })
 export class SupportTicketsApiService {
   private readonly api = inject(ApiClient);
+  private readonly session = inject(SessionStore);
 
   listRecords(
     query: SupportTicketListQuery = {},
   ): Observable<Paginated<SupportTicket> | undefined> {
     return this.api.get<Paginated<SupportTicket>>('support-tickets', {
-      params: toQueryParams(listParams(query)),
+      params: toQueryParams(listParams(query, this.session.tenantAdmin()?.id)),
     });
   }
 
@@ -77,6 +79,43 @@ export class SupportTicketsApiService {
       .put<never>(`support-tickets/${id}`, payload, options)
       .pipe(map(() => undefined));
   }
+
+  reply(id: number, content: string, visibility: number, files: readonly File[], version?: number) {
+    const body = new FormData();
+    body.append('body', content);
+    body.append('visibility', String(visibility));
+    if (version !== undefined) body.append('version', String(version));
+    for (const file of files) body.append('attachments[]', file);
+    return this.api.post<unknown>(`support-tickets/${id}/messages`, body);
+  }
+
+  transition(id: number, status: number, reason: string, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}/status`, {
+      status, reason: reason || undefined, version,
+    });
+  }
+
+  assign(id: number, assignedId: number | null, assignedType: string, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}/assignment`, {
+      assigned_id: assignedId, assigned_type: assignedId === null ? null : assignedType, version,
+    });
+  }
+
+  changePriority(id: number, priority: number, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}`, { priority, version });
+  }
+
+  escalate(id: number, reason: string, version?: number) {
+    return this.api.post<unknown>(`support-tickets/${id}/escalate`, { reason, version });
+  }
+
+  downloadAttachment(id: number, attachmentId: number) {
+    return this.api.getBlob(`support-tickets/${id}/attachments/${attachmentId}`);
+  }
+
+  downloadLegacyImage(id: number) {
+    return this.api.getBlob(`support-tickets/${id}/image`);
+  }
 }
 
 /**
@@ -93,7 +132,7 @@ export class SupportTicketsApiService {
  * the builder untouched for anything that is not `count($dates) === 2`, so a
  * comma-joined scalar would silently filter nothing.
  */
-function listParams(query: SupportTicketListQuery): Record<string, QueryParamValue> {
+function listParams(query: SupportTicketListQuery, actorId: number | undefined): Record<string, QueryParamValue> {
   const sortable: readonly string[] = SUPPORT_TICKET_SORTABLE_COLUMNS;
   const sort = query.sort && sortable.includes(query.sort.field) ? query.sort : undefined;
 
@@ -103,6 +142,12 @@ function listParams(query: SupportTicketListQuery): Record<string, QueryParamVal
     search: query.search,
     status: query.status,
     priority: query.priority,
+    topic: query.topic,
+    orderId: query.orderId,
+    unassigned: query.unassigned,
+    assignedId: query.mine === 1 ? (actorId ?? 0) : undefined,
+    assignedType: query.mine === 1 ? MORPH_ACTOR_CLASSES['tenant-admin'] : undefined,
+    slaOverdue: query.slaOverdue,
     creatorType: query.creatorType,
     creatorId: query.creatorId,
     ...rangeQueryParams('dateRange', query.dateRange),
@@ -110,3 +155,4 @@ function listParams(query: SupportTicketListQuery): Record<string, QueryParamVal
     sortDirection: sort?.direction,
   };
 }
+import { MORPH_ACTOR_CLASSES } from '@shared/utils/morph-actor';

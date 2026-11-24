@@ -1,6 +1,7 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { MAX_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -57,6 +58,41 @@ export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
     });
   }
 
+  listForReorder(): Observable<Faq[]> {
+    const listPage = (page: number) =>
+      this.list({
+        page,
+        per_page: MAX_PAGE_SIZE,
+        sortBy: 'sort_order',
+        sortDirection: 'asc',
+      }).pipe(
+        map((result) => {
+          if (!result) throw new Error('FAQ list did not return a page');
+          return result;
+        }),
+      );
+
+    return listPage(1).pipe(
+      expand(({ pagination }) =>
+        pagination.current_page < pagination.last_page
+          ? listPage(pagination.current_page + 1)
+          : EMPTY,
+      ),
+      reduce((items, page) => {
+        items.push(...page.items);
+        return items;
+      }, [] as Faq[]),
+    );
+  }
+
+  preview(id: number): Observable<Faq | undefined> {
+    return this.api.get<Faq>(`faqs/${id}/preview`);
+  }
+
+  setActive(id: number, is_active: 0 | 1): Observable<void | undefined> {
+    return this.api.patch<void>(`faqs/${id}/publication`, { is_active });
+  }
+
   createRecord(payload: FaqPayload, options: FaqWriteOptions = {}): Observable<Faq | undefined> {
     return this.api.post<Faq>('faqs', payload, options);
   }
@@ -70,9 +106,7 @@ export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
   }
 
   /**
-   * ⚠️ **The complete ordered list, not a delta.** Every id must belong to the
-   * acting tenant and none may repeat, so a partial list would silently
-   * reorder only what it names — the screen sends every row it is showing.
+   * Submit the complete ordered set fetched for the tenant workspace.
    */
   reorder(payload: FaqReorderPayload, options: FaqWriteOptions = {}): Observable<void | undefined> {
     return this.api.put<void>('faqs/reorder', payload, options);
@@ -90,6 +124,14 @@ export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
 export class FaqCategoriesApiService extends CrudApiService<FaqCategory, number, FaqCategory> {
   constructor(api: ApiClient) {
     super(api, 'faq-categories', { toggleActiveVerb: 'PATCH' });
+  }
+
+  preview(id: number): Observable<FaqCategory | undefined> {
+    return this.api.get<FaqCategory>(`faq-categories/${id}/preview`);
+  }
+
+  setActive(id: number, is_active: 0 | 1): Observable<void | undefined> {
+    return this.api.patch<void>(`faq-categories/${id}/publication`, { is_active });
   }
 
   listRecords(query: FaqCategoryListQuery = {}): Observable<Paginated<FaqCategory> | undefined> {

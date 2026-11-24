@@ -100,7 +100,7 @@
                 mat-menu-item
                 class="position-relative"
                 type="button"
-                [disabled]="togglingId() !== null"
+                [disabled]="togglingId() !== null || row.is_general === true"
                 [attr.data-testid]="'faq-category-toggle-' + row.id"
                 (click)="toggleActive(row)"
               >
@@ -122,6 +122,7 @@
                 class="position-relative menu-item--danger"
                 type="button"
                 [attr.data-testid]="'faq-category-delete-' + row.id"
+                [disabled]="row.is_general === true"
                 (click)="confirmDelete(row)"
               >
                 <i class="ri-delete-bin-line" aria-hidden="true"></i>

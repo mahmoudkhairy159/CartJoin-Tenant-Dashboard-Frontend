@@ -2,6 +2,7 @@
   <div entityCardActions class="d-flex align-items-start faqs-list__toolbar">
     <app-filter-bar
       class="faqs-list__filters"
+      [attr.inert]="draftOrder() || loadingOrder() ? '' : null"
       [searchLabel]="'nav.searchPlaceholder' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
@@ -24,6 +25,7 @@
         variant="secondary"
         icon="ri-close-line"
         testId="cancel-faq-order"
+        [disabled]="reordering()"
         (clicked)="cancelReorder()"
       >
         {{ 'actions.cancel' | translate }}
@@ -34,9 +36,10 @@
         variant="secondary"
         icon="ri-list-ordered"
         testId="start-faq-reorder"
+        [disabled]="loadingOrder()"
         (clicked)="startReorder()"
       >
-        {{ 'faqs.reorder.action' | translate }}
+        {{ (loadingOrder() ? 'faqs.list.loading' : 'faqs.reorder.action') | translate }}
       </app-action-button>
       <app-action-button
         *appHasPermission="permissions.create"
@@ -51,9 +54,8 @@
   </div>
 
   @if (draftOrder()) {
-    <!-- Says plainly that one request can only reorder what it can name. -->
     <p class="muted-color mb-15" data-testid="faq-reorder-hint">
-      {{ 'faqs.reorder.hint' | translate }}
+      {{ 'faqs.fullOrderHint' | translate }}
     </p>
   }
 
@@ -81,7 +83,7 @@
       [class.is-refreshing]="status() === 'loading'"
       [attr.aria-busy]="status() === 'loading' ? 'true' : null"
     >
-      @if (faqPage.items.length > 0) {
+      @if (rows().length > 0) {
         <app-data-table
           [columns]="columns()"
           [rows]="rows()"
@@ -187,10 +189,6 @@
           </ng-template>
         </app-data-table>
 
-        <!--
-          The pager is hidden during a reorder: paging away would discard the
-          arrangement, and the request can only carry the rows in hand.
-        -->
         @if (!draftOrder()) {
           <app-paginator
             [data]="faqPage"

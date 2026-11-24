@@ -43,7 +43,7 @@
           type="button"
           *appHasPermission="permissions.update"
           data-testid="faq-category-toggle"
-          [disabled]="togglingId() !== null"
+          [disabled]="togglingId() !== null || current.is_general === true"
           (click)="toggleActive(current)"
         >
           <i class="ri-toggle-line" aria-hidden="true"></i>
@@ -60,6 +60,7 @@
           type="button"
           *appHasPermission="permissions.destroy"
           data-testid="faq-category-delete"
+          [disabled]="current.is_general === true"
           (click)="confirmDelete(current)"
         >
           <i class="ri-delete-bin-line" aria-hidden="true"></i>
@@ -77,6 +78,9 @@
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="faq-category-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
+          @if (current.translation_status?.en === false || current.translation_status?.ar === false) {
+            <p role="status">{{ 'faqs.missingTranslation' | translate }}</p>
+          }
           <div class="faq-detail__content">
             <app-entity-card [title]="'faqCategories.detail.identity' | translate">
               <dl class="entity-detail__facts">

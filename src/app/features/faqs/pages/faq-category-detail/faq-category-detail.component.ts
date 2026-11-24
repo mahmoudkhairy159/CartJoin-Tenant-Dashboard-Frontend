@@ -97,7 +97,7 @@ export class FaqCategoryDetailComponent {
 
   private readonly actions = createFaqActions('faqCategories', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    setActive: (id, active) => this.api.setActive(id, active),
   });
   readonly togglingId = this.actions.togglingId;
 
@@ -164,7 +164,7 @@ export class FaqCategoryDetailComponent {
 
   toggleActive(record: FaqCategory): void {
     this.actions.toggleActive(
-      { id: record.id, label: record.name },
+      { id: record.id, label: record.name, is_active: record.is_active },
       {
         onSuccess: () => this.reload(),
         onError: (error) => this.handleMutationNotFound(error),
@@ -200,7 +200,7 @@ export class FaqCategoryDetailComponent {
       this.status.set('loading');
     }
 
-    return this.api.show(id).pipe(
+    return this.api.preview(id).pipe(
       tap((record) => {
         if (!record) {
           this.status.set('not-found');

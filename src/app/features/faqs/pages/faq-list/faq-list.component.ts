@@ -9,11 +9,13 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -46,13 +48,8 @@ import { FaqCategoriesApiService, FaqsApiService } from '../../services/faqs-api
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 
 /**
- * The store's published questions, in the order the storefront shows them.
- *
- * **Reordering sends the whole page, not a delta.** `PUT /faqs/reorder` takes
- * a complete ordered id list, validates every id against the acting tenant and
- * rejects repeats — so the screen submits exactly the rows it is displaying.
- * That means reordering applies **within the current page**, which is honest
- * about what one request can express.
+ * The store's questions. Reordering loads every FAQ in the workspace in its
+ * current stored order before allowing changes.
  */
 @Component({
   selector: 'app-faq-list',
@@ -92,7 +89,7 @@ export class FaqListComponent implements OnInit {
 
   private readonly actions = createFaqActions('faqs', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    setActive: (id, active) => this.api.setActive(id, active),
   });
 
   readonly permissions = FAQ_PERMISSIONS;
@@ -194,6 +191,7 @@ export class FaqListComponent implements OnInit {
   /** The working order while a drag session is open; null when idle. */
   readonly draftOrder = signal<readonly Faq[] | null>(null);
   readonly reordering = signal(false);
+  readonly loadingOrder = signal(false);
 
   ngOnInit(): void {
     this.list = new ListPageController<Faq, FaqFilters>(
@@ -237,7 +235,18 @@ export class FaqListComponent implements OnInit {
   }
 
   startReorder(): void {
-    this.draftOrder.set([...(this.page()?.items ?? [])]);
+    if (this.loadingOrder() || this.draftOrder()) return;
+    this.loadingOrder.set(true);
+    this.api
+      .listForReorder()
+      .pipe(
+        finalize(() => this.loadingOrder.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (items) => this.draftOrder.set(items.length ? items : null),
+        error: () => undefined,
+      });
   }
 
   cancelReorder(): void {
@@ -292,18 +301,21 @@ export class FaqListComponent implements OnInit {
     }
 
     this.reordering.set(true);
-    this.api.reorder({ ids: draft.map((faq) => faq.id) }).subscribe({
-      next: () => {
-        this.reordering.set(false);
-        this.draftOrder.set(null);
-        this.list.retry();
-      },
-      error: () => {
-        // The toast is raised by the error interceptor; the draft is kept so
-        // the operator does not lose the arrangement they just built.
-        this.reordering.set(false);
-      },
-    });
+    this.api
+      .reorder({ ids: draft.map((faq) => faq.id) })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.reordering.set(false);
+          this.draftOrder.set(null);
+          this.list.retry();
+        },
+        error: () => {
+          // The toast is raised by the error interceptor; the draft is kept so
+          // the operator does not lose the arrangement they just built.
+          this.reordering.set(false);
+        },
+      });
   }
 
   confirmDelete(row: Faq): void {
@@ -315,7 +327,7 @@ export class FaqListComponent implements OnInit {
 
   toggleActive(row: Faq): void {
     this.actions.toggleActive(
-      { id: row.id, label: row.question },
+      { id: row.id, label: row.question, is_active: row.is_active },
       { onSuccess: () => this.list.retry() },
     );
   }

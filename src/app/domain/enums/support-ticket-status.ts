@@ -10,6 +10,8 @@ export const SupportTicketStatus = {
   REVIEWING: 2,
   RESOLVED: 3,
   REJECTED: 4,
+  WAITING_ON_CUSTOMER: 5,
+  CLOSED: 6,
 } as const;
 
 export type SupportTicketStatus = (typeof SupportTicketStatus)[keyof typeof SupportTicketStatus];
@@ -25,6 +27,8 @@ export const SupportTicketStatusLabels: Record<SupportTicketStatus, string> = {
   [SupportTicketStatus.REVIEWING]: 'Reviewing',
   [SupportTicketStatus.RESOLVED]: 'Resolved',
   [SupportTicketStatus.REJECTED]: 'Rejected',
+  [SupportTicketStatus.WAITING_ON_CUSTOMER]: 'Waiting On Customer',
+  [SupportTicketStatus.CLOSED]: 'Closed',
 };
 
 export function isSupportTicketStatus(value: unknown): value is SupportTicketStatus {

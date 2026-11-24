@@ -45,7 +45,7 @@ describe('FaqCategoryDetailComponent', () => {
   });
 
   function request() {
-    return http.expectOne((r) => r.url === apiUrl('/faq-categories/3') && r.method === 'GET');
+    return http.expectOne((r) => r.url === apiUrl('/faq-categories/3/preview') && r.method === 'GET');
   }
 
   it('reads the record from the route id and renders it', () => {

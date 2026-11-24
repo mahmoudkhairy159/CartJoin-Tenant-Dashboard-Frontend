@@ -48,7 +48,7 @@ describe('FaqDetailComponent', () => {
   });
 
   function request() {
-    return http.expectOne((r) => r.url === apiUrl('/faqs/9') && r.method === 'GET');
+    return http.expectOne((r) => r.url === apiUrl('/faqs/9/preview') && r.method === 'GET');
   }
 
   function find(testId: string): HTMLElement | null {

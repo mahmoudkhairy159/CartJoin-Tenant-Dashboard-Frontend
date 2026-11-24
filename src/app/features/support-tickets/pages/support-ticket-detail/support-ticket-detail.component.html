@@ -92,11 +92,13 @@
                   </dt>
                   <dd>
                     @if (ticket.reviewed_by; as reviewer) {
-                      <!-- The FK targets `tenant_admins`, so the reviewer always
-                           has a page on this surface when the id is present. -->
-                      <app-entity-link type="tenant-admin" [id]="reviewer.id">
-                        <bdi dir="auto">{{ reviewer.name ?? dash() }}</bdi>
-                      </app-entity-link>
+                      @if (reviewer.type === 'admin') {
+                        <bdi>{{ 'supportTickets.actors.admin' | translate }} #{{ reviewer.id }}</bdi>
+                      } @else {
+                        <app-entity-link type="tenant-admin" [id]="reviewer.id">
+                          <bdi dir="auto">{{ reviewer.name ?? ('#' + reviewer.id) }}</bdi>
+                        </app-entity-link>
+                      }
                     } @else {
                       <bdi>{{ dash() }}</bdi>
                     }
@@ -118,25 +120,20 @@
             <app-entity-card [title]="'supportTickets.detail.request' | translate">
               <p class="mb-0">{{ ticket.description || dash() }}</p>
 
-              @if (ticket.image_url; as imageUrl) {
-                <p class="mt-15 mb-0">
-                  <a [href]="imageUrl" target="_blank" rel="noopener">
-                    {{ 'supportTickets.detail.attachment' | translate }}
-                  </a>
-                </p>
+              @if (ticket.version === undefined) {
+                <p class="muted-color mt-15 mb-0">{{ 'supportTickets.detail.noThread' | translate }}</p>
               }
-
-              <!-- The thread itself is not serialised on this guard. -->
-              <p class="muted-color mt-15 mb-0">
-                {{ 'supportTickets.detail.noThread' | translate }}
-              </p>
             </app-entity-card>
 
-            @if (ticket.response; as response) {
+            @if (ticket.response && !ticket.messages?.length) {
               <app-entity-card [title]="'supportTickets.detail.currentResponse' | translate">
-                <p class="mb-0">{{ response }}</p>
+                <p class="mb-0">{{ ticket.response }}</p>
               </app-entity-card>
             }
+
+            @if (ticket.version !== undefined) {
+              <app-support-ticket-workflow [ticket]="ticket" [refreshing]="refreshing()" (changed)="reload()" />
+            } @else {
 
             <!--
               The whole write, inline: there is no separate editor route. The
@@ -243,6 +240,7 @@
                 </div>
               </form>
             </app-entity-card>
+            }
 
             <!-- Outside the gate: a read-only role still needs a way back. -->
             <div class="d-flex flex-wrap gap-2">

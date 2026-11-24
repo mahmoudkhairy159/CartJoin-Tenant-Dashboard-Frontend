@@ -1,6 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
+import { SupportTicketTopic } from '@domain/enums/support-ticket-topic';
 import { SupportTicketCreator } from '@domain/models/support-ticket.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { EntityType } from '@shared/utils/entity-destinations';
@@ -21,6 +22,8 @@ export function supportTicketStatusLabels(i18n: I18nService): Record<number, str
     [SupportTicketStatus.REVIEWING]: i18n.instant('supportTickets.statuses.reviewing'),
     [SupportTicketStatus.RESOLVED]: i18n.instant('supportTickets.statuses.resolved'),
     [SupportTicketStatus.REJECTED]: i18n.instant('supportTickets.statuses.rejected'),
+    [SupportTicketStatus.WAITING_ON_CUSTOMER]: i18n.instant('supportTickets.workflow.waiting'),
+    [SupportTicketStatus.CLOSED]: i18n.instant('supportTickets.workflow.closed'),
   };
 }
 
@@ -39,9 +42,9 @@ export function supportTicketStatusVariant(
   status: SupportTicketStatus | null | undefined,
 ): StatusChipVariant {
   return statusTone(status, {
-    positive: [SupportTicketStatus.RESOLVED],
+    positive: [SupportTicketStatus.RESOLVED, SupportTicketStatus.CLOSED],
     negative: [SupportTicketStatus.REJECTED],
-    pending: [SupportTicketStatus.SUBMITTED, SupportTicketStatus.REVIEWING],
+    pending: [SupportTicketStatus.SUBMITTED, SupportTicketStatus.REVIEWING, SupportTicketStatus.WAITING_ON_CUSTOMER],
   });
 }
 
@@ -89,4 +92,10 @@ export function supportTicketCreatorLink(
   creator: SupportTicketCreator | null | undefined,
 ): EntityType | null {
   return creator && morphActorKind(creator.type) === 'user' ? 'user' : null;
+}
+export function supportTicketTopicLabel(topic: SupportTicketTopic, i18n: I18nService): string {
+  const label = Object.keys(SupportTicketTopic).find(
+    (key) => SupportTicketTopic[key as keyof typeof SupportTicketTopic] === topic,
+  )?.toLowerCase();
+  return i18n.instant(`supportTickets.workflow.topics.${label ?? 'general'}`);
 }

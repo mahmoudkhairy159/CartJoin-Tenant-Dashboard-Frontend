@@ -10,11 +10,12 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
 export interface FaqActionTarget {
   id: number;
   label: string | null;
+  is_active?: number | null;
 }
 
 export interface FaqMutations {
   destroy(id: number): Observable<unknown>;
-  toggleActive(id: number): Observable<unknown>;
+  setActive(id: number, active: 0 | 1): Observable<unknown>;
 }
 
 export interface FaqActionOutcome {
@@ -27,9 +28,8 @@ export interface FaqActionOutcome {
  * screens — one factory, parameterised by i18n namespace, because the two
  * resources behave identically.
  *
- * `toggle-is-active` is PATCH and **not idempotent** (`! is_active`), so an
- * in-flight guard prevents a double-submit flip, and the response carries no
- * state, so every success refetches.
+ * Publication writes an explicit state. The in-flight guard avoids duplicate
+ * requests and a successful write refreshes the originating screen.
  */
 export function createFaqActions(namespace: 'faqs' | 'faqCategories', api: FaqMutations) {
   const confirm = createConfirmAction();
@@ -63,7 +63,7 @@ export function createFaqActions(namespace: 'faqs' | 'faqCategories', api: FaqMu
 
       togglingId.set(target.id);
       api
-        .toggleActive(target.id)
+        .setActive(target.id, target.is_active === 1 ? 0 : 1)
         .pipe(takeUntilDestroyed(destroyRef))
         .subscribe({
           next: () => {

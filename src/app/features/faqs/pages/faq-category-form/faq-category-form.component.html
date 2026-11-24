@@ -56,9 +56,13 @@
         </div>
 
         <div class="mb-15">
-          <mat-checkbox formControlName="is_active" data-testid="faq-category-is-active">
-            {{ 'faqCategories.form.fields.isActive' | translate }}
-          </mat-checkbox>
+          @if (isGeneral()) {
+            <p>{{ 'faqs.generalCategory' | translate }}</p>
+          } @else {
+            <mat-checkbox formControlName="is_active" data-testid="faq-category-is-active">
+              {{ 'faqCategories.form.fields.isActive' | translate }}
+            </mat-checkbox>
+          }
         </div>
 
         <div class="app-form-actions">

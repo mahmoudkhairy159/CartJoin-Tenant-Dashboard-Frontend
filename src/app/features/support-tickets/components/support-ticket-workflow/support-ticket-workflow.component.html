@@ -1,0 +1,311 @@
+@if (failed(); as message) {
+  <p role="alert">{{ message | translate }}</p>
+}
+
+<app-entity-card [title]="'supportTickets.workflow.caseDetails' | translate">
+  <div class="ticket-section">
+    @if (ticket().topic; as topic) {
+      <div>{{ 'supportTickets.workflow.topic' | translate }} · {{ topicLabel(topic) }}</div>
+    }
+    @if (ticket().order_id; as orderId) {
+      <app-entity-link type="order" [id]="orderId">{{
+        'supportTickets.workflow.order' | translate: { id: orderId }
+      }}</app-entity-link>
+    }
+    @if (ticket().parent_ticket_id; as previous) {
+      <a [routerLink]="['/support-tickets', previous]">{{
+        'supportTickets.workflow.previous' | translate: { id: previous }
+      }}</a>
+    }
+    <div>
+      {{ 'supportTickets.workflow.owner' | translate }}
+      @if (ticket().assigned?.id; as assignee) {
+        <bdi>{{ ticket().assigned?.name || '#' + assignee }}</bdi>
+      } @else {
+        {{ 'supportTickets.workflow.unassigned' | translate }}
+      }
+    </div>
+    @if (ticket().first_response_due_at; as target) {
+      <div>
+        {{ 'supportTickets.workflow.firstResponseDue' | translate }} {{ target | date: 'medium' : undefined : language() }}
+      </div>
+    }
+    @if (ticket().resolution_due_at; as target) {
+      <div>
+        {{ 'supportTickets.workflow.resolutionDue' | translate }} {{ target | date: 'medium' : undefined : language() }}
+      </div>
+    }
+    @if (ticket().sla_overdue) {
+      <strong>{{ 'supportTickets.workflow.overdue' | translate }}</strong>
+    }
+    @if (ticket().escalated_at; as escalated) {
+      <div>
+        {{ 'supportTickets.workflow.escalated' | translate }} {{ escalated | date: 'medium' : undefined : language() }}
+      </div>
+    }
+    @if (ticket().image_url) {
+      <div>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="locked()"
+          (click)="downloadLegacyImage()"
+        >
+          {{ 'supportTickets.workflow.legacyFile' | translate }}
+        </button>
+      </div>
+    }
+    @if (ticket().attachments?.length) {
+      <div class="ticket-attachments">
+        @for (file of ticket().attachments; track file.id) {
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="locked()"
+            (click)="download(file)"
+          >
+            {{ file.file_name }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</app-entity-card>
+
+<app-entity-card [title]="'supportTickets.workflow.conversation' | translate">
+  <div class="ticket-section">
+    @for (message of ticket().messages ?? []; track message.id) {
+      <article
+        class="ticket-event"
+        [class.ticket-event--internal]="message.visibility === visibilities.INTERNAL"
+      >
+        <strong>{{
+          (message.visibility === visibilities.INTERNAL
+            ? 'supportTickets.workflow.internal'
+            : 'supportTickets.workflow.public'
+          ) | translate
+        }}</strong>
+        @if (message.author; as author) {
+          · <bdi>{{ author.name || '#' + author.id }}</bdi>
+        }
+        · {{ message.created_at | date: 'medium' : undefined : language() }}
+        <p dir="auto">{{ message.body }}</p>
+        <div class="ticket-attachments">
+          @for (file of message.attachments ?? []; track file.id) {
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              [disabled]="locked()"
+              (click)="download(file)"
+            >
+              {{ file.file_name }}
+            </button>
+          }
+        </div>
+      </article>
+    }
+    <ng-container *appHasPermission="[permissions.reply, permissions.update]">
+      <label class="ticket-control">
+        {{ 'supportTickets.workflow.visibility' | translate }}
+        <select
+          [ngModel]="composeVisibility()"
+          (ngModelChange)="visibility.set($event)"
+          [disabled]="locked() || !isOpen()"
+        >
+          <option [ngValue]="visibilities.PUBLIC">
+            {{ 'supportTickets.workflow.public' | translate }}
+          </option>
+          <option [ngValue]="visibilities.INTERNAL">
+            {{ 'supportTickets.workflow.internal' | translate }}
+          </option>
+        </select>
+      </label>
+      <label class="ticket-control">
+        {{ 'supportTickets.workflow.message' | translate }}
+        <textarea
+          rows="4"
+          maxlength="5000"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          [disabled]="locked()"
+        ></textarea>
+      </label>
+      <label class="ticket-control">
+        {{ 'supportTickets.workflow.attach' | translate }}
+        <input
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,.pdf"
+          multiple
+          [disabled]="locked()"
+          (change)="attach($event)"
+        />
+      </label>
+      <div class="ticket-actions">
+        @for (file of files(); track $index; let i = $index) {
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="locked()"
+            (click)="removeFile(i)"
+          >
+            {{ 'supportTickets.workflow.removeFile' | translate: { name: file.name } }}
+          </button>
+        }
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="locked() || !draft().trim()"
+          (click)="reply()"
+        >
+          {{
+            (composeVisibility() === visibilities.INTERNAL
+              ? 'supportTickets.workflow.saveNote'
+              : 'supportTickets.workflow.sendReply'
+            ) | translate
+          }}
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</app-entity-card>
+
+@if (!terminal()) {
+  <app-entity-card [title]="'supportTickets.workflow.actions' | translate">
+    <div class="ticket-section">
+      <div *appHasPermission="[permissions.transition, permissions.update]" class="ticket-actions">
+        @if (destinations().length) {
+          <label class="ticket-control">
+            {{ 'supportTickets.workflow.status' | translate }}
+            <select
+              [ngModel]="destination()"
+              (ngModelChange)="destination.set($event)"
+              [disabled]="locked()"
+            >
+              <option [ngValue]="null">{{ 'supportTickets.workflow.choose' | translate }}</option>
+              @for (status of destinations(); track status) {
+                <option [ngValue]="status">{{ statusLabels()[status] }}</option>
+              }
+            </select>
+          </label>
+          <label class="ticket-control">
+            {{ 'supportTickets.workflow.reason' | translate }}
+            <input
+              maxlength="1000"
+              [ngModel]="reason()"
+              (ngModelChange)="reason.set($event)"
+              [disabled]="locked()"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="locked() || destination() === null"
+            (click)="transition()"
+          >
+            {{ 'supportTickets.workflow.changeStatus' | translate }}
+          </button>
+        }
+      </div>
+      <div *appHasPermission="permissions.update" class="ticket-actions">
+        <label class="ticket-control">
+          {{ 'supportTickets.workflow.priority' | translate }}
+          <select
+            [ngModel]="priority() ?? ticket().priority"
+            (ngModelChange)="priority.set($event)"
+            [disabled]="locked()"
+          >
+            @for (value of priorities; track value) {
+              <option [ngValue]="value">{{ priorityLabels()[value] }}</option>
+            }
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="locked() || priority() === null || priority() === ticket().priority"
+          (click)="changePriority()"
+        >
+          {{ 'supportTickets.workflow.changePriority' | translate }}
+        </button>
+      </div>
+      @if (isOpen()) {
+        <div *appHasPermission="[permissions.assign, permissions.update]" class="ticket-actions">
+          <app-entity-select
+            [label]="'supportTickets.workflow.owner' | translate"
+            [source]="assigneeSource"
+            [reloadToken]="assigneeType()"
+            [ngModel]="assigneeId()"
+            (ngModelChange)="assigneeId.set($event)"
+            [disabled]="locked()"
+          />
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="locked() || assigneeId() === null"
+            (click)="assign(assigneeId())"
+          >
+            {{ 'supportTickets.workflow.assign' | translate }}
+          </button>
+          @if (selfId(); as id) {
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              [disabled]="locked()"
+              (click)="assign(id, 'tenant_admin')"
+            >
+              {{ 'supportTickets.workflow.assignMe' | translate }}
+            </button>
+          }
+          @if (ticket().assigned?.id) {
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              [disabled]="locked()"
+              (click)="assign(null)"
+            >
+              {{ 'supportTickets.workflow.unassign' | translate }}
+            </button>
+          }
+        </div>
+        <div *appHasPermission="[permissions.escalate, permissions.update]" class="ticket-actions">
+          <label class="ticket-control">
+            {{ 'supportTickets.workflow.escalationReason' | translate }}
+            <input
+              maxlength="1000"
+              [ngModel]="escalationReason()"
+              (ngModelChange)="escalationReason.set($event)"
+              [disabled]="locked()"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="locked() || !escalationReason().trim()"
+            (click)="escalate()"
+          >
+            {{ 'supportTickets.workflow.escalate' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </app-entity-card>
+}
+
+@if (ticket().history?.length) {
+  <app-entity-card [title]="'supportTickets.workflow.history' | translate">
+    <div class="ticket-section">
+      @for (event of ticket().history ?? []; track event.id) {
+        <article class="ticket-event">
+          <strong>{{ 'supportTickets.workflow.events.' + event.type | translate }}</strong>
+          @if (event.actor; as actor) {
+            · <bdi>{{ actor.name || '#' + actor.id }}</bdi>
+          }
+          · {{ event.created_at | date: 'medium' : undefined : language() }}
+          @if (event.details?.reason; as reason) {
+            <p dir="auto">{{ reason }}</p>
+          }
+        </article>
+      }
+    </div>
+  </app-entity-card>
+}

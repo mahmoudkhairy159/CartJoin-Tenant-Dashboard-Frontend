@@ -89,7 +89,7 @@ export class FaqCategoryListComponent implements OnInit {
 
   private readonly actions = createFaqActions('faqCategories', {
     destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+    setActive: (id, active) => this.api.setActive(id, active),
   });
 
   readonly permissions = FAQ_CATEGORY_PERMISSIONS;
@@ -232,7 +232,7 @@ export class FaqCategoryListComponent implements OnInit {
 
   toggleActive(row: FaqCategory): void {
     this.actions.toggleActive(
-      { id: row.id, label: row.name },
+      { id: row.id, label: row.name, is_active: row.is_active },
       { onSuccess: () => this.list.retry() },
     );
   }

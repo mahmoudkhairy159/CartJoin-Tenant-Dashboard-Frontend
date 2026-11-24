@@ -136,7 +136,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     faq_category_id: this.fb.control<number | null>(null),
     sort_order: this.fb.control<number | null>(null, Validators.min(FAQ_SORT_ORDER_MIN)),
-    is_active: this.fb.control(true),
+    is_active: this.fb.control(false),
     en: this.fb.group({
       question: ['', [Validators.required, Validators.maxLength(FAQ_QUESTION_MAX_LENGTH)]],
       answer: ['', Validators.required],
@@ -202,7 +202,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     const raw = this.form.getRawValue();
     const payload = {
       faq_category_id: raw.faq_category_id,
-      sort_order: raw.sort_order,
+      ...(raw.sort_order === null ? {} : { sort_order: raw.sort_order }),
       // Required on both verbs, so always sent as a `0 | 1` tinyint.
       is_active: (raw.is_active ? 1 : 0) as 0 | 1,
       en: { question: raw.en.question.trim(), answer: raw.en.answer },

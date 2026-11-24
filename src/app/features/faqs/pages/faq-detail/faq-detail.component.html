@@ -75,6 +75,9 @@
     <app-detail-tabs [tabs]="tabs()" testId="faq-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
+          @if (current.translation_status?.en === false || current.translation_status?.ar === false) {
+            <p role="status">{{ 'faqs.missingTranslation' | translate }}</p>
+          }
           <div class="faq-detail__layout">
             <section>
               <app-entity-card [title]="'faqs.detail.answer' | translate">

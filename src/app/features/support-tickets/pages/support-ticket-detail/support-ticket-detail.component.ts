@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -54,6 +55,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { SUPPORT_TICKET_PERMISSIONS } from '../../support-tickets.permissions';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
+import { SupportTicketWorkflowComponent } from '../../components/support-ticket-workflow/support-ticket-workflow.component';
 import {
   supportTicketCreatorLink,
   supportTicketCreatorLabel,
@@ -103,6 +105,7 @@ import {
     EntityLinkComponent,
     HasPermissionDirective,
     StatusChipComponent,
+    SupportTicketWorkflowComponent,
   ],
   templateUrl: './support-ticket-detail.component.html',
   styleUrl: './support-ticket-detail.component.scss',
@@ -117,6 +120,8 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly workflow = viewChild(SupportTicketWorkflowComponent);
+  private detailRequest?: Subscription;
 
   readonly permissions = SUPPORT_TICKET_PERMISSIONS;
   readonly responseMaxLength = SUPPORT_TICKET_RESPONSE_MAX_LENGTH;
@@ -198,7 +203,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty;
+    return !!this.workflow()?.hasUnsavedChanges() || this.form.dirty;
   }
 
   backToList(): void {
@@ -206,6 +211,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   }
 
   reload(): void {
+    this.detailRequest?.unsubscribe();
     const id = this.recordId();
     if (id === null) {
       this.refreshing.set(false);
@@ -224,7 +230,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
       this.status.set('loading');
     }
 
-    this.api
+    this.detailRequest = this.api
       .showRecord(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),

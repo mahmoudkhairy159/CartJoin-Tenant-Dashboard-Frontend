@@ -74,6 +74,7 @@ import { FaqCategoriesApiService } from '../../services/faqs-api.service';
   styleUrl: './faq-category-form.component.scss',
 })
 export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly isGeneral = signal(false);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(FaqCategoriesApiService);
   private readonly route = inject(ActivatedRoute);
@@ -113,7 +114,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly form = this.fb.group({
     sort_order: this.fb.control<number | null>(null, Validators.min(FAQ_SORT_ORDER_MIN)),
-    is_active: this.fb.control(true),
+    is_active: this.fb.control(false),
     en: this.fb.group({
       name: ['', [Validators.required, Validators.maxLength(FAQ_CATEGORY_NAME_MAX_LENGTH)]],
     }),
@@ -140,6 +141,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.isGeneral.set(false);
       this.status.set('ready');
       return;
     }
@@ -176,7 +178,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const payload = {
-      sort_order: raw.sort_order,
+      ...(raw.sort_order === null ? {} : { sort_order: raw.sort_order }),
       is_active: (raw.is_active ? 1 : 0) as 0 | 1,
       en: { name: raw.en.name.trim() },
       ar: { name: raw.ar.name.trim() },
@@ -202,6 +204,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(category: FaqCategory): void {
+    this.isGeneral.set(category.is_general === true);
     const en = faqTranslation(category.translations, 'en');
     const ar = faqTranslation(category.translations, 'ar');
 

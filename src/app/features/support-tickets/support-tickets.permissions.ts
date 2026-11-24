@@ -13,4 +13,8 @@ export const SUPPORT_TICKET_PERMISSIONS = {
   show: 'support-tickets.show',
   /** Answering, re-prioritising and changing the status are one key. */
   update: 'support-tickets.update',
+  reply: 'support-tickets.reply',
+  assign: 'support-tickets.assign',
+  transition: 'support-tickets.transition',
+  escalate: 'support-tickets.escalate',
 } as const satisfies Record<string, PermissionKey>;

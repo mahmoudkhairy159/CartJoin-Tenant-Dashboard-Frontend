@@ -1,4 +1,3 @@
-import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { SupportTicketPriorityValues } from '@domain/enums/support-ticket-priority';
+import { SupportTicketTopicValues } from '@domain/enums/support-ticket-topic';
 import { SupportTicketStatusValues } from '@domain/enums/support-ticket-status';
 import { SupportTicket } from '@domain/models/support-ticket.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -50,6 +50,7 @@ import {
   supportTicketPriorityLabels,
   supportTicketPriorityVariant,
   supportTicketStatusLabels,
+  supportTicketTopicLabel,
   supportTicketStatusVariant,
 } from '../support-ticket-views';
 
@@ -73,7 +74,6 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MediaCellComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -140,10 +140,24 @@ export class SupportTicketListComponent implements OnInit {
         // Tickets carry no public number; the id is the reference the operator quotes.
         cell: (row) => `#${row.id}`,
       },
-      { key: 'image', header: this.i18n.instant('imagePreview.column') },
       { key: 'subject', header: this.i18n.instant('supportTickets.columns.subject') },
       { key: 'status', header: this.i18n.instant('supportTickets.columns.status') },
       { key: 'priority', header: this.i18n.instant('supportTickets.columns.priority') },
+      {
+        key: 'topic',
+        header: this.i18n.instant('supportTickets.workflow.topic'),
+        cell: (row) => row.topic ? supportTicketTopicLabel(row.topic, this.i18n) : dash,
+      },
+      {
+        key: 'sla_overdue',
+        header: this.i18n.instant('supportTickets.workflow.sla'),
+        cell: (row) => row.sla_overdue ? this.i18n.instant('supportTickets.workflow.overdue') : dash,
+      },
+      {
+        key: 'assigned',
+        header: this.i18n.instant('supportTickets.workflow.owner'),
+        cell: (row) => row.assigned?.name || (row.assigned?.id ? `#${row.assigned.id}` : this.i18n.instant('supportTickets.workflow.unassigned')),
+      },
       {
         key: 'creator',
         header: this.i18n.instant('supportTickets.columns.raisedBy'),
@@ -185,6 +199,28 @@ export class SupportTicketListComponent implements OnInit {
           label: priorities[value] ?? String(value),
           value,
         })),
+      },
+      {
+        key: 'topic',
+        label: this.i18n.instant('supportTickets.workflow.topic'),
+        options: SupportTicketTopicValues.map((value) => ({
+          value, label: supportTicketTopicLabel(value, this.i18n),
+        })),
+      },
+      {
+        key: 'unassigned',
+        label: this.i18n.instant('supportTickets.workflow.owner'),
+        options: [{ value: 1, label: this.i18n.instant('supportTickets.workflow.unassigned') }],
+      },
+      {
+        key: 'mine',
+        label: this.i18n.instant('supportTickets.workflow.myQueue'),
+        options: [{ value: 1, label: this.i18n.instant('supportTickets.workflow.assignedToMe') }],
+      },
+      {
+        key: 'slaOverdue',
+        label: this.i18n.instant('supportTickets.workflow.sla'),
+        options: [{ value: 1, label: this.i18n.instant('supportTickets.workflow.overdue') }],
       },
       {
         // The value sent is the fully-qualified class name the filter compares

@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**) at commit 65e49689. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 324 permission keys from 45 module tenant_acl.php files,
+// 328 permission keys from 45 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -313,6 +313,10 @@ export type PermissionKey =
   | 'subscriptions.manage'
   | 'subscriptions.show'
   // SupportTicket
+  | 'support-tickets.assign'
+  | 'support-tickets.escalate'
+  | 'support-tickets.reply'
+  | 'support-tickets.transition'
   | 'support-tickets.show'
   | 'support-tickets.update'
   // Tax
@@ -649,6 +653,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'storefront.settings.manage',
   'subscriptions.manage',
   'subscriptions.show',
+  'support-tickets.assign',
+  'support-tickets.escalate',
+  'support-tickets.reply',
+  'support-tickets.transition',
   'support-tickets.show',
   'support-tickets.update',
   'tags.show',

@@ -28,6 +28,7 @@ export interface Faq {
   sort_order: number | null;
   is_active: number | null;
   translations: Record<string, FaqTranslation> | null;
+  translation_status?: { en: boolean; ar: boolean };
   created_at: string | null;
   updated_at: string | null;
 }
@@ -39,9 +40,11 @@ export interface FaqCategory {
   slug: string | null;
   sort_order: number | null;
   is_active: number | null;
+  is_general?: boolean;
   /** Present only when the list was asked to count them. */
   faqs_count?: number;
   translations: Record<string, FaqTranslation> | null;
+  translation_status?: { en: boolean; ar: boolean };
   created_at: string | null;
   updated_at: string | null;
 }
