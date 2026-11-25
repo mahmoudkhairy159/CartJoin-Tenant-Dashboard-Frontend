@@ -9,6 +9,10 @@
       }
     </code>
   </div>
+  <a class="cod-import__template" href="/templates/cod-statement.csv" download="cod-statement.csv">
+    <i class="ri-download-line" aria-hidden="true"></i>
+    {{ 'codStatements.downloadTemplate' | translate }}
+  </a>
   <div class="cod-import__controls" [attr.aria-busy]="busy() || reading()">
     <label class="cod-import__picker">
       <input

@@ -9,6 +9,10 @@
       <span>{{ column }}{{ last ? '' : ',' }}</span>
     }</code>
   </div>
+  <a class="cod-import__template" href="/templates/cod-remittance.csv" download="cod-remittance.csv">
+    <i class="ri-download-line" aria-hidden="true"></i>
+    {{ 'codRemittances.downloadTemplate' | translate }}
+  </a>
   @if (error(); as errorMessage) {
     <p class="cod-import__error" role="alert">{{ errorMessage | translate }}</p>
   }
