@@ -88,7 +88,8 @@
 
 .invoice-detail__snapshot-fact {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(7rem, 32%) minmax(0, 1fr);
+  align-items: baseline;
   gap: var(--appSpace1) var(--appSpace3);
 
   dt {
@@ -99,6 +100,7 @@
 
   dd {
     margin: 0;
+    text-align: start;
     // Free-form JSON: a nested object renders as its JSON text, which must
     // wrap rather than stretch the card.
     overflow-wrap: anywhere;

@@ -69,7 +69,7 @@
             <dd>
               @if (record.invoice_id) {
                 <app-entity-link type="invoice" [id]="record.invoice_id">
-                  <bdi dir="ltr">{{ record.invoice_number || '#' + record.invoice_id }}</bdi>
+                  <bdi dir="auto">{{ invoiceLinkLabel(record) }}</bdi>
                 </app-entity-link>
               } @else {
                 <bdi>{{ dash() }}</bdi>

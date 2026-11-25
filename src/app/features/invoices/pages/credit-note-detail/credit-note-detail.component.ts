@@ -85,8 +85,13 @@ export class CreditNoteDetailComponent {
   readonly loadError = signal('errors.generic');
   readonly note = signal<CreditNote | null>(null);
   readonly noteId = signal<number | null>(null);
-  /** The parent invoice, read only for its currency when the note has none. */
+  /** The parent invoice supplies its display number and, when needed, currency. */
   private readonly invoice = signal<Invoice | null>(null);
+
+  invoiceLinkLabel(note: CreditNote): string {
+    const number = note.invoice_number || this.invoice()?.invoice_number;
+    return number || this.i18n.instant('creditNotes.detail.invoiceReference', { id: note.invoice_id });
+  }
 
   readonly dash = translatedComputed(() => this.i18n.instant('invoices.emptyValue'));
   readonly pdfStateLabels = translatedComputed(() => pdfLabels(this.i18n));
@@ -173,9 +178,8 @@ export class CreditNoteDetailComponent {
           }
           this.note.set(record);
           this.status.set('ready');
-          // The resource serializes no currency; the parent invoice is the
-          // only server-side source for it. Best effort and quiet.
-          if ((record.currency_id ?? null) === null && record.invoice_id) {
+          // Read the parent for its invoice number and, if needed, currency.
+          if (record.invoice_id && (!record.invoice_number || record.currency_id === null)) {
             this.fetchParentCurrency(record.invoice_id);
           }
         }),
