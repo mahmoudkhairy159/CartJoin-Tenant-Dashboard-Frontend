@@ -81,18 +81,15 @@ export function formatMoney(
   }
 
   const code = currencyCode?.trim();
-  const { min, max } = code ? currencyFractionDigits(locale, code) : { min: 2, max: 2 };
+  const { min } = code ? currencyFractionDigits(locale, code) : { min: 2 };
 
-  let formatted: string;
-  try {
-    formatted = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: min,
-      maximumFractionDigits: max,
-      numberingSystem: 'latn',
-    }).format(Number(raw));
-  } catch {
-    formatted = raw;
-  }
+  // Group the integer as text: DECIMAL values can exceed Number's safe range.
+  const sign = raw[0] === '-' ? '-' : '';
+  const unsigned = /^[+-]/.test(raw) ? raw.slice(1) : raw;
+  const [whole, fraction = ''] = unsigned.split('.');
+  const grouped = whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const decimals = fraction.padEnd(min, '0');
+  const formatted = `${sign}${grouped}${decimals ? `.${decimals}` : ''}`;
 
   return code ? `${formatted} ${code}` : formatted;
 }

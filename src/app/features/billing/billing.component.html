@@ -31,7 +31,7 @@
             <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
             @for (pack of packs.offers; track pack.id) {
               @if (pack.resource === 'staff') {
-                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price }} {{ pack.currency_code }}</option>
+                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
               }
             }
           </select>
@@ -41,7 +41,7 @@
             <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
             @for (pack of packs.offers; track pack.id) {
               @if (pack.resource === 'branches') {
-                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price }} {{ pack.currency_code }}</option>
+                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
               }
             }
           </select>
@@ -93,7 +93,7 @@
             <div>
               <dt>{{ 'billing.renewalPrice' | translate }}</dt>
               <dd>
-                <bdi>{{ subscription.plan.price }} {{ subscription.plan.currency_code }}</bdi>
+                <bdi>{{ subscription.plan.price | money }} {{ subscription.plan.currency_code }}</bdi>
                 ·
                 {{
                   (subscription.plan.billing_cycle === cycles.ANNUAL
@@ -228,7 +228,7 @@
             <div>
               <dt>{{ 'billing.renewalPrice' | translate }}</dt>
               <dd>
-                <bdi>{{ target.price }} {{ target.currency_code }}</bdi> ·
+                <bdi>{{ target.price | money }} {{ target.currency_code }}</bdi> ·
                 {{
                   (target.billing_cycle === cycles.ANNUAL ? 'billing.annual' : 'billing.monthly')
                     | translate
@@ -292,8 +292,8 @@
                 <dt>{{ 'billing.dueNow' | translate }}</dt>
                 <dd>
                   <bdi
-                    >{{ quote.kind === 'scheduled' ? '0.00' : quote.total }}
-                    {{ quote.currency_code }}</bdi
+                    >{{ (quote.kind === 'scheduled' ? '0.00' : quote.total) | money: quote.currency_code }}
+                    </bdi
                   >
                 </dd>
               </div>
@@ -301,13 +301,13 @@
                 <div>
                   <dt>{{ 'billing.subtotal' | translate }}</dt>
                   <dd>
-                    <bdi>{{ quote.subtotal }} {{ quote.currency_code }}</bdi>
+                    <bdi>{{ quote.subtotal | money: quote.currency_code }}</bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'billing.tax' | translate }}</dt>
                   <dd>
-                    <bdi>{{ quote.tax_total }} {{ quote.currency_code }}</bdi>
+                    <bdi>{{ quote.tax_total | money: quote.currency_code }}</bdi>
                   </dd>
                 </div>
               }
@@ -320,8 +320,8 @@
                 </dt>
                 <dd>
                   <bdi
-                    >{{ quote.kind === 'scheduled' ? quote.total : target.price }}
-                    {{ target.currency_code }}</bdi
+                    >{{ (quote.kind === 'scheduled' ? quote.total : target.price) | money: target.currency_code }}
+                    </bdi
                   >
                   ·
                   {{
@@ -488,7 +488,7 @@
               />
             </td>
             <td class="billing-money">
-              <bdi>{{ invoice.total }} {{ invoice.currency_code }}</bdi>
+              <bdi>{{ invoice.total | money: invoice.currency_code }}</bdi>
             </td>
             <td>{{ invoice.period_ends_at | localDateTime }}</td>
             <td>

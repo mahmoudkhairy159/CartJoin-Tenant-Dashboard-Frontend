@@ -110,7 +110,7 @@
                 <p class="seller-commerce__booking-reference">
                   <bdi dir="ltr">#{{ placement.id }}</bdi>
                   <span>{{ label('Product', 'المنتج') }} <bdi dir="ltr">#{{ placement.product_id }}</bdi></span>
-                  <bdi dir="ltr" class="app-money">{{ placement.amount }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ placement.amount | money }}</bdi>
                 </p>
                 @if (placement.cancelled_at) {
                   <app-status-chip [value]="label('Cancelled', 'ملغى')" variant="neutral" />

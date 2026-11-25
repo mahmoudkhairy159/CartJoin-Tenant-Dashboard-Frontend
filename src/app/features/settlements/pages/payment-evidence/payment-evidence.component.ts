@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -40,7 +41,7 @@ interface PaymentEvidence {
 
 @Component({
   selector: 'app-payment-evidence',
-  imports: [DatePipe, EntityCardComponent, HasPermissionDirective, MatButtonModule, PaginatorComponent, ReactiveFormsModule, TranslatePipe],
+  imports: [MoneyPipe,DatePipe, EntityCardComponent, HasPermissionDirective, MatButtonModule, PaginatorComponent, ReactiveFormsModule, TranslatePipe],
   templateUrl: './payment-evidence.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

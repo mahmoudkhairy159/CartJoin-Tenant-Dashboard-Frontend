@@ -94,7 +94,7 @@
                   <app-entity-link type="order" [id]="orderId" />
                 } @else { — }
               </td>
-              <td><bdi>{{ line.net_amount }} EGP</bdi></td>
+              <td><bdi>{{ line.net_amount | money: 'EGP' }}</bdi></td>
               <td>
                 {{ ('codRemittances.status.' + line.status) | translate }}
                 @if (line.review_reason; as reason) {

@@ -225,7 +225,7 @@
                               @if (row.controls.persisted.value?.price === null) {
                                 {{ 'priceLists.versions.tiers.adjusted' | translate }}
                               } @else {
-                                <bdi dir="ltr">{{ row.controls.price.value }}</bdi>
+                                <bdi dir="ltr">{{ row.controls.price.value | money }}</bdi>
                               }
                             } @else {
                               <input

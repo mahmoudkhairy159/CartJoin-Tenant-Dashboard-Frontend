@@ -182,7 +182,7 @@
               @for (amount of denominations(); track amount; let index = $index) {
                 <li class="gift-card-policies__denomination">
                   <span class="d-inline-flex align-items-center gap-2">
-                    <bdi dir="ltr">{{ amount }}</bdi>
+                    <bdi dir="ltr">{{ amount | money }}</bdi>
                     <button
                       type="button"
                       mat-button

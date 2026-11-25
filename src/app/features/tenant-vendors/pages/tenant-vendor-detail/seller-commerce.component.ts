@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { Component, LOCALE_ID, inject, input, signal } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -26,7 +27,7 @@ interface Placement {
 
 @Component({
   selector: 'app-seller-commerce',
-  imports: [ActionButtonComponent, AlertComponent, EmptyStateComponent, HasPermissionDirective, StatusChipComponent],
+  imports: [MoneyPipe,ActionButtonComponent, AlertComponent, EmptyStateComponent, HasPermissionDirective, StatusChipComponent],
   templateUrl: './seller-commerce.component.html',
   styleUrl: './seller-commerce.component.scss',
 })

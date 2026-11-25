@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -61,7 +62,7 @@ import {
   selector: 'app-wallet-account-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     RowActionComponent,
     MoneyPipe,
     RouterLink,

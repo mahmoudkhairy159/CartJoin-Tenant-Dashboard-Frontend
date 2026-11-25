@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +38,7 @@ interface ReductionState {
 @Component({
   selector: 'app-order-amendments',
   standalone: true,
-  imports: [
+  imports: [MoneyPipe,
     ActionButtonComponent,
     AlertComponent,
     FormsModule,

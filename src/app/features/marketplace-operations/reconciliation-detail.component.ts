@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,7 +43,7 @@ import { RECONCILIATION_PERMISSIONS } from './reconciliation.permissions';
 @Component({
   selector: 'app-reconciliation-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     FormsModule,
     RouterLink,
     MatButtonModule,

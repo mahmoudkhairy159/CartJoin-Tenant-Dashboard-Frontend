@@ -1,3 +1,4 @@
+import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -60,7 +61,7 @@ interface QuoteReview {
   selector: 'app-billing',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     FormsModule,
     MatCardModule,
     TranslatePipe,
@@ -301,7 +302,7 @@ export class BillingComponent {
     const annual = plan.billing_cycle === BillingCycle.ANNUAL;
     const period = annual ? (arabic ? 'سنوي' : 'Annual') : (arabic ? 'شهري' : 'Monthly');
     const mode = plan.is_test ? (arabic ? ' · تجريبي' : ' · Test') : '';
-    return `${this.planName(plan)} · v${plan.version} · ${plan.price} ${plan.currency_code} · ${period}${mode}`;
+    return `${this.planName(plan)} · v${plan.version} · ${formatMoney(plan.price, 'en', plan.currency_code)} · ${period}${mode}`;
   }
   selectPlan(id: number | null): void {
     if (this.busy() || this.confirmRetry()) return;

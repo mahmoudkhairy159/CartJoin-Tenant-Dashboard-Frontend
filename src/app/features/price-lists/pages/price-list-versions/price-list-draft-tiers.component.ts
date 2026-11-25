@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output,
   signal, untracked,
@@ -23,7 +24,7 @@ import { PriceListVersionsApiService } from '../../services/price-list-versions-
 @Component({
   selector: 'app-price-list-draft-tiers',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     TranslatePipe, ReactiveFormsModule, ActionButtonComponent, AlertComponent, EntityCardComponent,
     EntityLinkComponent, LoadingBlockComponent, PaginatorComponent, VariantPickerComponent,
   ],

@@ -60,7 +60,7 @@
           <dt>{{ 'operations.finance.amount' | translate }}</dt>
           <dd>
             <bdi
-              >{{ item.amount }}
+              >{{ item.amount | money }}
               {{ item.currency_code ?? (item.currency_id ? '#' + item.currency_id : '—') }}</bdi
             >
           </dd>

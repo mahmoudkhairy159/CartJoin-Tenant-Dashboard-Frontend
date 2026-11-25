@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,
@@ -56,7 +57,7 @@ import { freeLabels, rateColumns, rateFilters } from '../shipping-views';
   selector: 'app-shipping-rate-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     RowActionComponent,
     RouterLink,
     TranslatePipe,

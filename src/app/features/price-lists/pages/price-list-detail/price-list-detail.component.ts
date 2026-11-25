@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   ChangeDetectionStrategy,
@@ -77,7 +78,7 @@ type ItemGroup = FormGroup<{
   selector: 'app-price-list-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     MatTooltipModule,
     ReactiveFormsModule,
     RouterLink,

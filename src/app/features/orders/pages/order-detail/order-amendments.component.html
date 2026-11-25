@@ -268,7 +268,7 @@
       @for (receipt of state.receipts; track receipt.revision) {
         <div class="order-amendments__receipt">
           <p class="order-amendments__meta">
-            <bdi>{{ receipt.amount }}</bdi> ·
+            <bdi>{{ receipt.amount | money }}</bdi> ·
             {{ 'orderAmendments.state.' + receipt.state | translate }} ·
             <bdi>{{ receipt.reason }}</bdi>
           </p>

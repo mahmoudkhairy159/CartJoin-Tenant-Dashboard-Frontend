@@ -78,7 +78,7 @@
     <div class="list-group mt-2">
       @for (entry of result.items; track entry.id) {
         <button type="button" class="list-group-item list-group-item-action" (click)="select(entry)" [attr.aria-pressed]="selected()?.id === entry.id">
-          {{ entry.kind_label }} · <bdi>{{ entry.reference }}</bdi> · {{ entry.amount }} {{ entry.currency_code }}
+          {{ entry.kind_label }} · <bdi>{{ entry.reference }}</bdi> · {{ entry.amount | money }} {{ entry.currency_code }}
         </button>
       } @empty {
         <p>{{ 'settlements.paymentEvidence.empty' | translate }}</p>

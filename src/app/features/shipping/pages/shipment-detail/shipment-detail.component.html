@@ -295,26 +295,26 @@
                   <div>
                     <dt>{{ 'shippingCharges.orderCharge' | translate }}</dt>
                     <dd>
-                      <bdi>{{ buyer.order_shipping_total }}</bdi>
+                      <bdi>{{ buyer.order_shipping_total | money }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt>{{ 'shippingCharges.orderBeforeDiscount' | translate }}</dt>
                     <dd>
-                      <bdi>{{ buyer.order_shipping_before_discount }}</bdi>
+                      <bdi>{{ buyer.order_shipping_before_discount | money }}</bdi>
                     </dd>
                   </div>
                   <div>
                     <dt>{{ 'shippingCharges.discount' | translate }}</dt>
                     <dd>
-                      <bdi>{{ buyer.shipping_discount_total }}</bdi>
+                      <bdi>{{ buyer.shipping_discount_total | money }}</bdi>
                     </dd>
                   </div>
                   @if (buyer.buyer_shipping_quote_total !== null && buyer.buyer_shipping_quote_total !== undefined) {
                     <div>
                       <dt>{{ 'shippingCharges.checkoutQuote' | translate }}</dt>
                       <dd>
-                        <bdi>{{ buyer.buyer_shipping_quote_total }}</bdi>
+                        <bdi>{{ buyer.buyer_shipping_quote_total | money }}</bdi>
                       </dd>
                     </div>
                   }
@@ -328,7 +328,7 @@
                     <div>
                       <dt>{{ quote.provider_name ?? '#' + quote.provider_id }}</dt>
                       <dd>
-                        <bdi>{{ quote.amount }} {{ quote.currency }}</bdi>
+                        <bdi>{{ quote.amount | money }} {{ quote.currency }}</bdi>
                       </dd>
                     </div>
                   }
@@ -342,7 +342,7 @@
                     <div>
                       <dt>{{ 'shippingCharges.' + fee.type | translate }}</dt>
                       <dd>
-                        <bdi>{{ fee.amount }} {{ fee.currency }}</bdi>
+                        <bdi>{{ fee.amount | money }} {{ fee.currency }}</bdi>
                       </dd>
                     </div>
                   }

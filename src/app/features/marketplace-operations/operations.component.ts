@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -63,7 +64,7 @@ import {
 @Component({
   selector: 'app-marketplace-operations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     FormsModule,
     RouterLink,
     MatCardModule,

@@ -70,11 +70,11 @@
     <dl class="entity-detail__facts">
       <div class="entity-detail__fact">
         <dt>{{ 'priceLists.versions.preview.livePrice' | translate }}</dt>
-        <dd><bdi dir="ltr">{{ preview.live_unit_amount === null ? '—' : preview.live_unit_amount + ' ' + preview.currency }}</bdi></dd>
+        <dd><bdi dir="ltr">{{ preview.live_unit_amount | money: preview.currency }}</bdi></dd>
       </div>
       <div class="entity-detail__fact">
         <dt>{{ 'priceLists.versions.preview.previewPrice' | translate }}</dt>
-        <dd><bdi dir="ltr">{{ preview.preview_unit_amount === null ? '—' : preview.preview_unit_amount + ' ' + preview.currency }}</bdi></dd>
+        <dd><bdi dir="ltr">{{ preview.preview_unit_amount | money: preview.currency }}</bdi></dd>
       </div>
       <div class="entity-detail__fact">
         <dt>{{ 'priceLists.versions.preview.eligible' | translate }}</dt>

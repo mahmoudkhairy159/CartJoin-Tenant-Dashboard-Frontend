@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -41,7 +42,7 @@ interface RemittancePage extends Paginated<RemittanceLine> {
   selector: 'app-cod-remittances',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     LoadingBlockComponent,
     ActionButtonComponent,
     CodStatementsComponent,

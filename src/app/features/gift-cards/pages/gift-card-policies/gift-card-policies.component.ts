@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -67,7 +68,7 @@ import { GIFT_CARD_POLICY_PERMISSIONS } from '../../gift-cards.permissions';
   selector: 'app-gift-card-policies',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

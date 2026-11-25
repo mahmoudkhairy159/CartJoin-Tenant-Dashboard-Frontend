@@ -72,7 +72,7 @@
 
           <!-- Computed server-side as posted minus held; never re-derived here. -->
           <ng-template appDataTableCell="available_balance" let-row>
-            <bdi dir="ltr" class="wallet-list__numeric fw-medium">{{ row.available_balance }}</bdi>
+            <bdi dir="ltr" class="wallet-list__numeric fw-medium">{{ row.available_balance | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

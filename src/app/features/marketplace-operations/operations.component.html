@@ -474,7 +474,7 @@
                   {{ row.due_at | localDateTime }}
                 }
                 @if (row.amount) {
-                  <bdi>{{ row.amount }} {{ row.currency_code || '—' }}</bdi>
+                  <bdi>{{ row.amount | money }} {{ row.currency_code || '—' }}</bdi>
                 }
               </td>
               <td>{{ row.observed_at | localDateTime }}</td>

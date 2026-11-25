@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked,
 } from '@angular/core';
@@ -28,7 +29,7 @@ const REASONS = new Set([
 @Component({
   selector: 'app-price-list-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     ReactiveFormsModule, TranslatePipe, ActionButtonComponent, AlertComponent, EntityCardComponent,
     EntitySelectComponent, VariantPickerComponent,
   ],

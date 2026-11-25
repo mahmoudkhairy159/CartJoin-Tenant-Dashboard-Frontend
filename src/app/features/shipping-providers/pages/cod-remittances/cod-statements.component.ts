@@ -1,3 +1,4 @@
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -31,7 +32,7 @@ import { injectCodReconciliationScope } from './cod-reconciliation-scope';
 @Component({
   selector: 'app-cod-statements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [MoneyPipe,
     ActionButtonComponent,
     EntityCardComponent,
     EntityLinkComponent,

@@ -86,7 +86,7 @@
                   @if (item.price === null) {
                     {{ 'priceLists.versions.tiers.adjusted' | translate }}
                   } @else {
-                    <bdi dir="ltr">{{ item.price }} {{ draft().currency_code }}</bdi>
+                    <bdi dir="ltr">{{ item.price | money }} {{ draft().currency_code }}</bdi>
                   }
                 </td>
                 @if (editable()) {

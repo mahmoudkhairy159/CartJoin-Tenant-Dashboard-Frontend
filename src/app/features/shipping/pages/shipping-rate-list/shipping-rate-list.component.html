@@ -58,7 +58,7 @@
         >
           <!-- A decimal string, printed as it arrived — never parsed. -->
           <ng-template appDataTableCell="rate" let-row>
-            <bdi dir="ltr" class="shipping-list__numeric">{{ row.rate }}</bdi>
+            <bdi dir="ltr" class="shipping-list__numeric">{{ row.rate | money }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="is_free" let-row>
