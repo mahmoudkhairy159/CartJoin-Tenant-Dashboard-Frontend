@@ -5,6 +5,11 @@
   gap: var(--appSpace6);
 }
 
+.entity-detail__fact .app-detail-date {
+  display: inline-block;
+  vertical-align: top;
+}
+
 .product-detail__owner {
   display: inline-flex;
   align-items: center;

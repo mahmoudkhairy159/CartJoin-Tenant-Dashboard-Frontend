@@ -22,6 +22,8 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { catchError, forkJoin, of } from 'rxjs';
+import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { ProductReviewAction } from '@domain/enums/product-review-action';
 import { ProductReviewActorType } from '@domain/enums/product-review-actor-type';
 import { ProductsApiService } from '../../../services/products-api.service';
@@ -60,9 +62,11 @@ export class ProductReviewComponent {
   readonly vendor = input(false);
   readonly changed = output<void>();
   private readonly api = inject(ProductsApiService);
+  private readonly categoriesApi = inject(CategoriesApiService);
   private readonly drafts = inject(ProductReviewDraftStore);
   private readonly destroyRef = inject(DestroyRef);
   readonly state = signal<ProductReviewState | null>(null);
+  readonly categoryNames = signal<ReadonlyMap<number, string>>(new Map());
   readonly busy = signal(false);
   readonly error = signal('');
   readonly validation = signal<string[]>([]);
@@ -113,6 +117,7 @@ export class ProductReviewComponent {
         next: (state) => {
           if (revision !== this.loadRevision || id !== this.productId()) return;
           this.state.set(state ?? null);
+          this.loadCategoryNames(state);
           this.busy.set(false);
           this.conflict.set(false);
           this.pending = null;
@@ -232,6 +237,26 @@ export class ProductReviewComponent {
     if (error.statusCode === 409) this.conflict.set(true);
   }
 
+  private loadCategoryNames(state: ProductReviewState | undefined | null): void {
+    const ids = [...new Set([
+      ...(state?.submitted_content?.categories ?? []),
+      ...(state?.current_content.categories ?? []),
+    ].map((category) => category.category_id))];
+    this.categoryNames.set(new Map());
+    if (!ids.length) return;
+    forkJoin(ids.map((id) => this.categoriesApi.show(id).pipe(catchError(() => of(undefined)))))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (categories) => {
+          if (state !== this.state()) return;
+          this.categoryNames.set(new Map(categories.flatMap((category) =>
+            category?.name ? [[category.id, category.name] as const] : [],
+          )));
+        },
+        error: () => this.categoryNames.set(new Map()),
+      });
+  }
+
   private comparison(
     submitted?: ReviewContent | null,
     current?: ReviewContent,
@@ -254,7 +279,9 @@ export class ProductReviewComponent {
       },
       {
         key: 'productReview.categories',
-        value: (c) => (c.categories ?? []).map((v) => `#${v.category_id}`).join(', ') || '—',
+        value: (c) => (c.categories ?? []).map((v) =>
+          this.categoryNames().get(v.category_id) ?? `#${v.category_id}`,
+        ).join(', ') || '—',
         raw: (c) => c.categories,
       },
       {

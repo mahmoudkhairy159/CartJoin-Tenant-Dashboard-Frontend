@@ -6,6 +6,10 @@
   min-inline-size: 0;
 }
 
+.product-list__toolbar:dir(rtl) {
+  justify-content: flex-start;
+}
+
 .product-list__badge {
   flex: 0 0 auto;
   border-radius: 12px;
