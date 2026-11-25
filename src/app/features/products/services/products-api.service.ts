@@ -1,7 +1,7 @@
 import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, expand, reduce } from 'rxjs';
 export interface ProductImportProgress {
   id: number;
   status: string;
@@ -205,7 +205,17 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
   // ------------------------------------------------------------------
 
   variants(productId: number): Observable<ProductVariant[] | undefined> {
-    return this.api.get<ProductVariant[]>(`${this.resourcePath}/${productId}/variants`);
+    const path = `${this.resourcePath}/${productId}/variants`;
+    const page = (number: number) => this.api.get<Paginated<ProductVariant>>(path, {
+      params: toQueryParams({ page: number, per_page: 100 }),
+    });
+
+    return page(1).pipe(
+      expand((result) => result && result.pagination.current_page < result.pagination.last_page
+        ? page(result.pagination.current_page + 1)
+        : EMPTY),
+      reduce((variants, result) => variants.concat(result?.items ?? []), [] as ProductVariant[]),
+    );
   }
 
   /**

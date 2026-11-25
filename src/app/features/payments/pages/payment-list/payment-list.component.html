@@ -140,8 +140,16 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
+            <div
+              class="payment-list__actions"
+              [class.payment-list__actions--rejecting]="rejectingId() === row.id"
+            >
             @if (canReadReconciliation()) {
-              <a [routerLink]="['/marketplace-operations/reconciliation/payment', row.id]">
+              <a
+                class="payment-list__history-link"
+                [routerLink]="['/marketplace-operations/reconciliation/payment', row.id]"
+              >
+                <i class="ri-history-line" aria-hidden="true"></i>
                 {{ 'operations.finance.sourceHistory' | translate }}
               </a>
             }
@@ -152,9 +160,16 @@
                   [formGroup]="rejectForm"
                   (ngSubmit)="confirmReject()"
                 >
+                  <label
+                    class="app-field-label"
+                    [for]="'payment-reject-reason-' + row.id"
+                  >
+                    {{ 'payments.reject.reason' | translate }}
+                  </label>
                   <textarea
                     class="input-control"
-                    rows="2"
+                    rows="3"
+                    [id]="'payment-reject-reason-' + row.id"
                     dir="auto"
                     maxlength="1000"
                     formControlName="reason"
@@ -176,7 +191,8 @@
                   </div>
                 </form>
               } @else {
-                <span class="payment-list__actions d-inline-flex align-items-center">
+                <span class="payment-list__decision-actions">
+                  @if (canApproveCapture(row)) {
                   <app-action-button
                     variant="primary"
                     icon="ri-check-line"
@@ -186,6 +202,7 @@
                   >
                     {{ 'payments.actions.approve' | translate }}
                   </app-action-button>
+                  }
                   <app-action-button
                     variant="danger"
                     icon="ri-close-circle-line"
@@ -199,6 +216,7 @@
             } @else if (!canReadReconciliation()) {
               <bdi>{{ dash() }}</bdi>
             }
+            </div>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

@@ -117,10 +117,21 @@ export function paymentStatusLabels(i18n: I18nService): Record<string, string> {
  * approve/reject routes because a COD gateway never has proof to look at.
  */
 export function awaitsManualCapture(payment: Payment): boolean {
+  if (payment.provider !== PaymentGatewayProvider.COD &&
+    payment.provider !== PaymentGatewayProvider.BANK_TRANSFER) {
+    return false;
+  }
   return (
     payment.status === PaymentPaymentStatus.PENDING_APPROVAL ||
     payment.status === PaymentPaymentStatus.AWAITING_CONFIRMATION
   );
+}
+
+export function canApproveManualCapture(payment: Payment): boolean {
+  if (!awaitsManualCapture(payment)) return false;
+  return payment.provider === PaymentGatewayProvider.COD ||
+    (payment.provider === PaymentGatewayProvider.BANK_TRANSFER &&
+      payment.status === PaymentPaymentStatus.PENDING_APPROVAL && payment.has_proof);
 }
 
 // ---------------------------------------------------------------------------

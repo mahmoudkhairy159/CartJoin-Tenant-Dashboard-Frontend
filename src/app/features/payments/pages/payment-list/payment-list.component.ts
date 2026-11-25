@@ -49,6 +49,7 @@ import { PAYMENT_FILTER_SPEC, PaymentFilters } from '../../models/payment-filter
 import { PaymentsApiService } from '../../services/payments-api.service';
 import {
   awaitsManualCapture,
+  canApproveManualCapture,
   paymentColumns,
   paymentFilters,
   paymentStatusLabels,
@@ -137,6 +138,7 @@ export class PaymentListComponent implements OnInit {
   readonly dash = translatedComputed(() => this.i18n.instant('payments.emptyValue'));
   readonly statusVariant = paymentStatusVariant;
   readonly awaitsCapture = awaitsManualCapture;
+  readonly canApproveCapture = canApproveManualCapture;
   readonly canReadReconciliation = computed(() =>
     this.permissions.has(
       this.session.tenantAdmin()?.role,
@@ -222,6 +224,7 @@ export class PaymentListComponent implements OnInit {
   }
 
   approve(payment: Payment): void {
+    if (!canApproveManualCapture(payment)) return;
     const currency = payment.currency?.code?.trim() || this.fallbackCurrency(payment.currency_id);
     // Keep the recorded two decimals even when the currency's display precision differs.
     const amount = formatMoney(payment.amount, this.i18n.language());

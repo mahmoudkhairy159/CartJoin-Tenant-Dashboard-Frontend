@@ -66,8 +66,21 @@ describe('ProductsApiService', () => {
   });
 
   it('reaches the nested variant routes', () => {
-    service.variants(9).subscribe();
-    expectOne('/product/products/9/variants', 'GET').flush(envelope([]));
+    let variants: unknown;
+    service.variants(9).subscribe((items) => variants = items);
+    const firstPage = expectOne('/product/products/9/variants', 'GET');
+    expect(firstPage.request.params.get('page')).toBe('1');
+    firstPage.flush(envelope({
+      data: [variant()],
+      pagination: { current_page: 1, last_page: 2, total: 2, per_page: 100 },
+    }));
+    const secondPage = expectOne('/product/products/9/variants', 'GET');
+    expect(secondPage.request.params.get('page')).toBe('2');
+    secondPage.flush(envelope({
+      data: [{ ...variant(), id: 5 }],
+      pagination: { current_page: 2, last_page: 2, total: 2, per_page: 100 },
+    }));
+    expect(variants).toEqual([variant(), { ...variant(), id: 5 }]);
 
     service.generateVariants(9, { matrix: [[1, 2], [3]] }).subscribe();
     const generate = expectOne('/product/products/9/variants/generate', 'POST');

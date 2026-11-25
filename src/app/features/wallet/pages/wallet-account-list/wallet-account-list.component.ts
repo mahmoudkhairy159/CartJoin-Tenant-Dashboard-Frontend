@@ -1,4 +1,3 @@
-import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { RowActionComponent } from '@shared/components/row-action/row-action.component';
 import {
   ChangeDetectionStrategy,

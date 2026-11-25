@@ -8,7 +8,7 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
-import { awaitsManualCapture } from '../payment-views';
+import { awaitsManualCapture, canApproveManualCapture } from '../payment-views';
 import { PaymentListComponent } from './payment-list.component';
 
 function codPayment(status: string | null): Payment {
@@ -42,6 +42,14 @@ describe('awaitsManualCapture', () => {
     expect(awaitsManualCapture(codPayment('pending'))).toBe(false);
     expect(awaitsManualCapture(codPayment('expired'))).toBe(false);
     expect(awaitsManualCapture(codPayment(null))).toBe(false);
+  });
+
+  it('requires submitted proof before approving a bank transfer', () => {
+    const bankTransfer = { ...codPayment('awaiting_confirmation'), provider: 'bank_transfer', has_proof: true };
+    expect(awaitsManualCapture(bankTransfer)).toBe(true);
+    expect(canApproveManualCapture(bankTransfer)).toBe(false);
+    expect(canApproveManualCapture({ ...bankTransfer, status: 'pending_approval' })).toBe(true);
+    expect(canApproveManualCapture({ ...bankTransfer, status: 'pending_approval', has_proof: false })).toBe(false);
   });
 });
 
@@ -141,5 +149,29 @@ describe('Tenant order payment trace', () => {
     signInWith(['payments.show']);
     fixture.detectChanges();
     expect(host.querySelector('[data-testid="payment-approve-41"]')).toBeNull();
+  });
+
+  it('opens the rejection form and submits its reason for the selected payment', () => {
+    const row = codPayment('pending_approval');
+    const listPayments = vi.fn(() => of({
+      items: [row],
+      pagination: { current_page: 1, last_page: 1, per_page: 15, total: 1, from: 1, to: 1 },
+    }));
+    const rejectPayment = vi.fn(() => of(row));
+    configure(listPayments);
+    TestBed.overrideProvider(PaymentsApiService, { useValue: { listPayments, rejectPayment } });
+    signInWith(['payments.show', 'payments.capture.confirm']);
+    const fixture = TestBed.createComponent(PaymentListComponent);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+
+    (host.querySelector('[data-testid="payment-reject-41"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const reason = host.querySelector('[data-testid="payment-reject-reason-41"]') as HTMLTextAreaElement;
+    expect(reason).not.toBeNull();
+    reason.value = 'The transfer receipt does not match the order.';
+    reason.dispatchEvent(new Event('input', { bubbles: true }));
+    (host.querySelector('[data-testid="payment-reject-confirm-41"]') as HTMLButtonElement).click();
+    expect(rejectPayment).toHaveBeenCalledWith(41, { reason: reason.value }, expect.anything());
   });
 });

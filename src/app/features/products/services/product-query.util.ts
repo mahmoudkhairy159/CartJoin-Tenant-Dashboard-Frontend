@@ -69,6 +69,7 @@ export function productDropdownParams(
   return {
     search: query.search,
     per_page: query.per_page,
+    page: query.page,
     status: query.status,
     type: query.type,
   };

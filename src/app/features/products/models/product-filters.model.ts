@@ -73,6 +73,7 @@ export const PRODUCT_SORTABLE_COLUMNS = [
 export interface ProductDropdownQuery {
   search?: string;
   per_page?: number;
+  page?: number;
   status?: ProductStatus;
   type?: ProductType;
 }
