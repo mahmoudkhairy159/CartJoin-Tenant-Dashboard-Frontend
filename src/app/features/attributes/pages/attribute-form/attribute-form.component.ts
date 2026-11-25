@@ -109,8 +109,7 @@ export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
     ),
   );
 
-  readonly groupSource = (query: { search?: string; per_page: number }) =>
-    this.api.listGroups({ search: query.search, per_page: query.per_page }) as never;
+  readonly groupSource = this.api.groupPickerSource;
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('attributes.form.locales.en'), dir: 'ltr' },

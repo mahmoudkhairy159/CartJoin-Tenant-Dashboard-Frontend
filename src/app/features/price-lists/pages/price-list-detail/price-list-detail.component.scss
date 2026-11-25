@@ -1,3 +1,13 @@
 .price-list-detail__content {
   min-inline-size: 0;
 }
+
+.price-list-detail__facts .entity-detail__fact dd {
+  text-align: start;
+}
+
+.price-list-detail__facts .entity-detail__fact dd > bdi {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
+}

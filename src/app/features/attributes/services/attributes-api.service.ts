@@ -1,12 +1,13 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { ListQuerySort, sortQueryParams } from '@shared/utils/list-query';
 import { AttributeType } from '@domain/enums/attribute-type';
+import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
 import {
   Attribute,
   AttributeGroup,
@@ -75,6 +76,14 @@ export interface AttributeValueListQuery {
 export class AttributesApiService {
   private readonly api = inject(ApiClient);
 
+  readonly groupPickerSource = withEntityDetails(
+    (query) => this.listGroups(query).pipe(map((page) => page && {
+      ...page,
+      items: page.items.map((group) => ({ id: group.id, name: group.name || `#${group.id}` })),
+    })),
+    (id, context) => this.showGroup(id, context),
+  );
+
   private readonly groupsPath = 'product/attribute-groups';
   private readonly attributesPath = 'product/attributes';
   private readonly valuesPath = 'product/attribute-values';
@@ -91,8 +100,8 @@ export class AttributesApiService {
     });
   }
 
-  showGroup(id: number): Observable<AttributeGroup | undefined> {
-    return this.api.get<AttributeGroup>(`${this.groupsPath}/${id}`);
+  showGroup(id: number, context?: HttpContext): Observable<AttributeGroup | undefined> {
+    return this.api.get<AttributeGroup>(`${this.groupsPath}/${id}`, { context });
   }
 
   createGroup(
