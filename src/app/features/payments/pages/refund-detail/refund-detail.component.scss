@@ -4,6 +4,15 @@
   gap: 16px;
 }
 
+// Keep the value beside its label in both LTR and RTL layouts. References
+// retain their own text direction, while the cell follows the page direction.
+.refund-detail__facts .entity-detail__fact {
+  dt,
+  dd {
+    text-align: start;
+  }
+}
+
 .refund-detail__overview-sections {
   display: grid;
   gap: 20px;

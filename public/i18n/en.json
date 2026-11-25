@@ -4853,7 +4853,14 @@
         "hint": "Frozen at issuance. Later changes to the store’s billing details never rewrite these",
         "billing": "Billing snapshot",
         "issuer": "Issuer snapshot",
-        "empty": "Nothing was recorded in this snapshot"
+        "empty": "Nothing was recorded in this snapshot",
+        "fields": {
+          "name": "Name", "legal_name": "Legal name", "email": "Email", "phone": "Phone",
+          "country": "Country", "state": "State", "city": "City", "postal_code": "Postal code",
+          "address_line_1": "Address line 1", "address_line_2": "Address line 2",
+          "billing_address": "Billing address", "tax_registration_number": "Tax registration number",
+          "footer_terms": "Footer terms", "logo_path": "Logo path"
+        }
       },
       "readOnlyNote": "Invoices are system-generated records. They can be read, downloaded and (while still fresh) cancelled — never edited",
       "totals": {

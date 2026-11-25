@@ -193,15 +193,15 @@
               } @else {
                 <span class="payment-list__decision-actions">
                   @if (canApproveCapture(row)) {
-                  <app-action-button
-                    variant="primary"
-                    icon="ri-check-line"
-                    [testId]="'payment-approve-' + row.id"
-                    [disabled]="busyId() !== null"
-                    (clicked)="approve(row)"
-                  >
-                    {{ 'payments.actions.approve' | translate }}
-                  </app-action-button>
+                    <app-action-button
+                      variant="primary"
+                      icon="ri-check-line"
+                      [testId]="'payment-approve-' + row.id"
+                      [disabled]="busyId() !== null"
+                      (clicked)="approve(row)"
+                    >
+                      {{ 'payments.actions.approve' | translate }}
+                    </app-action-button>
                   }
                   <app-action-button
                     variant="danger"
@@ -216,7 +216,7 @@
             } @else if (!canReadReconciliation()) {
               <bdi>{{ dash() }}</bdi>
             }
-            </div>
+          </div>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

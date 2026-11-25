@@ -59,6 +59,12 @@ import {
   CancelInvoiceDialogData,
 } from './cancel-invoice-dialog.component';
 
+const SNAPSHOT_FIELD_KEYS = new Set([
+  'name', 'legal_name', 'email', 'phone', 'country', 'state', 'city',
+  'postal_code', 'address_line_1', 'address_line_2', 'billing_address',
+  'tax_registration_number', 'footer_terms', 'logo_path',
+]);
+
 /**
  * One invoice: what was billed, against which orders, and the PDF.
  *
@@ -204,6 +210,8 @@ export class InvoiceDetailComponent {
     }
     return Object.entries(snapshot).map(([key, value]) => ({
       key,
+      labelKey: SNAPSHOT_FIELD_KEYS.has(key) ? `invoices.detail.snapshots.fields.${key}` : null,
+      fallbackLabel: key.replace(/_/g, ' '),
       value: this.snapshotValue(value),
     }));
   }

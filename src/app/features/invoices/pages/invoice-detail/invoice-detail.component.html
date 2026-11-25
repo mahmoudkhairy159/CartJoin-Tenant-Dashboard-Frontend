@@ -171,7 +171,7 @@
               @for (entry of billingSnapshot(); track entry.key) {
                 <div class="invoice-detail__snapshot-fact">
                   <dt>
-                    <bdi>{{ entry.key }}</bdi>
+                    {{ entry.labelKey ? (entry.labelKey | translate) : entry.fallbackLabel }}
                   </dt>
                   <dd>
                     <bdi>{{ entry.value }}</bdi>
@@ -195,7 +195,7 @@
               @for (entry of issuerSnapshot(); track entry.key) {
                 <div class="invoice-detail__snapshot-fact">
                   <dt>
-                    <bdi>{{ entry.key }}</bdi>
+                    {{ entry.labelKey ? (entry.labelKey | translate) : entry.fallbackLabel }}
                   </dt>
                   <dd>
                     <bdi>{{ entry.value }}</bdi>
