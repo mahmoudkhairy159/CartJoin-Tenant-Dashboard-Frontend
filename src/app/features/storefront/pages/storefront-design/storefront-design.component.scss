@@ -79,21 +79,52 @@
   display: flex;
   align-items: center;
   gap: var(--appSpace3);
+  min-inline-size: 0;
+
+  .input-control {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
 }
 
-.design-swatch {
-  flex: 0 0 1.5rem;
-  block-size: 1.5rem;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 0.25rem;
+.design-color-picker {
+  flex: 0 0 var(--appTouchTarget);
+  inline-size: var(--appTouchTarget);
+  block-size: var(--appTouchTarget);
+  padding: var(--appSpace1);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  }
 }
 
 .design-actions {
   margin-block-start: var(--appSpace5);
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.design-history {
+  display: block;
+  margin-block-start: var(--appSpace4);
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appHairlineColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
 }
 
 @media (max-width: 767px) {
   .design-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .design-actions {
+    flex-wrap: wrap;
   }
 }

@@ -343,13 +343,14 @@
                     [attr.aria-invalid]="invalid ? 'true' : null"
                     [attr.aria-describedby]="invalid ? id + '-error' : null"
                   />
-                  @if (control.value && control.valid) {
-                    <span
-                      class="design-swatch"
-                      [style.background-color]="control.value"
-                      aria-hidden="true"
-                    ></span>
-                  }
+                  <input
+                    class="design-color-picker"
+                    type="color"
+                    [value]="control.valid && control.value ? control.value : '#000000'"
+                    [disabled]="busy()"
+                    [attr.aria-label]="'storefront.design.fields.' + field | translate"
+                    (input)="setColor(control, $any($event.target).value)"
+                  />
                 </div>
                 @if (invalid) {
                   <p class="app-field-error" [id]="id + '-error'">
@@ -381,6 +382,7 @@
       </app-action-button>
     </div>
   </form>
-  <app-storefront-publications area="design" [disabled]="busy() || conflict() || hasUnsavedChanges()"
+  <app-storefront-publications class="design-history" area="design"
+    [disabled]="busy() || conflict() || hasUnsavedChanges()"
     (restored)="restore($event)" />
 }

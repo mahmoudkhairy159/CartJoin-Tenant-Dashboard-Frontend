@@ -218,6 +218,11 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     if (template) this.selectedTemplate.set(template);
   }
 
+  setColor(control: AbstractControl, value: string): void {
+    control.setValue(value);
+    control.markAsDirty();
+  }
+
   selectPreviewPath(path: string): void {
     const page = this.previewPages.find((item) => item.path === path);
     if (page) this.previewPath.set(page.path);
