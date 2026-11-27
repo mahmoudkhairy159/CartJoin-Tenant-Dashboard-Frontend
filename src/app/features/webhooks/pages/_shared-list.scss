@@ -21,6 +21,12 @@
     white-space: nowrap;
   }
 
+  .webhooks__row-actions {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
   // A subscriber URL can be very long; the cell truncates and the full value
   // stays reachable through the native title tooltip and the stacked card.
   .webhooks__url {

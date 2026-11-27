@@ -63,6 +63,13 @@ export class StorefrontApiService {
     return this.api.get<StorefrontDesignWorkspace>('storefront/design');
   }
 
+  uploadDesignAsset(asset: 'logo_url' | 'favicon_url' | 'share_image_url', file: File): Observable<{ url: string } | undefined> {
+    const body = new FormData();
+    body.append('asset', asset);
+    body.append('file', file);
+    return this.api.post<{ url: string }>('storefront/design/assets', body);
+  }
+
   updateDesign(
     revision: number,
     design: StorefrontDesign,

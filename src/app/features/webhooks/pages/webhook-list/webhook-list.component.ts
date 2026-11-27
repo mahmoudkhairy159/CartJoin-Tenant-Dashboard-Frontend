@@ -44,6 +44,7 @@ import { WEBHOOK_FILTER_SPEC, WebhookFilters } from '../../models/webhook-filter
 import { WEBHOOK_DELIVERY_PERMISSIONS, WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
 import { WebhooksApiService } from '../../services/webhooks-api.service';
 import { webhookHealth, webhookHealthLabels, webhookHealthVariant } from '../webhook-views';
+import { webhookEventLabel } from '../../webhook-event-label.pipe';
 
 /**
  * The store's outbound webhook subscriptions.
@@ -167,7 +168,7 @@ export class WebhookListComponent implements OnInit {
     {
       key: 'event',
       label: this.i18n.instant('webhooks.filters.event'),
-      options: this.eventNames().map((event) => ({ label: event, value: event })),
+      options: this.eventNames().map((event) => ({ label: webhookEventLabel(this.i18n, event), value: event })),
     },
   ]);
 

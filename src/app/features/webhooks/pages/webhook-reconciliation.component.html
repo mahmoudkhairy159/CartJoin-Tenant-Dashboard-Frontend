@@ -11,7 +11,7 @@
       <app-data-table [data]="result" [columns]="columns()" [tableLabel]="'webhooks.reconciliation.title' | translate"
         [pageSizeOptions]="[15]" (pageChange)="moveTo($event.page)">
         <ng-template appDataTableCell="event_type" let-row>
-          <div><bdi>{{ row.event_type }}</bdi></div>
+          <div><bdi>{{ row.event_type | webhookEventLabel }}</bdi></div>
           <small><bdi>{{ row.event_id }}</bdi></small>
         </ng-template>
         <ng-template appDataTableCell="status" let-row>

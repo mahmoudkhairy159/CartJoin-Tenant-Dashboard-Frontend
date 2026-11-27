@@ -2,6 +2,10 @@ export const HERO_FIELDS = ['heading', 'description', 'primary_label', 'secondar
 export const COLOR_FIELDS = ['background', 'text', 'accent', 'accent_text'] as const;
 export const DESIGN_LOCALES = ['en', 'ar'] as const;
 export const DESIGN_THEMES = ['noir', 'ivory'] as const;
+export const DESIGN_COLOR_DEFAULTS = {
+  noir: { background: '#090808', text: '#f9f7f4', accent: '#d8b984', accent_text: '#090808' },
+  ivory: { background: '#f2efec', text: '#191715', accent: '#755825', accent_text: '#fdfcfb' },
+} as const;
 export const TEMPLATE_FIELDS = ['heading', 'description'] as const;
 export const CHROME_FIELDS = ['favicon_url', 'share_image_url'] as const;
 export const DESIGN_TEMPLATES = [

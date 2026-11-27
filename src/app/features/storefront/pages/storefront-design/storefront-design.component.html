@@ -68,7 +68,7 @@
         <div class="design-toolbar-actions">
           <app-action-button
             testId="preview-storefront-design"
-            [disabled]="busy() || hasUnsavedChanges() || !state.preview_url || !validPreviewPath()"
+            [disabled]="busy() || uploadingAsset() !== null || hasUnsavedChanges() || !state.preview_url || !validPreviewPath()"
             [loading]="previewPending()"
             (clicked)="preview()"
           >
@@ -76,7 +76,7 @@
           </app-action-button>
           <app-action-button
             testId="publish-storefront-design"
-            [disabled]="busy() || hasUnsavedChanges() || conflict() || !changesToPublish()"
+            [disabled]="busy() || uploadingAsset() !== null || hasUnsavedChanges() || conflict() || !changesToPublish()"
             (clicked)="publish()"
           >
             {{ 'storefront.design.publish' | translate }}
@@ -126,56 +126,45 @@
             />
           </div>
           <div class="tagus-form-group">
-            <label class="d-block mb-8 fw-medium gray-color" for="design-logo">
+            <label class="d-block mb-8 fw-medium gray-color">
               {{ 'storefront.design.fields.logo_url' | translate }}
             </label>
-            <input
-              id="design-logo"
-              class="input-control"
-              formControlName="logo_url"
-              type="url"
-              dir="ltr"
-              spellcheck="false"
-              [maxlength]="logoUrlLimit"
-              [attr.aria-invalid]="
-                form.controls.logo_url.invalid && form.controls.logo_url.touched ? 'true' : null
-              "
-              [attr.aria-describedby]="
-                form.controls.logo_url.invalid && form.controls.logo_url.touched
-                  ? 'design-logo-error'
-                  : null
-              "
+            <app-image-upload
+              accept="image/png,image/jpeg,image/gif,image/webp"
+              [label]="'storefront.design.uploadAsset' | translate"
+              [replaceLabel]="'storefront.design.replaceAsset' | translate"
+              [removeLabel]="'storefront.design.removeAsset' | translate"
+              [hint]="'storefront.design.uploadHint' | translate"
+              [previews]="assetPreviews('logo_url')"
+              [disabled]="busy() || uploadingAsset() !== null"
+              testId="design-logo-upload"
+              (filesSelected)="uploadAsset('logo_url', $event)"
+              (removed)="clearAsset('logo_url')"
             />
-            @if (form.controls.logo_url.invalid && form.controls.logo_url.touched) {
-              <p class="app-field-error" id="design-logo-error">
-                {{ 'storefront.design.logoError' | translate }}
-              </p>
+            @if (uploadingAsset() === 'logo_url') {
+              <p role="status">{{ 'storefront.design.uploadingAsset' | translate }}</p>
             }
           </div>
           <ng-container formGroupName="chrome">
             @for (field of chromeFields; track field) {
-              @let id = 'design-' + field;
-              @let control = form.controls.chrome.controls[field];
-              @let invalid = control.invalid && control.touched;
               <div class="tagus-form-group">
-                <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+                <label class="d-block mb-8 fw-medium gray-color">
                   {{ 'storefront.design.fields.' + field | translate }}
                 </label>
-                <input
-                  [id]="id"
-                  class="input-control"
-                  [formControlName]="field"
-                  type="url"
-                  dir="ltr"
-                  spellcheck="false"
-                  [maxlength]="logoUrlLimit"
-                  [attr.aria-invalid]="invalid ? 'true' : null"
-                  [attr.aria-describedby]="invalid ? id + '-error' : null"
+                <app-image-upload
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  [label]="'storefront.design.uploadAsset' | translate"
+                  [replaceLabel]="'storefront.design.replaceAsset' | translate"
+                  [removeLabel]="'storefront.design.removeAsset' | translate"
+                  [hint]="'storefront.design.uploadHint' | translate"
+                  [previews]="assetPreviews(field)"
+                  [disabled]="busy() || uploadingAsset() !== null"
+                  [testId]="'design-' + field + '-upload'"
+                  (filesSelected)="uploadAsset(field, $event)"
+                  (removed)="clearAsset(field)"
                 />
-                @if (invalid) {
-                  <p class="app-field-error" [id]="id + '-error'">
-                    {{ 'storefront.design.assetError' | translate }}
-                  </p>
+                @if (uploadingAsset() === field) {
+                  <p role="status">{{ 'storefront.design.uploadingAsset' | translate }}</p>
                 }
               </div>
             }
@@ -243,7 +232,7 @@
               </label>
               <select [id]="id" class="input-control" [formControlName]="section">
                 <option [ngValue]="null">
-                  {{ 'storefront.design.visibility.default' | translate }}
+                  {{ (section === 'trust' ? 'storefront.design.visibility.trustDefault' : 'storefront.design.visibility.default') | translate }}
                 </option>
                 <option [ngValue]="true">
                   {{ 'storefront.design.visibility.show' | translate }}
@@ -323,6 +312,7 @@
             [title]="'storefront.design.theme.' + theme | translate"
             [formGroupName]="theme"
           >
+            <p class="muted-color">{{ 'storefront.design.colorDefaultHint' | translate }}</p>
             @for (field of colorFields; track field) {
               @let id = 'design-' + theme + '-' + field;
               @let control = form.controls.colors.controls[theme].controls[field];
@@ -338,7 +328,7 @@
                     [formControlName]="field"
                     dir="ltr"
                     spellcheck="false"
-                    placeholder="#000000"
+                    [placeholder]="colorDefaults[theme][field]"
                     maxlength="7"
                     [attr.aria-invalid]="invalid ? 'true' : null"
                     [attr.aria-describedby]="invalid ? id + '-error' : null"
@@ -346,7 +336,7 @@
                   <input
                     class="design-color-picker"
                     type="color"
-                    [value]="control.valid && control.value ? control.value : '#000000'"
+                    [value]="control.valid && control.value ? control.value : colorDefaults[theme][field]"
                     [disabled]="busy()"
                     [attr.aria-label]="'storefront.design.fields.' + field | translate"
                     (input)="setColor(control, $any($event.target).value)"
@@ -367,7 +357,7 @@
     <div class="app-form-actions design-actions">
       <app-action-button
         testId="reset-storefront-design"
-        [disabled]="busy() || conflict() || hasUnsavedChanges() || !hasOverrides()"
+        [disabled]="busy() || uploadingAsset() !== null || conflict() || hasUnsavedChanges() || !hasOverrides()"
         (clicked)="reset()"
       >
         {{ 'storefront.design.reset' | translate }}
@@ -376,13 +366,13 @@
         testId="save-storefront-design"
         type="submit"
         variant="primary"
-        [disabled]="busy() || conflict() || !hasUnsavedChanges()"
+        [disabled]="busy() || uploadingAsset() !== null || conflict() || !hasUnsavedChanges()"
       >
         {{ 'storefront.design.save' | translate }}
       </app-action-button>
     </div>
   </form>
   <app-storefront-publications class="design-history" area="design"
-    [disabled]="busy() || conflict() || hasUnsavedChanges()"
+    [disabled]="busy() || uploadingAsset() !== null || conflict() || hasUnsavedChanges()"
     (restored)="restore($event)" />
 }

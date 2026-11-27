@@ -14,7 +14,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { map, of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { refreshSettingsOnFocus } from '@core/api/settings-revision';
@@ -36,6 +36,9 @@ import {
   tenantSettingsDiff,
 } from '@domain/models/tenant-setting.model';
 import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
+import { CountriesApiService } from '@features/geo/services/countries-api.service';
+import { StatesApiService } from '@features/geo/services/states-api.service';
+import { CitiesApiService } from '@features/geo/services/cities-api.service';
 import { STOREFRONT_PERMISSIONS } from '@features/storefront/storefront.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -125,6 +128,9 @@ interface RelationPicker {
 export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(StoreSettingsApiService);
   private readonly geo = inject(GeoLookupService);
+  private readonly countriesApi = inject(CountriesApiService);
+  private readonly statesApi = inject(StatesApiService);
+  private readonly citiesApi = inject(CitiesApiService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -177,7 +183,9 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     },
     [ORIGIN_COUNTRY]: {
       label: 'storeSettings.fields.shippingOriginCountry',
-      source: (query) => this.geo.countries(query),
+      source: Object.assign((query: Parameters<EntitySelectSource>[0]) => this.geo.countries(query), {
+        resolve: (id: number) => this.countriesApi.show(id).pipe(map((row) => row && { id: row.id, name: row.name })),
+      }),
       placeholder: 'geo.cascade.countryPlaceholder',
     },
     [ORIGIN_STATE]: {
@@ -185,23 +193,27 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
       parentKey: ORIGIN_COUNTRY,
       parentHint: 'geo.cascade.chooseCountryFirst',
       placeholder: 'geo.cascade.statePlaceholder',
-      source: (query) => {
+      source: Object.assign((query: Parameters<EntitySelectSource>[0]) => {
         const countryId = this.relationId(ORIGIN_COUNTRY);
         return countryId === null ? of(undefined) : this.geo.states({ ...query, countryId });
-      },
+      }, {
+        resolve: (id: number) => this.statesApi.show(id).pipe(map((row) => row && { id: row.id, name: row.name })),
+      }),
     },
     [ORIGIN_CITY]: {
       label: 'storeSettings.fields.shippingOriginCity',
       parentKey: ORIGIN_STATE,
       parentHint: 'geo.cascade.chooseStateFirst',
       placeholder: 'geo.cascade.cityPlaceholder',
-      source: (query) => {
+      source: Object.assign((query: Parameters<EntitySelectSource>[0]) => {
         const stateId = this.relationId(ORIGIN_STATE);
         const countryId = this.relationId(ORIGIN_COUNTRY);
         return stateId === null || countryId === null
           ? of(undefined)
           : this.geo.cities({ ...query, countryId, stateId });
-      },
+      }, {
+        resolve: (id: number) => this.citiesApi.show(id).pipe(map((row) => row && { id: row.id, name: row.name })),
+      }),
     },
   };
 

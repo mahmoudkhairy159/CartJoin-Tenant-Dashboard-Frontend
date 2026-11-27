@@ -73,11 +73,17 @@
 
   div {
     flex: 1 1 14rem;
+    min-inline-size: 0;
   }
 
   label {
     display: block;
     margin-block-end: var(--appSpace1);
+  }
+
+  .input-control {
+    inline-size: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -99,6 +105,17 @@
 
 .policy-limit {
   margin-block: var(--appSpace3) 0;
+}
+
+.policy-reason {
+  display: grid;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+}
+
+.policy-reason .input-control {
+  inline-size: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 840px) {

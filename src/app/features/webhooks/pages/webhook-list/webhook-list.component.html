@@ -89,33 +89,35 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'webhook-open-' + row.id"
-            >
-              {{ 'webhooks.actions.open' | translate }}
-            </a>
-            <a
-              *appHasPermission="permissions.update"
-              mat-button
-              class="gray"
-              [routerLink]="editLink(row)"
-              [attr.data-testid]="'webhook-edit-' + row.id"
-            >
-              {{ 'webhooks.actions.edit' | translate }}
-            </a>
-            <button
-              *appHasPermission="permissions.destroy"
-              type="button"
-              mat-button
-              class="gray"
-              [attr.data-testid]="'webhook-delete-' + row.id"
-              (click)="confirmDelete(row)"
-            >
-              {{ 'webhooks.actions.delete' | translate }}
-            </button>
+            <span class="webhooks__row-actions">
+              <a
+                mat-button
+                class="gray"
+                [routerLink]="detailLink(row)"
+                [attr.data-testid]="'webhook-open-' + row.id"
+              >
+                {{ 'webhooks.actions.open' | translate }}
+              </a>
+              <a
+                *appHasPermission="permissions.update"
+                mat-button
+                class="gray"
+                [routerLink]="editLink(row)"
+                [attr.data-testid]="'webhook-edit-' + row.id"
+              >
+                {{ 'webhooks.actions.edit' | translate }}
+              </a>
+              <button
+                *appHasPermission="permissions.destroy"
+                type="button"
+                mat-button
+                class="gray"
+                [attr.data-testid]="'webhook-delete-' + row.id"
+                (click)="confirmDelete(row)"
+              >
+                {{ 'webhooks.actions.delete' | translate }}
+              </button>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

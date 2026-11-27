@@ -57,7 +57,7 @@
           </app-action-button>
         }
         @if (active.granted || active.audience !== 'tenant') {
-          <div class="mb-3">
+          <div class="policy-reason mb-3">
             <label for="feature-policy-reason">{{ 'featurePolicies.reason' | translate }}</label>
             <input id="feature-policy-reason" class="input-control" type="text" maxlength="500"
               [ngModel]="reason()" (ngModelChange)="reason.set($event)" [disabled]="busy() || conflict()" />

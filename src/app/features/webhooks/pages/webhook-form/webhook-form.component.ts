@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../../webhook-event-label.pipe';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
@@ -64,6 +65,7 @@ import { WebhooksApiService } from '../../services/webhooks-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WebhookEventLabelPipe,
     PlanActionStatusComponent,
     ReactiveFormsModule,
     TranslatePipe,

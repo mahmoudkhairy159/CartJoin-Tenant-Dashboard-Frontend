@@ -8618,6 +8618,7 @@
         "ar": "العربية"
       },
       "visibility": {
+        "trustDefault": "لا يظهر حتى يتم تفعيله",
         "default": "استخدم القيمة الافتراضية",
         "show": "إظهار",
         "hide": "إخفاء"
@@ -8676,6 +8677,14 @@
         "story": "القصة",
         "trust": "معلومات الثقة"
       },
+      "uploadingAsset": "جارٍ رفع الصورة…",
+      "uploadAsset": "رفع صورة",
+      "replaceAsset": "استبدال الصورة",
+      "removeAsset": "إزالة الصورة",
+      "uploadHint": "PNG أو JPEG أو GIF أو WebP، حتى 5 ميجابايت",
+      "uploadInvalid": "اختر صورة PNG أو JPEG أو GIF أو WebP بحجم أقل من 5 ميجابايت.",
+      "uploadFailed": "تعذر رفع الصورة.",
+      "colorDefaultHint": "الألوان المعروضة هي القيم الافتراضية للمتجر. اترك الحقل فارغًا لاستخدام اللون الافتراضي.",
       "colorError": "أدخل ست خانات سداسية عشرية بعد علامة #.",
       "identity": "هوية الموقع",
       "hero": {
@@ -8688,9 +8697,9 @@
       },
       "fields": {
         "site_name": "اسم الموقع",
-        "logo_url": "رابط صورة الشعار",
-        "favicon_url": "رابط أيقونة المتصفح",
-        "share_image_url": "رابط صورة المشاركة",
+        "logo_url": "شعار المتجر",
+        "favicon_url": "أيقونة المتصفح",
+        "share_image_url": "صورة المشاركة",
         "heading": "العنوان",
         "description": "الوصف",
         "primary_label": "نص زر التسوق",
@@ -9491,6 +9500,38 @@
     }
   },
   "webhooks": {
+    "eventNames": {
+      "order": {
+        "placed": "تم تقديم الطلب",
+        "confirmed": "تم تأكيد الطلب",
+        "status_changed": "تغيرت حالة الطلب",
+        "cancelled": "تم إلغاء الطلب",
+        "delivered": "تم تسليم الطلب"
+      },
+      "payment": {
+        "succeeded": "نجح الدفع",
+        "failed": "فشل الدفع",
+        "refunded": "تم رد المبلغ"
+      },
+      "shipment": {
+        "dispatched": "تم شحن الطلب",
+        "delivered": "تم تسليم الشحنة",
+        "status_changed": "تغيرت حالة الشحنة"
+      },
+      "inventory": {
+        "low_stock": "مخزون منخفض"
+      },
+      "review": {
+        "published": "تم نشر التقييم"
+      },
+      "return": {
+        "approved": "تمت الموافقة على الإرجاع",
+        "refunded": "تم رد مبلغ الإرجاع"
+      },
+      "user": {
+        "registered": "تم تسجيل عميل"
+      }
+    },
     "verification": {"name": "اسم نقطة الاستقبال (اختياري)", "required": "أرسل اختباراً ناجحاً للتحقق من العنوان ثم فعّل إشعار Webhook.", "verified": "تم التحقق", "topic": "عينة الاختبار", "generic": "اختبار تحقق عام"},
     "reconciliation": {"title": "استرداد التسليمات الفائتة", "description": "راجع التسليمات الفاشلة أو الملغاة وطابق السجلات الحالية قبل إعادة الإرسال.", "references": "السجلات المرتبطة", "action": "عرض التسليم", "order": "الطلب", "invoice": "الفاتورة", "return": "المرتجع", "replay": "المراجعة وإعادة الإرسال", "empty": "لا توجد تسليمات فائتة في السجل المحتفظ به."},
     "retention": {"replayUntil": "آخر موعد لإعادة الإرسال", "payloadPurged": "حُذفت البيانات وفق سياسة الاحتفاظ", "signedAt": "وقت التوقيع", "signingKeyVersion": "إصدار مفتاح التوقيع"},

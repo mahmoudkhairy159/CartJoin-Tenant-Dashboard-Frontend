@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../../webhook-event-label.pipe';
 import { PlanActionStatusComponent, TenantFeatureAccessStore, planErrorKey } from '@core/authorization/tenant-feature-access.store';
 import {
   ChangeDetectionStrategy,
@@ -93,6 +94,7 @@ const DELIVERY_PAGE_SIZE = 15;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WebhookEventLabelPipe,
     PlanActionStatusComponent,
     RouterLink,
     TranslatePipe,

@@ -98,7 +98,7 @@
                 [attr.data-testid]="'webhook-event-' + event"
                 (change)="toggleEvent(event, $event.checked)"
               >
-                <bdi dir="ltr">{{ event }} · v{{ topic.schema_version }}</bdi>
+                <bdi dir="auto">{{ event | webhookEventLabel }} · v{{ topic.schema_version }}</bdi>
               </mat-checkbox>
             }
           </div>

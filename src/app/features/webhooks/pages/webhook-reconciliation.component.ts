@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../webhook-event-label.pipe';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import { WebhooksApiService } from '../services/webhooks-api.service';
 @Component({
   selector: 'app-webhook-reconciliation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, DataTableComponent, DataTableCellDirective, LoadingBlockComponent],
+  imports: [WebhookEventLabelPipe, RouterLink, TranslatePipe, DataTableComponent, DataTableCellDirective, LoadingBlockComponent],
   templateUrl: './webhook-reconciliation.component.html',
 })
 export class WebhookReconciliationComponent {

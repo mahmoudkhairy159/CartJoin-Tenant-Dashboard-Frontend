@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../../webhook-event-label.pipe';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -58,6 +59,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WebhookEventLabelPipe,
     BidiTranslateComponent,
     TranslatePipe,
     MatButtonModule,

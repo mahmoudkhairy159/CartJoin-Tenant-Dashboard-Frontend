@@ -110,12 +110,12 @@
           } @else if (webhook.verified_at; as verifiedAt) {
             <p>{{ 'webhooks.verification.verified' | translate }} <bdi dir="ltr">{{ formatDate(verifiedAt) }}</bdi></p>
           }
-          <label *appHasPermission="permissions.test" for="webhook-test-topic" class="mb-8">
+          <label *appHasPermission="permissions.test" for="webhook-test-topic" class="webhooks__test-topic">
             {{ 'webhooks.verification.topic' | translate }}
             <select id="webhook-test-topic" class="form-select" (change)="testEvent.set($any($event.target).value)">
               <option value="">{{ 'webhooks.verification.generic' | translate }}</option>
               @for (event of webhook.events; track event) {
-                <option [value]="event">{{ event }}</option>
+                <option [value]="event">{{ event | webhookEventLabel }}</option>
               }
             </select>
           </label>
@@ -200,7 +200,7 @@
                   <ul class="webhooks__event-list">
                     @for (event of webhook.events; track event) {
                       <li>
-                        <bdi dir="ltr">{{ event }}</bdi>
+                        <bdi dir="auto">{{ event | webhookEventLabel }}</bdi>
                       </li>
                     }
                   </ul>
@@ -215,8 +215,8 @@
 
       <ng-template appDetailTabContent="deliveries">
         <div class="app-detail-tabs__panel">
-          <div class="d-flex gap-2 mb-8">
-            <label>
+          <div class="webhooks__delivery-filters">
+            <label class="webhooks__delivery-filter">
               {{ 'webhooks.deliveryColumns.status' | translate }}
               <select class="form-select" (change)="filterDeliveries('status', $any($event.target).value)">
                 <option value="">{{ 'webhooks.metrics.all' | translate }}</option>
@@ -225,16 +225,16 @@
                 }
               </select>
             </label>
-            <label>
+            <label class="webhooks__delivery-filter">
               {{ 'webhooks.deliveryColumns.event' | translate }}
               <select class="form-select" (change)="filterDeliveries('eventType', $any($event.target).value)">
                 <option value="">{{ 'webhooks.metrics.all' | translate }}</option>
                 @for (event of (eventNames().length ? eventNames() : webhook.events); track event) {
-                  <option [value]="event">{{ event }}</option>
+                  <option [value]="event">{{ event | webhookEventLabel }}</option>
                 }
               </select>
             </label>
-            <button type="button" mat-button (click)="loadMetrics()">{{ 'webhooks.metrics.action' | translate }}</button>
+            <button type="button" mat-button class="webhooks__metrics-action" (click)="loadMetrics()">{{ 'webhooks.metrics.action' | translate }}</button>
           </div>
           @if (metrics(); as stats) {
             <p>
@@ -266,7 +266,7 @@
               >
                 <ng-template appDataTableCell="event_type" let-row>
                   <a [routerLink]="deliveryLink(row)" class="fw-medium">
-                    <bdi dir="ltr">{{ row.event_type ?? dash() }}</bdi>
+                    <bdi dir="auto">{{ row.event_type ? (row.event_type | webhookEventLabel) : dash() }}</bdi>
                   </a>
                 </ng-template>
 

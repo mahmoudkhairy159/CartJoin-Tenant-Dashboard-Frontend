@@ -23,6 +23,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 
 import { StorefrontApiService } from '../../services/storefront-api.service';
@@ -32,6 +33,7 @@ import { StorefrontPreviewControlsComponent } from '../storefront-preview-contro
 import {
   CHROME_FIELDS,
   COLOR_FIELDS,
+  DESIGN_COLOR_DEFAULTS,
   DESIGN_LOCALES,
   DESIGN_SECTIONS,
   DESIGN_TEMPLATES,
@@ -81,6 +83,7 @@ type PreviewPath = (typeof PREVIEW_PAGES)[number]['path'];
     EntityCardComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    ImageUploadComponent,
     StorefrontPublicationsComponent,
     StorefrontPreviewControlsComponent,
   ],
@@ -92,6 +95,15 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   private readonly api = inject(StorefrontApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly popup = createStorefrontPreview();
+
+  readonly uploadingAsset = signal<string | null>(null);
+  readonly colorDefaults = DESIGN_COLOR_DEFAULTS;
+  readonly assetControl = (asset: 'logo_url' | 'favicon_url' | 'share_image_url') =>
+    asset === 'logo_url' ? this.form.controls.logo_url : this.form.controls.chrome.controls[asset];
+  readonly assetPreviews = (asset: 'logo_url' | 'favicon_url' | 'share_image_url') => {
+    const url = this.assetControl(asset).value;
+    return url ? [{ url }] : [];
+  };
 
   readonly workspace = signal<StorefrontDesignWorkspace | null>(null);
   readonly busy = signal(false);
@@ -182,7 +194,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   }
 
   save(): void {
-    if (!this.hasUnsavedChanges() || !this.validateForm()) return;
+    if (this.uploadingAsset() || !this.hasUnsavedChanges() || !this.validateForm()) return;
     this.write(
       (revision) => this.api.updateDesign(revision, this.form.getRawValue(), formWriteOptions()),
       'storefront.design.saved',
@@ -190,7 +202,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   }
 
   publish(): void {
-    if (this.hasUnsavedChanges() || !this.changesToPublish()) return;
+    if (this.uploadingAsset() || this.hasUnsavedChanges() || !this.changesToPublish()) return;
     this.write(
       (revision) => this.api.publishDesign(revision, formWriteOptions()),
       'storefront.design.published',
@@ -198,7 +210,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   }
 
   reset(): void {
-    if (this.hasUnsavedChanges()) return;
+    if (this.uploadingAsset() || this.hasUnsavedChanges()) return;
     this.write(
       (revision) => this.api.resetDesign(revision, formWriteOptions()),
       'storefront.design.resetDone',
@@ -206,7 +218,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
   }
 
   restore(id: number): void {
-    if (this.hasUnsavedChanges()) return;
+    if (this.uploadingAsset() || this.hasUnsavedChanges()) return;
     this.write(
       (revision) => this.api.restoreDesign(revision, id, formWriteOptions()),
       'storefront.publications.restored',
@@ -223,6 +235,37 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     control.markAsDirty();
   }
 
+  uploadAsset(asset: 'logo_url' | 'favicon_url' | 'share_image_url', files: readonly File[]): void {
+    const file = files[0];
+    if (!file || this.uploadingAsset() || this.busy()) return;
+    if (file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
+      this.errors.set(['storefront.design.uploadInvalid']);
+      return;
+    }
+    this.uploadingAsset.set(asset);
+    this.errors.set([]);
+    this.api.uploadDesignAsset(asset, file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (result) => {
+        this.uploadingAsset.set(null);
+        if (result?.url) {
+          this.assetControl(asset).setValue(result.url);
+          this.assetControl(asset).markAsDirty();
+        } else {
+          this.errors.set(['storefront.design.uploadFailed']);
+        }
+      },
+      error: (error: ApiError) => {
+        this.uploadingAsset.set(null);
+        this.errors.set([error.message || 'storefront.design.uploadFailed']);
+      },
+    });
+  }
+
+  clearAsset(asset: 'logo_url' | 'favicon_url' | 'share_image_url'): void {
+    this.assetControl(asset).setValue('');
+    this.assetControl(asset).markAsDirty();
+  }
+
   selectPreviewPath(path: string): void {
     const page = this.previewPages.find((item) => item.path === path);
     if (page) this.previewPath.set(page.path);
@@ -233,6 +276,7 @@ export class StorefrontDesignComponent implements CanLeaveWithUnsavedChanges {
     if (
       !state?.preview_url ||
       !state.preview_tenant_key ||
+      this.uploadingAsset() ||
       this.hasUnsavedChanges() ||
       !this.validPreviewPath()
     )
@@ -376,7 +420,8 @@ function httpsAsset(control: AbstractControl<string>) {
   try {
     const url = new URL(control.value);
     if (
-      url.protocol === 'https:' &&
+      (url.protocol === 'https:' ||
+        (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) &&
       !url.username &&
       !url.password &&
       !control.value.includes('\\')

@@ -1,3 +1,31 @@
 @use '../shared-list' as list;
 
 @include list.webhooks;
+
+.webhooks__test-topic {
+  display: block;
+  margin-block-end: var(--appSpace4);
+}
+
+.webhooks__delivery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--appSpace3);
+  margin-block-end: var(--appSpace4);
+}
+
+.webhooks__delivery-filter {
+  display: grid;
+  gap: var(--appSpace1);
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.webhooks__delivery-filter .form-select {
+  inline-size: 100%;
+}
+
+.webhooks__metrics-action {
+  flex: 0 0 auto;
+}

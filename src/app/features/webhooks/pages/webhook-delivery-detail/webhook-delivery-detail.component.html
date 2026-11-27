@@ -14,7 +14,7 @@
   @if (record(); as delivery) {
     <app-detail-header
       detailPageHeader
-      [title]="delivery.event_type ?? ('webhooks.delivery.title' | translate)"
+      [title]="(delivery.event_type | webhookEventLabel) || ('webhooks.delivery.title' | translate)"
       [subtitle]="delivery.id"
       icon="ri-send-plane-line"
     >

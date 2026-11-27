@@ -8618,6 +8618,7 @@
         "ar": "Arabic"
       },
       "visibility": {
+        "trustDefault": "Not shown until enabled",
         "default": "Use default",
         "show": "Show",
         "hide": "Hide"
@@ -8676,6 +8677,14 @@
         "story": "Story",
         "trust": "Trust information"
       },
+      "uploadingAsset": "Uploading image…",
+      "uploadAsset": "Upload image",
+      "replaceAsset": "Replace image",
+      "removeAsset": "Remove image",
+      "uploadHint": "PNG, JPEG, GIF or WebP, up to 5 MB",
+      "uploadInvalid": "Choose a PNG, JPEG, GIF or WebP image under 5 MB.",
+      "uploadFailed": "The image could not be uploaded.",
+      "colorDefaultHint": "Shown colors are the storefront defaults. Leave a field empty to inherit its default.",
       "colorError": "Enter six hexadecimal digits after #.",
       "identity": "Site identity",
       "hero": {
@@ -8688,9 +8697,9 @@
       },
       "fields": {
         "site_name": "Site name",
-        "logo_url": "Logo image URL",
-        "favicon_url": "Browser icon URL",
-        "share_image_url": "Share image URL",
+        "logo_url": "Store logo",
+        "favicon_url": "Browser icon",
+        "share_image_url": "Social share image",
         "heading": "Heading",
         "description": "Description",
         "primary_label": "Shop button label",
@@ -9491,6 +9500,38 @@
     }
   },
   "webhooks": {
+    "eventNames": {
+      "order": {
+        "placed": "Order placed",
+        "confirmed": "Order confirmed",
+        "status_changed": "Order status changed",
+        "cancelled": "Order cancelled",
+        "delivered": "Order delivered"
+      },
+      "payment": {
+        "succeeded": "Payment succeeded",
+        "failed": "Payment failed",
+        "refunded": "Payment refunded"
+      },
+      "shipment": {
+        "dispatched": "Shipment dispatched",
+        "delivered": "Shipment delivered",
+        "status_changed": "Shipment status changed"
+      },
+      "inventory": {
+        "low_stock": "Low stock"
+      },
+      "review": {
+        "published": "Review published"
+      },
+      "return": {
+        "approved": "Return approved",
+        "refunded": "Return refunded"
+      },
+      "user": {
+        "registered": "Customer registered"
+      }
+    },
     "verification": {"name": "Endpoint name (optional)", "required": "Send a successful test to verify this URL, then enable the webhook.", "verified": "Verified", "topic": "Test sample", "generic": "Generic verification test"},
     "reconciliation": {"title": "Recover missed deliveries", "description": "Review failed or cancelled deliveries and reconcile current records before replaying.", "references": "Related records", "action": "View delivery", "order": "Order", "invoice": "Invoice", "return": "Return", "replay": "Review and replay", "empty": "No missed deliveries in the retained history."},
     "retention": {"replayUntil": "Replay deadline", "payloadPurged": "Payload removed by retention", "signedAt": "Signature time", "signingKeyVersion": "Signing key version"},
