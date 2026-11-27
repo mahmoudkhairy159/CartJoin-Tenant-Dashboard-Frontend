@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, finalize } from 'rxjs';
 
@@ -20,7 +20,6 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
@@ -40,11 +39,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    MatCheckboxModule,
+    MatSlideToggleModule,
     TranslatePipe,
     ActionButtonComponent,
     AlertComponent,
-    EntityCardComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     SettingsHistoryComponent,
@@ -65,6 +63,7 @@ export class FeaturePoliciesComponent implements CanLeaveWithUnsavedChanges {
   readonly features = signal<FeaturePolicy[]>([]);
   readonly subjects = signal<FeaturePolicySubject[]>([]);
   readonly selectedKey = signal('');
+  readonly featurePickerOpen = signal(false);
   readonly policy = computed(() =>
     this.features().find((feature) => feature.key === this.selectedKey()),
   );
@@ -159,8 +158,10 @@ export class FeaturePoliciesComponent implements CanLeaveWithUnsavedChanges {
     this.reload();
   }
 
-  select(policy: FeaturePolicy): void {
+  select(policy: FeaturePolicy, picker?: HTMLButtonElement): void {
     if (this.busy() || this.dirty()) return;
+    if (this.featurePickerOpen()) picker?.focus();
+    this.featurePickerOpen.set(false);
     this.selectedKey.set(policy.key);
     this.resetDraft();
     this.resetMessages();

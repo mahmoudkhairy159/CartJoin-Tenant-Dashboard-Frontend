@@ -34,7 +34,19 @@ describe('StorefrontSettingsComponent', () => {
 
     fixture = TestBed.createComponent(StorefrontSettingsComponent);
     fixture.detectChanges();
-    http.expectOne(apiUrl('/storefront/measurement/policy')).flush({success:true,statusCode:200,data:{scope_key:'a'.repeat(64),enabled:false,notice_version:1,notice:{en:'Optional measurement',ar:'قياس اختياري'},journey_seconds:86400}});
+    http
+      .expectOne(apiUrl('/storefront/measurement/policy'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          scope_key: 'a'.repeat(64),
+          enabled: false,
+          notice_version: 1,
+          notice: { en: 'Optional measurement', ar: 'قياس اختياري' },
+          journey_seconds: 86400,
+        },
+      });
     http
       .expectOne((r) => r.url === apiUrl('/storefront/settings'))
       .flush({
@@ -196,31 +208,63 @@ describe('StorefrontSettingsComponent', () => {
     expect(component.socialLinks.at(0).controls.url.hasError('api')).toBe(false);
   });
 
-  it('saves a replacement logo URL and can explicitly clear the favicon', () => {
+  it('uploads a replacement logo and persists it only when settings are saved', () => {
     const component = fixture.componentInstance;
     const host: HTMLElement = fixture.nativeElement;
-    const logo = host.querySelector<HTMLInputElement>('#storefront-logo')!;
-    expect(logo.value).toBe('');
-    expect(host.querySelector<HTMLImageElement>('.storefront-settings__image img')?.src).toBe(
+    const logo = new File(['image'], 'header.png', { type: 'image/png' });
+    const url = 'https://assets.example.test/new-logo.png';
+    expect(host.querySelector<HTMLImageElement>('.storefront-settings__asset img')?.src).toBe(
       'https://assets.example.test/legacy-logo.png',
     );
-    logo.value = 'https://assets.example.test/new-logo.png';
-    logo.dispatchEvent(new Event('input'));
+    component.uploadBranding('logo', [logo]);
+    component.submit();
+    http.expectNone((r) => r.method === 'PUT');
+
+    const upload = http.expectOne(
+      (r) => r.url === apiUrl('/storefront/design/assets') && r.method === 'POST',
+    );
+    expect(upload.request.body.get('asset')).toBe('logo_url');
+    expect(upload.request.body.get('file')).toBe(logo);
+    upload.flush({ success: true, statusCode: 200, data: { url } });
+    expect(component.brandingPreview('logo')).toBe(url);
+    expect(component.hasUnsavedChanges()).toBe(true);
+    http.expectNone((r) => r.method === 'PUT');
+
     component.clearBranding('favicon');
     component.submit();
 
     const request = http.expectOne(
       (r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT',
     );
-    expect(request.request.body).toMatchObject({ logo: logo.value, favicon: null });
+    expect(request.request.body).toMatchObject({ logo: url, favicon: null });
     request.flush({
       success: true,
       statusCode: 200,
-      data: { logo: logo.value, logo_url: logo.value, favicon: null, favicon_url: null },
+      data: { logo: url, logo_url: url, favicon: null, favicon_url: null },
     });
     fixture.detectChanges();
-    expect(component.brandingPreview('logo')).toBe('https://assets.example.test/new-logo.png');
+    expect(component.brandingPreview('logo')).toBe(url);
     expect(component.brandingPreview('favicon')).toBeNull();
+  });
+
+  it('keeps the existing favicon when a file is invalid or the upload fails', () => {
+    const component = fixture.componentInstance;
+    component.uploadBranding('favicon', [
+      new File(['svg'], 'favicon.svg', { type: 'image/svg+xml' }),
+    ]);
+    http.expectNone(apiUrl('/storefront/design/assets'));
+    expect(component.brandingUploadErrors().favicon).toBe('storefront.design.uploadInvalid');
+
+    component.uploadBranding('favicon', [new File(['icon'], 'favicon.png', { type: 'image/png' })]);
+    const upload = http.expectOne(apiUrl('/storefront/design/assets'));
+    expect(upload.request.body.get('asset')).toBe('favicon_url');
+    upload.flush(
+      { success: false, statusCode: 422, errors: { file: ['The image could not be read.'] } },
+      { status: 422, statusText: 'Unprocessable Content' },
+    );
+    expect(component.brandingUploadErrors().favicon).toBe('The image could not be read.');
+    expect(component.brandingPreview('favicon')).toBe('https://assets.example.test/favicon.png');
+    expect(component.hasUnsavedChanges()).toBe(false);
   });
 
   it('includes the changed guest policy without replaying an untouched maintenance value', () => {
@@ -230,7 +274,9 @@ describe('StorefrontSettingsComponent', () => {
     control.markAsDirty();
 
     component.submit();
-    const request = http.expectOne((r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT');
+    const request = http.expectOne(
+      (r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT',
+    );
     expect(request.request.body.guest_checkout_enabled).toBe(false);
     expect(request.request.body).not.toHaveProperty('maintenance_mode');
     request.flush({ success: true, statusCode: 200, data: null });
@@ -244,7 +290,9 @@ describe('StorefrontSettingsComponent', () => {
     control.markAsDirty();
 
     component.submit();
-    const request = http.expectOne((r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT');
+    const request = http.expectOne(
+      (r) => r.url === apiUrl('/storefront/settings') && r.method === 'PUT',
+    );
     expect(request.request.headers.get('X-Settings-Revision')).toBe('12');
     request.flush(
       { success: false, statusCode: 409, errors: { code: 'settings_revision_conflict' } },

@@ -1,248 +1,306 @@
-<mat-card class="mb-25 tagus-card">
-  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
-    <h5 class="mb-0">{{ 'storeSettings.editableTitle' | translate }}</h5>
+<div class="settings__toolbar">
+  <p>{{ 'storeSettings.design.description' | translate }}</p>
+  <app-action-button
+    *appHasPermission="permissions.export"
+    variant="secondary"
+    icon="ri-download-2-line"
+    testId="export-store-settings"
+    [disabled]="exporting()"
+    (clicked)="exportSnapshot()"
+  >
+    {{ 'storeSettings.export.action' | translate }}
+  </app-action-button>
+</div>
 
-    <!-- A save is owed: the screen has no other sign that anything changed. -->
-    @if (isDirty()) {
-      <span class="settings__dirty" data-testid="store-settings__dirty">
-        <i class="ri-edit-2-line" aria-hidden="true"></i>
-        {{ 'storeSettings.unsavedChanges' | translate }}
-      </span>
-    }
-
-    <!--
-      The export answers JSON rather than a file, so this is a plain button
-      and the snapshot is written out here.
-    -->
-    <app-action-button
-      *appHasPermission="permissions.export"
-      variant="secondary"
-      icon="ri-download-2-line"
-      testId="export-store-settings"
-      [disabled]="exporting()"
-      (clicked)="exportSnapshot()"
-    >
-      {{ 'storeSettings.export.action' | translate }}
-    </app-action-button>
-  </mat-card-header>
-
-  <mat-card-content>
-    @if (status() === 'loading') {
-      <app-loading-block layout="cards" [label]="'storeSettings.loading' | translate" />
-    } @else if (status() === 'not-found') {
-      <!-- No create route: a missing row cannot be fixed from here. -->
-      <app-not-found-state
-        [title]="'storeSettings.notFound.title' | translate"
-        [description]="'storeSettings.notFound.description' | translate"
-        [actionLabel]="'actions.retry' | translate"
-        (action)="reload()"
-      />
-    } @else if (status() === 'error') {
-      <app-error-state
-        [title]="'storeSettings.error.title' | translate"
-        [message]="errorMessage() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    } @else {
-      @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="store-settings__summary">
-          {{ summary | translate }}
-        </app-alert>
-      }
-      @if (revisionConflict()) {
-        <app-action-button variant="secondary" (clicked)="reload(true)">
-          {{ 'settingsRevision.reload' | translate }}
-        </app-action-button>
-      }
-
-      <p class="muted-color mb-15">{{ 'storeSettings.description' | translate }}</p>
-      <p *appHasPermission="guestCheckoutPermission" class="muted-color mb-15">
-        <a routerLink="/storefront/settings">{{ 'storeSettings.guestCheckoutLink' | translate }}</a>
-      </p>
-
-      <!-- Iterated from the response: the field set is the server's, not ours. -->
-      @if (writableRows().length === 0) {
-        <!--
-          The registry can hand this role nothing writable at all. That is a
-          real state, not a load failure — the read-only block below still has
-          something to say.
-        -->
-        <app-empty-state
-          icon="ri-lock-line"
-          [title]="'storeSettings.empty.title' | translate"
-          [description]="'storeSettings.empty.description' | translate"
+@if (status() !== 'ready') {
+  <mat-card class="tagus-card">
+    <mat-card-content>
+      @if (status() === 'loading') {
+        <app-loading-block layout="cards" [label]="'storeSettings.loading' | translate" />
+      } @else if (status() === 'not-found') {
+        <app-not-found-state
+          [title]="'storeSettings.notFound.title' | translate"
+          [description]="'storeSettings.notFound.description' | translate"
+          [actionLabel]="'actions.retry' | translate"
+          (action)="reload()"
+        />
+      } @else {
+        <app-error-state
+          [title]="'storeSettings.error.title' | translate"
+          [message]="errorMessage() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
         />
       }
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <div class="settings__layout">
+    @if (readOnlyRows().length || settingsRevision()) {
+      <section
+        class="settings__platform settings__panel"
+        [class.settings__platform--history-only]="!readOnlyRows().length"
+        aria-labelledby="store-settings-platform"
+      >
+        @if (readOnlyRows().length) {
+          <header class="settings__platform-header">
+            <div class="settings__platform-heading">
+              <h2 id="store-settings-platform">{{ 'storeSettings.readOnly.title' | translate }}</h2>
+              <span class="settings__read-only">
+                <i class="ri-lock-line" aria-hidden="true"></i>
+                {{ 'storeSettings.design.readOnly' | translate }}
+              </span>
+            </div>
+            <p>{{ 'storeSettings.design.readOnlyHelp' | translate }}</p>
+          </header>
+          <dl class="settings__readonly">
+            @for (row of readOnlyRows(); track row.key) {
+              <div class="settings__read-only-row">
+                <dt>{{ labelFor(row) }}</dt>
+                <dd>
+                  @if (typeof row.value === 'boolean') {
+                    <span class="settings__value-state" [class.is-active]="row.value">
+                      {{ displayValue(row) }}
+                    </span>
+                  } @else {
+                    <bdi>{{ displayValue(row) }}</bdi>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <header class="settings__platform-header">
+            <h2 id="store-settings-platform">{{ 'storeSettings.design.history' | translate }}</h2>
+          </header>
+        }
+        @if (settingsRevision()) {
+          <div class="settings__history">
+            <app-settings-history
+              path="settings"
+              [revision]="settingsRevision()"
+              [dirty]="isDirty() || saving() || revisionConflict()"
+              [canWrite]="canManage()"
+              (restored)="reload(true)"
+            />
+          </div>
+        }
+      </section>
+    }
 
-      <div class="settings__grid">
-        @for (row of writableRows(); track row.key) {
-          <div class="settings__row">
-            @if (relationPickers[row.key]; as picker) {
-              @let parentId = picker.parentKey ? relationId(picker.parentKey) : null;
-              @let parentMissing = !!picker.parentKey && parentId === null;
-              @let error = fieldError(row.key);
-              @let errorId = 'setting-' + row.key + '-error';
-              @let hintId = 'setting-' + row.key + '-hint';
-              <app-entity-select
-                [attr.data-testid]="'setting-' + row.key"
-                [label]="picker.label ? (picker.label | translate) : labelFor(row)"
-                [placeholder]="picker.placeholder | translate"
-                [source]="picker.source"
-                [reloadToken]="parentId"
-                [ngModel]="relationId(row.key)"
-                [disabled]="saving() || parentMissing"
-                [invalid]="!!error"
-                [describedBy]="error ? errorId : parentMissing ? hintId : null"
-                (ngModelChange)="setRelation(row.key, $event)"
-              />
-              @if (parentMissing && picker.parentHint; as hint) {
-                <p class="muted-color mt-8 mb-0" [id]="hintId">{{ hint | translate }}</p>
-              }
-              @if (error) {
-                <p class="app-field-error" [id]="errorId" [attr.data-testid]="errorId" role="alert">
-                  {{ error | translate }}
-                </p>
-              }
-            } @else if (row.type === valueTypes.BOOLEAN) {
-              @let booleanError = fieldError(row.key);
-              @let booleanErrorId = 'setting-' + row.key + '-error';
-              <mat-checkbox
-                [checked]="booleanOf(row.key)"
-                [attr.data-testid]="'setting-' + row.key"
-                (change)="setValue(row.key, $event.checked)"
-                [attr.aria-invalid]="booleanError ? 'true' : null"
-                [attr.aria-describedby]="booleanError ? booleanErrorId : null"
+    <section
+      class="settings__editable settings__panel"
+      aria-labelledby="store-settings-preferences"
+    >
+      <header class="settings__editable-header">
+        <h2 id="store-settings-preferences">{{ 'storeSettings.editableTitle' | translate }}</h2>
+      </header>
+
+      @if (formError() || revisionConflict()) {
+        <div class="settings__form-feedback">
+          @if (formError(); as summary) {
+            <app-alert tone="danger" data-testid="store-settings__summary">
+              {{ summary | translate }}
+            </app-alert>
+          }
+          @if (revisionConflict()) {
+            <app-action-button variant="secondary" (clicked)="reload(true)">
+              {{ 'settingsRevision.reload' | translate }}
+            </app-action-button>
+          }
+        </div>
+      }
+
+      @if (writableRows().length === 0) {
+        <div class="settings__group">
+          <app-empty-state
+            icon="ri-lock-line"
+            [title]="'storeSettings.empty.title' | translate"
+            [description]="'storeSettings.empty.description' | translate"
+          />
+        </div>
+      }
+      <!-- Placement is presentational. The backend registry still determines which fields appear. -->
+      @for (group of writableGroups(); track group.id) {
+        <section class="settings__group" [attr.aria-labelledby]="'settings-group-' + group.id">
+          <h3 [id]="'settings-group-' + group.id">{{ group.label | translate }}</h3>
+          <div
+            class="settings__grid"
+            [class.settings__grid--compact]="group.id === 'shipping' || group.id === 'checkout'"
+          >
+            @for (row of group.rows; track row.key) {
+              <div
+                class="settings__row"
+                [class.settings__row--full]="row.type === valueTypes.BOOLEAN"
               >
-                {{ labelFor(row) }}
-              </mat-checkbox>
-              @if (booleanError) {
-                <p
-                  class="app-field-error"
-                  [id]="booleanErrorId"
-                  [attr.data-testid]="booleanErrorId"
-                  role="alert"
-                >
-                  {{ booleanError | translate }}
-                </p>
-              }
-            } @else {
-              @let inputError = fieldError(row.key);
-              @let inputErrorId = 'setting-' + row.key + '-error';
-              <div class="tagus-form-group mb-0">
-                <label
-                  class="d-block mb-12 fw-medium gray-color"
-                  [attr.for]="'setting-' + row.key"
-                >
-                  {{ labelFor(row) }}
-                </label>
-
-                @if (row.key === 'default_locale') {
-                  <select
-                    [id]="'setting-' + row.key"
-                    class="form-select"
+                @if (relationPickers[row.key]; as picker) {
+                  @let parentId = picker.parentKey ? relationId(picker.parentKey) : null;
+                  @let parentMissing = !!picker.parentKey && parentId === null;
+                  @let error = fieldError(row.key);
+                  @let errorId = 'setting-' + row.key + '-error';
+                  @let hintId = 'setting-' + row.key + '-hint';
+                  <app-entity-select
                     [attr.data-testid]="'setting-' + row.key"
-                    [ngModel]="valueOf(row.key)"
-                    [ngModelOptions]="{ standalone: true }"
-                    (ngModelChange)="setValue(row.key, $event)"
-                    [attr.aria-invalid]="inputError ? 'true' : null"
-                    [attr.aria-describedby]="inputError ? inputErrorId : null"
-                  >
-                    <option [ngValue]="null">{{ 'storeSettings.locales.inherit' | translate }}</option>
-                    <option value="en">{{ 'storeSettings.locales.en' | translate }}</option>
-                    <option value="ar">{{ 'storeSettings.locales.ar' | translate }}</option>
-                  </select>
-                } @else if (row.type === valueTypes.NUMBER) {
-                  <input
-                    [id]="'setting-' + row.key"
-                    class="input-control"
-                    type="number"
-                    step="1"
-                    dir="ltr"
-                    [value]="valueOf(row.key)"
-                    [attr.data-testid]="'setting-' + row.key"
-                    [attr.aria-invalid]="inputError ? 'true' : null"
-                    [attr.aria-describedby]="inputError ? inputErrorId : null"
-                    (input)="setNumber(row.key, $any($event.target).value)"
+                    [label]="picker.label ? (picker.label | translate) : labelFor(row)"
+                    [placeholder]="picker.placeholder | translate"
+                    [source]="picker.source"
+                    [reloadToken]="parentId"
+                    [ngModel]="relationId(row.key)"
+                    [disabled]="saving() || parentMissing"
+                    [invalid]="!!error"
+                    [describedBy]="error ? errorId : parentMissing ? hintId : null"
+                    (ngModelChange)="setRelation(row.key, $event)"
                   />
+                  @if (parentMissing && picker.parentHint; as hint) {
+                    <p class="muted-color mt-8 mb-0" [id]="hintId">{{ hint | translate }}</p>
+                  }
+                  @if (error) {
+                    <p
+                      class="app-field-error"
+                      [id]="errorId"
+                      [attr.data-testid]="errorId"
+                      role="alert"
+                    >
+                      {{ error | translate }}
+                    </p>
+                  }
+                } @else if (row.type === valueTypes.BOOLEAN) {
+                  @let booleanError = fieldError(row.key);
+                  @let booleanErrorId = 'setting-' + row.key + '-error';
+                  <mat-checkbox
+                    [checked]="booleanOf(row.key)"
+                    [attr.data-testid]="'setting-' + row.key"
+                    (change)="setValue(row.key, $event.checked)"
+                    [attr.aria-invalid]="booleanError ? 'true' : null"
+                    [attr.aria-describedby]="booleanError ? booleanErrorId : null"
+                  >
+                    {{ labelFor(row) }}
+                  </mat-checkbox>
+                  @if (booleanError) {
+                    <p
+                      class="app-field-error"
+                      [id]="booleanErrorId"
+                      [attr.data-testid]="booleanErrorId"
+                      role="alert"
+                    >
+                      {{ booleanError | translate }}
+                    </p>
+                  }
                 } @else {
-                  <input
-                    [id]="'setting-' + row.key"
-                    class="input-control"
-                    type="text"
-                    [value]="valueOf(row.key)"
-                    [attr.data-testid]="'setting-' + row.key"
-                    [attr.aria-invalid]="inputError ? 'true' : null"
-                    [attr.aria-describedby]="inputError ? inputErrorId : null"
-                    (input)="setValue(row.key, $any($event.target).value)"
-                  />
-                }
+                  @let inputError = fieldError(row.key);
+                  @let inputErrorId = 'setting-' + row.key + '-error';
+                  <div class="tagus-form-group mb-0">
+                    <label
+                      class="d-block mb-12 fw-medium gray-color"
+                      [attr.for]="'setting-' + row.key"
+                    >
+                      {{ labelFor(row) }}
+                    </label>
 
-                @if (inputError) {
-                  <p
-                    class="app-field-error"
-                    [id]="inputErrorId"
-                    [attr.data-testid]="inputErrorId"
-                    role="alert"
-                  >
-                    {{ inputError | translate }}
-                  </p>
+                    @if (row.key === 'default_locale') {
+                      <select
+                        [id]="'setting-' + row.key"
+                        class="form-select"
+                        [attr.data-testid]="'setting-' + row.key"
+                        [ngModel]="valueOf(row.key)"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="setValue(row.key, $event)"
+                        [attr.aria-invalid]="inputError ? 'true' : null"
+                        [attr.aria-describedby]="inputError ? inputErrorId : null"
+                      >
+                        <option [ngValue]="null">
+                          {{ 'storeSettings.locales.inherit' | translate }}
+                        </option>
+                        <option value="en">{{ 'storeSettings.locales.en' | translate }}</option>
+                        <option value="ar">{{ 'storeSettings.locales.ar' | translate }}</option>
+                      </select>
+                    } @else if (row.type === valueTypes.NUMBER) {
+                      <input
+                        [id]="'setting-' + row.key"
+                        class="input-control"
+                        type="number"
+                        step="1"
+                        dir="ltr"
+                        [value]="valueOf(row.key)"
+                        [attr.data-testid]="'setting-' + row.key"
+                        [attr.aria-invalid]="inputError ? 'true' : null"
+                        [attr.aria-describedby]="inputError ? inputErrorId : null"
+                        (input)="setNumber(row.key, $any($event.target).value)"
+                      />
+                    } @else {
+                      <input
+                        [id]="'setting-' + row.key"
+                        class="input-control"
+                        type="text"
+                        [value]="valueOf(row.key)"
+                        [attr.data-testid]="'setting-' + row.key"
+                        [attr.aria-invalid]="inputError ? 'true' : null"
+                        [attr.aria-describedby]="inputError ? inputErrorId : null"
+                        (input)="setValue(row.key, $any($event.target).value)"
+                      />
+                    }
+
+                    @if (inputError) {
+                      <p
+                        class="app-field-error"
+                        [id]="inputErrorId"
+                        [attr.data-testid]="inputErrorId"
+                        role="alert"
+                      >
+                        {{ inputError | translate }}
+                      </p>
+                    }
+                  </div>
                 }
               </div>
             }
           </div>
-        }
-      </div>
-
-      @if (readOnlyRows().length > 0) {
-        <!--
-          Platform-admin-only terms and the observer-derived columns
-          (`timezone`, `tax_rate`). The API flags them `writable: false`, so
-          they are shown rather than hidden — and not as editable fields.
-        -->
-        <section class="mt-25">
-          <h6 class="mb-8">{{ 'storeSettings.readOnly.title' | translate }}</h6>
-          <p class="muted-color mb-15">{{ 'storeSettings.readOnly.description' | translate }}</p>
-
-          <dl class="settings__readonly">
-            @for (row of readOnlyRows(); track row.key) {
-              <div>
-                <dt class="fw-medium">{{ labelFor(row) }}</dt>
-                <dd class="gray-color mb-0">{{ displayValue(row) }}</dd>
-              </div>
-            }
-          </dl>
         </section>
       }
 
-      <div class="d-flex flex-wrap gap-2 mt-25">
-        <app-action-button
-          *appHasPermission="permissions.manage"
-          type="button"
-          variant="primary"
-          icon="ri-save-line"
-          testId="save-store-settings"
-          [disabled]="saving() || !isDirty() || revisionConflict()"
-          (clicked)="save()"
+      <p *appHasPermission="guestCheckoutPermission" class="settings__guest">
+        <a routerLink="/storefront/settings">
+          {{ 'storeSettings.guestCheckoutLink' | translate }}
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
+      </p>
+
+      <footer class="settings__action-bar">
+        <p
+          class="settings__action-status"
+          [class.settings__action-status--dirty]="isDirty()"
+          [attr.data-testid]="isDirty() ? 'store-settings__dirty' : null"
+          role="status"
         >
-          {{ 'actions.save' | translate }}
-        </app-action-button>
-        <app-action-button
-          type="button"
-          variant="secondary"
-          icon="ri-refresh-line"
-          testId="reload-store-settings"
-          [disabled]="saving() || !isDirty()"
-          (clicked)="reload(true)"
-        >
-          {{ 'storeSettings.reload' | translate }}
-        </app-action-button>
-      </div>
-      @if (settingsRevision()) {
-        <app-settings-history path="settings" [revision]="settingsRevision()"
-          [dirty]="isDirty() || saving() || revisionConflict()"
-          [canWrite]="canManage()" (restored)="reload(true)" />
-      }
-    }
-  </mat-card-content>
-</mat-card>
+          @if (isDirty()) {
+            <i class="ri-edit-2-line" aria-hidden="true"></i>
+            {{ 'storeSettings.unsavedChanges' | translate }}
+          } @else {
+            {{ 'storeSettings.design.noChanges' | translate }}
+          }
+        </p>
+        <div class="settings__actions">
+          <app-action-button
+            type="button"
+            variant="secondary"
+            testId="reload-store-settings"
+            [disabled]="saving() || !isDirty()"
+            (clicked)="reload(true)"
+          >
+            {{ 'storeSettings.reload' | translate }}
+          </app-action-button>
+          <app-action-button
+            *appHasPermission="permissions.manage"
+            type="button"
+            variant="primary"
+            testId="save-store-settings"
+            [disabled]="saving() || !isDirty() || revisionConflict()"
+            (clicked)="save()"
+          >
+            {{ 'actions.save' | translate }}
+          </app-action-button>
+        </div>
+      </footer>
+    </section>
+  </div>
+}

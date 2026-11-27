@@ -141,15 +141,29 @@
   }
 }
 
+.design-palettes__hint {
+  color: var(--appMutedTextColor);
+  margin-block-end: var(--appSpace4);
+}
+
+.design-palettes__field + .design-palettes__field {
+  margin-block-start: var(--appSpace3);
+}
+
 .design-color {
   display: flex;
   align-items: center;
   gap: var(--appSpace3);
   min-inline-size: 0;
+  margin: 0;
 
   .input-control {
     flex: 1 1 auto;
     min-inline-size: 0;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--appFocusRingWidth) var(--appFocusRingColor) inset;
+    }
   }
 }
 
@@ -169,9 +183,34 @@
 }
 
 .design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace4);
   margin-block-start: var(--appSpace5);
-  justify-content: flex-end;
-  flex-wrap: nowrap;
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+
+  h2 {
+    margin: 0 0 var(--appSpace1);
+    color: var(--appHeadingColor);
+    font-size: var(--appTextBody);
+    font-weight: var(--cj-weight-semibold);
+  }
+
+  p {
+    margin: 0;
+    color: var(--appMutedTextColor);
+  }
+}
+
+.design-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
 }
 
 .design-history {
@@ -193,9 +232,8 @@
     border-inline-start: 0;
   }
 }
-
 @media (max-width: 575px) {
   .design-actions {
-    flex-wrap: wrap;
+    position: static;
   }
 }

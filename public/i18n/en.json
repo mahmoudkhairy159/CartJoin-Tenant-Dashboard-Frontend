@@ -8598,8 +8598,10 @@
       "inSync": "The saved draft matches the live design.",
       "preview": "Preview draft",
       "publish": "Publish design",
-      "save": "Save draft",
-      "reset": "Restore defaults in draft",
+      "save": "Save without publishing",
+      "reset": "Reset to defaults",
+      "actionsHeading": "Design changes",
+      "actionsHelp": "Shoppers see your changes after you publish them.",
       "saved": "Draft saved.",
       "published": "Your storefront design is live.",
       "resetDone": "The draft inherits defaults. Publish when you are ready to apply them to the live shop.",
@@ -8689,20 +8691,20 @@
       "uploadHint": "PNG, JPEG, GIF or WebP, up to 5 MB",
       "uploadInvalid": "Choose a PNG, JPEG, GIF or WebP image under 5 MB.",
       "uploadFailed": "The image could not be uploaded.",
-      "colorDefaultHint": "Shown colors are the storefront defaults. Leave a field empty to inherit its default.",
+      "colorDefaultHint": "Leave a field empty to use the default color.",
       "colorError": "Enter six hexadecimal digits after #.",
       "identity": "Site identity",
       "sectionNav": {
         "hero": "Home introduction",
-        "colors": "Color palettes"
+        "colors": "Storefront colors"
       },
       "hero": {
         "en": "Home introduction in English",
         "ar": "Home introduction in Arabic"
       },
       "theme": {
-        "noir": "Noir color palette",
-        "ivory": "Ivory color palette"
+        "noir": "Dark mode colors",
+        "ivory": "Light mode colors"
       },
       "fields": {
         "site_name": "Site name",
@@ -8723,6 +8725,7 @@
     },
     "title": "Storefront",
     "settings": {
+      "changeHistory": "Change history",
       "title": "Storefront settings",
       "loading": "Loading settings",
       "saved": "Settings saved",
@@ -8742,8 +8745,8 @@
         "announcementUrl": "Announcement link",
         "announcementPages": "Show the announcement on",
         "announcementExpiresAt": "Announcement expiry",
-        "logo": "Header logo URL",
-        "favicon": "Browser tab icon URL",
+        "logo": "Header logo",
+        "favicon": "Browser tab icon",
         "footerCopyright": "Footer copyright text",
         "socialLinks": "Social links",
         "cookieConsent": "Show the cookie consent notice"
@@ -8753,7 +8756,7 @@
         "announcementLink": "Optional. Use a storefront path such as /shop or a full web address",
         "announcementPages": "Leave every page unchecked to show the announcement on all pages.",
         "announcementExpiry": "Uses your browser time zone. Leave blank to keep the announcement active until you turn it off.",
-        "branding": "Use public HTTPS image URLs for your storefront header and browser tab. Previews show the saved images",
+        "branding": "Upload the logo and browser tab icon, then save your changes. Published branding from Storefront Design takes priority.",
         "cookieConsent": "The notice appears for shoppers who have yet to choose their cookie preferences",
         "socialLinks": "Add a platform name and a link to your profile"
       },
@@ -9865,6 +9868,17 @@
     }
   },
   "storeSettings": {
+    "design": {
+      "description": "These settings apply to your whole store.",
+      "languageCurrency": "Language and currency",
+      "shippingOrigin": "Shipping origin",
+      "checkoutPayouts": "Checkout and payouts",
+      "other": "Other preferences",
+      "readOnly": "Read-only",
+      "readOnlyHelp": "These values come from platform terms or are calculated from your store settings.",
+      "noChanges": "No unsaved changes.",
+      "history": "Change history"
+    },
     "settingNames": {
       "default_locale": "Default storefront language",
       "currency_id": "Currency",
@@ -10141,6 +10155,19 @@
     "orderBadge": "Guest purchase"
   },
   "billing": {
+    "design": {
+      "currentPackage": "Current package",
+      "packageUsage": "Package usage",
+      "usageHelp": "Current usage and package limits.",
+      "salesEnabled": "New sales enabled",
+      "setupProgress": "{{complete}} of {{total}} complete",
+      "setupRemaining": "Still to do",
+      "setupView": "View all setup steps",
+      "packageLabel": "Package",
+      "reviewPrice": "Review price",
+      "description": "Manage your package, store setup and platform invoices.",
+      "ownerSignInHelp": "Sign in with the store owner account to finish setup."
+    },
     "liveInvoiceHelp": "Pay the confirmed invoice in Billing to activate these terms.",
     "activatePlan": "Continue to activation",
     "automaticRenewalTitle": "Automatic renewal",
@@ -10149,6 +10176,8 @@
     "automaticRenewalDisable": "Disable automatic renewal",
     "renewalControls": "Renewal options",
     "capacityPacks": "Capacity packs",
+    "staff": "Additional staff",
+    "branches": "Additional branches",
     "noPack": "No pack",
     "schedulePacks": "Schedule for renewal",
     "downloadReceipt": "Download receipt",
@@ -10261,20 +10290,29 @@
     "revokeCancelPrompt": "The scheduled cancellation will be withdrawn and the subscription continues as usual."
   },
   "operations": {
+    "projectionIncomplete": "The dispatch queue may be incomplete.",
+    "viewQueues": "View work queues",
+    "noCases": "No service cases yet",
+    "noCasesDescription": "Vendor concerns and their responses appear here as cases are opened.",
+    "vendorSearchPlaceholder": "Search vendors",
+    "noVendors": "No linked vendors found",
+    "caseTitleHint": "5–160 characters",
+    "caseMessageLabel": "Explanation",
+    "caseMessageHint": "10–4,000 characters",
     "title": "Marketplace operations",
-    "intro": "Follow vendor service concerns, review evidence and publish clear operating rules for your store.",
-    "refresh": "Refresh overview",
+    "intro": "Review vendor service cases, monitor queues and manage store policies.",
+    "refresh": "Refresh",
     "error": "The information could not be loaded. Try again.",
     "conflict": "Your explanation is preserved. Refresh the case and read its latest history before submitting again.",
     "saved": "Saved successfully.",
     "open": "Awaiting review",
     "warnings": "Warnings under review",
-    "overdueCases": "Past case due date",
-    "projectionPending": "Monitoring is still being prepared for {{count}} orders. The dispatch queue may be incomplete.",
+    "overdueCases": "Cases past due",
+    "projectionPending": "Dispatch monitoring is being prepared for {{count}} orders.",
     "sections": "Marketplace operation sections",
     "cases": "Service cases",
     "queues": "Work queues",
-    "policies": "Store service policies",
+    "policies": "Service policies",
     "newCase": "Open a service case",
     "caseHelp": "Describe a concern for a linked vendor. Opening a case does not suspend the vendor or change any payment.",
     "vendorSearch": "Find a linked vendor",
@@ -10605,6 +10643,12 @@
     "orderStateExplanation": "This order cannot be packed in its current state. Resolve any inventory settlement review first. Packing does not advance pending, cancelled, refunded or completed orders."
   },
   "featurePolicies": {
+    "reviewChanges": "Review changes",
+    "reasonPlaceholder": "Describe why access should change…",
+    "overrideImmediate": "Individual changes save immediately.",
+    "reasonNeededForOverride": "Enter a reason to enable these actions.",
+    "intro": "Set who can use the features included in your store’s package.",
+    "overrideAllowHelp": "Allow follows the package limits, store switch and existing permissions.",
     "earlyAccess": {
       "title": "Storefront early access",
       "catalogFilters": "Let shoppers filter to in-stock products directly above the product grid.",
@@ -11062,6 +11106,8 @@
     "offAtCutoff": "Off (earlier recorded activity may still appear)"
   },
   "shoppingMeasurementPolicy": {
+    "shopperNotice": "Shopper notice",
+    "changeHeading": "When availability changes",
     "title": "Optional storefront measurement",
     "boundary": "Off by default. Enabling availability never opts shoppers in: each browser must separately allow the current notice for this store. No unadmitted shopping is measured.",
     "loading": "Loading the current measurement policy…",

@@ -11,6 +11,10 @@
     display: block;
     min-inline-size: 0;
   }
+
+  .tagus-form-group > .input-control:focus-visible {
+    box-shadow: 0 0 0 var(--appFocusRingWidth) var(--appFocusRingColor) inset;
+  }
 }
 
 .storefront-settings__navigation {
@@ -74,45 +78,22 @@
   }
 }
 
-.storefront-settings__asset {
+.storefront-settings__assets {
   display: grid;
-  grid-template-columns: calc(var(--appTouchTarget) * 2) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--appContentGap);
   align-items: start;
-  margin-block-end: var(--appContentGap);
-  max-inline-size: 65rem;
+  max-inline-size: 66rem;
 }
 
-.storefront-settings__image {
-  display: grid;
-  place-items: center;
-  inline-size: calc(var(--appTouchTarget) * 2);
-  block-size: calc(var(--appTouchTarget) * 2);
-  margin-block-start: var(--appSpace5);
-  border: var(--appHairlineWidth) solid var(--appBorderColor);
-  border-radius: var(--appRadiusControl);
-  background: var(--appMutedSurfaceColor);
-  color: var(--appTextColor);
-  overflow: hidden;
+.storefront-settings__asset {
+  min-inline-size: 0;
 
-  img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-  }
-
-  button {
-    inline-size: 100%;
-    block-size: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: zoom-in;
-
-    &:focus-visible {
-      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
-      outline-offset: calc(var(--appHairlineWidth) * -1);
-    }
+  h3 {
+    margin: 0 0 var(--appSpace2);
+    font-size: var(--appTextBody);
+    font-weight: var(--cj-weight-medium);
+    color: var(--appHeadingColor);
   }
 }
 
@@ -130,7 +111,7 @@
 
 .storefront-social-links__row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) var(--appControlMinSize);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) var(--appTouchTarget);
   align-items: start;
   gap: var(--appSpace3);
   min-inline-size: 0;
@@ -138,17 +119,11 @@
   padding: var(--appSpace3);
   border: var(--appHairlineWidth) solid var(--appBorderColor);
   border-radius: var(--appRadiusControl);
-  background: var(--appMutedSurfaceColor);
+  background: var(--appSurfaceColor);
 
-  > div {
+  > .tagus-form-group {
     min-inline-size: 0;
-  }
-
-  .input-control {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: 100%;
+    margin-block-end: 0;
   }
 
   label {
@@ -158,21 +133,12 @@
 }
 
 .storefront-social-links__remove {
-  margin-block-start: calc(1.5em + 8px);
-  min-inline-size: var(--appControlMinSize);
-  min-block-size: var(--appControlMinSize);
+  margin-block-start: calc(var(--appSpace5) + var(--appSpace2));
+  min-inline-size: var(--appTouchTarget);
+  min-block-size: var(--appTouchTarget);
 }
 
 @media (max-width: 575px) {
-  .storefront-settings__asset {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--appSpace2);
-  }
-
-  .storefront-settings__image {
-    margin-block-start: 0;
-  }
-
   .storefront-social-links__row {
     grid-template-columns: minmax(0, 1fr);
   }

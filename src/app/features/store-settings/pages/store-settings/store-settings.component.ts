@@ -59,6 +59,27 @@ import { StoreSettingsApiService } from '../../services/store-settings-api.servi
 
 const [ORIGIN_COUNTRY, ORIGIN_STATE, ORIGIN_CITY] = SHIPPING_ORIGIN_KEYS;
 
+const STORE_SETTINGS_GROUPS = [
+  { id: 'general', label: 'storeSettings.design.languageCurrency' },
+  { id: 'shipping', label: 'storeSettings.design.shippingOrigin' },
+  { id: 'checkout', label: 'storeSettings.design.checkoutPayouts' },
+  { id: 'other', label: 'storeSettings.design.other' },
+] as const;
+
+function settingGroup(key: string): (typeof STORE_SETTINGS_GROUPS)[number]['id'] {
+  if (key === 'default_locale' || key === CURRENCY_SETTING_KEY) return 'general';
+  if (isShippingOriginKey(key)) return 'shipping';
+  if (
+    key === 'wallet_spend_limit_percent' ||
+    key === 'return_window_days' ||
+    key === 'payout_hold_days' ||
+    key === 'vendor_marketplace_enabled'
+  ) {
+    return 'checkout';
+  }
+  return 'other';
+}
+
 interface RelationPicker {
   source: EntitySelectSource;
   label?: string;
@@ -167,6 +188,13 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
   );
   readonly writableRows = computed(() => this.rows().filter((row) => row.writable));
   readonly readOnlyRows = computed(() => this.rows().filter((row) => !row.writable));
+  readonly writableGroups = computed(() => {
+    const rows = this.writableRows();
+    return STORE_SETTINGS_GROUPS.map((group) => ({
+      ...group,
+      rows: rows.filter(({ key }) => settingGroup(key) === group.id),
+    })).filter((group) => group.rows.length > 0);
+  });
   readonly rowLabels = translatedComputed(() =>
     new Map(this.rows().map((row) => {
       const key = `storeSettings.settingNames.${row.key}`;
@@ -229,7 +257,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
     return this.dirty();
   }
 
-  /** Shown in the header so the operator knows a save is still owed. */
+  /** Indicate pending changes next to the actions that resolve them. */
   isDirty(): boolean {
     return this.dirty();
   }

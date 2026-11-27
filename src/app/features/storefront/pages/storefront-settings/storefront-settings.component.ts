@@ -1,5 +1,3 @@
-import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
-import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -41,6 +39,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { ImageUploadComponent } from '@shared/components/image-upload/image-upload.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time-input';
@@ -73,6 +72,8 @@ type StorefrontSettingsField =
 
 const BRANDING_FIELDS = ['logo', 'favicon'] as const;
 type BrandingField = (typeof BRANDING_FIELDS)[number];
+const BRANDING_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+const BRANDING_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 type SocialLinkForm = FormGroup<{ platform: FormControl<string>; url: FormControl<string> }>;
 const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
 
@@ -91,8 +92,7 @@ const SOCIAL_LINK_URL_MAX_LENGTH = 2048;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ImagePreviewComponent,
-    AppImageComponent,
+    ImageUploadComponent,
     MeasurementPolicyComponent,
     ReactiveFormsModule,
     RouterLink,
@@ -129,6 +129,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly socialLinkUrlMaxLength = SOCIAL_LINK_URL_MAX_LENGTH;
   readonly fieldError = fieldError;
   readonly brandingFields = BRANDING_FIELDS;
+  readonly brandingAccept = BRANDING_IMAGE_TYPES.join(',');
   readonly announcementPages = ANNOUNCEMENT_PAGES;
 
   readonly busy = this.submitState.busy;
@@ -139,6 +140,8 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   readonly settings = signal<StorefrontSettings | null>(null);
   readonly settingsRevision = signal<string | null>(null);
   readonly revisionConflict = signal(false);
+  readonly uploadingBranding = signal<BrandingField | null>(null);
+  readonly brandingUploadErrors = signal<Partial<Record<BrandingField, string>>>({});
 
   readonly form = this.fb.group({
     guest_checkout_enabled: this.fb.control(true),
@@ -163,13 +166,17 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   constructor() {
     this.reload();
     refreshSettingsOnFocus(
-      () => this.status() === 'ready' && !this.form.dirty && !this.busy() && !this.revisionConflict(),
+      () =>
+        this.status() === 'ready' &&
+        !this.hasUnsavedChanges() &&
+        !this.busy() &&
+        !this.revisionConflict(),
       () => this.reload(),
     );
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty;
+    return this.form.dirty || this.uploadingBranding() !== null;
   }
 
   addSocialLink(): void {
@@ -198,16 +205,60 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   brandingPreview(field: BrandingField): string | null {
     const control = this.form.controls[field];
-    if (control.dirty && !control.value.trim()) {
-      return null;
+    return control.dirty ? blankToNull(control.value) : (this.settings()?.[`${field}_url`] ?? null);
+  }
+
+  uploadBranding(field: BrandingField, files: readonly File[]): void {
+    const file = files[0];
+    if (!file || this.busy() || this.uploadingBranding() || this.revisionConflict()) return;
+
+    if (!BRANDING_IMAGE_TYPES.includes(file.type) || file.size > BRANDING_IMAGE_MAX_BYTES) {
+      this.setBrandingUploadError(field, 'storefront.design.uploadInvalid');
+      return;
     }
-    return this.settings()?.[`${field}_url`] ?? null;
+
+    this.setBrandingUploadError(field, null);
+    this.uploadingBranding.set(field);
+    this.api
+      .uploadDesignAsset(`${field}_url`, file)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          const url = result?.url;
+          if (!url || url.length > this.textMaxLength || brandingUrlValidator({ value: url })) {
+            this.setBrandingUploadError(field, 'storefront.design.uploadFailed');
+          } else {
+            const control = this.form.controls[field];
+            control.setValue(url);
+            control.markAsDirty();
+          }
+          this.uploadingBranding.set(null);
+        },
+        error: (error: ApiError) => {
+          this.setBrandingUploadError(
+            field,
+            error.errors?.['file']?.[0] || error.message || 'storefront.design.uploadFailed',
+          );
+          this.uploadingBranding.set(null);
+        },
+      });
   }
 
   clearBranding(field: BrandingField): void {
+    if (this.busy() || this.uploadingBranding() || this.revisionConflict()) return;
     const control = this.form.controls[field];
     control.setValue('');
     control.markAsDirty();
+    this.setBrandingUploadError(field, null);
+  }
+
+  private setBrandingUploadError(field: BrandingField, message: string | null): void {
+    this.brandingUploadErrors.update((errors) => {
+      const next = { ...errors };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
   }
 
   reload(): void {
@@ -231,7 +282,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
-    if (this.revisionConflict()) return;
+    if (this.revisionConflict() || this.uploadingBranding()) return;
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
@@ -334,6 +385,7 @@ export class StorefrontSettingsComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(settings: StorefrontSettings | undefined): void {
+    this.brandingUploadErrors.set({});
     this.socialLinks.clear();
     this.form.reset({
       guest_checkout_enabled: settings?.guest_checkout_enabled ?? true,

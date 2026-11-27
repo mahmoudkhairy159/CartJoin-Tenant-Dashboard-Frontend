@@ -1,3 +1,4 @@
+<p class="billing-page-caption">{{ 'billing.design.description' | translate }}</p>
 @if (actionErrors().length) {
   <app-alert class="billing-notice" tone="danger">
     <ul class="billing-error-list">
@@ -15,11 +16,14 @@
     {{ paymentInvoice.number }} · {{ paymentInvoice.status_label }}
   </app-alert>
 }
+
 <div class="billing-grid">
-  <div>
+  <div class="billing-overview">
     @if (sections().overview === 'loading' && !overview()) {
       <mat-card class="tagus-card billing-card mb-25" aria-busy="true">
-        <mat-card-header><h5>{{ 'billing.title' | translate }}</h5></mat-card-header>
+        <mat-card-header
+          ><h2>{{ 'billing.design.currentPackage' | translate }}</h2></mat-card-header
+        >
         <mat-card-content>
           <cj-skeleton kind="text" [repeat]="4" [label]="'billing.loading' | translate" />
           <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" />
@@ -33,137 +37,239 @@
         </app-action-button>
       </app-alert>
     }
+
     @if (overview(); as data) {
-      <mat-card class="tagus-card billing-card mb-25">
-        <mat-card-header>
-          <h5>{{ 'billing.title' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content [attr.aria-busy]="sections().overview === 'loading'">
+      <section class="billing-plan" [attr.aria-busy]="sections().overview === 'loading'">
         @if (data.subscription; as subscription) {
-          <app-status-chip
-            class="billing-status"
-            role="status"
-            [value]="data.service_access?.state ?? subscription.status"
-            [displayLabel]="data.service_access ? ('planAccess.state.' + data.service_access.state | translate) : subscription.status_label"
-          />
-          <h6 class="billing-plan-name">
-            {{ planName(subscription.plan) }} <small>v{{ subscription.plan.version }}</small>
-          </h6>
-          <dl class="billing-details">
-            <div>
-              <dt>{{ 'billing.periodEnd' | translate }}</dt>
-              <dd>{{ subscription.period_ends_at | localDateTime }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'billing.renewalPrice' | translate }}</dt>
-              <dd>
-                <bdi>{{ subscription.plan.price | money }} {{ subscription.plan.currency_code }}</bdi>
-                ·
-                {{
+          @let trialing = data.service_access?.state === 'trialing' && !!subscription.trial_ends_at;
+          <div class="billing-plan__body">
+            <div class="billing-plan__identity">
+              <p class="billing-plan__caption">{{ 'billing.design.currentPackage' | translate }}</p>
+              <h2 class="billing-plan__name">
+                {{ planName(subscription.plan) }} <bdi>v{{ subscription.plan.version }}</bdi>
+              </h2>
+              <p class="billing-plan__price">
+                <bdi
+                  >{{ subscription.plan.price | money }} {{ subscription.plan.currency_code }}</bdi
+                >
+                <span>{{
                   (subscription.plan.billing_cycle === cycles.ANNUAL
                     ? 'billing.annual'
                     : 'billing.monthly'
                   ) | translate
-                }}
-              </dd>
+                }}</span>
+              </p>
             </div>
-          </dl>
-          @if (data.service_access?.state === 'trialing' && subscription.trial_ends_at) {
-            <p class="billing-caption">
-              {{ 'billing.trialEnds' | translate }} {{ subscription.trial_ends_at | localDateTime }}
-            </p>
-          }
-          @if (data.service_access?.state === 'trial_expired' || data.service_access?.state === 'activation_required') {
-            <app-alert class="billing-notice" tone="warning">{{ 'planAccess.activateToSell' | translate }}</app-alert>
-          }
-          @let graceDeadline = data.service_access ? (data.service_access.state === 'grace' ? data.service_access.grace_ends_at : null) : subscription.grace_ends_at;
-          @if (graceDeadline) {
-            <app-alert class="billing-notice" tone="warning">
-              {{ 'billing.graceEnds' | translate }} {{ graceDeadline | localDateTime }}
-            </app-alert>
-          }
-          @if (subscription.cancel_at_period_end) {
-            <app-alert class="billing-notice" tone="warning">{{ 'billing.cancellationScheduled' | translate }}</app-alert>
-          }
-          @if (subscription.pending_plan_id) {
-            <p class="billing-caption">
-              {{ 'billing.changeScheduled' | translate }}
-              @if (subscription.pending_plan; as pending) {
-                {{ planName(pending) }} · v{{ pending.version }}
-              }
-            </p>
-            <app-action-button
+            <div class="billing-plan__status" [class.billing-plan__status--trial]="trialing">
+              <p role="status">
+                {{
+                  data.service_access
+                    ? ('planAccess.state.' + data.service_access.state | translate)
+                    : subscription.status_label
+                }}
+              </p>
+              <p class="billing-plan__deadline">
+                {{ (trialing ? 'billing.trialEnds' : 'billing.periodEnd') | translate }}
+                <bdi>{{
+                  (trialing ? subscription.trial_ends_at : subscription.period_ends_at)
+                    | localDateTime: 'mediumDate'
+                }}</bdi>
+              </p>
+            </div>
+          </div>
+          <div class="billing-plan__alerts">
+            @if (
+              data.service_access?.state === 'trial_expired' ||
+              data.service_access?.state === 'activation_required'
+            ) {
+              <app-alert class="billing-notice" tone="warning">{{
+                'planAccess.activateToSell' | translate
+              }}</app-alert>
+            }
+            @let graceDeadline =
+              data.service_access
+                ? data.service_access.state === 'grace'
+                  ? data.service_access.grace_ends_at
+                  : null
+                : subscription.grace_ends_at;
+            @if (graceDeadline) {
+              <app-alert class="billing-notice" tone="warning">
+                {{ 'billing.graceEnds' | translate }} {{ graceDeadline | localDateTime }}
+              </app-alert>
+            }
+            @if (subscription.cancel_at_period_end) {
+              <app-alert class="billing-notice" tone="warning">{{
+                'billing.cancellationScheduled' | translate
+              }}</app-alert>
+            }
+            @if (subscription.pending_plan_id) {
+              <p class="billing-caption">
+                {{ 'billing.changeScheduled' | translate }}
+                @if (subscription.pending_plan; as pending) {
+                  {{ planName(pending) }} · v{{ pending.version }}
+                }
+              </p>
+              <app-action-button
+                *appHasPermission="'subscriptions.manage'"
+                variant="secondary"
+                [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
+                (clicked)="cancelChange()"
+              >
+                {{ 'billing.cancelChange' | translate }}
+              </app-action-button>
+            }
+            @if (subscription.exception_code) {
+              <app-alert class="billing-notice" tone="danger" [autofocus]="false">
+                {{ 'billing.provisioningException' | translate }}
+                <bdi class="billing-ref">{{ subscription.exception_code }}</bdi>
+              </app-alert>
+            }
+          </div>
+        } @else {
+          <div class="billing-plan__body">
+            <app-alert tone="warning">{{ 'billing.legacy' | translate }}</app-alert>
+          </div>
+        }
+
+        <footer class="billing-plan__footer">
+          <p [class.billing-plan__sales--enabled]="data.new_sales_allowed">
+            <i
+              [class]="data.new_sales_allowed ? 'ri-checkbox-circle-line' : 'ri-information-line'"
+              aria-hidden="true"
+            ></i>
+            {{
+              (data.new_sales_allowed ? 'billing.design.salesEnabled' : 'billing.salesRestricted')
+                | translate
+            }}
+          </p>
+          @if (data.subscription; as subscription) {
+            <button
               *appHasPermission="'subscriptions.manage'"
-              variant="secondary"
+              type="button"
+              class="billing-plan__cancel"
               [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
-              (clicked)="cancelChange()"
-            >
-              {{ 'billing.cancelChange' | translate }}
-            </app-action-button>
-          }
-          @if (subscription.exception_code) {
-            <app-alert class="billing-notice" tone="danger" [autofocus]="false">
-              {{ 'billing.provisioningException' | translate }}
-              <bdi class="billing-ref">{{ subscription.exception_code }}</bdi>
-            </app-alert>
-          }
-          <div class="billing-actions" *appHasPermission="'subscriptions.manage'">
-            <app-action-button
-              [variant]="subscription.cancel_at_period_end ? 'secondary' : 'danger'"
-              [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
-              (clicked)="cancel()"
+              (click)="cancel()"
             >
               {{
                 (subscription.cancel_at_period_end ? 'billing.revokeCancel' : 'billing.cancelAtEnd')
                   | translate
               }}
-            </app-action-button>
-          </div>
-        } @else {
-          <app-alert class="billing-notice" tone="warning">{{ 'billing.legacy' | translate }}</app-alert>
-        }
-        <p class="billing-caption">
+            </button>
+          }
+        </footer>
+      </section>
+    }
+  </div>
+
+  <mat-card class="tagus-card billing-card billing-setup">
+    <mat-card-header>
+      <h2>{{ 'billing.setup' | translate }}</h2>
+      @if (steps().length) {
+        <p class="billing-setup__count">
           {{
-            (data.new_sales_allowed ? 'billing.salesOpen' : 'billing.salesRestricted') | translate
+            'billing.design.setupProgress'
+              | translate: { complete: completedSteps(), total: steps().length }
           }}
         </p>
-        <table class="billing-table billing-usage" [attr.aria-label]="'billing.resource' | translate">
-          <thead>
-            <tr>
-              <th scope="col">{{ 'billing.resource' | translate }}</th>
-              <th scope="col">{{ 'billing.used' | translate }}</th>
-              <th scope="col">{{ 'billing.limit' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (resource of resources; track resource) {
-              <tr>
-                <td>{{ 'billing.resources.' + resource | translate }}</td>
-                <td>{{ data.usage[resource] }}</td>
-                <td>{{ limit(resource) ?? ('billing.unlimited' | translate) }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        @if (data.subscription?.plan?.feature_details; as included) {
-          @if (included.length) {
-            <details>
-              <summary>{{ 'billing.includedFeatures' | translate }}</summary>
-              <ul>
-                @for (feature of included; track feature.key) {
-                  <li>{{ feature.label }}</li>
-                }
-              </ul>
-            </details>
+      }
+    </mat-card-header>
+    <mat-card-content [attr.aria-busy]="sections().readiness === 'loading'">
+      @if (sections().readiness === 'loading' && !readiness()) {
+        <cj-skeleton
+          kind="table-row"
+          [repeat]="3"
+          [columns]="3"
+          [label]="'billing.loading' | translate"
+        />
+      } @else if (sections().readiness === 'error') {
+        <app-alert class="billing-notice" tone="danger" [autofocus]="false">
+          {{ 'billing.sectionError.readiness' | translate }}
+          <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadReadiness()">
+            {{ 'actions.retry' | translate }}
+          </app-action-button>
+        </app-alert>
+      }
+      @if (steps().length) {
+        <div class="billing-setup__progress" aria-hidden="true">
+          @for (step of steps(); track step.key) {
+            <span [class.is-complete]="$index < completedSteps()"></span>
           }
+        </div>
+        @if (remainingSteps().length) {
+          <ul
+            class="billing-setup__remaining"
+            [attr.aria-label]="'billing.design.setupRemaining' | translate"
+          >
+            @for (step of remainingSteps(); track step.key) {
+              <li>
+                <i
+                  [class]="step.key === 'owner_access' ? 'ri-key-2-line' : 'ri-time-line'"
+                  aria-hidden="true"
+                ></i>
+                <div>
+                  <strong>{{ 'billing.steps.' + step.key | translate }}</strong>
+                  @if (step.key === 'owner_access') {
+                    <p>{{ 'billing.design.ownerSignInHelp' | translate }}</p>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
         }
-        </mat-card-content>
-      </mat-card>
-      <mat-card class="tagus-card billing-card mb-25" *appHasPermission="'subscriptions.manage'">
-        <mat-card-header>
-          <h5>{{ 'billing.choosePlan' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content [attr.aria-busy]="sections().plans === 'loading'">
+        <details class="billing-disclosure">
+          <summary>{{ 'billing.design.setupView' | translate }}</summary>
+          <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
+          <ul class="billing-steps">
+            @for (step of steps(); track step.key) {
+              <li>
+                <i
+                  [class]="
+                    step.complete
+                      ? 'billing-step__icon complete ri-checkbox-circle-line'
+                      : 'billing-step__icon incomplete ri-time-line'
+                  "
+                  aria-hidden="true"
+                ></i
+                ><span>{{ 'billing.steps.' + step.key | translate }}</span
+                ><span class="billing-caption">{{
+                  (step.complete ? 'billing.done' : 'billing.todo') | translate
+                }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      } @else if (sections().readiness === 'ready') {
+        <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
+      }
+      @if (readiness()?.launch_required) {
+        <p class="billing-caption">
+          {{
+            (readiness()?.launched_at ? 'billing.launched' : 'billing.launchPending') | translate
+          }}
+        </p>
+        @if (isOwner() && !readiness()?.launched_at) {
+          <app-action-button
+            *appHasPermission="'subscriptions.manage'"
+            variant="primary"
+            [disabled]="busy() || !readiness()?.can_launch"
+            (clicked)="launch()"
+          >
+            {{ 'billing.launch' | translate }}
+          </app-action-button>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (overview(); as data) {
+    <mat-card
+      class="tagus-card billing-card billing-package"
+      *appHasPermission="'subscriptions.manage'"
+    >
+      <mat-card-header>
+        <h2>{{ 'billing.choosePlan' | translate }}</h2>
+      </mat-card-header>
+      <mat-card-content [attr.aria-busy]="sections().plans === 'loading'">
         <p class="billing-caption">{{ 'billing.quoteHelp' | translate }}</p>
         @if (sections().plans === 'error') {
           <app-alert class="billing-notice" tone="danger" [autofocus]="false">
@@ -178,14 +284,19 @@
         @if (sections().plans === 'loading' && !planResults()) {
           <cj-skeleton kind="form" [columns]="1" [label]="'billing.loadingPlans' | translate" />
         } @else {
-        <app-entity-select
-          class="billing-plan-select"
-          [source]="planSource"
-          [label]="'billing.plan' | translate"
-          [ngModel]="selectedPlan()"
-          [disabled]="busy() || confirmRetry() || sections().plans !== 'ready'"
-          (selectedOptionChange)="selectPlanOption($event)"
-        />
+          <p class="billing-package__label" aria-hidden="true">
+            {{ 'billing.design.packageLabel' | translate }}
+          </p>
+          <app-entity-select
+            class="billing-plan-select"
+            [source]="planSource"
+            [label]="'billing.design.packageLabel' | translate"
+            [placeholder]="'filters.selectPlaceholder' | translate"
+            [compact]="true"
+            [ngModel]="selectedPlan()"
+            [disabled]="busy() || confirmRetry() || sections().plans !== 'ready'"
+            (selectedOptionChange)="selectPlanOption($event)"
+          />
         }
         @if (offer(); as target) {
           <dl class="billing-details">
@@ -225,7 +336,10 @@
               "
               (clicked)="enroll()"
             >
-              {{ ((offer()?.trial_days ?? 0) > 0 ? 'billing.startTrial' : 'billing.activatePlan') | translate }}
+              {{
+                ((offer()?.trial_days ?? 0) > 0 ? 'billing.startTrial' : 'billing.activatePlan')
+                  | translate
+              }}
             </app-action-button>
           } @else {
             <app-action-button
@@ -239,7 +353,8 @@
               "
               (clicked)="getQuote()"
             >
-              {{ 'billing.reviewQuote' | translate }}
+              {{ 'billing.design.reviewPrice' | translate }}
+              <i class="billing-action-arrow ri-arrow-right-line" aria-hidden="true"></i>
             </app-action-button>
           }
         </div>
@@ -247,7 +362,9 @@
           @let quote = reviewed.quote;
           @let target = reviewed.offer;
           <section class="billing-quote" aria-live="polite">
-            <h6 class="billing-quote__title">{{ 'billing.quoteKind.' + quote.kind | translate }}</h6>
+            <h6 class="billing-quote__title">
+              {{ 'billing.quoteKind.' + quote.kind | translate }}
+            </h6>
             <p>
               {{ planName(target) }} · <bdi>v{{ target.version }}</bdi>
             </p>
@@ -256,9 +373,11 @@
                 <dt>{{ 'billing.dueNow' | translate }}</dt>
                 <dd>
                   <bdi
-                    >{{ (quote.kind === 'scheduled' ? '0.00' : quote.total) | money: quote.currency_code }}
-                    </bdi
-                  >
+                    >{{
+                      (quote.kind === 'scheduled' ? '0.00' : quote.total)
+                        | money: quote.currency_code
+                    }}
+                  </bdi>
                 </dd>
               </div>
               @if (quote.kind !== 'scheduled') {
@@ -284,9 +403,11 @@
                 </dt>
                 <dd>
                   <bdi
-                    >{{ (quote.kind === 'scheduled' ? quote.total : target.price) | money: target.currency_code }}
-                    </bdi
-                  >
+                    >{{
+                      (quote.kind === 'scheduled' ? quote.total : target.price)
+                        | money: target.currency_code
+                    }}
+                  </bdi>
                   ·
                   {{
                     (target.billing_cycle === cycles.ANNUAL ? 'billing.annual' : 'billing.monthly')
@@ -334,12 +455,16 @@
                   ? 'billing.scheduleHelp'
                   : target.is_test
                     ? 'billing.invoiceHelp'
-                    : quote.live_payment_available ? 'billing.liveInvoiceHelp' : 'billing.pilotInvoiceHelp'
+                    : quote.live_payment_available
+                      ? 'billing.liveInvoiceHelp'
+                      : 'billing.pilotInvoiceHelp'
                 ) | translate
               }}
             </p>
             @if (expired() && !confirmRetry()) {
-              <app-alert class="billing-notice" tone="warning">{{ 'billing.expiredQuote' | translate }}</app-alert>
+              <app-alert class="billing-notice" tone="warning">{{
+                'billing.expiredQuote' | translate
+              }}</app-alert>
             } @else {
               <div class="billing-actions">
                 <app-action-button variant="primary" [disabled]="busy()" (clicked)="confirmQuote()">
@@ -352,58 +477,59 @@
             }
           </section>
         }
-        </mat-card-content>
-      </mat-card>
-    }
-  </div>
-  <aside>
-    <mat-card class="tagus-card billing-card mb-25">
-      <mat-card-header>
-        <h5>{{ 'billing.setup' | translate }}</h5>
-      </mat-card-header>
-      <mat-card-content [attr.aria-busy]="sections().readiness === 'loading'">
-      <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
-      @if (sections().readiness === 'loading' && !readiness()) {
-        <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" [label]="'billing.loading' | translate" />
-      } @else if (sections().readiness === 'error') {
-        <app-alert class="billing-notice" tone="danger" [autofocus]="false">
-          {{ 'billing.sectionError.readiness' | translate }}
-          <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadReadiness()">
-            {{ 'actions.retry' | translate }}
-          </app-action-button>
-        </app-alert>
-      }
-      <ul class="billing-steps">
-        @for (step of steps(); track step.key) {
-          <li>
-            <i
-              [class]="
-                step.complete
-                  ? 'billing-step__icon complete ri-checkbox-circle-line'
-                  : 'billing-step__icon incomplete ri-time-line'
-              "
-              aria-hidden="true"
-            ></i
-            ><span>{{ 'billing.steps.' + step.key | translate }}</span
-            ><span class="billing-caption">{{
-              (step.complete ? 'billing.done' : 'billing.todo') | translate
-            }}</span>
-          </li>
-        }
-      </ul>
-      @if (readiness()?.launch_required) {
-        <p class="billing-caption">{{ (readiness()?.launched_at ? 'billing.launched' : 'billing.launchPending') | translate }}</p>
-        @if (isOwner() && !readiness()?.launched_at) {
-          <app-action-button *appHasPermission="'subscriptions.manage'" variant="primary"
-            [disabled]="busy() || !readiness()?.can_launch" (clicked)="launch()">
-            {{ 'billing.launch' | translate }}
-          </app-action-button>
-        }
-      }
       </mat-card-content>
     </mat-card>
-  </aside>
+    <mat-card class="tagus-card billing-card billing-capacity">
+      <mat-card-header
+        ><h2>{{ 'billing.design.packageUsage' | translate }}</h2></mat-card-header
+      >
+      <mat-card-content [attr.aria-busy]="sections().overview === 'loading'">
+        <p class="billing-caption">{{ 'billing.design.usageHelp' | translate }}</p>
+        <div class="billing-table-wrap">
+          <table
+            class="billing-table billing-usage"
+            [attr.aria-label]="'billing.design.packageUsage' | translate"
+          >
+            <thead>
+              <tr>
+                <th scope="col">{{ 'billing.resource' | translate }}</th>
+                <th scope="col">{{ 'billing.used' | translate }}</th>
+                <th scope="col">{{ 'billing.limit' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (resource of resources; track resource) {
+                <tr>
+                  <td>{{ 'billing.resources.' + resource | translate }}</td>
+                  <td>{{ data.usage[resource] | number }}</td>
+                  @let capacity = limit(resource);
+                  <td>
+                    {{
+                      capacity === null ? ('billing.unlimited' | translate) : (capacity | number)
+                    }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (data.subscription?.plan?.feature_details; as included) {
+          @if (included.length) {
+            <details class="billing-disclosure">
+              <summary>{{ 'billing.includedFeatures' | translate }}</summary>
+              <ul>
+                @for (feature of included; track feature.key) {
+                  <li>{{ feature.label }}</li>
+                }
+              </ul>
+            </details>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+  }
 </div>
+
 @if (renewalControlsAvailable()) {
   <mat-card class="tagus-card billing-card mb-25" *appHasPermission="'subscriptions.manage'">
     <mat-card-header>
@@ -417,7 +543,11 @@
           </app-action-button>
         }
         @if (automaticRenewalState()?.enabled) {
-          <app-action-button variant="secondary" [disabled]="busy()" (clicked)="changeAutomaticRenewal(false)">
+          <app-action-button
+            variant="secondary"
+            [disabled]="busy()"
+            (clicked)="changeAutomaticRenewal(false)"
+          >
             {{ 'billing.automaticRenewalDisable' | translate }}
           </app-action-button>
         }
@@ -427,28 +557,38 @@
           <fieldset class="billing-pack-fieldset">
             <legend>{{ 'billing.capacityPacks' | translate }}</legend>
             <div class="billing-pack-options">
-              <label>{{ 'billing.staff' | translate }}
+              <label
+                >{{ 'billing.staff' | translate }}
                 <select class="input-control" [(ngModel)]="staffPack" [disabled]="busy()">
                   <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
                   @for (pack of packs.offers; track pack.id) {
                     @if (pack.resource === 'staff') {
-                      <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
+                      <option [ngValue]="pack.id">
+                        +{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}
+                      </option>
                     }
                   }
                 </select>
               </label>
-              <label>{{ 'billing.branches' | translate }}
+              <label
+                >{{ 'billing.branches' | translate }}
                 <select class="input-control" [(ngModel)]="branchPack" [disabled]="busy()">
                   <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
                   @for (pack of packs.offers; track pack.id) {
                     @if (pack.resource === 'branches') {
-                      <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
+                      <option [ngValue]="pack.id">
+                        +{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}
+                      </option>
                     }
                   }
                 </select>
               </label>
             </div>
-            <app-action-button variant="secondary" [disabled]="busy()" (clicked)="saveCapacityPacks()">
+            <app-action-button
+              variant="secondary"
+              [disabled]="busy()"
+              (clicked)="saveCapacityPacks()"
+            >
               {{ 'billing.schedulePacks' | translate }}
             </app-action-button>
           </fieldset>
@@ -457,107 +597,135 @@
     </mat-card-content>
   </mat-card>
 }
-<app-billing-notification-settings />
-<mat-card class="tagus-card billing-card mb-25">
-  <mat-card-header>
-    <h5>{{ 'billing.invoices' | translate }}</h5>
-  </mat-card-header>
+
+<mat-card class="tagus-card billing-card billing-invoice-panel">
   <mat-card-content [attr.aria-busy]="sections().invoices === 'loading'">
-  <p class="billing-caption">{{ 'billing.invoiceSeparation' | translate }}</p>
-  @if (sections().invoices === 'error') {
-    <app-alert class="billing-notice" tone="danger" [autofocus]="false">
-      {{ 'billing.sectionError.invoices' | translate }}
-      <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadInvoices()">
-        {{ 'actions.retry' | translate }}
-      </app-action-button>
-    </app-alert>
-  }
-  <div class="billing-table-wrap">
-    <table class="billing-table billing-invoices" [attr.aria-label]="'billing.invoices' | translate">
-      <thead>
-        <tr>
-          <th scope="col">{{ 'billing.invoiceNumber' | translate }}</th>
-          <th scope="col">{{ 'billing.status' | translate }}</th>
-          <th scope="col">{{ 'billing.total' | translate }}</th>
-          <th scope="col">{{ 'billing.periodEnd' | translate }}</th>
-          <th scope="col">{{ 'billing.actions' | translate }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (sections().invoices === 'loading' && !invoiceResults()) {
-          <tr><td colspan="5">
-            <cj-skeleton kind="table-row" [repeat]="3" [columns]="5" [label]="'billing.loadingInvoices' | translate" />
-          </td></tr>
-        }
-        @for (invoice of invoices(); track invoice.id) {
-          <tr>
-            <td>
-              <bdi class="billing-ref">{{ invoice.number }}</bdi>
-              @if (invoice.is_test) {
-                <p class="billing-caption">{{ 'billing.test' | translate }}</p>
-              }
-            </td>
-            <td>
-              <app-status-chip
-                [value]="invoice.status"
-                [variant]="invoiceStatusVariant[invoice.status] ?? 'neutral'"
-                [displayLabel]="invoice.status_label"
-              />
-            </td>
-            <td class="billing-money">
-              <bdi>{{ invoice.total | money: invoice.currency_code }}</bdi>
-            </td>
-            <td>{{ invoice.period_ends_at | localDateTime }}</td>
-            <td>
-              <ng-container *appHasPermission="'subscriptions.manage'">
-                @if (invoice.status === invoiceStatuses.PAID && !invoice.is_test) {
-                  <button type="button" (click)="downloadReceipt(invoice)">{{ 'billing.downloadReceipt' | translate }}</button>
-                  @if (automaticRenewalState()?.available) {
-                    <button type="button" [disabled]="busy()" (click)="changeAutomaticRenewal(true, invoice.id)">{{ 'billing.automaticRenewalEnable' | translate }}</button>
-                  }
-                }
-                @if (invoice.live_payment_available) {
-                  <app-action-button variant="primary" [disabled]="busy() || confirmRetry()" (clicked)="startLivePayment(invoice)">
-                    {{ 'billing.payInvoice' | translate }}
-                  </app-action-button>
-                }
-                @if (
-                  overview()?.test_payments_available &&
-                  invoice.is_test &&
-                  (invoice.status === invoiceStatuses.PENDING ||
-                    invoice.status === invoiceStatuses.FAILED)
-                ) {
-                  <div class="billing-row-actions">
-                    <app-action-button
-                      variant="secondary"
-                      [disabled]="busy() || confirmRetry()"
-                      (clicked)="testPay(invoice, true)"
-                    >
-                      {{ 'billing.testSuccess' | translate }}
-                    </app-action-button>
-                    <app-action-button
-                      variant="text"
-                      [disabled]="busy() || confirmRetry()"
-                      (clicked)="testPay(invoice, false)"
-                    >
-                      {{ 'billing.testDecline' | translate }}
-                    </app-action-button>
-                  </div>
-                }
-              </ng-container>
-            </td>
-          </tr>
-        } @empty {
-          @if (sections().invoices === 'ready') {
+    <div class="billing-invoice-panel__summary">
+      <div>
+        <h2>{{ 'billing.invoices' | translate }}</h2>
+        <p class="billing-caption">{{ 'billing.invoiceSeparation' | translate }}</p>
+      </div>
+      @if (sections().invoices === 'ready' && !invoices().length) {
+        <p class="billing-invoice-panel__empty">
+          <i class="ri-receipt-line" aria-hidden="true"></i>
+          {{ 'billing.noInvoices' | translate }}
+        </p>
+      }
+    </div>
+    @if (sections().invoices === 'error') {
+      <app-alert class="billing-notice" tone="danger" [autofocus]="false">
+        {{ 'billing.sectionError.invoices' | translate }}
+        <app-action-button variant="text" icon="ri-refresh-line" (clicked)="loadInvoices()">
+          {{ 'actions.retry' | translate }}
+        </app-action-button>
+      </app-alert>
+    }
+    @if (sections().invoices === 'loading' && !invoiceResults()) {
+      <cj-skeleton
+        kind="table-row"
+        [repeat]="3"
+        [columns]="5"
+        [label]="'billing.loadingInvoices' | translate"
+      />
+    }
+    @if (invoices().length) {
+      <div class="billing-table-wrap">
+        <table
+          class="billing-table billing-invoices"
+          [attr.aria-label]="'billing.invoices' | translate"
+        >
+          <thead>
             <tr>
-              <td colspan="5">{{ 'billing.noInvoices' | translate }}</td>
+              <th scope="col">{{ 'billing.invoiceNumber' | translate }}</th>
+              <th scope="col">{{ 'billing.status' | translate }}</th>
+              <th scope="col">{{ 'billing.total' | translate }}</th>
+              <th scope="col">{{ 'billing.periodEnd' | translate }}</th>
+              <th scope="col">{{ 'billing.actions' | translate }}</th>
             </tr>
-          }
-        }
-      </tbody>
-    </table>
-  </div>
-  <app-paginator [data]="invoiceResults()" [disabled]="sections().invoices === 'loading'"
-    (pageChange)="loadInvoices($event.page, $event.per_page)" />
+          </thead>
+          <tbody>
+            @for (invoice of invoices(); track invoice.id) {
+              <tr>
+                <td>
+                  <bdi class="billing-ref">{{ invoice.number }}</bdi>
+                  @if (invoice.is_test) {
+                    <p class="billing-caption">{{ 'billing.test' | translate }}</p>
+                  }
+                </td>
+                <td>
+                  <app-status-chip
+                    [value]="invoice.status"
+                    [variant]="invoiceStatusVariant[invoice.status] ?? 'neutral'"
+                    [displayLabel]="invoice.status_label"
+                  />
+                </td>
+                <td class="billing-money">
+                  <bdi>{{ invoice.total | money: invoice.currency_code }}</bdi>
+                </td>
+                <td>{{ invoice.period_ends_at | localDateTime }}</td>
+                <td>
+                  <ng-container *appHasPermission="'subscriptions.manage'">
+                    @if (invoice.status === invoiceStatuses.PAID && !invoice.is_test) {
+                      <button type="button" (click)="downloadReceipt(invoice)">
+                        {{ 'billing.downloadReceipt' | translate }}
+                      </button>
+                      @if (automaticRenewalState()?.available) {
+                        <button
+                          type="button"
+                          [disabled]="busy()"
+                          (click)="changeAutomaticRenewal(true, invoice.id)"
+                        >
+                          {{ 'billing.automaticRenewalEnable' | translate }}
+                        </button>
+                      }
+                    }
+                    @if (invoice.live_payment_available) {
+                      <app-action-button
+                        variant="primary"
+                        [disabled]="busy() || confirmRetry()"
+                        (clicked)="startLivePayment(invoice)"
+                      >
+                        {{ 'billing.payInvoice' | translate }}
+                      </app-action-button>
+                    }
+                    @if (
+                      overview()?.test_payments_available &&
+                      invoice.is_test &&
+                      (invoice.status === invoiceStatuses.PENDING ||
+                        invoice.status === invoiceStatuses.FAILED)
+                    ) {
+                      <div class="billing-row-actions">
+                        <app-action-button
+                          variant="secondary"
+                          [disabled]="busy() || confirmRetry()"
+                          (clicked)="testPay(invoice, true)"
+                        >
+                          {{ 'billing.testSuccess' | translate }}
+                        </app-action-button>
+                        <app-action-button
+                          variant="text"
+                          [disabled]="busy() || confirmRetry()"
+                          (clicked)="testPay(invoice, false)"
+                        >
+                          {{ 'billing.testDecline' | translate }}
+                        </app-action-button>
+                      </div>
+                    }
+                  </ng-container>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if ((invoiceResults()?.pagination?.total ?? 0) > 0) {
+      <app-paginator
+        [data]="invoiceResults()"
+        [disabled]="sections().invoices === 'loading'"
+        (pageChange)="loadInvoices($event.page, $event.per_page)"
+      />
+    }
+    <app-billing-notification-settings class="billing-invoice-panel__notifications" />
   </mat-card-content>
 </mat-card>

@@ -1,10 +1,16 @@
 <header class="operations-heading">
   <p>{{ 'operations.intro' | translate }}</p>
-  <app-action-button icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
-    {{ 'operations.refresh' | translate }}
+  <app-action-button
+    class="operations-refresh"
+    icon="ri-refresh-line"
+    [ariaLabel]="'operations.refresh' | translate"
+    [disabled]="busy()"
+    (clicked)="refresh()"
+  >
+    <span>{{ 'operations.refresh' | translate }}</span>
   </app-action-button>
 </header>
-@if (error()) {
+@if (error() && !composing()) {
   <app-alert class="operations-feedback" tone="danger">
     <p class="mb-0">{{ error() | translate }}</p>
     @for (field of validation(); track $index) {
@@ -20,37 +26,48 @@
     'operations.saved' | translate
   }}</app-alert>
 }
-<div class="operations-metrics" [attr.aria-busy]="summarySettled() ? null : 'true'">
-  @if (summary(); as data) {
-    <mat-card class="tagus-card operations-metric">
-      <span>{{ 'operations.open' | translate }}</span>
-      <strong>{{ data.cases.open + data.cases.response_received }}</strong>
-    </mat-card>
-    <mat-card class="tagus-card operations-metric">
-      <span>{{ 'operations.warnings' | translate }}</span>
-      <strong>{{ data.cases.warning }}</strong>
-    </mat-card>
-    <mat-card class="tagus-card operations-metric">
-      <span>{{ 'operations.overdueCases' | translate }}</span>
-      <strong>{{ data.cases.overdue }}</strong>
-    </mat-card>
-  } @else {
-    @for (label of ['operations.open', 'operations.warnings', 'operations.overdueCases']; track label) {
-      <mat-card class="tagus-card operations-metric">
-        <span>{{ label | translate }}</span>
-        @if (summarySettled()) {
-          <strong>—</strong>
+@let data = summary();
+<dl
+  class="operations-metrics"
+  [attr.aria-busy]="summarySettled() ? null : 'true'"
+>
+  @for (
+    metric of [
+      { label: 'operations.open', count: data ? data.cases.open + data.cases.response_received : null },
+      { label: 'operations.warnings', count: data ? data.cases.warning : null },
+      { label: 'operations.overdueCases', count: data ? data.cases.overdue : null },
+    ];
+    track metric.label
+  ) {
+    <div class="operations-metric">
+      <dt>{{ metric.label | translate }}</dt>
+      <dd>
+        @if (summarySettled() || data) {
+          {{ metric.count ?? '—' }}
         } @else {
           <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
         }
-      </mat-card>
-    }
+      </dd>
+    </div>
   }
-</div>
-@if (summary()?.pending_order_projections; as count) {
-  <app-alert class="operations-feedback" tone="warning">
-    {{ 'operations.projectionPending' | translate: { count } }}
-  </app-alert>
+</dl>
+@if (data?.pending_order_projections; as count) {
+  <aside class="operations-projection">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    <p role="status">
+      <strong>{{ 'operations.projectionPending' | translate: { count } }}</strong>
+      {{ 'operations.projectionIncomplete' | translate }}
+    </p>
+    <app-action-button
+      class="operations-projection-link"
+      variant="text"
+      [disabled]="busy()"
+      (clicked)="selectTab('queues')"
+    >
+      {{ 'operations.viewQueues' | translate }}
+      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+    </app-action-button>
+  </aside>
 }
 <!-- Shared tab strip (same mat-tab-nav-bar as app-detail-tabs): role=tablist,
      arrow-key roving focus and aria-selected come from Material. -->
@@ -74,125 +91,188 @@
     </button>
   }
 </nav>
-<mat-tab-nav-panel #operationsPanel>
-@if (composing()) {
-  <mat-card class="tagus-card mb-25 operations-card">
-    <mat-card-header>
-      <h5 class="mb-0">{{ 'operations.newCase' | translate }}</h5>
-    </mat-card-header>
-    <p>{{ 'operations.caseHelp' | translate }}</p>
-    <form #caseForm="ngForm" (ngSubmit)="openCase()">
-      <div class="operations-actions">
-        <mat-form-field
-          ><mat-label>{{ 'operations.vendorSearch' | translate }}</mat-label
-          ><input matInput name="participantSearch" [(ngModel)]="participantSearch" maxlength="160"
-        /></mat-form-field>
-        <app-action-button icon="ri-search-line" [disabled]="busy()" (clicked)="loadParticipants()">
-          {{ 'operations.search' | translate }}
-        </app-action-button>
+<ng-template #caseComposer>
+  <form class="create-dialog-box operations-composer" #caseForm="ngForm" (ngSubmit)="openCase()">
+    <header class="title operations-composer__header">
+      <div>
+        <h2 id="operations-case-dialog-title">{{ 'operations.newCase' | translate }}</h2>
+        <p id="operations-case-dialog-kind">{{ 'operations.kind.' + draft.kind | translate }}</p>
       </div>
-      <mat-form-field
-        ><mat-label>{{ 'operations.vendor' | translate }}</mat-label
-        ><mat-select
-          name="vendor"
-          [(ngModel)]="draft.vendor_id"
-          required
-          [disabled]="busy() || sourceLocked()"
-        >
-          @for (vendor of participants(); track vendor.id) {
-            <mat-option [value]="vendor.id">{{ vendor.name }}</mat-option>
-          }
-        </mat-select></mat-form-field
+      <button
+        type="button"
+        class="operations-composer__close"
+        mat-icon-button
+        [attr.aria-label]="'dialog.close' | translate"
+        [disabled]="busy()"
+        (click)="cancelCaseComposer()"
       >
-      <div class="operations-actions">
-        <app-action-button
-          variant="text"
-          [disabled]="participantPage <= 1 || busy()"
-          (clicked)="loadParticipants(participantPage - 1)"
-        >
-          {{ 'operations.previous' | translate }}</app-action-button
-        ><span class="operations-page">{{ participantPage }} / {{ participantLast() }}</span
-        ><app-action-button
-          variant="text"
-          [disabled]="participantPage >= participantLast() || busy()"
-          (clicked)="loadParticipants(participantPage + 1)"
-        >
-          {{ 'operations.next' | translate }}
-        </app-action-button>
+        <i class="ri-close-line" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div mat-dialog-content class="operations-composer__content">
+      <div class="operations-composer__field tagus-form-group">
+        <label for="operations-composer-vendor">{{ 'operations.vendor' | translate }}</label>
+        @if (sourceLocked()) {
+          <input
+            id="operations-composer-vendor"
+            class="input-control"
+            [value]="participantValue"
+            readonly
+            dir="auto"
+          />
+        } @else {
+          <input
+            #vendorInput
+            id="operations-composer-vendor"
+            class="input-control"
+            type="text"
+            maxlength="160"
+            autocomplete="off"
+            [dir]="participantValue ? 'auto' : i18n.direction()"
+            [placeholder]="'operations.vendorSearchPlaceholder' | translate"
+            [value]="participantValue"
+            [disabled]="busy()"
+            aria-required="true"
+            [matAutocomplete]="vendorOptions"
+            (input)="searchParticipants(vendorInput.value)"
+            (keydown.enter)="$event.preventDefault()"
+          />
+          <mat-autocomplete
+            #vendorOptions="matAutocomplete"
+            [displayWith]="participantName"
+            (optionSelected)="selectParticipant($event.option.value)"
+          >
+            @if (participantLoading()) {
+              <mat-option disabled>{{ 'operations.loading' | translate }}</mat-option>
+            } @else {
+              @for (vendor of participants(); track vendor.id) {
+                <mat-option [value]="vendor"><bdi>{{ vendor.name }}</bdi></mat-option>
+              } @empty {
+                @if (!error()) {
+                  <mat-option disabled>{{ 'operations.noVendors' | translate }}</mat-option>
+                }
+              }
+            }
+          </mat-autocomplete>
+          @if (participantLast() > 1) {
+            <div class="operations-participant-pages">
+              <app-action-button
+                variant="text"
+                [disabled]="participantPage <= 1 || busy() || participantLoading()"
+                (clicked)="loadParticipants(participantPage - 1); vendorInput.focus()"
+              >{{ 'operations.previous' | translate }}</app-action-button>
+              <span class="operations-page">{{ participantPage }} / {{ participantLast() }}</span>
+              <app-action-button
+                variant="text"
+                [disabled]="participantPage >= participantLast() || busy() || participantLoading()"
+                (clicked)="loadParticipants(participantPage + 1); vendorInput.focus()"
+              >{{ 'operations.next' | translate }}</app-action-button>
+            </div>
+          }
+        }
       </div>
-      <p>{{ 'operations.kind.' + draft.kind | translate }}</p>
-      <mat-form-field
-        ><mat-label>{{ 'operations.caseTitle' | translate }}</mat-label
-        ><input
-          matInput
+      <div class="operations-composer__field tagus-form-group">
+        <label for="operations-composer-title">{{ 'operations.caseTitle' | translate }}</label>
+        <input
+          id="operations-composer-title"
+          class="input-control"
           name="title"
+          #caseTitle="ngModel"
           [(ngModel)]="draft.title"
           required
           minlength="5"
           maxlength="160"
+          dir="auto"
+          aria-describedby="operations-composer-title-hint"
+          [attr.aria-invalid]="caseTitle.touched && draft.title.trim().length < 5 ? true : null"
           [disabled]="busy()"
-      /></mat-form-field>
-      <mat-form-field
-        ><mat-label>{{ 'operations.explanation' | translate }}</mat-label
-        ><textarea
-          matInput
+        />
+        <p
+          id="operations-composer-title-hint"
+          [class.app-field-error]="caseTitle.touched && draft.title.trim().length < 5"
+        >{{ 'operations.caseTitleHint' | translate }}</p>
+      </div>
+      <div class="operations-composer__field tagus-form-group">
+        <label for="operations-composer-message">{{ 'operations.caseMessageLabel' | translate }}</label>
+        <textarea
+          id="operations-composer-message"
+          class="input-control"
           name="message"
+          #caseMessage="ngModel"
           [(ngModel)]="draft.message"
           required
           minlength="10"
           maxlength="4000"
-          rows="4"
+          rows="3"
+          dir="auto"
+          aria-describedby="operations-composer-message-hint"
+          [attr.aria-invalid]="caseMessage.touched && draft.message.trim().length < 10 ? true : null"
           [disabled]="busy()"
         ></textarea>
-      </mat-form-field>
-      <div class="operations-actions">
+        <p
+          id="operations-composer-message-hint"
+          [class.app-field-error]="caseMessage.touched && draft.message.trim().length < 10"
+        >{{ 'operations.caseMessageHint' | translate }}</p>
+      </div>
+      @if (error()) {
+        <app-alert tone="danger">
+          <p class="mb-0">{{ error() | translate }}</p>
+          @for (field of validation(); track $index) {
+            <p class="mb-0">{{ field }}</p>
+          }
+        </app-alert>
+      }
+    </div>
+    <mat-dialog-actions align="end">
+      <app-action-button [disabled]="busy()" (clicked)="cancelCaseComposer()">
+        {{ 'operations.cancel' | translate }}
+      </app-action-button>
+      <app-action-button
+        variant="primary"
+        type="submit"
+        [disabled]="busy() || !!caseForm.invalid || !draft.vendor_id || draft.title.trim().length < 5 || draft.message.trim().length < 10"
+      >
+        {{ 'operations.openCase' | translate }}
+      </app-action-button>
+    </mat-dialog-actions>
+  </form>
+</ng-template>
+<mat-tab-nav-panel #operationsPanel>
+@if (tab() === 'cases') {
+  <div class="operations-columns" [class.operations-columns--split]="showCaseDetails()">
+    <section class="operations-card operations-case-card" aria-labelledby="operations-case-history">
+      <header class="operations-case-card__header">
+        <h2 id="operations-case-history">{{ 'operations.history' | translate }}</h2>
         <app-action-button
           variant="primary"
-          type="submit"
-          [disabled]="busy() || !!caseForm.invalid || !draft.vendor_id"
-        >
-          {{ 'operations.openCase' | translate }}</app-action-button
-        ><app-action-button variant="text" [disabled]="busy()" (clicked)="composing.set(false)">
-          {{ 'operations.cancel' | translate }}
-        </app-action-button>
-      </div>
-    </form>
-  </mat-card>
-}
-@if (tab() === 'cases') {
-  <div class="operations-columns">
-    <mat-card class="tagus-card mb-25 operations-card">
-      <mat-card-header>
-        <h5 class="mb-0">{{ 'operations.cases' | translate }}</h5>
-        <app-action-button
           icon="ri-add-line"
           *appHasPermission="'marketplace-cases.create'"
-          [disabled]="busy()"
+          [disabled]="busy() || !!message.trim()"
           (clicked)="beginCase()"
         >
           {{ 'operations.newCase' | translate }}
         </app-action-button>
-      </mat-card-header>
-      <form class="operations-filters" (ngSubmit)="loadCases(1)">
-        <mat-form-field
-          ><mat-label>{{ 'operations.search' | translate }}</mat-label
-          ><input matInput name="search" [(ngModel)]="search" maxlength="160"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'operations.caseStatus' | translate }}</mat-label
-          ><mat-select name="status" [(ngModel)]="filterStatus"
-            ><mat-option [value]="undefined">{{ 'operations.all' | translate }}</mat-option>
-            @for (value of statusValues; track value) {
-              <mat-option [value]="value">{{
-                'operations.status.' + value | translate
-              }}</mat-option>
-            }
-          </mat-select></mat-form-field
-        >
-        <app-action-button type="submit" icon="ri-search-line" [disabled]="loading()">
-          {{ 'operations.search' | translate }}
-        </app-action-button>
-      </form>
+      </header>
+      @if (showCaseFilters()) {
+        <form class="operations-filters" (ngSubmit)="loadCases(1)">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'operations.search' | translate }}</mat-label>
+            <input matInput name="search" [(ngModel)]="search" maxlength="160" />
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'operations.caseStatus' | translate }}</mat-label>
+            <mat-select name="status" [(ngModel)]="filterStatus">
+              <mat-option [value]="undefined">{{ 'operations.all' | translate }}</mat-option>
+              @for (value of statusValues; track value) {
+                <mat-option [value]="value">{{ 'operations.status.' + value | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-action-button type="submit" icon="ri-search-line" [disabled]="loading()">
+            {{ 'operations.search' | translate }}
+          </app-action-button>
+        </form>
+      }
       <div class="operations-case-list" [attr.aria-busy]="loading() || null">
         @if (loading() && !cases()) {
           <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
@@ -216,20 +296,36 @@
             ><small>{{ item.created_at | localDateTime }}</small>
           </button>
         } @empty {
-          @if (!loading()) {
-            <app-empty-state [title]="'operations.emptyCases' | translate" />
+          @if (!loading() && cases()) {
+            @if (caseFiltersApplied()) {
+              <app-empty-state
+                icon="ri-search-line"
+                [title]="'operations.emptyCases' | translate"
+                [actionLabel]="'filters.clearAll' | translate"
+                (action)="clearCaseFilters()"
+              />
+            } @else if (!cases()?.pagination.total) {
+              <app-empty-state
+                icon="ri-folder-line"
+                [title]="'operations.noCases' | translate"
+                [description]="'operations.noCasesDescription' | translate"
+              />
+            }
           }
         }
       </div>
       @if (cases(); as result) {
-        <app-paginator
-          [data]="result"
-          [pageSizeOptions]="[result.pagination.per_page]"
-          [disabled]="loading()"
-          (pageChange)="loadCases($event.page)"
-        />
+        @if (result.pagination.last_page > 1) {
+          <app-paginator
+            [data]="result"
+            [pageSizeOptions]="[result.pagination.per_page]"
+            [disabled]="loading()"
+            (pageChange)="loadCases($event.page)"
+          />
+        }
       }
-    </mat-card>
+    </section>
+    @if (showCaseDetails()) {
     <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="detailLoading() || null">
       @if (detailLoading() && !selected()) {
         <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
@@ -371,6 +467,7 @@
         }
       }
     </mat-card>
+    }
   </div>
 }
 @if (tab() === 'queues') {

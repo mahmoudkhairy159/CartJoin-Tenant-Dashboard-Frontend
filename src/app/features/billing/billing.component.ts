@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import {
   Component,
@@ -62,6 +63,7 @@ interface QuoteReview {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MoneyPipe,
+    DecimalPipe,
     FormsModule,
     MatCardModule,
     TranslatePipe,
@@ -275,12 +277,11 @@ export class BillingComponent {
   planName(plan: BillingPlan): string {
     return plan.translations[this.i18n.language()]?.name ?? plan.name;
   }
-  steps() {
-    return Object.entries(this.readiness()?.steps ?? {}).map(([key, complete]) => ({
-      key,
-      complete,
-    }));
-  }
+  readonly steps = computed(() =>
+    Object.entries(this.readiness()?.steps ?? {}).map(([key, complete]) => ({ key, complete })),
+  );
+  readonly remainingSteps = computed(() => this.steps().filter(({ complete }) => !complete));
+  readonly completedSteps = computed(() => this.steps().length - this.remainingSteps().length);
   limit(
     resource: (typeof this.resources)[number],
     plan = this.overview()?.subscription?.plan,

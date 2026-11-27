@@ -1,35 +1,272 @@
+:host {
+  display: block;
+}
+
+.settings__toolbar,
+.settings__platform-heading,
+.settings__action-bar,
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace3);
+}
+
+.settings__toolbar,
+.settings__platform-heading,
+.settings__action-bar {
+  justify-content: space-between;
+}
+
+.settings__toolbar {
+  margin-block-end: var(--appSpace6);
+
+  p {
+    margin: 0;
+    color: var(--appMutedTextColor);
+  }
+}
+
+.settings__layout {
+  display: grid;
+  align-items: start;
+  gap: var(--appSpace4);
+}
+
+.settings__panel {
+  min-inline-size: 0;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+
+  h2 {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: var(--appTextTitle);
+    font-weight: 600;
+  }
+}
+
+.settings__editable-header,
+.settings__platform-header {
+  padding: var(--appSpace5) var(--appSpace6);
+}
+
+.settings__editable-header {
+  padding-block-end: var(--appSpace4);
+}
+
+.settings__platform {
+  background: color-mix(in oklab, var(--appAccentSoftColor) 60%, var(--appSurfaceColor));
+}
+
+.settings__platform-header p {
+  margin: var(--appSpace2) 0 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+
+.settings__read-only {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace1);
+  padding: var(--appSpace1) var(--appSpace2);
+  border-radius: var(--appRadiusBadge);
+  background: var(--appAccentSoftColor);
+  color: var(--appAccentTextColor);
+  font-size: var(--appTextMeta);
+  font-weight: 600;
+}
+
+.settings__readonly {
+  margin: 0;
+  padding-inline: var(--appSpace6);
+}
+
+.settings__read-only-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--appSpace3);
+  min-block-size: var(--appTouchTarget);
+  padding-block: var(--appSpace3);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+
+  dt {
+    min-inline-size: 0;
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+}
+
+.settings__value-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  color: var(--appNeutralColor);
+  font-size: var(--appTextSmall);
+  font-weight: 500;
+
+  &::before {
+    content: '';
+    flex: none;
+    inline-size: var(--appUnreadDotSize);
+    block-size: var(--appUnreadDotSize);
+    border-radius: var(--appRadiusPill);
+    background: currentColor;
+  }
+
+  &.is-active {
+    color: var(--appPositiveColor);
+  }
+}
+
+.settings__history {
+  min-inline-size: 0;
+  margin-inline: var(--appSpace6);
+  padding-block-end: var(--appSpace5);
+  border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.settings__platform--history-only .settings__history {
+  border-block-start: 0;
+}
+
+.settings__form-feedback,
+.settings__group {
+  padding: var(--appSpace4) var(--appSpace6);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+
+.settings__form-feedback {
+  display: grid;
+  justify-items: start;
+  gap: var(--appSpace3);
+}
+
+.settings__group h3 {
+  margin: 0 0 var(--appSpace3);
+  color: var(--appHeadingColor);
+  font-size: var(--appTextBody);
+  font-weight: 600;
+}
+
 .settings__grid {
   display: grid;
-  gap: 20px 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--appSpace4);
+}
+
+.settings__grid--compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .settings__row {
-  min-width: 0;
+  min-inline-size: 0;
+
+  input.input-control:focus-visible {
+    box-shadow: inset 0 0 0 var(--appFocusRingWidth) var(--appFocusRingColor);
+  }
 }
 
-// "You have unsaved changes": the only sign the screen gives, since the
-// controls are plain inputs with no per-field dirty affordance.
-.settings__dirty {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--appWarningColor);
-  border-radius: 8px;
-  color: var(--appWarningColor);
-  font-size: 0.75rem;
-  font-weight: 500;
+.settings__row--full {
+  grid-column: 1 / -1;
+
+  mat-checkbox {
+    min-block-size: var(--appTouchTarget);
+  }
 }
 
-// Read-only entries: the platform's terms and the derived columns.
-.settings__readonly {
-  display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+.settings__guest {
   margin: 0;
+  padding: 0 var(--appSpace6) var(--appSpace4);
+  font-size: var(--appTextSmall);
 
-  dd {
-    font-variant-numeric: tabular-nums;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--appSpace2);
+    min-block-size: var(--appTouchTarget);
+    color: var(--appLinkColor);
+    font-weight: 600;
+  }
+}
+
+.settings__action-bar {
+  padding: var(--appSpace3) var(--appSpace6);
+  border-block-start: var(--appHairlineWidth) solid var(--appActionBarBorderColor);
+  border-end-start-radius: var(--appRadiusCard);
+  border-end-end-radius: var(--appRadiusCard);
+  background: var(--appNeutralTintColor);
+}
+
+.settings__action-status {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+
+.settings__action-status--dirty {
+  color: var(--appWarningColor);
+}
+
+:host-context([dir='rtl']) .settings__guest i {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 64rem) {
+  .settings__layout:has(.settings__platform) {
+    grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+  }
+
+  .settings__platform {
+    grid-area: 1 / 2;
+  }
+
+  .settings__editable {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (max-width: 48rem) {
+  .settings__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings__editable-header,
+  .settings__platform-header,
+  .settings__readonly,
+  .settings__form-feedback,
+  .settings__group,
+  .settings__guest,
+  .settings__action-bar {
+    padding-inline: var(--appSpace4);
+  }
+
+  .settings__history {
+    margin-inline: var(--appSpace4);
+  }
+
+  .settings__grid,
+  .settings__grid--compact {
+    grid-template-columns: 1fr;
   }
 }

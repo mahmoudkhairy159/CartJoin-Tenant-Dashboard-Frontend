@@ -1,18 +1,22 @@
-import { MoneyPipe } from '@shared/pipes/money.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  TemplateRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -25,6 +29,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { I18nService } from '@core/i18n/i18n.service';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { DateTimeFieldComponent } from '@shared/components/date-time-field/date-time-field.component';
@@ -64,10 +69,14 @@ import {
 @Component({
   selector: 'app-marketplace-operations',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MoneyPipe,
+  imports: [
+    MoneyPipe,
     FormsModule,
     RouterLink,
+    MatAutocompleteModule,
+    MatButtonModule,
     MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -94,18 +103,29 @@ export class OperationsComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly session = inject(SessionStore);
   private readonly permissions = inject(PermissionService);
+  private readonly dialog = inject(MatDialog);
+  private readonly caseComposer = viewChild<TemplateRef<unknown>>('caseComposer');
+  private caseDialog: MatDialogRef<unknown, boolean> | null = null;
   readonly i18n = inject(I18nService);
   readonly summary = signal<OperationsSummary | null>(null);
   readonly summarySettled = signal(false);
   readonly cases = signal<OperationsPage<ServiceCase> | null>(null);
+  readonly caseFiltersApplied = signal(false);
   readonly selected = signal<ServiceCase | null>(null);
   readonly policies = signal<ServicePolicy[]>([]);
   readonly queue = signal<OperationsPage<QueueItem> | null>(null);
   readonly participants = signal<{ id: number; name: string }[]>([]);
   readonly participantLast = signal(1);
+  readonly participantLoading = signal(false);
   readonly reviewers = signal<{ id: number; name: string }[]>([]);
   readonly loading = signal(false);
   readonly detailLoading = signal(false);
+  readonly showCaseDetails = computed(() =>
+    Boolean(this.cases()?.items.length || this.selected() || this.detailLoading()),
+  );
+  readonly showCaseFilters = computed(() =>
+    Boolean(this.cases()?.pagination.total || this.caseFiltersApplied()),
+  );
   readonly busy = signal(false);
   readonly error = signal('');
   readonly validation = signal<string[]>([]);
@@ -161,7 +181,7 @@ export class OperationsComponent {
   readonly publicationLabel = productReviewActionLabel;
   filterStatus: ServiceCaseStatus | undefined;
   search = '';
-  participantSearch = '';
+  participantValue = '';
   participantPage = 1;
   message = '';
   outcome: ServiceCaseStatus | null = null;
@@ -174,11 +194,17 @@ export class OperationsComponent {
   private detailVersion = 0;
   private queueScope?: { key: QueueKey; workspace: string | null };
   private queueVersion = 0;
+  private participantSearch = '';
   private participantVersion = 0;
+  private participantSearchTimer: ReturnType<typeof setTimeout> | undefined;
   private policyVersion = 0;
   private readonly keys = new Map<string, { body: string; key: string }>();
 
   constructor() {
+    this.destroy.onDestroy(() => {
+      clearTimeout(this.participantSearchTimer);
+      this.caseDialog?.close(false);
+    });
     this.loadCases();
     this.loadSummary();
     effect(() => {
@@ -211,14 +237,16 @@ export class OperationsComponent {
   loadCases(page = this.page): void {
     this.page = page;
     const version = ++this.listVersion;
+    const { filterStatus, search } = this;
     this.loading.set(true);
     this.api
-      .cases(page, this.filterStatus, this.search)
+      .cases(page, filterStatus, search)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (data) => {
           if (version !== this.listVersion) return;
           this.cases.set(data ?? null);
+          this.caseFiltersApplied.set(Boolean(filterStatus || search.trim()));
           this.loading.set(false);
         },
         error: (error: ApiError) => {
@@ -227,6 +255,11 @@ export class OperationsComponent {
           this.fail(error);
         },
       });
+  }
+  clearCaseFilters(): void {
+    this.search = '';
+    this.filterStatus = undefined;
+    this.loadCases(1);
   }
   selectTab(tab: 'cases' | 'queues' | 'policies'): void {
     if (this.busy()) return;
@@ -255,8 +288,7 @@ export class OperationsComponent {
       !!this.message.trim() ||
       this.dueChanged ||
       (!!this.selected() && this.ownerId !== (this.selected()?.owner_id ?? null)) ||
-      (this.composing() &&
-        (!!this.draft.title.trim() || !!this.draft.message.trim() || !!this.draft.vendor_id)) ||
+      (this.composing() && this.hasCaseDraft()) ||
       (this.publishing() &&
         (!!this.policyDraft.en.title.trim() ||
           !!this.policyDraft.en.body.trim() ||
@@ -363,16 +395,20 @@ export class OperationsComponent {
     );
   }
   beginCase(item?: QueueItem): void {
-    if (this.busy() || this.message.trim() || (item && this.loading())) return;
+    if (this.busy() || this.composing() || this.message.trim() || (item && this.loading())) return;
     if (item?.vendor_id === null || (item && isReconciliationQueue(this.queueKey))) return;
+    this.clearFeedback();
     this.draft = this.newDraft();
+    this.participantSearch = '';
+    this.participantValue = '';
+    this.participantPage = 1;
+    this.participantLast.set(1);
+    this.participants.set([]);
     this.sourceLocked.set(Boolean(item));
     if (item) {
-      ++this.participantVersion;
-      this.participantPage = 1;
-      this.participantLast.set(1);
       this.draft.vendor_id = item.vendor_id;
       this.participants.set([{ id: item.vendor_id, name: item.vendor_name ?? '' }]);
+      this.participantValue = item.vendor_name ?? '';
       if (this.queueKey === 'late-dispatch') {
         this.draft.kind = ServiceCaseKind.LATE_DISPATCH;
         this.draft.source_id = item.source_id;
@@ -385,12 +421,67 @@ export class OperationsComponent {
       this.loadParticipants();
     }
     this.composing.set(true);
+    const template = this.caseComposer();
+    if (!template) return;
+
+    const dialog = this.dialog.open<unknown, unknown, boolean>(template, {
+      panelClass: 'app-dialog-panel',
+      role: 'dialog',
+      ariaLabelledBy: 'operations-case-dialog-title',
+      ariaDescribedBy: 'operations-case-dialog-kind',
+      width: 'calc(var(--appSpace5) * 25)',
+      maxWidth: 'calc(100vw - var(--appSpace4) * 2)',
+      direction: this.i18n.direction(),
+      autoFocus: 'dialog',
+      closePredicate: (result) =>
+        this.destroy.destroyed || (!this.busy() && (result !== undefined || !this.hasCaseDraft())),
+    });
+    this.caseDialog = dialog;
+    dialog
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: () => {
+          if (this.caseDialog !== dialog) return;
+          this.caseDialog = null;
+          if (this.composing()) this.finishCaseComposer();
+        },
+        error: (error: ApiError) => this.fail(error),
+      });
+  }
+
+  cancelCaseComposer(): void {
+    if (this.busy()) return;
+    this.caseDialog?.close(false);
+    this.finishCaseComposer();
     this.clearFeedback();
   }
+
+  searchParticipants(search: string): void {
+    this.participantSearch = search;
+    this.participantValue = search;
+    this.draft.vendor_id = 0;
+    this.participants.set([]);
+    this.participantLast.set(1);
+    this.participantPage = 1;
+    this.participantLoading.set(true);
+    ++this.participantVersion;
+    clearTimeout(this.participantSearchTimer);
+    this.participantSearchTimer = setTimeout(() => this.loadParticipants(), 250);
+  }
+
+  readonly participantName = (vendor: { name: string } | null): string => vendor?.name ?? '';
+
+  selectParticipant(vendor: { id: number; name: string }): void {
+    this.draft.vendor_id = vendor.id;
+    this.participantValue = vendor.name;
+  }
+
   loadParticipants(page = 1): void {
     if (this.sourceLocked()) return;
     this.participantPage = page;
     const version = ++this.participantVersion;
+    this.participantLoading.set(true);
     this.api
       .participants(this.participantSearch, page)
       .pipe(takeUntilDestroyed(this.destroy))
@@ -399,9 +490,12 @@ export class OperationsComponent {
           if (version !== this.participantVersion) return;
           this.participants.set(data?.items ?? []);
           this.participantLast.set(data?.pagination.last_page ?? 1);
+          this.participantLoading.set(false);
         },
         error: (error: ApiError) => {
-          if (version === this.participantVersion) this.fail(error);
+          if (version !== this.participantVersion) return;
+          this.participantLoading.set(false);
+          this.fail(error);
         },
       });
   }
@@ -418,11 +512,22 @@ export class OperationsComponent {
       idempotency_key: this.requestKey('open', { ...this.draft, idempotency_key: undefined }),
     };
     this.perform(this.api.open(command), (data) => {
-      this.composing.set(false);
+      this.caseDialog?.close(true);
+      this.finishCaseComposer();
       this.tab.set('cases');
       this.afterCase(data);
       this.keys.delete('open');
     });
+  }
+  private finishCaseComposer(): void {
+    ++this.participantVersion;
+    clearTimeout(this.participantSearchTimer);
+    this.participantLoading.set(false);
+    this.composing.set(false);
+  }
+
+  private hasCaseDraft(): boolean {
+    return Boolean(this.draft.title.trim() || this.draft.message.trim() || this.draft.vendor_id);
   }
   selectQueue(key: QueueKey): void {
     if (!this.queueKeys().includes(key)) return;

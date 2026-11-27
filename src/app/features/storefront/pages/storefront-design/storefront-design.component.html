@@ -348,22 +348,22 @@
         </div>
       </app-entity-card>
 
-      <div class="design-grid" id="design-colors" formGroupName="colors">
+      <div class="design-grid design-palettes" id="design-colors" formGroupName="colors">
         @for (theme of themes; track theme) {
           <app-entity-card
             [title]="'storefront.design.theme.' + theme | translate"
             [formGroupName]="theme"
           >
-            <p class="muted-color">{{ 'storefront.design.colorDefaultHint' | translate }}</p>
+            <p class="design-palettes__hint">{{ 'storefront.design.colorDefaultHint' | translate }}</p>
             @for (field of colorFields; track field) {
               @let id = 'design-' + theme + '-' + field;
               @let control = form.controls.colors.controls[theme].controls[field];
               @let invalid = control.invalid && control.touched;
-              <div class="tagus-form-group">
-                <label class="d-block mb-8 fw-medium gray-color" [for]="id">
+              <div class="design-palettes__field">
+                <label class="app-field-label" [for]="id">
                   {{ 'storefront.design.fields.' + field | translate }}
                 </label>
-                <div class="design-color">
+                <div class="tagus-form-group design-color">
                   <input
                     [id]="id"
                     class="input-control"
@@ -382,7 +382,11 @@
                       control.valid && control.value ? control.value : colorDefaults[theme][field]
                     "
                     [disabled]="busy()"
-                    [attr.aria-label]="'storefront.design.fields.' + field | translate"
+                    [attr.aria-label]="
+                      ('storefront.design.theme.' + theme | translate) +
+                      ' — ' +
+                      ('storefront.design.fields.' + field | translate)
+                    "
                     (input)="setColor(control, $any($event.target).value)"
                   />
                 </div>
@@ -398,29 +402,35 @@
       </div>
     </fieldset>
 
-    <div class="app-form-actions design-actions">
-      <app-action-button
-        testId="reset-storefront-design"
-        [disabled]="
-          busy() ||
-          uploadingAsset() !== null ||
-          conflict() ||
-          hasUnsavedChanges() ||
-          !hasOverrides()
-        "
-        (clicked)="reset()"
-      >
-        {{ 'storefront.design.reset' | translate }}
-      </app-action-button>
-      <app-action-button
-        testId="save-storefront-design"
-        type="submit"
-        variant="primary"
-        [disabled]="busy() || uploadingAsset() !== null || conflict() || !hasUnsavedChanges()"
-      >
-        {{ 'storefront.design.save' | translate }}
-      </app-action-button>
-    </div>
+    <section class="app-form-actions design-actions" aria-labelledby="design-actions-title">
+      <div>
+        <h2 id="design-actions-title">{{ 'storefront.design.actionsHeading' | translate }}</h2>
+        <p>{{ 'storefront.design.actionsHelp' | translate }}</p>
+      </div>
+      <div class="design-actions__buttons">
+        <app-action-button
+          testId="reset-storefront-design"
+          [disabled]="
+            busy() ||
+            uploadingAsset() !== null ||
+            conflict() ||
+            hasUnsavedChanges() ||
+            !hasOverrides()
+          "
+          (clicked)="reset()"
+        >
+          {{ 'storefront.design.reset' | translate }}
+        </app-action-button>
+        <app-action-button
+          testId="save-storefront-design"
+          type="submit"
+          variant="primary"
+          [disabled]="busy() || uploadingAsset() !== null || conflict() || !hasUnsavedChanges()"
+        >
+          {{ 'storefront.design.save' | translate }}
+        </app-action-button>
+      </div>
+    </section>
   </form>
   <app-storefront-publications
     class="design-history"

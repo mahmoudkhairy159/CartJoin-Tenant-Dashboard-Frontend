@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
@@ -24,18 +23,13 @@ interface BillingNotificationSettings {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    MatCardModule,
     TranslatePipe,
     ActionButtonComponent,
     AlertComponent,
     SkeletonComponent,
   ],
   template: `
-    <mat-card class="tagus-card mb-25">
-      <mat-card-header>
-        <h5>{{ 'planNotices.title' | translate }}</h5>
-      </mat-card-header>
-      <mat-card-content [attr.aria-busy]="busy()">
+    <section class="notice-settings" [attr.aria-label]="'planNotices.title' | translate" [attr.aria-busy]="busy()">
         @if (busy() && !settings()) {
           <cj-skeleton kind="form" [label]="'billing.loading' | translate" [columns]="1" [repeat]="3" />
         }
@@ -46,7 +40,17 @@ interface BillingNotificationSettings {
           <app-alert class="notice" tone="success">{{ message | translate }}</app-alert>
         }
         @if (settings(); as data) {
+          <div class="notice-status">
+            <i class="ri-information-line" aria-hidden="true"></i>
+            <p>
+              {{ (data.mode === 1 ? 'planNotices.inApp' : 'planNotices.inAppAndEmail') | translate }}
+              <span aria-hidden="true">·</span>
+              {{ ('planNotices.email.' + data.email_status) | translate }}
+            </p>
+          </div>
           @if (data.can_manage) {
+            <details class="notice-options">
+              <summary>{{ 'planNotices.title' | translate }}</summary>
             <fieldset [disabled]="busy()">
               <legend>{{ 'planNotices.delivery' | translate }}</legend>
               <label class="field-label" for="billing-notification-mode">{{ 'planNotices.channel' | translate }}</label>
@@ -68,14 +72,12 @@ interface BillingNotificationSettings {
                 {{ 'planNotices.save' | translate }}
               </app-action-button>
             </fieldset>
-          } @else {
-            <p>{{ (data.mode === 1 ? 'planNotices.inApp' : 'planNotices.inAppAndEmail') | translate }}</p>
+            </details>
           }
           <div class="notice-email">
             @if (mode() === 2 && !data.email_enabled) {
               <p class="caption">{{ 'planNotices.mailUnavailable' | translate }}</p>
             }
-            <p class="caption">{{ ('planNotices.email.' + data.email_status) | translate }}</p>
             @if (data.can_verify && data.email_status === 'unverified' && data.email_enabled) {
               <app-action-button
                 variant="secondary"
@@ -118,8 +120,7 @@ interface BillingNotificationSettings {
             {{ 'actions.retry' | translate }}
           </app-action-button>
         }
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
   styles: `
     :host { display: block; }
@@ -143,9 +144,28 @@ interface BillingNotificationSettings {
     .caption { color: var(--cj-muted); font-size: var(--cj-text-sm); }
     select.input-control { max-inline-size: 20rem; }
 
-    .notice-email {
-      padding-block-start: var(--appContentGap);
-      border-block-start: 1px solid var(--appBorderColor);
+    .notice-status {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--appSpace1) var(--appSpace2);
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+
+    .notice-status p {
+      margin: 0;
+    }
+
+    .notice-options summary {
+      min-block-size: var(--appTouchTarget);
+      align-content: center;
+      color: var(--appHeadingColor);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notice-email:not(:empty) {
+      margin-block-start: var(--appSpace3);
     }
 
     .notice-email > .caption:last-child {

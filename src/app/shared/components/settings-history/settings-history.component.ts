@@ -1,5 +1,14 @@
 import { DatePipe, JsonPipe, KeyValuePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY } from 'rxjs';
@@ -28,32 +37,42 @@ interface SettingsHistoryEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, JsonPipe, KeyValuePipe, TranslatePipe, ActionButtonComponent, AlertComponent],
   template: `
-    <section class="mt-4">
+    <section class="revision-history">
       <app-action-button variant="secondary" (clicked)="toggle()">
-        {{ (opened() ? 'settingsRevision.history.hide' : 'settingsRevision.history.show') | translate }}
+        {{
+          (opened() ? 'settingsRevision.history.hide' : 'settingsRevision.history.show') | translate
+        }}
       </app-action-button>
       @if (opened()) {
         @if (error(); as message) {
           <app-alert tone="warning">{{ message | translate }}</app-alert>
-          <app-action-button variant="secondary" (clicked)="load()">{{ 'actions.retry' | translate }}</app-action-button>
+          <app-action-button variant="secondary" (clicked)="load()">{{
+            'actions.retry' | translate
+          }}</app-action-button>
         } @else if (loading()) {
-          <p role="status">{{ 'settingsRevision.history.loading' | translate }}</p>
+          <p class="revision-history__state" role="status">
+            {{ 'settingsRevision.history.loading' | translate }}
+          </p>
         } @else {
           @for (item of entries(); track item.id) {
-            <details class="mt-3">
+            <details class="revision-history__entry">
               <summary>
-                {{ item.changed_at | date:'medium' }}
-                · {{ 'settingsRevision.history.version' | translate:{ revision: item.revision } }}
+                {{ item.changed_at | date: 'medium' }}
+                · {{ 'settingsRevision.history.version' | translate: { revision: item.revision } }}
                 @if (item.actor_type && item.actor_id !== null) {
                   · <bdi>{{ item.actor_type }} #{{ item.actor_id }}</bdi>
                 }
               </summary>
               @if (item.reason) {
-                <p><bdi>{{ item.reason }}</bdi></p>
+                <p>
+                  <bdi>{{ item.reason }}</bdi>
+                </p>
               }
               <dl>
                 @for (change of item.changes | keyvalue; track change.key) {
-                  <dt><bdi>{{ change.key }}</bdi></dt>
+                  <dt>
+                    <bdi>{{ change.key }}</bdi>
+                  </dt>
                   @if (item.redacted_keys?.includes(change.key)) {
                     <dd>{{ 'settingsRevision.history.redacted' | translate }}</dd>
                   } @else {
@@ -65,18 +84,63 @@ interface SettingsHistoryEntry {
                 }
               </dl>
               @if (canWrite() && item.restorable) {
-                <app-action-button variant="secondary" [disabled]="dirty() || !revision()"
-                  (clicked)="restore(item.id)">
+                <app-action-button
+                  variant="secondary"
+                  [disabled]="dirty() || !revision()"
+                  (clicked)="restore(item.id)"
+                >
                   {{ 'settingsRevision.history.restore' | translate }}
                 </app-action-button>
               }
             </details>
           } @empty {
-            <p>{{ 'settingsRevision.history.empty' | translate }}</p>
+            <p class="revision-history__state">
+              {{ 'settingsRevision.history.empty' | translate }}
+            </p>
           }
         }
       }
     </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
+
+    .revision-history {
+      display: grid;
+      justify-items: start;
+      gap: var(--appSpace3);
+    }
+
+    .revision-history__state {
+      margin: 0;
+      color: var(--appMutedTextColor);
+    }
+
+    .revision-history__entry {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      padding: var(--appSpace3);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
+      overflow-wrap: anywhere;
+    }
+
+    .revision-history__entry summary {
+      color: var(--appHeadingColor);
+      cursor: pointer;
+    }
+
+    .revision-history__entry summary:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: var(--appHairlineWidth);
+    }
+
+    .revision-history__entry[open] summary {
+      margin-block-end: var(--appSpace3);
+    }
   `,
 })
 export class SettingsHistoryComponent {
@@ -116,20 +180,21 @@ export class SettingsHistoryComponent {
     const current = ++this.request;
     this.loading.set(true);
     this.error.set(null);
-    this.api.get<readonly SettingsHistoryEntry[]>(`${this.path()}/history`).pipe(
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe({
-      next: (entries) => {
-        if (current !== this.request) return;
-        this.entries.set(entries ?? []);
-        this.loading.set(false);
-      },
-      error: () => {
-        if (current !== this.request) return;
-        this.error.set('settingsRevision.history.unavailable');
-        this.loading.set(false);
-      },
-    });
+    this.api
+      .get<readonly SettingsHistoryEntry[]>(`${this.path()}/history`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (entries) => {
+          if (current !== this.request) return;
+          this.entries.set(entries ?? []);
+          this.loading.set(false);
+        },
+        error: () => {
+          if (current !== this.request) return;
+          this.error.set('settingsRevision.history.unavailable');
+          this.loading.set(false);
+        },
+      });
   }
 
   restore(id: number): void {
@@ -138,11 +203,20 @@ export class SettingsHistoryComponent {
     if (!revision || !this.canWrite() || this.dirty()) return;
 
     this.confirm.run(
-      { title: 'settingsRevision.history.restore', body: 'settingsRevision.history.confirm',
-        confirmLabel: 'settingsRevision.history.restore', destructive: true },
-      () => this.path() === path && this.revision() === revision && this.canWrite() && !this.dirty()
-        ? this.api.post(`${path}/history/${id}/restore`, undefined, settingsWriteOptions(revision))
-        : EMPTY,
+      {
+        title: 'settingsRevision.history.restore',
+        body: 'settingsRevision.history.confirm',
+        confirmLabel: 'settingsRevision.history.restore',
+        destructive: true,
+      },
+      () =>
+        this.path() === path && this.revision() === revision && this.canWrite() && !this.dirty()
+          ? this.api.post(
+              `${path}/history/${id}/restore`,
+              undefined,
+              settingsWriteOptions(revision),
+            )
+          : EMPTY,
       {
         success: 'settingsRevision.history.restored',
         onSuccess: () => {

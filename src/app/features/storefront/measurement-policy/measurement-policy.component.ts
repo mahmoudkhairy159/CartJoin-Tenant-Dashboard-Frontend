@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
@@ -15,16 +17,20 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
   standalone: true,
   imports: [
     FormsModule,
+    MatCheckboxModule,
     TranslatePipe,
     EntityCardComponent,
     ActionButtonComponent,
     AlertComponent,
     LoadingBlockComponent,
+    StatusChipComponent,
     HasPermissionDirective,
   ],
   template: `
     <app-entity-card [title]="'shoppingMeasurementPolicy.title' | translate">
-      <p class="measurement-policy__boundary">{{ 'shoppingMeasurementPolicy.boundary' | translate }}</p>
+      <p class="measurement-policy__boundary">
+        {{ 'shoppingMeasurementPolicy.boundary' | translate }}
+      </p>
       @if (loading() && !policy()) {
         <app-loading-block
           layout="form"
@@ -33,32 +39,47 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
         />
       }
       @if (policy(); as p) {
-        <p role="status">
-          {{
-            (p.enabled ? 'shoppingMeasurementPolicy.enabled' : 'shoppingMeasurementPolicy.off')
-              | translate
-          }}
-          · {{ 'shoppingMeasurementPolicy.version' | translate }} <bdi>{{ p.notice_version }}</bdi>
-        </p>
-        <p class="measurement-policy__notice" [attr.lang]="language()" dir="auto">{{ p.notice[language()] }}</p>
-        <p>{{ 'shoppingMeasurementPolicy.changeEffect' | translate }}</p>
+        <div class="measurement-policy__status" role="status">
+          <app-status-chip
+            [value]="
+              (p.enabled ? 'shoppingMeasurementPolicy.enabled' : 'shoppingMeasurementPolicy.off')
+                | translate
+            "
+            [variant]="p.enabled ? 'success' : 'neutral'"
+            [outline]="true"
+          />
+          <span
+            >{{ 'shoppingMeasurementPolicy.version' | translate }}
+            <bdi>{{ p.notice_version }}</bdi></span
+          >
+        </div>
+        <div class="measurement-policy__details">
+          <figure class="measurement-policy__notice">
+            <figcaption>{{ 'shoppingMeasurementPolicy.shopperNotice' | translate }}</figcaption>
+            <p [attr.lang]="language()" dir="auto">{{ p.notice[language()] }}</p>
+          </figure>
+          <div class="measurement-policy__effect">
+            <h3>{{ 'shoppingMeasurementPolicy.changeHeading' | translate }}</h3>
+            <p>{{ 'shoppingMeasurementPolicy.changeEffect' | translate }}</p>
+          </div>
+        </div>
         <form
           *appHasPermission="'storefront.settings.manage'"
+          class="measurement-policy__actions"
           [attr.aria-busy]="loading()"
           (ngSubmit)="save()"
         >
-          <label
-            ><input
-              type="checkbox"
-              name="optionalMeasurementEnabled"
-              [ngModel]="enabled()"
-              (ngModelChange)="enabled.set($event)"
-              [disabled]="loading()"
-            />
-            {{ 'shoppingMeasurementPolicy.allow' | translate }}</label
+          <mat-checkbox
+            name="optionalMeasurementEnabled"
+            [ngModel]="enabled()"
+            (ngModelChange)="enabled.set($event)"
+            [disabled]="loading()"
           >
+            {{ 'shoppingMeasurementPolicy.allow' | translate }}
+          </mat-checkbox>
           <app-action-button
             type="submit"
+            variant="primary"
             [loading]="loading()"
             [disabled]="enabled() === p.enabled"
           >
@@ -86,23 +107,57 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
       margin-block-end: var(--appContentGap);
     }
 
-    p {
-      max-inline-size: 75ch;
-    }
-
     .measurement-policy__boundary {
+      max-inline-size: 75ch;
+      margin: 0;
       color: var(--appMutedTextColor);
     }
 
-    .measurement-policy__notice {
+    .measurement-policy__status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--appSpace2) var(--appSpace3);
+      margin-block: var(--appSpace4);
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+
+    .measurement-policy__details {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--appSpace4);
+      align-items: start;
+    }
+
+    .measurement-policy__notice,
+    .measurement-policy__effect {
+      margin: 0;
       padding: var(--appSpace4);
-      border: 1px solid var(--appBorderColor);
+      border: var(--appHairlineWidth) solid var(--appBorderColor);
       border-radius: var(--appRadiusControl);
-      background: var(--appElevatedSurfaceColor);
       overflow-wrap: anywhere;
     }
 
-    form {
+    .measurement-policy__notice {
+      background: var(--appMutedSurfaceColor);
+    }
+
+    figcaption,
+    h3 {
+      margin: 0 0 var(--appSpace2);
+      color: var(--appHeadingColor);
+      font-size: var(--appTextBody);
+      font-weight: var(--cj-weight-semibold);
+    }
+
+    .measurement-policy__details p {
+      margin: 0;
+      color: var(--appTextColor);
+      line-height: var(--cj-leading-normal);
+    }
+
+    .measurement-policy__actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -110,20 +165,20 @@ import { MeasurementPolicy, MeasurementPolicyApiService } from './measurement-po
       gap: var(--appSpace3) var(--appContentGap);
       margin-block-start: var(--appSpace4);
       padding-block-start: var(--appSpace4);
-      border-block-start: 1px solid var(--appBorderColor);
+      border-block-start: var(--appHairlineWidth) solid var(--appBorderColor);
     }
 
-    label {
-      display: flex;
-      align-items: center;
-      gap: var(--appSpace3);
-      min-block-size: var(--cj-size-control);
+    @media (max-width: 767px) {
+      .measurement-policy__details {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
-    input[type='checkbox'] {
-      flex: 0 0 auto;
-      inline-size: var(--appSpace4);
-      block-size: var(--appSpace4);
+    @media (max-width: 480px) {
+      .measurement-policy__actions {
+        align-items: flex-start;
+        flex-direction: column;
+      }
     }
 
     app-alert {

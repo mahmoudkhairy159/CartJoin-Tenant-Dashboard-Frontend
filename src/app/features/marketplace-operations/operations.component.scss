@@ -1,3 +1,5 @@
+@use '../../../styles/cartjoin-tokens' as tokens;
+
 :host {
   display: block;
 }
@@ -23,14 +25,30 @@
 
 .operations-heading {
   justify-content: space-between;
-  margin-block-end: var(--cj-space-6);
+  flex-wrap: nowrap;
+  margin-block-end: var(--appSpace6);
 }
 
 .operations-heading p {
   margin: 0;
   max-inline-size: 70ch;
-  color: var(--cj-muted);
-  line-height: 1.65;
+  color: var(--appMutedTextColor);
+  line-height: var(--cj-leading-normal);
+}
+
+.operations-refresh {
+  flex: none;
+}
+
+.operations-refresh,
+.operations-projection-link,
+.operations-case-card__header app-action-button,
+.operations-composer app-action-button {
+  --cj-size-control: var(--appTouchTarget);
+}
+
+.operations-refresh span {
+  margin-inline-start: var(--appSpace2);
 }
 
 .operations-feedback {
@@ -41,46 +59,136 @@
 /* Look comes from the shared Material tab theme (_ui-kit.scss "Mat Tabs");
    only the strip's spacing is local, matching .app-detail-tabs__subnav. */
 .operations-tabs {
+  --mat-tab-divider-color: var(--appBorderColor);
+  --mat-tab-label-text-size: var(--appTextBody);
+
   max-inline-size: 100%;
   overflow-x: auto;
-  margin-block: var(--cj-space-6) var(--cj-space-4);
+  margin-block: var(--appSpace5) var(--appSpace4);
+}
+
+.operations-tabs [mat-tab-link] {
+  min-inline-size: 0;
+  padding-inline: var(--appSpace4);
+}
+
+.operations-tabs [mat-tab-link]:first-child {
+  padding-inline-start: 0;
 }
 
 .operations-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--cj-space-6);
-  margin-block-end: var(--cj-space-6);
+  margin: 0;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
 }
 
-.mat-mdc-card.operations-metric {
-  display: grid !important;
-  min-block-size: 7rem;
-  gap: var(--cj-space-2);
+.operations-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+  padding: var(--appSpace4) var(--appSpace5);
 }
 
-.operations-metric span {
-  color: var(--cj-muted);
-  font-size: var(--cj-text-sm);
+.operations-metric + .operations-metric {
+  border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
 }
 
-.operations-metric strong {
-  color: var(--cj-ink);
-  font-size: var(--cj-text-3xl);
+.operations-metric dt {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: var(--cj-weight-regular);
+  line-height: var(--cj-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.operations-metric dd {
+  order: -1;
+  margin: 0;
+  color: var(--appHeadingColor);
+  font-size: var(--appStatSize);
   font-weight: var(--cj-weight-semibold);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: var(--cj-leading-tight);
+}
+
+.operations-metric app-loading-block {
+  padding: 0;
+}
+
+.operations-projection {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--appSpace2);
+  align-items: center;
+  margin-block-start: var(--appSpace4);
+  padding: var(--appSpace1) var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appWarningSoftColor);
+  color: var(--appWarningColor);
+  font-size: var(--appTextSmall);
+}
+
+.operations-projection p {
+  margin: 0;
+  color: inherit;
+}
+
+.operations-projection strong {
+  font-weight: var(--cj-weight-semibold);
+}
+
+.operations-projection-link {
+  justify-self: start;
+}
+
+.operations-projection-link i:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 .operations-columns {
   display: grid;
-  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
-  gap: var(--cj-space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--appSpace6);
   align-items: start;
+}
+
+.operations-columns--split {
+  @include tokens.cj-up(lg) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  }
 }
 
 .operations-card {
   min-inline-size: 0;
+}
+
+.operations-case-card {
+  margin-block-end: var(--appSpace6);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+}
+
+.operations-case-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace2) var(--appSpace3);
+  padding: var(--appSpace4) var(--appSpace5);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+
+.operations-case-card__header h2 {
+  margin: 0;
+  color: var(--appHeadingColor);
+  font-size: var(--cj-text-base);
+  font-weight: var(--cj-weight-semibold);
 }
 
 .operations-card p {
@@ -106,7 +214,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: start;
   gap: var(--cj-space-3);
-  margin-block: var(--cj-space-5);
+  padding: var(--appSpace4) var(--appSpace5);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
 }
 
 .operations-filters app-action-button {
@@ -122,14 +231,18 @@
 
 .operations-case-list {
   display: grid;
-  min-block-size: 17rem;
   align-content: start;
+}
+
+.operations-case-list:has(> app-empty-state, > app-loading-block) {
+  min-block-size: calc(var(--appSpace8) * 6 + var(--appSpace4));
+  align-content: center;
 }
 
 .operations-case {
   display: grid;
   gap: var(--cj-space-2);
-  padding: var(--cj-space-4) var(--cj-space-3);
+  padding: var(--appSpace4) var(--appSpace5);
   border: 0;
   border-block-end: 1px solid var(--cj-hairline);
   background: transparent;
@@ -174,6 +287,78 @@
 
 .operations-case:disabled {
   cursor: wait;
+}
+
+.operations-composer {
+  margin: 0;
+}
+
+.operations-composer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--appSpace3);
+}
+
+.operations-composer__header h2 {
+  margin: 0;
+}
+
+.operations-composer__header p,
+.operations-composer__field p {
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+
+.operations-composer__header p {
+  margin-block-start: var(--appSpace1);
+}
+
+.operations-composer__close {
+  flex: none;
+  inline-size: var(--appTouchTarget);
+  block-size: var(--appTouchTarget);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  color: var(--appMutedTextColor);
+}
+
+.operations-composer__content {
+  display: grid;
+  gap: var(--appSpace4);
+}
+
+.operations-composer__field {
+  display: grid;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+  margin-block-end: 0;
+}
+
+.operations-composer__field label {
+  color: var(--appHeadingColor);
+  font-size: var(--appTextBody);
+  font-weight: var(--cj-weight-semibold);
+}
+
+.operations-composer__field input {
+  block-size: var(--appTouchTarget);
+}
+
+.operations-composer__field .input-control:focus-visible {
+  box-shadow: inset 0 0 0 var(--appFocusRingWidth) var(--appFocusRingColor);
+}
+
+.operations-composer__field p.app-field-error {
+  color: var(--appNegativeColor);
+}
+
+.operations-participant-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace1) var(--appSpace2);
 }
 
 .operations-copy {
@@ -326,20 +511,55 @@ legend {
   }
 }
 
-@media (max-width: 1023.98px) {
-  .operations-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 767.98px) {
+@include tokens.cj-down(md) {
   .operations-filters {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .operations-metrics,
   .operations-policy-copy {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cj-space-4);
+    gap: var(--appSpace4);
+  }
+}
+
+@include tokens.cj-down(sm) {
+  .operations-heading {
+    align-items: flex-start;
+    margin-block-end: var(--appSpace4);
+  }
+
+  .operations-refresh span {
+    display: none;
+  }
+
+  .operations-metric {
+    padding: var(--appSpace3) var(--appSpace2);
+  }
+
+  .operations-metric dd {
+    font-size: var(--appTextTitle);
+  }
+
+  .operations-metric dt {
+    font-size: var(--appTextMinimum);
+  }
+
+  .operations-projection {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: var(--appSpace2) var(--appSpace3) var(--appSpace1);
+  }
+
+  .operations-projection-link {
+    grid-column: 2;
+  }
+
+  .operations-tabs [mat-tab-link] {
+    padding-inline: var(--appSpace2);
+  }
+
+  .operations-case-card__header,
+  .operations-filters {
+    padding: var(--appSpace3);
   }
 }
