@@ -10,7 +10,6 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -76,7 +75,6 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -103,7 +101,8 @@ export class ContentBlockListComponent implements OnInit {
 
   private readonly actions = createCmsActions('contentBlocks', {
     destroy: (id) => this.api.destroy(id),
-    changeVisibility: (target) => this.api.changeVisibility(target.id, target.revision, target.active),
+    changeVisibility: (target) =>
+      this.api.changeVisibility(target.id, target.revision, target.active),
   });
 
   readonly permissions = CONTENT_BLOCK_PERMISSIONS;
@@ -137,6 +136,13 @@ export class ContentBlockListComponent implements OnInit {
   readonly typeLabels = translatedComputed(() => contentBlockTypeLabels(this.i18n));
   readonly statusLabels = translatedComputed(() => activeLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('cmsPages.emptyValue'));
+  readonly excerpt = (content: string | null | undefined) => contentExcerpt(content, this.dash());
+  readonly hasRowActions = computed(() => {
+    const role = this.session.tenantAdmin()?.role;
+    return [this.permissions.update, this.permissions.destroy].some((key) =>
+      this.permissionService.has(role, key),
+    );
+  });
 
   readonly columns = translatedComputed<readonly DataTableColumn<ContentBlock>[]>(() => {
     const dash = this.i18n.instant('cmsPages.emptyValue');
@@ -157,7 +163,15 @@ export class ContentBlockListComponent implements OnInit {
         cell: (row) => contentExcerpt(row.content, dash),
       },
       { key: 'is_active', header: this.i18n.instant('contentBlocks.columns.status') },
-      { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
+      ...(this.hasRowActions()
+        ? [
+            {
+              key: 'actions',
+              header: this.i18n.instant('table.columns.actions'),
+              align: 'end' as const,
+            },
+          ]
+        : []),
     ];
   });
 

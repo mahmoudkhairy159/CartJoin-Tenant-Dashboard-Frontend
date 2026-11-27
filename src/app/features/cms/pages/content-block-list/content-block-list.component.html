@@ -1,5 +1,5 @@
 <app-entity-card
-  [title]="'contentBlocks.list.title' | translate"
+  [title]="'contentBlocks.list.collectionTitle' | translate"
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-start cms-list__toolbar">
@@ -24,10 +24,23 @@
     </app-action-button>
   </div>
 
-  <app-cms-placement-editor *appHasPermission="permissions.update" />
+  <section
+    *appHasPermission="permissions.update"
+    class="cms-list__utility"
+    aria-labelledby="cms-placements-title"
+  >
+    <h6 id="cms-placements-title" class="cms-list__utility-title">
+      {{ 'cmsEditorial.journal' | translate }}
+    </h6>
+    <app-cms-placement-editor />
+  </section>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'contentBlocks.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'contentBlocks.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'contentBlocks.list.error.title' | translate"
@@ -81,6 +94,12 @@
             />
           </ng-template>
 
+          <ng-template appDataTableCell="content" let-row>
+            <span class="cms-list__text" [title]="excerpt(row.content)">{{
+              excerpt(row.content)
+            }}</span>
+          </ng-template>
+
           <ng-template appDataTableCell="is_active" let-row>
             <app-status-chip
               [value]="row.is_active ?? 0"
@@ -90,57 +109,63 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <span class="d-inline-flex align-items-center">
-              <app-row-action
-                [testId]="'content-block-row-menu-' + row.id"
-                [label]="'contentBlocks.list.actionsFor' | translate: { key: row.key }"
-                [menu]="rowActionsMenu"
-                icon="ri-more-2-fill"
-              />
-              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
-                <a
-                  mat-menu-item
-                  class="position-relative"
-                  [routerLink]="editLink(row)"
-                  [attr.data-testid]="'content-block-edit-' + row.id"
+            @if (hasRowActions()) {
+              <span class="d-inline-flex align-items-center">
+                <app-row-action
+                  [testId]="'content-block-row-menu-' + row.id"
+                  [label]="'contentBlocks.list.actionsFor' | translate: { key: row.key }"
+                  [menu]="rowActionsMenu"
+                  icon="ri-more-2-fill"
+                />
+                <mat-menu
+                  #rowActionsMenu="matMenu"
+                  class="dotMenu two monthMenu"
+                  xPosition="before"
                 >
-                  <i class="ri-pencil-line" aria-hidden="true"></i>
-                  <span>{{ 'contentBlocks.actions.edit' | translate }}</span>
-                </a>
-                <button
-                  *appHasPermission="permissions.update"
-                  mat-menu-item
-                  class="position-relative"
-                  type="button"
-                  [disabled]="togglingId() !== null || !!row.moderation_held_at"
-                  [attr.data-testid]="'content-block-toggle-' + row.id"
-                  (click)="toggleActive(row)"
-                >
-                  <i class="ri-toggle-line" aria-hidden="true"></i>
-                  <span>
-                    {{
-                      (row.is_active === 1
-                        ? 'contentBlocks.actions.deactivate'
-                        : 'contentBlocks.actions.activate'
-                      ) | translate
-                    }}
-                  </span>
-                </button>
+                  <a
+                    *appHasPermission="permissions.update"
+                    mat-menu-item
+                    class="position-relative"
+                    [routerLink]="editLink(row)"
+                    [attr.data-testid]="'content-block-edit-' + row.id"
+                  >
+                    <i class="ri-pencil-line" aria-hidden="true"></i>
+                    <span>{{ 'contentBlocks.actions.edit' | translate }}</span>
+                  </a>
+                  <button
+                    *appHasPermission="permissions.update"
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    [disabled]="togglingId() !== null || !!row.moderation_held_at"
+                    [attr.data-testid]="'content-block-toggle-' + row.id"
+                    (click)="toggleActive(row)"
+                  >
+                    <i class="ri-toggle-line" aria-hidden="true"></i>
+                    <span>
+                      {{
+                        (row.is_active === 1
+                          ? 'contentBlocks.actions.deactivate'
+                          : 'contentBlocks.actions.activate'
+                        ) | translate
+                      }}
+                    </span>
+                  </button>
 
-                <mat-divider />
-                <button
-                  *appHasPermission="permissions.destroy"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  [attr.data-testid]="'content-block-delete-' + row.id"
-                  (click)="confirmDelete(row)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'contentBlocks.actions.delete' | translate }}</span>
-                </button>
-              </mat-menu>
-            </span>
+                  <button
+                    *appHasPermission="permissions.destroy"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'content-block-delete-' + row.id"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'contentBlocks.actions.delete' | translate }}</span>
+                  </button>
+                </mat-menu>
+              </span>
+            }
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

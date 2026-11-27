@@ -4,11 +4,21 @@
 >
   @if (pageStatus() === 'ready') {
     <div entityCardActions class="campaign-actions">
-      <app-action-button variant="secondary" icon="ri-refresh-line" [disabled]="busy()" (clicked)="refresh()">
+      <app-action-button
+        variant="secondary"
+        icon="ri-refresh-line"
+        [disabled]="busy()"
+        (clicked)="refresh()"
+      >
         {{ 'notificationCampaigns.refresh' | translate }}
       </app-action-button>
       @if (canManage()) {
-        <app-action-button variant="primary" icon="ri-add-line" [disabled]="busy()" (clicked)="startDraft()">
+        <app-action-button
+          variant="primary"
+          icon="ri-add-line"
+          [disabled]="busy()"
+          (clicked)="startDraft()"
+        >
           {{ 'notificationCampaigns.newDraft' | translate }}
         </app-action-button>
       }
@@ -27,7 +37,10 @@
     @if (page(); as currentPage) {
       @if (currentPage.items.length) {
         <div class="campaign-table-wrap">
-          <table class="table align-middle">
+          <table
+            class="table align-middle"
+            [attr.aria-label]="'notificationCampaigns.title' | translate"
+          >
             <thead>
               <tr>
                 <th scope="col">{{ 'notificationCampaigns.campaign' | translate }}</th>
@@ -45,19 +58,23 @@
                     </button>
                   </td>
                   <td>{{ 'notificationCampaigns.status.' + row.status | translate }}</td>
-                  <td>{{ formatDate(row.scheduled_at) }}</td>
+                  <td>
+                    <bdi dir="ltr">{{ formatDate(row.scheduled_at) }}</bdi>
+                  </td>
                   <td>{{ row.recipients_count }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
-        <app-paginator
-          [data]="currentPage"
-          [pageSizeOptions]="pageSizes"
-          [disabled]="busy() || pageStatus() === 'loading'"
-          (pageChange)="load($event)"
-        />
+        @if (currentPage.pagination.last_page > 1) {
+          <app-paginator
+            [data]="currentPage"
+            [pageSizeOptions]="pageSizes"
+            [disabled]="busy() || pageStatus() === 'loading'"
+            (pageChange)="load($event)"
+          />
+        }
       } @else {
         <app-empty-state icon="ri-mail-line" [title]="'notificationCampaigns.empty' | translate" />
       }
@@ -95,30 +112,64 @@
             }
           </div>
         }
-        @if (canSend() && emailUnavailable() && (record.status === 'draft' || record.status === 'scheduled')) {
-          <app-alert tone="warning">{{ 'notificationCampaigns.emailUnavailable' | translate }}</app-alert>
+        @if (
+          canSend() &&
+          emailUnavailable() &&
+          (record.status === 'draft' || record.status === 'scheduled')
+        ) {
+          <app-alert tone="warning">{{
+            'notificationCampaigns.emailUnavailable' | translate
+          }}</app-alert>
         }
         <div class="campaign-actions">
           @if (canSend() && (record.status === 'draft' || record.status === 'scheduled')) {
             <label>
-              <span>{{ 'notificationCampaigns.scheduleTime' | translate: { zone: scheduleTimezone() } }}</span>
-              <input type="datetime-local" class="input-control" [formControl]="scheduledAt" />
+              <span>{{
+                'notificationCampaigns.scheduleTime' | translate: { zone: scheduleTimezone() }
+              }}</span>
+              <input
+                id="campaign-schedule-time"
+                type="datetime-local"
+                class="input-control"
+                [formControl]="scheduledAt"
+                [attr.aria-invalid]="error() === 'notificationCampaigns.futureDate' ? 'true' : null"
+                [attr.aria-describedby]="
+                  error() === 'notificationCampaigns.futureDate' ? 'campaign-schedule-error' : null
+                "
+              />
+              @if (error() === 'notificationCampaigns.futureDate') {
+                <span class="app-field-error" id="campaign-schedule-error" role="alert">{{
+                  'notificationCampaigns.futureDate' | translate
+                }}</span>
+              }
             </label>
             <app-action-button
               variant="secondary"
               icon="ri-calendar-line"
               [disabled]="busy() || emailUnavailable() || editor.dirty || !scheduledAt.value"
               (clicked)="execute('schedule')"
-            >{{ 'notificationCampaigns.schedule' | translate }}</app-action-button>
+              >{{ 'notificationCampaigns.schedule' | translate }}</app-action-button
+            >
             <app-action-button
               variant="primary"
               icon="ri-send-plane-line"
               [disabled]="busy() || emailUnavailable() || editor.dirty"
               (clicked)="execute('send')"
-            >{{ 'notificationCampaigns.sendNow' | translate }}</app-action-button>
+              >{{ 'notificationCampaigns.sendNow' | translate }}</app-action-button
+            >
           }
-          @if (canCancel() && (record.status === 'draft' || record.status === 'scheduled' || record.status === 'processing')) {
-            <app-action-button variant="secondary" icon="ri-close-line" [disabled]="busy()" (clicked)="execute('cancel')">
+          @if (
+            canCancel() &&
+            (record.status === 'draft' ||
+              record.status === 'scheduled' ||
+              record.status === 'processing')
+          ) {
+            <app-action-button
+              variant="secondary"
+              icon="ri-close-line"
+              [disabled]="busy()"
+              (clicked)="execute('cancel')"
+            >
               {{ 'notificationCampaigns.cancel' | translate }}
             </app-action-button>
           }
@@ -127,54 +178,145 @@
     }
 
     @if (canManage() && (!selected() || selected()?.status === 'draft')) {
-      <form class="campaign-detail" [formGroup]="editor" (ngSubmit)="save()">
-        <h3>{{ (selected() ? 'notificationCampaigns.editDraft' : 'notificationCampaigns.newDraft') | translate }}</h3>
+      <form
+        class="campaign-detail campaign-detail--editor"
+        [formGroup]="editor"
+        (ngSubmit)="save()"
+      >
+        <h3>
+          {{
+            (selected() ? 'notificationCampaigns.editDraft' : 'notificationCampaigns.newDraft')
+              | translate
+          }}
+        </h3>
         <fieldset [disabled]="busy()">
           <div class="campaign-fields">
             <label>
               <span>{{ 'notificationCampaigns.audience' | translate }}</span>
               <select class="input-control" formControlName="audience">
                 <option value="all">{{ 'notificationCampaigns.audienceAll' | translate }}</option>
-                <option value="selected">{{ 'notificationCampaigns.audienceSelected' | translate }}</option>
-                <option value="segment">{{ 'notificationCampaigns.audienceSegment' | translate }}</option>
+                <option value="selected">
+                  {{ 'notificationCampaigns.audienceSelected' | translate }}
+                </option>
+                <option value="segment">
+                  {{ 'notificationCampaigns.audienceSegment' | translate }}
+                </option>
               </select>
             </label>
             @if (editor.controls.audience.value === 'selected') {
               <label>
                 <span>{{ 'notificationCampaigns.customerIds' | translate }}</span>
-                <input type="text" class="input-control" formControlName="customerIds" dir="ltr" />
+                <input
+                  id="campaign-customer-ids"
+                  type="text"
+                  class="input-control"
+                  formControlName="customerIds"
+                  dir="ltr"
+                  [attr.aria-invalid]="
+                    error() === 'notificationCampaigns.idsValidation' ? 'true' : null
+                  "
+                  [attr.aria-describedby]="
+                    error() === 'notificationCampaigns.idsValidation'
+                      ? 'campaign-customer-ids-error'
+                      : null
+                  "
+                />
+                @if (error() === 'notificationCampaigns.idsValidation') {
+                  <span class="app-field-error" id="campaign-customer-ids-error" role="alert">{{
+                    'notificationCampaigns.idsValidation' | translate
+                  }}</span>
+                }
               </label>
             }
             @if (editor.controls.audience.value === 'segment') {
               <label>
                 <span>{{ 'notificationCampaigns.segment' | translate }}</span>
-                <select class="input-control" formControlName="segmentId">
-                  <option [ngValue]="null">{{ 'notificationCampaigns.selectSegment' | translate }}</option>
+                <select
+                  id="campaign-segment"
+                  class="input-control"
+                  formControlName="segmentId"
+                  [attr.aria-invalid]="
+                    error() === 'notificationCampaigns.segmentRequired' ? 'true' : null
+                  "
+                  [attr.aria-describedby]="
+                    error() === 'notificationCampaigns.segmentRequired'
+                      ? 'campaign-segment-error'
+                      : null
+                  "
+                >
+                  <option [ngValue]="null">
+                    {{ 'notificationCampaigns.selectSegment' | translate }}
+                  </option>
                   @for (segment of segments(); track segment.id) {
                     <option [ngValue]="segment.id">{{ segment.name }}</option>
                   }
                 </select>
+                @if (error() === 'notificationCampaigns.segmentRequired') {
+                  <span class="app-field-error" id="campaign-segment-error" role="alert">{{
+                    'notificationCampaigns.segmentRequired' | translate
+                  }}</span>
+                }
               </label>
             }
           </div>
 
           <div class="campaign-fields" formGroupName="translations">
             @for (locale of locales; track locale) {
+              @let titleControl = editor.controls.translations.controls[locale].controls.title;
+              @let messageControl = editor.controls.translations.controls[locale].controls.message;
               <fieldset [formGroupName]="locale">
                 <legend>{{ 'notificationCampaigns.language.' + locale | translate }}</legend>
                 <label>
                   <span>{{ 'notificationCampaigns.subject' | translate }}</span>
                   <input
-                    type="text" maxlength="255" class="input-control" formControlName="title"
-                    [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" required
+                    type="text"
+                    maxlength="255"
+                    class="input-control"
+                    formControlName="title"
+                    [attr.lang]="locale"
+                    [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                    required
+                    [attr.aria-invalid]="formAttempted() && titleControl.invalid ? 'true' : null"
+                    [attr.aria-describedby]="
+                      formAttempted() && titleControl.invalid
+                        ? 'campaign-title-' + locale + '-error'
+                        : null
+                    "
                   />
+                  @if (formAttempted() && titleControl.invalid) {
+                    <span
+                      class="app-field-error"
+                      [id]="'campaign-title-' + locale + '-error'"
+                      role="alert"
+                      >{{ 'notificationCampaigns.requiredField' | translate }}</span
+                    >
+                  }
                 </label>
                 <label>
                   <span>{{ 'notificationCampaigns.message' | translate }}</span>
                   <textarea
-                    class="input-control" rows="4" maxlength="5000" formControlName="message"
-                    [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" required
+                    class="input-control"
+                    rows="4"
+                    maxlength="5000"
+                    formControlName="message"
+                    [attr.lang]="locale"
+                    [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                    required
+                    [attr.aria-invalid]="formAttempted() && messageControl.invalid ? 'true' : null"
+                    [attr.aria-describedby]="
+                      formAttempted() && messageControl.invalid
+                        ? 'campaign-message-' + locale + '-error'
+                        : null
+                    "
                   ></textarea>
+                  @if (formAttempted() && messageControl.invalid) {
+                    <span
+                      class="app-field-error"
+                      [id]="'campaign-message-' + locale + '-error'"
+                      role="alert"
+                      >{{ 'notificationCampaigns.requiredField' | translate }}</span
+                    >
+                  }
                 </label>
               </fieldset>
             }
@@ -182,17 +324,51 @@
 
           <label>
             <span>{{ 'notificationCampaigns.actionUrl' | translate }}</span>
-            <input type="text" class="input-control" formControlName="actionUrl" dir="ltr" placeholder="/shop" />
+            <input
+              type="text"
+              class="input-control"
+              formControlName="actionUrl"
+              dir="ltr"
+              placeholder="/shop"
+              [attr.aria-invalid]="
+                formAttempted() && editor.controls.actionUrl.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                formAttempted() && editor.controls.actionUrl.invalid
+                  ? 'campaign-action-url-error'
+                  : null
+              "
+            />
+            @if (formAttempted() && editor.controls.actionUrl.invalid) {
+              <span class="app-field-error" id="campaign-action-url-error" role="alert">{{
+                'notificationCampaigns.pathValidation' | translate
+              }}</span>
+            }
           </label>
           <div class="campaign-actions">
-            <app-action-button variant="primary" icon="ri-save-line" [disabled]="busy()" type="submit">
+            <app-action-button
+              variant="primary"
+              icon="ri-save-line"
+              [disabled]="busy()"
+              type="submit"
+            >
               {{ 'notificationCampaigns.save' | translate }}
             </app-action-button>
-            <app-action-button variant="secondary" icon="ri-eye-line" [disabled]="busy()" (clicked)="previewDraft()">
+            <app-action-button
+              variant="secondary"
+              icon="ri-eye-line"
+              [disabled]="busy()"
+              (clicked)="previewDraft()"
+            >
               {{ 'notificationCampaigns.preview' | translate }}
             </app-action-button>
             @if (canSend()) {
-              <app-action-button variant="secondary" icon="ri-inbox-line" [disabled]="busy()" (clicked)="testDraft()">
+              <app-action-button
+                variant="secondary"
+                icon="ri-inbox-line"
+                [disabled]="busy()"
+                (clicked)="testDraft()"
+              >
                 {{ 'notificationCampaigns.test' | translate }}
               </app-action-button>
             }
@@ -203,7 +379,11 @@
       @if (preview(); as estimate) {
         <section class="campaign-detail" aria-live="polite">
           <h3>{{ 'notificationCampaigns.preview' | translate }}</h3>
-          <p>{{ 'notificationCampaigns.estimate' | translate: { count: estimate.estimated_recipients } }}</p>
+          <p>
+            {{
+              'notificationCampaigns.estimate' | translate: { count: estimate.estimated_recipients }
+            }}
+          </p>
           <div class="campaign-fields">
             @for (locale of locales; track locale) {
               <article [attr.lang]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
@@ -213,7 +393,9 @@
             }
           </div>
           @if (estimate.action_url) {
-            <p><bdi dir="ltr">{{ estimate.action_url }}</bdi></p>
+            <p>
+              <bdi dir="ltr">{{ estimate.action_url }}</bdi>
+            </p>
           }
         </section>
       }
@@ -222,17 +404,44 @@
         <form class="campaign-detail" [formGroup]="segmentForm" (ngSubmit)="saveSegment()">
           <h3>{{ 'notificationCampaigns.createSegment' | translate }}</h3>
           @if (segmentsError()) {
-            <app-alert tone="danger">{{ 'notificationCampaigns.segmentsError' | translate }}</app-alert>
-            <button type="button" mat-button (click)="loadSegments()">{{ 'actions.retry' | translate }}</button>
+            <app-alert tone="danger">{{
+              'notificationCampaigns.segmentsError' | translate
+            }}</app-alert>
+            <button type="button" mat-button (click)="loadSegments()">
+              {{ 'actions.retry' | translate }}
+            </button>
           }
           <fieldset class="campaign-fields" [disabled]="busy()">
             <label>
               <span>{{ 'notificationCampaigns.segmentName' | translate }}</span>
-              <input type="text" class="input-control" maxlength="100" formControlName="name" required />
+              <input
+                type="text"
+                class="input-control"
+                maxlength="100"
+                formControlName="name"
+                required
+                [attr.aria-invalid]="
+                  segmentAttempted() && segmentForm.controls.name.invalid ? 'true' : null
+                "
+                [attr.aria-describedby]="
+                  segmentAttempted() && segmentForm.controls.name.invalid
+                    ? 'campaign-segment-name-error'
+                    : null
+                "
+              />
+              @if (segmentAttempted() && segmentForm.controls.name.invalid) {
+                <span class="app-field-error" id="campaign-segment-name-error" role="alert">{{
+                  'notificationCampaigns.requiredField' | translate
+                }}</span>
+              }
             </label>
             <label>
               <span>{{ 'notificationCampaigns.segmentLanguage' | translate }}</span>
-              <select class="input-control" formControlName="language">
+              <select
+                id="campaign-segment-language"
+                class="input-control"
+                formControlName="language"
+              >
                 <option value="">{{ 'notificationCampaigns.anyLanguage' | translate }}</option>
                 <option value="en">{{ 'notificationCampaigns.language.en' | translate }}</option>
                 <option value="ar">{{ 'notificationCampaigns.language.ar' | translate }}</option>
@@ -240,10 +449,36 @@
             </label>
             <label>
               <span>{{ 'notificationCampaigns.purchasedLastDays' | translate }}</span>
-              <input type="number" class="input-control" min="1" max="365" formControlName="purchasedLastDays" />
+              <input
+                type="number"
+                class="input-control"
+                min="1"
+                max="365"
+                formControlName="purchasedLastDays"
+                [attr.aria-invalid]="
+                  segmentAttempted() && segmentForm.controls.purchasedLastDays.invalid
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  segmentAttempted() && segmentForm.controls.purchasedLastDays.invalid
+                    ? 'campaign-segment-days-error'
+                    : null
+                "
+              />
+              @if (segmentAttempted() && segmentForm.controls.purchasedLastDays.invalid) {
+                <span class="app-field-error" id="campaign-segment-days-error" role="alert">{{
+                  'notificationCampaigns.segmentValidation' | translate
+                }}</span>
+              }
             </label>
           </fieldset>
-          <app-action-button variant="secondary" icon="ri-save-line" [disabled]="busy()" type="submit">
+          <app-action-button
+            variant="secondary"
+            icon="ri-save-line"
+            [disabled]="busy()"
+            type="submit"
+          >
             {{ 'notificationCampaigns.saveSegment' | translate }}
           </app-action-button>
         </form>

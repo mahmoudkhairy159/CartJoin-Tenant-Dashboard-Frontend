@@ -4,12 +4,27 @@
     flex: 1 1 auto;
     flex-wrap: wrap;
     gap: var(--appSpace2);
+    align-items: center;
     justify-content: flex-end;
     min-inline-size: 0;
   }
 
-  .cms-list__filters {
-    min-width: 0;
+  .cms-list__toolbar > app-action-button {
+    order: 2;
+    flex: none;
+  }
+
+  .cms-list__utility {
+    padding: var(--appSpace4);
+    margin-block-end: var(--appSpace5);
+    border: 1px solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+    background: var(--appNeutralSoftColor);
+  }
+
+  .cms-list__utility-title {
+    margin-block-end: var(--appSpace3);
+    color: var(--appHeadingColor);
   }
 
   .cms-list__body {
@@ -24,7 +39,7 @@
   // A machine key or slug reads left-to-right in both languages.
   .cms-list__key {
     font-family: var(--appFontMono);
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
 
   .cms-list__grid {
@@ -40,10 +55,10 @@
   // One menu item's editor card. Nested items are indented by depth rather
   // than dragged, because ordering is `sort_order` and nesting is `parent_id`.
   .cms-list__item {
-    padding: 15px;
+    padding: var(--appSpace4);
     border: 1px solid var(--appBorderColor);
     border-radius: var(--appRadiusCard);
-    margin-bottom: 15px;
+    margin-block-end: var(--appSpace4);
     min-width: 0;
   }
 
@@ -51,15 +66,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--appSpace2);
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-block-end: var(--appSpace3);
   }
 
   .cms-list__item-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--appSpace2);
+  }
+
+  .cms-list__item-number {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--appTouchTarget);
+    color: var(--appHeadingColor);
   }
 
   // Free text can be arbitrarily long; the cell truncates and the full value
@@ -78,11 +100,15 @@
   // dashboard's webhook-list recipe.
   @media (max-width: 767px) {
     .cms-list__toolbar {
-      justify-content: stretch;
+      justify-content: flex-start;
     }
 
-    .cms-list__filters {
-      width: 100%;
+    .cms-list__toolbar > app-action-button {
+      flex: 1 1 100%;
+    }
+
+    .cms-list__utility {
+      padding: var(--appSpace3);
     }
 
     .cms-list__grid {

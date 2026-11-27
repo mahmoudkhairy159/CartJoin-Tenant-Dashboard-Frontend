@@ -70,6 +70,10 @@ export class CartRecoveryComponent {
     this.selected.set(id);
     this.form.reset();
   }
+  cancelSelection(): void {
+    this.selected.set(null);
+    this.form.reset();
+  }
   retry(): void {
     const id = this.selected();
     const reason = this.form.controls.reason.value.trim();

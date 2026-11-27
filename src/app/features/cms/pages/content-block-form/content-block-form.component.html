@@ -1,191 +1,278 @@
 <div class="cms-live-workspace">
-<mat-card class="mb-25 tagus-card">
-  <mat-card-header>
-    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
-  </mat-card-header>
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
 
-  <mat-card-content>
-    @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'contentBlocks.form.loading' | translate" />
-    } @else if (status() === 'not-found') {
-      <app-not-found-state
-        [title]="'contentBlocks.notFound.title' | translate"
-        [description]="'contentBlocks.notFound.description' | translate"
-        [actionLabel]="'contentBlocks.actions.backToList' | translate"
-        (action)="backToList()"
-      />
-    } @else if (status() === 'error') {
-      <app-error-state
-        [title]="'contentBlocks.form.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="content-block-form__summary">
-            {{ summary | translate }}
-          </app-alert>
-        }
+    <mat-card-content>
+      @if (status() === 'loading') {
+        <app-loading-block
+          layout="form"
+          [columnCount]="2"
+          [repeat]="3"
+          [label]="'contentBlocks.form.loading' | translate"
+        />
+      } @else if (status() === 'not-found') {
+        <app-not-found-state
+          [title]="'contentBlocks.notFound.title' | translate"
+          [description]="'contentBlocks.notFound.description' | translate"
+          [actionLabel]="'contentBlocks.actions.backToList' | translate"
+          (action)="backToList()"
+        />
+      } @else if (status() === 'error') {
+        <app-error-state
+          [title]="'contentBlocks.form.error.title' | translate"
+          [message]="loadError() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
+        />
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          @if (formError(); as summary) {
+            <app-alert tone="danger" data-testid="content-block-form__summary">
+              {{ summary | translate }}
+            </app-alert>
+          }
 
-        <div class="row">
-          <div class="col-lg-6">
+          <section class="cms-content-form__section" aria-labelledby="cms-block-details-title">
+            <h6 id="cms-block-details-title" class="cms-content-form__section-title">
+              {{ 'contentBlocks.detail.identity' | translate }}
+            </h6>
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-medium gray-color" for="content-block-key">
+                    {{ 'contentBlocks.form.fields.key' | translate }}<span>*</span>
+                  </label>
+                  <input
+                    id="content-block-key"
+                    class="input-control"
+                    type="text"
+                    dir="ltr"
+                    [maxlength]="keyMaxLength"
+                    formControlName="key"
+                    data-testid="content-block-key"
+                    [attr.aria-invalid]="form.controls.key.touched && form.controls.key.invalid"
+                    [attr.aria-describedby]="
+                      form.controls.key.touched && form.controls.key.invalid
+                        ? 'content-block-key-error'
+                        : 'content-block-key-hint'
+                    "
+                  />
+                  <p class="muted-color mt-8 mb-0" id="content-block-key-hint">
+                    {{ 'contentBlocks.form.hints.key' | translate }}
+                  </p>
+                  @if (form.controls.key.touched && form.controls.key.invalid) {
+                    <p class="app-field-error" id="content-block-key-error" role="alert">
+                      {{
+                        (form.controls.key.hasError('required')
+                          ? 'validation.required'
+                          : form.controls.key.hasError('maxlength')
+                            ? 'validation.maxLength'
+                            : 'validation.pattern'
+                        ) | translate
+                      }}
+                    </p>
+                  }
+
+                  <!-- Renaming a key empties wherever the old one was used. -->
+                  @if (!isCreateMode()) {
+                    <p class="muted-color mt-8 mb-0">
+                      {{ 'contentBlocks.form.hints.rename' | translate }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <div class="tagus-form-group">
+                  <span class="app-field-label" id="content-block-type-label">
+                    {{ 'contentBlocks.form.fields.type' | translate }}
+                  </span>
+                  <mat-select
+                    id="content-block-type"
+                    aria-labelledby="content-block-type-label"
+                    class="input-control"
+                    formControlName="type"
+                    data-testid="content-block-type"
+                  >
+                    @for (type of types; track type) {
+                      <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+                    } @empty {
+                      <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                    }
+                  </mat-select>
+                  <p class="muted-color mt-8 mb-0">
+                    {{ 'contentBlocks.form.hints.type' | translate }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="cms-content-form__section" aria-labelledby="cms-block-media-title">
+            <h6 id="cms-block-media-title" class="cms-content-form__section-title">
+              {{ 'contentBlocks.form.sections.media' | translate }}
+            </h6>
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-medium gray-color" for="content-block-key">
-                {{ 'contentBlocks.form.fields.key' | translate }}<span>*</span>
-              </label>
+              <label for="cms-block-image" class="d-block mb-8">{{
+                'cmsEditorial.imageUrl' | translate
+              }}</label>
+              @let imageInvalid =
+                form.controls.image_url.touched && form.controls.image_url.hasError('cmsUrl');
               <input
-                id="content-block-key"
+                id="cms-block-image"
                 class="input-control"
-                type="text"
+                formControlName="image_url"
                 dir="ltr"
-                [maxlength]="keyMaxLength"
-                formControlName="key"
-                data-testid="content-block-key"
+                maxlength="2048"
+                data-testid="cms-block-image-url"
+                [attr.aria-invalid]="imageInvalid"
+                [attr.aria-describedby]="imageInvalid ? 'cms-block-image-error' : null"
               />
-              <p class="muted-color mt-8 mb-0">{{ 'contentBlocks.form.hints.key' | translate }}</p>
-
-              <!-- Renaming a key empties wherever the old one was used. -->
-              @if (!isCreateMode()) {
-                <p class="muted-color mt-8 mb-0">
-                  {{ 'contentBlocks.form.hints.rename' | translate }}
+              @if (imageInvalid) {
+                <p class="app-field-error" id="cms-block-image-error" role="alert">
+                  {{ 'cmsEditorial.invalidImageUrl' | translate }}
                 </p>
               }
             </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <span class="app-field-label" id="content-block-type-label">
-                {{ 'contentBlocks.form.fields.type' | translate }}
-              </span>
-              <mat-select
-                id="content-block-type"
-                aria-labelledby="content-block-type-label"
-                class="input-control"
-                formControlName="type"
-                data-testid="content-block-type"
-              >
-                @for (type of types; track type) {
-                  <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
-                } @empty {
-                  <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
-                }
-              </mat-select>
-              <p class="muted-color mt-8 mb-0">{{ 'contentBlocks.form.hints.type' | translate }}</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="tagus-form-group">
-          <label for="cms-block-image" class="d-block mb-8">{{ 'cmsEditorial.imageUrl' | translate }}</label>
-          @let imageInvalid = form.controls.image_url.touched && form.controls.image_url.hasError('cmsUrl');
-          <input
-            id="cms-block-image"
-            class="input-control"
-            formControlName="image_url"
-            dir="ltr"
-            maxlength="2048"
-            data-testid="cms-block-image-url"
-            [attr.aria-invalid]="imageInvalid"
-            [attr.aria-describedby]="imageInvalid ? 'cms-block-image-error' : null"
-          />
-          @if (imageInvalid) {
-            <p class="app-field-error" id="cms-block-image-error" role="alert">{{ 'cmsEditorial.invalidImageUrl' | translate }}</p>
-          }
-        </div>
-        @if (form.controls.type.value === imageCtaType) {
-          <div class="tagus-form-group">
-            <label for="cms-block-link-url" class="d-block mb-8">{{ 'cmsEditorial.ctaDestination' | translate }}</label>
-            @let linkInvalid = form.controls.link_url.touched && form.controls.link_url.hasError('cmsUrl');
-            <input
-              id="cms-block-link-url"
-              class="input-control"
-              formControlName="link_url"
-              dir="ltr"
-              maxlength="2048"
-              data-testid="cms-block-link-url"
-              [attr.aria-invalid]="linkInvalid"
-              [attr.aria-describedby]="linkInvalid ? 'cms-block-link-url-error' : null"
-            />
-            @if (linkInvalid) {
-              <p class="app-field-error" id="cms-block-link-url-error" role="alert">{{ 'cmsEditorial.invalidLinkUrl' | translate }}</p>
-            }
-          </div>
-        }
-        @if (form.controls.type.value === productListType) {
-          <div class="tagus-form-group">
-            <app-entity-select
-              [formControl]="selectedProduct"
-              [label]="'cmsEditorial.product' | translate"
-              [placeholder]="'filters.selectPlaceholder' | translate"
-              [source]="productSource"
-            />
-            <app-action-button variant="secondary" [disabled]="productIds().length >= 12" (clicked)="addProduct()">
-              {{ 'cmsEditorial.addProduct' | translate }}
-            </app-action-button>
-            <ol>
-              @for (id of productIds(); track id) {
-                <li>
-                  <bdi>#{{ id }}</bdi>
-                  <app-action-button variant="secondary" (clicked)="removeProduct(id)">
-                    {{ 'navigationMenus.form.items.remove' | translate }}
-                  </app-action-button>
-                </li>
-              }
-            </ol>
-          </div>
-        }
-        @for (locale of ['en', 'ar']; track locale) {
-          <div class="tagus-form-group" [formGroupName]="locale" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'">
-            <label [attr.for]="'cms-block-title-' + locale" class="d-block mb-8">
-              {{ 'cmsEditorial.blockTitle' | translate }} · {{ locale.toUpperCase() }}
-            </label>
-            <input [id]="'cms-block-title-' + locale" class="input-control" formControlName="title" maxlength="255" />
-            @if (form.controls.type.value === htmlType) {
-              <app-rich-text-input formControlName="content" [label]="locale.toUpperCase()" />
-            } @else {
-              <label [attr.for]="'cms-block-body-' + locale" class="d-block mt-8 mb-8">
-                {{ 'cmsEditorial.blockBody' | translate }}
-              </label>
-              <textarea [id]="'cms-block-body-' + locale" class="input-control" formControlName="content" rows="7" maxlength="32000"></textarea>
-            }
-            <label [attr.for]="'cms-block-alt-' + locale" class="d-block mt-8 mb-8">{{ 'cmsEditorial.alt' | translate }}</label>
-            <input [id]="'cms-block-alt-' + locale" class="input-control" formControlName="image_alt" maxlength="255" />
             @if (form.controls.type.value === imageCtaType) {
-              <label [attr.for]="'cms-block-cta-' + locale" class="d-block mt-8 mb-8">{{ 'cmsEditorial.ctaLabel' | translate }}</label>
-              <input [id]="'cms-block-cta-' + locale" class="input-control" formControlName="cta_label" maxlength="255" />
+              <div class="tagus-form-group">
+                <label for="cms-block-link-url" class="d-block mb-8">{{
+                  'cmsEditorial.ctaDestination' | translate
+                }}</label>
+                @let linkInvalid =
+                  form.controls.link_url.touched && form.controls.link_url.hasError('cmsUrl');
+                <input
+                  id="cms-block-link-url"
+                  class="input-control"
+                  formControlName="link_url"
+                  dir="ltr"
+                  maxlength="2048"
+                  data-testid="cms-block-link-url"
+                  [attr.aria-invalid]="linkInvalid"
+                  [attr.aria-describedby]="linkInvalid ? 'cms-block-link-url-error' : null"
+                />
+                @if (linkInvalid) {
+                  <p class="app-field-error" id="cms-block-link-url-error" role="alert">
+                    {{ 'cmsEditorial.invalidLinkUrl' | translate }}
+                  </p>
+                }
+              </div>
+            }
+            @if (form.controls.type.value === productListType) {
+              <div class="tagus-form-group">
+                <app-entity-select
+                  [formControl]="selectedProduct"
+                  [label]="'cmsEditorial.product' | translate"
+                  [placeholder]="'filters.selectPlaceholder' | translate"
+                  [source]="productSource"
+                />
+                <app-action-button
+                  variant="secondary"
+                  [disabled]="selectedProduct.value === null || productIds().length >= 12"
+                  (clicked)="addProduct()"
+                >
+                  {{ 'cmsEditorial.addProduct' | translate }}
+                </app-action-button>
+                <ol class="cms-content-form__products">
+                  @for (id of productIds(); track id) {
+                    <li>
+                      <bdi>{{ productLabels().get(id) || '#' + id }}</bdi>
+                      <app-action-button variant="secondary" (clicked)="removeProduct(id)">
+                        {{ 'navigationMenus.form.items.remove' | translate }}
+                      </app-action-button>
+                    </li>
+                  }
+                </ol>
+              </div>
+            }
+          </section>
+
+          <div class="cms-content-form__section">
+            <p class="muted-color cms-content-form__hint">
+              {{ 'contentBlocks.form.hints.content' | translate }}
+            </p>
+            @for (locale of ['en', 'ar']; track locale) {
+              <section
+                class="tagus-form-group cms-content-form__locale"
+                [formGroupName]="locale"
+                [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                [attr.aria-labelledby]="'cms-block-locale-' + locale"
+              >
+                <h6 class="cms-content-form__section-title" [id]="'cms-block-locale-' + locale">
+                  {{ locale === 'ar' ? labels().ar : labels().en }}
+                </h6>
+                <label [attr.for]="'cms-block-title-' + locale" class="d-block mb-8">
+                  {{ 'cmsEditorial.blockTitle' | translate }} · {{ locale.toUpperCase() }}
+                </label>
+                <input
+                  [id]="'cms-block-title-' + locale"
+                  class="input-control"
+                  formControlName="title"
+                  maxlength="255"
+                />
+                @if (form.controls.type.value === htmlType) {
+                  <app-rich-text-input formControlName="content" [label]="locale.toUpperCase()" />
+                } @else {
+                  <label [attr.for]="'cms-block-body-' + locale" class="d-block mt-8 mb-8">
+                    {{ 'cmsEditorial.blockBody' | translate }}
+                  </label>
+                  <textarea
+                    [id]="'cms-block-body-' + locale"
+                    class="input-control"
+                    formControlName="content"
+                    rows="7"
+                    maxlength="32000"
+                  ></textarea>
+                }
+                <label [attr.for]="'cms-block-alt-' + locale" class="d-block mt-8 mb-8">{{
+                  'cmsEditorial.alt' | translate
+                }}</label>
+                <input
+                  [id]="'cms-block-alt-' + locale"
+                  class="input-control"
+                  formControlName="image_alt"
+                  maxlength="255"
+                />
+                @if (form.controls.type.value === imageCtaType) {
+                  <label [attr.for]="'cms-block-cta-' + locale" class="d-block mt-8 mb-8">{{
+                    'cmsEditorial.ctaLabel' | translate
+                  }}</label>
+                  <input
+                    [id]="'cms-block-cta-' + locale"
+                    class="input-control"
+                    formControlName="cta_label"
+                    maxlength="255"
+                  />
+                }
+              </section>
             }
           </div>
-        }
-
-
-
-        <div class="app-form-actions">
-          <app-action-button
-            type="submit"
-            variant="primary"
-            icon="ri-save-line"
-            testId="save-content-block"
-            [loading]="busy()"
-          >
-            {{ 'cmsLive.saveDraft' | translate }}
-          </app-action-button>
-          <app-action-button
-            type="button"
-            variant="secondary"
-            icon="ri-arrow-go-back-line"
-            testId="cancel-content-block"
-            (clicked)="backToList()"
-          >
-            {{ 'actions.cancel' | translate }}
-          </app-action-button>
-        </div>
-      </form>
-    }
-  </mat-card-content>
-</mat-card>
+          <div class="app-form-actions">
+            <app-action-button
+              type="submit"
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-content-block"
+              [loading]="busy()"
+            >
+              {{ 'cmsLive.saveDraft' | translate }}
+            </app-action-button>
+            <app-action-button
+              type="button"
+              variant="secondary"
+              icon="ri-arrow-go-back-line"
+              testId="cancel-content-block"
+              (clicked)="backToList()"
+            >
+              {{ 'actions.cancel' | translate }}
+            </app-action-button>
+          </div>
+        </form>
+      }
+    </mat-card-content>
+  </mat-card>
   @if (status() === 'ready') {
     <app-cms-live-preview kind="content-blocks" [recordId]="recordId()" [draft]="liveDraft()" />
   }

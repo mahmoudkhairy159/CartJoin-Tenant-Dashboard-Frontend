@@ -1,3 +1,98 @@
 @use '../shared-list' as list;
 
 @include list.storefront-list;
+
+.storefront-home__preview-panel {
+  display: grid;
+  gap: var(--appSpace3);
+  margin-block-end: var(--appSpace5);
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+}
+
+.storefront-home__preview-toolbar,
+.storefront-home__preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--appSpace3);
+}
+
+.storefront-home__preview-toolbar {
+  justify-content: space-between;
+}
+
+.storefront-home__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--appSpace3);
+  padding: var(--appSpace8) var(--appSpace4);
+  border: var(--appHairlineWidth) dashed var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appMutedSurfaceColor);
+  text-align: center;
+
+  > i {
+    color: var(--appMutedTextColor);
+    font-size: var(--cj-text-3xl);
+  }
+
+  p {
+    max-inline-size: 42ch;
+    margin: 0;
+  }
+}
+
+.storefront-home__section {
+  margin-block-end: var(--appSpace4);
+  padding: var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+
+  &:last-child {
+    margin-block-end: 0;
+  }
+}
+
+.storefront-home__section-header,
+.storefront-home__section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--appSpace2);
+}
+
+.storefront-home__section-header {
+  justify-content: space-between;
+  margin-block-end: var(--appSpace4);
+  padding-block-end: var(--appSpace3);
+  border-block-end: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.storefront-home__section-actions button {
+  min-inline-size: var(--appTouchTarget);
+  min-block-size: var(--appTouchTarget);
+}
+
+.storefront-home__section-fields > div {
+  min-inline-size: 0;
+}
+
+@media (max-width: 575px) {
+  .storefront-home__preview-toolbar,
+  .storefront-home__preview-actions,
+  .storefront-home__section-header {
+    align-items: stretch;
+  }
+
+  .storefront-home__preview-actions app-action-button {
+    flex: 1 1 auto;
+  }
+
+  .storefront-home__section-actions {
+    inline-size: 100%;
+  }
+}

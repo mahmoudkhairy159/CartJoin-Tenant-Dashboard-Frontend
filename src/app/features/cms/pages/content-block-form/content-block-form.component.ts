@@ -1,7 +1,14 @@
 import { CmsLivePreviewComponent } from '../../components/cms-live-preview/cms-live-preview.component';
-import { CmsPreviewBlock, CmsPreviewDraft, CmsPreviewLocale } from '../../components/cms-live-preview/cms-live-preview.model';
+import {
+  CmsPreviewBlock,
+  CmsPreviewDraft,
+  CmsPreviewLocale,
+} from '../../components/cms-live-preview/cms-live-preview.model';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { ProductPreview, ProductsApiService } from '@features/products/services/products-api.service';
+import {
+  ProductPreview,
+  ProductsApiService,
+} from '@features/products/services/products-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import {
   ChangeDetectionStrategy,
@@ -14,7 +21,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -133,6 +145,10 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   readonly selectedProduct = this.fb.control<number | null>(null);
   readonly productIds = signal<readonly number[]>([]);
   private readonly productPreviews = signal<readonly ProductPreview[]>([]);
+  readonly productLabels = computed(
+    () =>
+      new Map(this.productPreviews().map((product) => [product.id, product.name || product.slug])),
+  );
   private revision = 0;
 
   readonly form = this.fb.group({
@@ -148,8 +164,16 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
     is_active: this.fb.control(false),
     image_url: ['', [Validators.maxLength(2048), cmsUrlValidator({ httpsOnly: true })]],
     // Only submitted (and so only validated) for IMAGE_CTA; see the constructor.
-    link_url: ['', [Validators.maxLength(2048), (control: AbstractControl) =>
-      control.parent?.get('type')?.value === ContentBlockType.IMAGE_CTA ? cmsUrlValidator()(control) : null]],
+    link_url: [
+      '',
+      [
+        Validators.maxLength(2048),
+        (control: AbstractControl) =>
+          control.parent?.get('type')?.value === ContentBlockType.IMAGE_CTA
+            ? cmsUrlValidator()(control)
+            : null,
+      ],
+    ],
     en: this.localeGroup(),
     ar: this.localeGroup(),
   });
@@ -167,7 +191,11 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   readonly liveDraft = computed<CmsPreviewDraft>(() => {
     const form = this.liveForm();
     const formats: Record<number, CmsPreviewBlock['format']> = {
-      1: 'html', 2: 'text', 3: 'markdown', 4: 'image_cta', 5: 'product_list',
+      1: 'html',
+      2: 'text',
+      3: 'markdown',
+      4: 'image_cta',
+      5: 'product_list',
     };
     const variant = (locale: CmsPreviewLocale): { block: CmsPreviewBlock } => {
       const content = form[locale];
@@ -180,22 +208,25 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
         content: content.content,
         // The draft is unsaved, so there is no server-rendered HTML yet: strip
         // it through Angular's allowlist sanitizer before it leaves this frame.
-        rendered_html: form.type === ContentBlockType.HTML
-          ? this.sanitizer.sanitize(SecurityContext.HTML, content.content) ?? ''
-          : undefined,
+        rendered_html:
+          form.type === ContentBlockType.HTML
+            ? (this.sanitizer.sanitize(SecurityContext.HTML, content.content) ?? '')
+            : undefined,
         image_url: cmsSafeUrl(form.image_url, { httpsOnly: true }),
         image_alt: content.image_alt || null,
         link_url: cmsSafeUrl(form.link_url),
         cta_label: content.cta_label || null,
         products: this.liveProducts().flatMap((product) => {
           if (!product?.slug) return [];
-          return [{
-            id: product.id,
-            title: product.name || product.slug,
-            slug: product.slug,
-            href: '/product/' + encodeURIComponent(product.slug),
-            image_url: product.image_url,
-          }];
+          return [
+            {
+              id: product.id,
+              title: product.name || product.slug,
+              slug: product.slug,
+              href: '/product/' + encodeURIComponent(product.slug),
+              image_url: product.image_url,
+            },
+          ];
         }),
       };
       return { block };
@@ -204,19 +235,21 @@ export class ContentBlockFormComponent implements CanLeaveWithUnsavedChanges {
   });
 
   constructor() {
-    toObservable(this.productIds).pipe(
-      switchMap((ids) => {
-        const retained = this.productPreviews().filter((product) => ids.includes(product.id));
-        const missingIds = ids.filter((id) => !retained.some((product) => product.id === id));
-        return missingIds.length
-          ? this.productsApi.previewProducts(missingIds).pipe(
-              map((products) => [...retained, ...(products ?? [])]),
-              catchError(() => of(retained)),
-            )
-          : of(retained);
-      }),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe((products) => this.productPreviews.set(products));
+    toObservable(this.productIds)
+      .pipe(
+        switchMap((ids) => {
+          const retained = this.productPreviews().filter((product) => ids.includes(product.id));
+          const missingIds = ids.filter((id) => !retained.some((product) => product.id === id));
+          return missingIds.length
+            ? this.productsApi.previewProducts(missingIds).pipe(
+                map((products) => [...retained, ...(products ?? [])]),
+                catchError(() => of(retained)),
+              )
+            : of(retained);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((products) => this.productPreviews.set(products));
 
     this.form.controls.type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))

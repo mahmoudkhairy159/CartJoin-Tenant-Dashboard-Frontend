@@ -38,6 +38,24 @@
     vertical-align: bottom;
   }
 
+  .webhooks__endpoint {
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: 260px;
+    gap: var(--appSpace1);
+  }
+
+  .webhooks__endpoint-url {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--appMutedTextColor);
+    font-family: var(--appFontMono);
+    font-size: var(--appTextSmall);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   // The secret is revealed once and meant to be copied whole, so it wraps
   // rather than truncating.
   .webhooks__secret {
@@ -86,6 +104,33 @@
       font-size: var(--appTextSmall);
       color: var(--appTextColor);
       word-break: break-all;
+    }
+  }
+
+  .webhooks__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--appSpace2);
+    margin-block: var(--appSpace2);
+
+    > div {
+      min-inline-size: 0;
+      padding: var(--appSpace2);
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
+      background: var(--appMutedSurfaceColor);
+    }
+
+    dt {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--appHeadingColor);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
     }
   }
 
@@ -140,6 +185,15 @@
     // Stacked cards have the full row width; truncation only helps in a table.
     .webhooks__url {
       max-inline-size: none;
+      white-space: normal;
+    }
+
+    .webhooks__endpoint {
+      max-inline-size: none;
+    }
+
+    .webhooks__endpoint-url {
+      overflow-wrap: anywhere;
       white-space: normal;
     }
   }

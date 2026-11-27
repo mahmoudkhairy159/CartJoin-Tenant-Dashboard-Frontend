@@ -12,6 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ApiError } from '@core/models/api-error.model';
 import {
   DiscoveryApiService,
@@ -32,6 +33,7 @@ import {
     MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
+    EmptyStateComponent,
     TranslatePipe,
   ],
   templateUrl: './discovery.component.html',

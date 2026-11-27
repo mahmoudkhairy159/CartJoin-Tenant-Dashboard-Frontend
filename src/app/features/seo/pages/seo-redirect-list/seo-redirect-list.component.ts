@@ -3,13 +3,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   LOCALE_ID,
   OnInit,
   Signal,
+  afterNextRender,
   computed,
   inject,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -29,7 +33,12 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { SeoRedirectType, SeoRedirectTypeValues } from '@domain/enums/seo-redirect-type';
-import { SEO_PATH_MAX_LENGTH, SeoRedirect, SeoRedirectBulkAction, isSelfRedirect } from '@domain/models/seo.model';
+import {
+  SEO_PATH_MAX_LENGTH,
+  SeoRedirect,
+  SeoRedirectBulkAction,
+  isSelfRedirect,
+} from '@domain/models/seo.model';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { ProductsApiService } from '@features/products/services/products-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -51,9 +60,11 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PathCellComponent } from '@shared/components/path-cell/path-cell.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { ListPageController } from '@shared/utils/list-page';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -113,6 +124,7 @@ type RedirectDestination = 'path' | 'product';
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
+    PathCellComponent,
     SeoRedirectToolsComponent,
     StatusChipComponent,
   ],
@@ -132,6 +144,8 @@ export class SeoRedirectListComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly confirm = createConfirmAction();
   private readonly submitState = createAsyncFormSubmit();
+  private readonly injector = inject(Injector);
+  private readonly editorHost = viewChild<ElementRef<HTMLElement>>('editorHost');
 
   readonly permissions = SEO_PERMISSIONS;
   readonly pageSizeOptions = SEO_PAGE_SIZE_OPTIONS;
@@ -189,6 +203,7 @@ export class SeoRedirectListComponent implements OnInit {
     const dash = this.i18n.instant('seo.emptyValue');
 
     return [
+      { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
       { key: 'select', header: this.i18n.instant('seo.redirects.bulk.select') },
       { key: 'from_path', header: this.i18n.instant('seo.redirects.columns.from') },
       { key: 'to_path', header: this.i18n.instant('seo.redirects.columns.to') },
@@ -232,10 +247,11 @@ export class SeoRedirectListComponent implements OnInit {
   readonly form = this.fb.group({
     from_path: ['', [Validators.required, Validators.maxLength(SEO_PATH_MAX_LENGTH)]],
     to_path: ['', [Validators.required, Validators.maxLength(SEO_PATH_MAX_LENGTH)]],
-    target_product_id: this.fb.control<number | null>(
-      { value: null, disabled: true },
-      [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/u)],
-    ),
+    target_product_id: this.fb.control<number | null>({ value: null, disabled: true }, [
+      Validators.required,
+      Validators.min(1),
+      Validators.pattern(/^\d+$/u),
+    ]),
     type: this.fb.control<SeoRedirectType>(SeoRedirectType.MOVED_PERMANENTLY, Validators.required),
     is_active: this.fb.control(true),
   });
@@ -282,6 +298,7 @@ export class SeoRedirectListComponent implements OnInit {
       is_active: true,
     });
     this.submitState.setFormError(null);
+    afterNextRender(() => this.revealEditor(), { injector: this.injector });
   }
 
   startEdit(row: SeoRedirect): void {
@@ -295,6 +312,19 @@ export class SeoRedirectListComponent implements OnInit {
       is_active: this.isActive(row),
     });
     this.submitState.setFormError(null);
+    afterNextRender(() => this.revealEditor(), { injector: this.injector });
+  }
+
+  private revealEditor(): void {
+    const host = this.editorHost()?.nativeElement;
+    if (!host) return;
+    host.scrollIntoView?.({ block: 'center' });
+    host.querySelector<HTMLElement>('#redirect-from')?.focus({ preventScroll: true });
+  }
+
+  private focusInvalidField(): void {
+    const host = this.editorHost()?.nativeElement;
+    if (host) focusFirstInvalidControl(this.form, host);
   }
 
   setDestination(destination: RedirectDestination): void {
@@ -316,7 +346,11 @@ export class SeoRedirectListComponent implements OnInit {
 
   submit(): void {
     const target = this.editing();
-    if (!target || !this.submitState.begin(this.form)) {
+    if (!target) {
+      return;
+    }
+    if (!this.submitState.begin(this.form)) {
+      this.focusInvalidField();
       return;
     }
 
@@ -358,6 +392,7 @@ export class SeoRedirectListComponent implements OnInit {
       error: (error: ApiError) => {
         // A chain collapse or loop refusal arrives with the server's message.
         this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        afterNextRender(() => this.focusInvalidField(), { injector: this.injector });
       },
     });
   }
@@ -417,7 +452,9 @@ export class SeoRedirectListComponent implements OnInit {
       },
       () => {
         this.bulkBusy.set(true);
-        return this.api.bulkRedirects(ids, action, formWriteOptions()).pipe(finalize(() => this.bulkBusy.set(false)));
+        return this.api
+          .bulkRedirects(ids, action, formWriteOptions())
+          .pipe(finalize(() => this.bulkBusy.set(false)));
       },
       {
         success: `${key}.success`,

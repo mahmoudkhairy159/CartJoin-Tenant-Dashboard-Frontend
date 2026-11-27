@@ -1,6 +1,6 @@
 <mat-card class="mb-25 tagus-card">
   <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
-    <h5 class="mb-0">{{ 'storeSettings.title' | translate }}</h5>
+    <h5 class="mb-0">{{ 'storeSettings.editableTitle' | translate }}</h5>
 
     <!-- A save is owed: the screen has no other sign that anything changed. -->
     @if (isDirty()) {
@@ -100,28 +100,35 @@
                 <p class="muted-color mt-8 mb-0" [id]="hintId">{{ hint | translate }}</p>
               }
               @if (error) {
-                <p class="settings__field-error" [id]="errorId" [attr.data-testid]="errorId" role="alert">
+                <p class="app-field-error" [id]="errorId" [attr.data-testid]="errorId" role="alert">
                   {{ error | translate }}
                 </p>
               }
             } @else if (row.type === valueTypes.BOOLEAN) {
+              @let booleanError = fieldError(row.key);
+              @let booleanErrorId = 'setting-' + row.key + '-error';
               <mat-checkbox
                 [checked]="booleanOf(row.key)"
                 [attr.data-testid]="'setting-' + row.key"
                 (change)="setValue(row.key, $event.checked)"
-                [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
+                [attr.aria-invalid]="booleanError ? 'true' : null"
+                [attr.aria-describedby]="booleanError ? booleanErrorId : null"
               >
                 {{ labelFor(row) }}
               </mat-checkbox>
-              @if (fieldError(row.key); as error) {
+              @if (booleanError) {
                 <p
-                  class="settings__field-error"
-                  [attr.data-testid]="'setting-' + row.key + '-error'"
+                  class="app-field-error"
+                  [id]="booleanErrorId"
+                  [attr.data-testid]="booleanErrorId"
+                  role="alert"
                 >
-                  {{ error | translate }}
+                  {{ booleanError | translate }}
                 </p>
               }
             } @else {
+              @let inputError = fieldError(row.key);
+              @let inputErrorId = 'setting-' + row.key + '-error';
               <div class="tagus-form-group mb-0">
                 <label
                   class="d-block mb-12 fw-medium gray-color"
@@ -138,6 +145,8 @@
                     [ngModel]="valueOf(row.key)"
                     [ngModelOptions]="{ standalone: true }"
                     (ngModelChange)="setValue(row.key, $event)"
+                    [attr.aria-invalid]="inputError ? 'true' : null"
+                    [attr.aria-describedby]="inputError ? inputErrorId : null"
                   >
                     <option [ngValue]="null">{{ 'storeSettings.locales.inherit' | translate }}</option>
                     <option value="en">{{ 'storeSettings.locales.en' | translate }}</option>
@@ -152,7 +161,8 @@
                     dir="ltr"
                     [value]="valueOf(row.key)"
                     [attr.data-testid]="'setting-' + row.key"
-                    [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
+                    [attr.aria-invalid]="inputError ? 'true' : null"
+                    [attr.aria-describedby]="inputError ? inputErrorId : null"
                     (input)="setNumber(row.key, $any($event.target).value)"
                   />
                 } @else {
@@ -162,17 +172,20 @@
                     type="text"
                     [value]="valueOf(row.key)"
                     [attr.data-testid]="'setting-' + row.key"
-                    [attr.aria-invalid]="fieldError(row.key) ? 'true' : null"
+                    [attr.aria-invalid]="inputError ? 'true' : null"
+                    [attr.aria-describedby]="inputError ? inputErrorId : null"
                     (input)="setValue(row.key, $any($event.target).value)"
                   />
                 }
 
-                @if (fieldError(row.key); as error) {
+                @if (inputError) {
                   <p
-                    class="settings__field-error"
-                    [attr.data-testid]="'setting-' + row.key + '-error'"
+                    class="app-field-error"
+                    [id]="inputErrorId"
+                    [attr.data-testid]="inputErrorId"
+                    role="alert"
                   >
-                    {{ error | translate }}
+                    {{ inputError | translate }}
                   </p>
                 }
               </div>
@@ -209,7 +222,7 @@
           variant="primary"
           icon="ri-save-line"
           testId="save-store-settings"
-          [disabled]="saving() || revisionConflict()"
+          [disabled]="saving() || !isDirty() || revisionConflict()"
           (clicked)="save()"
         >
           {{ 'actions.save' | translate }}
@@ -219,6 +232,7 @@
           variant="secondary"
           icon="ri-refresh-line"
           testId="reload-store-settings"
+          [disabled]="saving() || !isDirty()"
           (clicked)="reload(true)"
         >
           {{ 'storeSettings.reload' | translate }}

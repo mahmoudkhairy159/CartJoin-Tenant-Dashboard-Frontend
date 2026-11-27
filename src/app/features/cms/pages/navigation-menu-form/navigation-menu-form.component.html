@@ -1,209 +1,228 @@
 <div class="cms-live-workspace">
-<mat-card class="mb-25 tagus-card">
-  <mat-card-header>
-    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
-  </mat-card-header>
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
 
-  <mat-card-content>
-    @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'navigationMenus.form.loading' | translate" />
-    } @else if (status() === 'not-found') {
-      <app-not-found-state
-        [title]="'navigationMenus.notFound.title' | translate"
-        [description]="'navigationMenus.notFound.description' | translate"
-        [actionLabel]="'navigationMenus.actions.backToList' | translate"
-        (action)="backToList()"
-      />
-    } @else if (status() === 'error') {
-      <app-error-state
-        [title]="'navigationMenus.form.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="navigation-menu-form__summary">
-            {{ summary | translate }}
-          </app-alert>
-        }
+    <mat-card-content>
+      @if (status() === 'loading') {
+        <app-loading-block
+          layout="form"
+          [columnCount]="2"
+          [repeat]="3"
+          [label]="'navigationMenus.form.loading' | translate"
+        />
+      } @else if (status() === 'not-found') {
+        <app-not-found-state
+          [title]="'navigationMenus.notFound.title' | translate"
+          [description]="'navigationMenus.notFound.description' | translate"
+          [actionLabel]="'navigationMenus.actions.backToList' | translate"
+          (action)="backToList()"
+        />
+      } @else if (status() === 'error') {
+        <app-error-state
+          [title]="'navigationMenus.form.error.title' | translate"
+          [message]="loadError() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
+        />
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          @if (formError(); as summary) {
+            <app-alert tone="danger" data-testid="navigation-menu-form__summary">
+              {{ summary | translate }}
+            </app-alert>
+          }
 
-        <div class="row">
-          <div class="col-lg-6">
-            <div class="tagus-form-group">
-              <span class="app-field-label" id="navigation-menu-location-label">
-                {{ 'navigationMenus.form.fields.location' | translate }}<span>*</span>
-              </span>
-              <mat-select id="navigation-menu-location" aria-labelledby="navigation-menu-location-label" class="input-control" formControlName="location" data-testid="navigation-menu-location">
-                <mat-option value="header">{{ 'cmsEditorial.locationHeader' | translate }}</mat-option>
-                <mat-option value="footer">{{ 'cmsEditorial.locationFooter' | translate }}</mat-option>
-                <mat-option value="mobile">{{ 'cmsEditorial.locationMobile' | translate }}</mat-option>
-                @if (legacyLocation(); as location) { <mat-option [value]="location">{{ location }}</mat-option> }
-              </mat-select>
-              <p class="muted-color mt-8 mb-0">
-                {{ 'navigationMenus.form.hints.location' | translate }}
-              </p>
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="tagus-form-group">
+                <span class="app-field-label" id="navigation-menu-location-label">
+                  {{ 'navigationMenus.form.fields.location' | translate }}<span>*</span>
+                </span>
+                <mat-select
+                  id="navigation-menu-location"
+                  aria-labelledby="navigation-menu-location-label"
+                  class="input-control"
+                  formControlName="location"
+                  data-testid="navigation-menu-location"
+                  [attr.aria-invalid]="
+                    form.controls.location.touched && form.controls.location.invalid
+                  "
+                  [attr.aria-describedby]="
+                    form.controls.location.touched && form.controls.location.invalid
+                      ? 'navigation-menu-location-error'
+                      : 'navigation-menu-location-hint'
+                  "
+                >
+                  <mat-option value="header">{{
+                    'cmsEditorial.locationHeader' | translate
+                  }}</mat-option>
+                  <mat-option value="footer">{{
+                    'cmsEditorial.locationFooter' | translate
+                  }}</mat-option>
+                  <mat-option value="mobile">{{
+                    'cmsEditorial.locationMobile' | translate
+                  }}</mat-option>
+                  @if (legacyLocation(); as location) {
+                    <mat-option [value]="location">{{ location }}</mat-option>
+                  }
+                </mat-select>
+                <p class="muted-color mt-8 mb-0" id="navigation-menu-location-hint">
+                  {{ 'navigationMenus.form.hints.location' | translate }}
+                </p>
+                @if (form.controls.location.touched && form.controls.location.invalid) {
+                  <p class="app-field-error" id="navigation-menu-location-error" role="alert">
+                    {{
+                      (form.controls.location.hasError('required')
+                        ? 'validation.required'
+                        : 'validation.pattern'
+                      ) | translate
+                    }}
+                  </p>
+                }
+              </div>
             </div>
           </div>
 
-
-        </div>
-
-        <!--
+          <!--
           Both locales go through the shared locale-tab control, which owns the
           per-locale `dir` and brings an invalid locale forward on a failed
           submit — a required Arabic name can no longer fail silently behind a
           tab the operator never opened.
         -->
-        <app-translatable-input
-          [form]="form"
-          [locales]="translatableLocales()"
-          [fields]="translatableFields()"
-        />
+          <app-translatable-input
+            [form]="form"
+            [locales]="translatableLocales()"
+            [fields]="translatableFields()"
+          />
 
-        <section class="mt-25">
-          <div class="cms-list__item-header">
-            <h6 class="mb-0">{{ 'navigationMenus.form.items.title' | translate }}</h6>
-            <app-action-button
-              type="button"
-              variant="secondary"
-              icon="ri-add-fill"
-              testId="add-navigation-item"
-              (clicked)="addItem()"
-            >
-              {{ 'navigationMenus.form.items.add' | translate }}
-            </app-action-button>
-          </div>
+          <section class="cms-menu-form__items">
+            <div class="cms-list__item-header">
+              <h6 class="mb-0">{{ 'navigationMenus.form.items.title' | translate }}</h6>
+              <app-action-button
+                type="button"
+                variant="secondary"
+                icon="ri-add-fill"
+                testId="add-navigation-item"
+                (clicked)="addItem()"
+              >
+                {{ 'navigationMenus.form.items.add' | translate }}
+              </app-action-button>
+            </div>
 
-          <!-- Saving replaces the whole set; anything removed here is deleted. -->
-          <p class="muted-color mb-15">
-            {{ 'navigationMenus.form.items.replaceWarning' | translate }}
-          </p>
+            <!-- Saving replaces the whole set; anything removed here is deleted. -->
+            <p class="muted-color mb-15">
+              {{ 'navigationMenus.form.items.replaceWarning' | translate }}
+            </p>
 
-          @if (items.length === 0) {
-            <p class="muted-color mb-15">{{ 'navigationMenus.form.items.empty' | translate }}</p>
-          }
+            @if (items.length === 0) {
+              <p class="muted-color mb-15">{{ 'navigationMenus.form.items.empty' | translate }}</p>
+            }
 
-          @for (item of items.controls; track item) {
-            <article class="cms-list__item" [formGroup]="item">
-              <div class="cms-list__item-header">
-                <span class="fw-medium">
-                  <app-bidi-translate
-                    [key]="'navigationMenus.form.items.position'"
-                    [params]="{ position: $index + 1 }"
-                  />
-                </span>
-
-                <div class="cms-list__item-actions">
-                  <button
-                    type="button"
-                    mat-button
-                    class="gray"
-                    [disabled]="$index === 0"
-                    [attr.data-testid]="'navigation-item-up-' + $index"
-                    (click)="move($index, -1)"
-                  >
-                    {{ 'navigationMenus.form.items.moveUp' | translate }}
-                  </button>
-                  <button
-                    type="button"
-                    mat-button
-                    class="gray"
-                    [disabled]="$index === items.length - 1"
-                    [attr.data-testid]="'navigation-item-down-' + $index"
-                    (click)="move($index, 1)"
-                  >
-                    {{ 'navigationMenus.form.items.moveDown' | translate }}
-                  </button>
-                  <button
-                    type="button"
-                    mat-button
-                    class="gray"
-                    [attr.data-testid]="'navigation-item-remove-' + $index"
-                    (click)="removeItem($index)"
-                  >
-                    {{ 'navigationMenus.form.items.remove' | translate }}
-                  </button>
-                </div>
-              </div>
-
-              <div class="row">
-                <div class="col-lg-6">
-                  <div class="tagus-form-group">
-                    <label
-                      class="d-block mb-12 fw-medium gray-color"
-                      [attr.for]="'navigation-item-label-' + $index"
-                    >
-                      {{ 'cmsEditorial.labelEn' | translate }}<span>*</span>
-                    </label>
-                    <input
-                      [id]="'navigation-item-label-' + $index"
-                      class="input-control"
-                      type="text"
-                      [maxlength]="labelMaxLength"
-                      formControlName="label"
-                      [attr.data-testid]="'navigation-item-label-' + $index"
+            @for (item of items.controls; track item) {
+              <article class="cms-list__item" [formGroup]="item">
+                <div class="cms-list__item-header">
+                  <span class="fw-medium cms-list__item-number">
+                    <app-bidi-translate
+                      [key]="'navigationMenus.form.items.position'"
+                      [params]="{ position: $index + 1 }"
                     />
+                  </span>
+
+                  <div class="cms-list__item-actions">
+                    <button
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [disabled]="$index === 0"
+                      [attr.data-testid]="'navigation-item-up-' + $index"
+                      (click)="move($index, -1)"
+                    >
+                      {{ 'navigationMenus.form.items.moveUp' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [disabled]="$index === items.length - 1"
+                      [attr.data-testid]="'navigation-item-down-' + $index"
+                      (click)="move($index, 1)"
+                    >
+                      {{ 'navigationMenus.form.items.moveDown' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      mat-button
+                      class="gray"
+                      [attr.data-testid]="'navigation-item-remove-' + $index"
+                      (click)="removeItem($index)"
+                    >
+                      {{ 'navigationMenus.form.items.remove' | translate }}
+                    </button>
                   </div>
                 </div>
 
-                <div class="col-lg-6">
-                  <div class="tagus-form-group">
-                    <span
-                      class="app-field-label"
-                      [id]="('navigation-item-kind-' + $index) + '-label'"
-                    >
-                      {{ 'navigationMenus.form.items.linkKind' | translate }}
-                    </span>
-                    <!-- The API infers the link type; the form picks the shape. -->
-                    <mat-select
-                      [id]="'navigation-item-kind-' + $index"
-                      [aria-labelledby]="('navigation-item-kind-' + $index) + '-label'"
-                      class="input-control"
-                      formControlName="link_kind"
-                      [attr.data-testid]="'navigation-item-kind-' + $index"
-                    >
-                      @for (kind of linkKinds; track kind) {
-                        <mat-option [value]="kind">{{ labels().linkKinds[kind] }}</mat-option>
-                      } @empty {
-                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                <div class="row">
+                  <div class="col-lg-6">
+                    <div class="tagus-form-group">
+                      <label
+                        class="d-block mb-12 fw-medium gray-color"
+                        [attr.for]="'navigation-item-label-' + $index"
+                      >
+                        {{ 'cmsEditorial.labelEn' | translate }}<span>*</span>
+                      </label>
+                      <input
+                        [id]="'navigation-item-label-' + $index"
+                        class="input-control"
+                        type="text"
+                        [maxlength]="labelMaxLength"
+                        formControlName="label"
+                        [attr.data-testid]="'navigation-item-label-' + $index"
+                        [attr.aria-invalid]="
+                          item.controls.label.touched && item.controls.label.invalid
+                        "
+                        [attr.aria-describedby]="
+                          item.controls.label.touched && item.controls.label.invalid
+                            ? 'navigation-item-label-error-' + $index
+                            : null
+                        "
+                      />
+                      @if (item.controls.label.touched && item.controls.label.invalid) {
+                        <p
+                          class="app-field-error"
+                          [id]="'navigation-item-label-error-' + $index"
+                          role="alert"
+                        >
+                          {{
+                            (item.controls.label.hasError('required')
+                              ? 'validation.required'
+                              : 'validation.maxLength'
+                            ) | translate
+                          }}
+                        </p>
                       }
-                    </mat-select>
+                    </div>
                   </div>
-                </div>
 
-                <div class="col-lg-6">
-                  <div class="tagus-form-group">
-                    <label class="d-block mb-12" [attr.for]="'navigation-item-ar-' + $index">{{ 'cmsEditorial.labelAr' | translate }}</label>
-                    <input [id]="'navigation-item-ar-' + $index" class="input-control" formControlName="label_ar" dir="rtl" [maxlength]="labelMaxLength" />
-                  </div>
-                </div>
-                @if (item.touched && item.hasError('missingDestination')) {
-                  <p role="alert">{{ 'cmsEditorial.chooseDestination' | translate }}</p>
-                }
-                @if (item.controls.unavailable.value) {
-                  <p class="muted-color">{{ 'cmsEditorial.unavailableTarget' | translate }}</p>
-                }
-                @if (item.controls.link_kind.value === 'entity') {
                   <div class="col-lg-6">
                     <div class="tagus-form-group">
                       <span
                         class="app-field-label"
-                        [id]="('navigation-item-entity-type-' + $index) + '-label'"
+                        [id]="'navigation-item-kind-' + $index + '-label'"
                       >
-                        {{ 'navigationMenus.form.items.entityType' | translate }}
+                        {{ 'navigationMenus.form.items.linkKind' | translate }}
                       </span>
+                      <!-- The API infers the link type; the form picks the shape. -->
                       <mat-select
-                        [id]="'navigation-item-entity-type-' + $index"
-                        [aria-labelledby]="('navigation-item-entity-type-' + $index) + '-label'"
+                        [id]="'navigation-item-kind-' + $index"
+                        [aria-labelledby]="'navigation-item-kind-' + $index + '-label'"
                         class="input-control"
-                        formControlName="entity_type"
-                        (selectionChange)="item.controls.entity_id.setValue(null)"
-                        [attr.data-testid]="'navigation-item-entity-type-' + $index"
+                        formControlName="link_kind"
+                        [attr.data-testid]="'navigation-item-kind-' + $index"
                       >
-                        @for (type of entityTypes; track type) {
-                          <mat-option [value]="type">{{ labels().entityTypes[type] }}</mat-option>
+                        @for (kind of linkKinds; track kind) {
+                          <mat-option [value]="kind">{{ labels().linkKinds[kind] }}</mat-option>
                         } @empty {
                           <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                         }
@@ -212,176 +231,240 @@
                   </div>
 
                   <div class="col-lg-6">
-                    <!--
+                    <div class="tagus-form-group">
+                      <label class="d-block mb-12" [attr.for]="'navigation-item-ar-' + $index">{{
+                        'cmsEditorial.labelAr' | translate
+                      }}</label>
+                      <input
+                        [id]="'navigation-item-ar-' + $index"
+                        class="input-control"
+                        formControlName="label_ar"
+                        dir="rtl"
+                        [maxlength]="labelMaxLength"
+                      />
+                    </div>
+                  </div>
+                  @if (item.touched && item.hasError('missingDestination')) {
+                    <div class="col-lg-12">
+                      <p
+                        class="app-field-error"
+                        [id]="'navigation-item-destination-error-' + $index"
+                        role="alert"
+                      >
+                        {{ 'cmsEditorial.chooseDestination' | translate }}
+                      </p>
+                    </div>
+                  }
+                  @if (item.controls.unavailable.value) {
+                    <div class="col-lg-12">
+                      <p class="muted-color">{{ 'cmsEditorial.unavailableTarget' | translate }}</p>
+                    </div>
+                  }
+                  @if (item.controls.link_kind.value === 'entity') {
+                    <div class="col-lg-6">
+                      <div class="tagus-form-group">
+                        <span
+                          class="app-field-label"
+                          [id]="'navigation-item-entity-type-' + $index + '-label'"
+                        >
+                          {{ 'navigationMenus.form.items.entityType' | translate }}
+                        </span>
+                        <mat-select
+                          [id]="'navigation-item-entity-type-' + $index"
+                          [aria-labelledby]="'navigation-item-entity-type-' + $index + '-label'"
+                          class="input-control"
+                          formControlName="entity_type"
+                          (selectionChange)="item.controls.entity_id.setValue(null)"
+                          [attr.data-testid]="'navigation-item-entity-type-' + $index"
+                        >
+                          @for (type of entityTypes; track type) {
+                            <mat-option [value]="type">{{ labels().entityTypes[type] }}</mat-option>
+                          } @empty {
+                            <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                          }
+                        </mat-select>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <!--
                       Two pickers rather than one: the option feeds differ, and
                       the API validates the id against the chosen table.
                     -->
-                    @if (item.controls.entity_type.value === cmsPageType) {
-                      <app-entity-select
-                        formControlName="entity_id"
-                        [label]="'navigationMenus.form.items.page' | translate"
-                        [placeholder]="'filters.selectPlaceholder' | translate"
-                        [source]="pageSource"
-                      />
-                    } @else if (item.controls.entity_type.value === productType) {
-                      <app-entity-select
-                        formControlName="entity_id"
-                        [label]="'cmsEditorial.product' | translate"
-                        [placeholder]="'filters.selectPlaceholder' | translate"
-                        [source]="productSource"
-                      />
-                    } @else {
-                      <app-entity-select
-                        formControlName="entity_id"
-                        [label]="'navigationMenus.form.items.category' | translate"
-                        [placeholder]="'filters.selectPlaceholder' | translate"
-                        [source]="categorySource"
-                        createRoute="/categories/new"
-                      />
-                      <!-- A CMS page has no detail screen here, so only the
+                      @if (item.controls.entity_type.value === cmsPageType) {
+                        <app-entity-select
+                          formControlName="entity_id"
+                          [label]="'navigationMenus.form.items.page' | translate"
+                          [placeholder]="'filters.selectPlaceholder' | translate"
+                          [source]="pageSource"
+                        />
+                      } @else if (item.controls.entity_type.value === productType) {
+                        <app-entity-select
+                          formControlName="entity_id"
+                          [label]="'cmsEditorial.product' | translate"
+                          [placeholder]="'filters.selectPlaceholder' | translate"
+                          [source]="productSource"
+                        />
+                      } @else {
+                        <app-entity-select
+                          formControlName="entity_id"
+                          [label]="'navigationMenus.form.items.category' | translate"
+                          [placeholder]="'filters.selectPlaceholder' | translate"
+                          [source]="categorySource"
+                          createRoute="/categories/new"
+                        />
+                        <!-- A CMS page has no detail screen here, so only the
                            category variant offers a link, and only once one is
                            chosen. -->
-                      @if (
-                        item.controls.entity_type.value === categoryType &&
-                        item.controls.entity_id.value
-                      ) {
-                        <p class="muted-color mt-8 mb-0">
-                          <app-entity-link
-                            type="category"
-                            [id]="item.controls.entity_id.value"
-                            [attr.data-testid]="'navigation-item-category-link-' + $index"
-                          >
-                            {{ 'navigationMenus.form.items.viewCategory' | translate }}
-                          </app-entity-link>
-                        </p>
+                        @if (
+                          item.controls.entity_type.value === categoryType &&
+                          item.controls.entity_id.value
+                        ) {
+                          <p class="muted-color mt-8 mb-0">
+                            <app-entity-link
+                              type="category"
+                              [id]="item.controls.entity_id.value"
+                              [attr.data-testid]="'navigation-item-category-link-' + $index"
+                            >
+                              {{ 'navigationMenus.form.items.viewCategory' | translate }}
+                            </app-entity-link>
+                          </p>
+                        }
                       }
-                    }
-                  </div>
-                }
-
-                @if (item.controls.link_kind.value === 'external') {
-                  <div class="col-lg-12">
-                    <div class="tagus-form-group">
-                      <label
-                        class="d-block mb-12 fw-medium gray-color"
-                        [attr.for]="'navigation-item-url-' + $index"
-                      >
-                        {{ 'navigationMenus.form.items.url' | translate }}
-                      </label>
-                      <input
-                        [id]="'navigation-item-url-' + $index"
-                        class="input-control"
-                        type="text"
-                        dir="ltr"
-                        [maxlength]="urlMaxLength"
-                        formControlName="url"
-                        [attr.aria-invalid]="item.touched && item.hasError('missingDestination')"
-                        [attr.data-testid]="'navigation-item-url-' + $index"
-                      />
-                      <p class="muted-color mt-8 mb-0">
-                        {{ 'navigationMenus.form.items.urlHint' | translate }}
-                      </p>
                     </div>
-                  </div>
-                }
+                  }
 
-                <div class="col-lg-4">
-                  <div class="tagus-form-group">
-                    <span
-                      class="app-field-label"
-                      [id]="('navigation-item-parent-' + $index) + '-label'"
-                    >
-                      {{ 'navigationMenus.form.items.parent' | translate }}
-                    </span>
-                    <!--
+                  @if (item.controls.link_kind.value === 'external') {
+                    <div class="col-lg-12">
+                      <div class="tagus-form-group">
+                        <label
+                          class="d-block mb-12 fw-medium gray-color"
+                          [attr.for]="'navigation-item-url-' + $index"
+                        >
+                          {{ 'navigationMenus.form.items.url' | translate }}
+                        </label>
+                        <input
+                          [id]="'navigation-item-url-' + $index"
+                          class="input-control"
+                          type="text"
+                          dir="ltr"
+                          [maxlength]="urlMaxLength"
+                          formControlName="url"
+                          [attr.aria-invalid]="item.touched && item.hasError('missingDestination')"
+                          [attr.aria-describedby]="
+                            item.touched && item.hasError('missingDestination')
+                              ? 'navigation-item-destination-error-' + $index
+                              : 'navigation-item-url-hint-' + $index
+                          "
+                          [attr.data-testid]="'navigation-item-url-' + $index"
+                        />
+                        <p
+                          class="muted-color mt-8 mb-0"
+                          [id]="'navigation-item-url-hint-' + $index"
+                        >
+                          {{ 'navigationMenus.form.items.urlHint' | translate }}
+                        </p>
+                      </div>
+                    </div>
+                  }
+
+                  <div class="col-lg-4">
+                    <div class="tagus-form-group">
+                      <span
+                        class="app-field-label"
+                        [id]="'navigation-item-parent-' + $index + '-label'"
+                      >
+                        {{ 'navigationMenus.form.items.parent' | translate }}
+                      </span>
+                      <!--
                       Only saved items are offered: a `parent_id` outside the
                       surviving set is nulled by the API without complaint.
                     -->
-                    <mat-select
-                      [id]="'navigation-item-parent-' + $index"
-                      [aria-labelledby]="('navigation-item-parent-' + $index) + '-label'"
-                      class="input-control"
-                      formControlName="parent_client_id"
-                      [attr.data-testid]="'navigation-item-parent-' + $index"
-                    >
-                      <mat-option [value]="null">
-                        {{ 'navigationMenus.form.items.noParent' | translate }}
-                      </mat-option>
-                      @for (parent of parentsFor($index); track parent.id) {
-                        <mat-option [value]="parent.id">{{ parent.label }}</mat-option>
-                      } @empty {
-                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
-                      }
-                    </mat-select>
-                    <p class="muted-color mt-8 mb-0">
-                      {{ 'cmsEditorial.parentHint' | translate }}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="col-lg-4">
-                  <div class="tagus-form-group">
-                    <span
-                      class="app-field-label"
-                      [id]="('navigation-item-target-' + $index) + '-label'"
-                    >
-                      {{ 'navigationMenus.form.items.target' | translate }}
-                    </span>
-                    <mat-select
-                      [id]="'navigation-item-target-' + $index"
-                      [aria-labelledby]="('navigation-item-target-' + $index) + '-label'"
-                      class="input-control"
-                      formControlName="target"
-                      [attr.data-testid]="'navigation-item-target-' + $index"
-                    >
-                      @for (target of targets; track target) {
-                        <mat-option [value]="target">
-                          <bdi dir="ltr">{{ target }}</bdi>
+                      <mat-select
+                        [id]="'navigation-item-parent-' + $index"
+                        [aria-labelledby]="'navigation-item-parent-' + $index + '-label'"
+                        class="input-control"
+                        formControlName="parent_client_id"
+                        [attr.data-testid]="'navigation-item-parent-' + $index"
+                      >
+                        <mat-option [value]="null">
+                          {{ 'navigationMenus.form.items.noParent' | translate }}
                         </mat-option>
-                      } @empty {
-                        <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
-                      }
-                    </mat-select>
+                        @for (parent of parentsFor($index); track parent.id) {
+                          <mat-option [value]="parent.id">{{ parent.label }}</mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                        }
+                      </mat-select>
+                      <p class="muted-color mt-8 mb-0">
+                        {{ 'cmsEditorial.parentHint' | translate }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-4">
+                    <div class="tagus-form-group">
+                      <span
+                        class="app-field-label"
+                        [id]="'navigation-item-target-' + $index + '-label'"
+                      >
+                        {{ 'navigationMenus.form.items.target' | translate }}
+                      </span>
+                      <mat-select
+                        [id]="'navigation-item-target-' + $index"
+                        [aria-labelledby]="'navigation-item-target-' + $index + '-label'"
+                        class="input-control"
+                        formControlName="target"
+                        [attr.data-testid]="'navigation-item-target-' + $index"
+                      >
+                        @for (target of targets; track target) {
+                          <mat-option [value]="target">
+                            <bdi dir="ltr">{{ target }}</bdi>
+                          </mat-option>
+                        } @empty {
+                          <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-lg-4 d-flex align-items-center">
+                    <mat-checkbox
+                      formControlName="is_active"
+                      [attr.data-testid]="'navigation-item-active-' + $index"
+                    >
+                      {{ 'navigationMenus.form.items.isActive' | translate }}
+                    </mat-checkbox>
                   </div>
                 </div>
+              </article>
+            }
+          </section>
 
-                <div class="col-lg-4 d-flex align-items-center">
-                  <mat-checkbox
-                    formControlName="is_active"
-                    [attr.data-testid]="'navigation-item-active-' + $index"
-                  >
-                    {{ 'navigationMenus.form.items.isActive' | translate }}
-                  </mat-checkbox>
-                </div>
-              </div>
-            </article>
-          }
-        </section>
-
-        <div class="app-form-actions">
-          <app-action-button
-            type="submit"
-            variant="primary"
-            icon="ri-save-line"
-            testId="save-navigation-menu"
-            [loading]="busy()"
-          >
-            {{ 'cmsLive.saveDraft' | translate }}
-          </app-action-button>
-          <app-action-button
-            type="button"
-            variant="secondary"
-            icon="ri-arrow-go-back-line"
-            testId="cancel-navigation-menu"
-            (clicked)="backToList()"
-          >
-            {{ 'actions.cancel' | translate }}
-          </app-action-button>
-        </div>
-      </form>
-    }
-  </mat-card-content>
-</mat-card>
+          <div class="app-form-actions">
+            <app-action-button
+              type="submit"
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-navigation-menu"
+              [loading]="busy()"
+            >
+              {{ 'cmsLive.saveDraft' | translate }}
+            </app-action-button>
+            <app-action-button
+              type="button"
+              variant="secondary"
+              icon="ri-arrow-go-back-line"
+              testId="cancel-navigation-menu"
+              (clicked)="backToList()"
+            >
+              {{ 'actions.cancel' | translate }}
+            </app-action-button>
+          </div>
+        </form>
+      }
+    </mat-card-content>
+  </mat-card>
   @if (status() === 'ready') {
     <app-cms-live-preview kind="navigation-menus" [recordId]="recordId()" [draft]="liveDraft()" />
   }

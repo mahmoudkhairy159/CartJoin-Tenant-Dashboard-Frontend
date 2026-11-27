@@ -237,13 +237,13 @@
             <button type="button" mat-button class="webhooks__metrics-action" (click)="loadMetrics()">{{ 'webhooks.metrics.action' | translate }}</button>
           </div>
           @if (metrics(); as stats) {
-            <p>
-              {{ 'webhooks.metrics.attempts' | translate }} {{ stats.attempts_24h }} ·
-              {{ 'webhooks.metrics.success' | translate }} {{ stats.success_rate_24h === null ? dash() : stats.success_rate_24h + '%' }} ·
-              {{ 'webhooks.metrics.latency' | translate }} {{ stats.average_duration_ms_24h ?? dash() }} ·
-              {{ 'webhooks.metrics.backlog' | translate }} {{ stats.backlog }} ·
-              {{ 'webhooks.metrics.overdue' | translate }} {{ stats.overdue }}
-            </p>
+            <dl class="webhooks__metrics">
+              <div><dt>{{ 'webhooks.metrics.attempts' | translate }}</dt><dd>{{ stats.attempts_24h }}</dd></div>
+              <div><dt>{{ 'webhooks.metrics.success' | translate }}</dt><dd>{{ stats.success_rate_24h === null ? dash() : stats.success_rate_24h + '%' }}</dd></div>
+              <div><dt>{{ 'webhooks.metrics.latency' | translate }}</dt><dd>{{ stats.average_duration_ms_24h ?? dash() }}</dd></div>
+              <div><dt>{{ 'webhooks.metrics.backlog' | translate }}</dt><dd>{{ stats.backlog }}</dd></div>
+              <div><dt>{{ 'webhooks.metrics.overdue' | translate }}</dt><dd>{{ stats.overdue }}</dd></div>
+            </dl>
           }
           @if (deliveryStatus() === 'loading' && !deliveries()) {
             <app-loading-block layout="table" [columnCount]="(deliveryColumns()).length" [label]="'webhooks.deliveries.loading' | translate" />

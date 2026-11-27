@@ -10,51 +10,15 @@
 @if (saved()) {
   <app-alert class="billing-notice" tone="success">{{ 'billing.saved' | translate }}</app-alert>
 }
+@if (paymentReturnInvoice(); as paymentInvoice) {
+  <app-alert class="billing-notice" tone="info" role="status">
+    {{ paymentInvoice.number }} · {{ paymentInvoice.status_label }}
+  </app-alert>
+}
 <div class="billing-grid">
   <div>
     @if (sections().overview === 'loading' && !overview()) {
-      <ng-container *appHasPermission="'subscriptions.manage'">
-  @if (earlyRenewalAvailable()) {
-    <button type="button" [disabled]="busy()" (click)="earlyRenewal()">{{ 'billing.earlyRenewal' | translate }}</button>
-  }
-</ng-container>
-<ng-container *appHasPermission="'subscriptions.manage'">
-  @if (automaticRenewalState()?.enabled) {
-    <button type="button" [disabled]="busy()" (click)="changeAutomaticRenewal(false)">{{ 'billing.automaticRenewalDisable' | translate }}</button>
-  }
-  @if (capacityPacks(); as packs) {
-    @if (packs.offers.length || packs.current.length) {
-      <fieldset>
-        <legend>{{ 'billing.capacityPacks' | translate }}</legend>
-        <label>{{ 'billing.staff' | translate }}
-          <select [(ngModel)]="staffPack">
-            <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
-            @for (pack of packs.offers; track pack.id) {
-              @if (pack.resource === 'staff') {
-                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
-              }
-            }
-          </select>
-        </label>
-        <label>{{ 'billing.branches' | translate }}
-          <select [(ngModel)]="branchPack">
-            <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
-            @for (pack of packs.offers; track pack.id) {
-              @if (pack.resource === 'branches') {
-                <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
-              }
-            }
-          </select>
-        </label>
-        <button type="button" [disabled]="busy()" (click)="saveCapacityPacks()">{{ 'billing.schedulePacks' | translate }}</button>
-      </fieldset>
-    }
-  }
-</ng-container>
-@if (paymentReturnInvoice(); as paymentInvoice) {
-  <p role="status">{{ paymentInvoice.number }} · {{ paymentInvoice.status_label }}</p>
-}
-<mat-card class="tagus-card billing-card mb-25" aria-busy="true">
+      <mat-card class="tagus-card billing-card mb-25" aria-busy="true">
         <mat-card-header><h5>{{ 'billing.title' | translate }}</h5></mat-card-header>
         <mat-card-content>
           <cj-skeleton kind="text" [repeat]="4" [label]="'billing.loading' | translate" />
@@ -440,6 +404,59 @@
     </mat-card>
   </aside>
 </div>
+@if (renewalControlsAvailable()) {
+  <mat-card class="tagus-card billing-card mb-25" *appHasPermission="'subscriptions.manage'">
+    <mat-card-header>
+      <h5>{{ 'billing.renewalControls' | translate }}</h5>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="billing-actions">
+        @if (earlyRenewalAvailable()) {
+          <app-action-button variant="secondary" [disabled]="busy()" (clicked)="earlyRenewal()">
+            {{ 'billing.earlyRenewal' | translate }}
+          </app-action-button>
+        }
+        @if (automaticRenewalState()?.enabled) {
+          <app-action-button variant="secondary" [disabled]="busy()" (clicked)="changeAutomaticRenewal(false)">
+            {{ 'billing.automaticRenewalDisable' | translate }}
+          </app-action-button>
+        }
+      </div>
+      @if (capacityPacks(); as packs) {
+        @if (packs.offers.length || packs.current.length) {
+          <fieldset class="billing-pack-fieldset">
+            <legend>{{ 'billing.capacityPacks' | translate }}</legend>
+            <div class="billing-pack-options">
+              <label>{{ 'billing.staff' | translate }}
+                <select class="input-control" [(ngModel)]="staffPack" [disabled]="busy()">
+                  <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
+                  @for (pack of packs.offers; track pack.id) {
+                    @if (pack.resource === 'staff') {
+                      <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
+                    }
+                  }
+                </select>
+              </label>
+              <label>{{ 'billing.branches' | translate }}
+                <select class="input-control" [(ngModel)]="branchPack" [disabled]="busy()">
+                  <option [ngValue]="null">{{ 'billing.noPack' | translate }}</option>
+                  @for (pack of packs.offers; track pack.id) {
+                    @if (pack.resource === 'branches') {
+                      <option [ngValue]="pack.id">+{{ pack.units }} · {{ pack.price | money }} {{ pack.currency_code }}</option>
+                    }
+                  }
+                </select>
+              </label>
+            </div>
+            <app-action-button variant="secondary" [disabled]="busy()" (clicked)="saveCapacityPacks()">
+              {{ 'billing.schedulePacks' | translate }}
+            </app-action-button>
+          </fieldset>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+}
 <app-billing-notification-settings />
 <mat-card class="tagus-card billing-card mb-25">
   <mat-card-header>

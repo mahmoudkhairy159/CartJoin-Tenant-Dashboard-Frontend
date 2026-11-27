@@ -1,3 +1,60 @@
 @use '../shared-list' as list;
 
 @include list.cms-list;
+
+.cms-content-form__section + .cms-content-form__section {
+  margin-block-start: var(--appSpace5);
+  padding-block-start: var(--appSpace5);
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.cms-content-form__section-title {
+  margin-block-end: var(--appSpace4);
+  color: var(--appHeadingColor);
+  font-size: var(--cj-text-md);
+  font-weight: var(--cj-weight-semibold);
+}
+
+.cms-content-form__hint {
+  margin-block-end: var(--appSpace4);
+}
+
+.cms-content-form__locale {
+  min-inline-size: 0;
+  padding: var(--appSpace4);
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appNeutralSoftColor);
+}
+
+.cms-content-form__locale + .cms-content-form__locale {
+  margin-block-start: var(--appSpace4);
+}
+
+.cms-content-form__products {
+  display: grid;
+  gap: var(--appSpace2);
+  margin: var(--appSpace3) 0 0;
+  padding-inline-start: var(--appSpace5);
+}
+
+.cms-content-form__products li {
+  min-inline-size: 0;
+  padding: var(--appSpace2) var(--appSpace3);
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+}
+
+.cms-content-form__products li bdi {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  margin-inline-end: var(--appSpace2);
+}
+
+@media (max-width: 767px) {
+  .cms-content-form__locale {
+    padding: var(--appSpace3);
+  }
+}

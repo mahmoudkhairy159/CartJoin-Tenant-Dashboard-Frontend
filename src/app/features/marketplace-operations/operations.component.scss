@@ -41,6 +41,8 @@
 /* Look comes from the shared Material tab theme (_ui-kit.scss "Mat Tabs");
    only the strip's spacing is local, matching .app-detail-tabs__subnav. */
 .operations-tabs {
+  max-inline-size: 100%;
+  overflow-x: auto;
   margin-block: var(--cj-space-6) var(--cj-space-4);
 }
 
@@ -100,7 +102,15 @@
 }
 
 .operations-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: start;
+  gap: var(--cj-space-3);
   margin-block: var(--cj-space-5);
+}
+
+.operations-filters app-action-button {
+  align-self: center;
 }
 
 .operations-subheading {
@@ -323,6 +333,10 @@ legend {
 }
 
 @media (max-width: 767.98px) {
+  .operations-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .operations-metrics,
   .operations-policy-copy {
     grid-template-columns: minmax(0, 1fr);

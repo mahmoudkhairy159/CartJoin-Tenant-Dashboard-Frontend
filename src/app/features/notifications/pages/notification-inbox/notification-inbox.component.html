@@ -1,5 +1,5 @@
 <app-entity-card
-  [title]="'notifications.inbox.title' | translate"
+  [title]="'notifications.inbox.collectionTitle' | translate"
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-start inbox__toolbar">
@@ -14,19 +14,25 @@
     />
 
     <!-- Not gated: an operator's own inbox needs no permission. -->
-    <app-action-button
-      variant="secondary"
-      icon="ri-check-double-line"
-      testId="mark-all-as-read"
-      [disabled]="markingAll() || markingId() !== null || !hasUnread()"
-      (clicked)="markAllAsRead()"
-    >
-      {{ 'notifications.inbox.markAllAsRead' | translate }}
-    </app-action-button>
+    @if (hasUnread()) {
+      <app-action-button
+        variant="secondary"
+        icon="ri-check-double-line"
+        testId="mark-all-as-read"
+        [disabled]="markingAll() || markingId() !== null || !hasUnread()"
+        (clicked)="markAllAsRead()"
+      >
+        {{ 'notifications.inbox.markAllAsRead' | translate }}
+      </app-action-button>
+    }
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'notifications.inbox.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'notifications.inbox.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'notifications.inbox.error.title' | translate"
@@ -66,6 +72,12 @@
             >
           </ng-template>
 
+          <ng-template appDataTableCell="message" let-row>
+            <span class="inbox__text" [title]="row.message || dash()">{{
+              row.message || dash()
+            }}</span>
+          </ng-template>
+
           <ng-template appDataTableCell="channel" let-row>
             <span>{{ channelLabels()[row.channel] ?? row.channel }}</span>
           </ng-template>
@@ -93,29 +105,36 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <a
-              mat-button
-              class="gray"
-              [routerLink]="detailLink(row)"
-              [attr.data-testid]="'notification-open-' + row.id"
-            >
-              {{ 'notifications.inbox.open' | translate }}
-            </a>
-            @if (!row.is_read) {
+            <span class="inbox__row-actions">
+              <a
+                mat-button
+                class="gray"
+                [routerLink]="detailLink(row)"
+                [attr.data-testid]="'notification-open-' + row.id"
+              >
+                {{ 'notifications.inbox.open' | translate }}
+              </a>
+              @if (!row.is_read) {
+                <button
+                  type="button"
+                  mat-button
+                  class="gray"
+                  [disabled]="markingId() !== null || markingAll()"
+                  [attr.data-testid]="'notification-mark-read-' + row.id"
+                  (click)="markAsRead(row)"
+                >
+                  {{ 'notifications.inbox.markAsRead' | translate }}
+                </button>
+              }
               <button
                 type="button"
                 mat-button
-                class="gray"
                 [disabled]="markingId() !== null || markingAll()"
-                [attr.data-testid]="'notification-mark-read-' + row.id"
-                (click)="markAsRead(row)"
+                (click)="dismiss(row)"
               >
-                {{ 'notifications.inbox.markAsRead' | translate }}
+                {{ 'actions.dismiss' | translate }}
               </button>
-            }
-            <button type="button" mat-button [disabled]="markingId() !== null || markingAll()" (click)="dismiss(row)">
-              {{ 'actions.dismiss' | translate }}
-            </button>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

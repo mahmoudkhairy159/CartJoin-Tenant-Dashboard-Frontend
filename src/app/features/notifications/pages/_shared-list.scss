@@ -55,6 +55,16 @@
     margin-bottom: 15px;
   }
 
+  .inbox__topic[aria-busy='true'] {
+    opacity: 0.7;
+  }
+
+  .inbox__channel-summary {
+    padding-inline-start: var(--appSpace2);
+    border-inline-start: thin solid var(--appBorderColor);
+    margin-block-start: var(--appSpace2);
+  }
+
   .inbox__topic-header {
     display: flex;
     flex-wrap: wrap;
@@ -80,6 +90,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
+  }
+
+  .inbox__row-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--appSpace1);
   }
 
   // At 375px the toolbar has no room to sit at the end, and a 320px minimum

@@ -80,7 +80,7 @@
     "labelEn": "English label",
     "labelAr": "Arabic label",
     "unavailableTarget": "This destination is not available to visitors.",
-    "parentHint": "Choose a parent from this menu, including new items.",
+    "parentHint": "Choose a saved item in this menu as the parent. Save new items before nesting them.",
     "product": "Product",
     "title": "Editorial tools",
     "held": "This content is on a platform moderation hold.",
@@ -138,6 +138,7 @@
       "findProduct": "Find a product",
       "search": "Search",
       "product": "Product",
+      "empty": "No products match this search.",
       "submit": "Submit selected offer",
       "pages": "Product pages"
     },
@@ -865,6 +866,8 @@
     "discovery": "Global discovery"
   },
   "notificationCampaigns": {
+    "requiredField": "This field is required.",
+    "pathValidation": "Enter a relative storefront path beginning with /, up to 512 characters.",
     "refresh": "Refresh",
     "audienceModes": {
       "all": "All eligible customers",
@@ -1046,6 +1049,7 @@
     },
     "inbox": {
       "title": "My notifications",
+      "collectionTitle": "Messages for your account",
       "loading": "Loading your notifications",
       "markAllAsRead": "Mark all as read",
       "allMarkedAsRead": "All your notifications are marked as read",
@@ -1067,7 +1071,7 @@
       "error": {
         "title": "Preferences unavailable"
       },
-      "description": "Choose which topics you hear about, and how. These settings are yours alone — they do not affect anyone else on the team",
+      "description": "Turn notification topics on or off for your account. In-app is the only channel you can configure here; these settings do not affect your team.",
       "subscribe": "Turn on",
       "unsubscribe": "Turn off",
       "subscribed": "You will now hear about this topic",
@@ -8407,6 +8411,7 @@
       },
       "tools": {
         "title": "Redirect tools",
+        "expand": "Test a path or manage CSV files",
         "path": "Storefront path to test",
         "test": "Test redirect",
         "noMatch": "No active redirect matches this path",
@@ -8687,6 +8692,10 @@
       "colorDefaultHint": "Shown colors are the storefront defaults. Leave a field empty to inherit its default.",
       "colorError": "Enter six hexadecimal digits after #.",
       "identity": "Site identity",
+      "sectionNav": {
+        "hero": "Home introduction",
+        "colors": "Color palettes"
+      },
       "hero": {
         "en": "Home introduction in English",
         "ar": "Home introduction in Arabic"
@@ -9030,6 +9039,7 @@
     },
     "list": {
       "title": "Pages",
+      "collectionTitle": "Storefront pages",
       "loading": "Loading pages",
       "error": {
         "title": "Pages unavailable"
@@ -9149,6 +9159,7 @@
     },
     "list": {
       "title": "Content blocks",
+      "collectionTitle": "Reusable blocks",
       "loading": "Loading blocks",
       "error": {
         "title": "Blocks unavailable"
@@ -9166,6 +9177,9 @@
     "form": {
       "createTitle": "Add block",
       "editTitle": "Edit block",
+      "sections": {
+        "media": "Media and products"
+      },
       "loading": "Loading the block",
       "error": {
         "title": "Block unavailable"
@@ -9253,6 +9267,7 @@
     },
     "list": {
       "title": "Navigation menus",
+      "collectionTitle": "Menus by location",
       "loading": "Loading menus",
       "error": {
         "title": "Menus unavailable"
@@ -9868,6 +9883,7 @@
     },
     "guestCheckoutLink": "Manage guest checkout in Storefront settings",
     "title": "Store settings",
+    "editableTitle": "Preferences you can change",
     "emptyValue": "—",
     "loading": "Loading your settings",
     "description": "These settings apply to your whole store. The field list comes from the platform, so it may grow over time",
@@ -10131,6 +10147,7 @@
     "automaticRenewalConsent": "Allow CartJoin to charge the card saved for this invoice at renewal, up to this invoice amount. You can turn this off at any time.",
     "automaticRenewalEnable": "Enable automatic renewal",
     "automaticRenewalDisable": "Disable automatic renewal",
+    "renewalControls": "Renewal options",
     "capacityPacks": "Capacity packs",
     "noPack": "No pack",
     "schedulePacks": "Schedule for renewal",
@@ -10223,7 +10240,8 @@
       "shipping_origin": "Shipping origin",
       "payment_method": "Payment method",
       "published_catalog": "Published catalog",
-      "package": "Package enrollment"
+      "package": "Package enrollment",
+      "active_term": "Active package term"
     },
     "invoices": "Platform subscription invoices",
     "invoiceSeparation": "These invoices cover CartJoin services. They are separate from customer orders and vendor settlements.",
@@ -10598,8 +10616,10 @@
       "leave": "Leave early access"
     },
     "reason": "Reason for the change",
+    "reasonHint": "Required when saving defaults or individual access changes.",
     "title": "Feature controls",
     "features": "Package features",
+    "finishDraft": "Save or discard the current edits before choosing another feature.",
     "loading": "Loading feature controls",
     "loadFailed": "Feature controls could not be loaded",
     "empty": "No package features are available to configure.",
@@ -10652,6 +10672,7 @@
     }
   },
   "cartRecovery": {
+    "reasonError": "Enter a reason of at least three characters.",
     "title": "Abandoned cart reminder checks",
     "description": "Check which carts qualify for reminders and review test attempts for your store.",
     "testOnly": "Test adapter only. Acceptance records are not delivered messages, recovered orders or revenue.",

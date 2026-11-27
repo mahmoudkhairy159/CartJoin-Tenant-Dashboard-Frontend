@@ -1,0 +1,22 @@
+.webhooks__reconciliation-endpoint {
+  display: inline-block;
+  max-inline-size: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.webhooks__reconciliation-references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace1) var(--appSpace2);
+}
+
+@media (max-width: 767px) {
+  .webhooks__reconciliation-endpoint {
+    max-inline-size: none;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

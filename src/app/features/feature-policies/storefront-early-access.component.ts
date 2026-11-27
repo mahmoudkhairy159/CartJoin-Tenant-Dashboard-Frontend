@@ -6,6 +6,7 @@ import { finalize } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 
 interface EarlyAccessChoice {
@@ -16,7 +17,7 @@ interface EarlyAccessChoice {
 @Component({
   selector: 'app-storefront-early-access',
   standalone: true,
-  imports: [ActionButtonComponent, EntityCardComponent, TranslatePipe],
+  imports: [ActionButtonComponent, EntityCardComponent, LoadingBlockComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-entity-card [title]="'featurePolicies.earlyAccess.title' | translate">
@@ -38,7 +39,7 @@ interface EarlyAccessChoice {
           </app-action-button>
         }
       } @else {
-        <p role="status">{{ 'featurePolicies.loading' | translate }}</p>
+        <app-loading-block layout="cards" [label]="'featurePolicies.loading' | translate" />
       }
     </app-entity-card>
   `,

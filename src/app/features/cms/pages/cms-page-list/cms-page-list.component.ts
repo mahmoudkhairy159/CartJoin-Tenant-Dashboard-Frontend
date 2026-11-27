@@ -10,7 +10,6 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -77,7 +76,6 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-views';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -137,6 +135,12 @@ export class CmsPageListComponent implements OnInit {
 
   readonly statusLabels = translatedComputed(() => cmsPageStatusLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('cmsPages.emptyValue'));
+  readonly hasRowActions = computed(() => {
+    const role = this.session.tenantAdmin()?.role;
+    return [this.permissions.update, this.permissions.publish, this.permissions.destroy].some(
+      (key) => this.permissionService.has(role, key),
+    );
+  });
 
   readonly columns = translatedComputed<readonly DataTableColumn<CmsPage>[]>(() => {
     const dash = this.i18n.instant('cmsPages.emptyValue');
@@ -166,7 +170,15 @@ export class CmsPageListComponent implements OnInit {
         cell: (row) => row.sort_order ?? dash,
         align: 'end',
       },
-      { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
+      ...(this.hasRowActions()
+        ? [
+            {
+              key: 'actions',
+              header: this.i18n.instant('table.columns.actions'),
+              align: 'end' as const,
+            },
+          ]
+        : []),
     ];
   });
 

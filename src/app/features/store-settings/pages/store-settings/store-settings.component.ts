@@ -326,7 +326,7 @@ export class StoreSettingsComponent implements CanLeaveWithUnsavedChanges {
 
   private updateValues(changes: TenantSettingsPayload): void {
     this.values.update((current) => ({ ...current, ...changes }));
-    this.dirty.set(true);
+    this.dirty.set(Object.keys(tenantSettingsDiff(this.record(), this.values())).length > 0);
     if (!this.revisionConflict()) this.formError.set(null);
     this.fieldErrors.update((errors) =>
       Object.fromEntries(Object.entries(errors).filter(([key]) => !Object.hasOwn(changes, key))),

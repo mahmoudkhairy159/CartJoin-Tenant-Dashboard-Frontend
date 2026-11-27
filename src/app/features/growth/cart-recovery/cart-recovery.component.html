@@ -68,19 +68,32 @@
               [id]="'recovery-reason-' + row.id"
               formControlName="reason"
               rows="3"
+              minlength="3"
               maxlength="500"
-              [attr.aria-describedby]="'recovery-hint-' + row.id"
+              [attr.aria-invalid]="form.controls.reason.touched && form.controls.reason.invalid ? 'true' : null"
+              [attr.aria-describedby]="form.controls.reason.touched && form.controls.reason.invalid ? 'recovery-error-' + row.id : 'recovery-hint-' + row.id"
             ></textarea>
             <p class="recovery-hint" [id]="'recovery-hint-' + row.id">{{ 'cartRecovery.reasonHint' | translate }}</p>
-            <app-action-button type="submit" variant="primary" [disabled]="form.invalid">{{
-              'cartRecovery.retry' | translate
-            }}</app-action-button>
+            @if (form.controls.reason.touched && form.controls.reason.invalid) {
+              <p class="app-field-error" [id]="'recovery-error-' + row.id" role="alert">
+                {{ 'cartRecovery.reasonError' | translate }}
+              </p>
+            }
+            <div class="recovery-form__actions">
+              <app-action-button type="submit" variant="primary">
+                {{ 'cartRecovery.retry' | translate }}
+              </app-action-button>
+              <app-action-button type="button" variant="text" (clicked)="cancelSelection()">
+                {{ 'actions.cancel' | translate }}
+              </app-action-button>
+            </div>
           </form>
         }
       </article>
     } @empty {
       <p class="recovery-empty">{{ 'cartRecovery.empty' | translate }}</p>
     }
+    @if (result.last_page > 1) {
     <nav class="recovery-pagination" [attr.aria-label]="'cartRecovery.pagination' | translate">
       <app-action-button
         variant="secondary"
@@ -96,5 +109,6 @@
         >{{ 'cartRecovery.next' | translate }}</app-action-button
       >
     </nav>
+    }
   }
 </app-entity-card>

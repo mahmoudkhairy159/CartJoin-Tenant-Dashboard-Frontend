@@ -74,10 +74,25 @@
           </app-alert>
         }
 
-        <label for="webhook-name" class="gray-color fw-medium">{{ 'webhooks.verification.name' | translate }}</label>
-        <input id="webhook-name" class="form-control mb-15" type="text" formControlName="name" maxlength="120" />
+        <div class="tagus-form-group mb-15">
+          <label for="webhook-name" class="d-block mb-12 fw-medium gray-color">
+            {{ 'webhooks.verification.name' | translate }}
+          </label>
+          <input
+            id="webhook-name"
+            class="input-control"
+            type="text"
+            formControlName="name"
+            maxlength="120"
+            [attr.aria-invalid]="nameError() ? 'true' : null"
+            [attr.aria-describedby]="nameError() ? 'webhook-name-error' : null"
+          />
+          @if (nameError(); as error) {
+            <p class="app-field-error" id="webhook-name-error" role="alert">{{ error | translate }}</p>
+          }
+        </div>
 
-        <fieldset class="webhooks__events">
+        <fieldset class="webhooks__events" [attr.aria-invalid]="formError() === 'webhooks.form.errors.noEvents' ? 'true' : null" [attr.aria-describedby]="formError() === 'webhooks.form.errors.noEvents' ? 'webhook-events-error' : null">
           <legend class="fw-medium gray-color mb-12">
             {{ 'webhooks.form.fields.events' | translate }}<span>*</span>
           </legend>
@@ -102,6 +117,11 @@
               </mat-checkbox>
             }
           </div>
+          @if (formError() === 'webhooks.form.errors.noEvents') {
+            <p class="app-field-error" id="webhook-events-error" role="alert">
+              {{ 'webhooks.form.errors.noEvents' | translate }}
+            </p>
+          }
         </fieldset>
 
         <div class="mb-15">

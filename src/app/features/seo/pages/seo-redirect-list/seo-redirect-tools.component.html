@@ -1,168 +1,198 @@
 <app-entity-card class="d-block mt-25" [title]="'seo.redirects.tools.title' | translate">
-  <div class="row">
-    <div class="col-lg-6">
-      <form class="tagus-form-group" (submit)="test($event)">
-        <label class="d-block mb-12 fw-medium gray-color" for="seo-redirect-test">
-          {{ 'seo.redirects.tools.path' | translate }}
-        </label>
-        <input
-          id="seo-redirect-test"
-          class="input-control"
-          type="text"
-          dir="ltr"
-          [formControl]="path"
-          [maxlength]="pathMaxLength"
-          placeholder="/old-page"
-        />
-        <app-action-button
-          class="d-block mt-8"
-          type="submit"
-          variant="secondary"
-          [disabled]="path.invalid || testing()"
-        >
-          {{ 'seo.redirects.tools.test' | translate }}
-        </app-action-button>
-      </form>
-      @if (testError(); as error) {
-        <app-alert tone="danger">{{ error | translate }}</app-alert>
-      }
-      @if (tested(); as check) {
-        <p aria-live="polite">
-          <bdi dir="ltr">{{ check.path }}</bdi>
-          @if (check.result; as result) {
-            @if (result.to) {
-              <bdi dir="ltr"> → {{ result.to }} ({{ result.status }})</bdi>
-            } @else {
-              {{ 'seo.redirects.tools.removed' | translate: { status: result.status } }}
-            }
-          } @else {
-            {{ 'seo.redirects.tools.noMatch' | translate }}
+  <div entityCardActions>
+    <app-action-button
+      variant="secondary"
+      icon="ri-file-download-line"
+      [loading]="exporting()"
+      (clicked)="exportCsv()"
+    >
+      {{ 'seo.redirects.tools.exportCsv' | translate }}
+    </app-action-button>
+  </div>
+  <details class="seo-redirect-tools__disclosure">
+    <summary class="seo-redirect-tools__summary">
+      <i class="ri-tools-line" aria-hidden="true"></i>
+      <span>{{ 'seo.redirects.tools.expand' | translate }}</span>
+      <i class="ri-arrow-down-s-line seo-redirect-tools__chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="seo-redirect-tools__content">
+      <div class="row">
+        <div class="col-lg-6">
+          <form class="tagus-form-group" (submit)="test($event)">
+            <label class="d-block mb-12 fw-medium gray-color" for="seo-redirect-test">
+              {{ 'seo.redirects.tools.path' | translate }}
+            </label>
+            <input
+              id="seo-redirect-test"
+              class="input-control"
+              type="text"
+              dir="ltr"
+              [formControl]="path"
+              [maxlength]="pathMaxLength"
+              placeholder="/old-page"
+            />
+            <app-action-button
+              class="d-block mt-8"
+              type="submit"
+              variant="secondary"
+              [disabled]="path.invalid || testing()"
+            >
+              {{ 'seo.redirects.tools.test' | translate }}
+            </app-action-button>
+          </form>
+          @if (testError(); as error) {
+            <app-alert tone="danger">{{ error | translate }}</app-alert>
           }
-        </p>
-      }
-    </div>
-    <div class="col-lg-6">
-      <div class="tagus-form-group">
-        <label class="d-block mb-12 fw-medium gray-color" for="seo-redirect-csv">
-          {{ 'seo.redirects.tools.csv' | translate }}
-        </label>
-        <input
-          #csv
-          id="seo-redirect-csv"
-          class="input-control"
-          type="file"
-          accept=".csv,text/csv"
-          aria-describedby="seo-redirect-csv-format"
-          [disabled]="importing()"
-          (change)="selectFile(csv)"
-        />
-        <p class="muted-color mt-8" id="seo-redirect-csv-format">
-          {{ 'seo.redirects.tools.csvFormat' | translate }}
-          <bdi dir="ltr"><code>from_path,to_path,type,is_active</code></bdi>
-          {{ 'seo.redirects.tools.csvProductColumn' | translate }}
-          <bdi dir="ltr"><code>target_product_id</code></bdi>
-        </p>
-        @if (file(); as selected) {
-          <p class="muted-color mt-8">
-            <bdi dir="auto">{{ selected.name }}</bdi>
-          </p>
-        }
-        <div class="d-flex flex-wrap gap-2 mt-8">
-          <app-action-button
-            type="button"
-            variant="secondary"
-            [disabled]="!file() || importing()"
-            (clicked)="processCsv(true)"
-          >
-            {{ 'seo.redirects.tools.previewCsv' | translate }}
-          </app-action-button>
-          <app-action-button
-            type="button"
-            variant="primary"
-            [disabled]="!canImport() || importing()"
-            (clicked)="processCsv(false)"
-          >
-            {{ 'seo.redirects.tools.importCsv' | translate }}
-          </app-action-button>
-          <app-action-button
-            type="button"
-            variant="secondary"
-            [disabled]="exporting()"
-            (clicked)="exportCsv()"
-          >
-            {{ 'seo.redirects.tools.exportCsv' | translate }}
-          </app-action-button>
+          @if (tested(); as check) {
+            <p class="seo-redirect-tools__result" aria-live="polite">
+              <bdi dir="ltr">{{ check.path }}</bdi>
+              @if (check.result; as result) {
+                @if (result.to) {
+                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                  <bdi dir="ltr">{{ result.to }}</bdi>
+                  <span>({{ result.status }})</span>
+                } @else {
+                  {{ 'seo.redirects.tools.removed' | translate: { status: result.status } }}
+                }
+              } @else {
+                {{ 'seo.redirects.tools.noMatch' | translate }}
+              }
+            </p>
+          }
+        </div>
+        <div class="col-lg-6">
+          <div class="tagus-form-group">
+            <label class="d-block mb-12 fw-medium gray-color" for="seo-redirect-csv">
+              {{ 'seo.redirects.tools.csv' | translate }}
+            </label>
+            <input
+              #csv
+              id="seo-redirect-csv"
+              class="input-control"
+              type="file"
+              accept=".csv,text/csv"
+              aria-describedby="seo-redirect-csv-format"
+              [disabled]="importing()"
+              (change)="selectFile(csv)"
+            />
+            <p class="muted-color mt-8" id="seo-redirect-csv-format">
+              {{ 'seo.redirects.tools.csvFormat' | translate }}
+              <bdi dir="ltr"><code>from_path,to_path,type,is_active</code></bdi>
+              {{ 'seo.redirects.tools.csvProductColumn' | translate }}
+              <bdi dir="ltr"><code>target_product_id</code></bdi>
+            </p>
+            @if (file(); as selected) {
+              <p class="muted-color mt-8">
+                <bdi dir="auto">{{ selected.name }}</bdi>
+              </p>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-8">
+              <app-action-button
+                type="button"
+                variant="secondary"
+                [disabled]="!file() || importing()"
+                (clicked)="processCsv(true)"
+              >
+                {{ 'seo.redirects.tools.previewCsv' | translate }}
+              </app-action-button>
+              <app-action-button
+                type="button"
+                variant="primary"
+                [disabled]="!canImport() || importing()"
+                (clicked)="processCsv(false)"
+              >
+                {{ 'seo.redirects.tools.importCsv' | translate }}
+              </app-action-button>
+            </div>
+          </div>
+          @if (csvError(); as error) {
+            <app-alert tone="danger">{{ error | translate }}</app-alert>
+          }
+          @if (imported(); as count) {
+            <app-alert tone="success">{{
+              'seo.redirects.tools.imported' | translate: { count }
+            }}</app-alert>
+          } @else if (preview(); as result) {
+            @if (conflicts().length) {
+              <app-alert tone="danger">{{ 'seo.redirects.tools.conflicts' | translate }}</app-alert>
+              <ul class="mt-8">
+                @for (row of conflicts(); track row.line) {
+                  <li>
+                    {{ 'seo.redirects.tools.line' | translate: { line: row.line } }}
+                    {{ row.error | translate }}
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-alert tone="info">{{
+                'seo.redirects.tools.ready' | translate: { count: result.rows.length }
+              }}</app-alert>
+              @if (result.rows.length) {
+                <details class="mt-8">
+                  <summary>{{ 'seo.redirects.tools.reviewRows' | translate }}</summary>
+                  <div class="table-responsive">
+                    <table
+                      class="table"
+                      [attr.aria-label]="'seo.redirects.tools.reviewRows' | translate"
+                    >
+                      <thead>
+                        <tr>
+                          <th scope="col">{{ 'seo.redirects.columns.from' | translate }}</th>
+                          <th scope="col">{{ 'seo.redirects.columns.to' | translate }}</th>
+                          <th scope="col">{{ 'seo.redirects.columns.type' | translate }}</th>
+                          <th scope="col">{{ 'seo.redirects.columns.status' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of result.rows; track row.line) {
+                          <tr>
+                            <td>
+                              <bdi dir="ltr">{{ row.from_path }}</bdi>
+                            </td>
+                            <td>
+                              @if (row.target_product_id; as productId) {
+                                {{
+                                  'seo.redirects.form.fields.productReference'
+                                    | translate: { id: productId }
+                                }}
+                              } @else {
+                                <bdi dir="ltr">{{ row.to_path }}</bdi>
+                              }
+                            </td>
+                            <td>
+                              <bdi dir="ltr">{{ row.type }}</bdi>
+                            </td>
+                            <td>
+                              {{
+                                (row.is_active ? 'status.active' : 'status.inactive') | translate
+                              }}
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              }
+            }
+          }
         </div>
       </div>
-      @if (csvError(); as error) {
-        <app-alert tone="danger">{{ error | translate }}</app-alert>
-      }
-      @if (imported(); as count) {
-        <app-alert tone="success">{{
-          'seo.redirects.tools.imported' | translate: { count }
-        }}</app-alert>
-      } @else if (preview(); as result) {
-        @if (conflicts().length) {
-          <app-alert tone="danger">{{ 'seo.redirects.tools.conflicts' | translate }}</app-alert>
-          <ul class="mt-8">
-            @for (row of conflicts(); track row.line) {
-              <li>
-                {{ 'seo.redirects.tools.line' | translate: { line: row.line } }}
-                {{ row.error | translate }}
-              </li>
-            }
-          </ul>
-        } @else {
-          <app-alert tone="info">{{
-            'seo.redirects.tools.ready' | translate: { count: result.rows.length }
-          }}</app-alert>
-          @if (result.rows.length) {
-            <details class="mt-8">
-              <summary>{{ 'seo.redirects.tools.reviewRows' | translate }}</summary>
-              <div class="table-responsive">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'seo.redirects.columns.from' | translate }}</th>
-                      <th scope="col">{{ 'seo.redirects.columns.to' | translate }}</th>
-                      <th scope="col">{{ 'seo.redirects.columns.type' | translate }}</th>
-                      <th scope="col">{{ 'seo.redirects.columns.status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of result.rows; track row.line) {
-                      <tr>
-                        <td>
-                          <bdi dir="ltr">{{ row.from_path }}</bdi>
-                        </td>
-                        <td>
-                          @if (row.target_product_id; as productId) {
-                            {{ 'seo.redirects.form.fields.productReference' | translate: { id: productId } }}
-                          } @else {
-                            <bdi dir="ltr">{{ row.to_path }}</bdi>
-                          }
-                        </td>
-                        <td>
-                          <bdi dir="ltr">{{ row.type }}</bdi>
-                        </td>
-                        <td>{{ (row.is_active ? 'status.active' : 'status.inactive') | translate }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          }
-        }
-      }
     </div>
-  </div>
+  </details>
 </app-entity-card>
 
 <app-entity-card class="d-block mt-25" [title]="'seo.redirects.diagnostics.title' | translate">
   <div entityCardActions>
-    <app-action-button variant="secondary" [disabled]="loadingDiagnostics()" (clicked)="loadDiagnostics()">
-      {{ (diagnostics() ? 'seo.redirects.diagnostics.refresh' : 'seo.redirects.diagnostics.open') | translate }}
+    <app-action-button
+      variant="secondary"
+      [disabled]="loadingDiagnostics()"
+      (clicked)="loadDiagnostics()"
+    >
+      {{
+        (diagnostics() ? 'seo.redirects.diagnostics.refresh' : 'seo.redirects.diagnostics.open')
+          | translate
+      }}
     </app-action-button>
   </div>
   <p class="muted-color mb-15">{{ 'seo.redirects.diagnostics.description' | translate }}</p>
@@ -175,7 +205,7 @@
   @if (diagnostics(); as report) {
     <div class="row">
       <section class="col-lg-6">
-        <h3>{{ 'seo.redirects.diagnostics.missed' | translate }}</h3>
+        <h6 class="seo-redirect-tools__diagnostic-title">{{ 'seo.redirects.diagnostics.missed' | translate }}</h6>
         @if (report.missed_paths.length) {
           <div class="table-responsive">
             <table class="table" [attr.aria-label]="'seo.redirects.diagnostics.missed' | translate">
@@ -189,7 +219,9 @@
               <tbody>
                 @for (row of report.missed_paths; track row.path) {
                   <tr>
-                    <td><bdi dir="ltr">{{ row.path }}</bdi></td>
+                    <td>
+                      <bdi dir="ltr">{{ row.path }}</bdi>
+                    </td>
                     <td>{{ row.count }}</td>
                     <td>{{ row.last_seen_at | localDateTime }}</td>
                   </tr>
@@ -202,7 +234,7 @@
         }
       </section>
       <section class="col-lg-6">
-        <h3>{{ 'seo.redirects.diagnostics.broken' | translate }}</h3>
+        <h6 class="seo-redirect-tools__diagnostic-title">{{ 'seo.redirects.diagnostics.broken' | translate }}</h6>
         @if (report.broken_targets.length) {
           <div class="table-responsive">
             <table class="table" [attr.aria-label]="'seo.redirects.diagnostics.broken' | translate">
@@ -216,9 +248,13 @@
               <tbody>
                 @for (row of report.broken_targets; track row.id) {
                   <tr>
-                    <td><bdi dir="ltr">{{ row.from_path }}</bdi></td>
-                    <td><bdi dir="ltr">{{ row.to_path }}</bdi></td>
-                    <td>{{ ('seo.redirects.diagnostics.reasons.' + row.reason) | translate }}</td>
+                    <td>
+                      <bdi dir="ltr">{{ row.from_path }}</bdi>
+                    </td>
+                    <td>
+                      <bdi dir="ltr">{{ row.to_path }}</bdi>
+                    </td>
+                    <td>{{ 'seo.redirects.diagnostics.reasons.' + row.reason | translate }}</td>
                   </tr>
                 }
               </tbody>

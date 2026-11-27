@@ -8,13 +8,6 @@
   min-width: 0;
 }
 
-// The per-key 422 message, beside the control it refused.
-.settings__field-error {
-  margin: 8px 0 0;
-  color: var(--appNegativeColor);
-  font-size: 0.75rem;
-}
-
 // "You have unsaved changes": the only sign the screen gives, since the
 // controls are plain inputs with no per-field dirty affordance.
 .settings__dirty {

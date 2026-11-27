@@ -62,9 +62,14 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="url" let-row>
-            <a [routerLink]="detailLink(row)" class="fw-medium webhooks__url">
-              <bdi dir="ltr">{{ row.name ?? row.url ?? dash() }}</bdi>
-            </a>
+            <span class="webhooks__endpoint">
+              <a [routerLink]="detailLink(row)" class="fw-medium webhooks__url" [attr.title]="row.name || row.url">
+                <bdi dir="auto">{{ row.name || row.url || dash() }}</bdi>
+              </a>
+              @if (row.name && row.url) {
+                <bdi dir="ltr" class="webhooks__endpoint-url" [attr.title]="row.url">{{ row.url }}</bdi>
+              }
+            </span>
           </ng-template>
 
           <ng-template appDataTableCell="events" let-row>

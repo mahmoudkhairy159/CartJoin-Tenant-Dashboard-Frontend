@@ -38,15 +38,16 @@
           [disabled]="busy() || loading()"
           [(ngModel)]="url"
           [required]="optedIn"
+          [attr.aria-describedby]="'discovery-website-hint'"
           placeholder="https://shop.example.com"
           dir="ltr"
         />
       </mat-form-field>
-      <p class="discovery-copy">
+      <p class="discovery-copy" id="discovery-website-hint">
         {{ 'discovery.store.websiteHint' | translate }}
       </p>
       @if (workspace()?.store; as store) {
-        <p class="discovery-status">{{ status(store.status) | translate }}</p>
+        <p class="discovery-status" role="status">{{ status(store.status) | translate }}</p>
         @if (store.review_notes) {
           <blockquote dir="auto">{{ store.review_notes }}</blockquote>
         }
@@ -73,22 +74,27 @@
     <form (ngSubmit)="find()" class="actions">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'discovery.choose.findProduct' | translate }}</mat-label>
-        <input matInput [(ngModel)]="search" name="search" maxlength="100" />
+        <input matInput [(ngModel)]="search" name="search" maxlength="100" [disabled]="busy()" />
       </mat-form-field>
       <app-action-button
         type="submit"
         variant="secondary"
         icon="ri-search-line"
-        [disabled]="catalogLoading()"
+        [disabled]="catalogLoading() || busy()"
         [loading]="catalogLoading()"
       >
         {{ 'discovery.choose.search' | translate }}
       </app-action-button>
     </form>
+    @if (catalogLoading() && !catalog()) {
+      <app-loading-block [label]="'loading.skeleton' | translate" [repeat]="1" />
+    } @else if (!catalogLoading() && catalog()?.items?.length === 0) {
+      <app-empty-state icon="ri-search-line" [title]="'discovery.choose.empty' | translate" />
+    }
     <div class="actions" [attr.aria-busy]="catalogLoading() || null">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'discovery.choose.product' | translate }}</mat-label>
-        <mat-select [(ngModel)]="product" [disabled]="busy() || catalogLoading()">
+        <mat-select [(ngModel)]="product" [disabled]="busy() || catalogLoading() || !catalog()?.items?.length">
           @for (item of catalog()?.items ?? []; track item.id) {
             <mat-option [value]="item.id">{{ name(item.name) || ('discovery.productFallback' | translate) }}</mat-option>
           }
@@ -97,7 +103,7 @@
       <app-action-button
         variant="secondary"
         icon="ri-send-plane-line"
-        [disabled]="busy() || !product"
+        [disabled]="busy() || catalogLoading() || !product"
         (clicked)="selectOffer(product!, true)"
       >
         {{ 'discovery.choose.submit' | translate }}

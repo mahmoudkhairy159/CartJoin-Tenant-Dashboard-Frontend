@@ -10,42 +10,60 @@
 } @else {
   <app-entity-card [title]="'storefront.home.title' | translate">
     <div entityCardActions class="d-flex flex-wrap align-items-center storefront-list__toolbar">
-      <app-action-button
-        variant="secondary"
-        icon="ri-add-fill"
-        testId="add-home-section"
-        (clicked)="addSection()"
-      >
-        {{ 'storefront.home.addSection' | translate }}
-      </app-action-button>
+      @if (!isEmpty()) {
+        <app-action-button
+          variant="secondary"
+          icon="ri-add-fill"
+          testId="add-home-section"
+          [disabled]="busy()"
+          (clicked)="addSection()"
+        >
+          {{ 'storefront.home.addSection' | translate }}
+        </app-action-button>
+      }
       <app-action-button
         variant="primary"
         icon="ri-save-line"
         testId="save-home-config"
-        [disabled]="busy() || conflict()"
+        [disabled]="busy() || conflict() || !hasUnsavedChanges()"
         (clicked)="submit()"
       >
         {{ (workspace() ? 'storefront.design.save' : 'actions.save') | translate }}
       </app-action-button>
-      @if (workspace(); as state) {
-        <app-storefront-preview-controls [(locale)]="previewLocale" [(mobile)]="previewMobile"
-          [disabled]="busy() || previewPending()" />
-        <app-action-button variant="secondary" testId="preview-storefront-home"
-          [disabled]="busy() || hasUnsavedChanges() || conflict() || !state.preview_url"
-          [loading]="previewPending()" (clicked)="preview()">
-          {{ 'storefront.design.preview' | translate }}
-        </app-action-button>
-        <app-action-button variant="primary" testId="publish-storefront-home"
-          [disabled]="busy() || hasUnsavedChanges() || conflict() || !canPublish()" (clicked)="publish()">
-          {{ 'storefront.design.publish' | translate }}
-        </app-action-button>
-      }
     </div>
 
     <!-- Order is the array order: there is no sort field on a section. -->
     <p class="muted-color mb-15">{{ 'storefront.home.description' | translate }}</p>
-    @if (workspace()) {
-      <p class="muted-color mb-15">{{ 'storefront.publications.homeDraftHint' | translate }}</p>
+    @if (workspace(); as state) {
+      <div class="storefront-home__preview-panel">
+        <p class="muted-color mb-0">{{ 'storefront.publications.homeDraftHint' | translate }}</p>
+        <div class="storefront-home__preview-toolbar">
+          <app-storefront-preview-controls
+            [(locale)]="previewLocale"
+            [(mobile)]="previewMobile"
+            [disabled]="busy() || previewPending()"
+          />
+          <div class="storefront-home__preview-actions">
+            <app-action-button
+              variant="secondary"
+              testId="preview-storefront-home"
+              [disabled]="busy() || hasUnsavedChanges() || conflict() || !state.preview_url"
+              [loading]="previewPending()"
+              (clicked)="preview()"
+            >
+              {{ 'storefront.design.preview' | translate }}
+            </app-action-button>
+            <app-action-button
+              variant="primary"
+              testId="publish-storefront-home"
+              [disabled]="busy() || hasUnsavedChanges() || conflict() || !canPublish()"
+              (clicked)="publish()"
+            >
+              {{ 'storefront.design.publish' | translate }}
+            </app-action-button>
+          </div>
+        </div>
+      </div>
     }
 
     @if (previewStatus(); as message) {
@@ -66,28 +84,39 @@
     }
 
     @if (isEmpty()) {
-      <p class="muted-color mb-0" data-testid="storefront-home-empty">
-        {{ 'storefront.home.empty' | translate }}
-      </p>
+      <div class="storefront-home__empty" data-testid="storefront-home-empty">
+        <i class="ri-layout-masonry-line" aria-hidden="true"></i>
+        <p class="muted-color">{{ 'storefront.home.empty' | translate }}</p>
+        <app-action-button
+          variant="primary"
+          icon="ri-add-fill"
+          testId="add-home-section"
+          [disabled]="busy()"
+          (clicked)="addSection()"
+        >
+          {{ 'storefront.home.addSection' | translate }}
+        </app-action-button>
+      </div>
     } @else {
       @for (section of sections(); track $index; let sectionIndex = $index) {
         <section
-          class="storefront-list__grid-item mb-25"
+          class="storefront-home__section"
           [attr.data-testid]="'home-section-' + $index"
+          [attr.aria-labelledby]="'home-section-heading-' + $index"
         >
-          <div class="d-flex align-items-center justify-content-between mb-12">
-            <h6 class="mb-0">
+          <div class="storefront-home__section-header">
+            <h6 class="mb-0" [id]="'home-section-heading-' + $index">
               <app-bidi-translate
                 [key]="'storefront.home.sectionNumber'"
                 [params]="{ number: $index + 1 }"
               />
             </h6>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="storefront-home__section-actions">
               <button
                 type="button"
                 mat-button
                 class="gray"
-                [disabled]="$index === 0"
+                [disabled]="busy() || $index === 0"
                 [attr.aria-label]="'storefront.home.moveUp' | translate"
                 [attr.data-testid]="'home-move-up-' + $index"
                 (click)="move($index, -1)"
@@ -98,7 +127,7 @@
                 type="button"
                 mat-button
                 class="gray"
-                [disabled]="$index === sections().length - 1"
+                [disabled]="busy() || $index === sections().length - 1"
                 [attr.aria-label]="'storefront.home.moveDown' | translate"
                 [attr.data-testid]="'home-move-down-' + $index"
                 (click)="move($index, 1)"
@@ -109,6 +138,7 @@
                 type="button"
                 mat-button
                 class="gray"
+                [disabled]="busy()"
                 [attr.data-testid]="'home-remove-' + $index"
                 (click)="removeSection($index)"
               >
@@ -117,13 +147,10 @@
             </div>
           </div>
 
-          <div class="row">
+          <div class="row storefront-home__section-fields">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group">
-                <span
-                  class="app-field-label"
-                  [id]="'section-type-label-' + $index"
-                >
+                <span class="app-field-label" [id]="'section-type-label-' + $index">
                   {{ 'storefront.home.fields.type' | translate }}
                 </span>
                 <mat-select
@@ -160,10 +187,7 @@
             @if (usesPlacement(section.type)) {
               <div class="col-lg-4 col-md-6">
                 <div class="tagus-form-group">
-                  <span
-                    class="app-field-label"
-                    [id]="'section-placement-label-' + $index"
-                  >
+                  <span class="app-field-label" [id]="'section-placement-label-' + $index">
                     {{ 'storefront.home.fields.placement' | translate }}<span>*</span>
                   </span>
                   <mat-select
@@ -268,13 +292,19 @@
                     dir="ltr"
                     [id]="'section-limit-' + $index"
                     [value]="section.limit ?? ''"
+                    [disabled]="busy()"
                     [attr.data-testid]="'section-limit-' + $index"
                     [attr.aria-invalid]="sectionError($index, 'limit') ? 'true' : null"
+                    [attr.aria-describedby]="
+                      sectionError($index, 'limit') ? 'section-limit-' + $index + '-error' : null
+                    "
                     (input)="setLimit($index, $any($event.target).value)"
                   />
                   @if (sectionError($index, 'limit'); as error) {
                     <p
                       class="storefront-list__field-error"
+                      [id]="'section-limit-' + $index + '-error'"
+                      role="alert"
                       [attr.data-testid]="'section-limit-' + $index + '-error'"
                     >
                       {{ error | translate }}
@@ -301,13 +331,19 @@
                   [id]="'section-label-' + $index"
                   [attr.maxlength]="labelMaxLength"
                   [value]="section.label ?? ''"
+                  [disabled]="busy()"
                   [attr.data-testid]="'section-label-' + $index"
                   [attr.aria-invalid]="sectionError($index, 'label') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    sectionError($index, 'label') ? 'section-label-' + $index + '-error' : null
+                  "
                   (input)="setLabel($index, $any($event.target).value)"
                 />
                 @if (sectionError($index, 'label'); as error) {
                   <p
                     class="storefront-list__field-error"
+                    [id]="'section-label-' + $index + '-error'"
+                    role="alert"
                     [attr.data-testid]="'section-label-' + $index + '-error'"
                   >
                     {{ error | translate }}
@@ -319,14 +355,33 @@
               @for (locale of locales; track locale) {
                 <div class="col-lg-4 col-md-6">
                   <label class="tagus-form-group d-flex flex-column gap-1">
-                    {{ ('storefront.publications.heading.' + locale) | translate }}
-                    <input class="input-control" type="text" [attr.maxlength]="labelMaxLength"
-                      [value]="section.labels?.[locale] ?? ''" [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
-                      [attr.aria-invalid]="localizedLabelError(sectionIndex, locale) ? 'true' : null"
-                      (input)="setLocalizedLabel(sectionIndex, locale, $any($event.target).value)" />
+                    {{ 'storefront.publications.heading.' + locale | translate }}
+                    <input
+                      class="input-control"
+                      type="text"
+                      [attr.maxlength]="labelMaxLength"
+                      [value]="section.labels?.[locale] ?? ''"
+                      [disabled]="busy()"
+                      [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+                      [attr.aria-invalid]="
+                        localizedLabelError(sectionIndex, locale) ? 'true' : null
+                      "
+                      [attr.aria-describedby]="
+                        localizedLabelError(sectionIndex, locale)
+                          ? 'section-label-' + sectionIndex + '-' + locale + '-error'
+                          : null
+                      "
+                      (input)="setLocalizedLabel(sectionIndex, locale, $any($event.target).value)"
+                    />
                   </label>
                   @if (localizedLabelError(sectionIndex, locale); as error) {
-                    <p class="storefront-list__field-error" role="alert">{{ error | translate }}</p>
+                    <p
+                      class="storefront-list__field-error"
+                      [id]="'section-label-' + sectionIndex + '-' + locale + '-error'"
+                      role="alert"
+                    >
+                      {{ error | translate }}
+                    </p>
                   }
                 </div>
               }
@@ -337,7 +392,10 @@
     }
   </app-entity-card>
   @if (workspace()) {
-    <app-storefront-publications area="home-config" [disabled]="busy() || conflict() || hasUnsavedChanges()"
-      (restored)="restore($event)" />
+    <app-storefront-publications
+      area="home-config"
+      [disabled]="busy() || conflict() || hasUnsavedChanges()"
+      (restored)="restore($event)"
+    />
   }
 }

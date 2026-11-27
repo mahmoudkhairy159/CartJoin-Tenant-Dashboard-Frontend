@@ -13,6 +13,24 @@
   min-inline-size: 0;
 }
 
+.policy-defaults {
+  display: grid;
+  gap: var(--appSpace3);
+
+  > div {
+    min-inline-size: 0;
+    padding: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusCard);
+    background: var(--appRaisedSurfaceColor);
+  }
+
+  p {
+    margin-block: var(--appSpace1) 0;
+    margin-inline: var(--appSpace4) 0;
+  }
+}
+
 .feature-group h3 {
   margin: var(--appSpace4) 0 var(--appSpace2);
   font-size: var(--appTextBody);
@@ -46,17 +64,20 @@
 .feature-selector {
   display: grid;
   inline-size: 100%;
+  min-block-size: var(--appTouchTarget);
   gap: var(--appSpace1);
   padding: var(--appSpace3);
   margin-block-end: var(--appSpace2);
+
+  small {
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+  }
 }
 
 .policy-choice {
+  min-block-size: var(--appTouchTarget);
   padding: var(--appSpace2) var(--appSpace3);
-}
-
-.policy-defaults p {
-  margin-inline-start: var(--appSpace4);
 }
 
 .policy-status,
@@ -65,6 +86,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--appSpace3);
+}
+
+.policy-status {
+  align-items: center;
+  margin-block: var(--appSpace4);
+  padding: var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appRaisedSurfaceColor);
 }
 
 .policy-search {

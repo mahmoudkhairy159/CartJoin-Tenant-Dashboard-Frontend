@@ -1,3 +1,31 @@
 @use '../shared-list' as list;
 
 @include list.cms-list;
+
+.cms-menu-form__items {
+  margin-block-start: var(--appSpace5);
+  padding-block-start: var(--appSpace5);
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.cms-menu-form__items > .cms-list__item-header {
+  align-items: flex-start;
+}
+
+.cms-menu-form__items > .cms-list__item-header h6 {
+  padding-block: var(--appSpace2);
+  color: var(--appHeadingColor);
+}
+
+.cms-list__item {
+  background: var(--appNeutralSoftColor);
+}
+
+.cms-list__item .cms-list__item-header {
+  padding-block-end: var(--appSpace3);
+  border-block-end: 1px solid var(--appBorderColor);
+}
+
+.cms-list__item .cms-list__item-actions {
+  max-inline-size: 100%;
+}

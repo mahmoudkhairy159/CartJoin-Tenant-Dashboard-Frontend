@@ -1,13 +1,14 @@
-<app-shopping-measurement-policy />
-
-<div class="app-form-actions mb-16">
-  <app-action-button routerLink="/storefront/design">
+<nav
+  class="storefront-settings__navigation"
+  [attr.aria-label]="'storefront.settings.title' | translate"
+>
+  <app-action-button routerLink="/storefront/design" icon="ri-palette-line">
     {{ 'storefront.design.title' | translate }}
   </app-action-button>
-  <app-action-button variant="secondary" (clicked)="openDomains()">
+  <app-action-button variant="secondary" icon="ri-global-line" (clicked)="openDomains()">
     {{ 'storefront.domains.title' | translate }}
   </app-action-button>
-</div>
+</nav>
 
 @if (status() === 'loading') {
   <app-loading-block layout="cards" [label]="'storefront.settings.loading' | translate" />
@@ -38,7 +39,9 @@
 
     <fieldset class="storefront-settings__grid" [disabled]="busy()">
       <app-entity-card [title]="'guest.checkoutTitle' | translate">
-        <mat-checkbox formControlName="guest_checkout_enabled">{{ 'guest.enableCheckout' | translate }}</mat-checkbox>
+        <mat-checkbox formControlName="guest_checkout_enabled">{{
+          'guest.enableCheckout' | translate
+        }}</mat-checkbox>
         <p>{{ 'guest.checkoutPolicy' | translate }}</p>
       </app-entity-card>
       <app-entity-card [title]="'storefront.settings.announcement' | translate">
@@ -118,15 +121,17 @@
           <p class="storefront-settings__hint">
             {{ 'storefront.settings.hints.announcementPages' | translate }}
           </p>
-          @for (page of announcementPages; track page) {
-            <mat-checkbox
-              [checked]="form.controls.announcement_bar_pages.value.includes(page)"
-              [disabled]="busy()"
-              (change)="toggleAnnouncementPage(page, $event.checked)"
-            >
-              {{ 'storefront.settings.announcementPages.' + page | translate }}
-            </mat-checkbox>
-          }
+          <div class="storefront-settings__pages">
+            @for (page of announcementPages; track page) {
+              <mat-checkbox
+                [checked]="form.controls.announcement_bar_pages.value.includes(page)"
+                [disabled]="busy()"
+                (change)="toggleAnnouncementPage(page, $event.checked)"
+              >
+                {{ 'storefront.settings.announcementPages.' + page | translate }}
+              </mat-checkbox>
+            }
+          </div>
           @if (controlError('announcement_bar_pages'); as error) {
             <p class="app-field-error" role="alert">{{ error | translate }}</p>
           }
@@ -168,8 +173,18 @@
           <div class="storefront-settings__asset">
             <div class="storefront-settings__image">
               @if (preview) {
-                <button [appImagePreview]="preview">
-                  <img appImage appImagePlaceholder [src]="preview" alt="" referrerpolicy="no-referrer" />
+                <button
+                  type="button"
+                  [appImagePreview]="preview"
+                  [attr.aria-label]="'storefront.settings.fields.' + field | translate"
+                >
+                  <img
+                    appImage
+                    appImagePlaceholder
+                    [src]="preview"
+                    alt=""
+                    referrerpolicy="no-referrer"
+                  />
                 </button>
               } @else {
                 <i class="ri-image-add-line" aria-hidden="true"></i>
@@ -263,7 +278,9 @@
           <p class="muted-color mb-12" id="social-links-hint">
             {{ 'storefront.settings.hints.socialLinks' | translate }}
           </p>
-          <p class="muted-color mb-12">{{ 'storefront.settings.footerPublicationHint' | translate }}</p>
+          <p class="muted-color mb-12">
+            {{ 'storefront.settings.footerPublicationHint' | translate }}
+          </p>
           @if (controlError('social_links'); as error) {
             <p class="app-field-error" role="alert" data-testid="social-links-error">
               {{ error | translate }}
@@ -414,7 +431,14 @@
     </div>
   </form>
   @if (settingsRevision()) {
-    <app-settings-history path="storefront/settings" [revision]="settingsRevision()"
-      [dirty]="form.dirty || busy() || revisionConflict()" [canWrite]="true" (restored)="reload()" />
+    <app-settings-history
+      path="storefront/settings"
+      [revision]="settingsRevision()"
+      [dirty]="form.dirty || busy() || revisionConflict()"
+      [canWrite]="true"
+      (restored)="reload()"
+    />
   }
 }
+
+<app-shopping-measurement-policy />

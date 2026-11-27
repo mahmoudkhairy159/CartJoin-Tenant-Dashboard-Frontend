@@ -9,7 +9,6 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -68,7 +67,6 @@ import { activeLabels } from '../cms-views';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatDividerModule,
     MatMenuModule,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -95,7 +93,8 @@ export class NavigationMenuListComponent implements OnInit {
 
   private readonly actions = createCmsActions('navigationMenus', {
     destroy: (id) => this.api.destroy(id),
-    changeVisibility: (target) => this.api.changeVisibility(target.id, target.revision, target.active),
+    changeVisibility: (target) =>
+      this.api.changeVisibility(target.id, target.revision, target.active),
   });
 
   readonly permissions = NAVIGATION_MENU_PERMISSIONS;
@@ -127,6 +126,12 @@ export class NavigationMenuListComponent implements OnInit {
 
   readonly statusLabels = translatedComputed(() => activeLabels(this.i18n));
   readonly dash = translatedComputed(() => this.i18n.instant('cmsPages.emptyValue'));
+  readonly hasRowActions = computed(() => {
+    const role = this.session.tenantAdmin()?.role;
+    return [this.permissions.update, this.permissions.destroy].some((key) =>
+      this.permissionService.has(role, key),
+    );
+  });
 
   readonly columns = translatedComputed<readonly DataTableColumn<NavigationMenu>[]>(() => {
     const dash = this.i18n.instant('cmsPages.emptyValue');
@@ -152,7 +157,15 @@ export class NavigationMenuListComponent implements OnInit {
         align: 'end',
       },
       { key: 'is_active', header: this.i18n.instant('navigationMenus.columns.status') },
-      { key: 'actions', header: this.i18n.instant('table.columns.actions'), align: 'end' },
+      ...(this.hasRowActions()
+        ? [
+            {
+              key: 'actions',
+              header: this.i18n.instant('table.columns.actions'),
+              align: 'end' as const,
+            },
+          ]
+        : []),
     ];
   });
 
@@ -237,7 +250,12 @@ export class NavigationMenuListComponent implements OnInit {
   toggleActive(row: NavigationMenu): void {
     if (row.moderation_held_at) return;
     this.actions.toggleActive(
-      { id: row.id, label: row.name ?? row.location, active: row.is_active !== 1, revision: row.revision ?? 0 },
+      {
+        id: row.id,
+        label: row.name ?? row.location,
+        active: row.is_active !== 1,
+        revision: row.revision ?? 0,
+      },
       { onSuccess: () => this.list.retry() },
     );
   }

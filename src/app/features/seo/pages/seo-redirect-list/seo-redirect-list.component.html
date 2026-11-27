@@ -28,15 +28,22 @@
   </div>
 
   @if (editing(); as target) {
-    <section class="mb-25" data-testid="seo-redirect-form">
-      <h6 class="mb-8">
+    <section
+      #editorHost
+      class="seo-redirect-editor mb-25"
+      data-testid="seo-redirect-form"
+      aria-labelledby="seo-redirect-editor-title"
+    >
+      <h6 class="mb-8" id="seo-redirect-editor-title">
         {{
           (target === 'new' ? 'seo.redirects.form.createTitle' : 'seo.redirects.form.editTitle')
             | translate
         }}
       </h6>
       <!-- Chains are collapsed and loops refused server-side on every write. -->
-      <p class="muted-color mb-15">{{ 'seo.redirects.form.description' | translate }}</p>
+      <p class="muted-color mb-15" id="seo-redirect-editor-description">
+        {{ 'seo.redirects.form.description' | translate }}
+      </p>
 
       @if (formError(); as summary) {
         <app-alert tone="danger" data-testid="seo-redirect-error">
@@ -60,9 +67,19 @@
                 formControlName="from_path"
                 data-testid="redirect-from"
                 [attr.aria-invalid]="controlError('from_path') ? 'true' : null"
+                [attr.aria-describedby]="
+                  controlError('from_path')
+                    ? 'redirect-from-error'
+                    : 'seo-redirect-editor-description'
+                "
               />
               @if (controlError('from_path'); as error) {
-                <p class="seo-list__field-error" data-testid="redirect-from-error">
+                <p
+                  class="app-field-error"
+                  id="redirect-from-error"
+                  role="alert"
+                  data-testid="redirect-from-error"
+                >
                   {{ error | translate }}
                 </p>
               }
@@ -80,8 +97,12 @@
                 [value]="destination()"
                 (selectionChange)="setDestination($event.value)"
               >
-                <mat-option value="path">{{ 'seo.redirects.form.fields.fixedPath' | translate }}</mat-option>
-                <mat-option value="product">{{ 'seo.redirects.form.fields.product' | translate }}</mat-option>
+                <mat-option value="path">{{
+                  'seo.redirects.form.fields.fixedPath' | translate
+                }}</mat-option>
+                <mat-option value="product">{{
+                  'seo.redirects.form.fields.product' | translate
+                }}</mat-option>
               </mat-select>
             </div>
           </div>
@@ -98,6 +119,9 @@
                 formControlName="type"
                 data-testid="redirect-type"
                 [attr.aria-invalid]="controlError('type') ? 'true' : null"
+                [attr.aria-describedby]="
+                  controlError('type') ? 'redirect-type-error' : 'redirect-type-hint'
+                "
               >
                 @for (value of redirectTypes; track value) {
                   <mat-option [value]="value">{{ typeLabels()[value] }}</mat-option>
@@ -105,11 +129,16 @@
                   <mat-option disabled>{{ 'entitySelect.empty' | translate }}</mat-option>
                 }
               </mat-select>
-              <p class="muted-color mt-8 mb-0">
+              <p class="muted-color mt-8 mb-0" id="redirect-type-hint">
                 {{ 'seo.redirects.form.hints.type' | translate }}
               </p>
               @if (controlError('type'); as error) {
-                <p class="seo-list__field-error" data-testid="redirect-type-error">
+                <p
+                  class="app-field-error"
+                  id="redirect-type-error"
+                  role="alert"
+                  data-testid="redirect-type-error"
+                >
                   {{ error | translate }}
                 </p>
               }
@@ -128,21 +157,35 @@
                     [source]="productSource"
                     [required]="true"
                     [invalid]="!!controlError('target_product_id')"
-                    [describedBy]="controlError('target_product_id') ? 'redirect-product-error' : null"
+                    [describedBy]="
+                      controlError('target_product_id') ? 'redirect-product-error' : null
+                    "
                     formControlName="target_product_id"
                   />
                 } @else {
                   <label class="d-block mb-12 fw-medium gray-color" for="redirect-product">
                     {{ 'seo.redirects.form.fields.productId' | translate }}<span>*</span>
                   </label>
-                  <input id="redirect-product" class="input-control" type="number" min="1" step="1"
+                  <input
+                    id="redirect-product"
+                    class="input-control"
+                    type="number"
+                    min="1"
+                    step="1"
                     formControlName="target_product_id"
                     [attr.aria-invalid]="controlError('target_product_id') ? 'true' : null"
-                    [attr.aria-describedby]="controlError('target_product_id') ? 'redirect-product-error' : null" />
+                    [attr.aria-describedby]="
+                      controlError('target_product_id') ? 'redirect-product-error' : null
+                    "
+                  />
                 }
-                <p class="muted-color mt-8 mb-0">{{ 'seo.redirects.form.hints.product' | translate }}</p>
+                <p class="muted-color mt-8 mb-0">
+                  {{ 'seo.redirects.form.hints.product' | translate }}
+                </p>
                 @if (controlError('target_product_id'); as error) {
-                  <p class="seo-list__field-error" id="redirect-product-error" role="alert">{{ error | translate }}</p>
+                  <p class="app-field-error" id="redirect-product-error" role="alert">
+                    {{ error | translate }}
+                  </p>
                 }
               } @else {
                 <label class="d-block mb-12 fw-medium gray-color" for="redirect-to">
@@ -160,11 +203,20 @@
                   [attr.aria-describedby]="controlError('to_path') ? 'redirect-to-error' : null"
                 />
                 @if (controlError('to_path'); as error) {
-                  <p class="seo-list__field-error" id="redirect-to-error" data-testid="redirect-to-error" role="alert">
+                  <p
+                    class="app-field-error"
+                    id="redirect-to-error"
+                    data-testid="redirect-to-error"
+                    role="alert"
+                  >
                     {{ error | translate }}
                   </p>
                 }
-                @if (target !== 'new' && target.authored_to_path && target.authored_to_path !== target.to_path) {
+                @if (
+                  target !== 'new' &&
+                  target.authored_to_path &&
+                  target.authored_to_path !== target.to_path
+                ) {
                   <p class="muted-color mt-8 mb-0">
                     {{ 'seo.redirects.form.hints.resolved' | translate }}
                     <bdi dir="ltr">{{ target.to_path }}</bdi>
@@ -176,11 +228,20 @@
         </div>
 
         <div class="mb-15">
-          <mat-checkbox formControlName="is_active" data-testid="redirect-is-active">
+          <mat-checkbox
+            formControlName="is_active"
+            data-testid="redirect-is-active"
+            [attr.aria-describedby]="controlError('is_active') ? 'redirect-is-active-error' : null"
+          >
             {{ 'seo.redirects.form.fields.isActive' | translate }}
           </mat-checkbox>
           @if (controlError('is_active'); as error) {
-            <p class="seo-list__field-error" data-testid="redirect-is-active-error">
+            <p
+              class="app-field-error"
+              id="redirect-is-active-error"
+              role="alert"
+              data-testid="redirect-is-active-error"
+            >
               {{ error | translate }}
             </p>
           }
@@ -201,6 +262,7 @@
             variant="secondary"
             icon="ri-close-line"
             testId="cancel-seo-redirect"
+            [disabled]="busy()"
             (clicked)="cancelEdit()"
           >
             {{ 'actions.cancel' | translate }}
@@ -211,7 +273,11 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'seo.redirects.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'seo.redirects.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'seo.redirects.error.title' | translate"
@@ -235,19 +301,41 @@
       [attr.aria-busy]="status() === 'loading' ? 'true' : null"
     >
       @if (redirectPage.items.length > 0) {
-        <div class="d-flex flex-wrap gap-2 mb-15 align-items-center">
-          <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="selectPage()">
+        <div class="seo-redirect-list__bulk d-flex flex-wrap gap-2 mb-15 align-items-center">
+          <app-action-button
+            type="button"
+            variant="secondary"
+            [disabled]="bulkBusy() || selected().size === redirectPage.items.length"
+            (clicked)="selectPage()"
+          >
             {{ 'seo.redirects.bulk.selectPage' | translate }}
           </app-action-button>
           @if (selected().size; as count) {
-            <span aria-live="polite">{{ 'seo.redirects.bulk.selected' | translate: { count } }}</span>
-            <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="clearSelection()">
+            <span aria-live="polite">{{
+              'seo.redirects.bulk.selected' | translate: { count }
+            }}</span>
+            <app-action-button
+              type="button"
+              variant="secondary"
+              [disabled]="bulkBusy()"
+              (clicked)="clearSelection()"
+            >
               {{ 'seo.redirects.bulk.clear' | translate }}
             </app-action-button>
-            <app-action-button type="button" variant="secondary" [disabled]="bulkBusy()" (clicked)="confirmBulk('disable')">
+            <app-action-button
+              type="button"
+              variant="secondary"
+              [disabled]="bulkBusy()"
+              (clicked)="confirmBulk('disable')"
+            >
               {{ 'seo.redirects.bulk.disable.title' | translate }}
             </app-action-button>
-            <app-action-button type="button" variant="danger" [disabled]="bulkBusy()" (clicked)="confirmBulk('delete')">
+            <app-action-button
+              type="button"
+              variant="danger"
+              [disabled]="bulkBusy()"
+              (clicked)="confirmBulk('delete')"
+            >
               {{ 'seo.redirects.bulk.delete.title' | translate }}
             </app-action-button>
           }
@@ -263,13 +351,18 @@
           <ng-template appDataTableCell="select" let-row>
             <mat-checkbox
               [aria-label]="'seo.redirects.bulk.selectRow' | translate: { path: row.from_path }"
-              [checked]="selected().has(row.id)" [disabled]="bulkBusy()"
+              [checked]="selected().has(row.id)"
+              [disabled]="bulkBusy()"
               (change)="toggleSelection(row.id, $event.checked)"
             />
           </ng-template>
 
           <ng-template appDataTableCell="from_path" let-row>
-            <bdi dir="ltr" class="fw-medium">{{ row.from_path }}</bdi>
+            <app-path-cell
+              class="seo-redirect-list__path"
+              [value]="row.from_path"
+              [attr.title]="row.from_path"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="to_path" let-row>
@@ -278,7 +371,11 @@
                 {{ 'seo.redirects.form.fields.productReference' | translate: { id: productId } }}
               </app-entity-link>
             } @else {
-              <bdi dir="ltr">{{ row.to_path }}</bdi>
+              <app-path-cell
+                class="seo-redirect-list__path"
+                [value]="row.to_path"
+                [attr.title]="row.to_path"
+              />
             }
           </ng-template>
 

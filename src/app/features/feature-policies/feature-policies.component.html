@@ -12,6 +12,9 @@
 } @else if (policy(); as active) {
   <div class="policy-workspace">
     <app-entity-card [title]="'featurePolicies.features' | translate">
+      @if (dirty()) {
+        <app-alert tone="info">{{ 'featurePolicies.finishDraft' | translate }}</app-alert>
+      }
       @for (audience of audiences; track audience) {
         <section class="feature-group">
           <h3>{{ 'featurePolicies.audiences.' + audience | translate }}</h3>
@@ -59,8 +62,19 @@
         @if (active.granted || active.audience !== 'tenant') {
           <div class="policy-reason mb-3">
             <label for="feature-policy-reason">{{ 'featurePolicies.reason' | translate }}</label>
-            <input id="feature-policy-reason" class="input-control" type="text" maxlength="500"
-              [ngModel]="reason()" (ngModelChange)="reason.set($event)" [disabled]="busy() || conflict()" />
+            <input
+              id="feature-policy-reason"
+              class="input-control"
+              type="text"
+              maxlength="500"
+              aria-describedby="feature-policy-reason-hint"
+              [ngModel]="reason()"
+              (ngModelChange)="reason.set($event)"
+              [disabled]="busy() || conflict()"
+            />
+            <p class="muted-color mb-0" id="feature-policy-reason-hint">
+              {{ 'featurePolicies.reasonHint' | translate }}
+            </p>
           </div>
         }
 
@@ -98,7 +112,12 @@
           </fieldset>
           @if (active.granted) {
             <div class="policy-actions app-form-actions">
-              <app-action-button [disabled]="busy() || !dirty()" (clicked)="resetDraft()">
+              <app-action-button
+                type="button"
+                variant="secondary"
+                [disabled]="busy() || !dirty()"
+                (clicked)="resetDraft()"
+              >
                 {{ 'featurePolicies.discard' | translate }}
               </app-action-button>
               <app-action-button

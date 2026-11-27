@@ -323,10 +323,12 @@ export class NavigationMenuFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   parentsFor(index: number) {
-    return this.items.controls.filter((_, itemIndex) => itemIndex !== index).map((group) => ({
-      id: group.controls.client_id.value,
-      label: group.controls.label.value.trim() || group.controls.client_id.value,
-    }));
+    return this.items.controls
+      .filter((group, itemIndex) => itemIndex !== index && group.controls.id.value !== null)
+      .map((group) => ({
+        id: group.controls.client_id.value,
+        label: group.controls.label.value.trim() || group.controls.client_id.value,
+      }));
   }
 
   submit(): void {

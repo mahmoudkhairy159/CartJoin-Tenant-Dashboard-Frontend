@@ -1,5 +1,5 @@
 <app-entity-card
-  [title]="'cmsPages.list.title' | translate"
+  [title]="'cmsPages.list.collectionTitle' | translate"
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-start cms-list__toolbar">
@@ -26,7 +26,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'cmsPages.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'cmsPages.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'cmsPages.list.error.title' | translate"
@@ -87,82 +91,88 @@
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
-            <span class="d-inline-flex align-items-center">
-              <app-row-action
-                [testId]="'cms-page-row-menu-' + row.id"
-                [label]="'cmsPages.list.actionsFor' | translate: { title: row.title }"
-                [menu]="rowActionsMenu"
-                icon="ri-more-2-fill"
-              />
-              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
-                <a
-                  mat-menu-item
-                  class="position-relative"
-                  [routerLink]="editLink(row)"
-                  [attr.data-testid]="'cms-page-edit-' + row.id"
+            @if (hasRowActions()) {
+              <span class="d-inline-flex align-items-center">
+                <app-row-action
+                  [testId]="'cms-page-row-menu-' + row.id"
+                  [label]="'cmsPages.list.actionsFor' | translate: { title: row.title }"
+                  [menu]="rowActionsMenu"
+                  icon="ri-more-2-fill"
+                />
+                <mat-menu
+                  #rowActionsMenu="matMenu"
+                  class="dotMenu two monthMenu"
+                  xPosition="before"
                 >
-                  <i class="ri-pencil-line" aria-hidden="true"></i>
-                  <span>{{ 'cmsPages.actions.edit' | translate }}</span>
-                </a>
+                  <a
+                    *appHasPermission="permissions.update"
+                    mat-menu-item
+                    class="position-relative"
+                    [routerLink]="editLink(row)"
+                    [attr.data-testid]="'cms-page-edit-' + row.id"
+                  >
+                    <i class="ri-pencil-line" aria-hidden="true"></i>
+                    <span>{{ 'cmsPages.actions.edit' | translate }}</span>
+                  </a>
 
-                <!--
+                  <!--
                   Publishing is its own permission, and only the transitions the
                   status machine allows are offered.
                 -->
-                @if (canPublish(row)) {
-                  <button
-                    *appHasPermission="permissions.publish"
-                    mat-menu-item
-                    class="position-relative"
-                    type="button"
-                    [attr.data-testid]="'cms-page-publish-' + row.id"
-                    (click)="publish(row)"
-                  >
-                    <i class="ri-send-plane-line" aria-hidden="true"></i>
-                    <span>{{ 'cmsPages.publish.action' | translate }}</span>
-                  </button>
-                }
-                @if (canArchive(row)) {
-                  <button
-                    *appHasPermission="permissions.publish"
-                    mat-menu-item
-                    class="position-relative"
-                    type="button"
-                    [attr.data-testid]="'cms-page-archive-' + row.id"
-                    (click)="archive(row)"
-                  >
-                    <i class="ri-archive-line" aria-hidden="true"></i>
-                    <span>{{ 'cmsPages.archive.action' | translate }}</span>
-                  </button>
-                }
-                @if (canRestore(row)) {
-                  <button
-                    *appHasPermission="permissions.publish"
-                    mat-menu-item
-                    class="position-relative"
-                    type="button"
-                    [attr.data-testid]="'cms-page-restore-' + row.id"
-                    (click)="restoreToDraft(row)"
-                  >
-                    <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
-                    <span>{{ 'cmsPages.restore.action' | translate }}</span>
-                  </button>
-                }
+                  @if (canPublish(row)) {
+                    <button
+                      *appHasPermission="permissions.publish"
+                      mat-menu-item
+                      class="position-relative"
+                      type="button"
+                      [attr.data-testid]="'cms-page-publish-' + row.id"
+                      (click)="publish(row)"
+                    >
+                      <i class="ri-send-plane-line" aria-hidden="true"></i>
+                      <span>{{ 'cmsPages.publish.action' | translate }}</span>
+                    </button>
+                  }
+                  @if (canArchive(row)) {
+                    <button
+                      *appHasPermission="permissions.publish"
+                      mat-menu-item
+                      class="position-relative"
+                      type="button"
+                      [attr.data-testid]="'cms-page-archive-' + row.id"
+                      (click)="archive(row)"
+                    >
+                      <i class="ri-archive-line" aria-hidden="true"></i>
+                      <span>{{ 'cmsPages.archive.action' | translate }}</span>
+                    </button>
+                  }
+                  @if (canRestore(row)) {
+                    <button
+                      *appHasPermission="permissions.publish"
+                      mat-menu-item
+                      class="position-relative"
+                      type="button"
+                      [attr.data-testid]="'cms-page-restore-' + row.id"
+                      (click)="restoreToDraft(row)"
+                    >
+                      <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+                      <span>{{ 'cmsPages.restore.action' | translate }}</span>
+                    </button>
+                  }
 
-                <mat-divider />
-                <button
-                  *appHasPermission="permissions.destroy"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  [attr.data-testid]="'cms-page-delete-' + row.id"
-                  (click)="confirmDelete(row)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'cmsPages.actions.delete' | translate }}</span>
-                </button>
-              </mat-menu>
-            </span>
+                  <button
+                    *appHasPermission="permissions.destroy"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'cms-page-delete-' + row.id"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'cmsPages.actions.delete' | translate }}</span>
+                  </button>
+                </mat-menu>
+              </span>
+            }
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

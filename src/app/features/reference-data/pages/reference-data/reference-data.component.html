@@ -1,8 +1,4 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header>
-    <h5 class="mb-0">{{ 'referenceData.title' | translate }}</h5>
-  </mat-card-header>
-
   <mat-card-content>
     <p class="muted-color mb-15">{{ 'referenceData.description' | translate }}</p>
 
@@ -124,7 +120,7 @@
             @if (page.items.length > 0) {
               <ul class="reference__chips">
                 @for (tag of page.items; track tag.id) {
-                  <li class="reference__chip">{{ tag.name ?? dash() }}</li>
+                  <li class="reference__chip"><bdi dir="auto">{{ tag.name ?? dash() }}</bdi></li>
                 }
               </ul>
 

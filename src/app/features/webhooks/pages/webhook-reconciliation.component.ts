@@ -7,6 +7,8 @@ import { Paginated } from '@core/models/paginated.model';
 import { WebhookRecoveryEntry } from '@domain/models/webhook.model';
 import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -16,8 +18,9 @@ import { WebhooksApiService } from '../services/webhooks-api.service';
 @Component({
   selector: 'app-webhook-reconciliation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WebhookEventLabelPipe, RouterLink, TranslatePipe, DataTableComponent, DataTableCellDirective, LoadingBlockComponent],
+  imports: [WebhookEventLabelPipe, RouterLink, TranslatePipe, DataTableComponent, DataTableCellDirective, EmptyStateComponent, ErrorStateComponent, LoadingBlockComponent],
   templateUrl: './webhook-reconciliation.component.html',
+  styleUrl: './webhook-reconciliation.component.scss',
 })
 export class WebhookReconciliationComponent {
   private readonly api = inject(WebhooksApiService);
@@ -28,6 +31,7 @@ export class WebhookReconciliationComponent {
   readonly page = signal<Paginated<WebhookRecoveryEntry> | null>(null);
   readonly loading = signal(true);
   readonly failed = signal(false);
+  readonly pageSizeOptions = [15];
   readonly statusLabels = translatedComputed(() => deliveryStatusLabels(this.i18n));
 
   readonly columns = translatedComputed<readonly DataTableColumn<WebhookRecoveryEntry>[]>(() => [

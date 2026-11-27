@@ -70,6 +70,39 @@
   margin-block: var(--cj-space-5);
 }
 
+.billing-pack-fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--cj-space-4);
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-md);
+}
+
+.billing-pack-fieldset legend {
+  padding-inline: var(--cj-space-2);
+  color: var(--cj-ink);
+  font-weight: var(--cj-weight-semibold);
+}
+
+.billing-pack-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--cj-space-4);
+  margin-block-end: var(--cj-space-4);
+}
+
+.billing-pack-options label {
+  display: grid;
+  gap: var(--cj-space-2);
+  color: var(--cj-ink);
+  font-size: var(--cj-text-sm);
+  font-weight: var(--cj-weight-medium);
+}
+
+.billing-pack-options select {
+  inline-size: 100%;
+}
+
 .billing-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

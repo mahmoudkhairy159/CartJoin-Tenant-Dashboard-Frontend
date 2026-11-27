@@ -9,7 +9,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 
@@ -23,11 +22,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PageStatus } from '@shared/utils/page-status';
-import {
-  NotificationChannel,
-  NotificationSubscription,
-  NotificationTopic,
-} from '../../models/notification.model';
+import { NotificationSubscription, NotificationTopic } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import { describeChannels, notificationChannelLabels } from '../notification-views';
 
@@ -48,8 +43,9 @@ import { describeChannels, notificationChannelLabels } from '../notification-vie
  * repeated click is not an error — it is how the channels on an existing
  * subscription are changed.
  *
- * Channels are optional in the payload: omitting them accepts the topic's
- * defaults, which is why "all channels" is left unsent rather than enumerated.
+ * The tenant dashboard exposes only the in-app channel. A one-channel checkbox
+ * cannot be unchecked without unsubscribing, so the UI presents channels as a
+ * summary and uses the subscription action to turn a topic off.
  */
 @Component({
   selector: 'app-notification-preferences',
@@ -59,7 +55,6 @@ import { describeChannels, notificationChannelLabels } from '../notification-vie
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
     ActionButtonComponent,
     AlertComponent,
     EmptyStateComponent,
@@ -74,8 +69,6 @@ export class NotificationPreferencesComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
-
-  readonly channels = ['database'] as const;
 
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -100,7 +93,9 @@ export class NotificationPreferencesComponent {
         subscribed: subscription !== undefined,
         // A subscription's channels, or the topic's own defaults when it has
         // none of its own — the payload omits channels in that case.
-        channels: (subscription?.channels ?? topic.channels ?? ['database']).filter((channel) => channel === 'database'),
+        channels: (subscription?.channels ?? topic.channels ?? ['database']).filter(
+          (channel) => channel === 'database',
+        ),
       };
     }),
   );
@@ -128,17 +123,8 @@ export class NotificationPreferencesComponent {
       });
   }
 
-  channelLabel(channel: NotificationChannel): string {
-    return this.channelLabels()[channel] ?? channel;
-  }
-
   describe(channels: readonly string[]): string {
     return describeChannels(channels, this.channelLabels(), this.dash());
-  }
-
-  isChannelOn(topicKey: string, channel: NotificationChannel): boolean {
-    const row = this.rows().find((candidate) => candidate.topic.key === topicKey);
-    return row?.channels.some((selected) => selected === channel) ?? false;
   }
 
   subscribe(topic: NotificationTopic): void {
@@ -148,39 +134,6 @@ export class NotificationPreferencesComponent {
 
   unsubscribe(topic: NotificationTopic): void {
     this.send(topic.key, () => this.api.unsubscribe({ topic_key: topic.key }), 'unsubscribed');
-  }
-
-  /**
-   * Changing channels is a re-subscribe: there is no dedicated update route,
-   * and `subscribe` is idempotent by design — it answers
-   * `was_already_subscribed: true` rather than failing.
-   */
-  toggleChannel(topicKey: string, channel: NotificationChannel, checked: boolean): void {
-    const row = this.rows().find((candidate) => candidate.topic.key === topicKey);
-    if (!row) {
-      return;
-    }
-
-    const next = checked
-      ? [...new Set([...row.channels, channel])]
-      : row.channels.filter((value) => value !== channel);
-
-    if (next.length === 0) {
-      // An empty array would read as "defaults", not as "none" — so the honest
-      // way to receive nothing is to unsubscribe.
-      this.toast.error('notifications.preferences.errors.noChannels');
-      return;
-    }
-
-    this.send(
-      topicKey,
-      () =>
-        this.api.subscribe({
-          topic_key: topicKey,
-          channels: next as readonly NotificationChannel[],
-        }),
-      'channelsSaved',
-    );
   }
 
   private send(

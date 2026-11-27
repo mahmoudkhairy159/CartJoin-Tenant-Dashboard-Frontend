@@ -14,7 +14,9 @@
         (retry)="reload()"
       />
     } @else {
-      <p class="muted-color mb-15">{{ 'notifications.preferences.description' | translate }}</p>
+      <p class="muted-color mb-15" id="notification-preferences-description">
+        {{ 'notifications.preferences.description' | translate }}
+      </p>
 
       @if (rows().length === 0) {
         <app-empty-state
@@ -24,10 +26,13 @@
         />
       } @else {
         @for (row of rows(); track row.topic.key) {
-          <article class="inbox__topic">
+          <article
+            class="inbox__topic"
+            [attr.aria-busy]="busyTopic() === row.topic.key ? 'true' : null"
+          >
             <div class="inbox__topic-header">
               <div>
-                <p class="fw-medium mb-0">{{ row.topic.name || row.topic.key }}</p>
+                <h6 class="fw-medium mb-0">{{ row.topic.name || row.topic.key }}</h6>
                 <p class="muted-color mb-0">
                   <bdi dir="ltr">{{ row.topic.key }}</bdi>
                 </p>
@@ -61,22 +66,7 @@
             }
 
             @if (row.subscribed) {
-              <!--
-                Changing channels re-subscribes: there is no update route, and
-                subscribe is idempotent by design.
-              -->
-              <div class="inbox__channel-grid">
-                @for (channel of channels; track channel) {
-                  <mat-checkbox
-                    [checked]="isChannelOn(row.topic.key, channel)"
-                    [disabled]="busyTopic() !== null"
-                    [attr.data-testid]="'channel-' + row.topic.key + '-' + channel"
-                    (change)="toggleChannel(row.topic.key, channel, $event.checked)"
-                  >
-                    {{ channelLabel(channel) }}
-                  </mat-checkbox>
-                }
-              </div>
+              <p class="inbox__channel-summary muted-color mb-0">{{ describe(row.channels) }}</p>
             } @else {
               <p class="muted-color mt-8 mb-0">
                 {{ 'notifications.preferences.defaultChannels' | translate }}

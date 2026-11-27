@@ -132,6 +132,10 @@ export class WebhookFormComponent implements CanLeaveWithUnsavedChanges {
       : fieldError(url);
   }
 
+  nameError(): string | null {
+    return fieldError(this.form.controls.name);
+  }
+
   constructor() {
     this.loadCatalog();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {

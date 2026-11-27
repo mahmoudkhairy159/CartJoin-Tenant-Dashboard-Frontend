@@ -10,9 +10,9 @@
 } @else if (workspace(); as state) {
   <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="busy()">
     <div class="design-flow">
-      <div>
+      <div class="design-overview">
         <p>{{ 'storefront.design.instructions' | translate }}</p>
-        <p class="muted-color">
+        <p class="design-overview__status" role="status">
           {{
             (changesToPublish() ? 'storefront.design.draftAhead' : 'storefront.design.inSync')
               | translate
@@ -23,67 +23,94 @@
         }
       </div>
       <div class="design-toolbar">
-        @if (state.preview_url) {
-          <div class="design-preview-fields">
-            <div class="tagus-form-group">
-              <label class="d-block mb-8 fw-medium gray-color" for="design-preview-page">
-                {{ 'storefront.design.previewPage' | translate }}
-              </label>
-              <select
-                #pageChoice
-                id="design-preview-page"
-                class="input-control"
-                [value]="previewPath()"
-                [disabled]="busy() || previewPending()"
-                (change)="selectPreviewPath(pageChoice.value)"
-              >
-                @for (page of previewPages; track page.path) {
-                  <option [value]="page.path">
-                    {{ 'storefront.design.templateNames.' + page.template | translate }}
-                  </option>
-                }
-              </select>
-            </div>
-            @if (previewPath() === '/product') {
+        <div class="design-preview-tools">
+          @if (state.preview_url) {
+            <div class="design-preview-fields">
               <div class="tagus-form-group">
-                <label class="d-block mb-8 fw-medium gray-color" for="design-preview-product">
-                  {{ 'storefront.design.previewProductSlug' | translate }}
+                <label class="d-block mb-8 fw-medium gray-color" for="design-preview-page">
+                  {{ 'storefront.design.previewPage' | translate }}
                 </label>
-                <input
-                  #productSlug
-                  id="design-preview-product"
+                <select
+                  #pageChoice
+                  id="design-preview-page"
                   class="input-control"
-                  dir="ltr"
-                  maxlength="255"
-                  [value]="previewProductSlug()"
+                  [value]="previewPath()"
                   [disabled]="busy() || previewPending()"
-                  (input)="previewProductSlug.set(productSlug.value)"
-                />
+                  (change)="selectPreviewPath(pageChoice.value)"
+                >
+                  @for (page of previewPages; track page.path) {
+                    <option [value]="page.path">
+                      {{ 'storefront.design.templateNames.' + page.template | translate }}
+                    </option>
+                  }
+                </select>
               </div>
-            }
-          </div>
-          <app-storefront-preview-controls [(locale)]="previewLocale" [(mobile)]="previewMobile"
-            [disabled]="busy() || previewPending()" />
-        }
-        <div class="design-toolbar-actions">
+              @if (previewPath() === '/product') {
+                <div class="tagus-form-group">
+                  <label class="d-block mb-8 fw-medium gray-color" for="design-preview-product">
+                    {{ 'storefront.design.previewProductSlug' | translate }}
+                  </label>
+                  <input
+                    #productSlug
+                    id="design-preview-product"
+                    class="input-control"
+                    dir="ltr"
+                    maxlength="255"
+                    [value]="previewProductSlug()"
+                    [disabled]="busy() || previewPending()"
+                    (input)="previewProductSlug.set(productSlug.value)"
+                  />
+                </div>
+              }
+            </div>
+            <app-storefront-preview-controls
+              [(locale)]="previewLocale"
+              [(mobile)]="previewMobile"
+              [disabled]="busy() || previewPending()"
+            />
+          }
           <app-action-button
             testId="preview-storefront-design"
-            [disabled]="busy() || uploadingAsset() !== null || hasUnsavedChanges() || !state.preview_url || !validPreviewPath()"
+            [disabled]="
+              busy() ||
+              uploadingAsset() !== null ||
+              hasUnsavedChanges() ||
+              !state.preview_url ||
+              !validPreviewPath()
+            "
             [loading]="previewPending()"
             (clicked)="preview()"
           >
             {{ 'storefront.design.preview' | translate }}
           </app-action-button>
-          <app-action-button
-            testId="publish-storefront-design"
-            [disabled]="busy() || uploadingAsset() !== null || hasUnsavedChanges() || conflict() || !changesToPublish()"
-            (clicked)="publish()"
-          >
-            {{ 'storefront.design.publish' | translate }}
-          </app-action-button>
         </div>
+        <app-action-button
+          class="design-publish-action"
+          variant="primary"
+          icon="ri-send-plane-line"
+          testId="publish-storefront-design"
+          [disabled]="
+            busy() ||
+            uploadingAsset() !== null ||
+            hasUnsavedChanges() ||
+            conflict() ||
+            !changesToPublish()
+          "
+          (clicked)="publish()"
+        >
+          {{ 'storefront.design.publish' | translate }}
+        </app-action-button>
       </div>
     </div>
+
+    <nav class="design-section-nav" [attr.aria-label]="'storefront.design.title' | translate">
+      <a href="#design-identity">{{ 'storefront.design.identity' | translate }}</a>
+      <a href="#design-announcement">{{ 'storefront.publications.announcement' | translate }}</a>
+      <a href="#design-hero">{{ 'storefront.design.sectionNav.hero' | translate }}</a>
+      <a href="#design-home-sections">{{ 'storefront.design.homeSections' | translate }}</a>
+      <a href="#design-templates">{{ 'storefront.design.templates' | translate }}</a>
+      <a href="#design-colors">{{ 'storefront.design.sectionNav.colors' | translate }}</a>
+    </nav>
 
     @if (!state.preview_url) {
       <app-alert tone="info">{{ 'storefront.design.previewUnavailable' | translate }}</app-alert>
@@ -110,7 +137,7 @@
     }
 
     <fieldset class="design-fields" [disabled]="busy()">
-      <app-entity-card [title]="'storefront.design.identity' | translate">
+      <app-entity-card id="design-identity" [title]="'storefront.design.identity' | translate">
         <div class="app-form-grid">
           <div class="tagus-form-group">
             <label class="d-block mb-8 fw-medium gray-color" for="design-site-name">
@@ -172,20 +199,27 @@
         </div>
       </app-entity-card>
 
-      <app-entity-card [title]="'storefront.publications.announcement' | translate">
+      <app-entity-card
+        id="design-announcement"
+        [title]="'storefront.publications.announcement' | translate"
+      >
         <p class="muted-color">{{ 'storefront.publications.announcementHint' | translate }}</p>
         <div class="app-form-grid" formGroupName="announcement_text">
           @for (locale of locales; track locale) {
             <label class="tagus-form-group d-flex flex-column gap-1">
-              {{ ('storefront.publications.' + locale) | translate }}
-              <input class="input-control" [formControlName]="locale" [maxlength]="announcementLimit"
-                [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'" />
+              {{ 'storefront.publications.' + locale | translate }}
+              <input
+                class="input-control"
+                [formControlName]="locale"
+                [maxlength]="announcementLimit"
+                [attr.dir]="locale === 'ar' ? 'rtl' : 'ltr'"
+              />
             </label>
           }
         </div>
       </app-entity-card>
 
-      <div class="design-grid" formGroupName="hero">
+      <div class="design-grid" id="design-hero" formGroupName="hero">
         @for (locale of locales; track locale) {
           <app-entity-card
             [title]="'storefront.design.hero.' + locale | translate"
@@ -221,7 +255,10 @@
         }
       </div>
 
-      <app-entity-card [title]="'storefront.design.homeSections' | translate">
+      <app-entity-card
+        id="design-home-sections"
+        [title]="'storefront.design.homeSections' | translate"
+      >
         <p class="muted-color">{{ 'storefront.design.homeSectionsHelp' | translate }}</p>
         <div class="app-form-grid" formGroupName="sections">
           @for (section of sections; track section) {
@@ -232,7 +269,12 @@
               </label>
               <select [id]="id" class="input-control" [formControlName]="section">
                 <option [ngValue]="null">
-                  {{ (section === 'trust' ? 'storefront.design.visibility.trustDefault' : 'storefront.design.visibility.default') | translate }}
+                  {{
+                    (section === 'trust'
+                      ? 'storefront.design.visibility.trustDefault'
+                      : 'storefront.design.visibility.default'
+                    ) | translate
+                  }}
                 </option>
                 <option [ngValue]="true">
                   {{ 'storefront.design.visibility.show' | translate }}
@@ -246,7 +288,7 @@
         </div>
       </app-entity-card>
 
-      <app-entity-card [title]="'storefront.design.templates' | translate">
+      <app-entity-card id="design-templates" [title]="'storefront.design.templates' | translate">
         <p class="muted-color">{{ 'storefront.design.templatesHelp' | translate }}</p>
         <div class="tagus-form-group design-template-option">
           <label class="d-block mb-8 fw-medium gray-color" for="design-template">
@@ -306,7 +348,7 @@
         </div>
       </app-entity-card>
 
-      <div class="design-grid" formGroupName="colors">
+      <div class="design-grid" id="design-colors" formGroupName="colors">
         @for (theme of themes; track theme) {
           <app-entity-card
             [title]="'storefront.design.theme.' + theme | translate"
@@ -336,7 +378,9 @@
                   <input
                     class="design-color-picker"
                     type="color"
-                    [value]="control.valid && control.value ? control.value : colorDefaults[theme][field]"
+                    [value]="
+                      control.valid && control.value ? control.value : colorDefaults[theme][field]
+                    "
                     [disabled]="busy()"
                     [attr.aria-label]="'storefront.design.fields.' + field | translate"
                     (input)="setColor(control, $any($event.target).value)"
@@ -357,7 +401,13 @@
     <div class="app-form-actions design-actions">
       <app-action-button
         testId="reset-storefront-design"
-        [disabled]="busy() || uploadingAsset() !== null || conflict() || hasUnsavedChanges() || !hasOverrides()"
+        [disabled]="
+          busy() ||
+          uploadingAsset() !== null ||
+          conflict() ||
+          hasUnsavedChanges() ||
+          !hasOverrides()
+        "
         (clicked)="reset()"
       >
         {{ 'storefront.design.reset' | translate }}
@@ -372,7 +422,10 @@
       </app-action-button>
     </div>
   </form>
-  <app-storefront-publications class="design-history" area="design"
+  <app-storefront-publications
+    class="design-history"
+    area="design"
     [disabled]="busy() || uploadingAsset() !== null || conflict() || hasUnsavedChanges()"
-    (restored)="restore($event)" />
+    (restored)="restore($event)"
+  />
 }

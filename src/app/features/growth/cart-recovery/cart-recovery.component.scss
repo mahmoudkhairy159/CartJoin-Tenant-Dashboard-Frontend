@@ -57,6 +57,13 @@ dd {
   grid-column: 1 / -1;
   max-width: 640px;
 }
+.recovery-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cj-space-3);
+  align-items: center;
+  margin-block-start: var(--cj-space-4);
+}
 .recovery-form label {
   color: var(--cj-ink);
   font-size: var(--cj-text-sm);

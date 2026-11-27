@@ -94,6 +94,12 @@ export class BillingComponent {
   readonly busy = signal(false);
   readonly automaticRenewalState = signal<AutomaticRenewalState | null>(null);
   readonly capacityPacks = signal<CapacityPacks | null>(null);
+  readonly renewalControlsAvailable = computed(() =>
+    this.earlyRenewalAvailable() ||
+    !!this.automaticRenewalState()?.enabled ||
+    !!this.capacityPacks()?.offers.length ||
+    !!this.capacityPacks()?.current.length,
+  );
   staffPack: number | null = null;
   branchPack: number | null = null;
   readonly paymentReturnInvoice = signal<BillingInvoice | null>(null);

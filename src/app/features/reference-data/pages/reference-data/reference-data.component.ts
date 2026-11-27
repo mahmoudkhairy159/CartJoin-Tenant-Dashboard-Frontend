@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -238,8 +237,13 @@ export class ReferenceDataComponent {
 
   /** Loads a tab the first time it is opened, and not again. */
   private openTab(tab: string): void {
-    const id = tab as TabId;
-    if (!this.tabs.some((candidate) => candidate.id === id) || this.loaded.has(id)) {
+    const role = this.session.tenantAdmin()?.role ?? null;
+    const requested = this.tabs.find((candidate) => candidate.id === tab);
+    const id: TabId = requested &&
+      (!requested.permission || this.permissionService.has(role, requested.permission))
+        ? requested.id as TabId
+        : this.firstVisibleTab();
+    if (this.loaded.has(id)) {
       return;
     }
     this.loaded.add(id);

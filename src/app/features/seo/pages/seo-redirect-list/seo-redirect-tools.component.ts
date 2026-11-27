@@ -42,6 +42,7 @@ const MAX_CSV_BYTES = 2 * 1024 * 1024;
     LocalDateTimePipe,
   ],
   templateUrl: './seo-redirect-tools.component.html',
+  styleUrl: './seo-redirect-tools.component.scss',
 })
 export class SeoRedirectToolsComponent {
   private readonly api = inject(SeoApiService);
@@ -170,15 +171,18 @@ export class SeoRedirectToolsComponent {
 
     this.loadingDiagnostics.set(true);
     this.diagnosticsError.set(null);
-    this.api.redirectDiagnostics().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => {
-        this.loadingDiagnostics.set(false);
-        this.diagnostics.set(result ?? null);
-      },
-      error: (error: ApiError) => {
-        this.loadingDiagnostics.set(false);
-        this.diagnosticsError.set(error.message || 'errors.generic');
-      },
-    });
+    this.api
+      .redirectDiagnostics()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.loadingDiagnostics.set(false);
+          this.diagnostics.set(result ?? null);
+        },
+        error: (error: ApiError) => {
+          this.loadingDiagnostics.set(false);
+          this.diagnosticsError.set(error.message || 'errors.generic');
+        },
+      });
   }
 }

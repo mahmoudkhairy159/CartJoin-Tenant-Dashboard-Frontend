@@ -1,156 +1,201 @@
 <div class="cms-live-workspace">
-<mat-card class="mb-25 tagus-card">
-  <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
-    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header class="d-flex flex-wrap align-items-center gap-2">
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
 
-    <!--
+      <!--
       Read-only: the status is not part of either request. The transitions
       live on the list, behind `cms-pages.publish`.
     -->
-    @if (record(); as page) {
-      <app-status-chip
-        enumName="CmsPageStatus"
-        [value]="page.status ?? 0"
-        [labelMap]="statusLabels()"
-      />
-    } @else {
-      <app-status-chip enumName="CmsPageStatus" [value]="draftStatus" [labelMap]="statusLabels()" />
-    }
-  </mat-card-header>
+      @if (record(); as page) {
+        <app-status-chip
+          enumName="CmsPageStatus"
+          [value]="page.status ?? 0"
+          [labelMap]="statusLabels()"
+        />
+      } @else {
+        <app-status-chip
+          enumName="CmsPageStatus"
+          [value]="draftStatus"
+          [labelMap]="statusLabels()"
+        />
+      }
+    </mat-card-header>
 
-  <mat-card-content>
-    @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'cmsPages.form.loading' | translate" />
-    } @else if (status() === 'not-found') {
-      <app-not-found-state
-        [title]="'cmsPages.notFound.title' | translate"
-        [description]="'cmsPages.notFound.description' | translate"
-        [actionLabel]="'cmsPages.actions.backToList' | translate"
-        (action)="backToList()"
-      />
-    } @else if (status() === 'error') {
-      <app-error-state
-        [title]="'cmsPages.form.error.title' | translate"
-        [message]="loadError() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="cms-page-form__summary">
-            {{ summary | translate }}
-          </app-alert>
-        }
+    <mat-card-content>
+      @if (status() === 'loading') {
+        <app-loading-block
+          layout="form"
+          [columnCount]="2"
+          [repeat]="3"
+          [label]="'cmsPages.form.loading' | translate"
+        />
+      } @else if (status() === 'not-found') {
+        <app-not-found-state
+          [title]="'cmsPages.notFound.title' | translate"
+          [description]="'cmsPages.notFound.description' | translate"
+          [actionLabel]="'cmsPages.actions.backToList' | translate"
+          (action)="backToList()"
+        />
+      } @else if (status() === 'error') {
+        <app-error-state
+          [title]="'cmsPages.form.error.title' | translate"
+          [message]="loadError() | translate"
+          [retryLabel]="'actions.retry' | translate"
+          (retry)="reload()"
+        />
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          @if (formError(); as summary) {
+            <app-alert tone="danger" data-testid="cms-page-form__summary">
+              {{ summary | translate }}
+            </app-alert>
+          }
 
-        @if (isCreateMode()) {
-          <p class="muted-color mb-15">{{ 'cmsPages.form.hints.startsAsDraft' | translate }}</p>
-        }
+          @if (isCreateMode()) {
+            <p class="muted-color mb-15">{{ 'cmsPages.form.hints.startsAsDraft' | translate }}</p>
+          }
 
-        <!--
+          <!--
           Three sections rather than one flat run of ten inputs: what the page
           *is*, what it *says* in each language, and its *body*. The body is
           the tallest control on the screen and now sits last, where it is not
           in the way of the six short fields above it.
         -->
-        <section class="cms-page-form__section">
-          <h6 class="cms-page-form__section-title">
-            {{ 'cmsPages.detail.identity' | translate }}
-          </h6>
+          <section class="cms-page-form__section">
+            <h6 class="cms-page-form__section-title">
+              {{ 'cmsPages.detail.identity' | translate }}
+            </h6>
 
-          <div class="row">
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12" for="cms-page-slug">{{ 'cmsEditorial.canonicalSlug' | translate }}</label>
-                <input id="cms-page-slug" class="input-control" formControlName="slug" dir="ltr" maxlength="255" />
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12" for="cms-page-slug">{{
+                    'cmsEditorial.canonicalSlug' | translate
+                  }}</label>
+                  @let slugInvalid = form.controls.slug.touched && form.controls.slug.invalid;
+                  <input
+                    id="cms-page-slug"
+                    class="input-control"
+                    formControlName="slug"
+                    dir="ltr"
+                    maxlength="255"
+                    [attr.aria-invalid]="slugInvalid"
+                    [attr.aria-describedby]="slugInvalid ? 'cms-page-slug-error' : null"
+                  />
+                  @if (slugInvalid) {
+                    <p class="app-field-error" id="cms-page-slug-error" role="alert">
+                      {{
+                        (form.controls.slug.hasError('maxlength')
+                          ? 'validation.maxLength'
+                          : 'validation.pattern'
+                        ) | translate
+                      }}
+                    </p>
+                  }
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-medium gray-color" for="cms-page-sort-order">
+                    {{ 'cmsPages.columns.order' | translate }}
+                  </label>
+                  <input
+                    id="cms-page-sort-order"
+                    class="input-control"
+                    type="number"
+                    [min]="sortOrderMin"
+                    step="1"
+                    dir="ltr"
+                    formControlName="sort_order"
+                    data-testid="cms-page-sort-order"
+                    [attr.aria-invalid]="
+                      form.controls.sort_order.touched && form.controls.sort_order.invalid
+                    "
+                    [attr.aria-describedby]="
+                      form.controls.sort_order.touched && form.controls.sort_order.invalid
+                        ? 'cms-page-sort-order-error'
+                        : 'cms-page-sort-order-hint'
+                    "
+                  />
+                  <p class="muted-color mt-8 mb-0" id="cms-page-sort-order-hint">
+                    {{ 'cmsPages.form.hints.order' | translate }}
+                  </p>
+                  @if (form.controls.sort_order.touched && form.controls.sort_order.invalid) {
+                    <p class="app-field-error" id="cms-page-sort-order-error" role="alert">
+                      {{ 'validation.min' | translate }}
+                    </p>
+                  }
+                </div>
               </div>
             </div>
-            <div class="col-lg-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-medium gray-color" for="cms-page-sort-order">
-                  {{ 'cmsPages.columns.order' | translate }}
-                </label>
-                <input
-                  id="cms-page-sort-order"
-                  class="input-control"
-                  type="number"
-                  [min]="sortOrderMin"
-                  step="1"
-                  dir="ltr"
-                  formControlName="sort_order"
-                  data-testid="cms-page-sort-order"
-                />
-                <p class="muted-color mt-8 mb-0">{{ 'cmsPages.form.hints.order' | translate }}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section class="cms-page-form__section">
-          <h6 class="cms-page-form__section-title">
-            {{ 'cmsPages.detail.translations' | translate }}
-          </h6>
+          <section class="cms-page-form__section">
+            <h6 class="cms-page-form__section-title">
+              {{ 'cmsPages.detail.translations' | translate }}
+            </h6>
 
-          <!--
+            <!--
             The four short translated fields go through the shared locale-tab
             control, which owns the per-locale `dir` and brings an invalid
             locale forward on a failed submit — a required Arabic title can no
             longer fail silently behind a tab the operator never opened.
           -->
-          <app-translatable-input
-            [form]="form"
-            [locales]="translatableLocales()"
-            [fields]="translatableFields()"
-          />
-        </section>
+            <app-translatable-input
+              [form]="form"
+              [locales]="translatableLocales()"
+              [fields]="translatableFields()"
+            />
+          </section>
 
-        <section class="cms-page-form__section">
-          <h6 class="cms-page-form__section-title">
-            {{ 'cmsPages.form.fields.content' | translate }}
-          </h6>
+          <section class="cms-page-form__section">
+            <h6 class="cms-page-form__section-title">
+              {{ 'cmsPages.form.fields.content' | translate }}
+            </h6>
 
-          <!--
+            <!--
             The body cannot go through `app-translatable-input`: it renders
             inputs and textareas only, and this is rich text the storefront
             renders as HTML. One editor per locale, labelled by language.
           -->
-          <div class="row" formGroupName="en">
-            <div class="col-lg-12">
-              <app-rich-text-input formControlName="content" [label]="labels().contentEn" />
+            <div class="row" formGroupName="en">
+              <div class="col-lg-12">
+                <app-rich-text-input formControlName="content" [label]="labels().contentEn" />
+              </div>
             </div>
-          </div>
 
-          <div class="row" formGroupName="ar">
-            <div class="col-lg-12">
-              <app-rich-text-input formControlName="content" [label]="labels().contentAr" />
+            <div class="row" formGroupName="ar">
+              <div class="col-lg-12">
+                <app-rich-text-input formControlName="content" [label]="labels().contentAr" />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <div class="app-form-actions">
-          <app-action-button
-            type="submit"
-            variant="primary"
-            icon="ri-save-line"
-            testId="save-cms-page"
-            [loading]="busy()"
-          >
-            {{ 'cmsLive.saveDraft' | translate }}
-          </app-action-button>
-          <app-action-button
-            type="button"
-            variant="secondary"
-            icon="ri-arrow-go-back-line"
-            testId="cancel-cms-page"
-            (clicked)="backToList()"
-          >
-            {{ 'actions.cancel' | translate }}
-          </app-action-button>
-        </div>
-      </form>
-    }
-  </mat-card-content>
-</mat-card>
+          <div class="app-form-actions">
+            <app-action-button
+              type="submit"
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-cms-page"
+              [loading]="busy()"
+            >
+              {{ 'cmsLive.saveDraft' | translate }}
+            </app-action-button>
+            <app-action-button
+              type="button"
+              variant="secondary"
+              icon="ri-arrow-go-back-line"
+              testId="cancel-cms-page"
+              (clicked)="backToList()"
+            >
+              {{ 'actions.cancel' | translate }}
+            </app-action-button>
+          </div>
+        </form>
+      }
+    </mat-card-content>
+  </mat-card>
   @if (status() === 'ready') {
     <app-cms-live-preview kind="pages" [recordId]="recordId()" [draft]="liveDraft()" />
   }

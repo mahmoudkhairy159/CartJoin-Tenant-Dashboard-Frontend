@@ -1,0 +1,60 @@
+.seo-redirect-tools__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  min-block-size: var(--appTouchTarget);
+  padding: var(--appSpace2) var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+  color: var(--appHeadingColor);
+  cursor: pointer;
+  list-style: none;
+}
+
+.seo-redirect-tools__summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-redirect-tools__summary:focus-visible {
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: var(--appSpace1);
+}
+
+.seo-redirect-tools__chevron {
+  margin-inline-start: auto;
+  transition: transform var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.seo-redirect-tools__disclosure[open] .seo-redirect-tools__chevron {
+  transform: rotate(180deg);
+}
+
+.seo-redirect-tools__content {
+  padding-block-start: var(--appSpace4);
+}
+
+.seo-redirect-tools__result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
+  margin-block: var(--appSpace3) 0;
+  padding: var(--appSpace3);
+  border-inline-start: var(--appFocusRingWidth) solid var(--appInfoColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appInfoSoftColor);
+  overflow-wrap: anywhere;
+}
+
+.seo-redirect-tools__diagnostic-title {
+  margin-block: 0 var(--appSpace3);
+  padding-block-end: var(--appSpace2);
+  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+  color: var(--appHeadingColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seo-redirect-tools__chevron {
+    transition: none;
+  }
+}

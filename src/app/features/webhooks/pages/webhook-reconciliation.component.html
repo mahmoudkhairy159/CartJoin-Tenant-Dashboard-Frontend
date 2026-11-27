@@ -1,15 +1,19 @@
 <section class="app-detail-tabs__panel">
-  <h1>{{ 'webhooks.reconciliation.title' | translate }}</h1>
-  <p>{{ 'webhooks.reconciliation.description' | translate }}</p>
+  <h5 class="mb-8">{{ 'webhooks.reconciliation.title' | translate }}</h5>
+  <p class="muted-color mb-15">{{ 'webhooks.reconciliation.description' | translate }}</p>
   @if (loading()) {
     <app-loading-block [label]="'webhooks.deliveries.loading' | translate" />
   } @else if (failed()) {
-    <p role="alert">{{ 'errors.generic' | translate }}</p>
-    <button type="button" class="btn btn-secondary" (click)="load()">{{ 'actions.retry' | translate }}</button>
+    <app-error-state
+      [title]="'webhooks.reconciliation.title' | translate"
+      [message]="'errors.generic' | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="load()"
+    />
   } @else if (page(); as result) {
     @if (result.items.length) {
       <app-data-table [data]="result" [columns]="columns()" [tableLabel]="'webhooks.reconciliation.title' | translate"
-        [pageSizeOptions]="[15]" (pageChange)="moveTo($event.page)">
+        [pageSizeOptions]="pageSizeOptions" (pageChange)="moveTo($event.page)">
         <ng-template appDataTableCell="event_type" let-row>
           <div><bdi>{{ row.event_type | webhookEventLabel }}</bdi></div>
           <small><bdi>{{ row.event_id }}</bdi></small>
@@ -17,7 +21,11 @@
         <ng-template appDataTableCell="status" let-row>
           {{ statusLabels()[row.status] ?? row.status }}
         </ng-template>
+        <ng-template appDataTableCell="endpoint" let-row>
+          <bdi dir="ltr" class="webhooks__reconciliation-endpoint" [attr.title]="row.endpoint">{{ row.endpoint || ('webhooks.emptyValue' | translate) }}</bdi>
+        </ng-template>
         <ng-template appDataTableCell="references" let-row>
+          <span class="webhooks__reconciliation-references">
           @if (row.references.order_id; as id) {
             <a [routerLink]="['/orders', id]">{{ 'webhooks.reconciliation.order' | translate }} #{{ id }}</a>
           }
@@ -32,6 +40,7 @@
           @if (row.references.return_id; as id) {
             <a [routerLink]="['/returns', id]">{{ 'webhooks.reconciliation.return' | translate }} #{{ id }}</a>
           }
+          </span>
         </ng-template>
         <ng-template appDataTableCell="retry_eligible" let-row>
           @if (row.endpoint_available) {
@@ -44,7 +53,10 @@
         </ng-template>
       </app-data-table>
     } @else {
-      <p>{{ 'webhooks.reconciliation.empty' | translate }}</p>
+      <app-empty-state
+        icon="ri-webhook-line"
+        [title]="'webhooks.reconciliation.empty' | translate"
+      />
     }
   }
 </section>
