@@ -179,7 +179,8 @@ export class CreditNoteDetailComponent {
           this.note.set(record);
           this.status.set('ready');
           // Read the parent for its invoice number and, if needed, currency.
-          if (record.invoice_id && (!record.invoice_number || record.currency_id === null)) {
+          const needsCurrency = record.currency_id === null || record.currency_id === undefined;
+          if (record.invoice_id && (!record.invoice_number || needsCurrency)) {
             this.fetchParentCurrency(record.invoice_id);
           }
         }),

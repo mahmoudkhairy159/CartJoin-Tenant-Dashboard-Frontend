@@ -1,3 +1,4 @@
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
@@ -25,6 +26,7 @@ describe('Product import progress safeguards', () => {
     router.navigate.mockClear();
     TestBed.configureTestingModule({
       providers: [
+        { provide: TenantFeatureAccessStore, useValue: { reason: () => null, refresh: vi.fn() } },
         { provide: ProductsApiService, useValue: api },
         { provide: ActivatedRoute, useValue: { paramMap: params } },
         { provide: Router, useValue: router },

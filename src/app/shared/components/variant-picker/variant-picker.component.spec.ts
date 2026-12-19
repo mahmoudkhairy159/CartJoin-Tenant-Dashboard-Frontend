@@ -90,8 +90,8 @@ describe('VariantPickerComponent', () => {
       );
     http.expectOne(apiUrl('/product/products/22')).flush(envelope({ id: 22, name: 'Oak chair' }));
     http
-      .expectOne(apiUrl('/product/products/22/variants'))
-      .flush(envelope([{ ...variant(), id: 77, product_id: 22, sku: 'CHAIR-22' }]));
+      .expectOne(apiUrl('/product/products/22/variants?page=1&per_page=100'))
+      .flush(variantPage([{ ...variant(), id: 77, product_id: 22, sku: 'CHAIR-22' }]));
     fixture.detectChanges();
     TestBed.tick();
     fixture.detectChanges();
@@ -117,7 +117,7 @@ describe('VariantPickerComponent', () => {
     picker().productControl.setValue(7);
     http
       .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
-      .flush(envelope([variant()]));
+      .flush(variantPage([variant()]));
 
     expect(picker().variants()).toHaveLength(1);
   });
@@ -128,7 +128,7 @@ describe('VariantPickerComponent', () => {
     picker().productControl.setValue(7);
     http
       .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
-      .flush(envelope([variant()]));
+      .flush(variantPage([variant()]));
 
     picker().variantControl.setValue(11);
 
@@ -141,12 +141,12 @@ describe('VariantPickerComponent', () => {
     picker().productControl.setValue(7);
     http
       .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
-      .flush(envelope([variant()]));
+      .flush(variantPage([variant()]));
     picker().variantControl.setValue(11);
     expect(fixture.componentInstance.control.value).toBe(11);
 
     picker().productControl.setValue(8);
-    http.expectOne((r) => r.url === apiUrl('/product/products/8/variants')).flush(envelope([]));
+    http.expectOne((r) => r.url === apiUrl('/product/products/8/variants')).flush(variantPage([]));
 
     expect(fixture.componentInstance.control.value).toBeNull();
   });
@@ -175,7 +175,7 @@ describe('VariantPickerComponent', () => {
     expect(picker().productControl.value).toBe(7);
     http
       .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
-      .flush(envelope([{ ...variant(), id: 21 }]));
+      .flush(variantPage([{ ...variant(), id: 21 }]));
     fixture.detectChanges();
     expect(picker().variantControl.value).toBe(21);
     expect(fixture.componentInstance.control.value).toBe(21);
@@ -201,7 +201,7 @@ describe('VariantPickerComponent', () => {
     picker().productControl.setValue(7);
     http
       .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
-      .flush(envelope([variant()]));
+      .flush(variantPage([variant()]));
     expect(picker().variants()).toHaveLength(1);
 
     picker().productControl.setValue(null);
@@ -218,6 +218,16 @@ describe('VariantPickerComponent', () => {
     expect(picker().label({ ...variant(), sku: null, name: null })).toBe('#11');
   });
 });
+
+function variantPage(items: ReturnType<typeof variant>[]) {
+  return envelope({
+    items,
+    pagination: {
+      current_page: 1, last_page: 1, per_page: 100, total: items.length,
+      from: items.length ? 1 : null, to: items.length || null,
+    },
+  });
+}
 
 function envelope<T>(data: T) {
   return { success: true, statusCode: 200, data };

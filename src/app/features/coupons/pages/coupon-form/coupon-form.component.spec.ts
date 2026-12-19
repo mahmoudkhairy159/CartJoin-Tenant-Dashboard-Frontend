@@ -1,3 +1,4 @@
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -20,6 +21,7 @@ describe('CouponFormComponent', () => {
     TestBed.configureTestingModule({
       imports: [CouponFormComponent],
       providers: [
+        { provide: TenantFeatureAccessStore, useValue: { reason: () => null, refresh: vi.fn() } },
         provideRouter([{ path: 'coupons', children: [] }]),
         provideNoopAnimations(),
         provideHttpClient(withInterceptors([errorInterceptor])),

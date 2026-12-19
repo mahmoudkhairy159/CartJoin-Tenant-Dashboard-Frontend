@@ -1,3 +1,4 @@
+import { TenantFeatureAccessStore } from '@core/authorization/tenant-feature-access.store';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { ProductStatus } from '@domain/enums/product-status';
@@ -45,13 +46,26 @@ describe('Publication review interaction safeguards', () => {
       reviewEvents: vi.fn(),
     };
     TestBed.configureTestingModule({
-      providers: [ProductReviewDraftStore, { provide: ProductsApiService, useValue: api }],
+      providers: [
+        { provide: TenantFeatureAccessStore, useValue: { reason: () => null, refresh: vi.fn() } },
+        ProductReviewDraftStore,
+        { provide: ProductsApiService, useValue: api },
+      ],
     });
     TestBed.overrideComponent(ProductReviewComponent, { set: { template: '' } });
     fixture = TestBed.createComponent(ProductReviewComponent);
     fixture.componentRef.setInput('productId', 27);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('blocks publication when the current plan excludes it', () => {
+    const access = TestBed.inject(TenantFeatureAccessStore);
+    vi.spyOn(access, 'reason').mockReturnValue('planAccess.notIncluded');
+    component.reason.setValue('Reviewed and ready for publication.');
+    component.decide('publish');
+    expect(access.reason).toHaveBeenCalledWith('tenant.catalog.publish');
+    expect(api.reviewCommand).not.toHaveBeenCalled();
   });
 
   it('requires a useful explanation before sending a review', () => {
