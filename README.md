@@ -12,7 +12,7 @@
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-tenant.cartjoin.com-2EA043?style=flat-square)](https://tenant.cartjoin.com)
 [![CI](https://github.com/mahmoudkhairy159/CartJoin-Tenant-Dashboard-Frontend/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mahmoudkhairy159/CartJoin-Tenant-Dashboard-Frontend/actions/workflows/ci.yml)
 
-[Explore CartJoin](https://platform.cartjoin.com/en) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
+[Storefront](https://cartjoin.com) · [Merchant platform](https://platform.cartjoin.com/) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
 
 </div>
 
