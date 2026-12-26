@@ -9947,6 +9947,13 @@
       "unproven_captured_order_count": "Orders lacking funding proof",
       "unproven_refund_count": "Refunds lacking funding proof",
       "currency_totals": "Totals by currency",
+      "by_currency": "Revenue by currency",
+      "gross_by_provider": "Gross payments by provider",
+      "refunded_by_rail": "Refunds by method",
+      "net_external": "Net external payments",
+      "paid_total": "Captured payments",
+      "net_revenue": "Net revenue",
+      "payment_count": "Payments",
       "currency_code": "Currency",
       "currency_id": "Currency ID",
       "reserved_uses": "Reserved uses",
@@ -9969,6 +9976,11 @@
     },
     "snapshotGeneratedAt": "Snapshot generated at",
     "snapshotRefreshQueued": "The report is being prepared for these dates. Refresh to check for the result.",
+    "refundMethods": {
+      "external": "External payment",
+      "wallet": "Wallet",
+      "giftCard": "Gift card"
+    },
     "profitBasis": "Sales, fee recognition, closed statement movement and recorded transfers use separate dates. Statement movement excludes carried balances. Product and operating costs are outside this report. Positive manual adjustments credit the vendor."
   },
   "referenceData": {

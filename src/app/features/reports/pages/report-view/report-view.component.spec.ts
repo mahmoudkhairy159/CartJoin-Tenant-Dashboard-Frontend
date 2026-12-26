@@ -207,81 +207,186 @@ describe('ReportViewComponent — private export download', () => {
   });
 });
 
-describe('Profit fee/balance semantics with real localized catalogs', () => {
+describe('Localized financial report snapshots', () => {
+  async function render(
+    locale: 'en' | 'ar',
+    type: 'profit' | 'revenue',
+    data: Record<string, unknown>,
+  ) {
+    await TestBed.configureTestingModule({
+      imports: [ReportViewComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateService({ lang: 'en' }),
+        {
+          provide: I18nService,
+          useFactory: (translations: TranslateService) => ({
+            language: signal(locale),
+            catalogueVersion: signal(0),
+            instant: (key: string) => translations.instant(key),
+          }),
+          deps: [TranslateService],
+        },
+        {
+          provide: ReportsApiService,
+          useValue: {
+            read: () =>
+              of({
+                report_type: type,
+                available: true,
+                data,
+              }),
+          },
+        },
+
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: of(convertToParamMap({ type })),
+            queryParamMap: of(convertToParamMap({})),
+            queryParams: of({}),
+            snapshot: {
+              paramMap: convertToParamMap({ type }),
+              queryParamMap: convertToParamMap({}),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+    const translations = TestBed.inject(TranslateService);
+    translations.setTranslation('en', EN);
+    translations.setTranslation('ar', AR);
+    translations.use(locale);
+    signInWith(['reports.show']);
+    const fixture = TestBed.createComponent(ReportViewComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it.each(['en', 'ar'] as const)(
+    'keeps %s revenue in its currency and labels payment and refund amounts',
+    async (locale) => {
+      const host = await render(locale, 'revenue', {
+        paid_total: '105.00',
+        refunded_total: '10.25',
+        net_revenue: '94.75',
+        payment_count: 4,
+        by_currency: [
+          {
+            currency_id: 1,
+            currency_code: 'EGP',
+            paid_total: '100.00',
+            payment_count: 3,
+            gross_by_provider: { bank_transfer: '45.25', paymob: '54.75' },
+            refunded_total: '3.00',
+            refunded_by_rail: { external: '0.00', wallet: '2.00', gift_card: '1.00' },
+            net_revenue: '97.00',
+            net_external: '100.00',
+          },
+          {
+            currency_id: 2,
+            currency_code: 'USD',
+            paid_total: '5.00',
+            payment_count: 1,
+            gross_by_provider: [],
+            refunded_total: '7.25',
+            refunded_by_rail: { external: '7.25', wallet: '0.00', gift_card: '0.00' },
+            net_revenue: '-2.25',
+            net_external: '-2.25',
+          },
+        ],
+      });
+      const ar = locale === 'ar';
+      const table = host.querySelector('table');
+      expect(table?.getAttribute('aria-label')).toBe(
+        ar ? 'الإيرادات حسب العملة' : 'Revenue by currency',
+      );
+      expect(table?.textContent).toContain(
+        ar ? 'صافي المدفوعات الخارجية' : 'Net external payments',
+      );
+      const rows = [...(table?.querySelectorAll('tbody tr') ?? [])];
+      expect(rows).toHaveLength(2);
+      const egp = rows[0]?.textContent;
+      expect(egp).toContain('EGP');
+      expect(egp).toContain(ar ? 'تحويل بنكي' : 'Bank transfer');
+      expect(egp).toMatch(/(?:تحويل بنكي|Bank transfer)\s+45\.25/);
+      expect(egp).toContain(ar ? 'بطاقة هدايا' : 'Gift card');
+      expect(egp).toContain(ar ? 'المحفظة' : 'Wallet');
+      expect(egp).toContain('2.00');
+      expect(egp).not.toContain('{');
+      expect(rows[1]?.textContent).toContain('USD');
+      expect(rows[1]?.textContent).toContain('-2.25');
+      expect(
+        [...rows[1]!.querySelectorAll('bdi[dir=ltr]')].some(
+          (value) => value.textContent?.trim() === '-2.25',
+        ),
+      ).toBe(true);
+      expect(rows[1]?.textContent).not.toContain('45.25');
+      expect(rows[1]?.textContent).not.toContain('[]');
+      for (const mixed of ['105.00', '10.25', '94.75']) {
+        expect(host.textContent).not.toContain(mixed);
+      }
+      expect(host.textContent).toContain(ar ? 'عدد المدفوعات' : 'Payments');
+    },
+  );
+
+  it('retains a retired provider and identifies a single currency without a code', async () => {
+    const host = await render('en', 'revenue', {
+      paid_total: '17.95',
+      by_currency: [
+        {
+          currency_id: 37,
+          currency_code: null,
+          paid_total: '17.95',
+          payment_count: 1,
+          gross_by_provider: { legacy_method: '17.95' },
+          refunded_total: '0.00',
+          refunded_by_rail: {},
+          net_revenue: '17.95',
+          net_external: '17.95',
+        },
+      ],
+    });
+    const row = host.querySelector('tbody tr');
+    expect(row?.textContent).toContain('#37');
+    expect(row?.textContent).toContain('legacy method');
+    expect(row?.textContent).toContain('17.95');
+    expect(row?.textContent).not.toContain('[object Object]');
+    expect(row?.textContent).not.toContain('reports.');
+  });
+
+  it('keeps legacy revenue without a currency breakdown', async () => {
+    const host = await render('en', 'revenue', { paid_total: '122.50' });
+    expect(host.textContent).toContain('122.50');
+    expect(host.querySelector('table')).toBeNull();
+  });
+
   it.each(['en', 'ar'] as const)(
     'renders %s fee reversals, signed manual balance and recorded transfers by currency',
     async (locale) => {
-      await TestBed.configureTestingModule({
-        imports: [ReportViewComponent],
-        providers: [
-          provideRouter([]),
-          provideNoopAnimations(),
-          provideTranslateService({ lang: 'en' }),
+      const host = await render(locale, 'profit', {
+        currency_rows: [
           {
-            provide: I18nService,
-            useFactory: (translations: TranslateService) => ({
-              language: signal(locale),
-              catalogueVersion: signal(0),
-              instant: (key: string) => translations.instant(key),
-            }),
-            deps: [TranslateService],
+            currency_id: 1,
+            currency_code: 'EGP',
+            net_commission: '8.00',
+            commission_adjustments: '-2.00',
+            manual_vendor_adjustments: '-4.25',
+            pending_refund_effect_count: 0,
+            vendor_paid: '40.00',
           },
           {
-            provide: ReportsApiService,
-            useValue: {
-              read: () =>
-                of({
-                  report_type: 'profit',
-                  available: true,
-                  definition_version: 3,
-                  data: {
-                    currency_rows: [
-                      {
-                        currency_id: 1,
-                        currency_code: 'EGP',
-                        net_commission: '8.00',
-                        commission_adjustments: '-2.00',
-                        manual_vendor_adjustments: '-4.25',
-                        pending_refund_effect_count: 0,
-                        vendor_paid: '40.00',
-                      },
-                      {
-                        currency_id: 2,
-                        currency_code: 'USD',
-                        net_commission: null,
-                        commission_adjustments: '0.00',
-                        manual_vendor_adjustments: '1.75',
-                        pending_refund_effect_count: 1,
-                        vendor_paid: '13.20',
-                      },
-                    ],
-                  },
-                }),
-            },
-          },
-
-          {
-            provide: ActivatedRoute,
-            useValue: {
-              paramMap: of(convertToParamMap({ type: 'profit' })),
-              queryParamMap: of(convertToParamMap({})),
-              queryParams: of({}),
-              snapshot: {
-                paramMap: convertToParamMap({ type: 'profit' }),
-                queryParamMap: convertToParamMap({}),
-              },
-            },
+            currency_id: 2,
+            currency_code: 'USD',
+            net_commission: null,
+            commission_adjustments: '0.00',
+            manual_vendor_adjustments: '1.75',
+            pending_refund_effect_count: 1,
+            vendor_paid: '13.20',
           },
         ],
-      }).compileComponents();
-      const translations = TestBed.inject(TranslateService);
-      translations.setTranslation('en', EN);
-      translations.setTranslation('ar', AR);
-      translations.use(locale);
-      signInWith(['reports.show']);
-      const fixture = TestBed.createComponent(ReportViewComponent);
-      fixture.detectChanges();
-      const host = fixture.nativeElement as HTMLElement;
+      });
       const labels = (locale === 'ar' ? AR : EN).reports.metrics;
       const table = host.querySelector('table');
       expect(table?.getAttribute('aria-label')).toBe(labels.currency_rows);

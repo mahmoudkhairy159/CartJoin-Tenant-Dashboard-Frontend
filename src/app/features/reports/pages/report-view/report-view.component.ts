@@ -39,6 +39,7 @@ import {
   DataTableColumn,
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -49,6 +50,7 @@ import { NotFoundStateComponent } from '@shared/components/not-found-state/not-f
 import { StatCardComponent, StatCardTone } from '@shared/components/stat-card/stat-card.component';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { PageStatus } from '@shared/utils/page-status';
+import { revenueSnapshot } from '../../revenue-snapshot';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import { ReportsApiService } from '../../services/reports-api.service';
 
@@ -126,6 +128,7 @@ const POLL_TIMEOUT_MS = 120000;
     ActionButtonComponent,
     AlertComponent,
     DataTableComponent,
+    DataTableCellDirective,
     DateFieldComponent,
     EmptyStateComponent,
     EntityCardComponent,
@@ -140,6 +143,9 @@ const POLL_TIMEOUT_MS = 120000;
   styleUrl: './report-view.component.scss',
 })
 export class ReportViewComponent {
+  readonly signedRevenue = ['net_revenue', 'net_external'] as const;
+  readonly revenueDetails = ['gross_by_provider', 'refunded_by_rail'] as const;
+
   private readonly api = inject(ReportsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -195,7 +201,10 @@ export class ReportViewComponent {
   readonly available = computed(() => this.record()?.available === true);
   readonly unavailableReason = computed(() => this.record()?.reason ?? null);
 
-  private readonly split = computed(() => splitReportData(this.record()?.data));
+  private readonly split = computed(() => {
+    const data = this.record()?.data;
+    return splitReportData(this.type() === 'revenue' && data ? revenueSnapshot(data) : data);
+  });
   readonly metrics = computed(() => this.split().metrics);
   readonly rest = computed(() => this.split().rest);
 
@@ -208,7 +217,7 @@ export class ReportViewComponent {
    * `cell` closure calls — so the em-dash placeholder and the verbatim money
    * string survive the move off the hand-written table.
    */
-  readonly tables = computed<readonly ReportTableView[]>(() =>
+  readonly tables = translatedComputed<readonly ReportTableView[]>(() =>
     this.split().tables.map((table) => ({
       key: table.key,
       label: this.metricLabel(table.key),

@@ -1,7 +1,11 @@
 <app-entity-card [title]="'reports.title' | translate">
-    <a *appHasPermission="permissions.export" routerLink="/reports/export-history" class="btn btn-outline-primary mb-3">
-      {{ 'reportExportOperations.title' | translate }}
-    </a>
+  <a
+    *appHasPermission="permissions.export"
+    routerLink="/reports/export-history"
+    class="btn btn-outline-primary mb-3"
+  >
+    {{ 'reportExportOperations.title' | translate }}
+  </a>
   <div class="app-report-filters report-view__toolbar">
     <div class="tagus-form-group report-view__type">
       <label id="report-type-label" class="d-block mb-12 fw-medium gray-color" for="report-type">
@@ -158,7 +162,12 @@
       <app-empty-state
         icon="ri-bar-chart-box-line"
         [title]="'reports.unavailable.title' | translate"
-        [description]="(unavailableReason() === 'refresh_queued' ? 'reports.snapshotRefreshQueued' : 'reports.unavailable.description') | translate"
+        [description]="
+          (unavailableReason() === 'refresh_queued'
+            ? 'reports.snapshotRefreshQueued'
+            : 'reports.unavailable.description'
+          ) | translate
+        "
         [actionLabel]="'actions.retry' | translate"
         (action)="reload()"
       />
@@ -185,7 +194,9 @@
         @if (record()?.generated_at; as timestamp) {
           <p class="muted-color mb-3">
             {{ 'reports.snapshotGeneratedAt' | translate }}
-            <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
+            <time [attr.datetime]="timestamp"
+              ><bdi dir="ltr">{{ timestamp }}</bdi></time
+            >
           </p>
         }
       }
@@ -210,8 +221,8 @@
       <!--
         Arrays of records through the shared table, column set unioned across
         rows. `[rows]`, not `[data]`: a report snapshot is whole, so there is no
-        page to turn — and the shared component stacks the rows into cards on a
-        phone rather than scrolling a generator-wide table sideways.
+        page to turn — and the shared component keeps wide report columns within its own
+        scroll region on narrow screens.
       -->
       @for (table of tables(); track table.key) {
         <section class="mt-4">
@@ -224,7 +235,28 @@
               [columns]="table.columns"
               [compact]="true"
               [tableLabel]="table.label"
-            />
+            >
+              @if (table.key === 'by_currency') {
+                @for (key of revenueDetails; track key) {
+                  <ng-template [appDataTableCell]="key" let-row>
+                    @for (line of row[key]; track line.key) {
+                      <span class="d-block">
+                        <bdi>{{ line.label ? (line.label | translate) : line.fallback }}</bdi
+                        >&nbsp;
+                        <bdi dir="ltr">{{ line.amount }}</bdi>
+                      </span>
+                    } @empty {
+                      <span>—</span>
+                    }
+                  </ng-template>
+                }
+                @for (key of signedRevenue; track key) {
+                  <ng-template [appDataTableCell]="key" let-row>
+                    <bdi dir="ltr">{{ row[key] ?? '—' }}</bdi>
+                  </ng-template>
+                }
+              }
+            </app-data-table>
           } @else {
             <p class="muted-color mb-0">{{ 'reports.emptySection' | translate }}</p>
           }
