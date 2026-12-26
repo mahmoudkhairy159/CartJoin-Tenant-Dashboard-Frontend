@@ -2786,7 +2786,7 @@
       "title": "Images",
       "uploaded": "Image uploaded",
       "count": "{{count}} photos",
-      "hint": "JPG, PNG, WEBP, GIF or SVG, up to 5 MB",
+      "hint": "JPEG, PNG, WebP, GIF or BMP, up to 5 MiB",
       "cover": "Cover",
       "empty": {
         "title": "No images yet",
@@ -2802,8 +2802,8 @@
         "previewNext": "Show next image"
       },
       "errors": {
-        "type": "That file is not an image",
-        "size": "That image is larger than 5 MB"
+        "type": "Choose a JPEG, PNG, WebP, GIF or BMP image",
+        "size": "Choose an image of 5 MiB or less"
       },
       "delete": {
         "title": "Delete this image?",

@@ -158,12 +158,8 @@ export class TenantBranchesApiService extends CrudApiService<
 /**
  * The branch index query includes search, paging and optional status.
  *
- * `tenantId` is absent because the controller overwrites it with the acting
- * store. `createdBetween`, `createdBy` and `updatedBy` are absent because the
- * controller accepts them but `TenantBranchFilter` implements no matching
- * method, so they would silently return the unfiltered collection.
- * `sortBy`/`sortDirection` go through `handleIndex`, so they are forwarded
- * when the field is one `BaseController` accepts.
+ * The session determines the store. The index filters by search and status,
+ * with sorting limited to fields allowed by the controller.
  */
 function toBranchQueryRecord(query: TenantBranchListQuery): Record<string, QueryParamValue> {
   return {

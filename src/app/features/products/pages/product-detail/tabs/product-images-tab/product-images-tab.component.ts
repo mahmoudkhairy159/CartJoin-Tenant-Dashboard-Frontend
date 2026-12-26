@@ -27,8 +27,17 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { PRODUCT_PERMISSIONS } from '../../../../products.permissions';
 import { ProductsApiService } from '../../../../services/products-api.service';
 
-/** Mirrors the backend's `image` rule; checked before a byte is uploaded. */
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+/** UploadProductImageRequest accepts these raster formats up to 5 MiB (5,120 KiB). */
+const ACCEPTED_TYPES = [
+  'image/jpeg',
+  'image/pjpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/bmp',
+  'image/x-bmp',
+  'image/x-ms-bmp',
+];
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
@@ -77,7 +86,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
     <app-image-upload
       *appHasPermission="permissions.update"
       [disabled]="busy()"
-      accept="image/*"
+      [accept]="acceptedTypes"
       testId="product-image-input"
       [label]="'products.images.actions.upload' | translate"
       [replaceLabel]="'products.form.image.replace' | translate"
@@ -114,7 +123,15 @@ const MAX_BYTES = 5 * 1024 * 1024;
         }
 
         <button [appImagePreview]="preview.url" [imagePreviewLabel]="preview.alt_text">
-          <img appImage appImagePlaceholder appImagePriority [src]="preview.url" [appImageSources]="preview.image_variants" appImageSizes="(max-width: 720px) 90vw, 640px" [alt]="preview.alt_text ?? ''" />
+          <img
+            appImage
+            appImagePlaceholder
+            appImagePriority
+            [src]="preview.url"
+            [appImageSources]="preview.image_variants"
+            appImageSizes="(max-width: 720px) 90vw, 640px"
+            [alt]="preview.alt_text ?? ''"
+          />
         </button>
 
         @if (previewIndex() === 0) {
@@ -155,7 +172,14 @@ const MAX_BYTES = 5 * 1024 * 1024;
                 [attr.aria-pressed]="index === previewIndex()"
                 (click)="showPreview(index)"
               >
-                <img appImage appImagePlaceholder [src]="image.url" [appImageSources]="image.image_variants" appImageSizes="130px" [alt]="image.alt_text ?? ''" />
+                <img
+                  appImage
+                  appImagePlaceholder
+                  [src]="image.url"
+                  [appImageSources]="image.image_variants"
+                  appImageSizes="130px"
+                  [alt]="image.alt_text ?? ''"
+                />
               </button>
 
               @if (index !== 0) {
@@ -432,6 +456,7 @@ export class ProductImagesTabComponent {
   readonly initialImages = input<readonly ProductImage[]>([]);
 
   readonly permissions = PRODUCT_PERMISSIONS;
+  readonly acceptedTypes = ACCEPTED_TYPES.join(',');
   readonly images = signal<readonly ProductImage[]>([]);
   readonly busy = signal(false);
   readonly uploadError = signal<string | null>(null);
@@ -541,7 +566,7 @@ export class ProductImagesTabComponent {
   }
 }
 
-/** The backend's `image` rule, enforced before the upload rather than after. */
+/** Check both picker selections and drops. The API verifies the actual file contents. */
 function validate(file: File): string | null {
   if (!ACCEPTED_TYPES.includes(file.type)) {
     return 'products.images.errors.type';
