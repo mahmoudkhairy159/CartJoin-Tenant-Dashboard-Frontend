@@ -17,7 +17,6 @@ export const RICH_TEXT_FORMATS: readonly string[] = [
   'blockquote',
   'list',
   'link',
-  'clean',
 ];
 
 export const RICH_TEXT_MODULES: QuillModules = {

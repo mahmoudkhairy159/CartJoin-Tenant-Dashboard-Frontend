@@ -97,6 +97,12 @@ describe('RichTextInputComponent', { timeout: QUILL_BUDGET_MS }, () => {
     expect(host.control.value).toBe('');
   });
 
+  it('offers clear formatting without registering it as a document format', () => {
+    expect(richText().formats).not.toContain('clean');
+    expect(richText().modules.toolbar).toContainEqual(['clean']);
+    expect(query('.ql-clean')).toBeTruthy();
+  });
+
   function richText(): RichTextInputComponent {
     return fixture.debugElement.query(By.directive(RichTextInputComponent)).componentInstance;
   }
