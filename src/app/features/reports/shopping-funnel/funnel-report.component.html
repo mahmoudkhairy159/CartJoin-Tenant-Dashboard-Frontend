@@ -1,7 +1,4 @@
-<app-entity-card
-  [title]="'shoppingFunnel.title' | translate"
-  [attr.aria-busy]="loading()"
->
+<app-entity-card [title]="'shoppingFunnel.title' | translate" [attr.aria-busy]="loading()">
   <p class="intro">{{ 'shoppingFunnel.description' | translate }}</p>
   <p class="notice">
     {{
@@ -52,14 +49,16 @@
     <app-action-button
       *appHasPermission="generatePermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      [disabled]="dirty() || loading() || commandBusy() || generating() || !applied()"
       (clicked)="requestGeneration()"
       >{{ 'shoppingFunnel.generate' | translate }}</app-action-button
     >
     <app-action-button
       *appHasPermission="exportPermission"
       variant="secondary"
-      [disabled]="dirty() || loading() || error() || commandBusy() || exporting() || !snapshot()?.available"
+      [disabled]="
+        dirty() || loading() || error() || commandBusy() || exporting() || !snapshot()?.available
+      "
       (clicked)="requestExport()"
       >{{ 'shoppingFunnel.export' | translate }}</app-action-button
     >
@@ -87,9 +86,11 @@
       >
     }
   }
-  @if (exportWaiting()) {
-    <p>
-      {{ 'shoppingFunnel.waiting' | translate }}
+  @if (exportWaiting() || (exportError() && exporting())) {
+    <p *appHasPermission="exportPermission">
+      @if (exportWaiting()) {
+        {{ 'shoppingFunnel.waiting' | translate }}
+      }
       <app-action-button variant="text" icon="ri-refresh-line" (clicked)="recheckExport()">
         {{ 'shoppingFunnel.recheckExport' | translate }}
       </app-action-button>

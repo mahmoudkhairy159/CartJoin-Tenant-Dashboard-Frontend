@@ -204,6 +204,69 @@ describe('Customer cohort snapshot workflows', () => {
     expect(component.generation()?.status).toBe('queued');
     expect(component.generationWaiting()).toBe(false);
   });
+  it('cancels both active status requests on destroy without publishing a timeout', () => {
+    vi.useFakeTimers();
+    const generation = new Subject<'ready'>();
+    const exported = new Subject<'ready'>();
+    const { component, api, fixture } = setup({
+      generationStatus: vi.fn().mockReturnValue(generation),
+      exportStatus: vi.fn().mockReturnValue(exported),
+    });
+    component.requestGeneration();
+    component.requestExport();
+    vi.advanceTimersByTime(0);
+    expect(generation.observed).toBe(true);
+    expect(exported.observed).toBe(true);
+    fixture.destroy();
+    expect(generation.observed).toBe(false);
+    expect(exported.observed).toBe(false);
+    generation.next('ready');
+    exported.next('ready');
+    vi.advanceTimersByTime(120000);
+    expect(component.generationWaiting()).toBe(false);
+    expect(component.exportWaiting()).toBe(false);
+    expect(api.read).toHaveBeenCalledTimes(1);
+  });
+  it('waits for the current snapshot before allowing generation', () => {
+    const read = new Subject<CohortSnapshot>();
+    const { component, fixture, api } = setup({ read: vi.fn().mockReturnValue(read) });
+    const generate: HTMLButtonElement = fixture.nativeElement.querySelector('.actions button');
+    expect(generate.disabled).toBe(true);
+    component.requestGeneration();
+    expect(api.generate).not.toHaveBeenCalled();
+    read.next(missing());
+    fixture.detectChanges();
+    expect(generate.disabled).toBe(false);
+    generate.click();
+    expect(api.generate).toHaveBeenCalledTimes(1);
+  });
+  it('rechecks a timed-out export without submitting a second export', () => {
+    vi.useFakeTimers();
+    const pending = new Subject<'ready'>();
+    const { component, api, fixture } = setup({
+      exportStatus: vi.fn().mockReturnValueOnce(pending).mockReturnValue(of('ready')),
+    });
+    component.requestExport();
+    vi.advanceTimersByTime(15001);
+    expect(component.exportError()).toBe(true);
+    expect(component.exportWaiting()).toBe(false);
+    expect(pending.observed).toBe(false);
+    fixture.detectChanges();
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button'),
+    );
+    const recheck = buttons.find((button) =>
+      button.textContent?.includes('cohortReports.recheckExport'),
+    );
+    expect(recheck).toBeDefined();
+    recheck?.click();
+    vi.advanceTimersByTime(0);
+    expect(component.exportJob()?.status).toBe('ready');
+    expect(component.exportError()).toBe(false);
+    expect(api.export).toHaveBeenCalledTimes(1);
+    expect(api.exportStatus).toHaveBeenCalledTimes(2);
+    expect(api.read).toHaveBeenCalledTimes(1);
+  });
   it('uses a bounded wait without falsely labelling a slow job failed', () => {
     vi.useFakeTimers();
     const { component } = setup();

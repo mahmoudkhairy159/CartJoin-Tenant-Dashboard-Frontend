@@ -11,7 +11,8 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription, exhaustMap, finalize, take, timeout, timer } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
+import { ReportJobTracker } from '../report-job-tracker';
 import { I18nService } from '@core/i18n/i18n.service';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -23,7 +24,6 @@ import {
   EPISODE_FIELDS,
   COVERAGE_FIELDS,
   OFFSETS,
-  LifecycleJob,
   LifecycleQuery,
   LifecycleSnapshot,
   defaultMonths,
@@ -82,12 +82,14 @@ export class LifecycleReportComponent {
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly rangeError = signal(false);
-  readonly generation = signal<LifecycleJob | null>(null);
-  readonly exportJob = signal<LifecycleJob | null>(null);
-  readonly generationWaiting = signal(false);
-  readonly exportWaiting = signal(false);
-  readonly generationError = signal(false);
-  readonly exportError = signal(false);
+  private readonly generationTracker = new ReportJobTracker((id) => this.api.generationStatus(id));
+  private readonly exportTracker = new ReportJobTracker((id) => this.api.exportStatus(id));
+  readonly generation = this.generationTracker.job;
+  readonly exportJob = this.exportTracker.job;
+  readonly generationWaiting = this.generationTracker.waiting;
+  readonly exportWaiting = this.exportTracker.waiting;
+  readonly generationError = this.generationTracker.error;
+  readonly exportError = this.exportTracker.error;
   readonly commandBusy = signal(false);
   readonly downloading = signal(false);
   readonly dirty = computed(() => {
@@ -100,17 +102,11 @@ export class LifecycleReportComponent {
       draft.to_month !== applied.to_month
     );
   });
-  readonly generating = computed(
-    () => this.generation()?.status === 'queued' || this.generation()?.status === 'processing',
-  );
-  readonly exporting = computed(
-    () => this.exportJob()?.status === 'queued' || this.exportJob()?.status === 'processing',
-  );
+  readonly generating = this.generationTracker.active;
+  readonly exporting = this.exportTracker.active;
   private version = 0;
   private readRequest?: Subscription;
   private commandRequest?: Subscription;
-  private generationPoll?: Subscription;
-  private exportPoll?: Subscription;
   private downloadRequest?: Subscription;
   constructor() {
     this.load();
@@ -119,20 +115,16 @@ export class LifecycleReportComponent {
   private cancel() {
     this.readRequest?.unsubscribe();
     this.commandRequest?.unsubscribe();
-    this.generationPoll?.unsubscribe();
-    this.exportPoll?.unsubscribe();
+    this.generationTracker.cancel();
+    this.exportTracker.cancel();
     this.downloadRequest?.unsubscribe();
   }
   private reset() {
     ++this.version;
     this.cancel();
     this.snapshot.set(null);
-    this.generation.set(null);
-    this.exportJob.set(null);
-    this.generationWaiting.set(false);
-    this.exportWaiting.set(false);
-    this.generationError.set(false);
-    this.exportError.set(false);
+    this.generationTracker.reset();
+    this.exportTracker.reset();
     this.commandBusy.set(false);
     this.downloading.set(false);
   }
@@ -167,12 +159,7 @@ export class LifecycleReportComponent {
           if (version !== this.version) return;
           this.snapshot.set(snapshot);
           this.loading.set(false);
-          this.generation.set(snapshot.generation);
-          if (
-            snapshot.generation &&
-            (snapshot.generation.status === 'queued' || snapshot.generation.status === 'processing')
-          )
-            this.watch(snapshot.generation, 'generation', version);
+          this.generationTracker.restore(snapshot.generation, () => this.read(version));
         },
         error: () => {
           if (version !== this.version) return;
@@ -183,7 +170,7 @@ export class LifecycleReportComponent {
   }
   requestGeneration() {
     const query = this.applied();
-    if (!query || this.dirty() || this.commandBusy() || this.generating()) return;
+    if (!query || this.loading() || this.dirty() || this.commandBusy() || this.generating()) return;
     const version = this.version;
     this.commandBusy.set(true);
     this.generationError.set(false);
@@ -196,8 +183,7 @@ export class LifecycleReportComponent {
       .subscribe({
         next: (job) => {
           if (version !== this.version) return;
-          this.generation.set(job);
-          this.watch(job, 'generation', version);
+          this.generationTracker.watch(job, () => this.read(version));
         },
         error: () => {
           if (version === this.version) this.generationError.set(true);
@@ -216,8 +202,7 @@ export class LifecycleReportComponent {
       return;
     const version = this.version;
     this.commandBusy.set(true);
-    this.exportError.set(false);
-    this.exportJob.set(null);
+    this.exportTracker.reset();
     this.commandRequest = this.api
       .export(query)
       .pipe(
@@ -227,68 +212,16 @@ export class LifecycleReportComponent {
       .subscribe({
         next: (job) => {
           if (version !== this.version) return;
-          this.exportJob.set(job);
-          this.watch(job, 'export', version);
+          this.exportTracker.watch(job);
         },
         error: () => {
           if (version === this.version) this.exportError.set(true);
         },
       });
   }
-  private watch(job: LifecycleJob, kind: 'generation' | 'export', version: number) {
-    if (kind === 'generation') this.generationPoll?.unsubscribe();
-    else this.exportPoll?.unsubscribe();
-    const waiting = kind === 'generation' ? this.generationWaiting : this.exportWaiting;
-    const failed = kind === 'generation' ? this.generationError : this.exportError;
-    waiting.set(false);
-    failed.set(false);
-    if (job.status === 'failed') return;
-    if (job.status === 'ready') {
-      if (kind === 'generation') this.read(version);
-      return;
-    }
-    let ticks = 0;
-    const poll = timer(0, 3000)
-      .pipe(
-        take(40),
-        exhaustMap(() =>
-          (kind === 'generation'
-            ? this.api.generationStatus(job.id)
-            : this.api.exportStatus(job.id)
-          ).pipe(timeout(15000)),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (status) => {
-          if (version !== this.version) return;
-          (kind === 'generation' ? this.generation : this.exportJob).set({ id: job.id, status });
-          if (status === 'ready' || status === 'failed') {
-            (kind === 'generation' ? this.generationPoll : this.exportPoll)?.unsubscribe();
-            if (status === 'ready' && kind === 'generation') this.read(version);
-          } else if (++ticks >= 40) {
-            waiting.set(true);
-            (kind === 'generation' ? this.generationPoll : this.exportPoll)?.unsubscribe();
-          }
-        },
-        error: () => {
-          if (version === this.version) failed.set(true);
-        },
-        complete: () => {
-          const state = (kind === 'generation' ? this.generation : this.exportJob)();
-          if (
-            version === this.version &&
-            (state?.status === 'queued' || state?.status === 'processing')
-          )
-            waiting.set(true);
-        },
-      });
-    if (kind === 'generation') this.generationPoll = poll;
-    else this.exportPoll = poll;
-  }
   recheckExport() {
     const job = this.exportJob();
-    if (job) this.watch(job, 'export', this.version);
+    if (job) this.exportTracker.watch(job);
   }
   download() {
     const job = this.exportJob(),

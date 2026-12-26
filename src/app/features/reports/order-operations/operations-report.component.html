@@ -49,7 +49,7 @@
     <app-action-button
       *appHasPermission="generatePermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      [disabled]="dirty() || loading() || commandBusy() || generating() || !applied()"
       (clicked)="requestGeneration()"
       >{{ 'orderOperations.generate' | translate }}</app-action-button
     >
@@ -84,9 +84,11 @@
       >
     }
   }
-  @if (exportWaiting()) {
-    <p>
-      {{ 'orderOperations.waiting' | translate }}
+  @if (exportWaiting() || (exportError() && exporting())) {
+    <p *appHasPermission="exportPermission">
+      @if (exportWaiting()) {
+        {{ 'orderOperations.waiting' | translate }}
+      }
       <app-action-button variant="text" icon="ri-refresh-line" (clicked)="recheckExport()">
         {{ 'orderOperations.recheckExport' | translate }}
       </app-action-button>
@@ -96,7 +98,11 @@
     <p role="alert">{{ 'orderOperations.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <app-loading-block layout="cards" [label]="'orderOperations.loading' | translate" [repeat]="3" />
+    <app-loading-block
+      layout="cards"
+      [label]="'orderOperations.loading' | translate"
+      [repeat]="3"
+    />
   } @else if (error()) {
     <p role="alert">{{ 'orderOperations.error' | translate }}</p>
   } @else if (snapshot(); as report) {

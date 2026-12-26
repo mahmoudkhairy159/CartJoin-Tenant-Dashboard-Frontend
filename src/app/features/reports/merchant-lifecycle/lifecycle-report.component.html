@@ -49,7 +49,7 @@
     <app-action-button
       *appHasPermission="generatePermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      [disabled]="dirty() || loading() || commandBusy() || generating() || !applied()"
       (clicked)="requestGeneration()"
       >{{ 'merchantLifecycle.generate' | translate }}</app-action-button
     >
@@ -84,9 +84,11 @@
       >
     }
   }
-  @if (exportWaiting()) {
-    <p>
-      {{ 'merchantLifecycle.waiting' | translate }}
+  @if (exportWaiting() || (exportError() && exporting())) {
+    <p *appHasPermission="exportPermission">
+      @if (exportWaiting()) {
+        {{ 'merchantLifecycle.waiting' | translate }}
+      }
       <app-action-button variant="text" icon="ri-refresh-line" (clicked)="recheckExport()">
         {{ 'merchantLifecycle.recheckExport' | translate }}
       </app-action-button>
@@ -96,7 +98,11 @@
     <p role="alert">{{ 'merchantLifecycle.exportError' | translate }}</p>
   }
   @if (loading()) {
-    <app-loading-block layout="cards" [label]="'merchantLifecycle.loading' | translate" [repeat]="3" />
+    <app-loading-block
+      layout="cards"
+      [label]="'merchantLifecycle.loading' | translate"
+      [repeat]="3"
+    />
   } @else if (error()) {
     <p role="alert">{{ 'merchantLifecycle.error' | translate }}</p>
   } @else if (snapshot(); as report) {

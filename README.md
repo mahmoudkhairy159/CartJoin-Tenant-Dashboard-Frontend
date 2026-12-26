@@ -137,3 +137,17 @@ CartJoin also includes a [merchant platform](https://github.com/mahmoudkhairy159
 Built and maintained by [Mahmoud Khairy](https://github.com/mahmoudkhairy159)
 
 </div>
+
+## Report generation and exports
+
+Customer cohorts, merchant lifecycle, order operations and shopping funnel use the
+[report job tracker](src/app/features/reports/report-job-tracker.ts). Generation
+and export run independently. Each tracker checks immediately and then every
+three seconds for up to 40 ticks. It skips ticks while a request is pending and
+times out each request after 15 seconds. A slow job can still be running after
+the last check. Generation is unavailable until the snapshot request finishes.
+If a status check times out or fails, **Recheck export** uses the existing job ID.
+
+Changing the applied period or leaving a report cancels outstanding checks.
+The [cohort tests](src/app/features/reports/cohorts/cohort-report.component.spec.ts)
+cover cancellation, export retries and generation refresh.
