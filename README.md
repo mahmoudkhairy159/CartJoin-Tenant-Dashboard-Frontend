@@ -72,6 +72,14 @@ Stock changes use one line per variant. The API returns indexed validation error
 - **Same design language** — shared components are ported from the admin dashboard; no second design system
 - **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves entity names through `@cartjoin/dashboard-core/entity-filter-labels`. A brand or category chip shows its selected ID until the name is available. Changing the dashboard language refreshes the name even when the ID stays the same. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover saved views and English to Arabic switching.
 
+### Sidebar and mobile navigation
+
+On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. The current link stays highlighted when you filter a list or open a record. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.
+
+Escape, **Close** and a tap outside the drawer return focus to the header button. Opening a different page moves focus to its main content. The dashboard behind the drawer stays still while you scroll the navigation.
+
+The [Tagus sidebar](src/app/layout/sidebar/sidebar.component.ts) and header use the same [layout state](src/app/layout/sidebar/sidebar-collapse.service.ts). Bind `[attr.inert]="collapse.drawerOpen() ? '' : null"` to background controls outside the main column. The [sidebar styles](src/styles/_sidebar.scss) mirror the entrance in Arabic and skip it with reduced motion. The [sidebar tests](src/app/layout/sidebar/sidebar.spec.ts) cover navigation, dismissal and switching between layouts.
+
 ## Run locally
 
 Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend) first. Use Node.js 24.15+ (24.x) and the Bun version in `package.json`.

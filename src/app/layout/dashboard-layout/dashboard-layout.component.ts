@@ -25,15 +25,15 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
     TranslatePipe,
   ],
   template: `
-    <a class="skip-link" href="#app-main-content" [attr.inert]="sidebar.drawerOpen() ? '' : null">{{
+    <a class="skip-link" href="#app-main-content" [attr.inert]="collapse.drawerOpen() ? '' : null">{{
       'actions.skipToContent' | translate
     }}</a>
     <div>
-      <app-sidebar #sidebar />
+      <app-sidebar />
       <div
         class="main-content d-flex flex-column"
         [class.active]="collapse.collapsed()"
-        [attr.inert]="sidebar.drawerOpen() ? '' : null"
+        [attr.inert]="collapse.drawerOpen() ? '' : null"
       >
         <app-header />
         <main
@@ -119,7 +119,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
-    @media only screen and (max-width: 1199px) {
+    @media only screen and (max-width: 1199.98px) {
       .main-content {
         padding: {
           block-start: 114px;
@@ -151,7 +151,7 @@ import { SuspensionBannerComponent } from '@layout/suspension-banner/suspension-
       }
     }
 
-    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
+    @media only screen and (min-width: 1200px) and (max-width: 1399.98px) {
       .main-content {
         padding-inline-start: 265px;
 

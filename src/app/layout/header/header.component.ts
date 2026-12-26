@@ -66,7 +66,11 @@ import { personInitials } from '@shared/utils/person-initials';
             id="header-sidebar-toggle"
             class="burger-menu"
             [class.active]="collapse.collapsed()"
-            [attr.aria-pressed]="collapse.collapsed()"
+            aria-controls="app-sidebar-panel"
+            [attr.aria-haspopup]="collapse.drawerViewport() ? 'dialog' : null"
+            [attr.aria-expanded]="
+              collapse.drawerViewport() ? collapse.collapsed() : !collapse.collapsed()
+            "
             [attr.aria-label]="'nav.toggleSidebar' | translate"
             (click)="collapse.toggle()"
           >

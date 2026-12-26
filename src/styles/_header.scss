@@ -237,7 +237,7 @@
     }
   }
 }
-@media (min-width: 1200px) and (max-width: 1399px) {
+@media (min-width: 1200px) and (max-width: 1399.98px) {
   .header-area:not(.active) {
     --header-sidebar-offset: 264px;
   }
@@ -252,7 +252,7 @@
     max-inline-size: 160px;
   }
 }
-@media (max-width: 1399px) {
+@media (max-width: 1399.98px) {
   .header-area {
     app-nav-search {
       flex: none;
@@ -282,7 +282,7 @@
     }
   }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .header-area {
     &,
     &.active {

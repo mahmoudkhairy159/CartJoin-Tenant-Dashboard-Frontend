@@ -1,27 +1,39 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
-/**
- * Ported behavior of Tagus's `ToggleService` (`common/header/toggle.service.ts`):
- * the burger in the sidebar and in the header both flip one shared state that
- * collapses the sidebar to a rail and pulls the content column wide
- * (`.sidebar-area.active` / `.main-content.active` in the ported `_sidebar.scss`).
- * Reimplemented as a signal; unlike Tagus we deliberately do not persist it.
- *
- * Below 1200px the same flag means the opposite thing: `.sidebar-area.active`
- * is the *open* off-canvas drawer, and `false` is the drawer tucked away.
- */
+/** Desktop rail preference survives a visit to the mobile layout. Drawers always start closed. */
 @Injectable({ providedIn: 'root' })
 export class SidebarCollapseService {
-  private readonly collapsedSignal = signal(false);
+  private readonly view = inject(DOCUMENT).defaultView;
+  // Keep in sync with the off-canvas breakpoint in _sidebar.scss.
+  private readonly drawerQuery = this.view?.matchMedia?.('(max-width: 1199.98px)');
+  private readonly mobile = signal(
+    this.drawerQuery?.matches ?? (this.view?.innerWidth ?? 1200) < 1200,
+  );
+  private readonly rail = signal(false);
+  private readonly drawer = signal(false);
 
-  readonly collapsed = this.collapsedSignal.asReadonly();
+  readonly drawerViewport = this.mobile.asReadonly();
+  readonly drawerOpen = this.drawer.asReadonly();
+  readonly collapsed = computed(() => (this.mobile() ? this.drawer() : this.rail()));
 
-  toggle(): void {
-    this.collapsedSignal.update((value) => !value);
+  constructor() {
+    const query = this.drawerQuery;
+    if (!query) return;
+
+    const onChange = (event: MediaQueryListEvent): void => {
+      this.drawer.set(false);
+      this.mobile.set(event.matches);
+    };
+    query.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
   }
 
-  /** Returns to the desktop default — full sidebar on desktop, closed drawer on mobile. */
+  toggle(): void {
+    (this.mobile() ? this.drawer : this.rail).update((value) => !value);
+  }
+
   close(): void {
-    this.collapsedSignal.set(false);
+    (this.mobile() ? this.drawer : this.rail).set(false);
   }
 }

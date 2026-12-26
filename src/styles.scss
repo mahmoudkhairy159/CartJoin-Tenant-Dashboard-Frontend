@@ -3244,14 +3244,13 @@ a,
   -webkit-tap-highlight-color: transparent;
 }
 
-// Scrolling past the end of a menu, select list, dialog or the sidebar never
+// Scrolling past the end of a menu, select list or dialog never
 // scrolls the page behind it.
 .mat-mdc-menu-panel,
 .mat-mdc-select-panel,
 .mat-mdc-autocomplete-panel,
 .mat-mdc-dialog-content,
-.mat-mdc-dialog-surface,
-.sidebar-area .sidebar-inner {
+.mat-mdc-dialog-surface {
   overscroll-behavior: contain;
 }
 

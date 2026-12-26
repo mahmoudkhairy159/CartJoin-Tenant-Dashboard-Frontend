@@ -62,9 +62,7 @@
 }
 
 .tagus-mat-table table tbody tr,
-.tagus-table-card,
-.sidebar-menu-link,
-.sidemenu-link {
+.tagus-table-card {
   transition: background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
