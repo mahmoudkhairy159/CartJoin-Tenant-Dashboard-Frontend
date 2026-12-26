@@ -14,7 +14,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  LOCALE_ID,
   computed,
   inject,
   signal,
@@ -139,7 +138,6 @@ export class FlashSaleDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private recordRead?: Subscription;

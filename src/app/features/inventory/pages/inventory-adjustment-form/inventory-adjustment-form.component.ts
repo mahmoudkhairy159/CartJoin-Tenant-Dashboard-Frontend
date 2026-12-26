@@ -21,7 +21,6 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { InventoryAdjustmentPayload } from '@domain/models/inventory.model';
@@ -74,7 +73,6 @@ export class InventoryAdjustmentFormComponent implements CanLeaveWithUnsavedChan
   private readonly api = inject(InventoryApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();

@@ -30,7 +30,6 @@ import { Subscription, map, of } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -109,14 +108,12 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly access = inject(TenantFeatureAccessStore);
   readonly initialActive = signal(false);
   private readonly submitState = createAsyncFormSubmit();
   private roleOptionsSubscription: Subscription | null = null;
-  private patching = false;
 
   readonly addressType = TenantAdminAddressType;
   readonly createRolePermission = TENANT_ROLE_PERMISSIONS.create;
@@ -370,7 +367,6 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private patchAdmin(admin: TenantAdmin): void {
     this.initialActive.set(admin.is_active === 1);
     this.selected_role_id.set(admin.role ? { id: admin.role.id, name: admin.role.name } : null);
-    this.patching = true;
     this.form.reset({
       role_id: admin.role_id,
       name: admin.name,
@@ -392,7 +388,6 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
         city_id: admin.address?.city_id ?? null,
       },
     });
-    this.patching = false;
     this.currentImageUrl.set(admin.image_url);
     this.avatarFile.set(null);
     this.avatarError.set(null);

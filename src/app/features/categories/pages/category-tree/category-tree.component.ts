@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, catchError, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -62,7 +62,6 @@ import { categoryStatusLabels } from '../category-list-view';
 })
 export class CategoryTreeComponent {
   private readonly api = inject(CategoriesApiService);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);

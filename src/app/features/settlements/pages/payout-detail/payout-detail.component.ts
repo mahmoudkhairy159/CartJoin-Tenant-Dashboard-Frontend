@@ -16,7 +16,6 @@ import {
   computed,
   DestroyRef,
   inject,
-  LOCALE_ID,
   signal,
 } from '@angular/core';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -118,7 +117,6 @@ export class PayoutDetailComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private readonly actionSubmit = createAsyncFormSubmit();
