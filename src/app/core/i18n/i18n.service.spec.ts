@@ -1,4 +1,5 @@
 import { Directionality } from '@angular/cdk/bidi';
+import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { Observable, Subject, of } from 'rxjs';
@@ -6,6 +7,7 @@ import { Observable, Subject, of } from 'rxjs';
 import { onDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { HttpActivityTracker } from '@core/interceptors/http-activity.interceptor';
 import { ToastService } from '@core/notifications/toast.service';
+import { APP_LOCALE_ID } from './app-locale';
 import { DirectionService } from './direction.service';
 import {
   I18nService,
@@ -242,6 +244,33 @@ describe('i18n and direction services', () => {
   });
 
   describe('initial boot', () => {
+    describe('owner setup handoff', () => {
+      const originalUrl = location.href;
+
+      afterEach(() => history.replaceState(history.state, '', originalUrl));
+
+      it.each([
+        ['/auth/login?workspace=new-shop&lang=ar', null, 'ar'],
+        ['/auth/login?workspace=new-shop&lang=en', null, 'en'],
+        ['/auth/login?workspace=new-shop&lang=ar', 'en', 'en'],
+        ['/auth/login?workspace=new-shop&lang=en', 'ar', 'ar'],
+        ['/auth/login?workspace=new-shop&lang=ar', 'invalid', 'ar'],
+        ['/auth/login?workspace=new-shop&lang=invalid', null, 'en'],
+        ['/dashboard?workspace=new-shop&lang=ar', null, 'en'],
+      ] as const)('starts %s with saved language %s in %s', (url, stored, expected) => {
+        history.replaceState(history.state, '', url);
+        if (stored) localStorage.setItem('ui.language', JSON.stringify(stored));
+        configure([APP_LOCALE_ID]);
+
+        expect(TestBed.inject(LOCALE_ID)).toBe(expected === 'ar' ? 'ar' : 'en-US');
+        const i18n = TestBed.inject(I18nService);
+        expect(i18n.language()).toBe(expected);
+        expect(translate.use).toHaveBeenCalledWith(expected);
+        expect(document.documentElement.dir).toBe(expected === 'ar' ? 'rtl' : 'ltr');
+        expect(i18n.switching()).toBe(false);
+      });
+    });
+
     it('applies the stored language immediately without dimming', () => {
       localStorage.setItem('ui.language', JSON.stringify('ar'));
       configure();

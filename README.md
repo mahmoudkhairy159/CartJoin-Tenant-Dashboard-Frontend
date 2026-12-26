@@ -61,6 +61,14 @@ bun run start
 
 Open `http://localhost:4200/auth/login` and sign in with a local store operator account you created in the development database.
 
+### Dedicated and shared sign-in
+
+The [CI build](.github/workflows/ci.yml) runs `bun run build` with the dedicated [production environment](src/environments/environment.ts). It sends the configured store code for sign-in and password recovery, even if a link contains a different `workspace`. Both checked-in environments use `TEN001`.
+
+For one dashboard serving multiple stores, build with `tenantCode: null` in the Angular environment used for that deployment and point Laravel’s `SUBSCRIPTION_DASHBOARD_URL` at its HTTPS origin. [Angular’s build configuration](angular.json) has no named shared profile. A deployment can supply its own environment file through `fileReplacements`. On a shared build, `/auth/login?workspace=new-shop&lang=ar` prefills the workspace and opens in Arabic. A saved dashboard language takes precedence over `lang=en` or `lang=ar` in either build.
+
+### Checks
+
 Run these checks in a separate terminal.
 
 ```sh

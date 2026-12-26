@@ -9,8 +9,9 @@ import { notifyDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { HttpActivityTracker } from '@core/interceptors/http-activity.interceptor';
 import { ToastService } from '@core/notifications/toast.service';
 import { PreferenceStorage } from '@core/preferences/preference.storage';
+import { AppLanguage, INITIAL_LANGUAGE } from './app-locale';
 
-export type AppLanguage = 'en' | 'ar';
+export type { AppLanguage } from './app-locale';
 export type AppDirection = 'ltr' | 'rtl';
 
 export const APP_LANGUAGES: readonly AppLanguage[] = ['en', 'ar'] as const;
@@ -44,7 +45,7 @@ export const LANGUAGE_SWITCHING_ATTRIBUTE = 'data-lang-switching';
  *    settled (see {@link HttpActivityTracker}), capped at
  *    {@link LANGUAGE_SWITCH_SETTLE_CAP_MS}.
  *
- * The first load applies the stored language immediately, without dimming,
+ * The first load applies the initial language immediately, without dimming,
  * then preloads the other catalogue at idle so most switches skip step 2's
  * network wait.
  */
@@ -58,9 +59,7 @@ export class I18nService {
   private readonly activity = inject(HttpActivityTracker);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly languageSignal = signal<AppLanguage>(
-    normalizeLanguage(this.preferences.read<string>('language', 'en')),
-  );
+  private readonly languageSignal = signal(inject(INITIAL_LANGUAGE));
 
   private readonly catalogueSignal = signal(0);
   private readonly switchingSignal = signal(false);
@@ -90,7 +89,7 @@ export class I18nService {
     this.translate.setFallbackLang('en').pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     this.destroyRef.onDestroy(() => this.cancelSwitch());
 
-    // Initial boot: apply the stored language straight away (no dimming) —
+    // Initial boot: apply the language straight away (no dimming) —
     // there is no previous language on screen to protect.
     const initial = this.languageSignal();
     this.applyDocumentLanguage(initial);
@@ -268,12 +267,4 @@ export class I18nService {
 
 export function directionForLanguage(language: AppLanguage): AppDirection {
   return language === 'ar' ? 'rtl' : 'ltr';
-}
-
-function isLanguage(value: string): value is AppLanguage {
-  return APP_LANGUAGES.includes(value as AppLanguage);
-}
-
-function normalizeLanguage(value: string): AppLanguage {
-  return isLanguage(value) ? value : 'en';
 }
