@@ -78,6 +78,8 @@ The [entity picker](src/app/shared/components/entity-select/entity-select.compon
 
 Branch addresses, staff addresses and the shipping origin in Store settings use the same [location sources](src/app/features/geo/services/geo-lookup.service.ts). They look up a saved region by ID, keep the parent filter when paging and wait for a parent before loading child options. Changing the country clears both the state and city. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) verify the dependent controls and requests.
 
+The [password field](src/app/shared/components/password-field/password-field.component.ts) registers once with its parent form. Its internal input uses a standalone model. The [reactive form test](src/app/shared/components/password-field/password-field.component.spec.ts) checks that editing and leaving one field updates only the corresponding control.
+
 ### Sidebar and mobile navigation
 
 On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. The current link stays highlighted when you filter a list or open a record. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.

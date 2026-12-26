@@ -51,6 +51,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
           [disabled]="disabled()"
           [required]="required()"
           [ngModel]="value()"
+          [ngModelOptions]="{ standalone: true }"
           (ngModelChange)="setValue($event)"
           [attr.autocomplete]="autocomplete()"
           [attr.aria-describedby]="showPolicy() ? policyId : null"
