@@ -74,7 +74,7 @@ Stock changes use one line per variant. The API returns indexed validation error
 
 ### Search and address fields
 
-The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before sending the next search. Its busy state covers both the option list and the saved label. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover late responses and changes to the parent selection.
+The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before sending the next search. Its busy state covers both the option list and the saved label. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover late responses and changes to the parent selection. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.
 
 Branch addresses, staff addresses and the shipping origin in Store settings use the same [location sources](src/app/features/geo/services/geo-lookup.service.ts). They look up a saved region by ID, keep the parent filter when paging and wait for a parent before loading child options. Changing the country clears both the state and city. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) verify the dependent controls and requests.
 

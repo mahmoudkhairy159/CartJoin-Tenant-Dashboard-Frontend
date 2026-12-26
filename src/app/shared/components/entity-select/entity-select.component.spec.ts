@@ -301,6 +301,39 @@ describe('EntitySelectComponent', () => {
     expect(fixture.nativeElement.querySelector('.entity-select__chevron')).not.toBeNull();
   });
 
+  it('keeps Enter in an open picker without a highlighted option and leaves composition alone', async () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    const enter = (isComposing = false) => {
+      const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, isComposing });
+      input.dispatchEvent(event);
+      return event;
+    };
+
+    expect(enter().defaultPrevented).toBe(false);
+    input.dispatchEvent(new FocusEvent('focusin'));
+    TestBed.tick();
+    await Promise.resolve();
+    expect(autocompleteTrigger().panelOpen).toBe(true);
+    expect(autocompleteTrigger().activeOption).toBeNull();
+    expect(enter(true).defaultPrevented).toBe(false);
+    expect(enter().defaultPrevented).toBe(true);
+    expect(host.control.value).toBeNull();
+    expect(autocompleteTrigger().panelOpen).toBe(true);
+  });
+
+  it('prevents Enter from submitting while a new search is pending', () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'ops';
+    input.dispatchEvent(new Event('input'));
+    TestBed.tick();
+
+    expect(entitySelect().loading()).toBe(true);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    input.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(host.control.value).toBeNull();
+  });
+
   it('closes the open panel on outside mousedown while the input keeps focus', async () => {
     const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
     input.dispatchEvent(new FocusEvent('focusin'));
