@@ -160,10 +160,7 @@ loudly rather than silently emitting a truncated key:
 - `array_map` over an action list with a concatenated prefix (GiftCard)
 - the key as the array key, with no `'key' =>` entry (Storefront)
 
-**`currencies.show` is enforced but uncatalogued.** `Tenant\CurrencyController` gates on it while
-`Modules/Currency/config/` ships no `tenant_acl.php`, so it never appears in `GET /permissions` and
-cannot be granted to a CUSTOM role. It is carried in `ENFORCED_UNCATALOGUED` in the generator and
-exported as `UNCATALOGUED_PERMISSION_KEYS` so the role editor excludes it from the matrix.
+**Currency access is read-only.** The Currency module publishes `currencies.show` in its tenant ACL. Custom roles can request this permission in the role editor. Platform staff manage the shared currency records.
 
 ## Surfaces with no permission gate
 

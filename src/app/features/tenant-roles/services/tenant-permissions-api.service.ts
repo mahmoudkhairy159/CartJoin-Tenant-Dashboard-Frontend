@@ -21,9 +21,7 @@ import {
  * The response is every module's `config/tenant_acl.php` merged into one map of
  * groups. It is the sole source of what a CUSTOM role may be granted: a key the
  * catalogue omits cannot be saved, because `ValidTenantPermissionKeysRule`
- * rejects it. That is why `UNCATALOGUED_PERMISSION_KEYS` exists separately —
- * `currencies.show` is enforced by a controller but absent here, so it must not
- * be offered as a checkbox that silently fails to persist.
+ * rejects it. Currency read access is included in the tenant catalogue.
  *
  * The shared reference cache isolates this catalogue by session, tenant and locale.
  */

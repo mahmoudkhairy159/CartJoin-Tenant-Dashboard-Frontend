@@ -1,10 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 257f5b5d. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3a754d6a. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 333 permission keys from 46 module tenant_acl.php files,
-// plus 1 enforced-but-uncatalogued key(s).
+// 334 permission keys from 47 module tenant_acl.php files.
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
 /**
@@ -72,6 +71,8 @@ export type PermissionKey =
   | 'coupons.redemptions.show'
   | 'coupons.show'
   | 'coupons.update'
+  // Currency
+  | 'currencies.show'
   // Dashboard
   | 'dashboard.show'
   // Faqs
@@ -394,9 +395,7 @@ export type PermissionKey =
   | 'webhooks.destroy'
   | 'webhooks.show'
   | 'webhooks.test'
-  | 'webhooks.update'
-  // enforced by tenantPermission: middleware but absent from every tenant_acl.php
-  | 'currencies.show';
+  | 'webhooks.update';
 
 export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'audit-logs.export',
@@ -743,7 +742,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
  * them: an ALL role passes, a CUSTOM role is denied — which matches the server.
  */
 export const UNCATALOGUED_PERMISSION_KEYS: readonly PermissionKey[] = [
-  'currencies.show',
+
 ] as const;
 
 export function isPermissionKey(value: unknown): value is PermissionKey {

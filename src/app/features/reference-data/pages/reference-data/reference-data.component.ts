@@ -66,7 +66,7 @@ type TabId = 'currencies' | 'colors' | 'tags' | 'templates' | 'configs' | 'geogr
  * `REFERENCE_DATA_ROUTE_PERMISSIONS`. Once the page opens, each tab with a
  * permission is visible only to operators who hold that key. Geography needs
  * no additional permission because `GeoReadController` checks authentication
- * alone. Currencies requires the uncatalogued `currencies.show` key.
+ * alone. The currencies tab requires the `currencies.show` key.
  *
  * Everything here is read-only — there is no create, update or delete for any
  * of it on this guard — so the screen carries no write controls beyond the

@@ -282,11 +282,8 @@ ${lines}
  * Remove an entry as soon as the backend catalogues it; `--check` fails when a
  * listed key turns up in a tenant_acl.php, which is the signal to delete it.
  *
- * currencies.show  — Modules/Currency/config/ has acl.php but no tenant_acl.php,
- *                    while Modules/Currency/routes/tenant-api.php gates every
- *                    route on `tenantPermission:currencies.show`.
  */
-const ENFORCED_UNCATALOGUED = ['currencies.show'];
+const ENFORCED_UNCATALOGUED = [];
 
 /** Shape A — `['key' => 'orders.show', 'name' => '…']`. The common case. */
 const ACL_KEY_LITERAL = /'key'\s*=>\s*'([^']+)'/g;

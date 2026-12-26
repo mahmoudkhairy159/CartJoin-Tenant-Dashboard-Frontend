@@ -91,10 +91,7 @@ export class TenantRoleDetailComponent {
    * screen shows what the role *has*, not the whole catalogue with a few boxes
    * ticked.
    *
-   * A CUSTOM role can legitimately hold a key the catalogue does not describe:
-   * `currencies.show` is enforced by the backend but ships no `tenant_acl.php`
-   * entry, so `GET /permissions` never returns it. Those fall into a trailing
-   * "unknown" group under their raw key rather than being silently dropped.
+   * Keep previously granted keys visible in the unknown group when a catalogue changes.
    */
   readonly groupedCustomPermissions = computed(() => {
     const keys = new Set<string>(this.role()?.permissions ?? []);

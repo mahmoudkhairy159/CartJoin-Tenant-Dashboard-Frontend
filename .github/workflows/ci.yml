@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: mahmoudkhairy159/CartJoin-Backend
-          ref: 257f5b5dca70f2d19455c942dfe78c34d5d65dc4
+          ref: 3a754d6aaf660894915ae7254d6cda88a2286470
           persist-credentials: false
           path: CartJoin-Backend
           sparse-checkout-cone-mode: false
