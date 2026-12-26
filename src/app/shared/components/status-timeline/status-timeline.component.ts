@@ -25,7 +25,7 @@ export interface StatusTimelineEntry {
         @for (entry of entries(); track entry.id) {
           <li [attr.data-testid]="testPrefix() + entry.id">
             <div class="app-status-timeline__transition">
-              @if (entry.from != null) {
+              @if (entry.from !== null && entry.from !== undefined) {
                 <app-status-chip
                   [enumName]="enumName()"
                   [value]="entry.from"

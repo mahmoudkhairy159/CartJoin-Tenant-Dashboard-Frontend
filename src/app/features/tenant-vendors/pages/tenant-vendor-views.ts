@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { TenantVendorStatus, TenantVendorStatusValues } from '@domain/enums/tenant-vendor-status';
-import { VendorAddressType, VendorAddressTypeValues } from '@domain/enums/vendor-address-type';
+import { VendorAddressTypeValues } from '@domain/enums/vendor-address-type';
 import {
   TenantVendor,
   VendorAddress,

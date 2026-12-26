@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -40,8 +40,8 @@ export class CurrenciesApiService extends CrudApiService<CurrencyDetail, number,
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'currencies');
+  constructor() {
+    super(inject(ApiClient), 'currencies');
   }
 
   listRecords(query: CurrencyListQuery = {}): Observable<Paginated<CurrencyListItem> | undefined> {

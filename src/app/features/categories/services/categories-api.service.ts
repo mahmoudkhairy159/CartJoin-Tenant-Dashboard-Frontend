@@ -1,6 +1,6 @@
 import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -30,10 +30,10 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
     (id, context) => this.show(id, { context }),
   );
 
-  constructor(api: ApiClient) {
+  constructor() {
     // PATCH for `toggle-is-active` (route file line 19 — same irregularity as
     // Brands and Taxes; Tenants and Vendors use PUT).
-    super(api, 'category/categories', { toggleActiveVerb: 'PATCH' });
+    super(inject(ApiClient), 'category/categories', { toggleActiveVerb: 'PATCH' });
   }
 
   listRecords(query: CategoryListQuery = {}): Observable<Paginated<Category> | undefined> {

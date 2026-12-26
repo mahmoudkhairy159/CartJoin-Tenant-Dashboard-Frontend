@@ -107,7 +107,7 @@ export class RowActionComponent {
   readonly href = input<string | null>(null);
   readonly target = input('_self');
   readonly menu = input<MatMenuPanel | null>(null);
-  readonly link = input<string | any[] | undefined>(undefined);
+  readonly link = input<string | readonly unknown[] | undefined>(undefined);
   /** Already-translated label. */
   readonly label = input.required<string>();
   readonly icon = input('ri-eye-line');

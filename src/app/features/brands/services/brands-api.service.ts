@@ -1,20 +1,18 @@
 import { withEntityDetails } from '@shared/components/entity-select/entity-select-options.service';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
-import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import {
   Brand,
   BrandCreatePayload,
-  BrandDropdownOption,
   BrandUpdatePayload,
 } from '@domain/models/brand.model';
-import { BrandDropdownQuery, BrandListQuery } from '../models/brand-filters.model';
+import { BrandListQuery } from '../models/brand-filters.model';
 import { brandListParams } from './brand-query.util';
 
 /**
@@ -31,9 +29,9 @@ export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
     (id, context) => this.show(id, { context }),
   );
 
-  constructor(api: ApiClient) {
+  constructor() {
     // PATCH for `toggle-is-active` (route file line 18 — Tenants/Vendors use PUT).
-    super(api, 'brands', { toggleActiveVerb: 'PATCH' });
+    super(inject(ApiClient), 'brands', { toggleActiveVerb: 'PATCH' });
   }
 
   listRecords(query: BrandListQuery = {}): Observable<Paginated<Brand> | undefined> {

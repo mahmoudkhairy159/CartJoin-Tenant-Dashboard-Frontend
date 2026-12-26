@@ -1,8 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
-import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
-import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 
 /**
  * Columns for `GET /tenant-branches` — the acting store's own branches only;

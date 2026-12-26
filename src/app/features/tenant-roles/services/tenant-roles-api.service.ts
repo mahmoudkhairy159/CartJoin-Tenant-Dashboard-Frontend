@@ -1,6 +1,6 @@
 import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -63,8 +63,8 @@ export class TenantRolesApiService extends CrudApiService<TenantRole, number, Te
   /** Roles have no `is_active` column and no toggle route. */
   override readonly toggleActive = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'tenant-roles');
+  constructor() {
+    super(inject(ApiClient), 'tenant-roles');
   }
 
   override list(

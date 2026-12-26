@@ -226,10 +226,9 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(faq: Faq): void {
+    const category = faq.faq_category;
     this.selected_faq_category_id.set(
-      faq.faq_category?.id != null && faq.faq_category?.name
-        ? { id: faq.faq_category?.id!, name: faq.faq_category?.name! }
-        : null,
+      category?.id != null && category.name ? { id: category.id, name: category.name } : null,
     );
     const en = faqTranslation(faq.translations, 'en');
     const ar = faqTranslation(faq.translations, 'ar');

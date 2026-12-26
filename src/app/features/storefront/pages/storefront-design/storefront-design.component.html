@@ -152,10 +152,10 @@
               placeholder="CartJoin"
             />
           </div>
-          <div class="tagus-form-group">
-            <label class="d-block mb-8 fw-medium gray-color">
+          <div class="tagus-form-group" role="group" aria-labelledby="design-logo-label">
+            <span id="design-logo-label" class="d-block mb-8 fw-medium gray-color">
               {{ 'storefront.design.fields.logo_url' | translate }}
-            </label>
+            </span>
             <app-image-upload
               accept="image/png,image/jpeg,image/gif,image/webp"
               [label]="'storefront.design.uploadAsset' | translate"
@@ -174,10 +174,10 @@
           </div>
           <ng-container formGroupName="chrome">
             @for (field of chromeFields; track field) {
-              <div class="tagus-form-group">
-                <label class="d-block mb-8 fw-medium gray-color">
+              <div class="tagus-form-group" role="group" [attr.aria-labelledby]="'design-' + field + '-label'">
+                <span [id]="'design-' + field + '-label'" class="d-block mb-8 fw-medium gray-color">
                   {{ 'storefront.design.fields.' + field | translate }}
-                </label>
+                </span>
                 <app-image-upload
                   accept="image/png,image/jpeg,image/gif,image/webp"
                   [label]="'storefront.design.uploadAsset' | translate"

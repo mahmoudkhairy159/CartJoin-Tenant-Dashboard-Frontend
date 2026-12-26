@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MAX_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 
@@ -37,9 +37,9 @@ export interface FaqWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
-  constructor(api: ApiClient) {
+  constructor() {
     // PATCH for `toggle-is-active`, matching the route file.
-    super(api, 'faqs', { toggleActiveVerb: 'PATCH' });
+    super(inject(ApiClient), 'faqs', { toggleActiveVerb: 'PATCH' });
   }
 
   listRecords(query: FaqListQuery = {}): Observable<Paginated<Faq> | undefined> {
@@ -122,8 +122,8 @@ export class FaqsApiService extends CrudApiService<Faq, number, Faq> {
  */
 @Injectable({ providedIn: 'root' })
 export class FaqCategoriesApiService extends CrudApiService<FaqCategory, number, FaqCategory> {
-  constructor(api: ApiClient) {
-    super(api, 'faq-categories', { toggleActiveVerb: 'PATCH' });
+  constructor() {
+    super(inject(ApiClient), 'faq-categories', { toggleActiveVerb: 'PATCH' });
   }
 
   preview(id: number): Observable<FaqCategory | undefined> {

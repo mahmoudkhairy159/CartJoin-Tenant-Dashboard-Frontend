@@ -6,7 +6,6 @@ import {
   FilterDefinition,
   FilterOption,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 export function brandStatusLabels(i18n: I18nService): Record<0 | 1, string> {

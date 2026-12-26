@@ -32,7 +32,7 @@ export interface TaxListItem {
   translations: TaxTranslations;
 }
 
-export interface TaxDetail extends TaxListItem {}
+export type TaxDetail = TaxListItem;
 
 export interface TaxLocaleNames {
   en: { name: string };

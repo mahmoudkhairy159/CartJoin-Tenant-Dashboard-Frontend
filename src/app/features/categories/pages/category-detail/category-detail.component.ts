@@ -125,10 +125,6 @@ export class CategoryDetailComponent {
     void this.router.navigate(['/categories']);
   }
 
-  treeLink(record: Category): (string | number)[] {
-    return ['/categories/tree'];
-  }
-
   editLink(record: Category): (string | number)[] {
     return ['/categories', record.id, 'edit'];
   }

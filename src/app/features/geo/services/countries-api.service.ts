@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -34,8 +34,8 @@ type RawCountry = Omit<Country, 'currencyId' | 'currency'> & {
  */
 @Injectable({ providedIn: 'root' })
 export class CountriesApiService extends GeoApiService<Country, CountryListItem, CountryListQuery> {
-  constructor(api: ApiClient) {
-    super(api, 'area/countries');
+  constructor() {
+    super(inject(ApiClient), 'area/countries');
   }
 
   protected override filterParams(query: CountryListQuery): Record<string, QueryParamValue> {

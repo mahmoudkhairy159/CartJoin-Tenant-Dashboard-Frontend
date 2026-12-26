@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -9,7 +9,6 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { BranchLifecycleChange, BranchLifecyclePreview, TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { TenantBranchStatus } from '@domain/enums/tenant-branch-status';
-import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { sortQueryParams } from '@shared/utils/list-query';
 import {
   TENANT_BRANCH_SORTABLE_COLUMNS,
@@ -55,8 +54,8 @@ export class TenantBranchesApiService extends CrudApiService<
   number,
   TenantBranchListItem
 > {
-  constructor(api: ApiClient) {
-    super(api, 'tenant-branches');
+  constructor() {
+    super(inject(ApiClient), 'tenant-branches');
   }
 
   removalPreview(id: number) {

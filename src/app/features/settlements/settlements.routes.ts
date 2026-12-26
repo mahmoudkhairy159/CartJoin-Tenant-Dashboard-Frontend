@@ -3,7 +3,6 @@ import { Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import {
-  PAYOUT_PERMISSIONS,
   PAYOUT_RECONCILIATION_PERMISSIONS,
   SETTLEMENT_PERMISSIONS,
   SETTLEMENT_SETTING_PERMISSIONS,

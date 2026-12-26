@@ -20,7 +20,7 @@ import { withEntityDetails } from '@shared/components/entity-select/entity-selec
  * holding `users.show`.
  */
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -47,8 +47,8 @@ export class UsersApiService extends CrudApiService<User, number> {
     (id, context) => this.show(id, { context }),
   );
 
-  constructor(api: ApiClient) {
-    super(api, 'users', {
+  constructor() {
+    super(inject(ApiClient), 'users', {
       // POST /users/{id}/toggle-is-active — Users is the one POST toggle
       // resource; see the verb table in CrudApiService (rule 13).
       toggleActiveVerb: 'POST',

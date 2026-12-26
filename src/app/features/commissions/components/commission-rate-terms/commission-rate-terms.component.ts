@@ -25,7 +25,7 @@ import { commissionUtcInput } from '../../models/commission-effective-time';
           </bdi>
         </dd>
       </div>
-      @if (terms.fixed_amount != null) {
+      @if (terms.fixed_amount !== null && terms.fixed_amount !== undefined) {
         <div class="entity-detail__fact">
           <dt>{{ 'commissions.rules.form.fields.flat' | translate }}</dt>
           <dd>
@@ -33,7 +33,7 @@ import { commissionUtcInput } from '../../models/commission-effective-time';
           </dd>
         </div>
       }
-      @if (terms.minimum_amount != null) {
+      @if (terms.minimum_amount !== null && terms.minimum_amount !== undefined) {
         <div class="entity-detail__fact">
           <dt>{{ 'commissions.rules.form.fields.minimum' | translate }}</dt>
           <dd>

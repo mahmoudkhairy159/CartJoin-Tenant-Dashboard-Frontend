@@ -11,7 +11,6 @@ import { ADMIN_IMPORT_MAX_BYTES } from '@shared/validators/admin-auth.validators
 import {
   ExportJobStatusResponse,
   ImportDispatch,
-  ImportPreviewDispatch,
 } from '@domain/models/export-job.model';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';

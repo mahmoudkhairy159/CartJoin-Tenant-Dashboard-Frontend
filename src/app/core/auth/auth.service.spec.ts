@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError, Subject } from 'rxjs';
 
 import { AuthService } from './auth.service';
+import type { TokenResponse } from './auth.models';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { SessionPermissionsHydrator } from '@core/authorization/session-permissions.hydrator';
 import { RefreshScheduler } from './refresh.scheduler';
@@ -152,7 +153,7 @@ describe('AuthService', () => {
     };
     session.setCredential(initial);
     storage.write(initial);
-    const reply = new Subject<any>();
+    const reply = new Subject<TokenResponse>();
     api.refreshToken.mockReturnValue(reply);
     const a: string[] = [];
     const b: string[] = [];

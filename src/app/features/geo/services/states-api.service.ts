@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue } from '@core/api/query-params.util';
@@ -17,8 +17,8 @@ import { GeoApiService } from './geo-api.service';
  */
 @Injectable({ providedIn: 'root' })
 export class StatesApiService extends GeoApiService<State, StateListItem, StateListQuery> {
-  constructor(api: ApiClient) {
-    super(api, 'area/states');
+  constructor() {
+    super(inject(ApiClient), 'area/states');
   }
 
   protected override filterParams(query: StateListQuery): Record<string, QueryParamValue> {

@@ -1,7 +1,6 @@
 import {
   FilterSpec,
   ListQuery,
-  positiveIntegerQueryValue,
   stringQueryValue,
   twoElementRangeQueryValue,
   zeroOrOneQueryValue,
