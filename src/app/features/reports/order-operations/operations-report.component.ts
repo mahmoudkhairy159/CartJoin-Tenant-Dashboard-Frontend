@@ -41,7 +41,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
     ActionButtonComponent,
   ],
   templateUrl: './operations-report.component.html',
-  styleUrl: './operations-report.component.scss',
+  styleUrl: '../report-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OperationsReportComponent {

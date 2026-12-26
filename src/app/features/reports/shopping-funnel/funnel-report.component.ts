@@ -42,7 +42,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
     ActionButtonComponent,
   ],
   templateUrl: './funnel-report.component.html',
-  styleUrl: './funnel-report.component.scss',
+  styleUrl: '../report-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FunnelReportComponent {

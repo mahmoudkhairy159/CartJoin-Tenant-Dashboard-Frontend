@@ -182,6 +182,10 @@ Built and maintained by [Mahmoud Khairy](https://github.com/mahmoudkhairy159)
 
 ## Report generation and exports
 
+Order operations and shopping funnel share the
+[report detail styles](src/app/features/reports/report-detail.scss) for filters,
+actions and tables. The customer cohorts report keeps its wider table layout.
+
 Customer cohorts, merchant lifecycle, order operations and shopping funnel use the
 [report job tracker](src/app/features/reports/report-job-tracker.ts). Generation
 and export run independently. Each tracker checks immediately and then every
