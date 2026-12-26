@@ -6092,6 +6092,17 @@
     }
   },
   "giftCardOps": {
+    "reviewReasons": {
+      "chargeback-reported": "تم الإبلاغ عن اعتراض على الدفع.",
+      "chargeback-with-spent-value": "استُخدم جزء من رصيد البطاقة قبل رد المبلغ بسبب الاعتراض.",
+      "payment-evidence-mismatch": "بيانات الدفع لا تطابق عملية الشراء.",
+      "payment-after-purchase-closure": "وصل الدفع بعد إغلاق عملية الشراء.",
+      "unexpected-purchase-refund": "يوجد استرداد غير متوقع لهذه العملية.",
+      "unsafe-purchase-writeoff": "يجب مراجعة الرصيد المتبقي قبل شطبه.",
+      "refund-non-execution-unverified": "لم يؤكد مزوّد الدفع ما إذا كان الاسترداد قد تم.",
+      "payment-window-expired-with-provider-evidence": "انتهت مهلة الدفع مع وجود سجل دفع لدى المزوّد.",
+      "other": "راجع عملية الشراء وسجل الدفع."
+    },
     "reconciliation": "مطابقة بطاقات الهدايا",
     "security": "أمان بطاقات الهدايا",
     "refresh": "تحديث",

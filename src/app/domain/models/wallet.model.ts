@@ -13,22 +13,17 @@ import { WalletReconciliationStatus } from '@domain/enums/wallet-reconciliation-
  * Customer store credit: accounts, their ledger, maker-checker adjustments,
  * reconciliation cases, the liability report and an async export.
  *
- * Five contract-wide facts shape everything here:
+ * Contract details for wallet screens
  *
  * - **Money is a decimal string end to end.** `balance`, `held_balance`,
  *   `amount` and the liability totals are all strings, and the server does the
  *   arithmetic (`available_balance` is `bcsub(balance, held)`). Nothing in this
  *   feature parses them.
- * - **Enums arrive in three different shapes in one module.** The account and
- *   ledger payloads are hand-built and serialise each enum as
- *   `{value, name, label}` — with a **server-localized label**. The adjustment,
- *   case and export lists return **raw Eloquent models**, so the same enums are
- *   bare backing integers there. {@link enumValue} reads either.
- * - **Every id in a path is a `public_id` UUID** (`whereUuid`), but the raw-model
- *   lists also put the numeric `id`, `tenant_id`, `idempotency_key` and
- *   `payload_hash` on the wire, because the models declare no `$hidden`.
- * - **Every list omits `per_page`** from its `{items, pagination:{current_page,
- *   last_page, total}}` block, like loyalty and gift cards.
+ * - Account and ledger enums include a localized label. Adjustment, case
+ *   and export rows use the backing integers.
+ * - Paths use public UUIDs. An adjustment may have no visible account.
+ *   Internal retry keys and evidence paths stay on the server.
+ * - New responses include per_page. Older pages may omit it.
  * - **Refused state changes are `409`, and self-approval is `403`.** Unlike
  *   Loyalty, `WalletException` *does* have a renderer (`bootstrap/app.php`,
  *   API-001), so these arrive with their real status and a localized message.
@@ -164,11 +159,11 @@ export function isZeroAmount(amount: string | undefined): boolean {
 // Adjustments — maker-checker
 // ---------------------------------------------------------------------------
 
-/** An adjustment row — a **raw model**, so enums are integers. */
+/** The tenant adjustment resource keeps integer enums and scopes account references. */
 export interface WalletAdjustment {
   id: number;
   public_id: string;
-  wallet_account_id: number;
+  wallet_account_id: number | null;
   currency_id: number;
   direction: WalletAdjustmentDirection | number | null;
   /** A positive decimal string; `direction` carries the sign. */

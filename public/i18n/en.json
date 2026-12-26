@@ -6092,6 +6092,17 @@
     }
   },
   "giftCardOps": {
+    "reviewReasons": {
+      "chargeback-reported": "A payment dispute was reported.",
+      "chargeback-with-spent-value": "Part of the card balance was spent before the chargeback.",
+      "payment-evidence-mismatch": "The payment details do not match the purchase.",
+      "payment-after-purchase-closure": "Payment arrived after the purchase closed.",
+      "unexpected-purchase-refund": "The purchase has an unexpected refund.",
+      "unsafe-purchase-writeoff": "The remaining balance needs review before it can be written off.",
+      "refund-non-execution-unverified": "The payment provider has not confirmed whether the refund went through.",
+      "payment-window-expired-with-provider-evidence": "The payment window expired with a payment record at the provider.",
+      "other": "Review the purchase and its payment history."
+    },
     "reconciliation": "Gift card reconciliation",
     "security": "Gift card security",
     "refresh": "Refresh",

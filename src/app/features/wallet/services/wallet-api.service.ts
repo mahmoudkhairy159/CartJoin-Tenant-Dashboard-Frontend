@@ -58,8 +58,8 @@ export interface WalletLifecycleResult {
  *   `{export}`, `{adjustment}` — rather than being the payload. `ApiClient`
  *   passes those through untouched, so every one is unwrapped here instead of
  *   in five components.
- * - **Every list omits `per_page`** from its pagination block, so
- *   `withRequestedPageSize` restores the size the caller asked for.
+ * - Current lists include per_page. Keep the requested size on short pages
+ *   when an older response omits this field.
  * - **The adjustment request carries its idempotency key in a header**, not in
  *   the body. Missing it is a 422 naming a field no payload contained, so the
  *   header is generated here when the caller supplies none.

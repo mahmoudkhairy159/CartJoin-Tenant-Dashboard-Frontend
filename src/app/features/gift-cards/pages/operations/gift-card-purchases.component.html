@@ -6,12 +6,12 @@
     {{ 'giftCardOps.refresh' | translate }}
   </app-action-button>
 </div>
-@if (error()) { <app-alert tone="danger"><bdi>{{ error() | translate }}</bdi></app-alert> }
 <section class="gift-ops-panel">
   <header class="gift-ops-heading">
     <h2>{{ 'giftCardOps.offers' | translate }}</h2>
     @if (canManageOffers()) { <app-action-button variant="secondary" (clicked)="editOffer()">{{ 'giftCardOps.newOffer' | translate }}</app-action-button> }
   </header>
+  @if (offerError(); as message) { <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert> }
   @if (offers(); as list) {
     <ul>
       @for (offer of list; track offer.public_id) {
@@ -22,20 +22,21 @@
         </li>
       } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noOffers' | translate" /></li> }
     </ul>
-  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
+  } @else if (!offerError()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
   @if (draft(); as values) {
-    <form class="gift-ops-form" #form="ngForm" (ngSubmit)="saveOffer()">
+    @if (saveError(); as message) { <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert> }
+    <form class="gift-ops-form" #form="ngForm" (ngSubmit)="form.valid && saveOffer()">
       <label>{{ 'giftCardOps.name' | translate }}
-        <input name="name" maxlength="120" [ngModel]="values.name" (ngModelChange)="setField('name', $event)" required />
+        <input name="name" [disabled]="savingDraft() === values" maxlength="120" [ngModel]="values.name" (ngModelChange)="setField('name', $event)" required />
       </label>
       <label>{{ 'giftCardOps.amount' | translate }}
-        <input name="amount" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" [ngModel]="values.amount" (ngModelChange)="setField('amount', $event)" required />
+        <input name="amount" [disabled]="savingDraft() === values" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" [ngModel]="values.amount" (ngModelChange)="setField('amount', $event)" required />
       </label>
       <label>{{ 'giftCardOps.currencyId' | translate }}
-        <input name="currency" type="number" min="1" [ngModel]="values.currency_id" (ngModelChange)="setField('currency_id', $event)" required />
+        <input name="currency" [disabled]="savingDraft() === values" type="number" min="1" [ngModel]="values.currency_id" (ngModelChange)="setField('currency_id', $event)" required />
       </label>
       <label>{{ 'giftCardOps.status' | translate }}
-        <select class="input-control" name="status" [ngModel]="values.status" (ngModelChange)="setField('status', $event)" required>
+        <select class="input-control" name="status" [disabled]="savingDraft() === values" [ngModel]="values.status" (ngModelChange)="setField('status', $event)" required>
           <option [ngValue]="1">{{ 'giftCardOps.active' | translate }}</option>
           <option [ngValue]="2">{{ 'giftCardOps.inactive' | translate }}</option>
         </select>
@@ -47,11 +48,12 @@
 </section>
 <section class="gift-ops-panel">
   <h2>{{ 'giftCardOps.purchaseHistory' | translate }}</h2>
+  @if (historyError(); as message) { <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert> }
   @if (purchases(); as page) {
     <ul>
       @for (purchase of page.items; track purchase.public_id) {
         <li><button type="button" class="gift-ops-link" (click)="openPurchase(purchase.public_id)">{{ 'giftCardOps.order' | translate }} #{{ purchase.order_id }}</button>
-          · {{ ('giftCardOps.' + purchase.status) | translate }} · {{ purchase.amount }} · {{ purchase.created_at | date:'medium' }}</li>
+          · {{ ('giftCardOps.' + purchase.status) | translate }} · <bdi>{{ purchase.amount }} {{ purchase.currency_code }}</bdi> · {{ purchase.created_at | date:'medium' }}</li>
       } @empty { <li class="gift-ops-empty"><app-empty-state [title]="'giftCardOps.noPurchases' | translate" /></li> }
     </ul>
     <div class="gift-ops-actions">
@@ -70,21 +72,23 @@
         {{ 'giftCardOps.next' | translate }}
       </app-action-button>
     </div>
-  } @else if (!error()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
+  } @else if (!historyError()) { <app-loading-block layout="table" [columnCount]="3" [label]="'giftCardOps.loading' | translate" /> }
 </section>
+@if (detailError(); as message) { <app-alert tone="danger"><bdi>{{ message | translate }}</bdi></app-alert> }
+@if (loadingDetail()) { <app-loading-block [label]="'giftCardOps.loading' | translate" /> }
 @if (selectedPurchase(); as purchase) {
   <section class="gift-ops-panel">
     <h2>{{ 'giftCardOps.order' | translate }} #{{ purchase.order_id }} · {{ ('giftCardOps.' + purchase.status) | translate }}</h2>
     <a [routerLink]="['/orders', purchase.order_id]">{{ 'giftCardOps.viewOrder' | translate }}</a>
     @if (purchase.deliver_at) { <p>{{ 'giftCardOps.deliveryScheduled' | translate }} · {{ purchase.deliver_at | date:'medium' }}</p> }
-    @if (purchase.review_reason) { <p>{{ 'giftCardOps.reason' | translate }} · {{ purchase.review_reason }}</p> }
+    @if (purchase.review_reason) { <p>{{ 'giftCardOps.reason' | translate }} · {{ reviewLabel(purchase.review_reason) | translate }}</p> }
     @if (canReportChargeback() && purchase.activated_at && purchase.status === 'active') {
       <form class="gift-ops-form" (ngSubmit)="reportChargeback()">
         <label>{{ 'giftCardOps.processorReference' | translate }}
-          <input name="reference" maxlength="120" [ngModel]="providerReference()" (ngModelChange)="providerReference.set($event)" required />
+          <input name="reference" [disabled]="busy()" maxlength="120" [ngModel]="providerReference()" (ngModelChange)="providerReference.set($event)" required />
         </label>
         <label>{{ 'giftCardOps.reason' | translate }}
-          <input name="reason" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required />
+          <input name="reason" [disabled]="busy()" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required />
         </label>
         <button type="submit" [disabled]="busy() || !reason().trim() || !providerReference().trim()">{{ 'giftCardOps.reportChargeback' | translate }}</button>
       </form>
@@ -95,14 +99,14 @@
     @if (purchase.can_decide_chargeback) {
       <form class="gift-ops-form" (ngSubmit)="decideChargeback()">
         <label>{{ 'giftCardOps.action' | translate }}
-          <select class="input-control" name="decision" [ngModel]="decision()" (ngModelChange)="decision.set($event)" required>
+          <select class="input-control" name="decision" [disabled]="busy()" [ngModel]="decision()" (ngModelChange)="decision.set($event)" required>
             <option value="">{{ 'giftCardOps.choose' | translate }}</option>
             <option value="confirm">{{ 'giftCardOps.confirmChargeback' | translate }}</option>
             <option value="dismiss">{{ 'giftCardOps.dismiss' | translate }}</option>
           </select>
         </label>
         <label>{{ 'giftCardOps.reason' | translate }}
-          <input name="decisionReason" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required />
+          <input name="decisionReason" [disabled]="busy()" maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" required />
         </label>
         <button type="submit" [disabled]="busy() || !decision() || !reason().trim()">{{ 'giftCardOps.submit' | translate }}</button>
       </form>
