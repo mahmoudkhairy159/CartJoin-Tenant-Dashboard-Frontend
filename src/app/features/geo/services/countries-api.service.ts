@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -26,7 +27,7 @@ type RawCountry = Omit<Country, 'currencyId' | 'currency'> & {
  * `Modules/Area/routes/tenant-api.php`.
  *
  * Filters: `search` (matches the translated name **or** the code) and
- * `currencyId`. `isActive` is **not** sent: `GeoReadController::listFilters`
+ * `currencyId`. `isActive` is **not** sent: `GeoReadController::index`
  * pins it to `1`, so this surface only ever sees active countries. There is no
  * `code` filter despite `documentation/modules/area.md` claiming one —
  * `CountryFilter` implements no such method, and an unbacked filter key is
@@ -56,9 +57,12 @@ export class CountriesApiService extends GeoApiService<Country, CountryListItem,
       .pipe(map((page) => mapCountryPage(page)));
   }
 
-  override show(id: number): Observable<Country | undefined> {
+  override show(
+    id: number,
+    options: { context?: HttpContext } = {},
+  ): Observable<Country | undefined> {
     return this.api
-      .get<RawCountry>(`${this.resourcePath}/${id}`)
+      .get<RawCountry>(`${this.resourcePath}/${id}`, options)
       .pipe(map((country) => (country ? mapCountry(country) : undefined)));
   }
 }

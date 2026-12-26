@@ -14,10 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import {
-  EntitySelectComponent,
-  EntitySelectSource,
-} from '@shared/components/entity-select/entity-select.component';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { GeoLookupService } from '../../services/geo-lookup.service';
 
 /**
@@ -44,9 +41,8 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
  * - **Options refetch when the parent changes**, through `entity-select`'s
  *   `reloadToken`. Without it the state list would keep the previous country's
  *   options, which look plausible and are wrong.
- * - **Inactive rows are offered.** This surface manages them, and filtering
- *   them out would make a record whose parent was later deactivated
- *   un-editable: the picker could no longer resolve its stored id to a name.
+ * - **Only active regions are readable.** A saved value outside the first page
+ *   resolves by ID. Unavailable records keep the picker's ID fallback.
  */
 @Component({
   selector: 'app-geo-cascade',
@@ -88,7 +84,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
             [label]="labels().city"
             [placeholder]="labels().cityPlaceholder"
             [source]="citySource"
-            [reloadToken]="cityReloadToken()"
+            [reloadToken]="cityParentId()"
             [required]="required()"
           />
           @if (cityParentId() === null) {
@@ -144,25 +140,14 @@ export class GeoCascadeComponent implements OnInit {
   readonly cityParentId = computed(() =>
     this.stateControl() ? this.stateValue() : this.countryValue(),
   );
-  readonly cityReloadToken = computed(() => this.cityParentId());
 
-  readonly countrySource: EntitySelectSource = (query) =>
-    this.lookup.countries({ search: query.search, per_page: query.per_page });
-
-  readonly stateSource: EntitySelectSource = (query) =>
-    this.lookup.states({
-      search: query.search,
-      per_page: query.per_page,
-      countryId: this.countryValue() ?? undefined,
-    });
-
-  readonly citySource: EntitySelectSource = (query) =>
-    this.lookup.cities({
-      search: query.search,
-      per_page: query.per_page,
-      stateId: this.stateControl() ? (this.stateValue() ?? undefined) : undefined,
-      countryId: this.stateControl() ? undefined : (this.countryValue() ?? undefined),
-    });
+  readonly countrySource = this.lookup.countrySource;
+  readonly stateSource = this.lookup.stateSource(this.countryId);
+  readonly citySource = this.lookup.citySource(() => {
+    const parentId = this.cityParentId();
+    if (parentId == null) return null;
+    return this.stateControl() ? { stateId: parentId } : { countryId: parentId };
+  });
 
   ngOnInit(): void {
     const country = this.countryControl();
@@ -186,9 +171,9 @@ export class GeoCascadeComponent implements OnInit {
       // cascade.
       if (country.dirty) {
         state?.setValue(null);
-        if (!state) {
-          city?.setValue(null);
-        }
+        // A saved, untouched state stays pristine when cleared. Its own change
+        // handler therefore leaves the saved city in getRawValue().
+        if (city?.value != null) city.setValue(null);
       }
 
       this.syncEnabled();

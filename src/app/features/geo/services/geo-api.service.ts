@@ -11,6 +11,7 @@ import { GEO_DROPDOWN_PAGE_SIZE, geoBaseParams } from './geo-query.util';
 /** What a picker asks for; structurally `EntitySelectQuery` plus the parent ids. */
 export interface GeoDropdownQuery {
   search?: string;
+  page?: number;
   per_page?: number;
   countryId?: number;
   stateId?: number;
@@ -26,19 +27,9 @@ export interface GeoDropdownQuery {
  * inherited `CrudApiService` method that addresses one is disabled below rather
  * than left reachable by autocomplete.
  *
- * ⚠️ **Two contract details the tenant guard does not share with the platform
- * admin one this was ported from:**
- *
- * 1. **The parent filters are snake_case.** `StateController::listFilters`
- *    reads `countryId` and `CityController::listFilters` reads `countryId`
- *    and `stateId`, camelCase like every other filter here. A key the
- *    whitelist does not name is not rejected — it is silently
- *    dropped, and the list comes back unfiltered, which is how a state picker
- *    ends up offering every state in the world.
- * 2. **`isActive` is pinned server-side.** `GeoReadController::listFilters`
- *    forces `isActive => 1`, so the client never sends it: this surface can
- *    only ever see active reference data, and `show` applies the same rule
- *    (an inactive record is a 404).
+ * `GeoIndexRequest` accepts `countryId` for states and `countryId` or
+ * `stateId` for cities. `GeoReadController` limits both lists and saved-ID
+ * lookups to active records. Inactive details return 404.
  */
 export abstract class GeoApiService<
   TDetail extends object,
@@ -105,6 +96,7 @@ export abstract class GeoApiService<
       .get<Paginated<TListItem>>(this.resourcePath, {
         params: toQueryParams({
           search: query.search,
+          page: query.page,
           per_page: query.per_page ?? GEO_DROPDOWN_PAGE_SIZE,
           countryId: query.countryId,
           stateId: query.stateId,

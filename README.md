@@ -72,6 +72,12 @@ Stock changes use one line per variant. The API returns indexed validation error
 - **Same design language** — shared components are ported from the admin dashboard; no second design system
 - **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves entity names through `@cartjoin/dashboard-core/entity-filter-labels`. A brand or category chip shows its selected ID until the name is available. Changing the dashboard language refreshes the name even when the ID stays the same. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover saved views and English to Arabic switching.
 
+### Search and address fields
+
+The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type, then waits 300 ms before sending the next search. Its busy state covers both the option list and the saved label. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover late responses and changes to the parent selection.
+
+Branch addresses, staff addresses and the shipping origin in Store settings use the same [location sources](src/app/features/geo/services/geo-lookup.service.ts). They look up a saved region by ID, keep the parent filter when paging and wait for a parent before loading child options. Changing the country clears both the state and city. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) verify the dependent controls and requests.
+
 ### Sidebar and mobile navigation
 
 On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. The current link stays highlighted when you filter a list or open a record. Below 1200px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.

@@ -1,9 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  EntitySelectSource,
+  withEntityDetails,
+} from '@shared/components/entity-select/entity-select-options.service';
 import { CitiesApiService } from './cities-api.service';
 import { CountriesApiService } from './countries-api.service';
 import { GeoDropdownQuery } from './geo-api.service';
@@ -24,6 +28,33 @@ export class GeoLookupService {
   private readonly statesApi = inject(StatesApiService);
   private readonly citiesApi = inject(CitiesApiService);
   private readonly cache = inject(ReferenceDataCache);
+
+  readonly countrySource = withEntityDetails(
+    (query) => this.countries(query),
+    (id, context) => this.countriesApi.show(id, { context }),
+  );
+
+  stateSource(country: () => number | null): EntitySelectSource {
+    return withEntityDetails(
+      (query) => {
+        const countryId = country();
+        return countryId == null ? of(undefined) : this.states({ ...query, countryId });
+      },
+      (id, context) => this.statesApi.show(id, { context }),
+    );
+  }
+
+  citySource(
+    parent: () => { countryId: number; stateId?: number } | { stateId: number } | null,
+  ): EntitySelectSource {
+    return withEntityDetails(
+      (query) => {
+        const scope = parent();
+        return scope ? this.cities({ ...query, ...scope }) : of(undefined);
+      },
+      (id, context) => this.citiesApi.show(id, { context }),
+    );
+  }
 
   /** Country options, optionally narrowed by a server-side search. */
   countries(query: GeoDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {

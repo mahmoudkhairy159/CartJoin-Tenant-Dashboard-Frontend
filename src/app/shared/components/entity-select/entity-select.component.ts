@@ -23,7 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription, finalize } from 'rxjs';
+import { Subscription, finalize, switchMap, timer } from 'rxjs';
 
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { fieldError } from '@shared/forms/form-errors';
@@ -215,7 +215,6 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly autocompleteTrigger = viewChild.required(MatAutocompleteTrigger);
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private requestSubscription: Subscription | null = null;
   /**
    * Kept apart from `requestSubscription`: the option-list load and the
@@ -288,7 +287,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly nextOptionPage = NEXT_OPTION_PAGE;
   private optionQuery: EntitySelectQuery = { per_page: DEFAULT_PAGE_SIZE };
   readonly optionsHaveMedia = computed(() => this.options().some((option) => !!option.image_url));
-  readonly loading = signal(false);
+  private readonly loadingOptions = signal(false);
+  private readonly resolvingLabel = signal(false);
+  readonly loading = computed(() => this.loadingOptions() || this.resolvingLabel());
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');
   readonly disabled = signal(false);
@@ -321,9 +322,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
           return;
         }
 
+        if (this.selectedId() == null) this.searchText.set('');
         this.labelOptions.clear(this.source());
-        this.options.set([]);
-        this.loadOptions({ per_page: DEFAULT_PAGE_SIZE });
+        this.loadOptions();
       });
     });
 
@@ -341,7 +342,6 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       });
     });
     this.destroyRef.onDestroy(() => {
-      this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
       this.resolveSubscription?.unsubscribe();
       this.detachOutsideClose?.();
@@ -406,7 +406,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.pendingResolveId = null;
     this.lastEmittedValue = null;
     this.onChange(null);
-    this.scheduleLoad();
+    this.loadOptions(toEntitySelectQuery(inputElement.value), true);
   }
 
   selectOption(option: DropdownOption | symbol): void {
@@ -417,6 +417,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       return;
     }
 
+    this.resolveSubscription?.unsubscribe();
     this.labelOptions.remember(this.source(), [option]);
     this.selectedId.set(option.id);
     this.pendingResolveId = null;
@@ -525,19 +526,20 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       .subscribe(() => this.changeDetector.markForCheck());
   }
 
-  private scheduleLoad(): void {
-    this.cancelSearchTimer();
-    const delay = this.initialized ? 300 : 0;
-    this.searchTimer = setTimeout(() => this.loadOptions(), delay);
-  }
-
-  private loadOptions(query = toEntitySelectQuery(this.searchText())): void {
-    this.cancelSearchTimer();
+  private loadOptions(
+    query: EntitySelectQuery = { per_page: DEFAULT_PAGE_SIZE },
+    debounce = false,
+  ): void {
+    // Stop the old request immediately. Only the new search waits for typing to settle.
     this.requestSubscription?.unsubscribe();
     this.optionQuery = query;
-    this.loading.set(true);
-    this.requestSubscription = this.source()(query)
-      .pipe(finalize(() => this.loading.set(false)))
+    this.options.set([]);
+    this.loadingOptions.set(true);
+    const request = debounce
+      ? timer(300).pipe(switchMap(() => this.source()(query)))
+      : this.source()(query);
+    this.requestSubscription = request
+      .pipe(finalize(() => this.loadingOptions.set(false)))
       .subscribe({
         next: (page) => {
           const actualPage = page?.pagination.current_page ?? 1;
@@ -562,11 +564,10 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   /** Resolve through the feed's existing ID endpoint, with shared request/label caching. */
   private resolveSelectedLabel(id: number): void {
-    this.resolveSubscription?.unsubscribe();
-    this.loading.set(true);
+    this.resolvingLabel.set(true);
     this.resolveSubscription = this.labelOptions
       .resolve(this.source(), id)
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.resolvingLabel.set(false)))
       .subscribe({
         next: (option) => {
           // A late response must not overwrite a newer choice or an in-progress search.
@@ -591,13 +592,6 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       this.searchText.set(match.name);
       this.pendingResolveId = null;
       this.selectedOptionChange.emit(match);
-    }
-  }
-
-  private cancelSearchTimer(): void {
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-      this.searchTimer = null;
     }
   }
 }
