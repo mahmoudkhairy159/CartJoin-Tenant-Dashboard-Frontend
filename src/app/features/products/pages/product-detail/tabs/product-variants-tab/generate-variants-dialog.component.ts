@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -17,7 +16,9 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
+import { MAX_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { TranslatePipe } from '@ngx-translate/core';
+import { EMPTY, expand, map, reduce } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { Attribute } from '@domain/models/attribute.model';
@@ -31,9 +32,6 @@ import { ProductsApiService } from '../../../../services/products-api.service';
 export interface GenerateVariantsDialogData {
   productId: number;
 }
-
-/** Fetches this many attributes in one page — the store's own vocabulary, not a paged browse. */
-const ATTRIBUTE_PAGE_SIZE = 200;
 
 /**
  * Picks a value per attribute and posts the cartesian product to
@@ -54,7 +52,6 @@ const ATTRIBUTE_PAGE_SIZE = 200;
   imports: [
     BidiTranslateComponent,
     MatButtonModule,
-    MatCheckboxModule,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
@@ -122,16 +119,25 @@ const ATTRIBUTE_PAGE_SIZE = 200;
             }
           </div>
 
-          <p class="generate-variants__preview" data-testid="generate-variants-preview">
-            @if (previewCount(); as count) {
+          @if (overBatchLimit()) {
+            <p class="app-field-error" role="alert" id="generate-variants-limit">
               <app-bidi-translate
-                [key]="'products.variants.generate.preview'"
-                [params]="{ count }"
+                [key]="'products.variants.generate.batchLimit'"
+                [params]="{ limit: batchLimit }"
               />
-            } @else {
-              {{ 'products.variants.generate.previewEmpty' | translate }}
-            }
-          </p>
+            </p>
+          } @else {
+            <p class="generate-variants__preview" data-testid="generate-variants-preview">
+              @if (previewCount(); as count) {
+                <app-bidi-translate
+                  [key]="'products.variants.generate.preview'"
+                  [params]="{ count }"
+                />
+              } @else {
+                {{ 'products.variants.generate.previewEmpty' | translate }}
+              }
+            </p>
+          }
 
           @if (submitError(); as failure) {
             <p class="app-field-error" role="alert" data-testid="generate-variants-error">
@@ -156,6 +162,7 @@ const ATTRIBUTE_PAGE_SIZE = 200;
           type="button"
           data-testid="generate-variants-submit"
           [disabled]="!canSubmit() || submitting()"
+          [attr.aria-describedby]="overBatchLimit() ? 'generate-variants-limit' : null"
           (click)="submit()"
         >
           <i class="ri-shapes-line" aria-hidden="true"></i>
@@ -256,7 +263,15 @@ export class GenerateVariantsDialogComponent {
     return matrix.length === 0 ? 0 : matrix.reduce((total, values) => total * values.length, 1);
   });
 
-  readonly canSubmit = computed(() => this.matrix().length > 0);
+  /** GenerateVariantsRequest limits each operation independently of existing variants. */
+  readonly batchLimit = 500;
+  readonly overBatchLimit = computed(() =>
+    this.previewCount() > this.batchLimit ||
+    this.matrix().reduce((total, values) => total + values.length, 0) > this.batchLimit,
+  );
+  readonly canSubmit = computed(() =>
+    this.status() === 'ready' && this.previewCount() > 0 && !this.overBatchLimit(),
+  );
 
   constructor() {
     this.load();
@@ -264,12 +279,36 @@ export class GenerateVariantsDialogComponent {
 
   load(): void {
     this.status.set('loading');
-    this.attributesApi
-      .listAttributes({ per_page: ATTRIBUTE_PAGE_SIZE })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    const listPage = (page: number) =>
+      this.attributesApi.listAttributes({
+        page,
+        per_page: MAX_PAGE_SIZE,
+        sort: { field: 'id', direction: 'asc' },
+      }).pipe(
+        map((result) => {
+          if (result?.pagination?.current_page !== page) {
+            throw new Error('errors.generic');
+          }
+          return result;
+        }),
+      );
+
+    listPage(1)
+      .pipe(
+        expand(({ pagination }) =>
+          pagination.current_page < pagination.last_page
+            ? listPage(pagination.current_page + 1)
+            : EMPTY,
+        ),
+        reduce((items, page) => {
+          items.push(...page.items);
+          return items;
+        }, [] as Attribute[]),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (page) => {
-          this.attributes.set(page?.items ?? []);
+        next: (attributes) => {
+          this.attributes.set(attributes);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -284,6 +323,7 @@ export class GenerateVariantsDialogComponent {
   }
 
   toggle(attributeId: number, valueId: number): void {
+    this.submitError.set(null);
     this.selections.update((current) => {
       const next = new Map(current);
       const values = new Set(next.get(attributeId) ?? []);
@@ -302,12 +342,11 @@ export class GenerateVariantsDialogComponent {
   }
 
   submit(): void {
-    const matrix = this.matrix();
-    if (matrix.length === 0 || this.submitting()) {
+    if (!this.canSubmit() || this.submitting()) {
       return;
     }
 
-    const payload: GenerateVariantsPayload = { matrix };
+    const payload: GenerateVariantsPayload = { matrix: this.matrix() };
     this.submitting.set(true);
     this.submitError.set(null);
 

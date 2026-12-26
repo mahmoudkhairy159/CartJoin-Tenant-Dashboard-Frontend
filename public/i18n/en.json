@@ -2722,6 +2722,7 @@
         "success": "Variant deleted"
       },
       "generate": {
+        "batchLimit": "Each batch can contain up to {{limit}} selected values and generate up to {{limit}} variants. Select fewer values, then generate the rest in another batch.",
         "action": "Generate variants",
         "title": "Generate variants",
         "loading": "Loading attributes",
