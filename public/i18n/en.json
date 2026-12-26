@@ -9911,7 +9911,7 @@
       "failed": "The export failed",
       "reason": {
         "access_revoked": "You no longer have access to this export. Request a new export",
-        "definition_changed": "The profit calculation changed. Request a new export to use the latest calculation",
+        "definition_changed": "The report calculation changed. Request a new export.",
         "not_generated": "No current report is available for this period. Choose a prepared period or try again after reports are generated.",
         "execution_stalled": "The export stopped before completion. Request a new export."
       },
