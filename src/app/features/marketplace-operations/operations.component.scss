@@ -1,29 +1,15 @@
 @use '../../../styles/cartjoin-tokens' as tokens;
+@use './operations-panels' as panels;
+
+@include panels.details;
+@include panels.case-meta;
 
 :host {
   display: block;
 }
 
-.operations-heading,
-.operations-actions,
-.operations-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cj-space-3);
-}
-
-.operations-reconciliation-header {
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--cj-space-3);
-}
-
-.operations-reconciliation-header h5 {
-  flex: 1 1 12rem;
-}
-
 .operations-heading {
+  @include panels.action-row;
   justify-content: space-between;
   flex-wrap: nowrap;
   margin-block-end: var(--appSpace6);
@@ -41,19 +27,12 @@
 }
 
 .operations-refresh,
-.operations-projection-link,
-.operations-case-card__header app-action-button,
 .operations-composer app-action-button {
   --cj-size-control: var(--appTouchTarget);
 }
 
 .operations-refresh span {
   margin-inline-start: var(--appSpace2);
-}
-
-.operations-feedback {
-  display: block;
-  margin-block: var(--cj-space-4);
 }
 
 /* Look comes from the shared Material tab theme (_ui-kit.scss "Mat Tabs");
@@ -76,80 +55,6 @@
   padding-inline-start: 0;
 }
 
-.operations-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  border: var(--appHairlineWidth) solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background: var(--appSurfaceColor);
-}
-
-.operations-metric {
-  display: flex;
-  flex-direction: column;
-  gap: var(--appSpace1);
-  min-inline-size: 0;
-  padding: var(--appSpace4) var(--appSpace5);
-}
-
-.operations-metric + .operations-metric {
-  border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
-}
-
-.operations-metric dt {
-  color: var(--appMutedTextColor);
-  font-size: var(--appTextSmall);
-  font-weight: var(--cj-weight-regular);
-  line-height: var(--cj-leading-snug);
-  overflow-wrap: anywhere;
-}
-
-.operations-metric dd {
-  order: -1;
-  margin: 0;
-  color: var(--appHeadingColor);
-  font-size: var(--appStatSize);
-  font-weight: var(--cj-weight-semibold);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--cj-leading-tight);
-}
-
-.operations-metric app-loading-block {
-  padding: 0;
-}
-
-.operations-projection {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--appSpace2);
-  align-items: center;
-  margin-block-start: var(--appSpace4);
-  padding: var(--appSpace1) var(--appSpace4);
-  border: var(--appHairlineWidth) solid var(--appBorderColor);
-  border-radius: var(--appRadiusControl);
-  background: var(--appWarningSoftColor);
-  color: var(--appWarningColor);
-  font-size: var(--appTextSmall);
-}
-
-.operations-projection p {
-  margin: 0;
-  color: inherit;
-}
-
-.operations-projection strong {
-  font-weight: var(--cj-weight-semibold);
-}
-
-.operations-projection-link {
-  justify-self: start;
-}
-
-.operations-projection-link i:dir(rtl) {
-  transform: scaleX(-1);
-}
-
 .operations-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -163,130 +68,10 @@
   }
 }
 
-.operations-card {
-  min-inline-size: 0;
-}
-
-.operations-case-card {
-  margin-block-end: var(--appSpace6);
-  border: var(--appHairlineWidth) solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background: var(--appSurfaceColor);
-}
-
-.operations-case-card__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--appSpace2) var(--appSpace3);
-  padding: var(--appSpace4) var(--appSpace5);
-  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
-}
-
-.operations-case-card__header h2 {
-  margin: 0;
-  color: var(--appHeadingColor);
-  font-size: var(--cj-text-base);
-  font-weight: var(--cj-weight-semibold);
-}
-
-.operations-card p {
-  line-height: 1.65;
-}
-
-.operations-actions {
-  margin-block: var(--cj-space-4);
-}
-
 .operations-page {
   color: var(--cj-muted);
   font-size: var(--cj-text-sm);
   font-variant-numeric: tabular-nums;
-}
-
-.operations-card mat-form-field {
-  inline-size: 100%;
-}
-
-.operations-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: start;
-  gap: var(--cj-space-3);
-  padding: var(--appSpace4) var(--appSpace5);
-  border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
-}
-
-.operations-filters app-action-button {
-  align-self: center;
-}
-
-.operations-subheading {
-  margin-block: var(--cj-space-6) var(--cj-space-3);
-  color: var(--cj-ink);
-  font-size: var(--cj-text-md);
-  font-weight: var(--cj-weight-semibold);
-}
-
-.operations-case-list {
-  display: grid;
-  align-content: start;
-}
-
-.operations-case-list:has(> app-empty-state, > app-loading-block) {
-  min-block-size: calc(var(--appSpace8) * 6 + var(--appSpace4));
-  align-content: center;
-}
-
-.operations-case {
-  display: grid;
-  gap: var(--cj-space-2);
-  padding: var(--appSpace4) var(--appSpace5);
-  border: 0;
-  border-block-end: 1px solid var(--cj-hairline);
-  background: transparent;
-  color: var(--cj-ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--cj-duration-fast) var(--cj-ease-out);
-}
-
-.operations-case span {
-  font-weight: var(--cj-weight-medium);
-  line-height: 1.5;
-}
-
-.operations-case small {
-  color: var(--cj-muted);
-  font-size: var(--cj-text-sm);
-  line-height: 1.5;
-}
-
-.operations-case__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cj-space-2);
-}
-
-/* Shared selected-row treatment: accent-soft fill, hairline kept, no stripe. */
-.operations-case.is-selected {
-  background: var(--cj-accent-soft);
-}
-
-.operations-case:hover:not(.is-selected) {
-  background: var(--cj-sunken);
-}
-
-.operations-case:focus-visible {
-  outline: 2px solid var(--cj-focus);
-  outline-offset: -2px;
-}
-
-.operations-case:disabled {
-  cursor: wait;
 }
 
 .operations-composer {
@@ -366,41 +151,6 @@
   overflow-wrap: anywhere;
 }
 
-.operations-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cj-space-6);
-}
-
-.operations-details dt,
-.operations-event-meta {
-  color: var(--cj-muted);
-  font-size: var(--cj-text-xs);
-  font-weight: var(--cj-weight-medium);
-}
-
-.operations-details dd {
-  margin: var(--cj-space-2) 0;
-  color: var(--cj-text);
-}
-
-.operations-history {
-  list-style: none;
-  padding: 0;
-}
-
-.operations-history li {
-  padding-block: var(--cj-space-4);
-  border-block-end: 1px solid var(--cj-hairline);
-}
-
-.operations-event-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cj-space-2) var(--cj-space-4);
-  line-height: 1.5;
-}
-
 .operations-assignment {
   margin-block-start: var(--cj-space-6);
 }
@@ -413,16 +163,6 @@
   color: var(--cj-ink);
   font-weight: var(--cj-weight-semibold);
   cursor: pointer;
-}
-
-.operations-evidence {
-  display: grid;
-  gap: var(--cj-space-2);
-  justify-items: start;
-}
-
-.operations-evidence mat-form-field {
-  inline-size: 100%;
 }
 
 /* Plain table in the shared `tagus-mat-table` look: sunken header, 12x16 cells, hairline rows. */
@@ -462,6 +202,10 @@
 
 .operations-table td p {
   margin-block: 0 var(--cj-space-1);
+}
+
+.operations-table app-action-button {
+  inline-size: max-content;
 }
 
 .operations-table tbody tr:last-child td {
@@ -505,17 +249,7 @@ legend {
   margin-inline-end: var(--cj-space-4);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .operations-case {
-    transition: none;
-  }
-}
-
 @include tokens.cj-down(md) {
-  .operations-filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .operations-policy-copy {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--appSpace4);
@@ -532,34 +266,7 @@ legend {
     display: none;
   }
 
-  .operations-metric {
-    padding: var(--appSpace3) var(--appSpace2);
-  }
-
-  .operations-metric dd {
-    font-size: var(--appTextTitle);
-  }
-
-  .operations-metric dt {
-    font-size: var(--appTextMinimum);
-  }
-
-  .operations-projection {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    padding: var(--appSpace2) var(--appSpace3) var(--appSpace1);
-  }
-
-  .operations-projection-link {
-    grid-column: 2;
-  }
-
   .operations-tabs [mat-tab-link] {
     padding-inline: var(--appSpace2);
-  }
-
-  .operations-case-card__header,
-  .operations-filters {
-    padding: var(--appSpace3);
   }
 }

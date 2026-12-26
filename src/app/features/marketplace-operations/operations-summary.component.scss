@@ -1,0 +1,107 @@
+@use '../../../styles/cartjoin-tokens' as tokens;
+
+:host {
+  display: block;
+}
+
+.operations-projection-link {
+  --cj-size-control: var(--appTouchTarget);
+}
+
+.operations-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+}
+
+.operations-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+  padding: var(--appSpace4) var(--appSpace5);
+}
+
+.operations-metric + .operations-metric {
+  border-inline-start: var(--appHairlineWidth) solid var(--appBorderColor);
+}
+
+.operations-metric dt {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: var(--cj-weight-regular);
+  line-height: var(--cj-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.operations-metric dd {
+  order: -1;
+  margin: 0;
+  color: var(--appHeadingColor);
+  font-size: var(--appStatSize);
+  font-weight: var(--cj-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cj-leading-tight);
+}
+
+.operations-metric app-loading-block {
+  padding: 0;
+}
+
+.operations-projection {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--appSpace2);
+  align-items: center;
+  margin-block-start: var(--appSpace4);
+  padding: var(--appSpace1) var(--appSpace4);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appWarningSoftColor);
+  color: var(--appWarningColor);
+  font-size: var(--appTextSmall);
+}
+
+.operations-projection p {
+  margin: 0;
+  color: inherit;
+}
+
+.operations-projection strong {
+  font-weight: var(--cj-weight-semibold);
+}
+
+.operations-projection-link {
+  justify-self: start;
+}
+
+.operations-projection-link i:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+@include tokens.cj-down(sm) {
+  .operations-metric {
+    padding: var(--appSpace3) var(--appSpace2);
+  }
+
+  .operations-metric dd {
+    font-size: var(--appTextTitle);
+  }
+
+  .operations-metric dt {
+    font-size: var(--appTextMinimum);
+  }
+
+  .operations-projection {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: var(--appSpace2) var(--appSpace3) var(--appSpace1);
+  }
+
+  .operations-projection-link {
+    grid-column: 2;
+  }
+}

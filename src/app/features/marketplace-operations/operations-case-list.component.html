@@ -1,0 +1,85 @@
+<section class="operations-card operations-case-card" aria-labelledby="operations-case-history">
+  <header class="operations-case-card__header">
+    <h2 id="operations-case-history">{{ 'operations.history' | translate }}</h2>
+    <app-action-button
+      variant="primary"
+      icon="ri-add-line"
+      *appHasPermission="'marketplace-cases.create'"
+      [disabled]="selectionLocked()"
+      (clicked)="newCase.emit()"
+    >
+      {{ 'operations.newCase' | translate }}
+    </app-action-button>
+  </header>
+  @if (showFilters()) {
+    <form class="operations-filters" (ngSubmit)="loadPage.emit(1)">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'operations.search' | translate }}</mat-label>
+        <input matInput name="search" [ngModel]="search()" (ngModelChange)="search.set($event)" maxlength="160" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'operations.caseStatus' | translate }}</mat-label>
+        <mat-select name="status" [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+          <mat-option [value]="undefined">{{ 'operations.all' | translate }}</mat-option>
+          @for (value of statusValues; track value) {
+            <mat-option [value]="value">{{ 'operations.status.' + value | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <app-action-button type="submit" icon="ri-search-line" [disabled]="loading()">
+        {{ 'operations.search' | translate }}
+      </app-action-button>
+    </form>
+  }
+  <div class="operations-case-list" [attr.aria-busy]="loading() || null">
+    @if (loading() && !cases()) {
+      <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
+    }
+    @for (item of cases()?.items ?? []; track item.id) {
+      <button
+        type="button"
+        class="operations-case"
+        [class.is-selected]="selectedId() === item.id"
+        [attr.aria-current]="selectedId() === item.id ? 'true' : null"
+        [disabled]="selectionLocked()"
+        (click)="selectCase.emit(item.id)"
+      >
+        <span dir="auto">{{ item.title }}</span
+        ><small class="operations-case__meta"
+          ><bdi>{{ item.vendor_name }}</bdi
+          ><app-status-chip
+            enumName="ServiceCaseStatus"
+            [value]="item.status"
+            [displayLabel]="'operations.status.' + item.status | translate" /></small
+        ><small>{{ item.created_at | localDateTime }}</small>
+      </button>
+    } @empty {
+      @if (!loading() && cases()) {
+        @if (filtersApplied()) {
+          <app-empty-state
+            icon="ri-search-line"
+            [title]="'operations.emptyCases' | translate"
+            [actionLabel]="'filters.clearAll' | translate"
+            (action)="clearFilters.emit()"
+          />
+        } @else if (!cases()?.pagination.total) {
+          <app-empty-state
+            icon="ri-folder-line"
+            [title]="'operations.noCases' | translate"
+            [description]="'operations.noCasesDescription' | translate"
+          />
+        }
+      }
+    }
+  </div>
+  @if (cases(); as result) {
+    @if (result.pagination.last_page > 1) {
+      <app-paginator
+        [data]="result"
+        [pageSizeOptions]="[result.pagination.per_page]"
+        [disabled]="loading()"
+        (pageChange)="loadPage.emit($event.page)"
+      />
+    }
+  }
+</section>

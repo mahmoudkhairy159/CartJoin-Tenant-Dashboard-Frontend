@@ -1,0 +1,36 @@
+@let data = summary();
+<dl
+  class="operations-metrics"
+  [attr.aria-busy]="settled() ? null : 'true'"
+>
+  @for (metric of metrics(); track metric.label) {
+    <div class="operations-metric">
+      <dt>{{ metric.label | translate }}</dt>
+      <dd>
+        @if (settled() || data) {
+          {{ metric.count ?? '—' }}
+        } @else {
+          <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
+        }
+      </dd>
+    </div>
+  }
+</dl>
+@if (data?.pending_order_projections; as count) {
+  <aside class="operations-projection">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    <p role="status">
+      <strong>{{ 'operations.projectionPending' | translate: { count } }}</strong>
+      {{ 'operations.projectionIncomplete' | translate }}
+    </p>
+    <app-action-button
+      class="operations-projection-link"
+      variant="text"
+      [disabled]="busy()"
+      (clicked)="viewQueues.emit()"
+    >
+      {{ 'operations.viewQueues' | translate }}
+      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+    </app-action-button>
+  </aside>
+}
