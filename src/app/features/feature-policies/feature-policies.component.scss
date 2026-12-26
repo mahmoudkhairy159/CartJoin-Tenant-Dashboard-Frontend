@@ -111,10 +111,6 @@
     color: var(--appMutedTextColor);
     font-size: var(--appTextMeta);
   }
-
-  &:dir(rtl) i {
-    transform: scaleX(-1);
-  }
 }
 
 .policy-detail,

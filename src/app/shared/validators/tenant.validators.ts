@@ -15,12 +15,12 @@ export const TENANT_TEXT_MAX_LENGTH = 255;
  * 5,120,000. Named so the tenant form cannot silently inherit the avatar
  * limit; this is the single highest-risk copy-paste error in the feature.
  */
-export const TENANT_LOGO_MAX_BYTES = 15000 * 1024;
-export const TENANT_LOGO_TYPES = ['image/jpeg', 'image/png', 'image/jpg', 'image/svg+xml'] as const;
+const TENANT_LOGO_MAX_BYTES = 15000 * 1024;
+const TENANT_LOGO_TYPES = ['image/jpeg', 'image/png', 'image/jpg', 'image/svg+xml'] as const;
 
 /** Tenant-admin avatars use the same Laravel `max:15000` image ceiling. */
-export const TENANT_ADMIN_AVATAR_MAX_BYTES = TENANT_LOGO_MAX_BYTES;
-export const TENANT_ADMIN_AVATAR_TYPES = TENANT_LOGO_TYPES;
+const TENANT_ADMIN_AVATAR_MAX_BYTES = TENANT_LOGO_MAX_BYTES;
+const TENANT_ADMIN_AVATAR_TYPES = TENANT_LOGO_TYPES;
 
 export function validateTenantAdminAvatar(file: File): string | null {
   if (

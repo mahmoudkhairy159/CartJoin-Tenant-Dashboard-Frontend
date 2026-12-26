@@ -227,10 +227,6 @@
   color: var(--appWarningColor);
 }
 
-:host-context([dir='rtl']) .settings__guest i {
-  transform: scaleX(-1);
-}
-
 @media (min-width: 64rem) {
   .settings__layout:has(.settings__platform) {
     grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);

@@ -85,12 +85,8 @@ export interface JsonViewerRow {
       transform: rotate(90deg);
     }
 
-    :host-context([dir='rtl']) .app-json-viewer__caret {
-      transform: rotate(180deg);
-    }
-
     :host-context([dir='rtl']) .app-json-viewer__caret.is-open {
-      transform: rotate(90deg);
+      transform: rotate(-90deg);
     }
 
     @media (prefers-reduced-motion: reduce) {

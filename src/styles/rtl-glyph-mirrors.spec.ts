@@ -31,6 +31,11 @@ const MIRRORS: readonly { from: string; to: string }[] = [
 ];
 
 describe('RTL glyph mirrors', () => {
+  it('loads the mirrors from the dashboard stylesheet', () => {
+    const styles = readFileSync(join(ROOT, 'src', 'styles.scss'), 'utf8');
+    expect(styles).toMatch(/^@use ['"]\.\/styles\/rtl['"];$/m);
+  });
+
   it.each(MIRRORS)('mirrors $from onto $to under [dir=rtl]', ({ from, to }) => {
     const declared = declaredMirror(from);
 

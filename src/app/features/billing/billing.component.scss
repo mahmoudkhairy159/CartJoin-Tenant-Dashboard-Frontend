@@ -379,10 +379,6 @@
   margin-inline-start: var(--appSpace2);
 }
 
-:host-context([dir='rtl']) .billing-action-arrow {
-  transform: scaleX(-1);
-}
-
 .billing-invoice-panel {
   margin-block-end: var(--appSpace4);
 }

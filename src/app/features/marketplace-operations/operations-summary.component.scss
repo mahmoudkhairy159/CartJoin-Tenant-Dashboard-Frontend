@@ -78,10 +78,6 @@
   justify-self: start;
 }
 
-.operations-projection-link i:dir(rtl) {
-  transform: scaleX(-1);
-}
-
 @include tokens.cj-down(sm) {
   .operations-metric {
     padding: var(--appSpace3) var(--appSpace2);

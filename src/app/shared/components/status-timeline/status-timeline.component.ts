@@ -32,7 +32,7 @@ export interface StatusTimelineEntry {
                   [labelMap]="labelMap()"
                   [displayLabel]="entry.fromLabel ?? null"
                 />
-                <i class="ri-arrow-right-line icon-directional" aria-hidden="true"></i>
+                <i class="ri-arrow-right-line" aria-hidden="true"></i>
               }
               <app-status-chip
                 [enumName]="enumName()"
@@ -107,9 +107,6 @@ export interface StatusTimelineEntry {
     p {
       margin-block: var(--appSpace2) 0;
       overflow-wrap: anywhere;
-    }
-    :host-context([dir='rtl']) .icon-directional {
-      transform: scaleX(-1);
     }
   `,
 })

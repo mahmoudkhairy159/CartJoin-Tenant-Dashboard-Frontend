@@ -23,7 +23,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE_CSS = join(ROOT, 'node_modules', 'remixicon', 'fonts', 'remixicon.css');
+const SOURCE_CSS = fileURLToPath(import.meta.resolve('remixicon/fonts/remixicon.css'));
 const OUTPUT = join(ROOT, 'src', 'styles', '_remixicon-subset.scss');
 const APP = join(ROOT, 'src');
 const CORE = join(ROOT, 'node_modules', '@cartjoin', 'dashboard-core', 'dist');

@@ -79,7 +79,15 @@ Run these checks in a separate terminal.
 
 ```sh
 bun run test --watch=false
+bun run lint
+bun run knip
+bun run format:check knip.json package.json
+bun run audit:duplicates
 ```
+
+Knip follows Angular's entry point, TypeScript and Sass. A same-file reference counts as a use. The named style entries cover the partials loaded through Sass `meta.load-css` in `src/styles.scss`. Angular compilation checks HTML bindings.
+
+Pass the files you want checked to `bun run format:check`. The optional duplicate scan prints matches of at least 60 tokens under `src/app`, excluding specs, generated enums and permission keys.
 
 ## Scripts
 
