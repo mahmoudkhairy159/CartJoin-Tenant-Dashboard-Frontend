@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -68,8 +68,8 @@ export class TenantAdminsApiService extends CrudApiService<
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'tenant-admins');
+  constructor() {
+    super(inject(ApiClient), 'tenant-admins');
   }
 
   override list(

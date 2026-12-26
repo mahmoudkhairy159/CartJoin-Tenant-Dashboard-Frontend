@@ -150,7 +150,7 @@
                       · {{ 'webhooks.retention.signingKeyVersion' | translate }} {{ attempt.signing_key_version }}
                     </p>
                   }
-                  @if (attempt.duration_ms != null) {
+                  @if (attempt.duration_ms !== null && attempt.duration_ms !== undefined) {
                     <p>{{ 'webhooks.metrics.latency' | translate }} {{ attempt.duration_ms }}</p>
                   }
                   @if (attempt.requested_by_id; as actor) {

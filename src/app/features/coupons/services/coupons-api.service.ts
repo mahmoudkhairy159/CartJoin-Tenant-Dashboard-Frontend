@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -67,8 +67,8 @@ export class CouponsApiService extends CrudApiService<CouponDetail, number, Coup
   /** No `list-dropdown` companion: a coupon is never picked from a list. */
   override readonly listDropdown = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'coupons');
+  constructor() {
+    super(inject(ApiClient), 'coupons');
   }
 
   listRecords(query: CouponPageQuery = {}): Observable<Paginated<CouponListItem> | undefined> {

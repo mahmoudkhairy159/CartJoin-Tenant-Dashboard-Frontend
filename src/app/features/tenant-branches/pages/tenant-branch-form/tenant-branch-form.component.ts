@@ -33,7 +33,6 @@ import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { LocationPickerFieldComponent } from '@shared/components/location-picker/location-picker-field.component';
@@ -205,7 +204,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   constructor() {
     combineLatest([this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([params, queryParams]) => {
+      .subscribe(([params]) => {
         this.branchId.set(numericRouteId(params.get('id')));
         this.reload();
       });

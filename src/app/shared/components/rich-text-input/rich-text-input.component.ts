@@ -21,10 +21,7 @@ import { RICH_TEXT_FORMATS, RICH_TEXT_MODULES } from '@shared/forms/rich-text.co
 /**
  * A labelled rich-text control for a reactive form.
  *
- * `settings-form` embeds Quill directly because it builds its controls from a
- * server-described entry list; this is the same editor for the hand-written
- * forms — CMS page content, content blocks — where a plain `formControlName`
- * is what the template has.
+ * CMS pages and content blocks bind this editor through formControlName.
  *
  * `[sanitize]="true"` and the short {@link RICH_TEXT_FORMATS} list are what
  * keep pasted markup from reaching the storefront: Quill drops any format not

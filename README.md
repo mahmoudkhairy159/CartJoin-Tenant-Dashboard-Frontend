@@ -41,11 +41,18 @@ Banner edits from **Banners** save as drafts. A staff member with
 Staff with `reports.show` can open **Banner performance** from **Banners** or
 **Insights** to see measured impressions, clicks, and CTR by banner and placement.
 
+### Customer records and inventory
+
+Platform staff manage bulk customer identity imports. The store dashboard exports local customer relationships and keeps the team workbook in Reference data. Old customer import permissions cannot enable an upload here.
+
+Stock changes use one line per variant. The API returns indexed validation errors and applies the full adjustment atomically. Location edits send English and optional Arabic names. Leaving the Arabic key out preserves it. Sending an explicit null clears it.
+
 ## Engineering notes
 
 - **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls
 - **Permission editor** — the assignable catalogue comes from `GET /permissions`; custom roles hydrate their permission lists lazily
 - **Same design language** — shared components are ported from the admin dashboard; no second design system
+- **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves entity names through `@cartjoin/dashboard-core/entity-filter-labels`. A brand or category chip shows its selected ID until the name is available. Changing the dashboard language refreshes the name even when the ID stays the same. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover saved views and English to Arabic switching.
 
 ## Run locally
 
@@ -59,6 +66,14 @@ bun run start
 ```
 
 Open `http://localhost:4200/auth/login` and sign in with a local store operator account you created in the development database.
+
+### Dedicated and shared sign-in
+
+The [CI build](.github/workflows/ci.yml) runs `bun run build` with the dedicated [production environment](src/environments/environment.ts). It sends the configured store code for sign-in and password recovery, even if a link contains a different `workspace`. Both checked-in environments use `TEN001`.
+
+For one dashboard serving multiple stores, build with `tenantCode: null` in the Angular environment used for that deployment and point Laravel’s `SUBSCRIPTION_DASHBOARD_URL` at its HTTPS origin. [Angular’s build configuration](angular.json) has no named shared profile. A deployment can supply its own environment file through `fileReplacements`. On a shared build, `/auth/login?workspace=new-shop&lang=ar` prefills the workspace and opens in Arabic. A saved dashboard language takes precedence over `lang=en` or `lang=ar` in either build.
+
+### Checks
 
 Run these checks in a separate terminal.
 
@@ -74,10 +89,12 @@ bun run test --watch=false
 | `bunx ng build` | Production build |
 | `bunx ng test` | Vitest suite |
 | `bun run gen:types` | Regenerate enums and permission keys from the backend |
-| `bun run gen:types:check` | Fail if the generated files have drifted |
+| `bun run gen:types:check` | Check enums and tenant permission keys against Laravel |
+| `bun run gen:icons` | Rebuild the Remix Icon subset from the app and dashboard-core |
+| `bun run gen:icons:check` | Check the committed icon subset against those sources |
 | `bun run i18n:merge` | Merge per-feature i18n fragments into the two catalogues |
 
-Point the generator at a backend elsewhere with `--backend <path>` or `BACKEND_REPO_PATH`.
+The type generator looks for `../CartJoin-Backend` by default. Use `--backend <path>` or `BACKEND_REPO_PATH` to select a different checkout. [CI](.github/workflows/ci.yml) pins a backend revision and runs both read-only generator checks.
 
 ## Structure
 
@@ -97,8 +114,9 @@ scripts/       code generation and i18n tooling
 
 ## Generated files
 
-`src/app/domain/enums/**` and `src/app/core/authorization/permission-keys.ts` are generated from the
-backend and committed. Never edit them by hand; re-run `bun run gen:types` after a backend change.
+Run `bun run gen:types` after changes to Laravel enums or `config/tenant_acl.php`. Review and commit the generated files under `src/app/domain/enums/` and `src/app/core/authorization/permission-keys.ts`. Each file keeps the backend revision that last changed its contents.
+
+Run `bun run gen:icons` after changing icon references or updating dashboard-core. Commit the resulting changes to `src/styles/_remixicon-subset.scss`.
 
 ## Conventions
 

@@ -1,10 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 60459349. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3a754d6a. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 332 permission keys from 46 module tenant_acl.php files,
-// plus 1 enforced-but-uncatalogued key(s).
+// 334 permission keys from 47 module tenant_acl.php files.
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
 /**
@@ -72,6 +71,8 @@ export type PermissionKey =
   | 'coupons.redemptions.show'
   | 'coupons.show'
   | 'coupons.update'
+  // Currency
+  | 'currencies.show'
   // Dashboard
   | 'dashboard.show'
   // Faqs
@@ -387,16 +388,14 @@ export type PermissionKey =
   | 'wallet.reconciliation.resolve'
   | 'wallet.reconciliation.show'
   // Webhook
-  | 'webhook-deliveries.retry'
   | 'webhook-deliveries.diagnostics'
+  | 'webhook-deliveries.retry'
   | 'webhook-deliveries.show'
   | 'webhooks.create'
   | 'webhooks.destroy'
   | 'webhooks.show'
   | 'webhooks.test'
-  | 'webhooks.update'
-  // enforced by tenantPermission: middleware but absent from every tenant_acl.php
-  | 'currencies.show';
+  | 'webhooks.update';
 
 export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'audit-logs.export',
@@ -725,8 +724,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.liability.show',
   'wallet.reconciliation.resolve',
   'wallet.reconciliation.show',
-  'webhook-deliveries.retry',
   'webhook-deliveries.diagnostics',
+  'webhook-deliveries.retry',
   'webhook-deliveries.show',
   'webhooks.create',
   'webhooks.destroy',
@@ -743,7 +742,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
  * them: an ALL role passes, a CUSTOM role is denied — which matches the server.
  */
 export const UNCATALOGUED_PERMISSION_KEYS: readonly PermissionKey[] = [
-  'currencies.show',
+
 ] as const;
 
 export function isPermissionKey(value: unknown): value is PermissionKey {

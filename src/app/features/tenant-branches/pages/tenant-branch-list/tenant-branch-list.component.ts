@@ -7,10 +7,8 @@ import {
   Signal,
   computed,
   inject,
-  input,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,20 +30,13 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { ExportButtonApi } from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
-  FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
-import {
-  ImportDialogComponent,
-  ImportDialogData,
-} from '@shared/components/import-dialog/import-dialog.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { validateTenantBranchImportFile } from '@shared/validators/tenant.validators';
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import {
   TENANT_BRANCH_FILTER_SPEC,
@@ -56,7 +47,6 @@ import {
 import { createTenantBranchActions } from '../../tenant-branch-actions';
 import { buildTenantBranchColumns } from './tenant-branch-list-view';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
-import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 @Component({
   selector: 'app-tenant-branch-list',

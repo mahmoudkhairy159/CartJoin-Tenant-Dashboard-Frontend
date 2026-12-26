@@ -15,7 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { createEntityFilterLabels } from '@cartjoin/dashboard-core/entity-filter-labels';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -23,7 +23,6 @@ import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { DateRangeFilterComponent } from '@shared/components/date-range-filter/date-range-filter.component';
 import {
   EntitySelectComponent,
@@ -123,9 +122,6 @@ export class FilterBarViewOptionsDirective {
 }
 
 let nextFilterBarId = 0;
-
-/** Matches `entity-select`'s own page size, so both resolve from the same window. */
-const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
 /**
  * List toolbar: pill-shaped triggers on the left (surface background, 1px
@@ -286,6 +282,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     <mat-menu #filtersMenu="matMenu" class="filter-bar-menu" [overlapTrigger]="false">
       <div
+        *matMenuContent
         class="filter-bar__panel"
         role="group"
         tabindex="-1"
@@ -860,8 +857,6 @@ export class FilterBarComponent {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private pendingSearch: string | null = null;
   private lastIncoming: FilterBarQuery = {};
-  /** Entity keys with a name lookup in flight, so an effect re-run cannot double-fetch. */
-  private readonly pendingEntityLookups = new Set<string>();
 
   readonly searchLabel = input('filters.search');
   readonly clearLabel = input('filters.clearAll');
@@ -893,13 +888,9 @@ export class FilterBarComponent {
 
   readonly query = signal<FilterBarQuery>({});
 
-  /**
-   * Display names for the currently selected entity options, keyed by filter
-   * key. Entity definitions carry no static options to label a chip from, so
-   * the picker reports each selection through `selectedOptionChange` and the
-   * chip reads the name back here (R-101).
-   */
-  readonly entityOptionNames = signal<Record<string, string>>({});
+  private readonly entityLabels = createEntityFilterLabels(this.visibleFilters, this.query);
+  readonly entityOptionNames = this.entityLabels.names;
+  readonly onEntityOptionChange = this.entityLabels.select;
 
   /** Whether the filters popover is open; flips the pill's chevron. */
   readonly filtersOpen = signal(false);
@@ -980,53 +971,6 @@ export class FilterBarComponent {
         this.query.set(incoming);
       });
     });
-
-    // An entity filter's display name normally arrives from the picker's
-    // `selectedOptionChange`. But the picker lives inside the filters popover,
-    // which MatMenu does not instantiate until it is opened — so a filtered URL
-    // opened cold would show `Tenant: #5` until the operator clicked Filters.
-    // Resolve those labels up front instead (R-101).
-    effect(() => {
-      const filters = this.visibleFilters();
-      const query = this.query();
-
-      untracked(() => {
-        filters.forEach((filter) => {
-          if (filter.kind !== 'entity') {
-            return;
-          }
-
-          const value = query[filter.key];
-          if (typeof value !== 'number' || this.entityOptionNames()[filter.key] !== undefined) {
-            return;
-          }
-
-          this.resolveEntityName(filter, value);
-        });
-      });
-    });
-  }
-
-  /** One-shot lookup of an id's display name, for a chip the picker never rendered. */
-  private resolveEntityName(filter: EntityFilterDefinition, value: number): void {
-    if (this.pendingEntityLookups.has(filter.key)) {
-      return;
-    }
-    this.pendingEntityLookups.add(filter.key);
-
-    filter
-      .source({ per_page: ENTITY_LOOKUP_PAGE_SIZE })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          this.pendingEntityLookups.delete(filter.key);
-          const match = page?.items.find((option) => option.id === value);
-          if (match) {
-            this.onEntityOptionChange(filter.key, match);
-          }
-        },
-        error: () => this.pendingEntityLookups.delete(filter.key),
-      });
   }
 
   hasActiveFilters(): boolean {
@@ -1091,19 +1035,6 @@ export class FilterBarComponent {
     if (current && (direction === 'asc' || direction === 'desc')) {
       this.sortChange.emit({ ...current, direction });
     }
-  }
-
-  /** Records (or clears) an entity option's display name for chip labelling. */
-  onEntityOptionChange(key: string, option: DropdownOption | null): void {
-    this.entityOptionNames.update((names) => {
-      const next = { ...names };
-      if (option) {
-        next[key] = option.name;
-      } else {
-        delete next[key];
-      }
-      return next;
-    });
   }
 
   /** The scalar value an entity picker is bound to; only numeric ids apply. */

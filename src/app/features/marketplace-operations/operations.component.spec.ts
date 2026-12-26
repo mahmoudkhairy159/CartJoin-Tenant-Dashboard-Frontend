@@ -2,9 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, Subject, throwError } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ServiceCaseKind, ServiceCaseStatus, TenantRolePermissionType } from '@domain/enums';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
+import { provideTranslateStub } from '../../../testing/translate.stub';
+import { OperationsCaseListComponent } from './operations-case-list.component';
+import { OperationsSummaryComponent } from './operations-summary.component';
 import { OperationsComponent } from './operations.component';
 import { OperationsApiService } from './operations-api.service';
 import { OperationsPage, QueueItem, ServiceCase } from './operations.models';
@@ -28,6 +32,66 @@ function serviceCase(id = 1): ServiceCase {
     events: [],
   };
 }
+
+describe('Marketplace case panels', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [OperationsSummaryComponent, OperationsCaseListComponent],
+      providers: [
+        provideTranslateStub(),
+        { provide: SessionStore, useValue: { tenantAdmin: () => null } },
+        { provide: PermissionService, useValue: { hasAny: () => true } },
+      ],
+    });
+  });
+
+  it('includes replies in the open count and opens queues only when unlocked', () => {
+    const fixture = TestBed.createComponent(OperationsSummaryComponent);
+    fixture.componentRef.setInput('summary', {
+      cases: { open: 3, response_received: 2, warning: 1, overdue: 0 },
+      pending_order_projections: 4,
+    });
+    fixture.componentRef.setInput('settled', true);
+    fixture.componentRef.setInput('busy', true);
+    const view = vi.fn();
+    fixture.componentInstance.viewQueues.subscribe(view);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('.operations-metric dd')?.textContent?.trim()).toBe('5');
+    const button = host.querySelector<HTMLButtonElement>('.operations-projection-link button')!;
+    button.click();
+    expect(view).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('busy', false);
+    fixture.detectChanges();
+    button.click();
+    expect(view).toHaveBeenCalledTimes(1);
+  });
+
+  it('retains the selected case and prevents changing it while review text is unsaved', () => {
+    const fixture = TestBed.createComponent(OperationsCaseListComponent);
+    fixture.componentRef.setInput('cases', {
+      items: [serviceCase(11), serviceCase(12)],
+      pagination: { total: 2, current_page: 1, last_page: 1, per_page: 15 },
+    });
+    fixture.componentRef.setInput('selectedId', 11);
+    fixture.componentRef.setInput('selectionLocked', true);
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('showFilters', false);
+    fixture.componentRef.setInput('filtersApplied', false);
+    const select = vi.fn();
+    fixture.componentInstance.selectCase.subscribe(select);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const rows = host.querySelectorAll<HTMLButtonElement>('.operations-case');
+    expect(rows[0]?.getAttribute('aria-current')).toBe('true');
+    rows[1]?.click();
+    expect(select).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('selectionLocked', false);
+    fixture.detectChanges();
+    rows[1]?.click();
+    expect(select).toHaveBeenCalledExactlyOnceWith(12);
+  });
+});
 
 describe('Marketplace operations interaction safeguards', () => {
   const page = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 15, from: null, to: null } };

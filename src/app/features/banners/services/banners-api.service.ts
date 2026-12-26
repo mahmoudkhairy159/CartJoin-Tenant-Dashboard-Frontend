@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -25,8 +25,8 @@ import { bannerListParams } from './banner-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class BannersApiService extends CrudApiService<Banner, number, Banner> {
-  constructor(api: ApiClient) {
-    super(api, 'banners', { toggleActiveVerb: 'PATCH' });
+  constructor() {
+    super(inject(ApiClient), 'banners', { toggleActiveVerb: 'PATCH' });
   }
 
   listRecords(query: BannerListQuery = {}): Observable<Paginated<Banner> | undefined> {

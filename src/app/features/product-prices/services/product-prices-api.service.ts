@@ -1,10 +1,10 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
-import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { QueryParamValue } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { ProductPrice, ProductPricePayload } from '@domain/models/pricing.model';
 import { ListQuerySort } from '@shared/utils/list-query';
@@ -29,8 +29,8 @@ export interface ProductPriceWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class ProductPricesApiService extends CrudApiService<ProductPrice> {
-  constructor(api: ApiClient) {
-    super(api, 'product-prices');
+  constructor() {
+    super(inject(ApiClient), 'product-prices');
   }
 
   listRecords(query: ProductPriceListQuery = {}): Observable<Paginated<ProductPrice> | undefined> {

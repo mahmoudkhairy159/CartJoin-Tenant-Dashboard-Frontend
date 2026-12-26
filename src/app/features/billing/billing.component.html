@@ -39,125 +39,13 @@
     }
 
     @if (overview(); as data) {
-      <section class="billing-plan" [attr.aria-busy]="sections().overview === 'loading'">
-        @if (data.subscription; as subscription) {
-          @let trialing = data.service_access?.state === 'trialing' && !!subscription.trial_ends_at;
-          <div class="billing-plan__body">
-            <div class="billing-plan__identity">
-              <p class="billing-plan__caption">{{ 'billing.design.currentPackage' | translate }}</p>
-              <h2 class="billing-plan__name">
-                {{ planName(subscription.plan) }} <bdi>v{{ subscription.plan.version }}</bdi>
-              </h2>
-              <p class="billing-plan__price">
-                <bdi
-                  >{{ subscription.plan.price | money }} {{ subscription.plan.currency_code }}</bdi
-                >
-                <span>{{
-                  (subscription.plan.billing_cycle === cycles.ANNUAL
-                    ? 'billing.annual'
-                    : 'billing.monthly'
-                  ) | translate
-                }}</span>
-              </p>
-            </div>
-            <div class="billing-plan__status" [class.billing-plan__status--trial]="trialing">
-              <p role="status">
-                {{
-                  data.service_access
-                    ? ('planAccess.state.' + data.service_access.state | translate)
-                    : subscription.status_label
-                }}
-              </p>
-              <p class="billing-plan__deadline">
-                {{ (trialing ? 'billing.trialEnds' : 'billing.periodEnd') | translate }}
-                <bdi>{{
-                  (trialing ? subscription.trial_ends_at : subscription.period_ends_at)
-                    | localDateTime: 'mediumDate'
-                }}</bdi>
-              </p>
-            </div>
-          </div>
-          <div class="billing-plan__alerts">
-            @if (
-              data.service_access?.state === 'trial_expired' ||
-              data.service_access?.state === 'activation_required'
-            ) {
-              <app-alert class="billing-notice" tone="warning">{{
-                'planAccess.activateToSell' | translate
-              }}</app-alert>
-            }
-            @let graceDeadline =
-              data.service_access
-                ? data.service_access.state === 'grace'
-                  ? data.service_access.grace_ends_at
-                  : null
-                : subscription.grace_ends_at;
-            @if (graceDeadline) {
-              <app-alert class="billing-notice" tone="warning">
-                {{ 'billing.graceEnds' | translate }} {{ graceDeadline | localDateTime }}
-              </app-alert>
-            }
-            @if (subscription.cancel_at_period_end) {
-              <app-alert class="billing-notice" tone="warning">{{
-                'billing.cancellationScheduled' | translate
-              }}</app-alert>
-            }
-            @if (subscription.pending_plan_id) {
-              <p class="billing-caption">
-                {{ 'billing.changeScheduled' | translate }}
-                @if (subscription.pending_plan; as pending) {
-                  {{ planName(pending) }} · v{{ pending.version }}
-                }
-              </p>
-              <app-action-button
-                *appHasPermission="'subscriptions.manage'"
-                variant="secondary"
-                [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
-                (clicked)="cancelChange()"
-              >
-                {{ 'billing.cancelChange' | translate }}
-              </app-action-button>
-            }
-            @if (subscription.exception_code) {
-              <app-alert class="billing-notice" tone="danger" [autofocus]="false">
-                {{ 'billing.provisioningException' | translate }}
-                <bdi class="billing-ref">{{ subscription.exception_code }}</bdi>
-              </app-alert>
-            }
-          </div>
-        } @else {
-          <div class="billing-plan__body">
-            <app-alert tone="warning">{{ 'billing.legacy' | translate }}</app-alert>
-          </div>
-        }
-
-        <footer class="billing-plan__footer">
-          <p [class.billing-plan__sales--enabled]="data.new_sales_allowed">
-            <i
-              [class]="data.new_sales_allowed ? 'ri-checkbox-circle-line' : 'ri-information-line'"
-              aria-hidden="true"
-            ></i>
-            {{
-              (data.new_sales_allowed ? 'billing.design.salesEnabled' : 'billing.salesRestricted')
-                | translate
-            }}
-          </p>
-          @if (data.subscription; as subscription) {
-            <button
-              *appHasPermission="'subscriptions.manage'"
-              type="button"
-              class="billing-plan__cancel"
-              [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
-              (click)="cancel()"
-            >
-              {{
-                (subscription.cancel_at_period_end ? 'billing.revokeCancel' : 'billing.cancelAtEnd')
-                  | translate
-              }}
-            </button>
-          }
-        </footer>
-      </section>
+      <app-billing-current-plan
+        [overview]="data"
+        [loading]="sections().overview === 'loading'"
+        [disabled]="busy() || confirmRetry() || sections().overview !== 'ready'"
+        (cancelChange)="cancelChange()"
+        (toggleCancellation)="cancel()"
+      />
     }
   </div>
 

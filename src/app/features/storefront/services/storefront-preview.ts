@@ -45,7 +45,7 @@ export function createStorefrontPreview() {
       let ready = false;
       let sent = false;
       let payload: object | undefined;
-      let request: Subscription | undefined;
+      const request = new Subscription();
       const send = () => {
         if (!ready || sent || !payload) return;
         sent = true;
@@ -79,12 +79,12 @@ export function createStorefrontPreview() {
       cleanup = (close) => {
         browser.removeEventListener('message', onMessage);
         browser.clearTimeout(timeout);
-        request?.unsubscribe();
+        request.unsubscribe();
         if (close) popup.close();
         cleanup = undefined;
         pending.set(false);
       };
-      request = content.pipe(take(1)).subscribe({
+      request.add(content.pipe(take(1)).subscribe({
         next: (value) => {
           if (!value) {
             failed('storefront.design.previewUnavailable');
@@ -94,7 +94,7 @@ export function createStorefrontPreview() {
           send();
         },
         error: () => failed('storefront.design.previewUnavailable'),
-      });
+      }));
     },
   };
 }

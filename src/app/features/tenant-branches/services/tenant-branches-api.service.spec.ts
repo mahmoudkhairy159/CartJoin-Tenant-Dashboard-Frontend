@@ -36,12 +36,6 @@ describe('TenantBranchesApiService', () => {
     expectOne('/tenant-branches/2', 'DELETE').flush(envelope(null));
   });
 
-  /**
-   * The index reads paging and `search` only. `tenantId` is overwritten by the
-   * controller; `createdBetween`, `createdBy` and `updatedBy` are accepted but
-   * `TenantBranchFilter` implements no matching method, so sending them would
-   * quietly return the unfiltered collection. And there is no sort parameter.
-   */
   it('sends paging and search, and nothing the index cannot honour', () => {
     service.list({ page: 3, per_page: 25, search: 'downtown' }).subscribe();
 

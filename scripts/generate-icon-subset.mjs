@@ -10,26 +10,24 @@
  * appear. The font file itself is unchanged — it is fetched on demand and is
  * not part of the initial bundle — so this is purely about the rules.
  *
- * How the icon list is found: every `ri-*` token in `src/**`. That is exhaustive
- * because nothing in this codebase composes an icon name at runtime — there is
- * no `'ri-' + kind` anywhere, by convention, and `--check` fails the build if an
- * icon appears in source but not in the generated file, which is what keeps the
- * convention honest.
+ * Collect literal `ri-*` tokens from the app and the installed dashboard-core
+ * templates. Keep icon names literal so a new reference is visible to --check.
  *
  * Usage:
- *   bun scripts/generate-icon-subset.mjs
- *   bun scripts/generate-icon-subset.mjs --check
+ *   bun run gen:icons
+ *   bun run gen:icons:check
  */
 
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_CSS = join(ROOT, 'node_modules', 'remixicon', 'fonts', 'remixicon.css');
 const OUTPUT = join(ROOT, 'src', 'styles', '_remixicon-subset.scss');
-const SCAN_DIR = join(ROOT, 'src');
-const SCAN_EXTENSIONS = ['.ts', '.html', '.scss', '.css'];
+const APP = join(ROOT, 'src');
+const CORE = join(ROOT, 'node_modules', '@cartjoin', 'dashboard-core', 'dist');
+const SCAN_EXTENSIONS = ['.ts', '.html', '.scss', '.css', '.js', '.mjs'];
 
 /** Files that describe the subset itself, and so must not seed it. */
 const IGNORED = new Set([OUTPUT]);
@@ -48,10 +46,7 @@ if (checkOnly) {
   }
 
   if (normalise(current) !== normalise(generated)) {
-    fail(
-      `${relative(ROOT, OUTPUT)} is out of date — an icon was added or removed in src/.\n` +
-        'Run: bun run gen:icons',
-    );
+    fail(`${relative(ROOT, OUTPUT)} is out of date. Run: bun run gen:icons`);
   }
 
   console.log(`[32mok[0m     ${used.size} icon classes match the sources.`);
@@ -69,7 +64,7 @@ console.log(
 function collectUsedIcons() {
   const icons = new Set();
 
-  for (const file of walk(SCAN_DIR)) {
+  for (const file of walk(APP, CORE)) {
     if (IGNORED.has(file) || !SCAN_EXTENSIONS.some((extension) => file.endsWith(extension))) {
       continue;
     }
@@ -83,14 +78,13 @@ function collectUsedIcons() {
   return icons;
 }
 
-function* walk(dir) {
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) {
-      yield* walk(path);
-      continue;
+function* walk(...dirs) {
+  for (const dir of dirs) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) yield* walk(path);
+      else if (entry.isFile()) yield path;
     }
-    yield path;
   }
 }
 
@@ -146,7 +140,7 @@ function buildSubset(used) {
     ...(missing.length > 0
       ? [
           '',
-          '// The following classes are referenced in src/ but do not exist in',
+          '// The following classes are referenced in the app or dashboard-core but do not exist in',
           '// remixicon.css. They render as an empty glyph — fix the name in source.',
           ...missing.map((icon) => `// MISSING: ${icon}`),
         ]

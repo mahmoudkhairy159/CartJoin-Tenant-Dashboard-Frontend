@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -29,8 +29,8 @@ export interface TaxWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListItem> {
-  constructor(api: ApiClient) {
-    super(api, 'taxes');
+  constructor() {
+    super(inject(ApiClient), 'taxes');
   }
 
   listRecords(query: TaxListQuery = {}): Observable<Paginated<TaxListItem> | undefined> {

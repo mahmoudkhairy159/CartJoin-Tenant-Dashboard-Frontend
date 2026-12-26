@@ -137,7 +137,7 @@ export class TenantFeatureAccessStore {
   template: `
     @let usage = resource() ? access.quota(resource()!) : null;
     @let reason = access.reason(action());
-    @if (usage?.limit != null || reason) {
+    @if ((usage?.limit ?? null) !== null || reason) {
       <p [id]="descriptionId()" role="status">
         @if (usage && usage.limit !== null) {
           {{ 'planAccess.usage' | translate: { used: usage.used, limit: usage.limit } }}

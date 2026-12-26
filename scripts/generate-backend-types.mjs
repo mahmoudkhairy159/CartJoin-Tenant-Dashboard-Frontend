@@ -17,8 +17,9 @@
  * Backend root resolution, first hit wins:
  *   1. --backend <path>
  *   2. $BACKEND_REPO_PATH
- *   3. ../Laravel-Multitenancy-Ecommerce-Single-DB   (sibling checkout — the default)
- *   4. ./Laravel-Multitenancy-Ecommerce-Single-DB    (in-repo checkout, for CI)
+ *   3. ../CartJoin-Backend   (sibling checkout — the default)
+ *   4. ./CartJoin-Backend    (in-repo checkout, for CI)
+ *   5. The same locations under the legacy Laravel-Multitenancy-Ecommerce-Single-DB name.
  *
  *   --check           Verify committed output matches the backend; exit 1 on drift.
  *                     Writes nothing. Use this in CI.
@@ -40,7 +41,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const CHECK = argv.includes('--check');
 const PERMISSIONS_ONLY = argv.includes('--permissions-only');
-const BACKEND_DIR_NAME = 'Laravel-Multitenancy-Ecommerce-Single-DB';
+const BACKEND_DIR_NAMES = ['CartJoin-Backend', 'Laravel-Multitenancy-Ecommerce-Single-DB'];
 
 /**
  * Resolves the backend checkout. Unlike the admin dashboard (which embeds the
@@ -52,8 +53,9 @@ function resolveBackend() {
   const candidates = [];
   if (flagIndex !== -1 && argv[flagIndex + 1]) candidates.push(resolve(argv[flagIndex + 1]));
   if (process.env['BACKEND_REPO_PATH']) candidates.push(resolve(process.env['BACKEND_REPO_PATH']));
-  candidates.push(resolve(ROOT, '..', BACKEND_DIR_NAME));
-  candidates.push(join(ROOT, BACKEND_DIR_NAME));
+  for (const name of BACKEND_DIR_NAMES) {
+    candidates.push(resolve(ROOT, '..', name), join(ROOT, name));
+  }
 
   for (const candidate of candidates) {
     if (existsSync(join(candidate, 'Modules'))) return candidate;
@@ -280,11 +282,8 @@ ${lines}
  * Remove an entry as soon as the backend catalogues it; `--check` fails when a
  * listed key turns up in a tenant_acl.php, which is the signal to delete it.
  *
- * currencies.show  — Modules/Currency/config/ has acl.php but no tenant_acl.php,
- *                    while Modules/Currency/routes/tenant-api.php gates every
- *                    route on `tenantPermission:currencies.show`.
  */
-const ENFORCED_UNCATALOGUED = ['currencies.show'];
+const ENFORCED_UNCATALOGUED = [];
 
 /** Shape A — `['key' => 'orders.show', 'name' => '…']`. The common case. */
 const ACL_KEY_LITERAL = /'key'\s*=>\s*'([^']+)'/g;
@@ -437,11 +436,30 @@ const pending = [];
 const stage = (path, contents) => pending.push({ path, contents });
 const rel = (p) => p.replace(ROOT + '\\', '').replace(ROOT + '/', '');
 
+// Keep the revision that produced each file until its contents actually change.
+// An unrelated backend commit must not invalidate every generated enum.
+function comparableSource(path) {
+  return readFileSync(path, 'utf8').replace(
+    /^(\/\/ Source: Laravel backend \(Modules\/\*\*\) at commit )[a-f0-9]{8}(?=\. Regenerate with:$)/m,
+    (_, prefix) => prefix + BACKEND_COMMIT,
+  );
+}
+
 function flush() {
+  const changed = pending.filter(
+    ({ path, contents }) => !existsSync(path) || comparableSource(path) !== contents,
+  );
+  const expected = new Set(pending.map(({ path }) => path));
+  const obsolete =
+    !PERMISSIONS_ONLY && existsSync(ENUM_OUT)
+      ? readdirSync(ENUM_OUT, { withFileTypes: true })
+          .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+          .map((entry) => join(ENUM_OUT, entry.name))
+          .filter((path) => !expected.has(path) && comparableSource(path).startsWith(BANNER))
+      : [];
+
   if (CHECK) {
-    const drifted = pending.filter(
-      ({ path, contents }) => !existsSync(path) || readFileSync(path, 'utf8') !== contents,
-    );
+    const drifted = [...changed, ...obsolete.map((path) => ({ path }))];
     if (drifted.length) {
       console.error(
         `\x1b[31mdrift\x1b[0m  ${drifted.length} generated file(s) are out of date:\n` +
@@ -454,10 +472,9 @@ function flush() {
     return;
   }
 
-  // Clear stale enum files so a deleted backend enum does not linger.
-  if (!PERMISSIONS_ONLY && existsSync(ENUM_OUT)) rmSync(ENUM_OUT, { recursive: true, force: true });
-
-  for (const { path, contents } of pending) {
+  // Remove only obsolete generated files. Preserve hand-written and unchanged files.
+  for (const path of obsolete) rmSync(path);
+  for (const { path, contents } of changed) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, contents, 'utf8');
   }

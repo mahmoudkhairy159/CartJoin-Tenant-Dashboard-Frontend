@@ -6,10 +6,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  * - `Modules/Core/config/tenant_acl.php` — `configs.show`, `colors.show`,
  *   `tags.show`, `import-templates.show` (plus `uploads.generate`, which
  *   belongs to the presigned-upload flow rather than to any screen here).
- * - `Modules/Currency` — `currencies.show`, which is **enforced but
- *   uncatalogued**: the module ships no `tenant_acl.php`, so the key never
- *   appears in `GET /permissions` and only an ALL role can read currencies.
- *   See `@features/currencies/currencies.permissions`.
+ * - `Modules/Currency/config/tenant_acl.php` — `currencies.show` grants read access.
  * - `Modules/Area` — geography is readable by any signed-in tenant admin: the
  *   three `*.show` keys exist in the ACL but `GeoReadController` enforces none
  *   of them, so nothing here gates the geography tab.

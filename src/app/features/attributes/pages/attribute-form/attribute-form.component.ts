@@ -274,9 +274,10 @@ export class AttributeFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(attribute: Attribute): void {
+    const attributeGroup = attribute.attribute_group;
     this.selected_attribute_group_id.set(
-      attribute.attribute_group?.id != null && attribute.attribute_group?.name
-        ? { id: attribute.attribute_group?.id!, name: attribute.attribute_group?.name! }
+      attributeGroup?.id != null && attributeGroup.name
+        ? { id: attributeGroup.id, name: attributeGroup.name }
         : null,
     );
     this.values.clear();

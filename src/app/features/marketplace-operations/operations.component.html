@@ -26,49 +26,12 @@
     'operations.saved' | translate
   }}</app-alert>
 }
-@let data = summary();
-<dl
-  class="operations-metrics"
-  [attr.aria-busy]="summarySettled() ? null : 'true'"
->
-  @for (
-    metric of [
-      { label: 'operations.open', count: data ? data.cases.open + data.cases.response_received : null },
-      { label: 'operations.warnings', count: data ? data.cases.warning : null },
-      { label: 'operations.overdueCases', count: data ? data.cases.overdue : null },
-    ];
-    track metric.label
-  ) {
-    <div class="operations-metric">
-      <dt>{{ metric.label | translate }}</dt>
-      <dd>
-        @if (summarySettled() || data) {
-          {{ metric.count ?? '—' }}
-        } @else {
-          <app-loading-block [label]="'operations.loading' | translate" [repeat]="1" />
-        }
-      </dd>
-    </div>
-  }
-</dl>
-@if (data?.pending_order_projections; as count) {
-  <aside class="operations-projection">
-    <i class="ri-information-line" aria-hidden="true"></i>
-    <p role="status">
-      <strong>{{ 'operations.projectionPending' | translate: { count } }}</strong>
-      {{ 'operations.projectionIncomplete' | translate }}
-    </p>
-    <app-action-button
-      class="operations-projection-link"
-      variant="text"
-      [disabled]="busy()"
-      (clicked)="selectTab('queues')"
-    >
-      {{ 'operations.viewQueues' | translate }}
-      <i class="ri-arrow-right-line" aria-hidden="true"></i>
-    </app-action-button>
-  </aside>
-}
+<app-operations-summary
+  [summary]="summary()"
+  [settled]="summarySettled()"
+  [busy]="busy()"
+  (viewQueues)="selectTab('queues')"
+/>
 <!-- Shared tab strip (same mat-tab-nav-bar as app-detail-tabs): role=tablist,
      arrow-key roving focus and aria-selected come from Material. -->
 <nav
@@ -240,91 +203,20 @@
 <mat-tab-nav-panel #operationsPanel>
 @if (tab() === 'cases') {
   <div class="operations-columns" [class.operations-columns--split]="showCaseDetails()">
-    <section class="operations-card operations-case-card" aria-labelledby="operations-case-history">
-      <header class="operations-case-card__header">
-        <h2 id="operations-case-history">{{ 'operations.history' | translate }}</h2>
-        <app-action-button
-          variant="primary"
-          icon="ri-add-line"
-          *appHasPermission="'marketplace-cases.create'"
-          [disabled]="busy() || !!message.trim()"
-          (clicked)="beginCase()"
-        >
-          {{ 'operations.newCase' | translate }}
-        </app-action-button>
-      </header>
-      @if (showCaseFilters()) {
-        <form class="operations-filters" (ngSubmit)="loadCases(1)">
-          <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'operations.search' | translate }}</mat-label>
-            <input matInput name="search" [(ngModel)]="search" maxlength="160" />
-          </mat-form-field>
-          <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'operations.caseStatus' | translate }}</mat-label>
-            <mat-select name="status" [(ngModel)]="filterStatus">
-              <mat-option [value]="undefined">{{ 'operations.all' | translate }}</mat-option>
-              @for (value of statusValues; track value) {
-                <mat-option [value]="value">{{ 'operations.status.' + value | translate }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <app-action-button type="submit" icon="ri-search-line" [disabled]="loading()">
-            {{ 'operations.search' | translate }}
-          </app-action-button>
-        </form>
-      }
-      <div class="operations-case-list" [attr.aria-busy]="loading() || null">
-        @if (loading() && !cases()) {
-          <app-loading-block layout="cards" [label]="'operations.loading' | translate" [repeat]="3" />
-        }
-        @for (item of cases()?.items ?? []; track item.id) {
-          <button
-            type="button"
-            class="operations-case"
-            [class.is-selected]="selected()?.id === item.id"
-            [attr.aria-current]="selected()?.id === item.id ? 'true' : null"
-            [disabled]="busy() || !!message.trim()"
-            (click)="selectCase(item.id)"
-          >
-            <span dir="auto">{{ item.title }}</span
-            ><small class="operations-case__meta"
-              ><bdi>{{ item.vendor_name }}</bdi
-              ><app-status-chip
-                enumName="ServiceCaseStatus"
-                [value]="item.status"
-                [displayLabel]="'operations.status.' + item.status | translate" /></small
-            ><small>{{ item.created_at | localDateTime }}</small>
-          </button>
-        } @empty {
-          @if (!loading() && cases()) {
-            @if (caseFiltersApplied()) {
-              <app-empty-state
-                icon="ri-search-line"
-                [title]="'operations.emptyCases' | translate"
-                [actionLabel]="'filters.clearAll' | translate"
-                (action)="clearCaseFilters()"
-              />
-            } @else if (!cases()?.pagination.total) {
-              <app-empty-state
-                icon="ri-folder-line"
-                [title]="'operations.noCases' | translate"
-                [description]="'operations.noCasesDescription' | translate"
-              />
-            }
-          }
-        }
-      </div>
-      @if (cases(); as result) {
-        @if (result.pagination.last_page > 1) {
-          <app-paginator
-            [data]="result"
-            [pageSizeOptions]="[result.pagination.per_page]"
-            [disabled]="loading()"
-            (pageChange)="loadCases($event.page)"
-          />
-        }
-      }
-    </section>
+    <app-operations-case-list
+      [cases]="cases()"
+      [loading]="loading()"
+      [selectionLocked]="busy() || !!message.trim()"
+      [selectedId]="selected()?.id ?? undefined"
+      [showFilters]="showCaseFilters()"
+      [filtersApplied]="caseFiltersApplied()"
+      [(search)]="search"
+      [(filterStatus)]="filterStatus"
+      (newCase)="beginCase()"
+      (selectCase)="selectCase($event)"
+      (loadPage)="loadCases($event)"
+      (clearFilters)="clearCaseFilters()"
+    />
     @if (showCaseDetails()) {
     <mat-card class="tagus-card mb-25 operations-card" [attr.aria-busy]="detailLoading() || null">
       @if (detailLoading() && !selected()) {

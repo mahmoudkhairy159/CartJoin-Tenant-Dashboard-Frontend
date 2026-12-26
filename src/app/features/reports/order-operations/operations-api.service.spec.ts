@@ -123,13 +123,6 @@ function rawSnapshot(complete = true) {
 function snapshot(complete = true): OperationsSnapshot {
   return parseSnapshot(rawSnapshot(complete));
 }
-const missing = () =>
-  parseSnapshot({
-    report_type: 'order-operations',
-    available: false,
-    reason: 'not_generated',
-    generation: null,
-  });
 
 describe('Recorded operations API boundaries', () => {
   function setup() {

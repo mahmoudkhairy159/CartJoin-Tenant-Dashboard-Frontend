@@ -30,5 +30,20 @@ jobs:
         with:
           bun-version: 1.3.11
       - run: bun install --frozen-lockfile
+      - run: bun run gen:icons:check
+      - name: Check out the matching public Laravel enums and tenant permissions
+        uses: actions/checkout@v6
+        with:
+          repository: mahmoudkhairy159/CartJoin-Backend
+          ref: 3a754d6aaf660894915ae7254d6cda88a2286470
+          persist-credentials: false
+          path: CartJoin-Backend
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Modules/*/App/Enums/*.php
+            Modules/*/config/tenant_acl.php
+      - run: bun run gen:types:check
+        env:
+          BACKEND_REPO_PATH: ./CartJoin-Backend
       - run: bun run test --watch=false
       - run: bun run build

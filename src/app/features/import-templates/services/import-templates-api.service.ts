@@ -3,10 +3,7 @@ import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 
-/**
- * One row of `GET /import-templates` (`ImportTemplateController::index`, which
- * builds the array inline — there is no Resource class to mirror).
- */
+/** A row from the Tenant catalog returned by Core's ImportTemplateService. */
 export interface ImportTemplate {
   key: string;
   name: string;
@@ -22,7 +19,7 @@ export interface ImportTemplate {
 
 /**
  * `GET /import-templates` and `GET /import-templates/{key}` — verified against
- * `Modules/Core/routes/tenant-api.php:47-50` and `Tenant\ImportTemplateController`.
+ * `Modules/Core/routes/tenant-api.php` and the Tenant import template scope.
  *
  * The list is a plain array under `data` (no pagination envelope), and the
  * download streams an `.xlsx` binary. Both are gated on `import-templates.show`.

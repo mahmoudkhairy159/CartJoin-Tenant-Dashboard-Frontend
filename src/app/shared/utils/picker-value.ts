@@ -56,7 +56,7 @@ export function parseDateOnly(value: string, language: AppLanguage = 'en'): Date
     return createLocalDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
   }
 
-  const local = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(normalized);
+  const local = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(normalized);
   if (!local) {
     return null;
   }

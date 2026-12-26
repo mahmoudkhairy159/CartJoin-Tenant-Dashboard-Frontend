@@ -43,10 +43,11 @@ import { toBackendDateTime, toDateTimeInputValue } from '@shared/forms/date-time
 import {
   ServiceCaseKind,
   ServiceCaseStatus,
-  ServiceCaseStatusValues,
   VendorDocumentTypeValues,
 } from '@domain/enums';
 import { OperationsApiService } from './operations-api.service';
+import { OperationsCaseListComponent } from './operations-case-list.component';
+import { OperationsSummaryComponent } from './operations-summary.component';
 import { ReconciliationDetailComponent } from './reconciliation-detail.component';
 import {
   RECONCILIATION_QUEUES,
@@ -87,6 +88,8 @@ import {
     LocalDateTimePipe,
     EntityLinkComponent,
     DateTimeFieldComponent,
+    OperationsCaseListComponent,
+    OperationsSummaryComponent,
     ReconciliationDetailComponent,
     ActionButtonComponent,
     AlertComponent,
@@ -137,7 +140,6 @@ export class OperationsComponent {
   readonly sourceLocked = signal(false);
   readonly composing = signal(false);
   readonly publishing = signal(false);
-  readonly statusValues = ServiceCaseStatusValues;
   readonly status = ServiceCaseStatus;
   readonly kind = ServiceCaseKind;
   readonly documentTypes = VendorDocumentTypeValues;

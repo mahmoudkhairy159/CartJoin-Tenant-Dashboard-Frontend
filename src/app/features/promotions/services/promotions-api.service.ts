@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -38,8 +38,8 @@ export class PromotionsApiService extends CrudApiService<Promotion> {
   override readonly importValidationStatus = undefined as never;
   override readonly listDropdown = undefined as never;
 
-  constructor(api: ApiClient) {
-    super(api, 'promotions');
+  constructor() {
+    super(inject(ApiClient), 'promotions');
   }
 
   listRecords(query: PromotionPageQuery = {}): Observable<Paginated<Promotion> | undefined> {

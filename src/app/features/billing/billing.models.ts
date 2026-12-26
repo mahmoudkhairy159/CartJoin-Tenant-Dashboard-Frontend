@@ -105,6 +105,10 @@ export interface SetupReadiness {
 }
 export type BillingPage<T> = Paginated<T>;
 
+export function billingPlanName(plan: BillingPlan, language: string): string {
+  return plan.translations[language]?.name ?? plan.name;
+}
+
 export function billingPlanOptions(page: BillingPage<BillingPlan> | undefined, label: (plan: BillingPlan) => string) {
   if (!page) return undefined;
   return { ...page, items: page.items.map((plan) => ({ id: plan.id, name: label(plan), plan })) };

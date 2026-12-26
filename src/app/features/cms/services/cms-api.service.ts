@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -47,8 +47,8 @@ export interface CmsWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class CmsPagesApiService extends CrudApiService<CmsPage, number, CmsPage> {
-  constructor(api: ApiClient) {
-    super(api, 'cms/pages');
+  constructor() {
+    super(inject(ApiClient), 'cms/pages');
   }
 
   listRecords(query: CmsPageListQuery = {}): Observable<Paginated<CmsPage> | undefined> {
@@ -137,8 +137,8 @@ export class CmsPagesApiService extends CrudApiService<CmsPage, number, CmsPage>
 /** Reusable content blocks. PATCH for `toggle-is-active`, per the route file. */
 @Injectable({ providedIn: 'root' })
 export class ContentBlocksApiService extends CrudApiService<ContentBlock, number, ContentBlock> {
-  constructor(api: ApiClient) {
-    super(api, 'cms/content-blocks', { toggleActiveVerb: 'PATCH' });
+  constructor() {
+    super(inject(ApiClient), 'cms/content-blocks', { toggleActiveVerb: 'PATCH' });
   }
 
   changeVisibility(id: number, revision: number, active: boolean): Observable<void | undefined> {
@@ -190,8 +190,8 @@ export class NavigationMenusApiService extends CrudApiService<
   number,
   NavigationMenu
 > {
-  constructor(api: ApiClient) {
-    super(api, 'cms/navigation-menus', { toggleActiveVerb: 'PATCH' });
+  constructor() {
+    super(inject(ApiClient), 'cms/navigation-menus', { toggleActiveVerb: 'PATCH' });
   }
 
   changeVisibility(id: number, revision: number, active: boolean): Observable<void | undefined> {

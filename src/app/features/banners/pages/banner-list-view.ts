@@ -7,7 +7,6 @@ import {
   FilterDefinition,
   FilterOption,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 const BANNER_PLACEMENT_TRANSLATION_KEYS: Readonly<Record<BannerPlacement, string>> = {

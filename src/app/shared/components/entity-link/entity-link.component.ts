@@ -30,7 +30,7 @@ import {
     <ng-template #content><ng-content /></ng-template>
     <ng-template #label>
       @if (name() !== undefined) {
-        <bdi>{{ name()?.trim() || (id() != null ? '#' + id() : '—') }}</bdi>
+        <bdi>{{ tooltip() }}</bdi>
       } @else {
         <ng-container [ngTemplateOutlet]="content" />
       }

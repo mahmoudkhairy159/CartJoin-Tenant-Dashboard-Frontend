@@ -10,7 +10,6 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -45,7 +44,6 @@ import {
   BRAND_FILTER_SPEC,
   BRAND_SORTABLE_COLUMNS,
   BrandFilters,
-  BrandListQuery,
 } from '../../models/brand-filters.model';
 import { BrandsApiService } from '../../services/brands-api.service';
 import {

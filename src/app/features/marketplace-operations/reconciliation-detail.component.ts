@@ -60,7 +60,7 @@ import { RECONCILIATION_PERMISSIONS } from './reconciliation.permissions';
     StatusChipComponent,
   ],
   templateUrl: './reconciliation-detail.component.html',
-  styleUrl: './operations.component.scss',
+  styleUrl: './reconciliation-detail.component.scss',
 })
 export class ReconciliationDetailComponent {
   private readonly api = inject(OperationsApiService);

@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { Category } from '@domain/models/category.model';
 import { ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 

@@ -1,11 +1,15 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { of, throwError } from 'rxjs';
+import { provideTranslateStub } from '../../../testing/translate.stub';
 import { BillingApiService } from './billing-api.service';
+import { BillingCurrentPlanComponent } from './billing-current-plan.component';
 import { BillingComponent } from './billing.component';
-import { BillingPlan, BillingQuote } from './billing.models';
+import { BillingOverview, BillingPlan, BillingQuote } from './billing.models';
 
 const offer: BillingPlan = {
   id: 14,
@@ -68,6 +72,71 @@ function setup() {
     create: () => TestBed.runInInjectionContext(() => new BillingComponent()),
   };
 }
+
+describe('BillingCurrentPlanComponent', () => {
+  function render(canManage: boolean) {
+    const language = signal<'en' | 'ar'>('en');
+    TestBed.configureTestingModule({
+      imports: [BillingCurrentPlanComponent],
+      providers: [
+        provideTranslateStub(),
+        { provide: SessionStore, useValue: { tenantAdmin: () => null } },
+        { provide: PermissionService, useValue: { hasAny: () => canManage } },
+        { provide: I18nService, useValue: { language } },
+      ],
+    });
+    const data: BillingOverview = {
+      subscription: {
+        id: 1, tenant_id: 3, status: 1, status_label: 'Trial', cancel_at_period_end: false,
+        plan: { ...offer, translations: { ar: { name: 'المتجر' } } },
+        pending_plan: offer, pending_plan_id: offer.id,
+        period_starts_at: '2026-01-01', period_ends_at: '2026-02-01', trial_ends_at: '2026-01-14',
+        grace_ends_at: null, exception_code: null, exception_invoice_id: null,
+      },
+      usage: {}, legacy_access: false, new_sales_allowed: true, mode: 1, downgrade_blockers: {},
+      test_payments_available: false,
+      service_access: {
+        state: 'trialing', access_ends_at: null, grace_ends_at: null, new_sales_allowed: true,
+      },
+    };
+    const fixture = TestBed.createComponent(BillingCurrentPlanComponent);
+    fixture.componentRef.setInput('overview', data);
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('disabled', false);
+    fixture.detectChanges();
+    return { fixture, language, host: fixture.nativeElement as HTMLElement };
+  }
+
+  it('updates the trial plan label with the language and locks both cancellation actions during writes', () => {
+    const { fixture, language, host } = render(true);
+    expect(host.querySelector('.billing-plan__name')?.textContent).toContain('Store');
+    expect(host.querySelector('.billing-plan__deadline')?.textContent).toContain('billing.trialEnds');
+    language.set('ar');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(host.querySelector('.billing-plan__name')?.textContent).toContain('المتجر');
+    const schedule = host.querySelector<HTMLButtonElement>('.billing-plan__cancel')!;
+    const pending = host.querySelector<HTMLButtonElement>('.billing-plan__alerts button')!;
+    expect(schedule.disabled).toBe(true);
+    expect(pending.disabled).toBe(true);
+    const toggle = vi.fn();
+    const cancel = vi.fn();
+    fixture.componentInstance.toggleCancellation.subscribe(toggle);
+    fixture.componentInstance.cancelChange.subscribe(cancel);
+    fixture.componentRef.setInput('disabled', false);
+    fixture.detectChanges();
+    schedule.click();
+    pending.click();
+    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps billing changes hidden from viewers without management permission', () => {
+    const { host } = render(false);
+    expect(host.querySelector('.billing-plan__cancel')).toBeNull();
+    expect(host.querySelector('.billing-plan__alerts app-action-button')).toBeNull();
+  });
+});
 
 describe('BillingComponent', () => {
   it('loads invoice history independently when the plan catalog fails', () => {

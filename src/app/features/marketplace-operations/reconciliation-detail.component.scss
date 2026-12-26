@@ -1,0 +1,21 @@
+@use './operations-panels' as panels;
+
+@include panels.details;
+
+:host {
+  display: block;
+}
+
+.operations-header-actions {
+  @include panels.action-row;
+}
+
+.operations-reconciliation-header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--cj-space-3);
+}
+
+.operations-reconciliation-header h5 {
+  flex: 1 1 12rem;
+}
