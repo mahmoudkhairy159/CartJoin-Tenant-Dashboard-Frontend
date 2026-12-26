@@ -11,8 +11,7 @@ import { withEntityDetails } from '@shared/components/entity-select/entity-selec
  *   index is already scoped to it. It is not wrapped; calling it would be a
  *   tenant id on the wire for no gain.
  *
- * Everything else — the POST toggle verb, the async export and import, the
- * filter-method-named export params — matches the admin surface.
+ * Customer imports are reserved for platform staff. Store exports use local membership.
  *
  * The inherited `listDropdown()` is the one call here that is **unguarded
  * beyond authentication**: the controller applies no `tenantPermission` to it,
@@ -31,7 +30,6 @@ import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { User } from '@domain/models/user.model';
-import { validateUserImportFile } from '@shared/validators/user.validators';
 import { UserListQuery } from '../models/user-filters.model';
 import { USER_SORTABLE_COLUMNS } from '../pages/user-list/user-list-view';
 import { UserCreatePayload, UserUpdatePayload } from '../models/user-payload.model';
@@ -52,7 +50,6 @@ export class UsersApiService extends CrudApiService<User, number> {
       // POST /users/{id}/toggle-is-active — Users is the one POST toggle
       // resource; see the verb table in CrudApiService (rule 13).
       toggleActiveVerb: 'POST',
-      importFileValidator: validateUserImportFile,
     });
   }
 

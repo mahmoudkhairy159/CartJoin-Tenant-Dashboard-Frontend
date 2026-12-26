@@ -2,12 +2,6 @@ import { ValidatorFn, Validators } from '@angular/forms';
 
 import { optionalEmailValidators } from './optional-email.validator';
 import { optionalTrimmedTextLengthValidator } from './optional-trimmed-text.validator';
-import {
-  SPREADSHEET_IMPORT_EXTENSIONS,
-  SPREADSHEET_IMPORT_MAX_BYTES,
-  validateSpreadsheetImportFile,
-} from './spreadsheet-import.validator';
-
 /** `UpdateUserRequest` bounds `email` at 255; `StoreUserRequest` text at 256. */
 export const USER_TEXT_MAX_LENGTH = 255;
 export const USER_NAME_MAX_LENGTH = 256;
@@ -30,15 +24,6 @@ export const USER_AVATAR_MAX_BYTES = 10240 * 1024;
 export const USER_AVATAR_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'] as const;
 /** File-dialog extension hints matching {@link USER_AVATAR_TYPES}. */
 export const USER_AVATAR_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif'] as const;
-
-/**
- * `ImportUsersRequest` declares the same `xlsx`/`xls`/`csv` + `max:10240` pair
- * as every other importable resource, so the rules are aliased rather than
- * re-declared — a copied literal is how the two would silently drift.
- */
-export const USER_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
-export const USER_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
-export const validateUserImportFile = validateSpreadsheetImportFile;
 
 export function validateUserAvatar(file: File): string | null {
   if (!USER_AVATAR_TYPES.includes(file.type as (typeof USER_AVATAR_TYPES)[number])) {

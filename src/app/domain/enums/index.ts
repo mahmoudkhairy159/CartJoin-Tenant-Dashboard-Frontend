@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 257f5b5d. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 3f56d0cf. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -70,6 +70,7 @@ export * from './gift-card-type';
 export * from './gift-card-work-status';
 export * from './hosted-payment-session-status';
 export * from './import-job-status';
+export * from './import-template-scope';
 export * from './inventory-adjustment-status';
 export * from './inventory-location-type';
 export * from './inventory-movement-type';

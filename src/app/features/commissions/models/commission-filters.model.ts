@@ -23,18 +23,10 @@ import {
 } from '@shared/utils/list-query';
 
 /**
- * Every commission controller forwards `$request->query()` wholesale, so the
- * whole `ModelFilter` class is reachable and the keys are the filter methods'
- * **camelCase** names — the convention the rest of this surface uses.
- *
- * ⚠️ Each filter class also implements `tenantId`. It is deliberately absent
- * from every spec here: the controllers scope the base query by the JWT's
- * tenant before filtering, so the parameter could only ever narrow the result
- * to nothing, and sending it would break this dashboard's first rule.
- * `no-tenant-scope.spec.ts` enforces that.
- *
- * Nothing in this module is sortable: all three lists apply
- * `orderByDesc('created_at')` and read no `sortBy`.
+ * Ledger requests validate camelCase filters before they reach the repository.
+ * The service applies the guard's workspace first. The fixed ordering is newest
+ * first, with the record ID breaking timestamp ties.
+ * Tenant identity comes from the authenticated context. See no-tenant-scope.spec.ts.
  */
 export interface CommissionFilters {
   search: string;

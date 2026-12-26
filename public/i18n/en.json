@@ -631,50 +631,6 @@
       "PROCESSING": "Processing",
       "QUEUED": "Queued"
     },
-    "import": {
-      "actions": {
-        "close": "Close",
-        "import": "Import",
-        "validate": "Validate file"
-      },
-      "dispatched": {
-        "message": "The import was accepted and continues in the background. It may take a few minutes to finish"
-      },
-      "errors": {
-        "chunkSize": "Chunk size must be a whole number between 10 and 1000",
-        "invalidExtension": "The file must be xlsx, xls or csv",
-        "tooLarge": "The file must be 10 MB or smaller"
-      },
-      "fields": {
-        "chunkSize": "Chunk size (10–1000)",
-        "override": "Update existing staff"
-      },
-      "file": {
-        "hint": "XLSX, XLS or CSV, up to 10 MB",
-        "label": "File",
-        "prompt": "Drop a spreadsheet here, or click to browse",
-        "remove": "Remove"
-      },
-      "phase": {
-        "expired": "This validation expired. Run it again",
-        "failed": "Validation failed",
-        "polling": "Checking the file",
-        "ready": "Validation finished",
-        "starting": "Validating file",
-        "timeout": "This validation is taking longer than expected. Check its status in a moment"
-      },
-      "preview": {
-        "empty": "The preview returned no details",
-        "title": "Dry-run preview"
-      },
-      "template": {
-        "action": "Download template",
-        "downloading": "Preparing",
-        "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "This template isn't available yet. Contact support to get it"
-      },
-      "title": "Import staff"
-    },
     "empty": {
       "message": "Nothing matches these filters, so there is no file to download"
     }
@@ -3667,10 +3623,6 @@
       "active": "Active state",
       "createdBetween": "Joined between",
       "createdBetweenPlaceholder": "2026-08-01,2026-08-31"
-    },
-    "import": {
-      "title": "Import users",
-      "overrideLabel": "Update existing users"
     },
     "list": {
       "title": "Users",

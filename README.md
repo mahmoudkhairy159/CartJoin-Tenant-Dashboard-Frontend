@@ -41,6 +41,12 @@ Banner edits from **Banners** save as drafts. A staff member with
 Staff with `reports.show` can open **Banner performance** from **Banners** or
 **Insights** to see measured impressions, clicks, and CTR by banner and placement.
 
+### Customer records and inventory
+
+Platform staff manage bulk customer identity imports. The store dashboard exports local customer relationships and keeps the team workbook in Reference data. Old customer import permissions cannot enable an upload here.
+
+Stock changes use one line per variant. The API returns indexed validation errors and applies the full adjustment atomically. Location edits send English and optional Arabic names. Leaving the Arabic key out preserves it. Sending an explicit null clears it.
+
 ## Engineering notes
 
 - **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls

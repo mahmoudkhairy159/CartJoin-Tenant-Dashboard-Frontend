@@ -11,8 +11,8 @@ interface StoredMessage {
 export class ApiResponseMessageStore {
   private latest: StoredMessage | null = null;
 
-  remember(message: string | null | undefined): void {
-    const trimmed = message?.trim();
+  remember(message: unknown): void {
+    const trimmed = typeof message === 'string' ? message.trim() : '';
     if (!trimmed) {
       return;
     }

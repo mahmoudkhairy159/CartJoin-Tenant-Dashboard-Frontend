@@ -2,7 +2,6 @@ import { RowActionComponent } from '@shared/components/row-action/row-action.com
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { LOCALE_ID, ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
@@ -33,15 +32,10 @@ import {
   FilterBarSortDefinition,
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
-import {
-  ImportDialogComponent,
-  ImportDialogData,
-} from '@shared/components/import-dialog/import-dialog.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { MediaCellComponent } from '@shared/components/media-cell/media-cell.component';
-import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
-import { validateUserImportFile } from '@shared/validators/user.validators';
+import { exportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import { USERS_PERMISSIONS } from '../../users.permissions';
 import { USER_FILTER_SPEC, UserFilters, UserListQuery } from '../../models/user-filters.model';
@@ -81,7 +75,6 @@ export class UserListComponent {
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly usersApi = inject(UsersApiService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -100,19 +93,10 @@ export class UserListComponent {
   readonly updatePermission = USERS_PERMISSIONS.update;
   readonly destroyPermission = USERS_PERMISSIONS.destroy;
   readonly exportPermission = USERS_PERMISSIONS.export;
-  readonly importPermission = USERS_PERMISSIONS.import;
   readonly sortableColumns = USER_SORTABLE_COLUMNS;
 
   /** Export carries the current filters so the file matches the screen. */
   readonly exportApi: ExportButtonApi = exportButtonApi(this.usersApi, () => this.query());
-
-  readonly importDialogData: ImportDialogData = {
-    api: importDialogApi(this.usersApi),
-    titleKey: 'users.import.title',
-    overrideLabelKey: 'users.import.overrideLabel',
-    fileValidator: validateUserImportFile,
-    templateKey: 'users',
-  };
 
   readonly query = this.list.query;
   readonly status = this.list.status;
@@ -207,12 +191,6 @@ export class UserListComponent {
 
   goToCreate(): void {
     void this.router.navigate(['/users/new']);
-  }
-
-  openImportDialog(): void {
-    this.dialog.open<ImportDialogComponent, ImportDialogData, void>(ImportDialogComponent, {
-      data: this.importDialogData,
-    });
   }
 
   confirmToggleActive(user: User): void {

@@ -1,17 +1,13 @@
 import { Observable } from 'rxjs';
 
-import { ImportPayload } from '@core/api/crud-api.service';
 import {
   ExportJobDispatch,
   ExportJobStatusResponse,
-  ImportDispatch,
-  ImportPreviewDispatch,
 } from '@domain/models/export-job.model';
 import {
   ExportButtonApi,
   SyncExportButtonApi,
 } from '@shared/components/export-button/export-button.component';
-import { ImportDialogApi } from '@shared/components/import-dialog/import-dialog.component';
 
 /**
  * The export slice of a feature API service.
@@ -25,12 +21,6 @@ interface ExportCapable<TFilters> {
   startExport(filters?: TFilters): Observable<ExportJobDispatch | undefined>;
   exportStatus(jobId: string): Observable<ExportJobStatusResponse | undefined>;
   downloadExport(jobId: string): Observable<Blob>;
-}
-
-interface ImportCapable {
-  startImport(payload: ImportPayload): Observable<ImportDispatch | undefined>;
-  startImportValidation(payload: ImportPayload): Observable<ImportPreviewDispatch | undefined>;
-  importValidationStatus(jobId: string): Observable<ExportJobStatusResponse | undefined>;
 }
 
 /**
@@ -74,14 +64,5 @@ export function syncExportButtonApi<TFilters>(
 ): SyncExportButtonApi {
   return {
     download: () => service.exportFile(filters()),
-  };
-}
-
-/** Binds a feature's API service to the import dialog's three-method contract. */
-export function importDialogApi(service: ImportCapable): ImportDialogApi {
-  return {
-    startImport: (payload) => service.startImport(payload),
-    startImportValidation: (payload) => service.startImportValidation(payload),
-    importValidationStatus: (jobId) => service.importValidationStatus(jobId),
   };
 }
