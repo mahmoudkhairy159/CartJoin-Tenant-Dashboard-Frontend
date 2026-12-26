@@ -62,18 +62,11 @@ type TabId = 'currencies' | 'colors' | 'tags' | 'templates' | 'configs' | 'geogr
 /**
  * The platform reference data a store reads but does not own.
  *
- * Six tabs, **each gated on its own key** rather than the page being gated on
- * one of them: the keys come from four different modules and a role may hold
- * some and not others. A tab an operator cannot read is not rendered at all.
- *
- * Two of those gates are unusual, and both are recorded where they are decided:
- *
- * - **Currencies** are behind `currencies.show`, which the controller enforces
- *   but the module never catalogues — so in practice only an ALL role sees that
- *   tab (`@features/currencies/currencies.permissions`).
- * - **Geography** is behind nothing: the three `area.*.show` keys exist but
- *   `GeoReadController` enforces none of them, so the tab is always available
- *   (`@features/geo/geo.permissions`).
+ * The route requires any one of the Core permissions in
+ * `REFERENCE_DATA_ROUTE_PERMISSIONS`. Once the page opens, each tab with a
+ * permission is visible only to operators who hold that key. Geography needs
+ * no additional permission because `GeoReadController` checks authentication
+ * alone. Currencies requires the uncatalogued `currencies.show` key.
  *
  * Everything here is read-only — there is no create, update or delete for any
  * of it on this guard — so the screen carries no write controls beyond the
@@ -169,13 +162,7 @@ export class ReferenceDataComponent {
     { key: 'timezone', header: this.i18n.instant('referenceData.columns.timezone') },
   ]);
 
-  /**
-   * Every tab, each carrying the key that gates it.
-   *
-   * `app-detail-tabs` filters by `permission` itself, so a tab the role cannot
-   * read is never rendered — and the keys come from four different modules, so
-   * holding one and not another is normal rather than exceptional.
-   */
+  /** `app-detail-tabs` checks each optional `permission` before rendering the tab. */
   readonly tabs: readonly DetailTabDescriptor[] = [
     // Enforced but uncatalogued, so this is an ALL-role tab in practice.
     {

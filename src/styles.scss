@@ -176,7 +176,7 @@ p {
    declares every Material `--mat-*-font` token on `html` as
    `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
    body-level override would restyle Tagus markup but leave form fields,
-   selects, chips, dialogs and tooltips on Public Sans. `html:has()` is
+   selects, chips, dialogs and tooltips on the default IBM Plex Sans stack. `html:has()` is
    supported by every browser in Angular's default target set. */
 
 html[lang='ar'],

@@ -20,38 +20,12 @@ import { NotificationInboxQuery } from '../models/notification-filters.model';
 import { notificationInboxParams } from './notification-query.util';
 
 /**
- * `Modules/Notification/routes/tenant-api.php` — **eight** routes, all inside a
- * single `auth:tenant-api` group with **no** `tenantPermission:` middleware and
- * no `tenant_acl.php` behind them. Every tenant admin owns their own inbox, so
- * nothing here is gated; see `notifications.permissions.ts`.
+ * Personal inbox and topic subscriptions use `auth:tenant-api` in
+ * `Modules/Notification/routes/tenant-api.php`. No additional tenant permission
+ * is required. Campaigns have separate permissions and routes.
  *
- * ```php
- * GET  notifications/topics             topics           — (auth only)
- * GET  notifications/subscriptions      subscriptions    — (auth only)
- * POST notifications/topics/subscribe   subscribe        — (auth only)
- * POST notifications/topics/unsubscribe unsubscribe      — (auth only)
- * POST notifications/mark-all-as-read   markAllAsRead    — (auth only)
- * GET  notifications                    index            — (auth only)
- * GET  notifications/{id}               show             — (auth only)
- * POST notifications/{id}/mark-as-read  markAsRead       — (auth only)
- * ```
- *
- * The behaviour lives in `BaseUserNotificationController`, shared with the
- * customer guard: every read is scoped to the authenticated recipient by
- * `(user_id, user_type)`, so a recipient can only ever see their own rows.
- *
- * Two consequences of that sharing are worth stating, because both differ from
- * the platform-admin surface this was ported from:
- *
- * 1. **There is no administrative half.** No `statistics`, no `send-notification`,
- *    no `resend`, no `update`, no `destroy`. A tenant admin reads and acknowledges
- *    their own notifications; they do not author or moderate anyone's. This
- *    service deliberately does not extend `CrudApiService`, so no inherited
- *    `create`/`destroy`/`export` method exists to be called by mistake.
- * 2. **The inbox is the unprefixed collection.** The admin guard splits
- *    "everyone's notifications" (`/notifications`) from "mine"
- *    (`/me/notifications`); here the only collection is already "mine", so
- *    `listMine()` maps onto plain `GET /notifications`.
+ * `BaseUserNotificationController` scopes reads to the authenticated recipient
+ * by `(user_id, user_type)`, so `listMine()` uses `GET /notifications` directly.
  *
  * `index` paginates as `data.items[] + data.pagination`
  * (`Shared\NotificationCollection`), which `ApiClient` normalizes to
