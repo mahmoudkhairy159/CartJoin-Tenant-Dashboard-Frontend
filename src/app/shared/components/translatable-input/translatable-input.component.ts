@@ -127,8 +127,6 @@ export interface TranslatableInputField {
       display: block;
     }
 
-    /* Matches the tab treatment in settings-form so every tabbed surface in
-       the dashboard reads the same. */
     .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
       border-bottom: 1px solid var(--appBorderColor);
     }

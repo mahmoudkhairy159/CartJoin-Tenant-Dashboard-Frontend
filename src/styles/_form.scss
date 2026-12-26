@@ -875,9 +875,7 @@ form .mat-mdc-form-field-subscript-wrapper {
 // remain associated with their controls, and never move into the value area.
 form,
 .tagus-form-group,
-.app-dialog-shell,
-.settings-form__panel,
-.settings-form__locale-panel {
+.app-dialog-shell {
   min-inline-size: 0;
   .mat-mdc-form-field {
     --mat-form-field-container-height: var(--cj-size-control);
@@ -980,9 +978,7 @@ form,
 // above the control and gives wrapped labels real space instead of an overlay.
 form,
 .tagus-form-group,
-.app-dialog-shell,
-.settings-form__panel,
-.settings-form__locale-panel {
+.app-dialog-shell {
   .mat-mdc-form-field:has(mat-label) {
     padding-block-start: 0;
     .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {

@@ -1303,26 +1303,9 @@
     }
   },
   "settingsForm": {
-    "actions": {
-      "reset": "Reset changes",
-      "save": "Save changes",
-      "saving": "Saving"
-    },
     "boolean": {
       "disabled": "Disabled",
       "enabled": "Enabled"
-    },
-    "file": {
-      "empty": "No file set",
-      "readOnly": "File settings can't be changed here yet"
-    },
-    "locales": {
-      "en": "English",
-      "ar": "Arabic"
-    },
-    "editor": {
-      "placeholder": "Write and format terms, policy, or rich content",
-      "placeholderAr": "اكتب ونسّق المحتوى العربي"
     }
   },
   "status": {
@@ -1334,34 +1317,6 @@
     "columns": {
       "id": "ID",
       "actions": "Actions"
-    }
-  },
-  "uploads": {
-    "errors": {
-      "model": "This record type does not support direct file uploads",
-      "empty": "Choose at least one file to upload",
-      "batchSize": "You can upload at most 10 files at a time",
-      "fileName": "The file name must be 255 characters or fewer",
-      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded",
-      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB",
-      "expired": "The upload link expired before the file finished. Retry to get a new one",
-      "cancelled": "Upload cancelled",
-      "storage": "The file could not be sent to storage. Please try again"
-    },
-    "phases": {
-      "idle": "Waiting",
-      "validating": "Checking",
-      "minting": "Preparing",
-      "uploading": "Uploading",
-      "done": "Uploaded",
-      "error": "Failed",
-      "cancelled": "Cancelled",
-      "expired": "Expired"
-    },
-    "actions": {
-      "cancel": "Cancel upload",
-      "retry": "Retry upload",
-      "retryFailed": "Retry failed uploads"
     }
   },
   "validation": {
