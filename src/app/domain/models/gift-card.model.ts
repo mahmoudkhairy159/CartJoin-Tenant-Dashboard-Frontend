@@ -214,10 +214,6 @@ export interface GiftCardLiabilityRow {
   aging: GiftCardAging;
 }
 
-/** The ordered aging buckets, for rendering. */
-export const GIFT_CARD_AGING_BUCKETS = ['0_30', '31_90', '91_365', 'over_365'] as const;
-
-
 export interface GiftCardStaffApproval {
   public_id: string;
   card_public_id?: string | null;

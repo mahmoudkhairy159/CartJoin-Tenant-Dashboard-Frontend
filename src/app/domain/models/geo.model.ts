@@ -15,13 +15,6 @@ export interface GeoTranslationFields {
  */
 export type GeoTranslations = TranslationMap<GeoTranslationFields>;
 
-/**
- * The three levels of the geography tree, in descending order. Used as a key
- * for cache buckets and to express "this level and everything under it".
- */
-export const GEO_LEVELS = ['country', 'state', 'city'] as const;
-export type GeoLevel = (typeof GEO_LEVELS)[number];
-
 // ---------------------------------------------------------------------------
 // Country
 // ---------------------------------------------------------------------------

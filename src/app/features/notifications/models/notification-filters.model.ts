@@ -1,4 +1,4 @@
-import { FilterSpec, ListQuery, enumQueryValue, stringQueryValue } from '@shared/utils/list-query';
+import { FilterSpec, ListQuery, enumQueryValue } from '@shared/utils/list-query';
 import { NOTIFICATION_CHANNELS, NOTIFICATION_STATUSES } from './notification.model';
 
 /**
@@ -39,19 +39,8 @@ export const NOTIFICATION_INBOX_FILTER_SPEC: FilterSpec<NotificationInboxFilters
 
 export type NotificationInboxQuery = ListQuery<NotificationInboxFilters>;
 
-/**
- * **Nothing is sortable.** No `sortBy`/`sortDirection` is read anywhere in the
- * module, so the table declares no sortable columns and the query never emits
- * sort params.
- */
-export const NOTIFICATION_SORTABLE_COLUMNS: readonly string[] = [];
-
 /** `per_page` is honoured (default 15, max 100), so a page-size selector is real. */
 export const NOTIFICATION_PAGE_SIZE = 15;
-export const NOTIFICATION_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];
 
 /** The header bell asks for a short page; the inbox page uses the list default. */
 export const NOTIFICATION_BELL_PAGE_SIZE = 10;
-
-/** Kept for the search box, which is a plain `search` param rather than a filter. */
-export const NOTIFICATION_SEARCH_QUERY_VALUE = stringQueryValue;

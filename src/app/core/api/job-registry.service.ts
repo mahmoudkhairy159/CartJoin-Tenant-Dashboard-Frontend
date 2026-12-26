@@ -44,8 +44,6 @@ export type ReportExportStatus = 'queued' | 'processing' | 'ready' | 'failed';
  */
 export type ReportExportPhase = 'starting' | 'polling' | 'ready' | 'failed' | 'expired' | 'timeout';
 
-export type JobRegistryKind = 'export' | 'import' | 'report-export';
-
 /** What the Job Center may offer for a given entry. */
 export type JobRegistryAction = 'download' | 'recheck' | 're-run';
 

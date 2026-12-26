@@ -1,9 +1,4 @@
-import {
-  FilterSpec,
-  ListQuery,
-  positiveIntegerQueryValue,
-  zeroOrOneQueryValue,
-} from '@shared/utils/list-query';
+import { ListQuery } from '@shared/utils/list-query';
 
 /**
  * The geo index filters, one declaration per level.
@@ -36,36 +31,6 @@ export interface CityFilters {
   countryId: number;
   stateId: number;
 }
-
-export const COUNTRY_FILTER_SPEC: FilterSpec<CountryFilters> = {
-  isActive: zeroOrOneQueryValue,
-  currencyId: positiveIntegerQueryValue,
-};
-
-export const STATE_FILTER_SPEC: FilterSpec<StateFilters> = {
-  isActive: zeroOrOneQueryValue,
-  countryId: positiveIntegerQueryValue,
-};
-
-export const CITY_FILTER_SPEC: FilterSpec<CityFilters> = {
-  isActive: zeroOrOneQueryValue,
-  countryId: positiveIntegerQueryValue,
-  stateId: positiveIntegerQueryValue,
-};
-
-/**
- * Any one of the three levels' filter declarations.
- *
- * The screens are written once and read their spec from the level config, so
- * they need a type that admits all three. The list controller only iterates the
- * spec's own keys, which is exactly what this union guarantees.
- */
-export type GeoFilterSpec =
-  FilterSpec<CountryFilters> | FilterSpec<StateFilters> | FilterSpec<CityFilters>;
-
-/** The widest of the three filter sets; the shared screens work in these terms. */
-export type GeoFilters = CountryFilters & CityFilters;
-export type GeoListQuery = ListQuery<GeoFilters>;
 
 export type CountryListQuery = ListQuery<CountryFilters>;
 export type StateListQuery = ListQuery<StateFilters>;

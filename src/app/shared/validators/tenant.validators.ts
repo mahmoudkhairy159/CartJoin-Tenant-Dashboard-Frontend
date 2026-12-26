@@ -4,8 +4,6 @@ import { optionalEmailValidators } from './optional-email.validator';
 import { phoneE164Validator } from './phone-e164.validator';
 import {
   SPREADSHEET_IMPORT_EXTENSIONS,
-  SPREADSHEET_IMPORT_MAX_BYTES,
-  SpreadsheetImportValidationError,
   validateSpreadsheetImportFile,
 } from './spreadsheet-import.validator';
 
@@ -36,17 +34,10 @@ export function validateTenantAdminAvatar(file: File): string | null {
   return null;
 }
 
-export const TENANT_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
 export const TENANT_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
-
-export type TenantImportFileValidationError = SpreadsheetImportValidationError;
 
 export function tenantNameValidators(): ValidatorFn[] {
   return [Validators.required, Validators.maxLength(TENANT_TEXT_MAX_LENGTH)];
-}
-
-export function tenantCodeValidators(): ValidatorFn[] {
-  return [Validators.maxLength(TENANT_TEXT_MAX_LENGTH)];
 }
 
 export function tenantPhoneValidators(): ValidatorFn[] {
@@ -70,11 +61,5 @@ export function validateTenantLogo(file: File): string | null {
   return null;
 }
 
-/**
- * `ImportTenantsRequest` and `ImportTenantBranchesRequest` both declare the
- * canonical `xlsx`/`xls`/`csv` + `max:10240` KB pair, so both alias the shared
- * check rather than re-declaring it — a copied literal is how the three would
- * silently drift apart.
- */
+/** Use the shared spreadsheet type and size checks for tenant imports. */
 export const validateTenantImportFile = validateSpreadsheetImportFile;
-export const validateTenantBranchImportFile = validateSpreadsheetImportFile;

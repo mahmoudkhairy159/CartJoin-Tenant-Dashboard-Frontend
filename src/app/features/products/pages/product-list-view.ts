@@ -1,13 +1,12 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
-import { WeightUnit } from '@domain/enums/weight-unit';
+
 import { Product } from '@domain/models/product.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import {
   FilterBarSortDefinition,
   FilterDefinition,
-  FilterOption,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -28,14 +27,6 @@ export function productTypeLabels(i18n: I18nService): Readonly<Record<string | n
     [ProductType.SIMPLE]: i18n.instant('products.type.simple'),
     [ProductType.VARIABLE]: i18n.instant('products.type.variable'),
   };
-}
-
-export function productWeightUnitOptions(i18n: I18nService): readonly FilterOption[] {
-  return [
-    { label: i18n.instant('products.weightUnit.g'), value: 1 },
-    { label: i18n.instant('products.weightUnit.kg'), value: 2 },
-    { label: i18n.instant('products.weightUnit.lb'), value: 3 },
-  ];
 }
 
 /**
@@ -160,9 +151,4 @@ export function productSortDefinition(i18n: I18nService): FilterBarSortDefinitio
       { label: i18n.instant('products.columns.status'), value: 'status' },
     ],
   };
-}
-
-/** Weight-unit options for the form select. */
-export function weightUnitValues(): readonly WeightUnit[] {
-  return [WeightUnit.G, WeightUnit.KG, WeightUnit.LB];
 }

@@ -1,11 +1,5 @@
 import { FlashSaleStatus, FlashSaleStatusValues } from '@domain/enums/flash-sale-status';
-import {
-  FilterSpec,
-  ListQuery,
-  intEnumQueryValue,
-  positiveIntegerQueryValue,
-  zeroOrOneQueryValue,
-} from '@shared/utils/list-query';
+import { FilterSpec, ListQuery, intEnumQueryValue } from '@shared/utils/list-query';
 
 /**
  * `FlashSaleController::indexFilters` whitelists `search, status, dateRange`
@@ -45,10 +39,5 @@ export interface FlashSaleProductFilters {
   variantId: number;
   isActive: 0 | 1;
 }
-
-export const FLASH_SALE_PRODUCT_FILTER_SPEC: FilterSpec<FlashSaleProductFilters> = {
-  variantId: positiveIntegerQueryValue,
-  isActive: zeroOrOneQueryValue,
-};
 
 export type FlashSaleProductPageQuery = ListQuery<FlashSaleProductFilters>;

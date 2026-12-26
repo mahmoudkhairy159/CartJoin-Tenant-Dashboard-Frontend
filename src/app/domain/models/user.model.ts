@@ -60,10 +60,3 @@ export interface UserAuditActor {
   email: string | null;
   image_url: string | null;
 }
-
-/** Compact picker option from `GET /users/list-dropdown`. */
-export interface UserOption {
-  id: number;
-  name: string;
-  image_url: string | null;
-}

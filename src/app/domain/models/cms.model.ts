@@ -99,14 +99,10 @@ export interface CmsPageStatusPayload {
   status: CmsPageStatus;
 }
 
-export const CMS_PAGE_SLUG_MAX_LENGTH = 255;
 export const CMS_PAGE_TITLE_MAX_LENGTH = 255;
 export const CMS_PAGE_META_TITLE_MAX_LENGTH = 255;
 export const CMS_PAGE_META_DESCRIPTION_MAX_LENGTH = 1000;
 export const CMS_SORT_ORDER_MIN = 0;
-
-/** `regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/` — kebab-case, enforced server-side. */
-export const CMS_PAGE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** `regex:/^[a-z0-9]+(?:_[a-z0-9]+)*$/` — snake_case keys and menu locations. */
 export const CMS_MACHINE_KEY_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
@@ -135,11 +131,6 @@ export function canTransitionCmsPage(
   target: CmsPageStatus,
 ): boolean {
   return cmsPageTransitions(status).includes(target);
-}
-
-/** Only a published page is on the storefront. */
-export function isCmsPageLive(status: CmsPageStatus | null | undefined): boolean {
-  return status === CmsPageStatus.PUBLISHED;
 }
 
 export interface ContentBlockTranslation {
@@ -280,7 +271,6 @@ export const NAVIGATION_MENU_ITEM_URL_MAX_LENGTH = 255;
 
 /** `in:_self,_blank,_parent,_top` — the anchor targets the API accepts. */
 export const NAVIGATION_MENU_ITEM_TARGETS = ['_self', '_blank', '_parent', '_top'] as const;
-export type NavigationMenuItemTarget = (typeof NAVIGATION_MENU_ITEM_TARGETS)[number];
 
 /**
  * The two link types an item may be **stored** with —

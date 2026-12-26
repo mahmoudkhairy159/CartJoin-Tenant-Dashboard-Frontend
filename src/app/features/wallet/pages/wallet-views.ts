@@ -12,7 +12,10 @@ import {
   WalletAdjustmentStatusValues,
 } from '@domain/enums/wallet-adjustment-status';
 import { WalletExportStatus, WalletExportStatusValues } from '@domain/enums/wallet-export-status';
-import { WalletLedgerEntryType, WalletLedgerEntryTypeValues } from '@domain/enums/wallet-ledger-entry-type';
+import {
+  WalletLedgerEntryType,
+  WalletLedgerEntryTypeValues,
+} from '@domain/enums/wallet-ledger-entry-type';
 import { WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
 import {
   WalletReconciliationSeverity,
@@ -330,19 +333,6 @@ export function accountFilters(i18n: I18nService): readonly FilterDefinition[] {
       label: i18n.instant('wallet.accounts.filters.status'),
       options: WalletAccountStatusValues.map((value) => ({
         label: i18n.instant(`wallet.accountStatuses.${value}`),
-        value,
-      })),
-    },
-  ];
-}
-
-export function ledgerFilters(i18n: I18nService): readonly FilterDefinition[] {
-  return [
-    {
-      key: 'entry_type',
-      label: i18n.instant('wallet.ledger.filters.entryType'),
-      options: WalletLedgerEntryTypeValues.map((value) => ({
-        label: i18n.instant(`wallet.entryTypes.${value}`),
         value,
       })),
     },

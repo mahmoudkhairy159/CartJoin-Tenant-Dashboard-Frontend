@@ -12,7 +12,6 @@ import {
  * returns fewer rows than requested.
  */
 export const WALLET_PAGE_SIZE = 15;
-export const WALLET_MAX_PAGE_SIZE = 100;
 
 /** Filter keys here are **snake_case**, matching the `$request->only` lists. */
 export function walletAccountListParams(

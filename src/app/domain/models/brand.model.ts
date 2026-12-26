@@ -47,12 +47,6 @@ export interface Brand {
   translations?: BrandTranslations;
 }
 
-export interface BrandDropdownOption {
-  id: number;
-  name: string;
-  image_url: string | null;
-}
-
 export interface BrandLocalePayload {
   name: string;
   description?: string | null;

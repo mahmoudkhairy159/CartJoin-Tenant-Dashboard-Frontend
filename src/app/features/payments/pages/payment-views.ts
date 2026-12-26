@@ -95,7 +95,11 @@ export function paymentStatusVariant(status: string | null): StatusChipVariant {
   return statusTone(status, {
     positive: [PaymentPaymentStatus.PAID],
     negative: [PaymentPaymentStatus.FAILED],
-    pending: [PaymentPaymentStatus.PENDING_APPROVAL, PaymentPaymentStatus.PENDING, PaymentPaymentStatus.AWAITING_CONFIRMATION],
+    pending: [
+      PaymentPaymentStatus.PENDING_APPROVAL,
+      PaymentPaymentStatus.PENDING,
+      PaymentPaymentStatus.AWAITING_CONFIRMATION,
+    ],
     neutral: [PaymentPaymentStatus.REFUNDED],
     inactive: [PaymentPaymentStatus.PARTIAL_REFUND, PAYMENT_STATUS_EXPIRED],
   });
@@ -117,8 +121,10 @@ export function paymentStatusLabels(i18n: I18nService): Record<string, string> {
  * approve/reject routes because a COD gateway never has proof to look at.
  */
 export function awaitsManualCapture(payment: Payment): boolean {
-  if (payment.provider !== PaymentGatewayProvider.COD &&
-    payment.provider !== PaymentGatewayProvider.BANK_TRANSFER) {
+  if (
+    payment.provider !== PaymentGatewayProvider.COD &&
+    payment.provider !== PaymentGatewayProvider.BANK_TRANSFER
+  ) {
     return false;
   }
   return (
@@ -129,9 +135,12 @@ export function awaitsManualCapture(payment: Payment): boolean {
 
 export function canApproveManualCapture(payment: Payment): boolean {
   if (!awaitsManualCapture(payment)) return false;
-  return payment.provider === PaymentGatewayProvider.COD ||
+  return (
+    payment.provider === PaymentGatewayProvider.COD ||
     (payment.provider === PaymentGatewayProvider.BANK_TRANSFER &&
-      payment.status === PaymentPaymentStatus.PENDING_APPROVAL && payment.has_proof);
+      payment.status === PaymentPaymentStatus.PENDING_APPROVAL &&
+      payment.has_proof)
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -190,15 +199,6 @@ export function gatewayFilters(i18n: I18nService): readonly FilterDefinition[] {
   ];
 }
 
-export function providerLabels(i18n: I18nService): Record<string, string> {
-  return Object.fromEntries(
-    PaymentGatewayProviderValues.map((value) => [
-      value,
-      i18n.instant(`payments.providers.${value}`),
-    ]),
-  );
-}
-
 export function activeLabels(i18n: I18nService): Record<string, string> {
   return {
     true: i18n.instant('status.active'),
@@ -211,15 +211,6 @@ export function credentialLabels(i18n: I18nService): Record<string, string> {
     true: i18n.instant('paymentGateways.credentials.stored'),
     false: i18n.instant('paymentGateways.credentials.none'),
   };
-}
-
-/** A gateway already configured for this store; its provider cannot be reused. */
-export function takenProviders(
-  gateways: readonly PaymentGateway[],
-): readonly PaymentGatewayProvider[] {
-  return gateways
-    .map((gateway) => gateway.provider)
-    .filter((provider): provider is PaymentGatewayProvider => provider !== null);
 }
 
 // ---------------------------------------------------------------------------
@@ -245,7 +236,7 @@ export function refundColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('refunds.columns.order'),
-      cell: (row) => (row.order_number || `#${row.order_id}`),
+      cell: (row) => row.order_number || `#${row.order_id}`,
     },
     {
       key: 'amount',
@@ -297,7 +288,7 @@ export function refundItemColumns(
       reference: (row) => ({ type: 'product', id: row.product_id }),
       key: 'order_item_id',
       header: i18n.instant('refunds.items.orderItem'),
-      cell: (row) => (row.product_name || row.sku || `#${row.order_item_id}`),
+      cell: (row) => row.product_name || row.sku || `#${row.order_item_id}`,
     },
     {
       key: 'quantity',

@@ -28,7 +28,6 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { MONEY_PATTERN } from '@shared/components/money-input/money-input.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { VariantPickerComponent } from '@shared/components/variant-picker/variant-picker.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -107,19 +106,22 @@ export class ProductPriceFormComponent implements CanLeaveWithUnsavedChanges {
     ),
   );
 
-  readonly form = this.fb.group({
-    variant_id: this.fb.control<number | null>(null, Validators.required),
-    type: this.fb.control<ProductPriceType>(ProductPriceTypeValues[0]!, Validators.required),
-    // A string, deliberately. Two decimal places, no thousands separator.
-    price: ['', [Validators.required, Validators.pattern(MONEY_PATTERN)]],
-    min_quantity: this.fb.control<number>(1, [
-      Validators.required,
-      Validators.min(1),
-      Validators.pattern(/^\d+$/),
-    ]),
-    start_at: this.fb.control<string>(''),
-    end_at: this.fb.control<string>(''),
-  }, { validators: dateRangeValidator('start_at', 'end_at', { allowEqual: true }) });
+  readonly form = this.fb.group(
+    {
+      variant_id: this.fb.control<number | null>(null, Validators.required),
+      type: this.fb.control<ProductPriceType>(ProductPriceTypeValues[0]!, Validators.required),
+      // A string, deliberately. Two decimal places, no thousands separator.
+      price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      min_quantity: this.fb.control<number>(1, [
+        Validators.required,
+        Validators.min(1),
+        Validators.pattern(/^\d+$/),
+      ]),
+      start_at: this.fb.control<string>(''),
+      end_at: this.fb.control<string>(''),
+    },
+    { validators: dateRangeValidator('start_at', 'end_at', { allowEqual: true }) },
+  );
 
   endDateError(): string | null {
     return this.form.hasError('dateRange') && this.form.controls.end_at.touched

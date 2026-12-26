@@ -64,5 +64,3 @@ export function createUserActions(usersApi: UsersApiService) {
     },
   };
 }
-
-export type UserActions = ReturnType<typeof createUserActions>;

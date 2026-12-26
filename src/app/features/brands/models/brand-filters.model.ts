@@ -26,12 +26,6 @@ export const BRAND_FILTER_SPEC: FilterSpec<BrandFilters> = {
 
 export type BrandListQuery = ListQuery<BrandFilters>;
 
-export interface BrandDropdownQuery {
-  search?: string;
-  per_page?: number;
-  isActive?: 0 | 1;
-}
-
 /**
  * `BaseController::indexSortableColumns()` — the base three plus the domain
  * columns that physically exist on `brands` (`sort_order`, `is_active`).

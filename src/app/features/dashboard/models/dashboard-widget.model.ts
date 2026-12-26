@@ -205,18 +205,6 @@ export interface DashboardSummary {
   readonly low_stock_items?: readonly DashboardLowStockItem[];
 }
 
-/** The integer counters, as a union — keeps tile wiring type-checked. */
-export type DashboardWidgetCounter = Exclude<keyof DashboardOverviewMetrics, 'revenue'>;
-
-/** Which counters `DashboardRepository::tenantMetrics()` recomputes per period. */
-export const PERIOD_SCOPED_METRICS = ['revenue', 'orders'] as const;
-
-export type PeriodScopedMetric = (typeof PERIOD_SCOPED_METRICS)[number];
-
-export function isPeriodScoped(field: keyof DashboardOverviewMetrics): boolean {
-  return (PERIOD_SCOPED_METRICS as readonly string[]).includes(field);
-}
-
 export interface DashboardWidgetDataByKey {
   overview: DashboardOverviewMetrics;
   summary: DashboardSummary;
@@ -226,8 +214,6 @@ export interface DashboardWidgetDataByKey {
   products: DashboardWidgetMetrics;
   support: DashboardWidgetMetrics;
 }
-
-export type DashboardWidgetData = DashboardWidgetDataByKey[DashboardWidgetKey];
 
 /** The envelope's `data`, built inline by `DashboardService::widget()`. */
 export interface DashboardWidget<K extends DashboardWidgetKey = DashboardWidgetKey> {

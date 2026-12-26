@@ -6,17 +6,6 @@ import {
   ShippingZonePageQuery,
 } from '../models/shipping-filters.model';
 
-/**
- * ⚠️ **All four shipping endpoints hardcode `paginate(15)`.**
- *
- * None of the `listForTenant` methods reads `per_page` or `perPage`, so the
- * page size cannot be changed from here — the same situation as the orders
- * list. `page` *is* honoured (Laravel's paginator reads it directly), so the
- * pager still works; only the size selector would be a lie, and the screens
- * therefore do not offer one.
- */
-export const SHIPPING_PAGE_SIZE = 15;
-
 export function shippingZoneListParams(
   query: ShippingZonePageQuery,
 ): Record<string, QueryParamValue> {

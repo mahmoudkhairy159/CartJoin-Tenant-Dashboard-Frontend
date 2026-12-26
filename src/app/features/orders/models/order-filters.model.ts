@@ -1,12 +1,7 @@
 import { OrderPaymentStatus, OrderPaymentStatusValues } from '@domain/enums/order-payment-status';
 import { OrderStatus, OrderStatusValues } from '@domain/enums/order-status';
 import { ShippingStatus, ShippingStatusValues } from '@domain/enums/shipping-status';
-import {
-  FilterSpec,
-  ListQuery,
-  enumQueryValue,
-  positiveIntegerQueryValue,
-} from '@shared/utils/list-query';
+import { FilterSpec, enumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /**
  * `OrderController::index` forwards the **whole query string** into
@@ -42,5 +37,3 @@ export const ORDER_FILTER_SPEC: FilterSpec<OrderFilters> = {
   vendorId: positiveIntegerQueryValue,
   couponId: positiveIntegerQueryValue,
 };
-
-export type OrderPageQuery = ListQuery<OrderFilters>;

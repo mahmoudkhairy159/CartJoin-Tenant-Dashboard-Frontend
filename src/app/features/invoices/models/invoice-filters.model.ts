@@ -2,7 +2,6 @@ import { InvoiceSeries, InvoiceSeriesValues } from '@domain/enums/invoice-series
 import { InvoiceStatus, InvoiceStatusValues } from '@domain/enums/invoice-status';
 import {
   FilterSpec,
-  ListQuery,
   enumQueryValue,
   intEnumQueryValue,
   positiveIntegerQueryValue,
@@ -31,8 +30,6 @@ export const INVOICE_FILTER_SPEC: FilterSpec<InvoiceFilters> = {
   userId: positiveIntegerQueryValue,
 };
 
-export type InvoicePageQuery = ListQuery<InvoiceFilters>;
-
 export interface CreditNoteFilters {
   orderId: number;
   refundId: number;
@@ -45,5 +42,3 @@ export const CREDIT_NOTE_FILTER_SPEC: FilterSpec<CreditNoteFilters> = {
   refundId: positiveIntegerQueryValue,
   invoiceId: positiveIntegerQueryValue,
 };
-
-export type CreditNotePageQuery = ListQuery<CreditNoteFilters>;

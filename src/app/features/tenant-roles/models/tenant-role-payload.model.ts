@@ -28,6 +28,3 @@ export interface TenantRolePayload {
   permission_type: 'all' | 'custom';
   permissions?: TenantPermissionKey[];
 }
-
-export type TenantRoleCreatePayload = TenantRolePayload;
-export type TenantRoleUpdatePayload = TenantRolePayload;

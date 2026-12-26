@@ -1,8 +1,6 @@
 // Wire values are enum NAME strings, so the int-backed generated AdminExportJobStatus cannot parse them.
 export type ExportJobStatus = 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'EXPIRED';
 
-export const TERMINAL_EXPORT_STATUSES = ['COMPLETED', 'FAILED', 'EXPIRED'] as const;
-
 /**
  * UI phase for async export/import jobs. `expired` means the job should offer re-run recovery:
  * either the backend explicitly returned status `EXPIRED`, or status polling ended with a terminal

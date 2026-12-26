@@ -1,13 +1,9 @@
-import {
-  CouponRedemptionStatus,
-  CouponRedemptionStatusValues,
-} from '@domain/enums/coupon-redemption-status';
+import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { CouponType, CouponTypeValues } from '@domain/enums/coupon-type';
 import {
   FilterSpec,
   ListQuery,
   enumQueryValue,
-  positiveIntegerQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
@@ -73,11 +69,5 @@ export interface CouponRedemptionFilters {
   userId: number;
   orderId: number;
 }
-
-export const COUPON_REDEMPTION_FILTER_SPEC: FilterSpec<CouponRedemptionFilters> = {
-  status: enumQueryValue(CouponRedemptionStatusValues),
-  userId: positiveIntegerQueryValue,
-  orderId: positiveIntegerQueryValue,
-};
 
 export type CouponRedemptionPageQuery = ListQuery<CouponRedemptionFilters>;

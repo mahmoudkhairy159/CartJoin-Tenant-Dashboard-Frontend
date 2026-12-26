@@ -85,11 +85,6 @@ export function morphActorKind(type: string | null | undefined): MorphActorKind 
   return (MORPH_ACTOR_KINDS as readonly string[]).includes(key) ? (key as MorphActorKind) : null;
 }
 
-/** The FQCN for a kind, for a filter param or a write payload. */
-export function morphActorClass(kind: MorphActorKind): MorphActorClass {
-  return MORPH_ACTOR_CLASSES[kind];
-}
-
 /**
  * The FQCN a URL/query value settled on, or `undefined` when it is not on the
  * allow-list. Accepts either an FQCN or a short kind so a shareable filtered
@@ -169,7 +164,5 @@ export function auditSubjectEntityType(type: string | null | undefined): EntityT
   if (!basename) {
     return null;
   }
-  return (
-    (AUDIT_SUBJECT_ENTITY_TYPES as Record<string, EntityType | undefined>)[basename] ?? null
-  );
+  return (AUDIT_SUBJECT_ENTITY_TYPES as Record<string, EntityType | undefined>)[basename] ?? null;
 }

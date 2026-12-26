@@ -82,9 +82,6 @@ export interface PromotionPayload {
   rewards?: readonly PromotionRewardPayload[];
 }
 
-/** The only status a create request will accept. */
-export const PROMOTION_CREATE_STATUS = PromotionStatus.DRAFT;
-
 /**
  * The statuses `UpdatePromotionRequest` accepts.
  *

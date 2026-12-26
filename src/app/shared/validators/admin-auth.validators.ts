@@ -6,13 +6,12 @@ import { passwordPolicyValidator } from './password-policy.validator';
 import {
   SPREADSHEET_IMPORT_EXTENSIONS,
   SPREADSHEET_IMPORT_MAX_BYTES,
-  SpreadsheetImportValidationError,
   validateSpreadsheetImportFile,
 } from './spreadsheet-import.validator';
 
 export const ADMIN_NAME_MIN_LENGTH = 6;
 export const ADMIN_TEXT_MAX_LENGTH = 256;
-export const ADMIN_PASSWORD_MIN_LENGTH = 8;
+
 export const ADMIN_PASSWORD_MAX_LENGTH = 256;
 /**
  * Laravel's `max:5000` on `image` is measured in kilobytes, not megabytes, so
@@ -29,8 +28,6 @@ export const ADMIN_AVATAR_TYPES = [
 export const ADMIN_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
 export const ADMIN_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
 
-export type AdminImportFileValidationError = SpreadsheetImportValidationError;
-
 /**
  * Backend only requires `alpha_num`; the UI keeps the existing OTP-sized
  * bounds so accidental pasted paragraphs are caught before submission.
@@ -46,7 +43,10 @@ export function loginPasswordValidators() {
 }
 
 export function recoveryEmailValidators() {
-  return [Validators.required, Validators.pattern(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[\d\s()-]{10,22})$/)];
+  return [
+    Validators.required,
+    Validators.pattern(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[\d\s()-]{10,22})$/),
+  ];
 }
 
 export function recoveryCodeValidators() {
@@ -117,10 +117,6 @@ function beforeTodayValidator(control: AbstractControl): ValidationErrors | null
   todayStart.setHours(0, 0, 0, 0);
 
   return parsed.getTime() < todayStart.getTime() ? null : { beforeToday: true };
-}
-
-export function fcmTokenValidators() {
-  return [Validators.required];
 }
 
 export function validateAdminAvatar(file: File): string | null {

@@ -1,11 +1,7 @@
-import {
-  WEBHOOK_DELIVERY_STATUS_NAMES,
-  WebhookDeliveryStatusName,
-} from '@domain/models/webhook.model';
+import { WebhookDeliveryStatusName } from '@domain/models/webhook.model';
 import {
   FilterSpec,
   ListQuery,
-  enumQueryValue,
   stringQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
@@ -59,10 +55,5 @@ export interface WebhookDeliveryFilters {
   status: WebhookDeliveryStatusName;
   eventType: string;
 }
-
-export const WEBHOOK_DELIVERY_FILTER_SPEC: FilterSpec<WebhookDeliveryFilters> = {
-  status: enumQueryValue(WEBHOOK_DELIVERY_STATUS_NAMES),
-  eventType: stringQueryValue,
-};
 
 export type WebhookDeliveryListQuery = ListQuery<WebhookDeliveryFilters>;

@@ -10,10 +10,7 @@ import {
   WalletAdjustmentStatus,
   WalletAdjustmentStatusValues,
 } from '@domain/enums/wallet-adjustment-status';
-import {
-  WalletLedgerEntryType,
-  WalletLedgerEntryTypeValues,
-} from '@domain/enums/wallet-ledger-entry-type';
+import { WalletLedgerEntryType } from '@domain/enums/wallet-ledger-entry-type';
 import {
   WalletReconciliationCaseType,
   WalletReconciliationCaseTypeValues,
@@ -68,12 +65,6 @@ export interface WalletLedgerFilters {
   date_from: string;
   date_to: string;
 }
-
-export const WALLET_LEDGER_FILTER_SPEC: FilterSpec<WalletLedgerFilters> = {
-  entry_type: intEnumQueryValue(WalletLedgerEntryTypeValues),
-  date_from: stringQueryValue,
-  date_to: stringQueryValue,
-};
 
 export type WalletLedgerPageQuery = ListQuery<WalletLedgerFilters>;
 

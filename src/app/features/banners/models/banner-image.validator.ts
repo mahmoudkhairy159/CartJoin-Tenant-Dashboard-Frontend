@@ -23,5 +23,3 @@ export function validateBannerImage(file: File): string | null {
   }
   return null;
 }
-
-export const BANNER_IMAGE_ACCEPT = [...BANNER_IMAGE_TYPES].join(',');

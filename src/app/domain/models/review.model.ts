@@ -92,7 +92,7 @@ export interface ReviewRespondPayload {
 
 export const REVIEW_REASON_MAX_LENGTH = 1000;
 export const REVIEW_BODY_MAX_LENGTH = 3000;
-export const REVIEW_RATING_MIN = 1;
+
 export const REVIEW_RATING_MAX = 5;
 
 /**

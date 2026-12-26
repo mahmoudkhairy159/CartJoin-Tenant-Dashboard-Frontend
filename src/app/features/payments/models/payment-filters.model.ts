@@ -9,7 +9,6 @@ import {
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
 import {
   FilterSpec,
-  ListQuery,
   enumQueryValue,
   intEnumQueryValue,
   positiveIntegerQueryValue,
@@ -43,8 +42,6 @@ export const PAYMENT_FILTER_SPEC: FilterSpec<PaymentFilters> = {
   paymentId: positiveIntegerQueryValue,
 };
 
-export type PaymentPageQuery = ListQuery<PaymentFilters>;
-
 export interface PaymentGatewayFilters {
   provider: PaymentGatewayProvider;
   isActive: 0 | 1;
@@ -54,8 +51,6 @@ export const PAYMENT_GATEWAY_FILTER_SPEC: FilterSpec<PaymentGatewayFilters> = {
   provider: enumQueryValue(PaymentGatewayProviderValues),
   isActive: zeroOrOneQueryValue,
 };
-
-export type PaymentGatewayPageQuery = ListQuery<PaymentGatewayFilters>;
 
 export interface RefundFilters {
   status: RefundStatus;
@@ -67,5 +62,3 @@ export const REFUND_FILTER_SPEC: FilterSpec<RefundFilters> = {
   status: intEnumQueryValue(RefundStatusValues),
   orderId: positiveIntegerQueryValue,
 };
-
-export type RefundPageQuery = ListQuery<RefundFilters>;

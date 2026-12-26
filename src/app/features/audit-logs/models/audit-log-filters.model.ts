@@ -50,6 +50,3 @@ export type AuditLogListQuery = ListQuery<AuditLogFilters>;
  * offered as convenient options rather than as an exhaustive set.
  */
 export const AUDIT_LOG_COMMON_EVENTS = ['created', 'updated', 'deleted'] as const;
-
-/** `AuditLogController::export` caps the response at 10 000 rows. */
-export const AUDIT_LOG_EXPORT_LIMIT = 10000;

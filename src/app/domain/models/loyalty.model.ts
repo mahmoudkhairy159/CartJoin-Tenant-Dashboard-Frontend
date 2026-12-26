@@ -25,7 +25,7 @@ import { LoyaltyTierStatus } from '@domain/enums/loyalty-tier-status';
  * - **Enums arrive as their key string** (`status: 'active'`) on the
  *   hand-built detail payloads, and as **backing integers** on the raw-model
  *   list rows, because Laravel casts them. The same field therefore has two
- *   wire shapes depending on which route answered — see {@link readEnumValue}.
+ *   wire shapes depending on which route answered.
  * - **Points are integers, not money.** Nothing in this module is a decimal
  *   string; `qualifying_spend_minor` and `amount_cap_minor` are minor units.
  * - ⚠️ **`LoyaltyException` has no renderer**, so every domain refusal —
@@ -35,19 +35,6 @@ import { LoyaltyTierStatus } from '@domain/enums/loyalty-tier-status';
  *   was missed. Recorded in
  *   `tenant-dashboard-frontend-documentation/backend-patches/`.
  */
-
-/**
- * Reads an enum field that may arrive as its backing integer (raw-model list
- * rows) or as its key string (hand-built detail payloads).
- *
- * Returns `null` for a key string, because mapping `'winding_down'` back to
- * `5` client-side would mean re-deriving `strtolower($case->name)` — a rule
- * the generator does not emit and that would silently rot. Callers that have
- * the key render it; callers that have the integer use the generated map.
- */
-export function readEnumValue<T extends number>(value: unknown): T | null {
-  return typeof value === 'number' ? (value as T) : null;
-}
 
 // ---------------------------------------------------------------------------
 // Program

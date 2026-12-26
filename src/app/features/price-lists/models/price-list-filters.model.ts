@@ -1,6 +1,5 @@
 import {
   FilterSpec,
-  ListQuery,
   positiveIntegerQueryValue,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
@@ -30,8 +29,6 @@ export const PRICE_LIST_FILTER_SPEC: FilterSpec<PriceListFilters> = {
   isActive: zeroOrOneQueryValue,
 };
 
-export type PriceListPageQuery = ListQuery<PriceListFilters>;
-
 /**
  * `BaseController::indexSortableColumns()` — the base three plus the domain
  * columns that physically exist on `price_lists`.
@@ -51,8 +48,6 @@ export interface UserGroupFilters {
 export const USER_GROUP_FILTER_SPEC: FilterSpec<UserGroupFilters> = {
   isDefault: zeroOrOneQueryValue,
 };
-
-export type UserGroupPageQuery = ListQuery<UserGroupFilters>;
 
 /**
  * `BaseController::indexSortableColumns()` — the base three plus the domain

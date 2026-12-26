@@ -1,10 +1,4 @@
-import {
-  FilterSpec,
-  ListQuery,
-  positiveIntegerQueryValue,
-  stringQueryValue,
-  zeroOrOneQueryValue,
-} from '@shared/utils/list-query';
+import { ListQuery } from '@shared/utils/list-query';
 
 export interface CurrencyFilters {
   code: string;
@@ -12,13 +6,6 @@ export interface CurrencyFilters {
   createdBy: number;
   updatedBy: number;
 }
-
-export const CURRENCY_FILTER_SPEC: FilterSpec<CurrencyFilters> = {
-  code: stringQueryValue,
-  isActive: zeroOrOneQueryValue,
-  createdBy: positiveIntegerQueryValue,
-  updatedBy: positiveIntegerQueryValue,
-};
 
 export type CurrencyListQuery = ListQuery<CurrencyFilters>;
 

@@ -1,11 +1,6 @@
 import { ReturnRefundMethod, ReturnRefundMethodValues } from '@domain/enums/return-refund-method';
 import { ReturnStatus, ReturnStatusValues } from '@domain/enums/return-status';
-import {
-  FilterSpec,
-  ListQuery,
-  intEnumQueryValue,
-  positiveIntegerQueryValue,
-} from '@shared/utils/list-query';
+import { FilterSpec, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /**
  * `OrderReturnController::index` forwards the whole query string into
@@ -34,5 +29,3 @@ export const RETURN_FILTER_SPEC: FilterSpec<ReturnFilters> = {
   orderId: positiveIntegerQueryValue,
   userId: positiveIntegerQueryValue,
 };
-
-export type ReturnPageQuery = ListQuery<ReturnFilters>;

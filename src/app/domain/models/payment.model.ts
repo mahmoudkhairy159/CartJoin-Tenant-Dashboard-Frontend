@@ -60,11 +60,6 @@ export interface Payment {
 }
 
 /**
- * `POST /payments/{id}/approve` takes no body at all.
- */
-export type PaymentApprovePayload = Record<string, never>;
-
-/**
  * ⚠️ `PaymentStatus` gains an `expired` case (code 8) in a backend change this
  * checkout is written against but the generated enum has not absorbed yet —
  * the generator runs against the backend repo, and regenerating from the
@@ -303,8 +298,6 @@ export const RefundMethods = {
 } as const;
 
 export type RefundMethod = (typeof RefundMethods)[keyof typeof RefundMethods];
-
-export const RefundMethodValues: readonly RefundMethod[] = Object.values(RefundMethods);
 
 /**
  * `POST /refunds/{id}/settle`.

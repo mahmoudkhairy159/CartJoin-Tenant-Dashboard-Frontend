@@ -7,8 +7,7 @@ export const USER_TEXT_MAX_LENGTH = 255;
 export const USER_NAME_MAX_LENGTH = 256;
 /** `StoreUserRequest`: `name` is `required, min:6`. */
 export const USER_NAME_MIN_LENGTH_CREATE = 6;
-/** `UpdateUserRequest`: `name` is `nullable, min:3, max:255`. */
-export const USER_NAME_MIN_LENGTH_UPDATE = 3;
+
 export const USER_USERNAME_MIN_LENGTH = 6;
 
 /**
@@ -52,9 +51,4 @@ export function requiredUserNameValidators(): ValidatorFn[] {
 /** `StoreUserRequest`: `username` is `nullable, string, min:6, max:256`. */
 export function optionalUserUsernameValidators(): ValidatorFn[] {
   return [optionalTrimmedTextLengthValidator(USER_USERNAME_MIN_LENGTH, USER_NAME_MAX_LENGTH)];
-}
-
-/** `UpdateUserRequest`: `name` is `nullable, string, min:3, max:255`. */
-export function optionalUserNameValidators(): ValidatorFn[] {
-  return [optionalTrimmedTextLengthValidator(USER_NAME_MIN_LENGTH_UPDATE, USER_TEXT_MAX_LENGTH)];
 }

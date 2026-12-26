@@ -95,17 +95,6 @@ export function isShippingOriginKey(key: string): boolean {
 export const CURRENCY_SETTING_KEY = 'currency_id';
 
 /**
- * Normalises an entry's value for a form control.
- *
- * Booleans arrive already cast by `ConfigValueType::cast`, but a `null` boolean
- * is a real state — "never set" — and must not silently become `false` on a
- * screen that would then save it.
- */
-export function settingControlValue(entry: TenantSettingEntry): string | number | boolean | null {
-  return entry.value;
-}
-
-/**
  * Builds the smallest honest payload: the writable keys whose value the
  * operator actually changed.
  *

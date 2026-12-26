@@ -1321,8 +1321,6 @@
   },
   "validation": {
     "moneyFormat": "Amount with up to two decimal places, e.g. 25.00",
-    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00",
-    "moneyZero": "Enter a non-zero amount",
     "beforeToday": "Enter a date before today",
     "e164": "Use + followed by 10 to 15 digits",
     "email": "Enter a valid email",

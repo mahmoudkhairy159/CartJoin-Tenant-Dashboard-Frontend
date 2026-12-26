@@ -2,7 +2,6 @@ import { TenantVendorStatus, TenantVendorStatusValues } from '@domain/enums/tena
 import { VendorAddressType, VendorAddressTypeValues } from '@domain/enums/vendor-address-type';
 import {
   FilterSpec,
-  ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
   stringQueryValue,
@@ -28,8 +27,6 @@ export const TENANT_VENDOR_FILTER_SPEC: FilterSpec<TenantVendorFilters> = {
   vendorId: positiveIntegerQueryValue,
 };
 
-export type TenantVendorPageQuery = ListQuery<TenantVendorFilters>;
-
 export interface VendorAddressFilters {
   vendorId: number;
   type: VendorAddressType;
@@ -43,8 +40,6 @@ export const VENDOR_ADDRESS_FILTER_SPEC: FilterSpec<VendorAddressFilters> = {
   countryId: positiveIntegerQueryValue,
 };
 
-export type VendorAddressPageQuery = ListQuery<VendorAddressFilters>;
-
 export interface VendorPayoutAccountFilters {
   vendorId: number;
   /** A free-text provider name; the backend stores no enum for it. */
@@ -57,8 +52,6 @@ export const VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC: FilterSpec<VendorPayoutAccountFi
   provider: stringQueryValue,
   isVerified: zeroOrOneQueryValue,
 };
-
-export type VendorPayoutAccountPageQuery = ListQuery<VendorPayoutAccountFilters>;
 
 /** The page sizes every list in this module offers. */
 export const TENANT_VENDOR_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];
