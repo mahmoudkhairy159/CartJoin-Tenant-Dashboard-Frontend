@@ -1,0 +1,213 @@
+@use './billing-text';
+
+:host {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.billing-plan {
+  --billing-plan-ink: var(--appPrintSurfaceColor);
+  --billing-plan-surface: var(--appPrintTextColor);
+  --billing-plan-muted: color-mix(
+    in oklab,
+    var(--billing-plan-ink) 82%,
+    var(--billing-plan-surface)
+  );
+  --billing-plan-border: color-mix(
+    in oklab,
+    var(--billing-plan-ink) 22%,
+    var(--billing-plan-surface)
+  );
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 14rem;
+  min-inline-size: 0;
+  border: var(--appHairlineWidth) solid var(--billing-plan-border);
+  border-radius: var(--appRadiusCard);
+  background: var(--billing-plan-surface);
+  color: var(--billing-plan-ink);
+}
+
+.billing-plan__body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--appSpace4);
+  padding: var(--appSpace6);
+}
+
+.billing-plan__identity {
+  min-inline-size: 0;
+}
+
+.billing-plan__caption {
+  margin: 0 0 var(--appSpace2);
+  color: var(--billing-plan-muted);
+  font-size: var(--appTextSmall);
+}
+
+.billing-plan__name {
+  margin: 0;
+  color: var(--billing-plan-ink);
+  font-size: var(--appStatSize);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.billing-plan__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--appSpace1) var(--appSpace2);
+  margin: var(--appSpace3) 0 0;
+
+  bdi {
+    color: var(--billing-plan-ink);
+    font-size: var(--appTextTitle);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    color: var(--billing-plan-muted);
+    font-size: var(--appTextSmall);
+  }
+}
+
+.billing-plan__status {
+  max-inline-size: 100%;
+  padding: var(--appSpace3);
+  border: var(--appHairlineWidth) solid var(--billing-plan-border);
+  border-radius: var(--appRadiusControl);
+  background: color-mix(in oklab, var(--billing-plan-ink) 7%, var(--billing-plan-surface));
+
+  p {
+    margin: 0;
+  }
+
+  p[role='status'] {
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace2);
+    font-size: var(--appTextSmall);
+    font-weight: 600;
+  }
+}
+
+.billing-plan__status--trial {
+  color: var(--appBrand300);
+  border-color: color-mix(in oklab, currentColor 35%, var(--billing-plan-surface));
+  background: color-mix(in oklab, currentColor 8%, var(--billing-plan-surface));
+
+  p[role='status']::before {
+    content: '';
+    flex: none;
+    inline-size: var(--appUnreadDotSize);
+    block-size: var(--appUnreadDotSize);
+    border-radius: var(--appRadiusPill);
+    background: currentColor;
+  }
+}
+
+.billing-plan__status .billing-plan__deadline {
+  margin-block-start: var(--appSpace1);
+  color: var(--billing-plan-muted);
+  font-size: var(--appTextMeta);
+  overflow-wrap: anywhere;
+}
+
+.billing-plan__alerts:not(:empty) {
+  padding-inline: var(--appSpace6);
+}
+
+.billing-plan__alerts > .billing-caption {
+  color: var(--billing-plan-muted);
+}
+
+.billing-plan__alerts > app-action-button {
+  margin-block-end: var(--appSpace3);
+}
+
+.billing-plan__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--appSpace2) var(--appSpace4);
+  padding-block: var(--appSpace1);
+  padding-inline: var(--appSpace6);
+  border-block-start: var(--appHairlineWidth) solid var(--billing-plan-border);
+
+  p {
+    display: flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    gap: var(--appSpace2);
+    margin: 0;
+    color: var(--billing-plan-muted);
+    font-size: var(--appTextSmall);
+  }
+
+  .billing-plan__sales--enabled {
+    color: var(--billing-plan-ink);
+
+    i {
+      color: color-mix(in oklab, var(--appPositiveColor) 45%, var(--billing-plan-ink));
+    }
+  }
+}
+
+.billing-plan__cancel {
+  min-block-size: var(--appTouchTarget);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--billing-plan-muted);
+  font-size: var(--appTextSmall);
+  text-decoration: underline;
+  text-underline-offset: var(--appSpace1);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--billing-plan-ink);
+  }
+
+  &:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appBrand300);
+    outline-offset: var(--appSpace1);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+@media (max-width: 48rem) {
+  .billing-plan {
+    min-block-size: 0;
+  }
+
+  .billing-plan__body {
+    padding: var(--appSpace4);
+  }
+
+  .billing-plan__alerts,
+  .billing-plan__footer {
+    padding-inline: var(--appSpace4);
+  }
+
+  .billing-plan__name,
+  .billing-plan__price bdi {
+    font-size: var(--appTextTitle);
+  }
+
+  .billing-plan__footer p {
+    flex-basis: auto;
+    min-block-size: var(--appTouchTarget);
+  }
+}

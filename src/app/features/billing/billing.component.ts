@@ -38,10 +38,12 @@ import { EntitySelectComponent, EntitySelectSource } from '@shared/components/en
 import type { DropdownOption } from '@domain/models/dropdown-option.model';
 import { BillingApiService, type AutomaticRenewalState, type CapacityPacks } from './billing-api.service';
 import { BillingNotificationSettingsComponent } from './billing-notification-settings.component';
+import { BillingCurrentPlanComponent } from './billing-current-plan.component';
 import {
   BillingOverview,
   BillingPage,
   BillingPlan,
+  billingPlanName,
   billingPlanOptions,
   BillingQuote,
   BillingInvoice,
@@ -69,6 +71,7 @@ interface QuoteReview {
     TranslatePipe,
     HasPermissionDirective,
     LocalDateTimePipe,
+    BillingCurrentPlanComponent,
     BillingNotificationSettingsComponent,
     ActionButtonComponent,
     AlertComponent,
@@ -275,7 +278,7 @@ export class BillingComponent {
     });
   }
   planName(plan: BillingPlan): string {
-    return plan.translations[this.i18n.language()]?.name ?? plan.name;
+    return billingPlanName(plan, this.i18n.language());
   }
   readonly steps = computed(() =>
     Object.entries(this.readiness()?.steps ?? {}).map(([key, complete]) => ({ key, complete })),
