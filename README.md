@@ -46,6 +46,7 @@ Staff with `reports.show` can open **Banner performance** from **Banners** or
 - **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls
 - **Permission editor** — the assignable catalogue comes from `GET /permissions`; custom roles hydrate their permission lists lazily
 - **Same design language** — shared components are ported from the admin dashboard; no second design system
+- **Restored filters** — the [filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) resolves entity names through `@cartjoin/dashboard-core/entity-filter-labels`. A brand or category chip shows its selected ID until the name is available. Changing the dashboard language refreshes the name even when the ID stays the same. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover saved views and English to Arabic switching.
 
 ## Run locally
 
@@ -74,10 +75,12 @@ bun run test --watch=false
 | `bunx ng build` | Production build |
 | `bunx ng test` | Vitest suite |
 | `bun run gen:types` | Regenerate enums and permission keys from the backend |
-| `bun run gen:types:check` | Fail if the generated files have drifted |
+| `bun run gen:types:check` | Check enums and tenant permission keys against Laravel |
+| `bun run gen:icons` | Rebuild the Remix Icon subset from the app and dashboard-core |
+| `bun run gen:icons:check` | Check the committed icon subset against those sources |
 | `bun run i18n:merge` | Merge per-feature i18n fragments into the two catalogues |
 
-Point the generator at a backend elsewhere with `--backend <path>` or `BACKEND_REPO_PATH`.
+The type generator looks for `../CartJoin-Backend` by default. Use `--backend <path>` or `BACKEND_REPO_PATH` to select a different checkout. [CI](.github/workflows/ci.yml) pins a backend revision and runs both read-only generator checks.
 
 ## Structure
 
@@ -97,8 +100,9 @@ scripts/       code generation and i18n tooling
 
 ## Generated files
 
-`src/app/domain/enums/**` and `src/app/core/authorization/permission-keys.ts` are generated from the
-backend and committed. Never edit them by hand; re-run `bun run gen:types` after a backend change.
+Run `bun run gen:types` after changes to Laravel enums or `config/tenant_acl.php`. Review and commit the generated files under `src/app/domain/enums/` and `src/app/core/authorization/permission-keys.ts`. Each file keeps the backend revision that last changed its contents.
+
+Run `bun run gen:icons` after changing icon references or updating dashboard-core. Commit the resulting changes to `src/styles/_remixicon-subset.scss`.
 
 ## Conventions
 

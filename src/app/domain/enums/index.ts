@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 65e49689. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 257f5b5d. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
 
@@ -48,6 +48,7 @@ export * from './customer-session-surface';
 export * from './discovery-status';
 export * from './dispatch-evidence';
 export * from './export-job-status';
+export * from './feature-release-status';
 export * from './flash-sale-allocation-status';
 export * from './flash-sale-proposal-status';
 export * from './flash-sale-status';
@@ -104,6 +105,9 @@ export * from './merchant-lifecycle-event-kind';
 export * from './merchant-workspace-event-kind';
 export * from './navigation-menu-item-link-type';
 export * from './notification-action';
+export * from './notification-campaign-status';
+export * from './notification-delivery-channel';
+export * from './notification-delivery-status';
 export * from './notification-target';
 export * from './notification-topic';
 export * from './notification-type';
@@ -147,6 +151,7 @@ export * from './product-type';
 export * from './promotion-condition-kind';
 export * from './promotion-reward-kind';
 export * from './promotion-status';
+export * from './queue-operation-status';
 export * from './recommendation-exclusion-scope';
 export * from './recommendation-placement';
 export * from './recommendation-rail';
@@ -198,8 +203,10 @@ export * from './statement-export-status';
 export * from './statement-export-type';
 export * from './storefront-publication-scope';
 export * from './subscription-status';
+export * from './support-ticket-activity-type';
 export * from './support-ticket-priority';
 export * from './support-ticket-status';
+export * from './support-ticket-topic';
 export * from './support-ticket-visibility';
 export * from './tax-treatment';
 export * from './tenant-admin-address-type';

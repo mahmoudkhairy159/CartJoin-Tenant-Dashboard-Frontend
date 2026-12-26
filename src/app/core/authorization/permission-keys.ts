@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
 // GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**) at commit 60459349. Regenerate with:
+// Source: Laravel backend (Modules/**) at commit 257f5b5d. Regenerate with:
 //   bun run gen:types
 // ---------------------------------------------------------------------------
-// 332 permission keys from 46 module tenant_acl.php files,
+// 333 permission keys from 46 module tenant_acl.php files,
 // plus 1 enforced-but-uncatalogued key(s).
 // Tenant surface only — acl.php (platform admin) / vendor_acl.php are out of scope.
 
@@ -387,8 +387,8 @@ export type PermissionKey =
   | 'wallet.reconciliation.resolve'
   | 'wallet.reconciliation.show'
   // Webhook
-  | 'webhook-deliveries.retry'
   | 'webhook-deliveries.diagnostics'
+  | 'webhook-deliveries.retry'
   | 'webhook-deliveries.show'
   | 'webhooks.create'
   | 'webhooks.destroy'
@@ -725,8 +725,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.liability.show',
   'wallet.reconciliation.resolve',
   'wallet.reconciliation.show',
-  'webhook-deliveries.retry',
   'webhook-deliveries.diagnostics',
+  'webhook-deliveries.retry',
   'webhook-deliveries.show',
   'webhooks.create',
   'webhooks.destroy',

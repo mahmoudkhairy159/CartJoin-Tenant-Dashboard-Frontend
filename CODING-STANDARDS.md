@@ -62,6 +62,12 @@ this file covers UI/UX and component authorship.
 - Permissions via `*appHasPermission` and generated keys from
   `@core/authorization/permission-keys`; never hand-written, never parsed.
 
+## Generated files
+- Run `bun run gen:types` for enum or tenant ACL changes. Use
+  `bun run gen:types:check --permissions-only` to verify just the tenant keys.
+- Run `bun run gen:icons` for icon changes in the app or dashboard-core.
+  CI runs `bun run gen:types:check` and `bun run gen:icons:check`.
+
 ## Verification gates (in order)
 1. `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit`
    (necessary, NOT sufficient — templates surface errors only at ng build)
