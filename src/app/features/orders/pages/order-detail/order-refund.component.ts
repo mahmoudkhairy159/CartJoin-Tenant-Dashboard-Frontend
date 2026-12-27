@@ -16,7 +16,7 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { newIdempotencyKey } from '@shared/utils/idempotency';
 
-const AMOUNT_PATTERN = /^(?!0(?:[.]0{1,2})?$)\d+(?:[.]\d{1,2})?$/;
+const AMOUNT_PATTERN = /^(?!0+(?:[.]0{1,2})?$)\d+(?:[.]\d{1,2})?$/;
 const REASON_MAX = 1000;
 
 /**

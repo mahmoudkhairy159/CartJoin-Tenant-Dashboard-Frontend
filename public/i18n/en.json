@@ -4510,7 +4510,7 @@
       },
       "empty": {
         "title": "No refunds yet",
-        "description": "Refunds are raised from an order, and each one appears here once it is"
+        "description": "Refunds appear here as soon as they’re created on the order page."
       },
       "filteredEmpty": {
         "title": "No refunds match these filters",

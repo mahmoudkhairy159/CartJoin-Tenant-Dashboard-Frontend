@@ -65,6 +65,10 @@ Platform staff manage bulk customer identity imports. The store dashboard export
 
 Stock changes use one line per variant. The API returns indexed validation errors and applies the full adjustment atomically. Location edits send English and optional Arabic names. Leaving the Arabic key out preserves it. Sending an explicit null clears it.
 
+### Order refunds
+
+Open the order to preview a refund. Enter a positive quantity for at least one item and a positive amount with up to two decimal places. The form rejects zero even with leading zeros. Check the preview before confirming. If the request times out, retry without editing the form to reuse its idempotency key. Track the result in **Refunds**.
+
 ## Engineering notes
 
 - **Scoped by construction** — a lint-enforced test (`no-tenant-scope.spec`) fails the suite if any file reintroduces a `tenant_id` payload, `?tenantId=` filter or `X-Tenant-ID` header outside the five pre-token auth calls

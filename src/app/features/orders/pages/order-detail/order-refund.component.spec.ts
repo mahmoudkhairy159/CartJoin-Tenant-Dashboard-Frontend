@@ -139,6 +139,25 @@ describe('OrderRefundComponent', () => {
     return recorded[1];
   }
 
+  it('rejects padded zero amounts before preview without rejecting a positive minor unit', () => {
+    const component = render();
+    component.quantities.set({ 11: 1 });
+    const api = TestBed.inject(PaymentsApiService);
+
+    for (const amount of ['0', '00', '00.0', '000.00', ' 00.00 ']) {
+      component.amount.set(amount);
+      component.preview();
+    }
+    expect(api.previewRefund).not.toHaveBeenCalled();
+
+    component.amount.set('00.01');
+    component.preview();
+    expect(api.previewRefund).toHaveBeenCalledExactlyOnceWith(
+      4,
+      expect.objectContaining({ amount: '00.01' }),
+    );
+  });
+
   it('caps lines at the preview refundable quantity and refuses amounts above total refundable', () => {
     const component = render();
     component.quantities.set({ 11: 3 });
