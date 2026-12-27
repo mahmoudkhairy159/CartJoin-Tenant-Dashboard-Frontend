@@ -29,9 +29,10 @@ describe('ToastService', () => {
     });
   });
 
-  it('opens a snackbar with a translated action and announces politely', () => {
+  it('opens a snackbar with a translated action and announces politely', async () => {
     TestBed.inject(ToastService).success('Saved');
 
+    await vi.waitFor(() => expect(snackBar.openFromComponent).toHaveBeenCalled());
     expect(snackBar.openFromComponent).toHaveBeenCalledWith(
       ToastComponent,
       expect.objectContaining({
@@ -48,11 +49,12 @@ describe('ToastService', () => {
     expect(announcer.announce).toHaveBeenCalledWith('Saved', 'polite');
   });
 
-  it('prefers the latest backend success message over a fallback key', () => {
+  it('prefers the latest backend success message over a fallback key', async () => {
     apiMessages.consume.mockReturnValue('FAQ updated.');
 
     TestBed.inject(ToastService).success('faqs.form.updated');
 
+    await vi.waitFor(() => expect(snackBar.openFromComponent).toHaveBeenCalled());
     expect(snackBar.openFromComponent).toHaveBeenCalledWith(
       ToastComponent,
       expect.objectContaining({
@@ -61,17 +63,38 @@ describe('ToastService', () => {
     );
   });
 
-  it('announces errors assertively so they are not missed', () => {
-    TestBed.inject(ToastService).error('Boom');
+  it('preserves server and localized messages when the overlay is unavailable', async () => {
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    snackBar.openFromComponent.mockImplementation(() => {
+      throw new Error('Overlay unavailable');
+    });
+    try {
+      apiMessages.consume.mockReturnValue('تم الحفظ');
+      const service = TestBed.inject(ToastService);
+      service.success('faqs.form.updated');
+      service.error('تعذر الاتصال');
 
-    expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive');
+      await vi.waitFor(() => expect(alert).toHaveBeenCalledTimes(2));
+      expect(alert).toHaveBeenCalledWith('تم الحفظ');
+      expect(alert).toHaveBeenCalledWith('تعذر الاتصال');
+    } finally {
+      alert.mockRestore();
+      snackBar.openFromComponent.mockReset();
+    }
   });
 
-  it('keeps errors on screen until dismissed while success toasts time out', () => {
+  it('announces errors assertively so they are not missed', async () => {
+    TestBed.inject(ToastService).error('Boom');
+
+    await vi.waitFor(() => expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive'));
+  });
+
+  it('keeps errors on screen until dismissed while success toasts time out', async () => {
     const service = TestBed.inject(ToastService);
     service.error('Boom');
     service.success('Saved');
 
+    await vi.waitFor(() => expect(snackBar.openFromComponent).toHaveBeenCalledTimes(2));
     const [errorCall, successCall] = snackBar.openFromComponent.mock.calls;
     expect(errorCall?.[1].duration).toBeUndefined();
     expect(successCall?.[1].duration).toBe(5000);

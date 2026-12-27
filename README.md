@@ -167,7 +167,11 @@ scripts/       code generation and i18n tooling
 
 Run `bun run gen:types` after changes to Laravel enums or `config/tenant_acl.php`. Review and commit the generated files under `src/app/domain/enums/` and `src/app/core/authorization/permission-keys.ts`. Each file keeps the backend revision that last changed its contents.
 
-Run `bun run gen:icons` after changing icon references or updating dashboard-core. Commit the resulting changes to `src/styles/_remixicon-subset.scss`.
+After changing icon references or updating dashboard-core, run `bun run gen:icons` with `uv` installed. Commit both `src/styles/_remixicon-subset.scss` and `src/styles/remixicon-subset.woff2`. The generator includes icons used by RTL styles. CI checks the source and output hashes without running Python.
+
+## Dashboard loading
+
+Startup loads the selected translation file. If Arabic is unavailable at startup, the app tries English and keeps the saved preference for the next visit. Keep the English and Arabic keys in sync. The browser selects WOFF2 fonts by Unicode range. Charts reserve their layout space and load the renderer when they enter the viewport. Test a cold login and a chart page in each language after changing these paths.
 
 ## Conventions
 

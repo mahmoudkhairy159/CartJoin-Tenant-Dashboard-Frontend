@@ -1,7 +1,7 @@
 import { Directionality } from '@angular/cdk/bidi';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { Observable, Subject, of } from 'rxjs';
 
 import { onDashboardLanguageChange } from '@cartjoin/dashboard-core';
@@ -176,15 +176,23 @@ describe('i18n and direction services', () => {
       expect(toast.error).toHaveBeenCalledWith('nav.languageSwitchFailed');
     });
 
-    it('abandons a pending switch when the current language is chosen again', () => {
-      configure();
+    it('keeps the visible language when a cancelled catalogue arrives late', () => {
+      const arabic = new Subject<{ greeting: string }>();
+      const loader = {
+        getTranslation: (lang: string) => (lang === 'ar' ? arabic : of({ greeting: 'Hello' })),
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
+        ],
+      });
       const i18n = TestBed.inject(I18nService);
-      const catalogue = holdCatalogue('ar');
-
       i18n.use('ar');
       i18n.use('en');
-      catalogue.next({});
+      arabic.next({ greeting: 'مرحبا' });
+      arabic.complete();
 
+      expect(i18n.instant('greeting')).toBe('Hello');
       expect(i18n.language()).toBe('en');
       expect(document.documentElement.dir).toBe('ltr');
       expect(i18n.switching()).toBe(false);
@@ -281,17 +289,26 @@ describe('i18n and direction services', () => {
       expect(i18n.switching()).toBe(false);
     });
 
-    it('preloads the other catalogue at idle so a later switch is near-instant', () => {
+    it.each(['en', 'ar'] as const)('loads only the selected %s catalogue at boot', (lang) => {
       vi.useFakeTimers();
-      const loader = { getTranslation: vi.fn(() => of({ nav: { language: 'اللغة' } })) };
-      configure([{ provide: TranslateLoader, useValue: loader }]);
+      localStorage.setItem('ui.language', JSON.stringify(lang));
+      configure();
       TestBed.inject(I18nService);
-
-      expect(loader.getTranslation).not.toHaveBeenCalled();
       vi.advanceTimersByTime(5000);
+      expect(translate.use).toHaveBeenCalledExactlyOnceWith(lang);
+      expect(translate.setFallbackLang).not.toHaveBeenCalled();
+    });
 
-      expect(loader.getTranslation).toHaveBeenCalledWith('ar');
-      expect(translate.setTranslation).toHaveBeenCalledWith('ar', { nav: { language: 'اللغة' } });
+    it('falls back to English on an unavailable Arabic file and keeps the preference', () => {
+      localStorage.setItem('ui.language', JSON.stringify('ar'));
+      const arabic = holdCatalogue('ar');
+      configure();
+      const i18n = TestBed.inject(I18nService);
+      arabic.error(new Error('offline'));
+      expect(translate.use).toHaveBeenLastCalledWith('en');
+      expect(i18n.language()).toBe('en');
+      expect(document.documentElement.dir).toBe('ltr');
+      expect(localStorage.getItem('ui.language')).toBe(JSON.stringify('ar'));
     });
   });
 });

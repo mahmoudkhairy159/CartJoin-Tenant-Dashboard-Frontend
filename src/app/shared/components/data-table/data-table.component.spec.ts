@@ -5,9 +5,12 @@ import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
 
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { signInWith } from '../../../../testing/session.stub';
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
   DataTableActionsDirective,
@@ -40,9 +43,12 @@ describe('DataTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DataTableComponent, DataTableHostComponent],
-      providers: [provideNoopAnimations()],
+      providers: [provideNoopAnimations(), provideTranslateService()],
     }).compileComponents();
 
+    const translator = TestBed.inject(TranslateService);
+    translator.setTranslation('en', { table: { columns: { id: 'ID' } } });
+    translator.setTranslation('ar', { table: { columns: { id: 'المعرّف' } } });
     fixture = TestBed.createComponent(DataTableComponent<Row>);
     fixture.componentRef.setInput('columns', columns);
     fixture.componentRef.setInput('data', page);
@@ -79,6 +85,12 @@ describe('DataTableComponent', () => {
     expect(host.querySelector('th.mat-column-id')?.textContent?.trim()).toBe('ID');
     expect(host.querySelector('td.mat-column-id')?.textContent?.trim()).toBe('1');
     expect(host.querySelector('.tagus-table-card')?.textContent).toContain('ID');
+
+    TestBed.inject(I18nService).use('ar');
+    fixture.detectChanges();
+    expect(host.querySelector('th.mat-column-id')?.textContent?.trim()).toBe('المعرّف');
+    expect(host.querySelector('.tagus-table-card')?.textContent).toContain('المعرّف');
+    TestBed.inject(I18nService).use('en');
   });
 
   it('keeps identifier-free summary rows free of an empty ID column', () => {
@@ -334,7 +346,7 @@ describe('DataTableComponent', () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [ReferencedCellHostComponent],
-        providers: [provideNoopAnimations(), provideRouter([])],
+        providers: [provideNoopAnimations(), provideRouter([]), provideTranslateStub()],
       }).compileComponents();
       signInWith(['tenant-admins.show']);
     });

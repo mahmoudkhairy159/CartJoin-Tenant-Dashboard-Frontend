@@ -23,7 +23,6 @@
         "@ngx-translate/core": "^18.0.0",
         "@ngx-translate/http-loader": "^18.0.0",
         "apexcharts": "^6.10.0",
-        "ng-apexcharts": "^3.0.0",
         "ngx-quill": "^31.0.1",
         "quill": "2.0.2",
         "remixicon": "^4.9.1",
@@ -921,8 +920,6 @@
     "nanoid": ["nanoid@3.3.20", "", { "bin": { "nanoid": "bin/nanoid.cjs" } }, "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ=="],
 
     "natural-compare": ["natural-compare@1.4.0", "", {}, "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw=="],
-
-    "ng-apexcharts": ["ng-apexcharts@3.2.0", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "@angular/common": ">=20.0.0", "@angular/core": ">=20.0.0", "apexcharts": "^6.0.0 || ^7.0.0 || ^8.0.0", "rxjs": "^7.8.2" } }, "sha512-c9rsxSRyOkObw7GK2x77iQqll/RhNYgD6G9RZQhlp9O4YJR2Uv+QzPou6t3B+BSNtB3fCRZAbuQGsr/y9B9y0g=="],
 
     "ngx-quill": ["ngx-quill@31.0.1", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/core": "^22.0.0", "quill": "^2.0.0", "rxjs": "^7.0.0" } }, "sha512-VbLCTrkdTox9KfO+q9rmnSB09tby75kpWQX007xljhjySBdWsDYAskvQ32RA7HucZCkREMlKX9gk40lg5L98iA=="],
 

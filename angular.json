@@ -22,35 +22,23 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["**/.*", "**/.*/**"]
               }
             ],
-            "styles": [
-              "node_modules/@fontsource/ibm-plex-sans/400.css",
-              "node_modules/@fontsource/ibm-plex-sans/500.css",
-              "node_modules/@fontsource/ibm-plex-sans/600.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/500.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
-              "node_modules/@fontsource/ibm-plex-mono/400.css",
-              "node_modules/@fontsource/ibm-plex-mono/500.css",
-              "node_modules/@fontsource/fraunces/500.css",
-              "src/styles.scss"
-            ],
+            "styles": ["src/styles.scss"],
             "security": {
               "allowedHosts": []
             },
-            "allowedCommonJsDependencies": [
-              "quill-delta"
-            ]
+            "allowedCommonJsDependencies": ["quill-delta"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.22MB",
-                  "maximumError": "1.4MB"
+                  "maximumWarning": "950kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -89,9 +77,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "setupFiles": [
-              "src/testing/setup.ts"
-            ]
+            "setupFiles": ["src/testing/setup.ts"]
           }
         }
       }

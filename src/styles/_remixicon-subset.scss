@@ -4,6 +4,7 @@
 // references. Regenerate with:
 //   bun run gen:icons
 // ---------------------------------------------------------------------------
+// Icon font and source glyphs: 10710ce5b7d5a1a34f74e4c594ebfba8cd56e07473ff14eb1d8e7c9c4bb75dbe
 /*
 * Remix Icon v4.9.1
 * https://remixicon.com
@@ -16,12 +17,7 @@
 */
 @font-face {
   font-family: "remixicon";
-  src: url('../../node_modules/remixicon/fonts/remixicon.eot?t=1769685282643'); /* IE9*/
-  src: url('../../node_modules/remixicon/fonts/remixicon.eot?t=1769685282643#iefix') format('embedded-opentype'), /* IE6-IE8 */
-  url("../../node_modules/remixicon/fonts/remixicon.woff2?t=1769685282643") format("woff2"),
-  url("../../node_modules/remixicon/fonts/remixicon.woff?t=1769685282643") format("woff"),
-  url('../../node_modules/remixicon/fonts/remixicon.ttf?t=1769685282643') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+*/
-  url('../../node_modules/remixicon/fonts/remixicon.svg?t=1769685282643#remixicon') format('svg'); /* iOS 4.1- */
+  src: url('./remixicon-subset.woff2') format('woff2');
   font-display: swap;
 }
 

@@ -39,7 +39,6 @@
     "@ngx-translate/core": "^18.0.0",
     "@ngx-translate/http-loader": "^18.0.0",
     "apexcharts": "^6.10.0",
-    "ng-apexcharts": "^3.0.0",
     "ngx-quill": "^31.0.1",
     "quill": "2.0.2",
     "remixicon": "^4.9.1",

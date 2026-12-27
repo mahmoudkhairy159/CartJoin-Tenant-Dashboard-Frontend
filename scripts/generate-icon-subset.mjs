@@ -4,11 +4,8 @@
  * `[class^="ri-"]` rule, the sizing helpers, and **only the icon classes this
  * application actually references**.
  *
- * Why: `remixicon/fonts/remixicon.css` declares ~3,200 icon classes and weighs
- * 156 kB of the 509 kB initial stylesheet. This dashboard uses ~170 of them, so
- * ~150 kB of the CSS every operator downloads is rules for icons that never
- * appear. The font file itself is unchanged — it is fetched on demand and is
- * not part of the initial bundle — so this is purely about the rules.
+ * The matching WOFF2 contains only the glyphs used here, including mirrored
+ * arrows in RTL styles. Only regeneration requires uv and FontTools.
  *
  * Collect literal `ri-*` tokens from the app and the installed dashboard-core
  * templates. Keep icon names literal so a new reference is visible to --check.
@@ -18,6 +15,8 @@
  *   bun run gen:icons:check
  */
 
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_CSS = fileURLToPath(import.meta.resolve('remixicon/fonts/remixicon.css'));
 const OUTPUT = join(ROOT, 'src', 'styles', '_remixicon-subset.scss');
+const FONT = join(dirname(OUTPUT), 'remixicon-subset.woff2');
+const SOURCE_FONT = join(dirname(SOURCE_CSS), 'remixicon.ttf');
 const APP = join(ROOT, 'src');
 const CORE = join(ROOT, 'node_modules', '@cartjoin', 'dashboard-core', 'dist');
 const SCAN_EXTENSIONS = ['.ts', '.html', '.scss', '.css', '.js', '.mjs'];
@@ -34,6 +35,7 @@ const IGNORED = new Set([OUTPUT]);
 
 const checkOnly = process.argv.includes('--check');
 
+const codepoints = new Set();
 const used = collectUsedIcons();
 const generated = buildSubset(used);
 
@@ -70,6 +72,11 @@ function collectUsedIcons() {
     }
 
     const source = readFileSync(file, 'utf8');
+    if (file.endsWith('.scss') || file.endsWith('.css')) {
+      for (const match of source.matchAll(/content:\s*['"]\\([e-f][a-f0-9]{3})['"]/gi)) {
+        codepoints.add(match[1].toLowerCase());
+      }
+    }
     for (const match of source.matchAll(/\bri-[a-z0-9-]+/g)) {
       icons.add(match[0]);
     }
@@ -105,21 +112,23 @@ function buildSubset(used) {
     fail('Could not find any icon rule in remixicon.css — the vendor file changed shape.');
   }
 
-  // The vendor `url()`s are relative to `node_modules/remixicon/fonts/`. This
-  // file lives in `src/styles/`, and the esbuild builder resolves `url()`
-  // against the containing stylesheet — so each one is rewritten to reach the
-  // package from here. The font binaries themselves are untouched.
   const preamble = css
     .slice(0, firstIcon)
-    .replace(/url\((['"]?)remixicon/g, "url($1../../node_modules/remixicon/fonts/remixicon")
+    .replace(
+      /  src: url\([\s\S]*?(?=  font-display:)/,
+      "  src: url('./remixicon-subset.woff2') format('woff2');\n",
+    )
     .trimEnd();
   const kept = [];
   const seen = new Set();
 
-  for (const match of css.matchAll(/^\.(ri-[a-z0-9-]+):before \{ content: "(\\[0-9a-f]+)"; \}$/gm)) {
+  for (const match of css.matchAll(
+    /^\.(ri-[a-z0-9-]+):before \{ content: "(\\[0-9a-f]+)"; \}$/gm,
+  )) {
     const [, name, content] = match;
     if (used.has(name) && !seen.has(name)) {
       seen.add(name);
+      codepoints.add(content.slice(1));
       kept.push(`.${name}:before { content: "${content}"; }`);
     }
   }
@@ -133,6 +142,7 @@ function buildSubset(used) {
     '// references. Regenerate with:',
     '//   bun run gen:icons',
     '// ---------------------------------------------------------------------------',
+    fontSignature(),
     preamble,
     '',
     `// ${kept.length} icon classes in use.`,
@@ -151,9 +161,17 @@ function buildSubset(used) {
 
 /** `ri-lg`, `ri-fw`, `ri-spin`… are sizing/rotation helpers, not icons. */
 function isHelperClass(name) {
-  return ['ri-lg', 'ri-xl', 'ri-xxs', 'ri-xs', 'ri-sm', 'ri-1x', 'ri-2x', 'ri-3x', 'ri-fw'].includes(
-    name,
-  );
+  return [
+    'ri-lg',
+    'ri-xl',
+    'ri-xxs',
+    'ri-xs',
+    'ri-sm',
+    'ri-1x',
+    'ri-2x',
+    'ri-3x',
+    'ri-fw',
+  ].includes(name);
 }
 
 function countDeclaredIcons() {
@@ -168,4 +186,35 @@ function normalise(text) {
 function fail(message) {
   console.error(`[31mfail[0m   ${message}`);
   process.exit(1);
+}
+
+/** Bind the output to the installed font and exact glyph set, without invoking
+ * Python during CI or a normal application build. */
+function fontSignature() {
+  const unicodes = [...codepoints].sort().join(',');
+  if (!checkOnly) {
+    execFileSync(
+      'uv',
+      [
+        'run',
+        '--no-project',
+        '--with',
+        'fonttools[woff]==4.69.1',
+        'pyftsubset',
+        SOURCE_FONT,
+        '--flavor=woff2',
+        '--no-recalc-timestamp',
+        '--no-ignore-missing-unicodes',
+        '--unicodes=' + unicodes,
+        '--output-file=' + FONT,
+      ],
+      { stdio: 'inherit' },
+    );
+  }
+  const signature = createHash('sha256')
+    .update(readFileSync(SOURCE_FONT))
+    .update(unicodes)
+    .update(readFileSync(FONT))
+    .digest('hex');
+  return '// Icon font and source glyphs: ' + signature;
 }
