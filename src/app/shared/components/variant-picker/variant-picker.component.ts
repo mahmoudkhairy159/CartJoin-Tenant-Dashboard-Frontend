@@ -22,7 +22,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, of, tap } from 'rxjs';
+import { Subscription, catchError, finalize, of } from 'rxjs';
 
 import { ProductVariant } from '@domain/models/product-variant.model';
 import { ProductsApiService } from '@features/products/services/products-api.service';
@@ -98,6 +98,7 @@ let nextVariantPickerId = 0;
 export class VariantPickerComponent implements ControlValueAccessor {
   private readonly products = inject(ProductsApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private variantRequest?: Subscription;
 
   readonly compact = input(false);
   readonly choosingProduct = signal(false);
@@ -202,6 +203,8 @@ export class VariantPickerComponent implements ControlValueAccessor {
   }
 
   private loadVariants(productId: number | null, preserve = false): void {
+    this.variantRequest?.unsubscribe();
+    this.variants.set([]);
     if (!preserve) {
       this.variantControl.setValue(null, { emitEvent: false });
       this.onChange(null);
@@ -209,30 +212,22 @@ export class VariantPickerComponent implements ControlValueAccessor {
       this.selectedProduct.set(null);
     }
 
-    if (productId === null) {
-      this.variants.set([]);
-      return;
-    }
+    if (productId === null) return;
 
     this.loading.set(true);
-    this.products
+    this.variantRequest = this.products
       .variants(productId)
       .pipe(
-        tap((variants) => {
-          this.variants.set(variants ?? []);
-          this.unresolved.set(
-            this.variantControl.value != null &&
-              !variants?.some((variant) => variant.id === this.variantControl.value),
-          );
-          this.loading.set(false);
-        }),
-        catchError(() => {
-          this.variants.set([]);
-          this.loading.set(false);
-          return of(undefined);
-        }),
+        catchError(() => of(undefined)),
+        finalize(() => this.loading.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe();
+      .subscribe((variants) => {
+        this.variants.set(variants ?? []);
+        this.unresolved.set(
+          this.variantControl.value != null &&
+            !variants?.some((variant) => variant.id === this.variantControl.value),
+        );
+      });
   }
 }

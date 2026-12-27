@@ -195,6 +195,33 @@ describe('VariantPickerComponent', () => {
     expect(reference.querySelector('a')).toBeNull();
   });
 
+  it('cancels stale variant reads when changing or clearing the product', () => {
+    setUp();
+    picker().productControl.setValue(7);
+    const first = http.expectOne((r) => r.url === apiUrl('/product/products/7/variants'));
+    picker().productControl.setValue(8);
+    const second = http.expectOne((r) => r.url === apiUrl('/product/products/8/variants'));
+    expect(first.cancelled).toBe(true);
+    expect(picker().loading()).toBe(true);
+
+    picker().productControl.setValue(null);
+    expect(second.cancelled).toBe(true);
+    expect(picker().loading()).toBe(false);
+    expect(picker().variants()).toEqual([]);
+  });
+
+  it('removes old variants immediately while a different product loads', () => {
+    setUp();
+    picker().productControl.setValue(7);
+    http
+      .expectOne((r) => r.url === apiUrl('/product/products/7/variants'))
+      .flush(variantPage([variant()]));
+
+    picker().productControl.setValue(8);
+    expect(picker().variants()).toEqual([]);
+    expect(picker().loading()).toBe(true);
+  });
+
   it('empties the options when the product is cleared', () => {
     setUp();
 

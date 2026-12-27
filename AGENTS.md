@@ -140,12 +140,14 @@ bun run gen:types
 bun run gen:types:check
 ```
 
-`scripts/generate-backend-types.mjs` resolves the backend as `--backend <path>` >
-`--backend` > `BACKEND_REPO_PATH` > the legacy default checkout paths. Set `BACKEND_REPO_PATH` to `../CartJoin-Backend` for this workspace. The generator emits:
+`scripts/generate-backend-types.mjs` checks `--backend <path>` first, then
+`BACKEND_REPO_PATH`, then the sibling and local `CartJoin-Backend` checkouts,
+followed by their legacy names. This workspace uses `../CartJoin-Backend`.
 
-- `src/app/domain/enums/*.ts` — 131 enums, each with a const object, value union, label map and type
-  guard, preserving int vs string backing (110 int, 21 string)
-- `src/app/core/authorization/permission-keys.ts` — the 259-key `PermissionKey` union
+- `src/app/domain/enums/*.ts` — generated enums preserving the PHP backing types.
+  The current inventory is in `src/app/domain/enums/index.ts`.
+- `src/app/core/authorization/permission-keys.ts` — the tenant `PermissionKey` union
+  and the generated catalogue count.
 
 **These files are committed and must never be hand-edited.** Re-run after any backend change; the
 banner records the backend commit the output was generated from.
@@ -174,7 +176,7 @@ Do not invent one for these; gating them breaks screens the operator is allowed 
 
 ## Stack
 
-- **Angular 22.1**, standalone components, **zoneless**, `bootstrapApplication()`
+- **Angular 22**, standalone components, **zoneless**, `bootstrapApplication()`
 - `@angular/build:application` builder (not Webpack), no SSR
 - **Vitest** (`@angular/build:unit-test`) — not Karma/Jasmine
 - **Bun** (`packageManager: bun`). The admin dashboard uses npm; this repo does not.

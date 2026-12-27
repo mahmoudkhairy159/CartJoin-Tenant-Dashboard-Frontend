@@ -25,7 +25,7 @@
         [source]="productSource"
         [compact]="compact()"
         [selectedOption]="selectedProduct()"
-        (selectedOptionChange)="selectedProduct.set($event); choosingProduct.set(false)"
+        (selectedOptionChange)="selectedProduct.set($event); choosingProduct.set(!$event)"
       />
     }
   </div>

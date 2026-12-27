@@ -410,12 +410,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   onSearchInput(event: Event): void {
     const inputElement = event.target as HTMLInputElement;
+    const hadSelection = this.selectedId() !== null;
     this.resolveSubscription?.unsubscribe();
     this.searchText.set(inputElement.value);
     this.selectedId.set(null);
     this.pendingResolveId = null;
     this.lastEmittedValue = null;
     this.onChange(null);
+    if (hadSelection) this.selectedOptionChange.emit(null);
     this.loadOptions(toEntitySelectQuery(inputElement.value), true);
   }
 

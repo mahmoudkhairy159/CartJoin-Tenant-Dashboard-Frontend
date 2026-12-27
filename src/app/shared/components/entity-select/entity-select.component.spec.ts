@@ -387,6 +387,22 @@ describe('EntitySelectComponent', () => {
    * carry a display name.
    */
   describe('selectedOptionChange', () => {
+    it('clears the selected option once when typing over a selection', () => {
+      const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+      const received: (DropdownOption | null)[] = [];
+      entitySelect().selectOption({ id: 3, name: 'Operations' });
+      entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
+
+      for (const text of ['N', 'New']) {
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+      }
+
+      expect(host.control.value).toBeNull();
+      expect(received).toEqual([null]);
+      expect(entitySelect().searchText()).toBe('New');
+    });
+
     it('emits the option when the operator selects one', () => {
       const received: (DropdownOption | null)[] = [];
       entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
