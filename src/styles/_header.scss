@@ -298,7 +298,10 @@
     margin-block-end: var(--appSpace6);
   }
   .header-area .profile-btn {
+    // The avatar-only trigger must not inherit the full Material button gutters.
+    inline-size: var(--appTouchTarget);
     min-inline-size: var(--appTouchTarget);
+    padding-inline: 0 !important;
     justify-content: center;
   }
   .header-area .profile-btn .profile-copy,
@@ -337,6 +340,19 @@
     .search-box:focus-within {
       inset-inline: var(--appSpace2);
       inset-block-start: var(--appSpace2);
+    }
+  }
+}
+// Reserve a separate touch target for search beside the short language label.
+@media (max-width: 359.98px) {
+  .header-area .header-toolbar .lang-toggle {
+    min-inline-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget);
+    padding-inline: 0;
+    gap: var(--appSpace1);
+
+    &::before {
+      inset: 0;
     }
   }
 }
