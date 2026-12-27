@@ -108,6 +108,23 @@ describe('VariantPickerComponent', () => {
     expect(picker().productControl.value).toBe(22);
   });
 
+  it('keeps compact editing open when the picker restores its current label', () => {
+    setUp();
+    fixture.componentInstance.compact.set(true);
+    fixture.detectChanges();
+    picker().productControl.setValue(7);
+    picker().selectedProduct.set({ id: 7, name: 'Oak chair' });
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.variant-picker__product button')!.click();
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+
+    expect(root.querySelector<HTMLInputElement>('app-entity-select input')?.value).toBe('Oak chair');
+    expect(picker().productControl.value).toBe(7);
+  });
+
   it('loads variants only after a product is picked', () => {
     setUp();
 

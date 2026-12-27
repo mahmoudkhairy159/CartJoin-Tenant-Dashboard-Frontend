@@ -144,7 +144,12 @@ export class VariantPickerComponent implements ControlValueAccessor {
     });
     this.productControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((productId) => this.loadVariants(productId));
+      .subscribe((productId) => {
+        // Restoring the label on edit also emits selectedOptionChange. Only a
+        // new form value should return the compact picker to its product link.
+        this.choosingProduct.set(productId === null);
+        this.loadVariants(productId);
+      });
 
     this.variantControl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))

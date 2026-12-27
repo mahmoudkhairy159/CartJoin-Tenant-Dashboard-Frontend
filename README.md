@@ -77,6 +77,7 @@ Stock changes use one line per variant. The API returns indexed validation error
 The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears the previous selection and its options as soon as you type, then waits 300 ms before sending the next search. Its busy state covers both the option list and the saved label. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover late responses and changes to the parent selection. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.
 
 The [variant picker](src/app/shared/components/variant-picker/variant-picker.component.ts) cancels pending variant requests when you change or clear the product. Inventory adjustments, price lists, vendor agreements and flash sales only offer variants of the current product.
+On a new price list row, choose **Edit** beside the product name to reopen search. The existing selection stays in place until you type or pick a replacement.
 
 Branch addresses, staff addresses and the shipping origin in Store settings use the same [location sources](src/app/features/geo/services/geo-lookup.service.ts). They look up a saved region by ID, keep the parent filter when paging and wait for a parent before loading child options. Changing the country clears both the state and city. The [address tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) verify the dependent controls and requests.
 
